@@ -114,6 +114,27 @@ if(typeof origGen==="function"){
   };
 }
 
+/* ---------- short videos ---------- */
+const VID_MODELS=["bytedance/seedance-1.0-lite","wan-ai/wan2.7-t2v"];   /* fast and cheap first, so a free allowance lasts */
+async function makeVideo(prompt,signal,stage){
+  if(blocked()) throw new Error(tr("Videos aren't available in the private profile or local-only mode."));
+  if(!signedIn()){ load().catch(()=>{}); return {needSignIn:true,message:tr("KC makes short videos for free through Puter. Tap \u201cMake video for free\u201d below to sign in once.")}; }
+  const t0=performance.now(), tick=setInterval(()=>{ try{ stage&&stage(tr("Making your video… this takes about a minute")+" ("+Math.round((performance.now()-t0)/1000)+"s)"); }catch(_){} },1000);
+  let last=null;
+  try{
+    for(const model of VID_MODELS){
+      try{
+        const v=await puter.ai.txt2vid(String(prompt).slice(0,800),{model});
+        if(signal&&signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true});
+        const src=v&&(v.src||v.currentSrc||(v.querySelector&&v.querySelector("source")&&v.querySelector("source").src)||(typeof v==="string"?v:""));
+        if(!src) throw new Error("no video came back");
+        return {src,meta:{p:"puter",provider:"Puter",model,ms:Math.round(performance.now()-t0),failovers:0,trail:[]}};
+      }catch(e){ if(e&&e.stopped) throw e; last=e; }
+    }
+    throw new Error(tr("Couldn't make the video right now")+": "+String(last&&last.message||last||"").slice(0,120));
+  }finally{ clearInterval(tick); }
+}
+
 /* ---------- the one-tap button in the chat ---------- */
 function decorate(){
   if(typeof msgHtml!=="function"||msgHtml.__kcPuter) return;
@@ -124,8 +145,9 @@ function decorate(){
     let block="";
     if(m.error&&m.fix==="puter") block=`<div class="fixit kc-puter"><p>${esc(tr("Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy."))}</p><button class="btn" data-kcputer="chat" type="button">${esc(tr("Continue for free"))}</button></div>`;
     else if(m.image&&!m.noEdit&&m.meta&&m.meta.p==="ovh"&&!signedIn()) block=`<button class="btn kc-puter-edit" data-kcputer="image" type="button">${esc(tr("Sharper image, free"))}</button>`;
+    else if(m.needVideo) block=`<button class="btn kc-puter-edit" data-kcputer="video" type="button">${esc(tr("Make video for free"))}</button>`;
     else if(m.noEdit&&/Puter/.test(m.content||"")) block=`<button class="btn kc-puter-edit" data-kcputer="edit" type="button">${esc(tr("Edit for free"))}</button>`;
-    if(block){ if(m.error||m.noEdit) load().catch(()=>{}); h=h.replace('<div class="acts">',block+'<div class="acts">'); }
+    if(block){ if(m.error||m.noEdit||m.needVideo) load().catch(()=>{}); h=h.replace('<div class="acts">',block+'<div class="acts">'); }
     return h;
   };
   msgHtml.__kcPuter=true;
@@ -146,5 +168,5 @@ document.addEventListener("click",async ev=>{
   const r=document.querySelector("#thread [data-regen]"); if(r) r.click();
 },true);
 decorate();
-window.kcPuter={load,signedIn,CHAT_MODEL,EDIT_MODEL};
+window.kcPuter={load,signedIn,makeVideo,CHAT_MODEL,EDIT_MODEL};
 })();

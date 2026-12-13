@@ -265,7 +265,8 @@
                   image:"image", img:"image", pic:"image", draw:"image", chat:"chat" };
   // Hindi and Hinglish put the verb last: "pdf bana do", "iska excel banao".
   const HI_MAKE = /(?:banao|bana\s*do|bana\s*de|banado|chahiye|chaahiye|बनाओ|बना\s*दो|बना\s*दे|चाहिए|बनाइए)/;
-  const HI_NOUN = [[/(?:स्लाइड|प्रेजेंटेशन|प्रेज़ेंटेशन|प्रस्तुति|\bppt\b|\bpptx\b|\bslides?\b|\bpresentation\b)/, "pptx"],
+  const HI_NOUN = [[/(?:वीडियो|\bvideo\b|\breel\b)/, "video"],
+                   [/(?:स्लाइड|प्रेजेंटेशन|प्रेज़ेंटेशन|प्रस्तुति|\bppt\b|\bpptx\b|\bslides?\b|\bpresentation\b)/, "pptx"],
                    [/(?:पीडीएफ|\bpdf\b)/, "pdf"],
                    [/(?:एक्सेल|स्प्रेडशीट|\bexcel\b|\bxlsx\b)/, "xlsx"],
                    [/(?:\bcsv\b|सीएसवी)/, "csv"],
@@ -290,6 +291,7 @@
     "(?:做一个|做个|做一份|做成|帮我做|给我做|生成|制作|创建|画一张|画一幅|画个|我要|我想要)"
   ].join("|"), "i");
   const ML_NOUN = [
+    [/(?:v[ií]deo|vid[ée]o|видео|فيديو|ویڈیو|ভিডিও|视频|動画|ビデオ|\breel\b)/i, "video"],
     [/(?:\bpptx?\b|diapositivas?|presentaci[oó]n|apresenta[cç][aã]o|slides|diapositives?|pr[ée]sentation|presentasi|salindia|sunum|slayt|презентаци[юяи]|слайд[ыов]*|عرض تقديمي|شرائح|پریزنٹیشن|سلائیڈ|প্রেজেন্টেশন|স্লাইড|幻灯片|演示文稿)/i, "pptx"],
     [/(?:excel|xlsx|hoja de c[aá]lculo|planilha|tableur|feuille de calcul|lembar kerja|elektronik tablo|таблиц[уаы]?|эксель|экселе?|إكسل|اكسل|جدول بيانات|ایکسل|এক্সেল|স্প্রেডশিট|表格|电子表格)/i, "xlsx"],
     [/(?:\bcsv\b|سي اس في)/i, "csv"],
@@ -359,6 +361,7 @@
         !/\b(?:error|bug|code|text|typo|grammar|spelling|translate|summar|explain|wrong|formula|equation|question|answer|list|table|email|message|notes?|calendar|reminder|memory)\b/.test(low) &&
         !/\bto\s+(?:my|our|the)\s+(?!photo|picture|image|pic|background)/.test(low))
       return { tool: "edit-image", reason: "editing an attached picture" };
+    if (objectOf(low, "(?:video|videos|video clip|clip|reel|short film|animation|animated video)") && !/video\s*(?:call|chat|meeting)|\bclip\s*art\b/.test(low)) return { tool: "video", prompt: t };
     if (!o.imageNow && objectOf(low, IMAGE_NOUN)) return { tool: "image", prompt: t };
     if (!o.imageNow && /^(?:draw|illustrate|sketch)\s+(?:me\s+)?(?:a|an|the)?\s*\w/.test(low) && !/\b(?:in|using|with)\s+(?:html|css|js|javascript|react|svg|code)\b/.test(low))
       return { tool: "image", prompt: t };
