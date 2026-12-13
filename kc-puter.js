@@ -87,6 +87,33 @@ if(typeof origEdit==="function"){
   };
 }
 
+/* ---------- better images: GPT Image through the user's Puter account ---------- */
+const IMG_MODELS=["openai/gpt-image-2.6-flare","gemini-3.1-flash-image"];
+const origGen=window.generateImage;
+if(typeof origGen==="function"){
+  window.generateImage=async function(said,signal){
+    let own=false; try{ own=IMAGE_ROUTES.some(r=>r.p!=="ovh"&&configured(r.p)); }catch(_){}
+    if(own||blocked()||!signedIn()) return origGen.apply(this,arguments);   /* own key, private, or not signed in: as before */
+    const t0=performance.now(), trail=[];
+    const plan=window.KCTools?.imagePlan?KCTools.imagePlan(said):{prompt:said,shape:"square",hi:false};
+    let prompt=said; try{ prompt=await imagePrompt(said,plan,signal); }catch(_){}
+    if(signal&&signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true,trail});
+    for(const model of IMG_MODELS){
+      try{
+        const opts=model.startsWith("openai/")?{model,quality:plan.hi?"high":"medium"}:{model};
+        const img=await puter.ai.txt2img(prompt,opts);
+        if(signal&&signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true,trail});
+        const src=img&&(img.src||String(img)); if(!src) throw new Error("no image returned");
+        let data=await toDataUrl(src); if(data.startsWith("data:")) try{ data=await shrinkDataUrl(data,4096,.93); }catch(_){}
+        let w=0,h=0; try{ [w,h]=await imgDims(data); }catch(_){}
+        trail.push({p:"puter",m:model,ok:true,ms:Math.round(performance.now()-t0)});
+        return {data,w,h,plan,prompt,meta:{p:"puter",provider:"Puter",model,ms:Math.round(performance.now()-t0),failovers:trail.length-1,trail,prompt}};
+      }catch(e){ if(e&&e.stopped) throw e; trail.push({p:"puter",m:model,ok:false,why:String(e&&e.message||e).slice(0,120)}); }
+    }
+    return origGen.apply(this,arguments);   /* Puter failed: the old free route still makes an image */
+  };
+}
+
 /* ---------- the one-tap button in the chat ---------- */
 function decorate(){
   if(typeof msgHtml!=="function"||msgHtml.__kcPuter) return;
@@ -96,8 +123,9 @@ function decorate(){
     if(!m||m.role==="user"||!last||blocked()) return h;
     let block="";
     if(m.error&&m.fix==="puter") block=`<div class="fixit kc-puter"><p>${esc(tr("Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy."))}</p><button class="btn" data-kcputer="chat" type="button">${esc(tr("Continue for free"))}</button></div>`;
+    else if(m.image&&!m.noEdit&&m.meta&&m.meta.p==="ovh"&&!signedIn()) block=`<button class="btn kc-puter-edit" data-kcputer="image" type="button">${esc(tr("Sharper image, free"))}</button>`;
     else if(m.noEdit&&/Puter/.test(m.content||"")) block=`<button class="btn kc-puter-edit" data-kcputer="edit" type="button">${esc(tr("Edit for free"))}</button>`;
-    if(block){ load().catch(()=>{}); h=h.replace('<div class="acts">',block+'<div class="acts">'); }
+    if(block){ if(m.error||m.noEdit) load().catch(()=>{}); h=h.replace('<div class="acts">',block+'<div class="acts">'); }
     return h;
   };
   msgHtml.__kcPuter=true;
@@ -105,6 +133,7 @@ function decorate(){
 }
 document.addEventListener("click",async ev=>{
   const b=ev.target.closest&&ev.target.closest("[data-kcputer]"); if(!b) return;
+  if(!window.puter) load().catch(()=>{});
   ev.preventDefault(); ev.stopPropagation();
   if(!(window.puter&&window.puter.auth)){
     b.disabled=true; const t=b.textContent; b.textContent=tr("Getting ready…");
