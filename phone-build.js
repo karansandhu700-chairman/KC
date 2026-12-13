@@ -77,12 +77,12 @@ self.addEventListener("unhandledrejection",e=>send("error",[String(e.reason)]));
 
 /* 2. Share the finished site as one file */
 function siteName(){
-  const h=(typeof buildPage==="function"&&buildPage())||"";
+  const h=(typeof buildPage==="function"&&(window.buildPageClean||buildPage)())||"";
   const m=h.match(/<title>([^<]{1,60})<\/title>/i);
   return ((m?m[1]:"my-site").trim().toLowerCase().replace(/[^a-z0-9\u0080-￿]+/gi,"-").replace(/^-|-$/g,"")||"my-site")+".html";
 }
 async function shareSite(){
-  const h=typeof buildPage==="function"?buildPage():null;
+  const h=typeof buildPage==="function"?(window.buildPageClean||buildPage)():null;
   if(h==null){ (window.toast||alert)(t("No index.html yet")); return; }
   const name=siteName(), file=new File([h],name,{type:"text/html"});
   try{
