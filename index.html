@@ -2186,23 +2186,17 @@ async function answer(c, want){
     if(realTool==="web-search") searchPrompt="Search the web thoroughly for: "+a.prompt+". Return detailed findings with key facts, data points and sources.";
     else if(realTool==="web-read") searchPrompt="Read and summarise this webpage: "+a.prompt+". Extract the main content, key points and any important data.";
     else if(realTool==="web-scrape") searchPrompt="Extract specific data from this source: "+a.prompt+". Return structured findings.";
-    else if(realTool==="instagram-search") searchPrompt="Search Instagram for: "+a.prompt+". Find relevant accounts, their follower counts, engagement rates, content themes and posting frequency.";
-    else if(realTool==="instagram-profile") searchPrompt="Analyse this Instagram profile: "+a.prompt+". Cover follower count, engagement rate, content strategy, posting frequency, top posts and growth trends.";
-    else if(realTool==="youtube-search") searchPrompt="Search YouTube for: "+a.prompt+". Find the most relevant and popular videos, their view counts, channels and key topics covered.";
-    else if(realTool==="youtube-channel") searchPrompt="Analyse this YouTube channel: "+a.prompt+". Cover subscriber count, view counts, upload frequency, content strategy, top videos and growth trends.";
-    else if(realTool==="youtube-video") searchPrompt="Analyse this YouTube video: "+a.prompt+". Cover view count, like ratio, comments analysis, content summary and key takeaways.";
-    else if(realTool==="compare") searchPrompt="Make a detailed comparison: "+a.prompt+". Cover features, pricing, pros/cons, user reviews and recommendations.";
+                        else if(realTool==="compare") searchPrompt="Make a detailed comparison: "+a.prompt+". Cover features, pricing, pros/cons, user reviews and recommendations.";
     else searchPrompt="Analyse in depth: "+a.prompt+". Provide detailed insights, patterns and actionable takeaways.";
+    if(/^(instagram|youtube)-/.test(realTool)) searchPrompt="Search the public web for: "+a.prompt+". Use only what the sources say. Never guess follower, subscriber, view or engagement numbers: if no source gives a number, say it is not available. Name the sources.";
     try{
       const webApi=[{role:"user",content:searchPrompt}];
       const webR=await routeChat(webApi,{vision:false,search:true},t=>{},ctl?.signal||new AbortController().signal);
       const webText=(webR.text||"").slice(0,12000);
-      c.msgs.push({role:"assistant",content:"🔍 **"+realTool+"** — "+a.prompt+"\n\n"+webText,ts:Date.now()});
+      c.msgs.push({role:"assistant",content:"🔍 **"+({"web-read":"Read the page","web-scrape":"Read the page","compare":"Compared","analyse":"Looked into"}[realTool]||"Searched the web")+":** "+a.prompt+"\n\n"+webText,ts:Date.now()});
       save(); renderAll();
     }catch(e){
-      const msg=e.fix==="key" || /key/i.test(e.message)
-        ? "🔑 **Web search needs KC Pro or a free API key**\n\nTwo ways to enable web search:\n\n**Option 1 — KC Pro ($5/mo):** Upgrade in Plans. Search, Groq, Gemini and Mistral included — no keys needed.\n\n**Option 2 — Free Groq key:**\n1. Go to [console.groq.com/keys](https://console.groq.com/keys)\n2. Sign up (free) and create a key\n3. In KC, tap ⚙️ Settings → API Keys → Groq → paste it"
-        : "⚠️ Web search hit a temporary issue. Try again in a moment.";
+      const msg="Couldn't search the web for this step right now. Tap retry in a minute.";
       c.msgs.push({role:"assistant",content:msg,ts:Date.now()}); save(); renderAll();
     }
   }
@@ -2663,11 +2657,6 @@ WEB ACTIONS: You can also use [[do: TOOL | details]] to search the web and gathe
 - [[do: web-search | query]] — search the web for anything
 - [[do: web-read | URL]] — read and summarise a webpage
 - [[do: web-scrape | URL | what to extract]] — extract specific data
-- [[do: instagram-search | keyword or username]] — find Instagram accounts/content
-- [[do: instagram-profile | username]] — analyse an Instagram profile
-- [[do: youtube-search | query]] — find YouTube videos
-- [[do: youtube-channel | channel name]] — analyse a YouTube channel
-- [[do: youtube-video | video URL]] — analyse a YouTube video
 - [[do: compare | thing A vs thing B]] — detailed comparison
 - [[do: analyse | topic or URL]] — extract insights
 Use these to gather real data before writing code. Results come back in the next turn.
@@ -2718,13 +2707,9 @@ async function execTools(text,a=A(),signal){
     if(realTool==="web-search") searchPrompt="Search the web thoroughly for: "+args+". Return detailed findings with key facts, data points and sources.";
     else if(realTool==="web-read") searchPrompt="Read and summarise this webpage: "+args+". Extract the main content, key points and any important data.";
     else if(realTool==="web-scrape") searchPrompt="Extract specific data from this source: "+args+". Return structured findings.";
-    else if(realTool==="instagram-search") searchPrompt="Search Instagram for: "+args+". Find relevant accounts, their follower counts, engagement rates, content themes and posting frequency.";
-    else if(realTool==="instagram-profile") searchPrompt="Analyse this Instagram profile: "+args+". Cover follower count, engagement rate, content strategy, posting frequency, top posts and growth trends.";
-    else if(realTool==="youtube-search") searchPrompt="Search YouTube for: "+args+". Find the most relevant and popular videos, their view counts, channels and key topics covered.";
-    else if(realTool==="youtube-channel") searchPrompt="Analyse this YouTube channel: "+args+". Cover subscriber count, view counts, upload frequency, content strategy, top videos and growth trends.";
-    else if(realTool==="youtube-video") searchPrompt="Analyse this YouTube video: "+args+". Cover view count, like ratio, comments analysis, content summary and key takeaways.";
-    else if(realTool==="compare") searchPrompt="Make a detailed comparison: "+args+". Cover features, pricing, pros/cons, user reviews and recommendations.";
+                        else if(realTool==="compare") searchPrompt="Make a detailed comparison: "+args+". Cover features, pricing, pros/cons, user reviews and recommendations.";
     else searchPrompt="Analyse in depth: "+args+". Provide detailed insights, patterns and actionable takeaways.";
+    if(/^(instagram|youtube)-/.test(realTool)) searchPrompt="Search the public web for: "+args+". Use only what the sources say. Never guess follower, subscriber, view or engagement numbers: if no source gives a number, say it is not available. Name the sources.";
     try{
       const webApi=[{role:"user",content:searchPrompt}];
       const r=await routeChat(webApi,{vision:false,search:true},()=>{},signal||new AbortController().signal);
@@ -3022,7 +3007,7 @@ $("#tidyBtn").onclick=()=>{ const bad=e=>{ const s=st(e.p,e.m), n=s.ok+s.fail; r
 /* KC's own tools. Every model is told what KC can do and runs a tool with one action line,
    so no model answers "I can't" for something KC itself does. */
 const SHARPEN="HOW TO WORK: Before answering, work out silently what the person actually wants (the goal), what you already know from this chat (context), what to leave alone (scope) and what a finished answer looks like (done). GO DEEP on research questions: When the user asks ABOUT a person, place, product, event, history, news, or wants facts and information — use [[do: web-search | ...]] to find real data first, then answer. When asked to compare things, research both sides. But when the user asks you to CREATE something (make a file, generate an image, write code, build a QR code, write a post) — just create it directly, do NOT search first. Know the difference: 'Tell me about X' = research first. 'Make me X' = create it now. Then give that finished answer. Do only what was asked, completely. If one missing fact truly blocks you, ask one short question; otherwise make a sensible assumption and say it in one line. Never invent facts, figures or sources — search for them.";
-const TOOL_RULE="KEY CHAT TOOLS: You are running inside KC, which has its own tools. Never say you cannot edit photos, make images, make files, search the web, or research websites: KC can. To use a tool, write one short sentence and then, on its own line, exactly [[do: TOOL | details]]. The app runs it and shows the result. Tools:\n- photo: edit the user's most recent photo on this phone. Details say what to do with the background: 'remove', 'white' (or any colour), 'blur', or a scene such as 'beach at sunset'. It changes backgrounds only; it cannot change faces, bodies or clothes.\n- image: create a new picture. Details = a full description.\n- pdf, docx, xlsx, csv, zip: make that file. Details = what it should contain.\n- web-search: search the web for anything. Details = search query.\n- web-read: read and summarise a webpage. Details = the URL.\n- web-scrape: extract specific data from a webpage. Details = URL | what to extract.\n- instagram-search: find Instagram accounts or content. Details = username or keyword.\n- instagram-profile: analyse an Instagram profile. Details = username.\n- youtube-search: find YouTube videos. Details = search query.\n- youtube-channel: analyse a YouTube channel. Details = channel name or URL.\n- youtube-video: analyse a specific YouTube video. Details = video URL or ID.\n- compare: make a detailed comparison. Details = thing A vs thing B.\n- analyse: extract insights from a URL or text. Details = what to analyse.\n- qr: generate a QR code. Details = the text, URL, phone number, or data to encode. Use this whenever the user asks for a QR code — it works instantly, no need for Code.\nWHEN TO SEARCH: Use web-search when the user asks ABOUT something (a person, company, product, place, event, topic, comparison) — search first, then answer with real facts. But do NOT search when the user asks to CREATE something (QR codes, files, images, posts, code) — just make it. For code, write the code in your reply; for a whole project, tell the user to open Code.";
+const TOOL_RULE="KEY CHAT TOOLS: You are running inside KC, which has its own tools. Never say you cannot edit photos, make images, make files, search the web, or research websites: KC can. To use a tool, write one short sentence and then, on its own line, exactly [[do: TOOL | details]]. The app runs it and shows the result. Tools:\n- photo: edit the user's most recent photo on this phone. Details say what to do with the background: 'remove', 'white' (or any colour), 'blur', or a scene such as 'beach at sunset'. It changes backgrounds only; it cannot change faces, bodies or clothes.\n- image: create a new picture. Details = a full description.\n- pdf, docx, xlsx, csv, zip: make that file. Details = what it should contain.\n- web-search: search the web for anything. Details = search query.\n- web-read: read and summarise a webpage. Details = the URL.\n- web-scrape: extract specific data from a webpage. Details = URL | what to extract.\n- compare: make a detailed comparison. Details = thing A vs thing B.\n- analyse: extract insights from a URL or text. Details = what to analyse.\n- qr: generate a QR code. Details = the text, URL, phone number, or data to encode. Use this whenever the user asks for a QR code — it works instantly, no need for Code.\nWHEN TO SEARCH: Use web-search when the user asks ABOUT something (a person, company, product, place, event, topic, comparison) — search first, then answer with real facts. But do NOT search when the user asks to CREATE something (QR codes, files, images, posts, code) — just make it. For code, write the code in your reply; for a whole project, tell the user to open Code.";
 const ACT_RE=/\[\[do:\s*([a-z][\w-]*)\s*\|\s*([^\]]*)\]\]/i;
 const actStrip=t=>(t||"").replace(/\n?\[\[do:\s*[a-z][\w-]*[^\]]*\]\]/gi,"").replace(/\n?\[\[do:?\s*[a-z][\w-]*[^\]]*$/i,"");
 const MEM_RULE="MEMORY: When the user states a lasting fact about themselves, their people, projects or preferences, end your reply with one line per fact in exactly this form: [[remember: the fact]]. Never use it for passing details. The app saves these lines and hides them.";
@@ -3384,7 +3369,7 @@ var homeGoal=false;
 })();
 </script>
 <script src="premium-features.js?v=36"></script><script src="keychat-v28.js?v=1"></script>
-<script src="native.js?v=36"></script>
+<script src="native.js?v=37"></script>
 <script src="local-ai.js?v=2"></script>
 <script src="photo-edit.js?v=2"></script>
 <script src="centres.js?v=5"></script>
@@ -3393,7 +3378,7 @@ var homeGoal=false;
 <script src="plans.js?v=11"></script>
 <script src="two-sections.js?v=5"></script>
 <script src="phone-build.js?v=2"></script>
-<script src="agents.js?v=2"></script>
+<script src="agents.js?v=3"></script>
 <script src="live-preview.js?v=3"></script>
 <script src="kc-browser.js?v=5"></script>
 <script src="open-routes.js?v=1"></script>
