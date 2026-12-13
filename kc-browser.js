@@ -61,7 +61,8 @@ var ce=console.error;console.error=function(){s("err",[].map.call(arguments,Stri
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";
 if(/^#/.test(h))return; if(/^(https?:|mailto:|tel:|sms:|whatsapp:)/i.test(h)){a.target="_blank";a.rel="noopener";return;}
 e.preventDefault();s("nav",h)},true);})()<\/script>`;
-  return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+probe):probe+h;
+  const shim=(window.kcAppRun&&typeof A==="function")?kcAppRun.shim(A()):"";   /* saved data for apps (kc-apprun.js) */
+  return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+shim+probe):shim+probe+h;
 }
 
 function ui(){
@@ -74,7 +75,7 @@ function ui(){
     <div class="tools"><div class="seg" role="tablist">${Object.keys(SIZES).map(k=>`<button data-s="${k}" role="tab">${tr(k[0].toUpperCase()+k.slice(1))}</button>`).join("")}</div>
     <button class="pill" data-b="zoom" hidden></button><button class="pill" data-b="errs"></button><button class="pill" data-b="tab">${tr("New tab")}</button></div>
     <div class="errs" hidden><div class="et"></div><button class="pill" data-b="fix" style="margin-top:8px;color:#fff;border-color:#fff6">${tr("Ask AI to fix")}</button></div>
-    <div class="stage"><div class="vp"><iframe title="${tr("Your site")}" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-popups-to-escape-sandbox"></iframe></div></div>`;
+    <div class="stage"><div class="vp"><iframe title="${tr("Your site")}" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads allow-popups-to-escape-sandbox"></iframe></div></div>`;
   document.body.appendChild(el); frame=el.querySelector("iframe");
   el.addEventListener("click",e=>{
     const s=e.target.closest("[data-s]"); if(s){ size=s.dataset.s; fit(); return; }

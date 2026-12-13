@@ -22,7 +22,7 @@ function slug(html){
   const s=t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,24)||"my-site";
   return s+"-"+Math.random().toString(36).slice(2,6);
 }
-function current(){ try{ const a=A(); const h=buildPage(a); return h==null?null:{id:a.id||"default",html:h}; }catch(_){ return null; } }
+function current(){ try{ const a=A(); const h=(window.buildPageClean||buildPage)(a); return h==null?null:{id:a.id||"default",html:h}; }catch(_){ return null; } }
 
 async function publish(btn){
   if(blocked()){ say("Publishing is off in private and local-only mode."); return; }
