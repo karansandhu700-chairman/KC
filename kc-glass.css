@@ -178,3 +178,4 @@ html body #aLog .adiff .adh::after{content:"Show code \203A";margin-left:auto;fo
 html body #aLog .adiff.kc-open .adh::after{content:"Hide code"}
 html body #aLog .astep.kc-dup{display:none}
 html body #aLog .adiff .adh .ad,html body #aLog .adiff .adh .dl{display:none}
+html body .msg .btn.kc-puter-edit[data-kcputer=image]{background:var(--kc-glass)!important;color:var(--kc-indigo)!important;border:1px solid color-mix(in srgb,var(--kc-indigo) 35%,transparent)!important;box-shadow:none!important}
