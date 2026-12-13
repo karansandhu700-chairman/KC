@@ -1,5 +1,7 @@
 # What to do next
 
+> Current plan and work log: see **KC-PLAN.md**. This file is older and partly out of date.
+
 Written 26 November 2026, at the end of the session that added the tool router.
 Everything here is either unfinished or unverified. Research backing it is in
 `docs/research/`, which was copied out of an ephemeral container and would
