@@ -1215,7 +1215,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
 <script src="vendor/highlight.min.js" defer></script>
-<script src="kc-tools.js?v=7"></script>
+<script src="kc-tools.js?v=8"></script>
 <script src="credential-vault.js?v=1"></script>
 <script>
 "use strict";
@@ -2009,17 +2009,20 @@ async function makeFile(kind, userText, c, signal, onStage){
     docx: `Write the full contents of a document about: ${topic}\n\nUse markdown: one # title, ## sections, short paragraphs, - bullets where they fit. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
     xlsx: `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no currency symbols, commas or units, so they stay numeric in a spreadsheet; put the unit in the column header instead.`,
     csv:  `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no symbols or thousands separators.`,
+    pptx: `Write a slide deck about: ${topic}\n\nUse markdown: one # title for the deck, then one short line under it as the subtitle; then each slide as ## Slide title followed by 3-5 short - bullets (under 12 words each, no full stops). Make the number of slides the user asked for, otherwise 6 to 8. End with a slide that sums up or gives next steps. Write in the language the request is written in. Write the deck itself and nothing else: no preamble, no notes, no "Slide 1:" labels.`,
     zip:  `Produce the files for: ${topic}\n\nGive every file as a fenced code block. On the line directly above each block write only the file name, like path/name.ext. No preamble and no explanation between blocks.`
   };
   const ask = (fromChat
     ? (kind === "xlsx" || kind === "csv"
         ? "Turn the conversation so far into one markdown table and nothing else. First row is the header. Keep numbers bare."
+        : kind === "pptx"
+        ? "Turn the conversation so far into a slide deck. Use markdown: one # title for the deck, then one short line under it as the subtitle; then each slide as ## Slide title followed by 3-5 short - bullets (under 12 words each, no full stops). Make the number of slides the user asked for, otherwise 6 to 8. End with a slide that sums up or gives next steps. Write in the language the request is written in. Write the deck itself and nothing else: no preamble, no notes, no \"Slide 1:\" labels."
         : kind === "zip"
         ? "Turn the conversation so far into files. Give every file as a fenced code block with its file name on the line directly above. No preamble."
         : "Turn the conversation so far into a document. Use markdown: one # title, ## sections, short paragraphs. Write the document itself and nothing else.")
     : (ASKS[kind] || ASKS.pdf));
-  const STAGE = {pdf:"Writing the document…", docx:"Writing the document…", xlsx:"Working out the rows…", csv:"Working out the rows…", zip:"Writing the files…"};
-  const BUILD = {pdf:"Building the PDF…", docx:"Building the document…", xlsx:"Building the spreadsheet…", csv:"Building the CSV…", zip:"Building the zip…"};
+  const STAGE = {pptx:"Writing the slides…", pdf:"Writing the document…", docx:"Writing the document…", xlsx:"Working out the rows…", csv:"Working out the rows…", zip:"Writing the files…"};
+  const BUILD = {pptx:"Building the slides…", pdf:"Building the PDF…", docx:"Building the document…", xlsx:"Building the spreadsheet…", csv:"Building the CSV…", zip:"Building the zip…"};
   const CV = /\b(?:cv|resume|résumé|curriculum vitae|biodata)\b/i.test(userText||"") && !/cover letter/i.test(userText||"");
   const ask2 = CV ? `Rewrite the CV in this conversation (from the attached photo or file, or the details given) as a polished, modern, one-to-two page CV.
 Keep every real fact exactly: names, contact details, employers, job titles, dates, places, numbers. Never invent a job, date, degree, skill or result; if something is missing, leave it out.
@@ -2041,7 +2044,9 @@ Write the CV itself and nothing else: no preamble, no notes.${userText&&!/^\s*(?
   const text = (r.text||"").trim();
   if(!text) throw new Error("The model returned nothing to put in the file.");
   onStage(BUILD[kind] || BUILD.pdf);
-  const safe = ((CV ? ((/^#\s+(.+)$/m.exec(text)||[])[1]||"my")+" cv" : fromChat ? "chat" : topic) || "document").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase().slice(0,50) || "document";
+  const deckTitle = kind === "pptx" ? ((/^#\s+(.+)$/m.exec(text)||[])[1]||"").replace(/[*_`]/g,"") : "";
+  /* named after the deck title for slides; letters of any language are kept, so a Hindi file isn't just "3.pptx" */
+  const safe = ((CV ? ((/^#\s+(.+)$/m.exec(text)||[])[1]||"my")+" cv" : deckTitle ? deckTitle : fromChat ? "chat" : topic) || "document").replace(/[^\p{L}\p{M}\p{N}]+/gu,"-").replace(/^-|-$/g,"").toLowerCase().slice(0,50).replace(/-$/,"") || "document";
   let bytes, name, mime;
   const today = new Date().toISOString().slice(0,10);
   const titleOf = () => (/^#\s+(.+)$/m.exec(text)||[])[1] || (topic||"").slice(0,80) || "Document";
@@ -2053,6 +2058,10 @@ Write the CV itself and nothing else: no preamble, no notes.${userText&&!/^\s*(?
   } else if(kind === "pdf"){
     bytes = KCTools.pdf({title:titleOf(), subtitle:today, text});
     name = safe + ".pdf"; mime = "application/pdf";
+  } else if(kind === "pptx"){
+    bytes = KCTools.pptx({text});
+    if(!KCTools.slidesFrom(text).slides.length) throw new Error("The model did not return any slides.");
+    name = safe + ".pptx"; mime = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
   } else if(kind === "docx"){
     bytes = KCTools.docx({title:titleOf(), subtitle:today, text});
     name = safe + ".docx"; mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -2086,7 +2095,7 @@ async function answer(c, want){
   const W = (want && typeof want === "object") ? want
           : (want ? {tool:"image", prompt:want} : {tool:"chat"});
   const imagePrompt = W.tool === "image" ? (W.prompt || "") : "";
-  const LABELS = {image:"Creating image…", pdf:"Writing the document…", docx:"Writing the document…",
+  const LABELS = {image:"Creating image…", pptx:"Writing the slides…", pdf:"Writing the document…", docx:"Writing the document…",
                   xlsx:"Working out the rows…", csv:"Working out the rows…", zip:"Writing the files…"};
   const ai={role:"assistant",content:"",tool:W.tool,toolPrompt:W.prompt||""}; c.msgs.push(ai); c.updated=Date.now(); renderAll();
   const node=thread.querySelector(".msg.ai:last-child"); const THINK='<span class="thinking" role="status">Thinking</span>';
@@ -2125,7 +2134,7 @@ async function answer(c, want){
         ai.noEdit = true;
       }
     }
-    else if(W.tool === "pdf" || W.tool === "zip" || W.tool === "xlsx" || W.tool === "docx" || W.tool === "csv"){
+    else if(W.tool === "pdf" || W.tool === "zip" || W.tool === "xlsx" || W.tool === "docx" || W.tool === "csv" || W.tool === "pptx"){
       const f = await makeFile(W.tool, W.prompt || "", c, ctl.signal, stage);
       ai.file = {name:f.name, size:f.size, mime:f.mime, b64:f.b64};
       if(!f.b64) saveBlob(f.bytes, f.name, f.mime);   /* too large to keep: hand it over now */
