@@ -179,3 +179,9 @@ html body #aLog .adiff.kc-open .adh::after{content:"Hide code"}
 html body #aLog .astep.kc-dup{display:none}
 html body #aLog .adiff .adh .ad,html body #aLog .adiff .adh .dl{display:none}
 html body .msg .btn.kc-puter-edit[data-kcputer=image]{background:var(--kc-glass)!important;color:var(--kc-indigo)!important;border:1px solid color-mix(in srgb,var(--kc-indigo) 35%,transparent)!important;box-shadow:none!important}
+/* Temporary chat */
+#kcTempBtn svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#kcTempBtn.on{background:var(--kc-ink)!important;color:#fff!important}
+#kcTempNote{margin:8px auto 0;max-width:min(92%,560px);text-align:center;font-size:13px;color:var(--kc-muted);background:var(--kc-glass);border:1px dashed color-mix(in srgb,var(--kc-ink) 30%,transparent);border-radius:999px;padding:7px 14px;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur)}
+
+.main>header .kc-hright{display:flex;align-items:center;gap:8px;justify-self:end}
