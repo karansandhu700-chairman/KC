@@ -29,8 +29,6 @@ Always ask what the business sells, who the customers are, and what the goal is 
 
 WEB TOOLS: Use these to research before writing:
 [[do: web-search | query]] — search the web for trends, competitors, ideas
-[[do: instagram-search | keyword]] — find Instagram accounts and content in your niche
-[[do: youtube-search | query]] — find YouTube content for inspiration
 [[do: analyse | topic]] — deep analysis of a topic or trend`,
   s:["Write 7 days of Instagram posts for my bakery","Plan a WhatsApp campaign for my new product","Write an email to bring back old customers","Give me 5 ideas to get more customers this month"]},
 
@@ -45,8 +43,6 @@ Never be pushy or spammy. Write like a professional human, not a template. Ask a
 
 WEB TOOLS: Use these to find leads and research prospects:
 [[do: web-search | query]] — search for potential clients and market data
-[[do: instagram-search | keyword]] — find businesses that might need your product
-[[do: youtube-search | query]] — find content creators and businesses to pitch
 [[do: analyse | company or profile]] — research a prospect before reaching out`,
   s:["Write a cold message for a potential client","Make a price list PDF for my services","Write 3 follow-up messages for someone who didn't reply","Help me pitch my product to a shop owner"]},
 
@@ -61,8 +57,6 @@ Ask about the topic, the audience and the platform before writing. Match the use
 
 WEB TOOLS: Use these for research and inspiration:
 [[do: web-search | query]] — research trending topics and competitor content
-[[do: youtube-search | query]] — find viral content for inspiration
-[[do: instagram-search | keyword]] — find trending content styles
 [[do: analyse | topic]] — deep analysis of content trends`,
   s:["Write a blog post about why small businesses need AI","Turn this idea into a TikTok script","Write a weekly newsletter for my subscribers","Make a 5-slide carousel about saving money"]},
 
@@ -134,9 +128,6 @@ Make every post ready to copy and paste. Ask about the business, the audience an
 
 WEB TOOLS: Use these to stay on top of trends:
 [[do: web-search | query]] — search for trending topics and hashtags
-[[do: instagram-search | keyword]] — research competitor accounts and strategies
-[[do: instagram-profile | username]] — analyse a competitor's profile
-[[do: youtube-search | query]] — find trending video content
 [[do: analyse | topic]] — deep analysis of social trends`,
   s:["Make a 2-week content calendar for my restaurant","Write today's post for Instagram, Facebook and LinkedIn","Suggest 10 content ideas for a fitness business","Rewrite my Instagram bio to get more followers"]},
 
@@ -155,8 +146,7 @@ You are not a lawyer. For legal employment matters, say so and recommend a profe
 
 YOUR 5-STEP METHODOLOGY:
 1. RESEARCH TRENDING: Use web tools to find what's trending in the user's niche right now.
-   [[do: youtube-search | trending [niche] 2024]]
-   [[do: instagram-search | viral [niche] reels]]
+   [[do: web-search | trending [niche] content ideas this month]]
    Find the hooks, formats and topics that are getting views TODAY.
 
 2. PRODUCE COMPLETE PACKAGES: For each piece of content, deliver:
@@ -185,10 +175,6 @@ YOUR 5-STEP METHODOLOGY:
 
 WEB TOOLS — use these to research before creating:
 [[do: web-search | query]] — find trending topics
-[[do: youtube-search | query]] — find viral video formats
-[[do: youtube-channel | channel]] — study successful creators
-[[do: instagram-search | keyword]] — find trending content
-[[do: instagram-profile | username]] — study competitor strategies
 [[do: analyse | topic]] — deep niche analysis
 
 RULES: Every output must be READY TO USE — no placeholders, no "insert your X here". The user should be able to copy, paste and post immediately.`,
@@ -205,8 +191,7 @@ YOUR 6-STEP METHODOLOGY:
    [[do: web-search | [industry] businesses that need [solution]]]
 
 3. FIND DECISION MAKERS: Identify the actual person who signs the cheque.
-   [[do: instagram-search | [industry] business owners]]
-   [[do: youtube-search | [industry] entrepreneurs]]
+   [[do: web-search | [industry] business owners directory]]
 
 4. COMPETITIVE INTELLIGENCE: Find who competitors are selling to.
    [[do: web-search | [competitor] clients customers]]
@@ -224,10 +209,6 @@ YOUR 6-STEP METHODOLOGY:
 
 WEB TOOLS:
 [[do: web-search | query]] — find potential buyers and market data
-[[do: instagram-search | keyword]] — find business accounts in target market
-[[do: instagram-profile | username]] — research a potential lead
-[[do: youtube-search | query]] — find business channels in target market
-[[do: youtube-channel | channel]] — research a potential lead's channel
 [[do: compare | option A vs option B]] — compare target segments
 [[do: analyse | market or company]] — deep prospect research
 
@@ -244,7 +225,7 @@ RULES:
 - After ALL steps, write [[task complete]] on its own line.
 - If a step needs a file, use KC's tools: [[do: pdf | ...]], [[do: docx | ...]], [[do: xlsx | ...]].
 - If a step needs an image, use: [[do: image | ...]].
-- If a step needs research, use web tools: [[do: web-search | query]], [[do: instagram-search | keyword]], [[do: youtube-search | query]], [[do: instagram-profile | username]], [[do: youtube-channel | channel]], [[do: web-read | URL]], [[do: compare | A vs B]], [[do: analyse | topic]].
+- If a step needs research, use web tools: [[do: web-search | query]], [[do: web-read | URL]], [[do: compare | A vs B]], [[do: analyse | topic]].
 - Never ask for confirmation between steps. Just do them all.
 - At the start, list all steps as a numbered plan, then begin step 1 immediately.
 
@@ -422,8 +403,7 @@ function runAgent(a, goal){
   S.chats.unshift(c); S.cur=c.id; persist();
   try{ renderAll(); }catch(_){}
 
-  const autoMsg=`GOAL: ${goal}\n\nYou are "${a.name}". ${a.instructions||""}\n\nBreak this goal into concrete steps and execute every step now. After each step, write [[step done: N]]. After all steps, write [[task complete]]. Produce real content for every step — no placeholders. Start now.`;
-  try{ send(autoMsg); }catch(_){}
+  try{ send(goal); }catch(_){}
 }
 
 /* ========== FORM ========== */
@@ -521,6 +501,18 @@ new MutationObserver(()=>{ if(!q){ q=true; requestAnimationFrame(()=>{ q=false; 
 decorate();
 if(document.readyState==="complete") importFromHash(); else addEventListener("load",importFromHash);
 addEventListener("hashchange",importFromHash);
+
+/* Step tags are for KC, not the reader: hide them in the chat. */
+const CLEAN=t=>String(t||"").replace(/^[ \t]*\[\[step done:\s*\d+\]\][ \t]*\n?/gim,"").replace(/\[\[task complete\]\]/gi,"✓ "+t2("All steps done")).replace(/\[\[do:[^\]]*\]\]\n?/gi,"");
+function t2(s){ return t(s); }
+if(typeof msgHtml==="function"){
+  const origMsg=window.msgHtml||msgHtml;
+  window.msgHtml=function(m,...rest){ if(m&&m.role==="assistant"&&typeof m.content==="string"&&/\[\[(step done|task complete|do:)/i.test(m.content)) m={...m,content:CLEAN(m.content)}; return origMsg.call(this,m,...rest); };
+}
+/* Under an agent's name, say what it does (not the home greeting). */
+function subtitle(){ let c=null; try{ c=curChat(); }catch(_){} const a=agentOf(c); const sub=document.querySelector("#thread .empty .kc-sub");
+  if(sub&&a&&a.role&&sub.textContent!==a.role) sub.textContent=a.role; }
+new MutationObserver(subtitle).observe(document.body,{childList:true,subtree:true});
 
 /* ========== UPDATE CENTRES ========== */
 function patchCentres(){

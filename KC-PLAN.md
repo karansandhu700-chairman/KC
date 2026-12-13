@@ -53,9 +53,10 @@ Newest first. Verdict = honest judgement after testing.
 | 2026-12-13 | Pro plan no longer promises KC Cloud AI or 500 requests a day (not live). Free lists what is free | test_four 29/29 | Honest now |
 | 2026-12-13 | Settings in plain words: AI models, Speed or quality, AI on this phone (offline), Skill library, My skills, Your own AI keys (optional) | screenshot | Clearer |
 | 2026-12-13 | New words in all 14 languages; Punjabi added (15 total); old pay-once lines deleted | lang_check pa/hi/ar/ja/es, no errors | Good; Punjabi covers main screens, not every sub-page yet |
+| 2026-12-13 | Agents A–Z checked like a user (20 steps: open, templates, create, chat, run a goal, share link, import, edit, delete). Fixed: Agents was missing from the + menu; running a goal showed the whole instruction wall as your message; [[step done]] tags showed in answers; Instagram/YouTube 'data' tools would make up follower and view numbers (removed, old tags now do an honest web search); search error promised 'Pro includes Groq/Gemini' and gave key steps in chat (now plain); agent subtitle | agents_az 20/20, all suites pass | Good. Still weak: the agent writes before its web search returns, so results come after the posts |
 
 ## Next, in order
-1. Check KC agents A to Z like a user, fix what breaks.
+1. Agents: feed web-search results back so the agent writes with them (search first, then write).
 2. Punjabi for remaining sub-pages.
 3. Backup AI goes live once the Cloudflare token reaches GitHub Actions.
 
