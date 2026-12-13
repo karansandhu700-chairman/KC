@@ -46,12 +46,15 @@ const ROWS=[
  ["Plans",()=>$("#plansNav")?.click()],
  ["What KC can do",()=>$("#kcCentresNav")?.click()]];
 
+/* plain words on screen; the internal names above stay the same */
+const SHOW={"Models":"AI models","Speed":"Speed or quality","KC model":"AI on this phone (offline)","Skill catalogue":"Skill library"};
+const say=l=>{ const t=SHOW[l]||l; try{ return window.kcI18n?window.kcI18n.t(t):t; }catch(_){ return t; } };
 function addSettingsRows(){
   if($("#kcMore")) return;
   const first=$('#settings [data-page="home"] .sgrp, #settings .sgrp'); if(!first) return;
   const grp=document.createElement("div"); grp.className="sgrp"; grp.id="kcMore";
   ROWS.forEach(([label],i)=>{ const b=document.createElement("button"); b.type="button"; b.className="srow"; b.dataset.more=i;
-    b.innerHTML=`${ICONS[label]||''}<span>${label}</span>${label==="Deep thinking"?`<em data-deepst style="margin-left:auto;color:var(--muted);font-style:normal">${((window.__keychat?.S?.deep)||"auto").replace(/^./,c=>c.toUpperCase())}</em>`:""}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>`; grp.appendChild(b); });
+    b.innerHTML=`${ICONS[label]||''}<span>${say(label)}</span>${label==="Deep thinking"?`<em data-deepst style="margin-left:auto;color:var(--muted);font-style:normal">${((window.__keychat?.S?.deep)||"auto").replace(/^./,c=>c.toUpperCase())}</em>`:""}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>`; grp.appendChild(b); });
   grp.addEventListener("click",e=>{ const b=e.target.closest("[data-more]"); if(!b) return;
     if(ROWS[+b.dataset.more][0]==="Deep thinking"){ ROWS[+b.dataset.more][1](); return; }
     document.querySelectorAll(".sheet.show").forEach(s=>s.classList.remove("show"));

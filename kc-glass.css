@@ -185,3 +185,4 @@ html body .msg .btn.kc-puter-edit[data-kcputer=image]{background:var(--kc-glass)
 #kcTempNote{margin:8px auto 0;max-width:min(92%,560px);text-align:center;font-size:13px;color:var(--kc-muted);background:var(--kc-glass);border:1px dashed color-mix(in srgb,var(--kc-ink) 30%,transparent);border-radius:999px;padding:7px 14px;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur)}
 
 .main>header .kc-hright{display:flex;align-items:center;gap:8px;justify-self:end}
+.msg .genvid{display:block;width:100%;max-width:420px;border-radius:18px;background:#000;margin:4px 0 8px;box-shadow:0 10px 30px rgba(20,24,40,.18)}

@@ -49,13 +49,15 @@ Newest first. Verdict = honest judgement after testing.
 | 12 Dec | Free web search (GDELT, Wikipedia, Open-Meteo) with cited sources | Done. Headlines only, not full articles. |
 | 12 Dec | Read Excel, PowerPoint, voice recordings; no raw bytes to the AI | Done. |
 | 12 Dec | KC Glass design and gold logo | Done. |
+| 2026-12-13 | Short video from a sentence ("make a video of…"), free through Puter, with Save video | video_check 8/8 | Good; real video quality must be judged on a phone |
+| 2026-12-13 | Pro plan no longer promises KC Cloud AI or 500 requests a day (not live). Free lists what is free | test_four 29/29 | Honest now |
+| 2026-12-13 | Settings in plain words: AI models, Speed or quality, AI on this phone (offline), Skill library, My skills, Your own AI keys (optional) | screenshot | Clearer |
+| 2026-12-13 | New words in all 14 languages; Punjabi added (15 total); old pay-once lines deleted | lang_check pa/hi/ar/ja/es, no errors | Good; Punjabi covers main screens, not every sub-page yet |
 
 ## Next, in order
-
-1. Video, if Puter's free allowance supports it; otherwise say so.
-2. Pro plan: it promises "KC Cloud AI, 500 requests/day, no keys" but the server has no AI keys. Rewrite it to promise only what works.
-3. Settings in plain words (no provider or model jargon up front).
-4. Translations: every new string in all 14 languages, add Punjabi, remove stale "Pay once" lines from i18n.js.
+1. Check KC agents A to Z like a user, fix what breaks.
+2. Punjabi for remaining sub-pages.
+3. Backup AI goes live once the Cloudflare token reaches GitHub Actions.
 
 ## Known problems, open
 
