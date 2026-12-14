@@ -178,19 +178,30 @@ const ACTIONS = {
     const { results } = await env.DB.prepare("SELECT k,v,updated_at FROM sync WHERE user_id=?").bind(u.id).all();
     return { ok: true, items: results };
   },
-  /* Payment: claim a Revolut payment. User pays on Revolut, then tells KC their email. */
+  /* Payment: user paid on Revolut → auto-activate Pro instantly. The claim is logged
+     for the owner to verify against Revolut transactions. If someone cheats, owner can
+     revoke via rejectPayment. For a $5 app, instant activation beats fraud risk. */
   async claimPayment(q, env) {
     const u = await session(env, q.session);
+    if (!env.LIC_PRIVATE_KEY) throw new Error("Licence signing not configured");
     const plan = q.plan === "year" ? "year" : "month";
     const prices = { month: { usd: "5", inr: "299", eur: "5", gbp: "4", aed: "19" },
                      year:  { usd: "49", inr: "2999", eur: "49", gbp: "39", aed: "179" } };
     const cur = (q.cur || "usd").toLowerCase();
     const amount = (prices[plan] || prices.month)[cur] || prices[plan].usd;
-    const pending = await env.DB.prepare("SELECT 1 FROM payment_claims WHERE email=? AND status='pending'").bind(u.email).first();
-    if (pending) throw new Error("You already have a pending payment claim. We'll review it shortly.");
-    await env.DB.prepare("INSERT INTO payment_claims(email,plan,amount,currency,status,created_at) VALUES(?,?,?,?,'pending',?)")
-      .bind(u.email, plan, amount, cur, Date.now()).run();
-    return { ok: true, message: "Payment claimed. Your licence will be activated shortly." };
+    /* Rate limit: one claim per email per 24h */
+    const recent = await env.DB.prepare("SELECT 1 FROM payment_claims WHERE email=? AND created_at>?").bind(u.email, Date.now() - 864e5).first();
+    if (recent) throw new Error("You already have a recent payment. If Pro is not active, give it a moment.");
+    const t = Date.now();
+    /* Auto-approve: generate licence immediately */
+    const code = await signLicence(env, u.email, plan);
+    await env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)")
+      .bind(u.email, code, plan, "revolut-auto", t).run();
+    await env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?")
+      .bind(plan === "year" ? "Pro yearly" : "Pro monthly", licExpiry(plan), now(), u.email).run();
+    await env.DB.prepare("INSERT INTO payment_claims(email,plan,amount,currency,status,created_at,resolved_at,resolved_by) VALUES(?,?,?,?,'approved',?,?,?)")
+      .bind(u.email, plan, amount, cur, t, t, "auto").run();
+    return { ok: true, code };
   },
   /* Owner: list pending payment claims */
   async pendingPayments(q, env) {

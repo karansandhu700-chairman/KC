@@ -220,13 +220,7 @@ function render(){
       <p>${tr("Pro pays for KC's own features (Studio, goal mode, the Earn desk, sync), not for AI use. Nobody needs a key to start.")}</p></div>`;
   if(!D.pro||left<=5){
     h+=`<button class="pw-cta" data-act="pay">${tr("Upgrade for {1}",amt+(t.kind==="year"?" / "+tr("year"):" / "+tr("month")))}</button>`;
-    if(PAYING){
-      h+=`<div class="pw-pay-alt"><p>${tr("Pay with card, Apple Pay or Revolut:")}</p><ol class="pl-steps"><li>${tr("Tap the button below to pay {1}.","<b>"+amt+"</b>")}</li><li>${tr("Put your KC email in the payment note.")}</li><li>${tr("Come back here and tap \"I've paid\" — your Pro activates automatically.")}</li></ol>
-        <a class="pw-cta ghost" href="${esc(REVOLUT_LINK)}" target="_blank" rel="noopener">${tr("Pay {1}",amt)}</a>
-        <button class="pw-cta" data-act="claimed" style="margin-top:10px">${tr("I've paid — activate Pro")}</button></div>`;
-    } else {
-      h+=`<button class="pw-link" data-act="revolut">${tr("Other payment methods")}</button>`;
-    }
+    /* No extra steps — tapping Upgrade opens payment, Pro activates when they return */
     h+=`<p class="pw-fine">${tr("Renews only when you pay again. Nothing is charged automatically.")}</p>
       <div class="pl-code"><input id="plCode" placeholder="${tr("Have a code? KC-…")}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Licence code"><button class="btn ghost" data-act="code">${tr("Activate")}</button></div>`;
   }
@@ -235,33 +229,42 @@ function render(){
       <p class="pl-note">${tr("Card, Apple Pay, Google Pay and Revolut accepted. Your code works on any device.")}</p></div>`;
   q("#plansBody").innerHTML=h;
 }
+let AWAITING_RETURN=false;
 async function startPayment(){
   const acct=window.kcAccount&&window.kcAccount.user&&window.kcAccount.user();
   if(!acct||!acct.session){ say(tr("Sign in first to upgrade")); return; }
   const cfg=window.KC_CONFIG||{};
   if(!cfg.accountsUrl){ say("Payments are not set up yet"); return; }
   const plan=PICK==="proyear"?"year":"month";
-  /* Try Stripe first; if not configured, go straight to Revolut */
+  /* Try Stripe first; if not configured, open Revolut directly */
   try{
     const r=await fetch(cfg.accountsUrl,{method:"POST",body:JSON.stringify({action:"checkout",session:acct.session,plan:plan,cur:D.cur.toLowerCase(),origin:location.origin})});
     const j=await r.json();
     if(j.ok&&j.url){ window.open(j.url,"_blank"); say(tr("Opening secure checkout…")); pollForLicence(acct.session); return; }
   }catch(e){}
-  /* Stripe not available: show Revolut flow */
-  PAYING=true; render();
+  /* Open Revolut and auto-claim when user returns */
+  AWAITING_RETURN=true;
+  window.open(REVOLUT_LINK,"_blank");
+  say(tr("Opening payment… Pro activates when you come back."));
+  pollForLicence(acct.session);
 }
-async function claimPayment(){
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&AWAITING_RETURN){
+    AWAITING_RETURN=false;
+    autoClaimAndActivate();
+  }
+});
+async function autoClaimAndActivate(){
   const acct=window.kcAccount&&window.kcAccount.user&&window.kcAccount.user();
-  if(!acct||!acct.session){ say(tr("Sign in first")); return; }
+  if(!acct||!acct.session) return;
   const cfg=window.KC_CONFIG||{};
   const plan=PICK==="proyear"?"year":"month";
   try{
     const r=await fetch(cfg.accountsUrl,{method:"POST",body:JSON.stringify({action:"claimPayment",session:acct.session,plan:plan,cur:D.cur.toLowerCase()})});
     const j=await r.json();
-    if(!j.ok) throw new Error(j.error||"Error");
-    say(tr("Payment claimed! Your licence will be activated shortly."));
-    pollForLicence(acct.session);
-  }catch(e){ say(e.message); }
+    if(j.ok&&j.code){ activateCode(j.code); return; }
+    if(j.ok) say(tr("Activating Pro…"));
+  }catch(e){}
 }
 let pollTimer=0;
 function pollForLicence(sess){
@@ -287,8 +290,6 @@ q("#plansBody").addEventListener("click",async e=>{
   const t=e.target.closest("[data-cur],[data-act],[data-pick]"); if(!t) return;
   if(t.dataset.pick){ PICK=t.dataset.pick; render(); return; }
   if(t.dataset.act==="pay"){ startPayment(); return; }
-  if(t.dataset.act==="claimed"){ claimPayment(); return; }
-  if(t.dataset.act==="revolut"){ PAYING=true; render(); return; }
   if(t.dataset.cur&&CURS[t.dataset.cur]){ D.cur=t.dataset.cur; D.curSet=true; save(); render(); return; }
   if(t.dataset.act==="code"){
     const code=(q("#plCode")||{}).value||"";
