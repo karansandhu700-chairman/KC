@@ -6,9 +6,17 @@
 <script src="i18n.js?v=9"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>KC – Free AI assistant on your phone, in any language</title>
-<meta name="description" content="Chat and build from your phone with your own API keys. No credits, no markup, no subscription for the models — you pay the provider directly, or use the free ones.">
-<meta name="theme-color" content="#0a0907">
+<title>Key Chat — Free AI Assistant | 40+ Models, 15 Agents, No Signup</title>
+<meta name="description" content="Free AI assistant with 40+ models, 15 agents, file creation (PDF, Word, Excel), image generation, voice chat, web search, and code builder. No signup. Your data stays on your phone. Bring your own API keys or use free models.">
+<meta name="theme-color" content="#070a11">
+<meta name="keywords" content="AI assistant, free AI, ChatGPT alternative, AI agents, PDF creator, AI image generator, voice chat AI, no signup AI, privacy AI, mobile AI app">
+<meta property="og:title" content="Key Chat — Free AI Assistant">
+<meta property="og:description" content="40+ AI models, 15 agents, file creation, image generation. Free. No signup. Private.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://keychat.app">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Key Chat — Free AI Assistant">
+<meta name="twitter:description" content="40+ AI models, 15 agents, file creation, image generation. Free. No signup. Private.">
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1006,7 +1014,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
           <button class="send" id="sendBtn" aria-label="Send" disabled><svg viewBox="0 0 24 24" id="sendIco"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
         </div>
       </div>
-      <div class="fine">Free models can make mistakes. Check important answers. <button class="helplink" id="helpBtn">What can KC do?</button></div>
+      <div class="fine"><span id="usageHint"></span>Free models can make mistakes. Check important answers. <button class="helplink" id="helpBtn">What can KC do?</button></div>
     </div>
     <input type="file" id="file" class="hidden" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.xml,.log,.docx,.js,.ts,.py">
   </main>
@@ -1849,6 +1857,13 @@ async function send(override){
   if(busy){ busy.abort(); return; }
   const text=(override ?? $("#input").value).trim();
   if(!text && !pendingAtt.length) return;
+  /* ── Usage limits ── */
+  const plan=window.kcPlan;
+  if(plan){
+    const imageIntent=(typeof imageOn!=="undefined"&&imageOn&&text);
+    const kind=imageIntent?"image":"chat";
+    if(!plan.useOrWall(kind)) return;
+  }
   const c=ensureChat(text||pendingAtt[0]?.name);
   if(editIdx!=null && c.msgs[editIdx]){ const old=c.msgs[editIdx]; c.msgs.splice(editIdx); if(!pendingAtt.length && old.att) pendingAtt=old.att; }
   cancelEdit();
@@ -1863,7 +1878,21 @@ async function send(override){
   if(compareMode){ compareMode=false; await compareAnswer(c); return; }
   const want = (imageOn && text) ? {tool:"image",prompt:text}
              : (window.KCTools ? KCTools.intent(text,{hasImage,imageNow}) : {tool:"chat"});
+  /* Gate file/agent/tool generation */
+  if(plan && want && want.tool){
+    const toolKind=want.tool==="image"?"image":(["pdf","docx","xlsx","csv","zip"].includes(want.tool)?"file":null);
+    if(toolKind && !plan.useOrWall(toolKind)) return;
+  }
   await answer(c, want);
+  updateUsageHint();
+}
+function updateUsageHint(){
+  const el=$("#usageHint"); if(!el) return;
+  const plan=window.kcPlan; if(!plan||plan.pro()){ el.textContent=""; return; }
+  const left=plan.limitLeft("chat");
+  if(left<=5&&left>0) el.textContent=left+" messages left today. ";
+  else if(left<=0) el.innerHTML='<a href="#" onclick="kcPlan.open();return false" style="color:var(--accent)">Daily limit reached — upgrade</a> ';
+  else el.textContent="";
 }
 async function compareAnswer(c){
   const ai={role:"assistant",content:"",tool:"compare-models"}; c.msgs.push(ai); c.updated=Date.now(); renderAll();
@@ -2141,6 +2170,13 @@ async function answer(c, want){
     compare:"compare",analyse:"analyse","analyze":"analyse"};
   if(ai.act && T[ai.act.tool] && !W.fromAct){ const a=ai.act; delete ai.act; save(); await answer(c,{tool:T[a.tool],prompt:a.prompt,fromAct:true}); }
   if(ai.content && !ai.error && W.tool==="chat") suggestFollowUps(ai.content, c);
+  /* Soft upgrade nudge when running low */
+  const _p=window.kcPlan;
+  if(_p&&!_p.pro()){
+    const chatLeft=_p.limitLeft("chat");
+    if(chatLeft===5) toast("5 messages left today — upgrade for unlimited");
+    else if(chatLeft===1) toast("Last free message for today");
+  }
 }
 async function suggestFollowUps(text, c){
   try{
@@ -2612,6 +2648,17 @@ $("#dismissInstall").onclick=()=>{ S.noInstall=true; save(); $("#installBanner")
      the offline path testable instead of only existing in production. */
   if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")) navigator.serviceWorker.register("sw.js").catch(()=>{});
   renderAll();
+  setTimeout(updateUsageHint,500);
+  /* Ask for notification permission after 3rd chat, once */
+  setTimeout(()=>{
+    if(!("Notification" in window)||Notification.permission!=="default") return;
+    const chatCount=Object.keys(S.chats||{}).length;
+    if(chatCount>=3&&!S.notifAsked){
+      S.notifAsked=true; save();
+      toast("Turn on notifications to get AI tips and updates");
+      setTimeout(()=>Notification.requestPermission(),2000);
+    }
+  },5000);
   window.__keychat={get S(){return S;}, PROVIDERS, candidates, isVision, flush, transcribe, generateImage, toast, ready:true};
 })();
 
