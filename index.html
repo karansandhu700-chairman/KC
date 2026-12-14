@@ -2737,6 +2737,13 @@ $("#canvas").addEventListener("click",e=>{
       setTimeout(()=>Notification.requestPermission(),2000);
     }
   },5000);
+  /* Trial day reminders */
+  setTimeout(()=>{
+    const p=window.kcPlan; if(!p) return;
+    if(p.inTrial()&&p.trialDaysLeft()===1) toast("Last day of free Pro trial — upgrade to keep all features");
+    else if(p.inTrial()&&p.trialDaysLeft()===2) toast("2 days left on your free Pro trial");
+    else if(p.trialExpired()) toast("Your Pro trial ended — upgrade for $5/month");
+  },3000);
   window.__keychat={get S(){return S;}, PROVIDERS, candidates, isVision, flush, transcribe, generateImage, toast, ready:true};
 })();
 

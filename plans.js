@@ -67,9 +67,14 @@ async function verify(code){
     return p;
   }catch(e){ return null; }
 }
+/* 3-day free trial: on first launch, D.trialStart is set. Pro is true during the trial. */
+if(!D.trialStart&&!D.lic) { D.trialStart=today(); save(); }
+function trialDaysLeft(){ if(!D.trialStart) return -1; return Math.max(0,3-Math.floor((Date.now()-new Date(D.trialStart+"T00:00:00").getTime())/864e5)); }
+function inTrial(){ return !D.lic&&trialDaysLeft()>0; }
+function trialExpired(){ return D.trialStart&&trialDaysLeft()===0&&!D.lic; }
 /* Pro from the old test buttons is not a licence: it stays off until a stored code verifies. */
-D.pro=false;
-verify(D.lic).then(p=>{ D.pro=!!(p&&!p.expired); D.licFor=p?p.n:""; D.licUntil=p&&p.x||""; D.licExpired=!!(p&&p.expired); D.licYear=!!(p&&p.p==="y"); if(!D.pro) D.sync=false; save(); if(sheet.classList.contains("show")) render(); });
+D.pro=inTrial();
+verify(D.lic).then(p=>{ D.pro=!!(p&&!p.expired)||inTrial(); D.licFor=p?p.n:""; D.licUntil=p&&p.x||""; D.licExpired=!!(p&&p.expired); D.licYear=!!(p&&p.p==="y"); if(!D.pro) D.sync=false; save(); if(sheet.classList.contains("show")) render(); });
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} }
 function say(t){ try{ if(typeof toast==="function") toast(t); }catch(e){} }
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -213,9 +218,15 @@ let PICK="pro", PAYING=false;
 function render(){
   const t=TIERS.find(x=>x.id===PICK)||TIERS[1], amt=money(t), left=daysLeft();
   let h=`<div class="pw-hero"><div class="pw-logo">KC</div><h2>${D.pro&&left>5?tr("You have KC Pro"):tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>`;
-  if(D.pro){
+  if(inTrial()){
+    const tl=trialDaysLeft();
+    h+=`<div class="pw-status${tl<=1?" warn":""}"><b>${tr("Free Pro trial — {1} day(s) left",tl)}</b>
+      <span>${tr("You have full Pro access. Upgrade before the trial ends to keep all features.")}</span></div>`;
+  } else if(D.pro&&D.lic){
     h+=`<div class="pw-status${left<=5?" warn":""}"><b>${left<=5?tr("Pro ends on {1}.",esc(D.licUntil)):tr("You have Pro")}</b>
       <span>${tr("Licensed to {1}. Thank you.",esc(D.licFor||"you"))}${D.licUntil&&left>5?" "+tr("Pro until {1}.",esc(D.licUntil)):""}${left<=5?" "+tr("Pay again to keep it."):""}</span></div>`;
+  } else if(trialExpired()){
+    h+=`<div class="pw-status warn"><b>${tr("Your free trial has ended.")}</b><span>${tr("Upgrade to Pro to keep Studio, Earn desk, and unlimited usage.")}</span></div>`;
   } else if(D.licExpired){
     h+=`<div class="pw-status warn"><b>${tr("Your Pro has ended.")}</b><span>${tr("Pay again to keep it.")}</span></div>`;
   }
@@ -223,7 +234,7 @@ function render(){
     const u=k=>usedToday(k), lim=FREE_LIMITS;
     h+=`<div class="pl-use"><div><b>${u("chat")}/${lim.chat}</b><span>${tr("Messages")}</span></div><div><b>${u("file")}/${lim.file}</b><span>${tr("Files")}</span></div><div><b>${u("agent")}/${lim.agent}</b><span>${tr("Agents")}</span></div><div><b>${u("image")}/${lim.image}</b><span>${tr("Images")}</span></div></div>`;
   }
-  if(!D.pro||left<=5) h+=`<div class="pw-seg" role="tablist">
+  if(inTrial()||!D.pro||left<=5) h+=`<div class="pw-seg" role="tablist">
       <button data-pick="pro" class="${PICK==="pro"?"on":""}">${tr("Monthly")}</button>
       <button data-pick="proyear" class="${PICK==="proyear"?"on":""}">${tr("Yearly")} <i>${tr("2 months free")}</i></button></div>`;
   h+=`<div class="pw-table"><div class="pw-row pw-head"><span>${tr("Features")}</span><span>${tr("Free")}</span><span class="pro">Pro</span></div>
@@ -233,7 +244,7 @@ function render(){
       <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free keys")}</b>${tr("Google, Groq and others give free API keys. Paste one in Settings for faster models.")}</div></div>
       <div class="pw-ai-row"><span class="dot y"></span><div><b>${tr("Paid models")}</b>${tr("Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.")}</div></div>
       <p>${tr("Pro pays for the app, not for AI usage. That is why it costs so little.")}</p></div>`;
-  if(!D.pro||left<=5){
+  if(inTrial()||!D.pro||left<=5){
     if(PAYING){
       h+=`<div class="pw-pay">
         <div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">
@@ -278,5 +289,5 @@ document.addEventListener("click",e=>{
 /* Studio sends unlicensed visitors here with #plans. */
 if(location.hash==="#plans") setTimeout(open,0);
 
-window.kcPlan={ pro:()=>D.pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS };
+window.kcPlan={ pro:()=>D.pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:inTrial, trialDaysLeft:trialDaysLeft, trialExpired:trialExpired };
 })();
