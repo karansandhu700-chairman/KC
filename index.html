@@ -157,6 +157,14 @@ header{display:flex;align-items:center;justify-content:space-between;padding:cal
 .share-link-box{display:flex;gap:8px;align-items:center;margin:8px 0}
 .share-link-box input{flex:1;font-size:13px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
 .share-link-box button{padding:8px 16px;border-radius:10px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:13px;white-space:nowrap}
+/* Canvas editing panel */
+#canvas .card{height:min(94dvh,900px);display:flex;flex-direction:column}
+#canvas .canvas-edit{flex:1;min-height:0;overflow-y:auto;padding:12px;font-size:15px;line-height:1.65;white-space:pre-wrap;outline:none;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}
+#canvas .canvas-bar{display:flex;gap:8px;padding:8px 0;flex-shrink:0}
+#canvas .canvas-bar input{flex:1;min-width:0;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:inherit}
+#canvas .canvas-bar button{padding:10px 18px;border-radius:12px;background:var(--accent);color:var(--accentText);border:none;font-weight:600;font-size:14px;white-space:nowrap}
+.canvas-actions{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}
+.canvas-actions button{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--hover);font-size:12.5px;color:inherit}
 .trail div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .composer{padding:6px 12px calc(var(--safeB) + 10px)}
 .box{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:8px}
@@ -1111,6 +1119,12 @@ html[data-light] #kcCreateHub .kc-create-shell {
   <button class="btn" id="rcOk" style="min-width:200px;border-radius:999px;padding:13px"></button>
   <button class="lnk" id="rcErase">I lost the code too. Erase the app.</button><button class="lnk" id="rcBack">Back</button></div>
 <div class="sheet" id="helpSheet"><div class="card"><h3 style="margin:0 0 14px">What can KC do?</h3><div class="helpg"><b>Chat with AI</b> — Talk to 40+ models including GPT, Claude, Gemini, Llama, Mistral. Free models built in, or bring your own API key for premium models.</div><div class="helpg"><b>15 AI Agents</b> — Marketing, Sales, Content Creator, Business Planner, Developer, Designer, Analyst, Legal, HR, Finance, Social Media, SEO, Email Writer, Translator, Tutor.</div><div class="helpg"><b>Create Images</b> — Generate images with FLUX (free), DALL-E, Gemini Imagen, xAI Aurora.</div><div class="helpg"><b>Create Files</b> — Word docs, Excel spreadsheets, PDFs, PowerPoint, HTML pages. Download or share.</div><div class="helpg"><b>Web Search</b> — AI searches the web in real time for current info.</div><div class="helpg"><b>Code Builder</b> — Build full apps with HTML/CSS/JS. Live preview.</div><div class="helpg"><b>Deep Research</b> — Plans 8-10 searches, reads sources, writes cited reports.</div><div class="helpg"><b>Study Tutor</b> — /study mode: explains topics, makes flashcards, quizzes you.</div><div class="helpg"><b>Photo Editing</b> — Background removal, filters. Uses MediaPipe on-device.</div><div class="helpg"><b>Read Files</b> — Upload and read PDF, Word, Excel, images.</div><div class="helpg"><b>Voice Chat</b> — Talk to AI with your voice.</div><div class="helpg"><b>Resume Builder</b> — 5 professional templates. Export as PDF.</div><div class="helpg"><b>Earn CRM</b> — Track freelance clients, invoices, payments.</div><div class="helpg"><b>Connected Apps</b> — Connect to external tools via MCP.</div><div class="helpg"><b>Memory</b> — AI remembers your preferences across chats.</div><div class="helpg"><b>Offline Mode</b> — Works offline as a PWA.</div><div class="helpg"><b>Own Keys</b> — Bring your own API keys. Your models, your privacy.</div><div class="helpg"><b>Privacy</b> — No account needed. Everything on your device. AES-256 encrypted vault.</div><button class="btn ghost" onclick="this.closest('.sheet').classList.remove('show')" style="margin-top:8px">Close</button></div></div>
+<div class="sheet" id="canvas" data-size="full"><div class="card">
+  <div class="hd"><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b id="canvasTitle">Canvas</b><span style="display:flex;gap:4px"><button class="iconbtn" id="canvasCopy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span></div>
+  <div class="canvas-actions"><button data-canvas-act="shorter">Make shorter</button><button data-canvas-act="longer">Expand</button><button data-canvas-act="simpler">Simplify</button><button data-canvas-act="professional">More professional</button><button data-canvas-act="fix">Fix grammar</button></div>
+  <div class="canvas-edit" id="canvasEdit" contenteditable="true"></div>
+  <div class="canvas-bar"><input id="canvasPrompt" placeholder="Ask AI to edit this…"><button id="canvasAsk">Revise</button></div>
+</div></div>
 <div class="sheet" id="artSheet"><div class="card" style="height:min(92dvh,900px)">
   <div class="hd"><button class="iconbtn" id="artBack" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="artTitle">Page</b><span style="display:flex;gap:4px"><button class="iconbtn" id="artCopy" aria-label="Copy code"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button class="iconbtn" id="artDl" aria-label="Download HTML"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></span></div>
   <div class="bd" style="display:flex;flex-direction:column;gap:10px;height:calc(100% - 60px)">
@@ -1818,7 +1832,8 @@ function msgHtml(m,i,last){
   else body=`<div class="b">${md(m.content)}</div>${mailBtns(m)}${metaHtml(m)}`;
   const asChat = (m.tool && m.tool!=="chat" && !m.error) ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
   const starred=m.starred?'style="color:var(--accent)"':"";
-  const acts=`<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content?`<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>`:""}<button data-share="${i}" aria-label="Share">${I.share}</button><button data-star="${i}" aria-label="Bookmark" ${starred}>★</button>${last?`<button data-regen aria-label="Try again">${I.regen}</button>`:""}</div>`;
+  const canvasBtn=m.content&&m.content.length>50?`<button data-canvas="${i}" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>`:"";
+  const acts=`<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content?`<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>`:""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" ${starred}>★</button>${last?`<button data-regen aria-label="Try again">${I.regen}</button>`:""}</div>`;
   return `<div class="msg ai" data-i="${i}">${body}${asChat}${m.error?"":artCards(m,i)}${acts}</div>`;
 }
 /* Email replies: open the phone's own mail app (or Gmail) with the message filled in. The user sends it. */
@@ -2605,6 +2620,7 @@ document.addEventListener("click",async e=>{
   const ar=t.closest("[data-art]"); if(ar){ const [ai,ak]=ar.dataset.art.split(":"); openArtifact(+ai,+ak); return; }
   const sp=t.closest("[data-speak]"); if(sp){ speak(+sp.dataset.speak); return; }
   const st2=t.closest("[data-star]"); if(st2){ const m=curChat()?.msgs[+st2.dataset.star]; if(m){m.starred=!m.starred;save();renderAll();toast(m.starred?"Bookmarked":"Unbookmarked");} return; }
+  const cv=t.closest("[data-canvas]"); if(cv){ openCanvas(+cv.dataset.canvas); return; }
   const sh=t.closest("[data-share]"); if(sh){ shareMsg(+sh.dataset.share); return; }
   const ed=t.closest("[data-edit]"); if(ed){ if(busy) return; const i=+ed.dataset.edit, m=curChat()?.msgs[i]; if(!m) return;
     editIdx=i; input.value=m.content||""; $("#editing").classList.remove("hidden"); autosize(); updateSend(); input.focus(); return; }
@@ -2647,6 +2663,61 @@ document.addEventListener("drop",e=>{ e.preventDefault(); if(e.dataTransfer.file
 input.addEventListener("paste",e=>{ const f=[...(e.clipboardData?.files||[])]; if(f.length){ e.preventDefault(); addFiles(f); } });
 document.addEventListener("visibilitychange",()=>{ if(document.hidden){ flush(); if(rec) rec.stop(); } });
 $("#dismissInstall").onclick=()=>{ S.noInstall=true; save(); $("#installBanner").classList.add("hidden"); };
+
+/* ── Canvas: edit AI output inline ── */
+let canvasIdx=null;
+function openCanvas(i){
+  const c=curChat(); if(!c||!c.msgs[i]) return;
+  const m=c.msgs[i];
+  canvasIdx=i;
+  $("#canvasEdit").innerText=m.content||"";
+  $("#canvasTitle").textContent=m.tool==="chat"?"Canvas":"Canvas — "+m.tool;
+  openSheet("#canvas");
+}
+$("#canvasCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText($("#canvasEdit").innerText); toast("Copied"); }catch{} };
+$("#canvas").addEventListener("click",async e=>{
+  const act=e.target.closest("[data-canvas-act]");
+  if(!act) return;
+  const instruction=act.dataset.canvasAct;
+  const text=$("#canvasEdit").innerText;
+  if(!text) return;
+  const prompts={shorter:"Make this shorter and more concise. Keep the key points:\n\n",longer:"Expand this with more detail and examples:\n\n",simpler:"Simplify this for a wider audience. Use plain language:\n\n",professional:"Rewrite this in a more professional tone:\n\n",fix:"Fix any grammar, spelling, or punctuation errors. Keep the meaning:\n\n"};
+  const system=prompts[instruction]||"Edit this text: ";
+  act.textContent="Working…"; act.disabled=true;
+  try{
+    const api=[{role:"user",content:system+text}];
+    const r=await routeChat(api,{vision:false,search:false},null,null);
+    if(r.text) $("#canvasEdit").innerText=r.text;
+  }catch(err){ toast(err.message||"Error"); }
+  act.textContent={shorter:"Make shorter",longer:"Expand",simpler:"Simplify",professional:"More professional",fix:"Fix grammar"}[instruction]||instruction;
+  act.disabled=false;
+});
+$("#canvasAsk").onclick=async()=>{
+  const prompt=$("#canvasPrompt").value.trim();
+  const text=$("#canvasEdit").innerText;
+  if(!prompt||!text) return;
+  const btn=$("#canvasAsk"); btn.textContent="Working…"; btn.disabled=true;
+  try{
+    const api=[{role:"user",content:prompt+"\n\nHere is the text to edit:\n\n"+text}];
+    const r=await routeChat(api,{vision:false,search:false},null,null);
+    if(r.text) $("#canvasEdit").innerText=r.text;
+    $("#canvasPrompt").value="";
+  }catch(err){ toast(err.message||"Error"); }
+  btn.textContent="Revise"; btn.disabled=false;
+};
+$("#canvasPrompt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("#canvasAsk").click(); } });
+/* Save canvas edits back to the message */
+$("#canvas").addEventListener("click",e=>{
+  if(e.target===e.currentTarget||e.target.closest("[data-close]")){
+    if(canvasIdx!=null){
+      const c=curChat(); if(c&&c.msgs[canvasIdx]){
+        const newText=$("#canvasEdit").innerText;
+        if(newText!==c.msgs[canvasIdx].content){ c.msgs[canvasIdx].content=newText; c.updated=Date.now(); save(); renderAll(); toast("Changes saved"); }
+      }
+      canvasIdx=null;
+    }
+  }
+});
 
 (async()=>{
   await load();
