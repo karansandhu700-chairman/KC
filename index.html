@@ -2737,6 +2737,14 @@ $("#canvas").addEventListener("click",e=>{
       setTimeout(()=>Notification.requestPermission(),2000);
     }
   },5000);
+  /* Rating prompt after 10 chats */
+  setTimeout(()=>{
+    const chatCount=Object.keys(S.chats||{}).length;
+    if(chatCount>=10&&!S.ratingAsked){
+      S.ratingAsked=true; save();
+      toast("Enjoying Key Chat? Share it with someone who needs free AI");
+    }
+  },8000);
   /* Trial day reminders */
   setTimeout(()=>{
     const p=window.kcPlan; if(!p) return;

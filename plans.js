@@ -246,10 +246,12 @@ function render(){
       <p>${tr("Pro pays for the app, not for AI usage. That is why it costs so little.")}</p></div>`;
   if(inTrial()||!D.pro||left<=5){
     if(PAYING){
+      const stripeUrl=STRIPE_LINKS[PICK]||STRIPE_LINKS.pro;
+      const stripeReady=stripeUrl&&!stripeUrl.includes("REPLACE_WITH");
       h+=`<div class="pw-pay">
-        <div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">
-          <a class="pw-cta" href="${esc(STRIPE_LINKS[PICK]||STRIPE_LINKS.pro)}" target="_blank" rel="noopener" style="background:var(--accent);color:var(--accentText)">${tr("Pay {1} with Card / Apple Pay / Google Pay",amt)}</a>
-          <a class="pw-cta" href="${esc(REVOLUT_LINK)}" target="_blank" rel="noopener" style="background:var(--hover);color:inherit;border:1px solid var(--line)">${tr("Pay {1} with Revolut",amt)}</a>
+        <div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">`;
+      if(stripeReady) h+=`<a class="pw-cta" href="${esc(stripeUrl)}" target="_blank" rel="noopener" style="background:var(--accent);color:var(--accentText)">${tr("Pay {1} with Card / Apple Pay / Google Pay",amt)}</a>`;
+      h+=`<a class="pw-cta" href="${esc(REVOLUT_LINK)}" target="_blank" rel="noopener" style="${stripeReady?"background:var(--hover);color:inherit;border:1px solid var(--line)":"background:var(--accent);color:var(--accentText)"}">${tr("Pay {1} with Revolut",amt)}</a>
         </div>
         <ol class="pl-steps"><li>${tr("After payment, your licence code arrives by email within 24 hours.")}</li><li>${tr("Paste the code below to activate Pro.")}</li></ol></div>`;
     } else {
