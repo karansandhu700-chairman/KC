@@ -1048,6 +1048,12 @@ html[data-light] #kcCreateHub .kc-create-shell {
       <div class="sec" style="margin-top:0">Instructions for every chat</div>
     <textarea class="field" id="sysPrompt" rows="3" placeholder="e.g. Answer briefly. I'm based in India."></textarea>
       <div class="hint">KC follows these in every new reply.</div>
+      <div class="sec">Response length</div>
+      <select class="field" id="respLength" style="padding:10px 14px;border-radius:12px;font-size:14px">
+        <option value="short">Short — 1-3 sentences</option>
+        <option value="normal" selected>Normal — balanced</option>
+        <option value="detailed">Detailed — thorough with examples</option>
+      </select>
     </div>
     <div class="spage" data-page="voice">
       <div class="sec" style="margin-top:0">Read aloud voice</div>
@@ -1801,7 +1807,8 @@ function msgHtml(m,i,last){
   else if(m.tool==="compare-models" && m.content){ const parts=m.content.split(/\n\n---\n\n/); body=parts.length>1?`<div class="compare-panel">${parts.map(p=>{const h=p.match(/^\*\*(.+?)\*\*/); return `<div class="compare-card"><h4>${h?esc(h[1]):"Model"}</h4><div class="b">${md(p.replace(/^\*\*.+?\*\*:?\s*/,""))}</div></div>`;}).join("")}</div>${metaHtml(m)}`:`<div class="b">${md(m.content)}</div>${metaHtml(m)}`; }
   else body=`<div class="b">${md(m.content)}</div>${mailBtns(m)}${metaHtml(m)}`;
   const asChat = (m.tool && m.tool!=="chat" && !m.error) ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
-  const acts=`<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content?`<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>`:""}<button data-share="${i}" aria-label="Share">${I.share}</button>${last?`<button data-regen aria-label="Try again">${I.regen}</button>`:""}</div>`;
+  const starred=m.starred?'style="color:var(--accent)"':"";
+  const acts=`<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content?`<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>`:""}<button data-share="${i}" aria-label="Share">${I.share}</button><button data-star="${i}" aria-label="Bookmark" ${starred}>★</button>${last?`<button data-regen aria-label="Try again">${I.regen}</button>`:""}</div>`;
   return `<div class="msg ai" data-i="${i}">${body}${asChat}${m.error?"":artCards(m,i)}${acts}</div>`;
 }
 /* Email replies: open the phone's own mail app (or Gmail) with the message filled in. The user sends it. */
@@ -2338,7 +2345,7 @@ function renderSettings(){
     const on=ids.filter(configured).length;
     return `<details class="grp" data-g="${g}" ${q||openGroups.has(g)?"open":""}><summary>${label}<small>${on}/${ids.length} ready</small></summary>${ids.map(provHtml).join("")}</details>`;
   }).join("") || `<div class="hint">No provider matches. Use "Custom endpoint" for any OpenAI-style server.</div>`;
-  $("#sysPrompt").value=S.system; $("#relayUrl").value=S.relay.url; $("#relayToken").value=S.relay.token; fillVoices();
+  $("#sysPrompt").value=S.system; $("#respLength").value=S.responseLength||"normal"; $("#relayUrl").value=S.relay.url; $("#relayToken").value=S.relay.token; fillVoices();
   $("#relayStatus").textContent = S.relay.url ? (S.relay.ok?"Relay connected.":S.relay.err||"Relay saved.") : "";
   if(navigator.storage?.estimate) navigator.storage.estimate().then(e=>{ $("#storageInfo").textContent=`Stored on this device: ${(e.usage/1048576).toFixed(1)} MB${useIDB?"":" (basic storage mode)"}.`; });
 }
@@ -2480,6 +2487,7 @@ $("#platinumRouting").onclick=()=>{ $("#platinum").classList.remove("show"); ren
 $("#platinumHealth").onclick=()=>{ $("#platinum").classList.remove("show"); renderRouting(); openSheet("#routing"); setTimeout(()=>document.querySelector("#kcNativeHealth")?.scrollIntoView({behavior:"smooth",block:"center"}),0); };
 $("#routeBtn").onclick=()=>popMenu([...["instant","balanced","deep"].map(k=>({label:SPEED[k].label,sub:SPEED_HINT[k],on:(S.speed||"balanced")===k,fn:()=>{ setSpeed(k); toast("Speed: "+SPEED[k].label); }})),{label:"Choose model…",sub:"Auto, Priority, or one fixed model",fn:()=>{ renderRouting(); openSheet("#routing"); }}],true);
 $("#sysPrompt").onchange=e=>{ S.system=e.target.value; save(); };
+$("#respLength").onchange=e=>{ S.responseLength=e.target.value; save(); };
 $("#voiceSel").onchange=e=>{ S.voice=e.target.value; save(); };
 $("#relaySave").onclick=testRelay;
 $("#provList").addEventListener("toggle",e=>{ const g=e.target.closest?.(".grp"); if(g&&e.target===g){ g.open?openGroups.add(g.dataset.g):openGroups.delete(g.dataset.g); } },true);
@@ -2553,6 +2561,7 @@ document.addEventListener("click",async e=>{
   const cp=t.closest("[data-copy]"); if(cp){ const m=curChat()?.msgs[+cp.dataset.copy]; try{ await navigator.clipboard.writeText(m.content||m.prompt||m.error||""); toast("Copied"); }catch{ toast("Couldn't copy"); } return; }
   const ar=t.closest("[data-art]"); if(ar){ const [ai,ak]=ar.dataset.art.split(":"); openArtifact(+ai,+ak); return; }
   const sp=t.closest("[data-speak]"); if(sp){ speak(+sp.dataset.speak); return; }
+  const st2=t.closest("[data-star]"); if(st2){ const m=curChat()?.msgs[+st2.dataset.star]; if(m){m.starred=!m.starred;save();renderAll();toast(m.starred?"Bookmarked":"Unbookmarked");} return; }
   const sh=t.closest("[data-share]"); if(sh){ shareMsg(+sh.dataset.share); return; }
   const ed=t.closest("[data-edit]"); if(ed){ if(busy) return; const i=+ed.dataset.edit, m=curChat()?.msgs[i]; if(!m) return;
     editIdx=i; input.value=m.content||""; $("#editing").classList.remove("hidden"); autosize(); updateSend(); input.focus(); return; }
@@ -2580,6 +2589,15 @@ document.addEventListener("click",async e=>{
                 : last?.image ? {tool:"image", prompt:(last.prompt||lastUser?.content||"")}
                 : {tool:"chat"};
     answer(c, again); }
+});
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey){
+    if(e.key==="k"){ e.preventDefault(); newChat(); }
+    if(e.key==="/"){ e.preventDefault(); input.focus(); }
+    if(e.key==="."){ e.preventDefault(); if(busy) busy.abort(); }
+    if(e.shiftKey&&e.key==="S"){ e.preventDefault(); setToggle("search",!searchOn); }
+  }
+  if(e.key==="Escape"&&editIdx!=null){ cancelEdit(); input.value=""; autosize(); updateSend(); }
 });
 document.addEventListener("dragover",e=>e.preventDefault());
 document.addEventListener("drop",e=>{ e.preventDefault(); if(e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
@@ -2971,6 +2989,8 @@ $("#helpBtn").onclick=()=>openSheet("#helpSheet");
 /* KC's own tools. Every model is told what KC can do and runs a tool with one action line,
    so no model answers "I can't" for something KC itself does. */
 const SHARPEN="HOW TO WORK: Before answering, work out silently what the person actually wants (the goal), what you already know from this chat (context), what to leave alone (scope) and what a finished answer looks like (done). Then give that finished answer. Do only what was asked, completely. If one missing fact truly blocks you, ask one short question; otherwise make a sensible assumption and say it in one line. Never invent facts, figures or sources.";
+const LENGTH_RULES={short:"BREVITY: Keep every reply under 3 sentences unless the user asked for a list or detailed explanation. No filler.",normal:"",detailed:"DETAIL: Give thorough, comprehensive answers. Include examples, edge cases, and nuances. Explain your reasoning."};
+function lengthRule(){ return LENGTH_RULES[S.responseLength||"normal"]||""; }
 const TOOL_RULE="KEY CHAT TOOLS: You are running inside KC, which has its own tools. Never say you cannot edit photos, make images, make files, search the web, or research websites: KC can. To use a tool, write one short sentence and then, on its own line, exactly [[do: TOOL | details]]. The app runs it and shows the result. Tools:\n- photo: edit the user's most recent photo on this phone. Details say what to do with the background: 'remove', 'white' (or any colour), 'blur', or a scene such as 'beach at sunset'. It changes backgrounds only; it cannot change faces, bodies or clothes.\n- image: create a new picture. Details = a full description.\n- pdf, docx, xlsx, csv, zip: make that file. Details = what it should contain.\n- web-search: search the web for anything. Details = search query.\n- web-read: read and summarise a webpage. Details = the URL.\n- web-scrape: extract specific data from a webpage. Details = URL | what to extract.\n- instagram-search: find Instagram accounts or content. Details = username or keyword.\n- instagram-profile: analyse an Instagram profile. Details = username.\n- youtube-search: find YouTube videos. Details = search query.\n- youtube-channel: analyse a YouTube channel. Details = channel name or URL.\n- youtube-video: analyse a specific YouTube video. Details = video URL or ID.\n- compare: make a detailed comparison. Details = thing A vs thing B.\n- analyse: extract insights from a URL or text. Details = what to analyse.\nUse a tool only when the user wants that result. If the user's wish is unclear, ask one short question instead. For code, write the code in your reply; for a whole project, tell the user to open Code.";
 const ACT_RE=/\[\[do:\s*([a-z][\w-]*)\s*\|\s*([^\]]*)\]\]/i;
 const actStrip=t=>(t||"").replace(/\n?\[\[do:\s*[a-z][\w-]*[^\]]*\]\]/gi,"").replace(/\n?\[\[do:?\s*[a-z][\w-]*[^\]]*$/i,"");
@@ -3033,7 +3053,7 @@ function chiefSystem(msgs){ const parts=[], off=curChat()?.plugOff||[];
   if(libAuto){ parts.push("SKILL FROM KEY CHAT'S LIBRARY ("+libAuto.name+(libAuto.licence?", "+libAuto.licence:"")+"). Follow it where it fits this request:\n"+libAuto.text); lastSkills=lastSkills.concat(libAuto.name); }
   if(S.system.trim()) parts.push(S.system.trim());
   if((S.memory||[]).length) parts.push("WHAT YOU KNOW ABOUT THE USER (from earlier chats):\n- "+S.memory.join("\n- "));
-  parts.push(SHARPEN); parts.push(MEM_RULE); parts.push(TOOL_RULE); parts.push(LANG_RULE); return parts.join("\n\n"); }
+  parts.push(SHARPEN); const lr=lengthRule(); if(lr) parts.push(lr); parts.push(MEM_RULE); parts.push(TOOL_RULE); parts.push(LANG_RULE); return parts.join("\n\n"); }
 /* KC is for everyone: answer in the language the user writes in, whatever it is. */
 const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their latest message in, and in the same script (Arabic in Arabic script, Hinglish in Latin letters, and so on). If they mix languages, mirror their mix. Switch only when they ask you to. Files, emails and documents you write follow the same rule unless the user names another language.";
 (function(){ const rd=(d,o,n)=>{ let v=0; for(let i=n-1;i>=0;i--) v=v*256+d[o+i]; return v; };
