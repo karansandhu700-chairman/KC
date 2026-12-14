@@ -223,8 +223,9 @@ function render(){
   if(!D.pro||left<=5){
     h+=`<button class="pw-cta" data-act="pay">${tr("Upgrade for {1}",amt+(t.kind==="year"?" / "+tr("year"):" / "+tr("month")))}</button>`;
     if(PAYING){
-      h+=`<div class="pw-pay-alt"><p>${tr("Or pay with Revolut:")}</p><ol class="pl-steps"><li>${tr("Pay {1} on Revolut (card, Apple Pay or Revolut).","<b>"+amt+"</b>")}</li><li>${tr("Put your email in the payment note.")}</li><li>${tr("Your licence code arrives by email, usually within 24 hours. Paste it below.")}</li></ol>
-        <a class="pw-cta ghost" href="${esc(REVOLUT_LINK)}" target="_blank" rel="noopener">${tr("Pay {1} with Revolut",amt)}</a></div>`;
+      h+=`<div class="pw-pay-alt"><p>${tr("Pay with card, Apple Pay or Revolut:")}</p><ol class="pl-steps"><li>${tr("Tap the button below to pay {1}.","<b>"+amt+"</b>")}</li><li>${tr("Put your KC email in the payment note.")}</li><li>${tr("Come back here and tap \"I've paid\" — your Pro activates automatically.")}</li></ol>
+        <a class="pw-cta ghost" href="${esc(REVOLUT_LINK)}" target="_blank" rel="noopener">${tr("Pay {1}",amt)}</a>
+        <button class="pw-cta" data-act="claimed" style="margin-top:10px">${tr("I've paid — activate Pro")}</button></div>`;
     } else {
       h+=`<button class="pw-link" data-act="revolut">${tr("Other payment methods")}</button>`;
     }
@@ -236,20 +237,33 @@ function render(){
       <p class="pl-note">${tr("Card, Apple Pay, Google Pay and Revolut accepted. Your code works on any device.")}</p></div>`;
   q("#plansBody").innerHTML=h;
 }
-async function stripeCheckout(){
+async function startPayment(){
   const acct=window.kcAccount&&window.kcAccount.user&&window.kcAccount.user();
   if(!acct||!acct.session){ say(tr("Sign in first to upgrade")); return; }
   const cfg=window.KC_CONFIG||{};
   if(!cfg.accountsUrl){ say("Payments are not set up yet"); return; }
   const plan=PICK==="proyear"?"year":"month";
+  /* Try Stripe first; if not configured, go straight to Revolut */
   try{
     const r=await fetch(cfg.accountsUrl,{method:"POST",body:JSON.stringify({action:"checkout",session:acct.session,plan:plan,cur:D.cur.toLowerCase(),origin:location.origin})});
     const j=await r.json();
-    if(!j.ok) throw new Error(j.error||"Payment error");
-    window.open(j.url,"_blank");
-    say(tr("Opening secure checkout…"));
+    if(j.ok&&j.url){ window.open(j.url,"_blank"); say(tr("Opening secure checkout…")); pollForLicence(acct.session); return; }
+  }catch(e){}
+  /* Stripe not available: show Revolut flow */
+  PAYING=true; render();
+}
+async function claimPayment(){
+  const acct=window.kcAccount&&window.kcAccount.user&&window.kcAccount.user();
+  if(!acct||!acct.session){ say(tr("Sign in first")); return; }
+  const cfg=window.KC_CONFIG||{};
+  const plan=PICK==="proyear"?"year":"month";
+  try{
+    const r=await fetch(cfg.accountsUrl,{method:"POST",body:JSON.stringify({action:"claimPayment",session:acct.session,plan:plan,cur:D.cur.toLowerCase()})});
+    const j=await r.json();
+    if(!j.ok) throw new Error(j.error||"Error");
+    say(tr("Payment claimed! Your licence will be activated shortly."));
     pollForLicence(acct.session);
-  }catch(e){ say(e.message); PAYING=true; render(); }
+  }catch(e){ say(e.message); }
 }
 let pollTimer=0;
 function pollForLicence(sess){
@@ -274,7 +288,8 @@ function activateCode(code){
 q("#plansBody").addEventListener("click",async e=>{
   const t=e.target.closest("[data-cur],[data-act],[data-pick]"); if(!t) return;
   if(t.dataset.pick){ PICK=t.dataset.pick; render(); return; }
-  if(t.dataset.act==="pay"){ stripeCheckout(); return; }
+  if(t.dataset.act==="pay"){ startPayment(); return; }
+  if(t.dataset.act==="claimed"){ claimPayment(); return; }
   if(t.dataset.act==="revolut"){ PAYING=true; render(); return; }
   if(t.dataset.cur&&CURS[t.dataset.cur]){ D.cur=t.dataset.cur; D.curSet=true; save(); render(); return; }
   if(t.dataset.act==="code"){

@@ -32,3 +32,17 @@ CREATE TABLE IF NOT EXISTS ai_usage (
   PRIMARY KEY (email, day, provider)
 );
 CREATE INDEX IF NOT EXISTS ai_usage_day ON ai_usage(day);
+
+CREATE TABLE IF NOT EXISTS payment_claims (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL,
+  plan TEXT NOT NULL,
+  amount TEXT NOT NULL,
+  currency TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at INTEGER NOT NULL,
+  resolved_at INTEGER,
+  resolved_by TEXT
+);
+CREATE INDEX IF NOT EXISTS pc_status ON payment_claims(status);
+CREATE INDEX IF NOT EXISTS pc_email ON payment_claims(email);

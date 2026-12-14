@@ -178,6 +178,54 @@ const ACTIONS = {
     const { results } = await env.DB.prepare("SELECT k,v,updated_at FROM sync WHERE user_id=?").bind(u.id).all();
     return { ok: true, items: results };
   },
+  /* Payment: claim a Revolut payment. User pays on Revolut, then tells KC their email. */
+  async claimPayment(q, env) {
+    const u = await session(env, q.session);
+    const plan = q.plan === "year" ? "year" : "month";
+    const prices = { month: { usd: "5", inr: "299", eur: "5", gbp: "4", aed: "19" },
+                     year:  { usd: "49", inr: "2999", eur: "49", gbp: "39", aed: "179" } };
+    const cur = (q.cur || "usd").toLowerCase();
+    const amount = (prices[plan] || prices.month)[cur] || prices[plan].usd;
+    const pending = await env.DB.prepare("SELECT 1 FROM payment_claims WHERE email=? AND status='pending'").bind(u.email).first();
+    if (pending) throw new Error("You already have a pending payment claim. We'll review it shortly.");
+    await env.DB.prepare("INSERT INTO payment_claims(email,plan,amount,currency,status,created_at) VALUES(?,?,?,?,'pending',?)")
+      .bind(u.email, plan, amount, cur, Date.now()).run();
+    return { ok: true, message: "Payment claimed. Your licence will be activated shortly." };
+  },
+  /* Owner: list pending payment claims */
+  async pendingPayments(q, env) {
+    const u = await session(env, q.session);
+    if (!isOwner(env, u.email)) throw new Error("Only the owner can see payments.");
+    const status = q.status || "pending";
+    const { results } = await env.DB.prepare("SELECT id,email,plan,amount,currency,status,created_at,resolved_at FROM payment_claims WHERE status=? ORDER BY created_at DESC LIMIT 100").bind(status).all();
+    return { ok: true, claims: results };
+  },
+  /* Owner: approve a payment claim → auto-generate licence */
+  async approvePayment(q, env) {
+    const u = await session(env, q.session);
+    if (!isOwner(env, u.email)) throw new Error("Only the owner can approve payments.");
+    const id = Number(q.id);
+    const claim = await env.DB.prepare("SELECT * FROM payment_claims WHERE id=? AND status='pending'").bind(id).first();
+    if (!claim) throw new Error("Claim not found or already resolved.");
+    const code = await signLicence(env, claim.email, claim.plan);
+    const t = Date.now();
+    await env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)")
+      .bind(claim.email, code, claim.plan, "revolut-" + id, t).run();
+    await env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?")
+      .bind(claim.plan === "year" ? "Pro yearly" : "Pro monthly", licExpiry(claim.plan), now(), claim.email).run();
+    await env.DB.prepare("UPDATE payment_claims SET status='approved', resolved_at=?, resolved_by=? WHERE id=?")
+      .bind(t, u.email, id).run();
+    return { ok: true, email: claim.email, code };
+  },
+  /* Owner: reject a payment claim */
+  async rejectPayment(q, env) {
+    const u = await session(env, q.session);
+    if (!isOwner(env, u.email)) throw new Error("Only the owner can reject payments.");
+    const id = Number(q.id);
+    await env.DB.prepare("UPDATE payment_claims SET status='rejected', resolved_at=?, resolved_by=? WHERE id=?")
+      .bind(Date.now(), u.email, id).run();
+    return { ok: true };
+  },
   /* Stripe Checkout: creates a session, returns a URL the app opens in a new tab. */
   async checkout(q, env) {
     if (!env.STRIPE_SECRET) throw new Error("Payments are not set up yet.");
