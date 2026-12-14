@@ -1,24 +1,55 @@
-plugins { id "com.android.application" }
-android {
-  namespace "com.keychat.kc"
-  compileSdk 35
-  defaultConfig {
-    applicationId "com.keychat.kc"
-    minSdk 23
-    targetSdk 35
-    versionCode 2
-    versionName "1.1"
-    manifestPlaceholders = [hostName: "kc-app.pages.dev", defaultUrl: "https://kc-app.pages.dev/?source=android", launcherName: "KC", themeColor: "#111111", backgroundColor: "#ffffff"]
-  }
-  signingConfigs {
-    release {
-      storeFile file(System.getenv("KC_KEYSTORE") ?: "kc-release.jks")
-      storePassword System.getenv("KC_KEYSTORE_PASS") ?: ""
-      keyAlias "kc"
-      keyPassword System.getenv("KC_KEYSTORE_PASS") ?: ""
-    }
-  }
-  buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
-  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+plugins {
+    id 'com.android.application'
 }
-dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0" }
+
+android {
+    namespace 'app.keychat.twa'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "app.keychat.twa"
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+
+        manifestPlaceholders = [
+            hostName      : "keychat.app",
+            defaultUrl    : "https://keychat.app",
+            launcherName  : "KC",
+            assetStatements: '[{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "web", "site": "https://keychat.app"}}]'
+        ]
+    }
+
+    signingConfigs {
+        release {
+            if (project.hasProperty('KEYSTORE_FILE')) {
+                storeFile file(KEYSTORE_FILE)
+                storePassword KEYSTORE_PASSWORD
+                keyAlias KEY_ALIAS
+                keyPassword KEY_PASSWORD
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (project.hasProperty('KEYSTORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation 'androidx.browser:browser:1.8.0'
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

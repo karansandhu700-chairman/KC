@@ -390,6 +390,7 @@ const AI_PROVIDERS = {
 };
 const AI_DAILY_LIMIT = 500; /* requests per user per day across all providers */
 const KC_BACKUP_LIMIT = 20;  /* backup answers per signed-in user per day (the free Workers AI allowance is shared by everyone) */
+const KC_ANON_LIMIT = 5;     /* anonymous (not signed in) backup answers per IP per day */
 const KC_BACKUP_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 
 /* Workers AI streams {"response":"..."} lines; KC's app reads the OpenAI chat format. Convert, and pass through
@@ -411,6 +412,24 @@ function toOpenAIStream(src, model) {
     flush(ctl) { ctl.enqueue(enc2.encode("data: [DONE]\n\n")); }
   }));
 }
+async function kcBackupAnon(q, env, day, req, out, corsHeaders) {
+  if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
+  const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+  const ipKey = "anon:" + ip;
+  const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='kc'").bind(ipKey, day).first())?.requests || 0;
+  if (used >= KC_ANON_LIMIT) return out({ ok: false, error: "You've used your free tries today. Sign up for more — it's free and takes 10 seconds." }, 429);
+  const msgs = (Array.isArray(q.body?.messages) ? q.body.messages : []).map(m => ({
+    role: m.role === "assistant" || m.role === "system" ? m.role : "user",
+    content: typeof m.content === "string" ? m.content : Array.isArray(m.content) ? m.content.filter(x => x && x.type === "text").map(x => x.text).join("\n") : ""
+  })).filter(m => m.content).slice(-6).map(m => ({ ...m, content: m.content.slice(0, 4000) }));
+  if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
+  let res;
+  try { res = await env.AI.run(KC_BACKUP_MODEL, { messages: msgs, stream: true, max_tokens: 800 }); }
+  catch (e) { return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
+  await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'kc',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(ipKey, day).run();
+  return new Response(toOpenAIStream(res, KC_BACKUP_MODEL), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
+}
+
 async function kcBackup(q, env, u, day, out, corsHeaders) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
   const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='kc'").bind(u.email, day).first())?.requests || 0;
@@ -433,10 +452,15 @@ async function aiProxy(req, env, corsHeaders) {
   let q;
   try { q = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "Bad request" }, 400); }
 
-  /* Auth: every caller must be signed in */
+  const day = new Date().toISOString().slice(0, 10);
+
+  /* Anonymous KC backup: let new users chat without signing in (IP-limited) */
+  if (!q.session && (q.provider === "kc" || q.provider === "cf"))
+    return await kcBackupAnon(q, env, day, req, out, corsHeaders);
+
+  /* Auth: signed-in callers */
   if (!q.session) return out({ ok: false, error: "Sign in to use KC AI" }, 401);
   const u = await session(env, q.session);
-  const day = new Date().toISOString().slice(0, 10);
 
   /* KC's own backup AI (Cloudflare Workers AI, free daily allowance): any signed-in user, small daily cap,
      used by the app only after every free shared model has failed. No outside key is involved. */

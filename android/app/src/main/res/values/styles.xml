@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.KC" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#070a11</item>
+        <item name="android:navigationBarColor">#070a11</item>
+        <item name="android:windowBackground">#070a11</item>
+    </style>
+    <style name="Theme.KC.Splash">
+        <item name="android:windowBackground">#070a11</item>
+    </style>
+</resources>

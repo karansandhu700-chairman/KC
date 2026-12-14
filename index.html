@@ -1084,7 +1084,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
   </div>
 </div></div>
 
-<div class="ov" id="welcome"><div class="wcard"><img class="wlogo" src="monogram.png" alt="KC logo" width="120" height="120"><h2>Welcome</h2><p style="margin:0 auto 8px">Your private AI workspace. Everything stays on this phone.</p><button class="btn" id="wGo">Get started</button><button class="btn ghost" id="wPin">Set a PIN first</button></div></div>
+<div class="ov" id="welcome"><div class="wcard"><img class="wlogo" src="monogram.png" alt="KC logo" width="120" height="120"><h2>Key Chat</h2><p style="margin:0 auto 8px">Free AI with 15 agents. No signup needed — just type.</p><button class="btn" id="wGo">Start chatting</button><button class="btn ghost" id="wPin">Set a PIN first</button></div></div>
 <div class="ov" id="lock"><h2 id="lkTitle">Enter your password</h2><p id="lkMsg"></p>
   <form id="lkForm" class="lk-form" autocomplete="on" onsubmit="return false"><input type="text" name="username" value="KC on this phone" autocomplete="username" hidden>
     <input class="field" id="lkPw" type="password" placeholder="Password" autocomplete="current-password" enterkeyhint="go">
@@ -1921,7 +1921,7 @@ function renderThread(){
     const keyed=Object.keys(PROVIDERS).filter(p=>PROVIDERS[p].tier!=="nokey"&&configured(p)).map(p=>PROVIDERS[p].name);
     thread.innerHTML=`<div class="empty"><div class="hello"><h1>What should we work on?</h1></div><div class="sugg">
       ${SUGG.map(([t,ic])=>`<button data-sug="${esc(t)}">${ic}${t}</button>`).join("")}
-      </div><div class="status-note">${keyed.length?`Using: ${esc(keyed.join(", "))} + free no-key models.`:(window.kcPhone?.ready?`KC's own model is on this phone, so it answers even offline. Free shared models help when they are not busy.`:`Running on free shared models. For answers that never depend on them, get <a href="#" data-phoneget>KC's own model</a> (one download, then offline).`)}</div></div>`;
+      </div><div class="status-note">${keyed.length?`Using: ${esc(keyed.join(", "))} + free no-key models.`:(window.kcPhone?.ready?`KC's own model is on this phone, so it answers even offline. Free shared models help when they are not busy.`:`Ready to go — KC's AI answers for free. Sign up later for unlimited access.`)}</div></div>`;
     return;
   }
   thread.innerHTML=`<div class="col">${c.msgs.map((m,i)=>msgHtml(m,i,i===c.msgs.length-1&&m.role==="assistant")).join("")}</div>`;
@@ -2663,7 +2663,8 @@ Use XML tags; one or more per reply; then wait for results:
 <edit path="x"><find>exact unique text</find><replace>new text</replace></edit>
 <delete path="x"/>   <run>javascript to test logic; use console.log</run>   <preview/>   <todo>short list</todo>
 Rules: read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy.${a.mode==="plan"?"":DESIGN_BRIEF} Never invent file contents you have not read. Do not put secrets in files.
-USEFUL CDN LIBS: QR codes — BEST method: <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=ENCODED_TEXT"> (use encodeURIComponent for the data). This works instantly with no JS library needed. Charts — use Chart.js via CDN. Icons — use Font Awesome or Lucide via CDN. Maps — use Leaflet via CDN.
+USEFUL CDN LIBS: Tailwind CSS — <script src="https://cdn.tailwindcss.com"></script> (use for rapid UI; configure with tailwind.config in a <script> tag). React — <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script> + react-dom. QR codes — BEST method: <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=ENCODED_TEXT"> (use encodeURIComponent for the data). Charts — use Chart.js via CDN. Icons — use Font Awesome or Lucide via CDN. Maps — use Leaflet via CDN. Animation — use GSAP via CDN or Framer Motion for React. 3D — use Three.js via CDN.
+STARTER TEMPLATES: When a user says "landing page", "portfolio", "dashboard", "e-commerce", "blog", or "app", start with Tailwind CSS for rapid, beautiful results. Use modern patterns: glass morphism, gradient backgrounds, smooth animations, responsive grid layouts. Always mobile-first.
 
 WEB ACTIONS: You can also use [[do: TOOL | details]] to search the web and gather real data:
 - [[do: web-search | query]] — search the web for anything
