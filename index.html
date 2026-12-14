@@ -3,7 +3,7 @@
 <head>
 <script src="local-only.js?v=1"></script>
 <script src="phone-model.js?v=2"></script>
-<script src="i18n.js?v=14"></script>
+<script src="i18n.js?v=15"></script>
 <script src="kc-config.js?v=2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -945,6 +945,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 .platinum-status b{color:var(--text)}
 @media(max-width:500px){.platinum-grid{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="kc-glass.css?v=23">
 </head>
 <body>
 <div id="vfull" data-st="listening"><div class="orb"></div><p id="vfullTxt">Listening…</p><button class="end" id="vfullEnd">End</button></div>
@@ -998,9 +999,9 @@ html[data-light] #kcCreateHub .kc-create-shell {
   <div class="hd"><button class="iconbtn" id="setBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="setTitle">Settings</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="bd">
     <div class="spage on" data-page="home">
-      <div class="sgrp"><button class="srow" data-go="plugins"><i class="sic" style="--c:#19c3a3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 12a3 3 0 1 0 3-3"/></svg></i><span>Skills</span><em id="sumPlug"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="memory"><i class="sic" style="--c:#f0a03c"><svg viewBox="0 0 24 24"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg></i><span>Memory</span><em id="sumMem"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="personality"><i class="sic" style="--c:#4cc3f0"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 8v4l3 2"/></svg></i><span>Personality</span><em id="sumPers"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <div class="sgrp"><button class="srow" data-go="plugins"><i class="sic" style="--c:#19c3a3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 12a3 3 0 1 0 3-3"/></svg></i><span>My skills</span><em id="sumPlug"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="memory"><i class="sic" style="--c:#f0a03c"><svg viewBox="0 0 24 24"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg></i><span>Memory</span><em id="sumMem"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="personality"><i class="sic" style="--c:#4cc3f0"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 8v4l3 2"/></svg></i><span>Personality</span><em id="sumPers"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="sgrp"><button class="srow" data-go="general"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></i><span>General</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="voice"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></i><span>Voice</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="security"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><span>Security and login</span><em id="sumLock"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="codex"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></i><span>Code</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="storage"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 13h18M7 16h2"/></svg></i><span>Storage</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
-      <div class="sgrp"><button class="srow" data-go="providers"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg></i><span>AI providers</span><em id="sumProv"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <div class="sgrp"><button class="srow" data-go="providers"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg></i><span>Your own AI keys (optional)</span><em id="sumProv"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="sfootnote" id="kcVer"></div>
     </div>
     <div class="spage" data-page="general">
@@ -1054,6 +1055,13 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <div class="spage" data-page="providers">
     <div class="hint">Keys stay in this app on this device and are sent only to their own provider (or through your own relay, if you set one up).</div>
     <label class="search" style="margin:8px 0"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="provQ" placeholder="Find a provider (e.g. Ollama, OpenCode)" autocomplete="off"></label>
+    <div class="addprov"><button class="btn" type="button" id="addProvBtn">+ Add any provider or router</button>
+      <div id="addProvForm" hidden><p class="hint" style="margin:8px 0">Any OpenAI-compatible API works: a router, a company API or your own server. Pick one or type the address.</p>
+        <div class="chips" id="addProvPresets"></div>
+        <div class="kin"><input id="addProvName" placeholder="Name (e.g. My OpenRouter)" autocomplete="off"></div>
+        <div class="kin"><input id="addProvBase" placeholder="https://api.example.com/v1" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div>
+        <p id="addProvErr" style="color:var(--danger);margin:4px 0"></p>
+        <div class="kin"><button class="btn" type="button" id="addProvGo">Add provider</button><button class="btn ghost" type="button" id="addProvX">Cancel</button></div></div></div>
     <div id="provList"></div>
     <div class="sec">Personal relay (optional)</div>
     <div class="hint">Some providers (Ollama Cloud, OpenCode Zen, NVIDIA, Kilo, Z.ai, GitHub Models, SambaNova…) block apps that run in a browser. A free Cloudflare Worker you own can pass their requests through. The file <b>relay-worker.js</b> and setup steps are in the app folder.</div>
@@ -1199,7 +1207,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="sheet" id="preview"><div class="card wide">
   <div class="hd"><b>Preview</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="bd"><div class="preview-controls" role="group" aria-label="Preview size"><button type="button" data-preview-size="100%">Fit</button><button type="button" data-preview-size="390px">Phone</button><button type="button" data-preview-size="768px">Tablet</button><button type="button" data-preview-size="1200px">Desktop</button><button type="button" id="previewReload">Reload</button></div><p class="hint">Preview sizes are limited by the available screen width.</p><div class="preview-stage"><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals" title="Code preview"></iframe></div></div>
+  <div class="bd"><div class="preview-controls" role="group" aria-label="Preview size"><button type="button" data-preview-size="100%">Fit</button><button type="button" data-preview-size="390px">Phone</button><button type="button" data-preview-size="768px">Tablet</button><button type="button" data-preview-size="1200px">Desktop</button><button type="button" id="previewReload">Reload</button></div><p class="hint">Preview sizes are limited by the available screen width.</p><div class="preview-stage"><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-downloads" title="Code preview"></iframe></div></div>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -1207,7 +1215,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
 <script src="vendor/highlight.min.js" defer></script>
-<script src="kc-tools.js?v=7"></script>
+<script src="kc-tools.js?v=9"></script>
 <script src="credential-vault.js?v=1"></script>
 <script>
 "use strict";
@@ -1289,7 +1297,7 @@ const PROVIDERS = Object.fromEntries([
   P("lmstudio","LM Studio","http://localhost:1234/v1","local","https://lmstudio.ai","Turn on the local server and CORS in LM Studio. Same https rule as Ollama for iPhone.",{custom:true}),
   P("custom","Custom endpoint","","local","","Any OpenAI-style /v1 server (llama.cpp, vLLM, LiteLLM…). Must allow browser access (CORS).",{custom:true}),
 ]);
-const GROUPS = [["nokey","No key needed"],["free","Free keys"],["relay","Needs your relay (Ollama, OpenCode…)"],["paid","Paid or trial credits"],["local","Your own computer or server"]];
+const GROUPS = [["mine","Your own providers and routers"],["nokey","No key needed"],["free","Free keys"],["relay","Needs your relay (Ollama, OpenCode…)"],["paid","Paid or trial credits"],["local","Your own computer or server"]];
 const SEARCH_MODEL = {p:"groq", m:"groq/compound"};
 /* Image models, best first. Each runs only if its provider is set up; OVH needs no key, so free users always get one. */
 const IMAGE_ROUTES = [
@@ -1321,7 +1329,8 @@ async function flush(){
   const hasSecrets=window.KCVault?.hasApp({keys:snapshot.keys,relayToken:snapshot.relay?.token,ghToken:snapshot.agent?.gh?.token});
   if(hasSecrets){
     const migrated=await window.KCVault.migrateApp({keys:snapshot.keys,relayToken:snapshot.relay?.token||"",ghToken:snapshot.agent?.gh?.token||""});
-    if(!migrated){toast("Credential vault is locked. Existing saved credentials were preserved.");return;}
+    /* A locked vault must never stop chats and settings from saving: keys stay out of storage (blanked below), everything else is saved. */
+    if(!migrated){ if(!window.__kcVaultWarned){ window.__kcVaultWarned=true; toast("Your API keys aren't saved because the key vault is locked. Everything else is saved."); } }
     for(const entry of Object.values(snapshot.keys||{}))if(entry&&typeof entry==="object")entry.key="";
     if(snapshot.relay)snapshot.relay.token="";
     if(snapshot.agent?.gh)snapshot.agent.gh.token="";
@@ -1411,6 +1420,21 @@ const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let toastT; function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),2800); }
 const fmtMs = ms => ms<1000 ? ms+" ms" : (ms/1000).toFixed(1)+" s";
+/* Open routes: anyone can add any OpenAI-compatible API or router (OpenRouter, Together, DeepSeek,
+   LiteLLM, their own server...). Stored in S.mine as {id,name,base}; each becomes a normal custom
+   provider, so testing, model lists, failover and the model menu all work as for built-in ones. */
+const ROUTE_PRESETS=[["OpenRouter","https://openrouter.ai/api/v1"],["Together AI","https://api.together.xyz/v1"],["DeepSeek","https://api.deepseek.com/v1"],["Fireworks","https://api.fireworks.ai/inference/v1"],["Groq","https://api.groq.com/openai/v1"],["Mistral","https://api.mistral.ai/v1"],["xAI","https://api.x.ai/v1"],["Requesty","https://router.requesty.ai/v1"]];
+function kcMineDef(m){ return {id:m.id,name:m.name,base:m.base,tier:"mine",signup:"",note:"Added by you. Works with any OpenAI-compatible API or router. Paste the key, then Save & test.",defaults:[],custom:true}; }
+function kcRestoreMine(){ if(!Array.isArray(S.mine)) S.mine=[]; for(const m of S.mine) if(m&&m.id&&m.base) PROVIDERS[m.id]=kcMineDef(m); }
+function kcAddMine(name,base){
+  name=String(name||"").trim().slice(0,40); base=String(base||"").trim().replace(/\/+$/,"");
+  if(!/^https?:\/\/[^\s/]+/i.test(base)) return "Enter the API address, starting with https://";
+  if(!name){ try{ name=new URL(base).hostname.replace(/^(www|api)\./,""); }catch(_){ name="My provider"; } }
+  if(!Array.isArray(S.mine)) S.mine=[];
+  if(S.mine.some(m=>m.base===base)) return "You already added that address.";
+  const m={id:"my_"+uid(),name,base}; S.mine.push(m); PROVIDERS[m.id]=kcMineDef(m);
+  S.keys[m.id]=Object.assign(S.keys[m.id]||{},{base}); save(); return m.id;
+}
 function configured(p){
   const d=PROVIDERS[p]; if(!d) return false;
   if(d.phone) return !!window.kcPhone?.ready;
@@ -1771,7 +1795,7 @@ function dataUrlParts(u){ const m=/^data:([^;,]+);base64,(.*)$/.exec(u||""); if(
 async function editPhoto(pic, instruction, signal){
   const trail=[], t0=performance.now(), {mime,b64}=dataUrlParts(pic);
   const routes=EDIT_ROUTES.filter(r=>configured(r.p));
-  if(!routes.length) throw Object.assign(new Error("To edit photos, add a Google Gemini key (free from Google AI Studio) or an OpenAI key in Settings, AI providers. Background changes work without one."),{soft:true,nokey:true});
+  if(!routes.length) throw Object.assign(new Error("KC can remove or change the background of photos of people for free. Changing other parts of a photo, like the colour of a car, needs a Google Gemini or OpenAI key in Settings → AI providers for now."),{soft:true,nokey:true});
   for(const r of routes) for(const m of r.models){
     try{
       let out;
@@ -1803,7 +1827,7 @@ async function editPhoto(pic, instruction, signal){
 /* ============ Chats ============ */
 const curChat = () => S.chats.find(c=>c.id===S.cur);
 function newChat(){ S.cur=null; cancelEdit(); renderAll(); $("#input").focus(); closeSide(); }
-function ensureChat(first){ let c=curChat(); if(c) return c; c={id:uid(),title:(first||"New chat").slice(0,48),msgs:[],updated:Date.now()}; S.chats.unshift(c); S.cur=c.id; return c; }
+function ensureChat(first){ let c=curChat(); if(c) return c; c={id:uid(),title:(first||"New chat").slice(0,48),msgs:[],updated:Date.now()}; S.chats.unshift(c); S.cur=c.id; if(window.kcProjects) kcProjects.attach(c); return c; }
 /* On-phone text reading (tesseract.js, Apache-2.0, served from KC's own site). Used when no photo model is free. */
 let ocrWorker=null;
 async function photoText(msgs, signal){
@@ -1817,7 +1841,7 @@ async function photoText(msgs, signal){
 function toApi(msgs, ocr){
   const out=[]; out.push({role:"system",content:chiefSystem(msgs)+spd().sys});
   for(const m of msgs){
-    if(m.role==="assistant"){ if(m.image) out.push({role:"assistant",content:"[I created an image for: "+(m.prompt||"")+"]"}); else if(m.content) out.push({role:"assistant",content:m.content}); continue; }
+    if(m.role==="assistant"){ if(m.video) out.push({role:"assistant",content:"[I made a short video of: "+(m.prompt||"")+"]"}); else if(m.image) out.push({role:"assistant",content:"[I created an image for: "+(m.prompt||"")+"]"}); else if(m.content) out.push({role:"assistant",content:m.content}); continue; }
     let text=m.content||""; const docs=(m.att||[]).filter(a=>a.kind==="doc");
     if(docs.length) text=docs.map(d=>`[Attached file: ${d.name}]\n${d.text}`).join("\n\n")+"\n\n"+text;
     const imgs=(m.att||[]).filter(a=>a.kind==="img"&&a.data);
@@ -1860,6 +1884,7 @@ function msgHtml(m,i,last){
   }
   let body;
   if(m.error) body=`<div class="err">${esc(m.error)}</div>${m.fix==="key"&&window.kcPhone&&!kcPhone.ready?`<div class="fixit"><p>The free shared servers are busy or blocking requests right now. <b>KC's own model</b> runs on this phone with no server and no key, so it always answers: a one-time ${(kcPhone.SIZES[kcPhone.size]||{}).mb||1426} MB download, then it works offline.</p><button class="btn" data-phoneget type="button">Use KC's own model</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button> <button class="btn ghost" data-regen type="button">Try again</button></div>`:""}${m.fix==="key"&&window.kcPhone?.ready?`<div class="fixit"><p>KC's own model is on this phone. Try again and it will answer if the free servers are still busy. A free key of your own stops this happening.</p><button class="btn" data-regen type="button">Try again</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button></div>`:""}${m.fix==="key"&&!window.kcPhone?`<div class="fixit"><p>A free key of your own fixes this for good: it is yours alone, so nobody else can use it up. KC never adds a charge on top of it &mdash; you pay the provider directly, or nothing at all on their free tier.</p><p class="fixit-h">Free, no card needed: <b>Groq</b>, <b>Google Gemini</b>, <b>Cerebras</b>.</p><button class="btn" data-settings type="button">Add a free key</button> <button class="btn ghost" data-regen type="button">Try again</button></div>`:""}${m.trail&&m.trail.length?`<details class="trail" open><summary>What was tried</summary>${m.trail.map(t=>`<div>✗ ${esc(PROVIDERS[t.p]?.name||t.p)} · ${esc(t.m)} · ${esc(t.why||"")}</div>`).join("")}</details>`:""}`;
+  else if(m.video) body=`<video class="genvid" src="${esc(m.video)}" controls playsinline preload="metadata"></video><a class="btn filedl" href="${esc(m.video)}" target="_blank" rel="noopener" download="kc-video.mp4">Save video</a>`;
   else if(m.image) body=`<img class="genimg" src="${m.image}" alt="${esc(m.prompt||"Generated image")}">${m.content?`<div class="b">${md(m.content)}</div>`:""}<button class="btn filedl" data-imgdl="${i}" type="button">Download full size</button>${metaHtml(m)}`;
   else if(m.file) body=`<div class="b">${md(m.content)}</div>${m.file.b64?`<button class="btn filedl" data-dl="${i}" type="button">Download ${esc(m.file.name)}</button>`:`<div class="muted">${esc(m.file.name)} was saved to your downloads.</div>`}${metaHtml(m)}`;
   else body=`<div class="b">${md(m.content)}</div>${mailBtns(m)}${metaHtml(m)}`;
@@ -1905,6 +1930,8 @@ async function send(override){
   if(busy){ busy.abort(); return; }
   const text=(override ?? $("#input").value).trim();
   if(!text && !pendingAtt.length) return;
+  if(/^\/study\b/i.test(text) && window.kcStudy){ $("#input").value=""; autosize(); window.kcStudy.handle(text); return; }
+  if(/^\/research\b/i.test(text) && window.kcDeepResearch){ $("#input").value=""; autosize(); return window.kcDeepResearch(text.replace(/^\/research\s*/i,"")); }
   const c=ensureChat(text||pendingAtt[0]?.name);
   if(editIdx!=null && c.msgs[editIdx]){ const old=c.msgs[editIdx]; c.msgs.splice(editIdx); if(!pendingAtt.length && old.att) pendingAtt=old.att; }
   cancelEdit();
@@ -1983,17 +2010,20 @@ async function makeFile(kind, userText, c, signal, onStage){
     docx: `Write the full contents of a document about: ${topic}\n\nUse markdown: one # title, ## sections, short paragraphs, - bullets where they fit. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
     xlsx: `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no currency symbols, commas or units, so they stay numeric in a spreadsheet; put the unit in the column header instead.`,
     csv:  `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no symbols or thousands separators.`,
+    pptx: `Write a slide deck about: ${topic}\n\nUse markdown: one # title for the deck, then one short line under it as the subtitle; then each slide as ## Slide title followed by 3-5 short - bullets (under 12 words each, no full stops). Make the number of slides the user asked for, otherwise 6 to 8. End with a slide that sums up or gives next steps. Write in the language the request is written in. Write the deck itself and nothing else: no preamble, no notes, no "Slide 1:" labels.`,
     zip:  `Produce the files for: ${topic}\n\nGive every file as a fenced code block. On the line directly above each block write only the file name, like path/name.ext. No preamble and no explanation between blocks.`
   };
   const ask = (fromChat
     ? (kind === "xlsx" || kind === "csv"
         ? "Turn the conversation so far into one markdown table and nothing else. First row is the header. Keep numbers bare."
+        : kind === "pptx"
+        ? "Turn the conversation so far into a slide deck. Use markdown: one # title for the deck, then one short line under it as the subtitle; then each slide as ## Slide title followed by 3-5 short - bullets (under 12 words each, no full stops). Make the number of slides the user asked for, otherwise 6 to 8. End with a slide that sums up or gives next steps. Write in the language the request is written in. Write the deck itself and nothing else: no preamble, no notes, no \"Slide 1:\" labels."
         : kind === "zip"
         ? "Turn the conversation so far into files. Give every file as a fenced code block with its file name on the line directly above. No preamble."
         : "Turn the conversation so far into a document. Use markdown: one # title, ## sections, short paragraphs. Write the document itself and nothing else.")
     : (ASKS[kind] || ASKS.pdf));
-  const STAGE = {pdf:"Writing the document…", docx:"Writing the document…", xlsx:"Working out the rows…", csv:"Working out the rows…", zip:"Writing the files…"};
-  const BUILD = {pdf:"Building the PDF…", docx:"Building the document…", xlsx:"Building the spreadsheet…", csv:"Building the CSV…", zip:"Building the zip…"};
+  const STAGE = {pptx:"Writing the slides…", pdf:"Writing the document…", docx:"Writing the document…", xlsx:"Working out the rows…", csv:"Working out the rows…", zip:"Writing the files…"};
+  const BUILD = {pptx:"Building the slides…", pdf:"Building the PDF…", docx:"Building the document…", xlsx:"Building the spreadsheet…", csv:"Building the CSV…", zip:"Building the zip…"};
   const CV = /\b(?:cv|resume|résumé|curriculum vitae|biodata)\b/i.test(userText||"") && !/cover letter/i.test(userText||"");
   const ask2 = CV ? `Rewrite the CV in this conversation (from the attached photo or file, or the details given) as a polished, modern, one-to-two page CV.
 Keep every real fact exactly: names, contact details, employers, job titles, dates, places, numbers. Never invent a job, date, degree, skill or result; if something is missing, leave it out.
@@ -2015,7 +2045,9 @@ Write the CV itself and nothing else: no preamble, no notes.${userText&&!/^\s*(?
   const text = (r.text||"").trim();
   if(!text) throw new Error("The model returned nothing to put in the file.");
   onStage(BUILD[kind] || BUILD.pdf);
-  const safe = ((CV ? ((/^#\s+(.+)$/m.exec(text)||[])[1]||"my")+" cv" : fromChat ? "chat" : topic) || "document").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase().slice(0,50) || "document";
+  const deckTitle = kind === "pptx" ? ((/^#\s+(.+)$/m.exec(text)||[])[1]||"").replace(/[*_`]/g,"") : "";
+  /* named after the deck title for slides; letters of any language are kept, so a Hindi file isn't just "3.pptx" */
+  const safe = ((CV ? ((/^#\s+(.+)$/m.exec(text)||[])[1]||"my")+" cv" : deckTitle ? deckTitle : fromChat ? "chat" : topic) || "document").replace(/[^\p{L}\p{M}\p{N}]+/gu,"-").replace(/^-|-$/g,"").toLowerCase().slice(0,50).replace(/-$/,"") || "document";
   let bytes, name, mime;
   const today = new Date().toISOString().slice(0,10);
   const titleOf = () => (/^#\s+(.+)$/m.exec(text)||[])[1] || (topic||"").slice(0,80) || "Document";
@@ -2027,6 +2059,10 @@ Write the CV itself and nothing else: no preamble, no notes.${userText&&!/^\s*(?
   } else if(kind === "pdf"){
     bytes = KCTools.pdf({title:titleOf(), subtitle:today, text});
     name = safe + ".pdf"; mime = "application/pdf";
+  } else if(kind === "pptx"){
+    bytes = KCTools.pptx({text});
+    if(!KCTools.slidesFrom(text).slides.length) throw new Error("The model did not return any slides.");
+    name = safe + ".pptx"; mime = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
   } else if(kind === "docx"){
     bytes = KCTools.docx({title:titleOf(), subtitle:today, text});
     name = safe + ".docx"; mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -2060,7 +2096,7 @@ async function answer(c, want){
   const W = (want && typeof want === "object") ? want
           : (want ? {tool:"image", prompt:want} : {tool:"chat"});
   const imagePrompt = W.tool === "image" ? (W.prompt || "") : "";
-  const LABELS = {image:"Creating image…", pdf:"Writing the document…", docx:"Writing the document…",
+  const LABELS = {image:"Creating image…", video:"Making your video…", pptx:"Writing the slides…", pdf:"Writing the document…", docx:"Writing the document…",
                   xlsx:"Working out the rows…", csv:"Working out the rows…", zip:"Writing the files…"};
   const ai={role:"assistant",content:"",tool:W.tool,toolPrompt:W.prompt||""}; c.msgs.push(ai); c.updated=Date.now(); renderAll();
   const node=thread.querySelector(".msg.ai:last-child"); const THINK='<span class="thinking" role="status">Thinking</span>';
@@ -2068,7 +2104,14 @@ async function answer(c, want){
   node.innerHTML=`<div class="b">${LABELS[W.tool]?`<span style="color:var(--muted)">${LABELS[W.tool]}</span>`:THINK}</div>`;
   const bEl=node.querySelector(".b"); const ctl=new AbortController(); setBusy(ctl); let raf=0;
   try{
-    if(W.tool === "edit-image"){
+    if(W.tool === "video"){
+      /* Short clips through the user's own free Puter account (kc-puter.js); nothing on KC's side */
+      if(!window.kcPuter||!kcPuter.makeVideo) throw new Error("Video isn't available right now.");
+      const v=await kcPuter.makeVideo(W.prompt||text, ctl.signal, stage);
+      if(v.needSignIn){ ai.content=v.message; ai.needVideo=true; }
+      else { ai.video=v.src; ai.prompt=W.prompt||text; ai.meta=v.meta; ai.content=""; }
+    }
+    else if(W.tool === "edit-image"){
       /* Background edits run on this phone (photo-edit.js). Other edits go to the user's own Google or OpenAI image model. */
       const users=c.msgs.filter(m=>m.role==="user").slice(-4).reverse(), lastU=users[0];
       const pic=users.map(m=>(m.att||[]).find(a=>a.kind==="img"&&a.data)).find(Boolean);
@@ -2099,7 +2142,7 @@ async function answer(c, want){
         ai.noEdit = true;
       }
     }
-    else if(W.tool === "pdf" || W.tool === "zip" || W.tool === "xlsx" || W.tool === "docx" || W.tool === "csv"){
+    else if(W.tool === "pdf" || W.tool === "zip" || W.tool === "xlsx" || W.tool === "docx" || W.tool === "csv" || W.tool === "pptx"){
       const f = await makeFile(W.tool, W.prompt || "", c, ctl.signal, stage);
       ai.file = {name:f.name, size:f.size, mime:f.mime, b64:f.b64};
       if(!f.b64) saveBlob(f.bytes, f.name, f.mime);   /* too large to keep: hand it over now */
@@ -2143,23 +2186,17 @@ async function answer(c, want){
     if(realTool==="web-search") searchPrompt="Search the web thoroughly for: "+a.prompt+". Return detailed findings with key facts, data points and sources.";
     else if(realTool==="web-read") searchPrompt="Read and summarise this webpage: "+a.prompt+". Extract the main content, key points and any important data.";
     else if(realTool==="web-scrape") searchPrompt="Extract specific data from this source: "+a.prompt+". Return structured findings.";
-    else if(realTool==="instagram-search") searchPrompt="Search Instagram for: "+a.prompt+". Find relevant accounts, their follower counts, engagement rates, content themes and posting frequency.";
-    else if(realTool==="instagram-profile") searchPrompt="Analyse this Instagram profile: "+a.prompt+". Cover follower count, engagement rate, content strategy, posting frequency, top posts and growth trends.";
-    else if(realTool==="youtube-search") searchPrompt="Search YouTube for: "+a.prompt+". Find the most relevant and popular videos, their view counts, channels and key topics covered.";
-    else if(realTool==="youtube-channel") searchPrompt="Analyse this YouTube channel: "+a.prompt+". Cover subscriber count, view counts, upload frequency, content strategy, top videos and growth trends.";
-    else if(realTool==="youtube-video") searchPrompt="Analyse this YouTube video: "+a.prompt+". Cover view count, like ratio, comments analysis, content summary and key takeaways.";
-    else if(realTool==="compare") searchPrompt="Make a detailed comparison: "+a.prompt+". Cover features, pricing, pros/cons, user reviews and recommendations.";
+                        else if(realTool==="compare") searchPrompt="Make a detailed comparison: "+a.prompt+". Cover features, pricing, pros/cons, user reviews and recommendations.";
     else searchPrompt="Analyse in depth: "+a.prompt+". Provide detailed insights, patterns and actionable takeaways.";
+    if(/^(instagram|youtube)-/.test(realTool)) searchPrompt="Search the public web for: "+a.prompt+". Use only what the sources say. Never guess follower, subscriber, view or engagement numbers: if no source gives a number, say it is not available. Name the sources.";
     try{
       const webApi=[{role:"user",content:searchPrompt}];
       const webR=await routeChat(webApi,{vision:false,search:true},t=>{},ctl?.signal||new AbortController().signal);
       const webText=(webR.text||"").slice(0,12000);
-      c.msgs.push({role:"assistant",content:"🔍 **"+realTool+"** — "+a.prompt+"\n\n"+webText,ts:Date.now()});
+      c.msgs.push({role:"assistant",content:"🔍 **"+({"web-read":"Read the page","web-scrape":"Read the page","compare":"Compared","analyse":"Looked into"}[realTool]||"Searched the web")+":** "+a.prompt+"\n\n"+webText,ts:Date.now()});
       save(); renderAll();
     }catch(e){
-      const msg=e.fix==="key" || /key/i.test(e.message)
-        ? "🔑 **Web search needs KC Pro or a free API key**\n\nTwo ways to enable web search:\n\n**Option 1 — KC Pro ($5/mo):** Upgrade in Plans. Search, Groq, Gemini and Mistral included — no keys needed.\n\n**Option 2 — Free Groq key:**\n1. Go to [console.groq.com/keys](https://console.groq.com/keys)\n2. Sign up (free) and create a key\n3. In KC, tap ⚙️ Settings → API Keys → Groq → paste it"
-        : "⚠️ Web search hit a temporary issue. Try again in a moment.";
+      const msg="Couldn't search the web for this step right now. Tap retry in a minute.";
       c.msgs.push({role:"assistant",content:msg,ts:Date.now()}); save(); renderAll();
     }
   }
@@ -2312,7 +2349,7 @@ function provHtml(p){
   return `<details class="prov" data-p="${p}"><summary><b>${esc(d.name)}</b>${badge(p)}</summary><div class="pbody">
     <p>${esc(d.note)}${d.signup?` <a href="${d.signup}" target="_blank" rel="noopener">${d.tier==="local"?"Download ↗":d.keyless?"Website ↗":"Get a key ↗"}</a>`:""}</p>
     ${k.err?`<p style="color:var(--danger)">${esc(k.err)}</p>`:""}${mixed}
-    ${d.custom?`<div class="kin"><input data-base placeholder="${esc(d.base||"https://your-server/v1")}" value="${esc(k.base||d.base||"")}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`:""}
+    ${d.custom?`<div class="kin"><input data-base placeholder="${esc(d.base||"https://your-server/v1")}" value="${esc(k.base||d.base||"")}" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="kin"><input data-models placeholder="Model names, comma separated (optional)" value="${esc((k.picked||[]).join(", "))}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`:""}
     <div class="kin"><input data-key type="password" placeholder="${d.keyless?"Optional key":d.custom?"Key (optional)":"Paste API key"}" value="${esc(k.key||"")}" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button class="btn" data-test>${d.keyless&&!k.key?"Test":"Save &amp; test"}</button>${(S.keys[p])?`<button class="btn ghost" data-remove>Remove</button>`:""}</div></div></details>`;
 }
@@ -2346,6 +2383,7 @@ async function testProvider(p, card){
     if(d.freeFilter && !S.keys[p]?.key) ids=ids.filter(i=>d.freeFilter.test(i));
     else if(d.freeFilter && p==="openrouter") ids=ids.filter(i=>d.freeFilter.test(i));
     const known=new Set(ids); let picked=d.defaults.filter(m=>known.has(m)||!ids.length);
+    const want=(card.querySelector("[data-models]")?.value||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,12); if(want.length) picked=want;
     if(!picked.length) picked=ids.filter(i=>!/embed|whisper|tts|guard|image|audio|rerank|moderation|diffusion|bge|flux/i.test(i)).slice(0,3);
     // Some model lists are public, so prove the key (and chat access) with a 1-token request.
     if(picked.length && (key || d.keyless)){
@@ -2444,7 +2482,7 @@ $("#attachBtn").onclick=()=>popMenu([
   {label:"Code",sub:"Plan, build and deploy a website",fn:()=>$("#agentBtn").click()}]);
 $("#file").onchange=e=>{ addFiles([...e.target.files]); e.target.value=""; };
 function setToggle(which,on){
-  if(which==="search"){ searchOn=on; if(on) setToggle("image",false); $("#searchBtn").classList.toggle("on",on); $("#searchBtn").setAttribute("aria-pressed",on); if(on&&!configured("groq")) toast("Web search needs a free Groq key. Get one at console.groq.com/keys, then add it in Settings → API Keys → Groq."); }
+  if(which==="search"){ searchOn=on; if(on) setToggle("image",false); $("#searchBtn").classList.toggle("on",on); $("#searchBtn").setAttribute("aria-pressed",on); if(on&&!configured("groq")&&!window.kcFreeSearch) toast("Web search needs a free Groq key. Get one at console.groq.com/keys, then add it in Settings → API Keys → Groq."); }
   else { imageOn=on; if(on) setToggle("search",false); $("#imageBtn").classList.toggle("on",on); $("#imageBtn").setAttribute("aria-pressed",on); input.placeholder=on?"Describe the image to create":"Message KC"; }
 }
 $("#searchBtn").onclick=()=>setToggle("search",!searchOn);
@@ -2506,7 +2544,7 @@ $("#chain").onclick=e=>{ const t=e.target.closest("[data-tog],[data-up],[data-dn
   save(); renderRouting(); };
 $("#provList").onclick=e=>{ const card=e.target.closest(".prov"); if(!card) return; const p=card.dataset.p;
   if(e.target.closest("[data-test]")){ e.preventDefault(); testProvider(p,card); }
-  if(e.target.closest("[data-remove]")){ e.preventDefault(); delete S.keys[p]; if(PROVIDERS[p].tier!=="nokey") S.chain=S.chain.filter(x=>x.p!==p); save(); renderSettings(); } };
+  if(e.target.closest("[data-remove]")){ e.preventDefault(); delete S.keys[p]; if(PROVIDERS[p]?.tier==="mine"){ S.mine=(S.mine||[]).filter(m=>m.id!==p); S.chain=S.chain.filter(x=>x.p!==p); delete PROVIDERS[p]; save(); renderSettings(); return; } if(PROVIDERS[p].tier!=="nokey") S.chain=S.chain.filter(x=>x.p!==p); save(); renderSettings(); } };
 $("#copyExport").onclick=async()=>{ const data=JSON.stringify({chats:S.chats,chain:S.chain,system:S.system,mode:S.mode});
   try{ await navigator.clipboard.writeText(data); toast("Backup copied (keys not included). Paste it into Notes to keep it."); }catch{ toast("Couldn't copy on this device"); } };
 $("#importBtn").onclick=()=>{ const box=$("#importBox"); if(box.classList.contains("hidden")){ box.classList.remove("hidden"); box.focus(); return; }
@@ -2573,7 +2611,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden){ flush();
 $("#dismissInstall").onclick=()=>{ S.noInstall=true; save(); $("#installBanner").classList.add("hidden"); };
 
 (async()=>{
-  await load();
+  await load(); kcRestoreMine();
   if(/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone && !S.noInstall) $("#installBanner").classList.remove("hidden");
   /* Browsers treat localhost as a secure context, so registering there too makes
      the offline path testable instead of only existing in production. */
@@ -2585,12 +2623,24 @@ $("#dismissInstall").onclick=()=>{ S.noInstall=true; save(); $("#installBanner")
 </script>
 <script>
 /* ===== Agent mode: project files, tools, preview, GitHub deploy ===== */
-const A=()=>{ if(!S.agent) S.agent={files:{},msgs:[],mode:"plan",gh:{token:"",repo:"",branch:"main"},sel:""}; return S.agent; };
+const A=()=>{ if(!S.agent) S.agent={files:{},msgs:[],mode:"build",gh:{token:"",repo:"",branch:"main"},sel:""}; return S.agent; };
 const AMODES={
  plan:"PLAN mode: read-only. Explore with ls/read/search, then explain what you would build. Do NOT use write/edit/delete.",
  build:"BUILD mode: you may create and change files with write/edit/delete, test logic with run, and show the result with preview.",
  spec:"SPEC mode: first write requirements.md (user stories + acceptance criteria), design.md, and tasks.md. Stop and ask the user to approve. Only after approval, implement task by task."
 };
+/* Design standard for every site Code builds. Without it, models default to plain, dated pages.
+   Distilled from award-winning sites (Awwwards Sites of the Day, Dec 2026): bold type, generous space,
+   one strong colour idea, purposeful motion, mobile first. Kept short so small free models still follow it. */
+const DESIGN_BRIEF=`
+DESIGN STANDARD (every page you build must look like a modern, award-quality site, not a template):
+1. Type: load 1-2 Google Fonts (a characterful display font for headings + a clean text font, e.g. "Syne"/"Inter", "Fraunces"/"DM Sans", "Space Grotesk"/"Manrope"). Huge hero heading with clamp(2.6rem,9vw,6rem), tight letter-spacing, line-height 1.05.
+2. Colour: define CSS variables in :root (--bg, --ink, --muted, --accent, --surface). One confident accent; rich background (deep dark, warm off-white, or a soft gradient with blur). Text contrast at least 4.5:1.
+3. Layout: mobile first (design for 390px wide, then @media (min-width:768px)). Hero about 70-85% of the screen height with a clear promise and one main button; on a 390px phone it must not leave a big empty block (fill it with an image, gradient art or the heading itself). Sections with generous padding (clamp(64px,12vw,140px)), max-width ~1100px, CSS grid. Sticky, minimal header.
+4. Content: real, specific copy for this business (names, prices, city, benefits). Never "Lorem ipsum", never "Welcome to our website". Photos: if the user attached or named their own photos, use those. Otherwise use keyword placeholders that match the subject, https://loremflickr.com/1200/800/KEYWORD?lock=N (KEYWORD in English, e.g. jalebi, wedding, salon; N = 1,2,3 so each image differs), always with alt text, and tell the user to send their real photos to replace them. Never invent image URLs from other sites: they show as broken images.
+5. Motion: subtle and purposeful. Fade/slide sections in on scroll with IntersectionObserver, smooth hover states on buttons and cards (transform + shadow), maybe one marquee or parallax touch. Wrap all motion in @media (prefers-reduced-motion: no-preference).
+6. Details: rounded cards with soft shadows or thin borders, consistent 8px spacing scale, icons as inline SVG, a footer with contact, WhatsApp/phone buttons as real links (https://wa.me/..., tel:...).
+7. Quality check before you finish: no horizontal scroll at 390px, every button works, nothing overlaps, images load, no console errors.`;
 function agentSystem(a=A()){
   const F=a.files, rules=F["AGENTS.md"]?`\nProject rules (AGENTS.md):\n${F["AGENTS.md"].slice(0,3000)}`:"";
   return `You are Key Agent, a careful coding agent inside a phone app. No shell exists. Project files live in a virtual folder.
@@ -2600,21 +2650,17 @@ Use XML tags; one or more per reply; then wait for results:
 <write path="x">full file content</write>
 <edit path="x"><find>exact unique text</find><replace>new text</replace></edit>
 <delete path="x"/>   <run>javascript to test logic; use console.log</run>   <preview/>   <todo>short list</todo>
-Rules: read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
+Rules: read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy.${a.mode==="plan"?"":DESIGN_BRIEF} Never invent file contents you have not read. Do not put secrets in files.
 USEFUL CDN LIBS: QR codes — BEST method: <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=ENCODED_TEXT"> (use encodeURIComponent for the data). This works instantly with no JS library needed. Charts — use Chart.js via CDN. Icons — use Font Awesome or Lucide via CDN. Maps — use Leaflet via CDN.
 
 WEB ACTIONS: You can also use [[do: TOOL | details]] to search the web and gather real data:
 - [[do: web-search | query]] — search the web for anything
 - [[do: web-read | URL]] — read and summarise a webpage
 - [[do: web-scrape | URL | what to extract]] — extract specific data
-- [[do: instagram-search | keyword or username]] — find Instagram accounts/content
-- [[do: instagram-profile | username]] — analyse an Instagram profile
-- [[do: youtube-search | query]] — find YouTube videos
-- [[do: youtube-channel | channel name]] — analyse a YouTube channel
-- [[do: youtube-video | video URL]] — analyse a YouTube video
 - [[do: compare | thing A vs thing B]] — detailed comparison
 - [[do: analyse | topic or URL]] — extract insights
 Use these to gather real data before writing code. Results come back in the next turn.
+LANGUAGE: Reply in the language and script the user wrote in (Hindi in Devanagari, Punjabi in Gurmukhi, Hinglish in Latin letters, and so on); keep your replies plain and friendly, no jargon. Understand requests in any language: colours like laal/lal = red, neela = blue, peela = yellow, hara = green, kaala/kala = black, safed/chitta = white, gulabi = pink, narangi/santri = orange, bhura = brown; bada = bigger, chhota = smaller, upar = top, neeche = bottom, button = button. Write the website's visible text in the language the user asks for; if they don't say, use the language and script of their request (Hinglish requests get English text with Indian details).
 Files now: ${Object.keys(F).join(", ")||"(empty)"}${rules}`;
 }
 function clean(c){ c=c.replace(/^\n/,""); const m=c.match(/^```[\w-]*\n([\s\S]*?)\n```\s*$/); return m?m[1]:c.replace(/\n$/,""); }
@@ -2661,13 +2707,9 @@ async function execTools(text,a=A(),signal){
     if(realTool==="web-search") searchPrompt="Search the web thoroughly for: "+args+". Return detailed findings with key facts, data points and sources.";
     else if(realTool==="web-read") searchPrompt="Read and summarise this webpage: "+args+". Extract the main content, key points and any important data.";
     else if(realTool==="web-scrape") searchPrompt="Extract specific data from this source: "+args+". Return structured findings.";
-    else if(realTool==="instagram-search") searchPrompt="Search Instagram for: "+args+". Find relevant accounts, their follower counts, engagement rates, content themes and posting frequency.";
-    else if(realTool==="instagram-profile") searchPrompt="Analyse this Instagram profile: "+args+". Cover follower count, engagement rate, content strategy, posting frequency, top posts and growth trends.";
-    else if(realTool==="youtube-search") searchPrompt="Search YouTube for: "+args+". Find the most relevant and popular videos, their view counts, channels and key topics covered.";
-    else if(realTool==="youtube-channel") searchPrompt="Analyse this YouTube channel: "+args+". Cover subscriber count, view counts, upload frequency, content strategy, top videos and growth trends.";
-    else if(realTool==="youtube-video") searchPrompt="Analyse this YouTube video: "+args+". Cover view count, like ratio, comments analysis, content summary and key takeaways.";
-    else if(realTool==="compare") searchPrompt="Make a detailed comparison: "+args+". Cover features, pricing, pros/cons, user reviews and recommendations.";
+                        else if(realTool==="compare") searchPrompt="Make a detailed comparison: "+args+". Cover features, pricing, pros/cons, user reviews and recommendations.";
     else searchPrompt="Analyse in depth: "+args+". Provide detailed insights, patterns and actionable takeaways.";
+    if(/^(instagram|youtube)-/.test(realTool)) searchPrompt="Search the public web for: "+args+". Use only what the sources say. Never guess follower, subscriber, view or engagement numbers: if no source gives a number, say it is not available. Name the sources.";
     try{
       const webApi=[{role:"user",content:searchPrompt}];
       const r=await routeChat(webApi,{vision:false,search:true},()=>{},signal||new AbortController().signal);
@@ -2688,7 +2730,7 @@ function renderAgent(){
   for(const m of a.msgs){ const d=document.createElement("div");
     if(m.role==="user"&&m.tool){ d.className="am t"; d.textContent=m.content.slice(0,1500); }
     else if(m.role==="user"){ d.className="am u"; d.textContent=m.content; }
-    else { d.className="am"; d.innerHTML=md(m.content.replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g,"Wrote `$1`").replace(/<edit path="([^"]*)">[\s\S]*?<\/edit>/g,"Edited `$1`").replace(/<(ls|read|search|run|delete|todo|preview)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g,"")); }
+    else { d.className="am"; d.innerHTML=md(m.content.replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g,"✓ Made `$1`").replace(/<edit path="([^"]*)">[\s\S]*?<\/edit>/g,"✓ Changed `$1`").replace(/<(ls|read|search|run|delete|todo|preview)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g,"")); }
     log.appendChild(d); }
   log.scrollTop=log.scrollHeight; renderStats(); renderFiles(); 
 }
@@ -2965,7 +3007,7 @@ $("#tidyBtn").onclick=()=>{ const bad=e=>{ const s=st(e.p,e.m), n=s.ok+s.fail; r
 /* KC's own tools. Every model is told what KC can do and runs a tool with one action line,
    so no model answers "I can't" for something KC itself does. */
 const SHARPEN="HOW TO WORK: Before answering, work out silently what the person actually wants (the goal), what you already know from this chat (context), what to leave alone (scope) and what a finished answer looks like (done). GO DEEP on research questions: When the user asks ABOUT a person, place, product, event, history, news, or wants facts and information — use [[do: web-search | ...]] to find real data first, then answer. When asked to compare things, research both sides. But when the user asks you to CREATE something (make a file, generate an image, write code, build a QR code, write a post) — just create it directly, do NOT search first. Know the difference: 'Tell me about X' = research first. 'Make me X' = create it now. Then give that finished answer. Do only what was asked, completely. If one missing fact truly blocks you, ask one short question; otherwise make a sensible assumption and say it in one line. Never invent facts, figures or sources — search for them.";
-const TOOL_RULE="KEY CHAT TOOLS: You are running inside KC, which has its own tools. Never say you cannot edit photos, make images, make files, search the web, or research websites: KC can. To use a tool, write one short sentence and then, on its own line, exactly [[do: TOOL | details]]. The app runs it and shows the result. Tools:\n- photo: edit the user's most recent photo on this phone. Details say what to do with the background: 'remove', 'white' (or any colour), 'blur', or a scene such as 'beach at sunset'. It changes backgrounds only; it cannot change faces, bodies or clothes.\n- image: create a new picture. Details = a full description.\n- pdf, docx, xlsx, csv, zip: make that file. Details = what it should contain.\n- web-search: search the web for anything. Details = search query.\n- web-read: read and summarise a webpage. Details = the URL.\n- web-scrape: extract specific data from a webpage. Details = URL | what to extract.\n- instagram-search: find Instagram accounts or content. Details = username or keyword.\n- instagram-profile: analyse an Instagram profile. Details = username.\n- youtube-search: find YouTube videos. Details = search query.\n- youtube-channel: analyse a YouTube channel. Details = channel name or URL.\n- youtube-video: analyse a specific YouTube video. Details = video URL or ID.\n- compare: make a detailed comparison. Details = thing A vs thing B.\n- analyse: extract insights from a URL or text. Details = what to analyse.\n- qr: generate a QR code. Details = the text, URL, phone number, or data to encode. Use this whenever the user asks for a QR code — it works instantly, no need for Code.\nWHEN TO SEARCH: Use web-search when the user asks ABOUT something (a person, company, product, place, event, topic, comparison) — search first, then answer with real facts. But do NOT search when the user asks to CREATE something (QR codes, files, images, posts, code) — just make it. For code, write the code in your reply; for a whole project, tell the user to open Code.";
+const TOOL_RULE="KEY CHAT TOOLS: You are running inside KC, which has its own tools. Never say you cannot edit photos, make images, make files, search the web, or research websites: KC can. To use a tool, write one short sentence and then, on its own line, exactly [[do: TOOL | details]]. The app runs it and shows the result. Tools:\n- photo: edit the user's most recent photo on this phone. Details say what to do with the background: 'remove', 'white' (or any colour), 'blur', or a scene such as 'beach at sunset'. It changes backgrounds only; it cannot change faces, bodies or clothes.\n- image: create a new picture. Details = a full description.\n- pdf, docx, xlsx, csv, zip: make that file. Details = what it should contain.\n- web-search: search the web for anything. Details = search query.\n- web-read: read and summarise a webpage. Details = the URL.\n- web-scrape: extract specific data from a webpage. Details = URL | what to extract.\n- compare: make a detailed comparison. Details = thing A vs thing B.\n- analyse: extract insights from a URL or text. Details = what to analyse.\n- qr: generate a QR code. Details = the text, URL, phone number, or data to encode. Use this whenever the user asks for a QR code — it works instantly, no need for Code.\nWHEN TO SEARCH: Use web-search when the user asks ABOUT something (a person, company, product, place, event, topic, comparison) — search first, then answer with real facts. But do NOT search when the user asks to CREATE something (QR codes, files, images, posts, code) — just make it. For code, write the code in your reply; for a whole project, tell the user to open Code.";
 const ACT_RE=/\[\[do:\s*([a-z][\w-]*)\s*\|\s*([^\]]*)\]\]/i;
 const actStrip=t=>(t||"").replace(/\n?\[\[do:\s*[a-z][\w-]*[^\]]*\]\]/gi,"").replace(/\n?\[\[do:?\s*[a-z][\w-]*[^\]]*$/i,"");
 const MEM_RULE="MEMORY: When the user states a lasting fact about themselves, their people, projects or preferences, end your reply with one line per fact in exactly this form: [[remember: the fact]]. Never use it for passing details. The app saves these lines and hides them.";
@@ -3026,6 +3068,8 @@ function chiefSystem(msgs){ const parts=[], off=curChat()?.plugOff||[];
     for(const r of refs) parts.push("REFERENCE MODULE "+r.k.split("/").pop()+":\n"+C.files[r.k].slice(0,9000)); } }
   if(libAuto){ parts.push("SKILL FROM KEY CHAT'S LIBRARY ("+libAuto.name+(libAuto.licence?", "+libAuto.licence:"")+"). Follow it where it fits this request:\n"+libAuto.text); lastSkills=lastSkills.concat(libAuto.name); }
   if(S.system.trim()) parts.push(S.system.trim());
+  if(window.kcProjects){ const pb=kcProjects.systemFor(curChat()); if(pb) parts.push(pb); }
+  if(window.kcExtraRules) for(const f of kcExtraRules){ try{ const r=f(curChat()); if(r) parts.push(r); }catch(_){} }
   if((S.memory||[]).length) parts.push("WHAT YOU KNOW ABOUT THE USER (from earlier chats):\n- "+S.memory.join("\n- "));
   parts.push(SHARPEN); parts.push(MEM_RULE); parts.push(TOOL_RULE); parts.push(LANG_RULE); return parts.join("\n\n"); }
 /* KC is for everyone: answer in the language the user writes in, whatever it is. */
@@ -3108,7 +3152,7 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
   function busy(a){ a=a||A(); if(BUSY[a.id]){ toast("This Code chat is still working. Tap Stop first."); return true; } return false; }
   function carry(from,to){ to.gh=from.gh; to.use=from.use; to.budget=from.budget; }
   function park(){ const cur=A(); meta(cur); if(has(cur)) LIST().unshift(cur); return cur; }
-  function newChat(mode){ const cur=park(); const n={files:{},msgs:[],mode:mode||cur.mode||"plan",gh:{},sel:"",id:uid(),created:Date.now(),title:""}; carry(cur,n); S.agent=n; save(); return true; }
+  function newChat(mode){ const cur=park(); const n={files:{},msgs:[],mode:mode||"build",gh:{},sel:"",id:uid(),created:Date.now(),title:""}; carry(cur,n); S.agent=n; save(); return true; }
   function switchTo(id){ if(A().id===id) return true; const i=LIST().findIndex(x=>x.id===id); if(i<0) return false;
     const nx=LIST().splice(i,1)[0], cur=park(); carry(cur,nx); nx.archived=false; S.agent=nx; save(); return true; }
   function status(a){ const t=(a.tasks||[]).slice(-1)[0]; return t&&t.status; }
@@ -3324,18 +3368,36 @@ var homeGoal=false;
  });
 })();
 </script>
-<script src="premium-features.js?v=35"></script><script src="keychat-v28.js?v=1"></script>
-<script src="native.js?v=35"></script>
+<script src="premium-features.js?v=36"></script><script src="keychat-v28.js?v=1"></script>
+<script src="native.js?v=37"></script>
 <script src="local-ai.js?v=2"></script>
 <script src="photo-edit.js?v=2"></script>
 <script src="centres.js?v=5"></script>
 <script src="earn.js?v=1"></script>
 <script src="resume.js?v=1"></script>
-<script src="plans.js?v=7"></script>
-<script src="two-sections.js?v=4"></script>
-<script src="phone-build.js?v=1"></script>
-<script src="agents.js?v=2"></script>
-<script src="account.js?v=2"></script>
+<script src="plans.js?v=11"></script>
+<script src="two-sections.js?v=5"></script>
+<script src="phone-build.js?v=2"></script>
+<script src="agents.js?v=3"></script>
+<script src="live-preview.js?v=3"></script>
+<script src="kc-browser.js?v=5"></script>
+<script src="open-routes.js?v=1"></script>
+<script src="projects.js?v=4"></script>
+<script src="deep-research.js?v=4"></script>
+<script src="charts.js?v=3"></script>
+<script src="study.js?v=1"></script>
+<script src="tasks.js?v=2"></script>
+<script src="live-video.js?v=2"></script>
+<script src="connected-apps.js?v=1"></script>
+<script src="kc-glass.js?v=15"></script>
+<script src="kc-files.js?v=1"></script>
+<script src="kc-search.js?v=4"></script>
+<script src="kc-cloud.js?v=3"></script>
+<script src="kc-puter.js?v=3"></script>
+<script src="kc-publish.js?v=2"></script>
+<script src="kc-apprun.js?v=1"></script>
+<script src="kc-tempchat.js?v=4"></script>
+<script src="account.js?v=3"></script>
 <script src="setup.js?v=1"></script>
 </body>
 </html>

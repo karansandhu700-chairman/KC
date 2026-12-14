@@ -249,7 +249,7 @@
   // The format noun must be the direct object of a make verb, and either end the
   // clause or be followed by a connector. "build an image gallery in html" fails
   // this, because "gallery" follows the noun — and it should, it wants code.
-  const TAIL = "(?:\\s+(?:file|files|sheet|doc|document|version|copy|format))?";
+  const TAIL = "(?:\\s+(?:file|files|sheet|doc|document|version|copy|format|(?:price\\s+)?list|report|menu|invoice|brochure|flyer|guide|plan|summary|letter|presentation|deck|table|tracker|catalog(?:ue)?|handout|notes))?";   /* "a PDF price list", "a PowerPoint presentation" */
   const AFTER = "(?=\\s*(?:$|[.,;:!?]|of\\b|about\\b|for\\b|with\\b|from\\b|on\\b|containing\\b|listing\\b|showing\\b|summari[sz]ing\\b|that\\b|which\\b|please\\b|using\\b|based\\b))";
   const LEAD = "(?:me\\s+|us\\s+)?(?:a|an|the|one|some)?\\s*(?:\\w+\\s+){0,2}?";
   const objectOf = (low, noun) =>
@@ -261,10 +261,13 @@
   // say it outright. Also the only way to steer a bare follow-up like "Create".
   const SLASH = { pdf:"pdf", xlsx:"xlsx", excel:"xlsx", sheet:"xlsx", csv:"csv",
                   docx:"docx", word:"docx", doc:"docx", zip:"zip",
+                  slides:"pptx", slide:"pptx", pptx:"pptx", ppt:"pptx", deck:"pptx", presentation:"pptx",
                   image:"image", img:"image", pic:"image", draw:"image", chat:"chat" };
   // Hindi and Hinglish put the verb last: "pdf bana do", "iska excel banao".
   const HI_MAKE = /(?:banao|bana\s*do|bana\s*de|banado|chahiye|chaahiye|बनाओ|बना\s*दो|बना\s*दे|चाहिए|बनाइए)/;
-  const HI_NOUN = [[/(?:पीडीएफ|\bpdf\b)/, "pdf"],
+  const HI_NOUN = [[/(?:वीडियो|\bvideo\b|\breel\b)/, "video"],
+                   [/(?:स्लाइड|प्रेजेंटेशन|प्रेज़ेंटेशन|प्रस्तुति|\bppt\b|\bpptx\b|\bslides?\b|\bpresentation\b)/, "pptx"],
+                   [/(?:पीडीएफ|\bpdf\b)/, "pdf"],
                    [/(?:एक्सेल|स्प्रेडशीट|\bexcel\b|\bxlsx\b)/, "xlsx"],
                    [/(?:\bcsv\b|सीएसवी)/, "csv"],
                    [/(?:वर्ड|\bdocx\b|\bword\b)/, "docx"],
@@ -288,6 +291,8 @@
     "(?:做一个|做个|做一份|做成|帮我做|给我做|生成|制作|创建|画一张|画一幅|画个|我要|我想要)"
   ].join("|"), "i");
   const ML_NOUN = [
+    [/(?:v[ií]deo|vid[ée]o|видео|فيديو|ویڈیو|ভিডিও|视频|動画|ビデオ|\breel\b)/i, "video"],
+    [/(?:\bpptx?\b|diapositivas?|presentaci[oó]n|apresenta[cç][aã]o|slides|diapositives?|pr[ée]sentation|presentasi|salindia|sunum|slayt|презентаци[юяи]|слайд[ыов]*|عرض تقديمي|شرائح|پریزنٹیشن|سلائیڈ|প্রেজেন্টেশন|স্লাইড|幻灯片|演示文稿)/i, "pptx"],
     [/(?:excel|xlsx|hoja de c[aá]lculo|planilha|tableur|feuille de calcul|lembar kerja|elektronik tablo|таблиц[уаы]?|эксель|экселе?|إكسل|اكسل|جدول بيانات|ایکسل|এক্সেল|স্প্রেডশিট|表格|电子表格)/i, "xlsx"],
     [/(?:\bcsv\b|سي اس في)/i, "csv"],
     [/(?:\bdocx\b|documento (?:de )?word|document word|dokumen word|word belgesi|ворд|документ word|ملف وورد|وورد|ورڈ|ওয়ার্ড|word文档|word 文档)/i, "docx"],
@@ -343,6 +348,7 @@
       return { tool: /\bpdf\b/.test(low) ? "pdf" : "docx", prompt: t, doc: "cv" };
     if (objectOf(low, "(?:\\.?xlsx|excel|spread ?sheet|workbook)")) return { tool: "xlsx", prompt: t };
     if (objectOf(low, "(?:\\.?csv)")) return { tool: "csv", prompt: t };
+    if (objectOf(low, "(?:\\.?pptx|power ?point|ppt|slides?|slide ?deck|deck|presentation)")) return { tool: "pptx", prompt: t };
     if (objectOf(low, "(?:\\.?docx|word\\s+(?:document|doc|file))")) return { tool: "docx", prompt: t };
     if (objectOf(low, "(?:\\.?pdf)")) return { tool: "pdf", prompt: t };
     if (objectOf(low, "(?:\\.?zip|zip file|zip archive|archive)") || (/^\s*zip\b/.test(low) && !/\bzip\s*code/.test(low)))
@@ -355,6 +361,7 @@
         !/\b(?:error|bug|code|text|typo|grammar|spelling|translate|summar|explain|wrong|formula|equation|question|answer|list|table|email|message|notes?|calendar|reminder|memory)\b/.test(low) &&
         !/\bto\s+(?:my|our|the)\s+(?!photo|picture|image|pic|background)/.test(low))
       return { tool: "edit-image", reason: "editing an attached picture" };
+    if (objectOf(low, "(?:video|videos|video clip|clip|reel|short film|animation|animated video)") && !/video\s*(?:call|chat|meeting)|\bclip\s*art\b/.test(low)) return { tool: "video", prompt: t };
     if (!o.imageNow && objectOf(low, IMAGE_NOUN)) return { tool: "image", prompt: t };
     if (!o.imageNow && /^(?:draw|illustrate|sketch)\s+(?:me\s+)?(?:a|an|the)?\s*\w/.test(low) && !/\b(?:in|using|with)\s+(?:html|css|js|javascript|react|svg|code)\b/.test(low))
       return { tool: "image", prompt: t };
@@ -527,6 +534,125 @@
   }
 
   /* Pull a markdown table, or fenced csv, out of model prose into rows. */
+  /* ---------- PowerPoint (.pptx) ----------
+     A real slide deck: 16:9, title slide plus one slide per "## heading", bullets from "- " lines.
+     Text stays text in every script (Hindi, Arabic and so on lay out properly, unlike the PDF fonts),
+     so it opens and edits in PowerPoint, Google Slides, Keynote and WPS on a phone.
+     Plain text boxes, no placeholders: the parts below are the minimum PowerPoint accepts. */
+  function slidesFrom(md) {
+    const deck = { title: "", subtitle: "", slides: [] };
+    let cur = null;
+    for (const b of blocks(md)) {
+      if (b.t === "gap" || b.t === "code") continue;
+      if (b.t === "h1") { if (!deck.title) deck.title = b.s; else { cur = { title: b.s, bullets: [] }; deck.slides.push(cur); } continue; }
+      if (b.t === "h2" || b.t === "h3") { cur = { title: b.s.replace(/^(?:slide\s*\d+\s*[:.\-–]\s*)/i, ""), bullets: [] }; deck.slides.push(cur); continue; }
+      const s = String(b.s).replace(/^\s*(?:notes?|speaker notes?)\s*:.*$/i, "").trim();
+      if (!s) continue;
+      if (!cur) { if (!deck.subtitle && b.t === "p") deck.subtitle = s; else { cur = { title: deck.title || "Overview", bullets: [] }; deck.slides.push(cur); cur.bullets.push(s); } continue; }
+      cur.bullets.push(s);
+    }
+    // more than 6 bullets: carry on in a second slide with the same title
+    const out = [];
+    for (const sl of deck.slides) {
+      if (!sl.bullets.length && !sl.title) continue;
+      for (let i = 0; i < Math.max(1, sl.bullets.length); i += 6)
+        out.push({ title: i ? sl.title + " (cont.)" : sl.title, bullets: sl.bullets.slice(i, i + 6) });
+    }
+    deck.slides = out;
+    if (!deck.title) deck.title = (out[0] && out[0].title) || "Presentation";
+    return deck;
+  }
+  function pptx(opts) {
+    const o = opts || {};
+    const deck = o.slides ? { title: o.title || "Presentation", subtitle: o.subtitle || "", slides: o.slides } : slidesFrom(o.text || "");
+    if (o.title) deck.title = o.title;
+    if (o.subtitle && !deck.subtitle) deck.subtitle = o.subtitle;
+    const W = 12192000, H = 6858000, M = 640080;
+    const C = { ink: "151823", muted: "5E6472", indigo: "3D4FD6", deep: "1E2A78", teal: "22A699", saffron: "F2A93B", mist: "F4F6FB", white: "FFFFFF" };
+    const NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+    const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    let shapeId = 1;
+    const rect = (x, y, w, h, fill) => `<p:sp><p:nvSpPr><p:cNvPr id="${++shapeId}" name="Shape ${shapeId}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>`;
+    const para = (t, sz, color, bold, bullet) => {
+      const r = isRtl(t);
+      const pPr = `<a:pPr${r ? ' rtl="1" algn="r"' : ""}${bullet ? ` marL="342900" indent="-342900"` : ""}><a:spcBef><a:spcPts val="${bullet ? 1400 : 0}"/></a:spcBef>${bullet ? `<a:buClr><a:srgbClr val="${C.indigo}"/></a:buClr><a:buFont typeface="Arial"/><a:buChar char="&#8226;"/>` : "<a:buNone/>"}</a:pPr>`;
+      return `<a:p>${pPr}<a:r><a:rPr lang="${r ? rtlLang(t) || "ar-SA" : "en-US"}" sz="${sz}"${bold ? ' b="1"' : ""} dirty="0"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill></a:rPr><a:t>${xmlEsc(t)}</a:t></a:r></a:p>`;
+    };
+    const box = (x, y, w, h, paras, anchor) => `<p:sp><p:nvSpPr><p:cNvPr id="${++shapeId}" name="Text ${shapeId}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${anchor || "t"}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
+    const slideXml = (bg, shapes) => `${HEAD}<p:sld ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${bg}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${shapes}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+
+    const slides = [];
+    shapeId = 1;
+    slides.push(slideXml(C.deep,
+      rect(0, H - 182880, W, 182880, C.saffron) +
+      rect(M, 2286000, 1097280, 54864, C.teal) +
+      box(M, 2468880, W - 2 * M, 1645920, para(deck.title, deck.title.length > 60 ? 3600 : 4800, C.white, true), "t") +
+      (deck.subtitle ? box(M, 4206240, W - 2 * M, 914400, para(deck.subtitle, 2200, "C9CEF2", false), "t") : "")));
+    deck.slides.forEach((sl, i) => {
+      shapeId = 1;
+      const words = sl.bullets.join(" ").length, nb = sl.bullets.length;
+      const sz = words > 420 ? 1800 : words > 300 ? 2000 : words > 180 ? 2200 : nb <= 3 ? 2800 : 2400;
+      const rt = isRtl(sl.title + " " + sl.bullets.join(" "));
+      slides.push(slideXml(C.mist,
+        rect(rt ? W - 91440 : 0, 0, 91440, H, C.indigo) +
+        box(M, 457200, W - 2 * M, 914400, para(sl.title, sl.title.length > 55 ? 2800 : 3400, C.ink, true), "b") +
+        rect(rt ? W - M - 731520 : M, 1463040, 731520, 45720, C.saffron) +
+        box(M, 1737360, W - 2 * M, H - 1737360 - 731520, sl.bullets.map(b => para(b, sz, "2B2F3A", false, true)).join(""), "t") +
+        box(W - M - 1828800, H - 548640, 1828800, 274320, `<a:p><a:pPr algn="r"/><a:r><a:rPr lang="en-US" sz="1100" dirty="0"><a:solidFill><a:srgbClr val="${C.muted}"/></a:solidFill></a:rPr><a:t>${i + 2}</a:t></a:r></a:p>`, "b")));
+    });
+
+    const n = slides.length;
+    const ct = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>` +
+      `<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>` +
+      `<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>` +
+      `<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>` +
+      `<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>` +
+      `<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>` +
+      `<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>` +
+      slides.map((_, i) => `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join("") + `</Types>`;
+    const rel = (id, type, target) => `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/${type}" Target="${target}"/>`;
+    const rels = inner => `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${inner}</Relationships>`;
+    const OD = "officeDocument/2006/relationships/";
+    const fontScheme = `<a:fontScheme name="KC"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme>`;
+    const solid = v => `<a:solidFill><a:schemeClr val="${v}"/></a:solidFill>`;
+    const theme = `${HEAD}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="KC"><a:themeElements>` +
+      `<a:clrScheme name="KC"><a:dk1><a:srgbClr val="${C.ink}"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="${C.deep}"/></a:dk2><a:lt2><a:srgbClr val="${C.mist}"/></a:lt2>` +
+      `<a:accent1><a:srgbClr val="${C.indigo}"/></a:accent1><a:accent2><a:srgbClr val="${C.teal}"/></a:accent2><a:accent3><a:srgbClr val="${C.saffron}"/></a:accent3><a:accent4><a:srgbClr val="C2417A"/></a:accent4><a:accent5><a:srgbClr val="5E6472"/></a:accent5><a:accent6><a:srgbClr val="2B2F3A"/></a:accent6>` +
+      `<a:hlink><a:srgbClr val="${C.indigo}"/></a:hlink><a:folHlink><a:srgbClr val="${C.deep}"/></a:folHlink></a:clrScheme>${fontScheme}` +
+      `<a:fmtScheme name="KC"><a:fillStyleLst>${solid("phClr")}${solid("phClr")}${solid("phClr")}</a:fillStyleLst>` +
+      `<a:lnStyleLst><a:ln w="6350">${solid("phClr")}</a:ln><a:ln w="12700">${solid("phClr")}</a:ln><a:ln w="19050">${solid("phClr")}</a:ln></a:lnStyleLst>` +
+      `<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>` +
+      `<a:bgFillStyleLst>${solid("phClr")}${solid("phClr")}${solid("phClr")}</a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>`;
+    const emptyTree = `<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree>`;
+    const master = `${HEAD}<p:sldMaster ${NS}><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>${emptyTree}</p:cSld>` +
+      `<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>` +
+      `<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>`;
+    const layout = `${HEAD}<p:sldLayout ${NS} type="blank" preserve="1"><p:cSld name="Blank">${emptyTree}</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
+    const pres = `${HEAD}<p:presentation ${NS} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>` +
+      `<p:sldIdLst>${slides.map((_, i) => `<p:sldId id="${256 + i}" r:id="rId${i + 3}"/>`).join("")}</p:sldIdLst>` +
+      `<p:sldSz cx="${W}" cy="${H}"/><p:notesSz cx="6858000" cy="9144000"/><p:defaultTextStyle/></p:presentation>`;
+    const now = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+    const core = `${HEAD}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEsc(deck.title)}</dc:title><dc:creator>KeyChat</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;
+    const app = `${HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>KeyChat</Application><Slides>${n}</Slides></Properties>`;
+    const files = [
+      { name: "[Content_Types].xml", data: ct },
+      { name: "_rels/.rels", data: rels(rel("rId1", OD + "officeDocument", "ppt/presentation.xml") + rel("rId2", "package/2006/relationships/metadata/core-properties", "docProps/core.xml") + rel("rId3", OD + "extended-properties", "docProps/app.xml")) },
+      { name: "docProps/core.xml", data: core }, { name: "docProps/app.xml", data: app },
+      { name: "ppt/presentation.xml", data: pres },
+      { name: "ppt/_rels/presentation.xml.rels", data: rels(rel("rId1", OD + "slideMaster", "slideMasters/slideMaster1.xml") + rel("rId2", OD + "theme", "theme/theme1.xml") + slides.map((_, i) => rel("rId" + (i + 3), OD + "slide", `slides/slide${i + 1}.xml`)).join("")) },
+      { name: "ppt/slideMasters/slideMaster1.xml", data: master },
+      { name: "ppt/slideMasters/_rels/slideMaster1.xml.rels", data: rels(rel("rId1", OD + "slideLayout", "../slideLayouts/slideLayout1.xml") + rel("rId2", OD + "theme", "../theme/theme1.xml")) },
+      { name: "ppt/slideLayouts/slideLayout1.xml", data: layout },
+      { name: "ppt/slideLayouts/_rels/slideLayout1.xml.rels", data: rels(rel("rId1", OD + "slideMaster", "../slideMasters/slideMaster1.xml")) },
+      { name: "ppt/theme/theme1.xml", data: theme }
+    ];
+    slides.forEach((x, i) => {
+      files.push({ name: `ppt/slides/slide${i + 1}.xml`, data: x });
+      files.push({ name: `ppt/slides/_rels/slide${i + 1}.xml.rels`, data: rels(rel("rId1", OD + "slideLayout", "../slideLayouts/slideLayout1.xml")) });
+    });
+    return zip(files);
+  }
+
   function rowsFrom(text) {
     const t = String(text || "");
     const fence = /```(?:csv|tsv)?\n([\s\S]*?)```/i.exec(t);
@@ -656,7 +782,7 @@
   }
   const IMAGE_SKILL = "You write prompts for image models. Turn the user's request into ONE detailed prompt in English. Keep their subject, their style and any words they want shown, exactly. Add what a top photographer or designer would decide: subject details, setting, composition and camera angle, lighting, colour palette, mood, and the medium (for photos: camera and lens; otherwise the art style they asked for, or the best one for the job). No text in the image unless they asked for it. Under 90 words. Reply with the prompt only, no quotes, no preamble.";
 
-  const api = { pdf, pdfImages, zip, csv, xlsx, docx, rowsFrom, intent, blocks, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
+  const api = { pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, blocks, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.KCTools = api;
 })(typeof window !== "undefined" ? window : globalThis);
