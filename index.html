@@ -129,6 +129,15 @@ header{display:flex;align-items:center;justify-content:space-between;padding:cal
 .fixit .fixit-h{color:var(--text)}
 .fixit .btn{margin-top:2px}
 .trail{font-size:12px;color:var(--muted);margin-top:4px}
+.thinking-block{margin:8px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.thinking-block summary{cursor:pointer;padding:8px 14px;font-weight:600;font-size:13px;color:var(--accent)}
+.thinking-block>:not(summary){padding:0 14px 10px;line-height:1.6;white-space:pre-wrap;font-size:13px;color:var(--muted)}
+.qsetup{text-align:left;margin:0 0 14px}
+.qopt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:6px 0;background:var(--panel);cursor:pointer;transition:border-color .15s}
+.qopt:hover,.qopt:focus{border-color:var(--accent)}
+.qopt b{display:block;font-size:14px;margin-bottom:2px}.qopt small{color:var(--muted);font-size:12px}
+.helplink{background:none;border:none;color:var(--accent);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+.helpg{margin-bottom:14px}.helpg b{display:block;margin-bottom:2px}
 .trail div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .composer{padding:6px 12px calc(var(--safeB) + 10px)}
 .box{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:8px}
@@ -987,7 +996,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
           <button class="send" id="sendBtn" aria-label="Send" disabled><svg viewBox="0 0 24 24" id="sendIco"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
         </div>
       </div>
-      <div class="fine">Free models can make mistakes. Check important answers.</div>
+      <div class="fine">Free models can make mistakes. Check important answers. <button class="helplink" id="helpBtn">What can KC do?</button></div>
     </div>
     <input type="file" id="file" class="hidden" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.xml,.log,.docx,.js,.ts,.py">
   </main>
@@ -1063,7 +1072,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
   </div>
 </div></div>
 
-<div class="ov" id="welcome"><div class="wcard"><img class="wlogo" src="monogram.png" alt="KC logo" width="120" height="120"><h2>Welcome</h2><p style="margin:0 auto 8px">Your private AI workspace. Everything stays on this phone.</p><button class="btn" id="wGo">Get started</button><button class="btn ghost" id="wPin">Set a PIN first</button></div></div>
+<div class="ov" id="welcome"><div class="wcard"><img class="wlogo" src="monogram.png" alt="KC logo" width="120" height="120"><h2>Welcome</h2><p style="margin:0 auto 8px">Your private AI workspace. Everything stays on this phone.</p><button class="btn" id="wGo">Get started</button><button class="btn ghost" id="wPin">Set a PIN first</button><div class="qsetup"><p style="font-weight:600;margin:12px 0 6px">Quick setup</p><button class="qopt" id="qFree"><b>Free — no key needed</b><small>OVH, Pollinations, LLM7 models work instantly</small></button><button class="qopt" id="qGroq"><b>Free + Groq key</b><small>Blazing-fast Llama &amp; Mixtral — free API key</small></button><button class="qopt" id="qOwn"><b>I have an API key</b><small>OpenAI, Anthropic, Google, xAI, DeepSeek…</small></button></div></div></div>
 <div class="ov" id="lock"><h2 id="lkTitle">Enter your password</h2><p id="lkMsg"></p>
   <form id="lkForm" class="lk-form" autocomplete="on" onsubmit="return false"><input type="text" name="username" value="owner" autocomplete="username" hidden>
     <input class="field" id="lkPw" type="password" placeholder="Password" autocomplete="current-password" enterkeyhint="go">
@@ -1075,6 +1084,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
   <input class="field" id="rcIn" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" style="max-width:300px;text-align:center;font-size:17px;margin-bottom:14px">
   <button class="btn" id="rcOk" style="min-width:200px;border-radius:999px;padding:13px"></button>
   <button class="lnk" id="rcErase">I lost the code too. Erase the app.</button><button class="lnk" id="rcBack">Back</button></div>
+<div class="sheet" id="helpSheet"><div class="card"><h3 style="margin:0 0 14px">What can KC do?</h3><div class="helpg"><b>Chat with AI</b> — Talk to 40+ models including GPT, Claude, Gemini, Llama, Mistral. Free models built in, or bring your own API key for premium models.</div><div class="helpg"><b>15 AI Agents</b> — Marketing, Sales, Content Creator, Business Planner, Developer, Designer, Analyst, Legal, HR, Finance, Social Media, SEO, Email Writer, Translator, Tutor.</div><div class="helpg"><b>Create Images</b> — Generate images with FLUX (free), DALL-E, Gemini Imagen, xAI Aurora.</div><div class="helpg"><b>Create Files</b> — Word docs, Excel spreadsheets, PDFs, PowerPoint, HTML pages. Download or share.</div><div class="helpg"><b>Web Search</b> — AI searches the web in real time for current info.</div><div class="helpg"><b>Code Builder</b> — Build full apps with HTML/CSS/JS. Live preview.</div><div class="helpg"><b>Deep Research</b> — Plans 8-10 searches, reads sources, writes cited reports.</div><div class="helpg"><b>Study Tutor</b> — /study mode: explains topics, makes flashcards, quizzes you.</div><div class="helpg"><b>Photo Editing</b> — Background removal, filters. Uses MediaPipe on-device.</div><div class="helpg"><b>Read Files</b> — Upload and read PDF, Word, Excel, images.</div><div class="helpg"><b>Voice Chat</b> — Talk to AI with your voice.</div><div class="helpg"><b>Resume Builder</b> — 5 professional templates. Export as PDF.</div><div class="helpg"><b>Earn CRM</b> — Track freelance clients, invoices, payments.</div><div class="helpg"><b>Connected Apps</b> — Connect to external tools via MCP.</div><div class="helpg"><b>Memory</b> — AI remembers your preferences across chats.</div><div class="helpg"><b>Offline Mode</b> — Works offline as a PWA.</div><div class="helpg"><b>Own Keys</b> — Bring your own API keys. Your models, your privacy.</div><div class="helpg"><b>Privacy</b> — No account needed. Everything on your device. AES-256 encrypted vault.</div><button class="btn ghost" onclick="this.closest('.sheet').classList.remove('show')" style="margin-top:8px">Close</button></div></div>
 <div class="sheet" id="artSheet"><div class="card" style="height:min(92dvh,900px)">
   <div class="hd"><button class="iconbtn" id="artBack" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="artTitle">Page</b><span style="display:flex;gap:4px"><button class="iconbtn" id="artCopy" aria-label="Copy code"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button class="iconbtn" id="artDl" aria-label="Download HTML"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></span></div>
   <div class="bd" style="display:flex;flex-direction:column;gap:10px;height:calc(100% - 60px)">
@@ -1290,7 +1300,7 @@ const PROVIDERS = Object.fromEntries([
 ]);
 const GROUPS = [["nokey","No key needed"],["free","Free keys"],["relay","Needs your relay (Ollama, OpenCode…)"],["paid","Paid or trial credits"],["local","Your own computer or server"]];
 const SEARCH_MODEL = {p:"groq", m:"groq/compound"};
-const IMAGE_ROUTES = [{p:"ovh", m:"stable-diffusion-xl-base-v10"}];
+const IMAGE_ROUTES = [{p:"pollinationsnk", kind:"pollinations", models:["flux"]},{p:"ovh", m:"stable-diffusion-xl-base-v10"}];
 const STT_ROUTES = [{p:"ovh", m:"whisper-large-v3-turbo"},{p:"groq", m:"whisper-large-v3-turbo"}];
 const VISION_RE = /(gemini|gemma-?[34]|vision|-vl|vl-|llama-4|scout|maverick|pixtral|mistral-(small|medium)|omni|gpt-4o|gpt-4\.1|gpt-5|qwen.*vl|nemotron.*vl|grok-4|claude)/i;
 const isVision = m => VISION_RE.test(m);
@@ -1572,17 +1582,17 @@ async function routeChat(messages, opts, onToken, signal){
         else s.cool=Date.now()+5*60_000;
         throw err;
       }
-      let first=true, inThink=false;
+      let first=true, inThink=false, thinkBuf="";
       for await (const ch of sse(resp)){
         if(first) first=false; clearTimeout(to); to=setTimeout(()=>ctl.abort("timeout"),sp.timeout);
         if(ch.model) model=ch.model;
         if(ch.error) throw new Error(ch.error.message||"stream error");
         let d=ch.choices?.[0]?.delta?.content;
-        if(d){ // hide <think>…</think> reasoning some open models print
-          let shown="";
+        if(d){ // collect <think>…</think> reasoning and show in collapsible block
+          let shown="", thinkText="";
           while(d){
-            if(inThink){ const j=d.indexOf("</think>"); if(j<0){ d=""; break; } inThink=false; d=d.slice(j+8); }
-            else { const i=d.indexOf("<think>"); if(i<0){ shown+=d; d=""; break; } shown+=d.slice(0,i); inThink=true; d=d.slice(i+7); }
+            if(inThink){ const j=d.indexOf("</think>"); if(j<0){ thinkBuf=(thinkBuf||"")+d; d=""; break; } thinkBuf=(thinkBuf||"")+d.slice(0,j); thinkText=thinkBuf; thinkBuf=""; inThink=false; d=d.slice(j+8); }
+            else { const i=d.indexOf("<think>"); if(i<0){ shown+=d; d=""; break; } shown+=d.slice(0,i); inThink=true; thinkBuf=""; d=d.slice(i+7); }
           }
           d=shown;
           if(d){ got+=d; if(got.trim()) onToken(got.replace(/^\s+/,"")); }
@@ -1590,6 +1600,7 @@ async function routeChat(messages, opts, onToken, signal){
       }
       clearTimeout(to); signal.removeEventListener("abort",onAbort);
       got=got.trim(); if(!got){ s.cool=Date.now()+COOLDOWN_MS; throw new Error("empty answer"); }
+      if(thinkBuf){ const tb=thinkBuf.trim(); if(tb) got='<details class="thinking-block"><summary>Thinking</summary>'+tb.replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</details>\n'+got; }
       const ms=Math.round(performance.now()-tStart); s.ok++; s.lat=s.lat?Math.round(s.lat*.7+ms*.3):ms; s.last="ok";
       trail.push({p:e.p,m:e.m,ok:true,ms});
       const fallback = S.mode==="fixed" && S.fixed && !(e.p===S.fixed.p && e.m===S.fixed.m) && !pinAllowed ? S.fixed.m : null;
@@ -1639,16 +1650,24 @@ async function routeChat(messages, opts, onToken, signal){
 async function generateImage(prompt, signal){
   const trail=[], t0=performance.now();
   for(const r of IMAGE_ROUTES.filter(r=>configured(r.p))){
+    const m=r.m||(r.models&&r.models[0])||"unknown";
     try{
-      const resp=await fetch(endpoint(r.p,"/images/generations"),{method:"POST",headers:authHeaders(r.p),signal,
-        body:JSON.stringify({model:r.m,prompt,n:1,size:"1024x1024",response_format:"b64_json"})});
-      if(!resp.ok) throw new Error(`${resp.status} ${await errText(resp)}`);
-      const j=await resp.json(); const b=j.data?.[0]?.b64_json, u=j.data?.[0]?.url;
-      if(!b && !u) throw new Error("no image returned");
-      const data = b ? await shrinkDataUrl("data:image/png;base64,"+b, 1024, .88) : u;
-      trail.push({p:r.p,m:r.m,ok:true,ms:Math.round(performance.now()-t0)});
-      return {data, meta:{p:r.p,provider:PROVIDERS[r.p].name,model:r.m,ms:Math.round(performance.now()-t0),failovers:trail.length-1,trail}};
-    }catch(err){ if(signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true,trail}); trail.push({p:r.p,m:r.m,ok:false,why:err instanceof TypeError?netWhy(err):err.message}); }
+      let data;
+      if(r.kind==="pollinations"){
+        const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&seed=${Date.now()%100000}&model=flux`;
+        const resp=await fetch(url,{signal}); if(!resp.ok) throw new Error(`${resp.status} pollinations`);
+        const blob=await resp.blob(); data=await new Promise((res,rej)=>{ const rd=new FileReader(); rd.onload=()=>res(rd.result); rd.onerror=rej; rd.readAsDataURL(blob); });
+      } else {
+        const resp=await fetch(endpoint(r.p,"/images/generations"),{method:"POST",headers:authHeaders(r.p),signal,
+          body:JSON.stringify({model:m,prompt,n:1,size:"1024x1024",response_format:"b64_json"})});
+        if(!resp.ok) throw new Error(`${resp.status} ${await errText(resp)}`);
+        const j=await resp.json(); const b=j.data?.[0]?.b64_json, u=j.data?.[0]?.url;
+        if(!b && !u) throw new Error("no image returned");
+        data = b ? await shrinkDataUrl("data:image/png;base64,"+b, 1024, .88) : u;
+      }
+      trail.push({p:r.p,m,ok:true,ms:Math.round(performance.now()-t0)});
+      return {data, meta:{p:r.p,provider:PROVIDERS[r.p].name,model:m,ms:Math.round(performance.now()-t0),failovers:trail.length-1,trail}};
+    }catch(err){ if(signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true,trail}); trail.push({p:r.p,m,ok:false,why:err instanceof TypeError?netWhy(err):err.message}); }
   }
   throw Object.assign(new Error("Image creation isn't available right now. Try again in a minute."),{trail});
 }
@@ -1708,17 +1727,29 @@ async function photoText(msgs, signal){
   for(const a of imgs.slice(-3)){ if(signal?.aborted) break; if(a.ocr==null){ const {data}=await ocrWorker.recognize(a.data); a.ocr=(data.text||"").trim(); } }
   return imgs.slice(-3).map((a,i)=>a.ocr).join("\n\n");
 }
+function estimateTokens(text){ return Math.ceil((text||"").length/3.5); }
+function trimContext(msgs){
+  let total=0; for(const m of msgs) total+=estimateTokens(typeof m.content==="string"?m.content:JSON.stringify(m.content));
+  if(total<=48000) return msgs;
+  const keep=msgs.slice(-6);
+  const old=msgs.slice(0,-6);
+  const topics=new Set();
+  for(const m of old){ const t=typeof m.content==="string"?m.content:""; (t.match(/\b[A-Z][a-z]{3,}/g)||[]).slice(0,5).forEach(w=>topics.add(w)); }
+  const summary={role:"system",content:"[Earlier conversation covered: "+[...topics].slice(0,15).join(", ")+". Details trimmed to save context.]"};
+  return [summary,...keep];
+}
 function toApi(msgs, ocr){
   const out=[]; out.push({role:"system",content:chiefSystem(msgs)+spd().sys});
+  const conv=[];
   for(const m of msgs){
-    if(m.role==="assistant"){ if(m.content) out.push({role:"assistant",content:m.content}); else if(m.image) out.push({role:"assistant",content:"[I created an image for: "+(m.prompt||"")+"]"}); continue; }
+    if(m.role==="assistant"){ if(m.content) conv.push({role:"assistant",content:m.content.replace(/<details class="thinking-block">[\s\S]*?<\/details>\s*/g,"")}); else if(m.image) conv.push({role:"assistant",content:"[I created an image for: "+(m.prompt||"")+"]"}); continue; }
     let text=m.content||""; const docs=(m.att||[]).filter(a=>a.kind==="doc");
     if(docs.length) text=docs.map(d=>`[Attached file: ${d.name}]\n${d.text}`).join("\n\n")+"\n\n"+text;
     const imgs=(m.att||[]).filter(a=>a.kind==="img"&&a.data);
-    if(imgs.length && ocr!==undefined){ out.push({role:"user",content:`[The user attached ${imgs.length>1?imgs.length+" photos":"a photo"}. Text read from ${imgs.length>1?"them":"it"} on the phone:]\n${imgs.map(i=>i.ocr||"").join("\n\n").slice(0,20000)}\n\n${text||"Describe this."}`}); continue; }
-    out.push(imgs.length ? {role:"user",content:[{type:"text",text:text||"Describe this image."},...imgs.map(i=>({type:"image_url",image_url:{url:i.data}}))]} : {role:"user",content:text});
+    if(imgs.length && ocr!==undefined){ conv.push({role:"user",content:`[The user attached ${imgs.length>1?imgs.length+" photos":"a photo"}. Text read from ${imgs.length>1?"them":"it"} on the phone:]\n${imgs.map(i=>i.ocr||"").join("\n\n").slice(0,20000)}\n\n${text||"Describe this."}`}); continue; }
+    conv.push(imgs.length ? {role:"user",content:[{type:"text",text:text||"Describe this image."},...imgs.map(i=>({type:"image_url",image_url:{url:i.data}}))]} : {role:"user",content:text});
   }
-  return out;
+  return out.concat(trimContext(conv));
 }
 
 /* ============ Rendering ============ */
@@ -2819,8 +2850,12 @@ $("#tidyBtn").onclick=()=>{ const bad=e=>{ const s=st(e.p,e.m), n=s.ok+s.fail; r
   /* ---- Welcome card, shown once ---- */
   let seen; try{ seen=localStorage.getItem("kc-welcomed"); }catch(e){ seen="1"; }
   if(!seen&&!get()&&!must()){ const w=$("#welcome"); w.classList.add("show"); const close=()=>{ try{ localStorage.setItem("kc-welcomed","1"); }catch(e){} w.classList.remove("show"); };
-    $("#wGo").onclick=close; $("#wPin").onclick=()=>{ close(); show("set"); }; }
+    $("#wGo").onclick=close; $("#wPin").onclick=()=>{ close(); show("set"); };
+    $("#qFree").onclick=close;
+    $("#qGroq").onclick=()=>{ close(); openSheet("#settings"); setTimeout(()=>{ const el=document.querySelector('[data-provider="groq"]'); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },400); };
+    $("#qOwn").onclick=()=>{ close(); openSheet("#settings"); setTimeout(()=>{ const pg=document.querySelector('[data-settab="providers"]'); if(pg) pg.click(); },300); }; }
 })();
+$("#helpBtn").onclick=()=>openSheet("#helpSheet");
 
 /* ---- Uncensored shortcut: tests each model with your key, switches on only the ones that answer ---- */
 (function(){ const P="huggingface", UNC=["AEON-7/Qwen3.8-27B-AEON-ULTIMATE-UNCENSORED-BF16","huihui-ai/Huihui-Qwen3-8B-abliterated-v2","DreamFast/qwen3-8b-heretic","dphn/dolphin-2.9.3-mistral-nemo-12b"];
