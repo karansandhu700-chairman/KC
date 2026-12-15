@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.keychat.twa",
+    "sha256_cert_fingerprints": ["51:7A:41:4C:52:CE:67:0B:2A:91:97:C3:31:88:C8:F5:EF:B0:81:C7:F6:A6:57:C2:D8:07:A1:54:F2:8E:5D:1C"]
+  }
+}]
