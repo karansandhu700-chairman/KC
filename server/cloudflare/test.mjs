@@ -62,7 +62,9 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
   let lastRun=null;
   env.AI={run:async(model,opts)=>{lastRun={model,opts};return sse(['data: {"response":"Nam"}\n\ndata: {"respo','nse":"aste"}\n\n','data: [DONE]\n\n']);}};
   const ai=async(o)=>{const r=await W.fetch(new Request('https://w/ai',{method:'POST',headers:{Origin:'https://karansandhu700-chairman.github.io'},body:JSON.stringify(o)}),env);return {status:r.status,type:r.headers.get('content-type'),text:await r.text()};};
-  let r=await ai({provider:'kc',body:{messages:[{role:'user',content:'hi'}]}}); ok(r.status===401,'backup AI needs sign-in');
+  let r=await ai({provider:'kc',body:{messages:[{role:'user',content:'hi'}]}}); ok(r.status===200&&/event-stream/.test(r.type),'backup AI answers a visitor who has not signed in (IP-limited)');
+  for(let i=0;i<4;i++) await ai({provider:'kc',body:{messages:[{role:'user',content:'v'+i}]}}); r=await ai({provider:'kc',body:{messages:[{role:'user',content:'one more'}]}}); ok(r.status===429&&/free tries/.test(r.text),'visitor without an account capped at 5 a day');
+  r=await ai({provider:'groq',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===401,'other providers still need sign-in');
   r=await ai({session:ann,provider:'kc',body:{messages:[{role:'system',content:'Be brief'},{role:'user',content:[{type:'text',text:'hello'},{type:'image_url',image_url:{url:'data:x'}}]}],stream:true}});
   const txt=r.text.split('\n').filter(l=>l.startsWith('data: {')).map(l=>JSON.parse(l.slice(6)).choices[0].delta.content).join('');
   ok(r.status===200&&/event-stream/.test(r.type)&&txt==='Namaste'&&r.text.includes('[DONE]'),'backup AI streams in OpenAI format, split chunks joined');

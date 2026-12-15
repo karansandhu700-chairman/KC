@@ -28,6 +28,9 @@ jobs:
       - name: Server tests
         run: |
           node server/cloudflare/test.mjs | tee /tmp/t.txt
+          node server/cloudflare/read-test.mjs | tee -a /tmp/t.txt
+          node server/cloudflare/pay-test.mjs | tee -a /tmp/t.txt
+          node server/cloudflare/errors-test.mjs | tee -a /tmp/t.txt
           if grep -q '^FAIL' /tmp/t.txt; then echo "Tests failed: not deploying"; exit 1; fi
       - name: Check the token is present
         env:
@@ -61,6 +64,8 @@ jobs:
           curl -fsS "$URL" | tee /tmp/h.json; echo
           grep -q '"ok":true' /tmp/h.json
           code=$(curl -s -o /tmp/a.json -w '%{http_code}' -X POST "$URL/ai" -H 'Origin: https://karansandhu700-chairman.github.io' -d '{"provider":"kc","body":{"messages":[{"role":"user","content":"hi"}]}}')
-          cat /tmp/a.json; echo; echo "AI route without sign-in -> $code (expect 401)"; [ "$code" = 401 ]
+          head -c 300 /tmp/a.json; echo; echo "AI route without sign-in -> $code (expect 200 free tries, or 429 when used up)"; [ "$code" = 200 ] || [ "$code" = 429 ]
+          curl -s -X POST "$URL/errors" -H 'Origin: https://karansandhu700-chairman.github.io' -d '{"errors":[]}' | tee /tmp/e.json; echo
+          grep -q '"ok":true' /tmp/e.json
           curl -s -X POST "$URL" -H 'Origin: https://karansandhu700-chairman.github.io' -d '{"action":"nope"}' | tee /tmp/u.json; echo
           grep -q 'Unknown action' /tmp/u.json

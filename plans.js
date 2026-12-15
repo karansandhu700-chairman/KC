@@ -251,9 +251,9 @@ function render(){
       h+=`<div class="pw-pay">
         <div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">`;
       if(stripeReady) h+=`<a class="pw-cta" href="${esc(stripeUrl)}" target="_blank" rel="noopener" style="background:var(--accent);color:var(--accentText)">${tr("Pay {1} with Card / Apple Pay / Google Pay",amt)}</a>`;
-      h+=`<a class="pw-cta" href="${esc(REVOLUT_LINK)}" target="_blank" rel="noopener" style="${stripeReady?"background:var(--hover);color:inherit;border:1px solid var(--line)":"background:var(--accent);color:var(--accentText)"}">${tr("Pay {1} with Revolut",amt)}</a>
+      h+=`<a class="pw-cta" data-act="revolut" href="${esc(REVOLUT_LINK)}" target="_blank" rel="noopener" style="${stripeReady?"background:var(--hover);color:inherit;border:1px solid var(--line)":"background:var(--accent);color:var(--accentText)"}">${tr("Pay {1} with Revolut",amt)}</a>
         </div>
-        <ol class="pl-steps"><li>${tr("After payment, your licence code arrives by email within 24 hours.")}</li><li>${tr("Paste the code below to activate Pro.")}</li></ol></div>`;
+        <ol class="pl-steps"><li>${tr("Pay on the Revolut page.")}</li><li>${tr("Come back to KC. Pro turns on by itself, no button and no code.")}</li></ol></div>`;
     } else {
       h+=`<button class="pw-cta" data-act="pay">${tr("Upgrade for {1}",amt+(t.kind==="year"?" / "+tr("year"):" / "+tr("month")))}</button>`;
     }
@@ -267,6 +267,7 @@ function render(){
 }
 q("#plansBody").addEventListener("click",async e=>{
   const t=e.target.closest("[data-cur],[data-act],[data-pick]"); if(!t) return;
+  if(t.dataset.act==="revolut"){ try{ localStorage.setItem("kc-pay-pending",JSON.stringify({at:Date.now(),plan:PICK==="proyear"?"year":"month"})); }catch(_){} return; }
   if(t.dataset.pick){ PICK=t.dataset.pick; render(); return; }
   if(t.dataset.act==="pay"){ PAYING=true; render(); return; }
   if(t.dataset.cur&&CURS[t.dataset.cur]){ D.cur=t.dataset.cur; D.curSet=true; save(); render(); return; }
@@ -278,6 +279,29 @@ q("#plansBody").addEventListener("click",async e=>{
     D.lic=code.replace(/\s+/g,""); D.pro=true; D.licFor=p.n||""; D.licUntil=p.x||""; D.licExpired=false; D.licYear=p.p==="y"; save(); render(); say("Pro is on. Thank you");
   }
 });
+/* Automatic activation: after the customer taps Pay on Revolut and comes back, KC asks its own server to turn Pro on (a short licence at first; the owner's check makes it the full period). */
+async function activateCode(code){
+  const p=await verify(code); if(!p||p.expired) return false;
+  D.lic=String(code).replace(/\s+/g,""); D.pro=true; D.licFor=p.n||""; D.licUntil=p.x||""; D.licExpired=false; D.licYear=p.p==="y"; save(); render(); return p;
+}
+let claiming=false;
+async function autoClaim(){
+  if(claiming) return; let pend=null; try{ pend=JSON.parse(localStorage.getItem("kc-pay-pending")||"null"); }catch(_){}
+  if(!pend||Date.now()-pend.at>6*36e5){ try{ localStorage.removeItem("kc-pay-pending"); }catch(_){} return; }
+  if(Date.now()-pend.at<15000) return;
+  const url=window.KC_CONFIG&&window.KC_CONFIG.accountsUrl, me=window.kcAccount&&window.kcAccount.user&&window.kcAccount.user();
+  if(!url) return;
+  if(!me||!me.session){ say("Sign in so Pro can turn on for your account"); try{ window.kcAccount&&window.kcAccount.open&&window.kcAccount.open(); }catch(_){} return; }
+  claiming=true;
+  try{
+    const r=await fetch(url,{method:"POST",body:JSON.stringify({action:"claimPayment",session:me.session,plan:pend.plan,cur:(D.cur||"USD").toLowerCase()})}); const j=await r.json();
+    if(j&&j.ok&&j.code){ const p=await activateCode(j.code); try{ localStorage.removeItem("kc-pay-pending"); }catch(_){} if(p) say("Pro is on. Thank you"); }
+    else if(j&&j.error){ try{ localStorage.removeItem("kc-pay-pending"); }catch(_){} say(j.error); }
+  }catch(e){}
+  claiming=false;
+}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) autoClaim(); });
+setTimeout(autoClaim,3000);
 q("#plansBody").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="plCode"){ const b=q('[data-act="code"]'); if(b) b.click(); } });
 
 /* Pro features: the Earn desk and Studio open only with a licence. Capture phase, so this runs
@@ -290,6 +314,7 @@ document.addEventListener("click",e=>{
 
 /* Studio sends unlicensed visitors here with #plans. */
 if(location.hash==="#plans") setTimeout(open,0);
+window.addEventListener("hashchange",function(){ if(location.hash==="#plans") open(); });
 
 window.kcPlan={ pro:()=>D.pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:inTrial, trialDaysLeft:trialDaysLeft, trialExpired:trialExpired };
 })();

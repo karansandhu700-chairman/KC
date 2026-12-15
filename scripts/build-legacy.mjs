@@ -1,0 +1,30 @@
+/* Builds the old-phone copy of KC (iPhone 6 / iOS 12 Safari): legacy.html + legacy/*.js.
+   The same source, lowered with esbuild to what Safari 12 can parse. Run: node scripts/build-legacy.mjs
+   (needs `npm i esbuild` somewhere on the module path, e.g. NODE_PATH=/tmp/legbuild/node_modules). */
+import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const esbuild = require("esbuild");
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const T = { target: ["es2018"], logLevel: "silent" };
+const out = path.join(root, "legacy"); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out);
+const lowerJs = (code, file) => { try { return esbuild.transformSync(code, { ...T, loader: "js" }).code; } catch (e) { throw new Error(file + ": " + (e.errors? e.errors.map(x=>x.text+" @"+(x.location?x.location.line+":"+x.location.lineText.slice(0,90):"")).join(" | ") : e.message)); } };
+const lowerCss = css => esbuild.transformSync(css, { ...T, loader: "css" }).code.replace(/100dvh/g, "100vh").replace(/100dvw/g, "100vw").replace(/(\d+)dvh/g, "$1vh");
+const hash = crypto.createHash("sha256");
+let html = fs.readFileSync(path.join(root, "index.html"), "utf8"); hash.update(html);
+/* 1. every local script the page loads */
+const srcs = [...html.matchAll(/<script src="([^"?]+\.js)(\?[^"]*)?"/g)].map(m => m[1]).filter(s => !s.includes("/") && fs.existsSync(path.join(root, s)));
+const vendorLocal = [...html.matchAll(/<script src="(vendor\/[^"?]+\.js)(\?[^"]*)?"/g)].map(m => m[1]);
+for (const s of srcs) { const code = fs.readFileSync(path.join(root, s), "utf8"); hash.update(code); fs.writeFileSync(path.join(out, s), lowerJs(code, s)); }
+html = html.replace(/<script src="([^"?]+\.js)(\?[^"]*)?"/g, (m, s, q) => srcs.includes(s) ? `<script src="legacy/${s}${q || ""}"` : m);
+/* 2. inline scripts and styles */
+html = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => "<script>" + lowerJs(code, "inline script") + "</script>");
+html = html.replace(/<style>([\s\S]*?)<\/style>/g, (m, css) => "<style>" + lowerCss(css) + "</style>");
+/* 3. old-Safari helpers first, no redirect loop, no service worker (its file needs a newer Safari) */
+html = html.replace(/<script>\s*try\s*\{\s*new Function\("var a;a\?\.b"\)[\s\S]*?<\/script>/, "");
+html = html.replace(/<head>/, '<head><script src="legacy/polyfills.js"></script>');
+html = html.replace(/navigator\.serviceWorker\.register\("sw\.js"\)\.catch\(\(\)=>\{\}\)/, "void 0").replace(/navigator\.serviceWorker\.register\("sw\.js"\)\.catch\(function\(\)\{\}\)/, "void 0");
+fs.writeFileSync(path.join(out, "polyfills.js"), fs.readFileSync(path.join(root, "scripts/legacy-polyfills.js"), "utf8"));
+fs.writeFileSync(path.join(root, "legacy.html"), html);
+fs.writeFileSync(path.join(out, ".src-hash"), hash.digest("hex"));
+console.log("legacy build:", srcs.length, "scripts + inline, legacy.html", Math.round(html.length / 1024) + "KB");

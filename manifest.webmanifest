@@ -1,7 +1,7 @@
 {
-  "name": "Key Chat — Free AI Assistant",
-  "short_name": "Key Chat",
-  "description": "Free AI assistant with 40+ models, 15 agents, file creation, image generation, voice chat, and web search. No signup needed. Your data stays on your device.",
+  "name": "KC — AI chat and code",
+  "short_name": "KC",
+  "description": "Free AI assistant with 40+ models, 15 agents, file creation, image generation, voice chat, and web search. Your chats stay on your device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -33,6 +33,16 @@ export default {
       try { return await stripeWebhook(req, env, cors); }
       catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 400); }
     }
+    /* Page reader: KC fetches a public web page itself and returns its text, so web tools do not depend on shared search models */
+    if (req.method === "POST" && url.pathname === "/read") {
+      try { return await readPage(req, env, cors); }
+      catch (e) { return new Response(JSON.stringify({ ok: false, error: String(e && e.message || e) }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } }); }
+    }
+    /* Error reports: every KC phone sends its errors here so the owner sees them without anyone reporting them */
+    if (req.method === "POST" && url.pathname === "/errors") {
+      try { return await reportErrors(req, env, cors); }
+      catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 400); }
+    }
     /* AI proxy: Pro users send AI requests through KC, we inject our API keys */
     if (req.method === "POST" && url.pathname === "/ai") {
       try { return await aiProxy(req, env, cors); }
@@ -146,6 +156,19 @@ const ACTIONS = {
     await env.DB.prepare("UPDATE users SET last_active=?, plan=?, pro_until=? WHERE id=?").bind(now(), plan(q), String(q.until || ""), u.id).run();
     return { ok: true, owner: isOwner(env, u.email) };
   },
+  async errors(q, env) {
+    const u = await session(env, q.session);
+    if (!isOwner(env, u.email)) throw new Error("Only the owner can see app errors.");
+    const st = q.status === "fixed" ? "fixed" : "open";
+    const { results } = await env.DB.prepare("SELECT fp,message,source,stack,page,ua,app_ver,steps,count,users,first_at,last_at,status FROM app_errors WHERE status=? ORDER BY last_at DESC LIMIT 200").bind(st).all();
+    return { ok: true, rows: results };
+  },
+  async errorFixed(q, env) {
+    const u = await session(env, q.session);
+    if (!isOwner(env, u.email)) throw new Error("Only the owner can change app errors.");
+    await env.DB.prepare("UPDATE app_errors SET status='fixed' WHERE fp=?").bind(String(q.fp || "")).run();
+    return { ok: true };
+  },
   async list(q, env) {
     const u = await session(env, q.session);
     if (!isOwner(env, u.email)) throw new Error("Only the owner can see customers.");
@@ -183,7 +206,6 @@ const ACTIONS = {
      revoke via rejectPayment. For a $5 app, instant activation beats fraud risk. */
   async claimPayment(q, env) {
     const u = await session(env, q.session);
-    if (!env.LIC_PRIVATE_KEY) throw new Error("Licence signing not configured");
     const plan = q.plan === "year" ? "year" : "month";
     const prices = { month: { usd: "5", inr: "299", eur: "5", gbp: "4", aed: "19" },
                      year:  { usd: "49", inr: "2999", eur: "49", gbp: "39", aed: "179" } };
@@ -193,15 +215,20 @@ const ACTIONS = {
     const recent = await env.DB.prepare("SELECT 1 FROM payment_claims WHERE email=? AND created_at>?").bind(u.email, Date.now() - 864e5).first();
     if (recent) throw new Error("You already have a recent payment. If Pro is not active, give it a moment.");
     const t = Date.now();
-    /* Auto-approve: generate licence immediately */
-    const code = await signLicence(env, u.email, plan);
+    /* Automatic, as the owner asked: Pro turns on the moment the customer returns from paying, with no button and no waiting.
+       The licence is provisional (PROVISIONAL_DAYS). The owner sees the claim next to the Revolut payment and approves it, which issues the
+       full period; reject revokes it. A customer with an unchecked or rejected claim cannot claim again, so a false claim gets one short grant at most. */
+    const open = await env.DB.prepare("SELECT 1 FROM payment_claims WHERE email=? AND (status='pending' OR (status='rejected' AND created_at>?))").bind(u.email, Date.now() - 90 * 864e5).first();
+    if (open) throw new Error("Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.");
+    const code = await signLicence(env, u.email, plan, PROVISIONAL_DAYS);
+    const until = new Date(Date.now() + PROVISIONAL_DAYS * 864e5).toISOString().slice(0, 10);
     await env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)")
-      .bind(u.email, code, plan, "revolut-auto", t).run();
+      .bind(u.email, code, plan, "revolut-provisional", t).run();
     await env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?")
-      .bind(plan === "year" ? "Pro yearly" : "Pro monthly", licExpiry(plan), now(), u.email).run();
-    await env.DB.prepare("INSERT INTO payment_claims(email,plan,amount,currency,status,created_at,resolved_at,resolved_by) VALUES(?,?,?,?,'approved',?,?,?)")
-      .bind(u.email, plan, amount, cur, t, t, "auto").run();
-    return { ok: true, code };
+      .bind(plan === "year" ? "Pro yearly" : "Pro monthly", until, now(), u.email).run();
+    await env.DB.prepare("INSERT INTO payment_claims(email,plan,amount,currency,status,created_at) VALUES(?,?,?,?,'pending',?)")
+      .bind(u.email, plan, amount, cur, t).run();
+    return { ok: true, code, provisional: true };
   },
   /* Owner: list pending payment claims */
   async pendingPayments(q, env) {
@@ -233,8 +260,12 @@ const ACTIONS = {
     const u = await session(env, q.session);
     if (!isOwner(env, u.email)) throw new Error("Only the owner can reject payments.");
     const id = Number(q.id);
+    const claim = await env.DB.prepare("SELECT * FROM payment_claims WHERE id=?").bind(id).first();
+    if (!claim) throw new Error("Claim not found.");
     await env.DB.prepare("UPDATE payment_claims SET status='rejected', resolved_at=?, resolved_by=? WHERE id=?")
       .bind(Date.now(), u.email, id).run();
+    /* turn Pro off now; a provisional licence already on the phone lapses on its own date */
+    await env.DB.prepare("UPDATE users SET plan='Free', pro_until=NULL WHERE email=?").bind(claim.email).run();
     return { ok: true };
   },
   /* Stripe Checkout: creates a session, returns a URL the app opens in a new tab. */
@@ -364,11 +395,11 @@ async function verifyStripeSignature(body, sigHeader, secret) {
   const sig = [...new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(payload)))].map(b => b.toString(16).padStart(2, "0")).join("");
   return sig === v1 ? JSON.parse(body) : null;
 }
-async function signLicence(env, email, plan) {
+async function signLicence(env, email, plan, days) {
   if (!env.LIC_PRIVATE_KEY) throw new Error("Licence key not configured");
   const jwk = JSON.parse(env.LIC_PRIVATE_KEY);
   const key = await crypto.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
-  const days = plan === "year" ? 366 : 31;
+  days = days || (plan === "year" ? 366 : 31);
   const expiry = new Date(Date.now() + days * 864e5);
   const payload = { n: email, t: "pro", d: new Date().toISOString().slice(0, 10), x: expiry.toISOString().slice(0, 10), p: plan === "year" ? "y" : "m" };
   const pl = b64url(enc.encode(JSON.stringify(payload)));
@@ -412,6 +443,95 @@ function toOpenAIStream(src, model) {
     flush(ctl) { ctl.enqueue(enc2.encode("data: [DONE]\n\n")); }
   }));
 }
+/* ---- /read: fetch one public web page and return plain text (no outside service involved) ---- */
+const PROVISIONAL_DAYS = 7;
+const READ_DAILY_LIMIT = 40, READ_MAX_BYTES = 1500000, READ_MAX_CHARS = 14000;
+function readTargetOk(u) {
+  if (!/^https?:$/.test(u.protocol)) return "Only http and https pages can be read.";
+  if (u.username || u.password) return "That address has a login in it, so it was not opened.";
+  if (u.port && u.port !== "80" && u.port !== "443") return "Only normal web ports are allowed.";
+  const h = u.hostname.toLowerCase().replace(/\.$/, "");
+  if (!h.includes(".") || h === "localhost" || /\.(local|internal|localhost|lan|home|corp)$/.test(h)) return "That address is not a public website.";
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) {
+    const [a, b] = h.split(".").map(Number);
+    if (a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a >= 224) return "That address is not a public website.";
+  }
+  if (h.includes(":") || h.startsWith("[")) return "Use the site's name, not a numeric address.";
+  return "";
+}
+const decodeEnt = s => s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (m, n) => { try { return String.fromCodePoint(+n); } catch { return " "; } });
+function pageToText(html) {
+  const title = ((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  const desc = ((/<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)["']/i.exec(html) || [])[1] || "").trim().slice(0, 400);
+  let t = html.replace(/<(script|style|noscript|svg|template|iframe)[\s\S]*?<\/\1>/gi, " ").replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<\/(p|div|li|tr|h[1-6]|section|article|header|footer|br)>|<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ");
+  t = t.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, (m, n) => { try { return String.fromCodePoint(+n); } catch { return " "; } });
+  t = t.split("\n").map(l => l.replace(/[ \t\u00a0]+/g, " ").trim()).filter(Boolean).join("\n").replace(/\n{3,}/g, "\n\n");
+  return { title: decodeEnt(title), desc: decodeEnt(desc), text: t.slice(0, READ_MAX_CHARS) };
+}
+/* ---------- app error reports ---------- */
+const ERR_DAILY_LIMIT = 60;
+const ERR_NOISE = /ResizeObserver loop|Script error\.?$|chrome-extension:|moz-extension:|safari-extension:|webkit-masked-url|Non-Error promise rejection captured/i;
+async function reportErrors(req, env, corsHeaders) {
+  const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  const origin = req.headers.get("Origin") || "", allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
+  if (allowed.length && origin && !allowed.includes(origin)) return out({ ok: false, error: "Not allowed" }, 403);
+  const body = await req.text(); if (body.length > 60000) return out({ ok: false, error: "Too big" }, 413);
+  let q; try { q = JSON.parse(body || "{}"); } catch { return out({ ok: false, error: "Bad request" }, 400); }
+  const list = Array.isArray(q.errors) ? q.errors.slice(0, 10) : [];
+  if (!list.length) return out({ ok: true, saved: 0 });
+  const day = new Date().toISOString().slice(0, 10), ipKey = "anon:" + (req.headers.get("CF-Connecting-IP") || "unknown");
+  const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='err'").bind(ipKey, day).first())?.requests || 0;
+  if (used >= ERR_DAILY_LIMIT) return out({ ok: false, error: "Limit reached" }, 429);
+  await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'err',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(ipKey, day).run();
+  const cut = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, n);
+  const scrub = s => s.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]").replace(/\b(sk|kc|gsk|AIza)[-_A-Za-z0-9]{12,}/g, "[key]");
+  let saved = 0; const t = Date.now();
+  for (const e of list) {
+    const message = scrub(cut(e && e.m, 500)); if (!message || ERR_NOISE.test(message)) continue;
+    const source = cut(e.src, 300), stack = scrub(cut(e.stack, 3000)), page = cut(e.page, 120).replace(/[?#].*$/, ""), ua = cut(e.ua, 200), ver = cut(e.v, 40);
+    const steps = scrub(cut(Array.isArray(e.steps) ? e.steps.slice(-8).join(" > ") : "", 600));
+    const fp = await sha("err:" + message.replace(/\d+/g, "N") + "|" + source.replace(/[?#].*$/, "") + "|" + (e.line || ""));
+    await env.DB.prepare("INSERT INTO app_errors(fp,message,source,stack,page,ua,app_ver,steps,count,users,first_at,last_at,status) VALUES(?,?,?,?,?,?,?,?,1,1,?,?,'open') ON CONFLICT(fp) DO UPDATE SET count=count+1, users=users+(CASE WHEN ?=1 THEN 1 ELSE 0 END), last_at=excluded.last_at, stack=excluded.stack, ua=excluded.ua, app_ver=excluded.app_ver, steps=excluded.steps, page=excluded.page, status='open'")
+      .bind(fp, message, source + (e.line ? ":" + cut(e.line, 12) : ""), stack, page, ua, ver, steps, t, t, e.first ? 1 : 0).run();
+    saved++;
+  }
+  return out({ ok: true, saved });
+}
+
+async function readPage(req, env, corsHeaders) {
+  const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  let q; try { q = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "Bad request" }, 400); }
+  let u; try { u = new URL(String(q.url || "").trim()); } catch { return out({ ok: false, error: "That is not a web address." }, 400); }
+  let bad = readTargetOk(u); if (bad) return out({ ok: false, error: bad }, 400);
+  const day = new Date().toISOString().slice(0, 10), ipKey = "anon:" + (req.headers.get("CF-Connecting-IP") || "unknown");
+  const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='read'").bind(ipKey, day).first())?.requests || 0;
+  if (used >= READ_DAILY_LIMIT) return out({ ok: false, error: "Page reading limit reached for today. It resets at midnight UTC." }, 429);
+  await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'read',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(ipKey, day).run();
+  let res, cur = u;
+  for (let hop = 0; hop < 4; hop++) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+    try { res = await fetch(cur.href, { redirect: "manual", signal: ctl.signal, headers: { "User-Agent": "KC-reader/1.0 (+https://karansandhu700-chairman.github.io/key-chat/)", "Accept": "text/html,text/plain;q=0.9" } }); }
+    catch (e) { return out({ ok: false, error: "That page did not answer in time." }, 504); }
+    finally { clearTimeout(to); }
+    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
+      try { cur = new URL(res.headers.get("location"), cur); } catch { return out({ ok: false, error: "That page redirects somewhere invalid." }, 502); }
+      bad = readTargetOk(cur); if (bad) return out({ ok: false, error: "That page redirects to a private address." }, 400);
+      continue;
+    }
+    break;
+  }
+  if (!res || res.status >= 300) return out({ ok: false, error: "That page answered with " + (res ? res.status : "no reply") + "." }, 502);
+  const type = res.headers.get("content-type") || "";
+  if (!/text\/(html|plain)|application\/xhtml/i.test(type)) return out({ ok: false, error: "KC can read web pages and plain text here, not " + (type.split(";")[0] || "that file type") + "." }, 415);
+  const buf = new Uint8Array(await res.arrayBuffer()).slice(0, READ_MAX_BYTES);
+  const html = new TextDecoder("utf-8", { fatal: false }).decode(buf);
+  const p = /html/i.test(type) ? pageToText(html) : { title: "", desc: "", text: html.slice(0, READ_MAX_CHARS) };
+  if (!p.text.trim()) return out({ ok: false, error: "The page has no readable text (it may load its content with scripts)." }, 422);
+  return out({ ok: true, url: cur.href, title: p.title, description: p.desc, text: p.text, at: new Date().toISOString() });
+}
+
 async function kcBackupAnon(q, env, day, req, out, corsHeaders) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
   const ip = req.headers.get("CF-Connecting-IP") || "unknown";

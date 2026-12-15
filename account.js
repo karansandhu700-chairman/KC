@@ -178,6 +178,29 @@ async function openCustomers(){
       }catch(err){ say(err.message); } };
   }catch(err){ bd.innerHTML=`<p>${esc(err.message)}</p>`; }
 }
+async function openErrors(status){
+  status=status==="fixed"?"fixed":"open";
+  const s=sheetEl("kcErrors",tr("App errors")); const bd=q(".bd",s);
+  bd.innerHTML=`<p>${tr("Loading…")}</p>`; s.classList.add("show");
+  try{
+    const j=await call("errors",{session:A.session,status:status});
+    const ago=t=>{ const m=Math.round((Date.now()-t)/60000); return m<60?m+" min":m<1440?Math.round(m/60)+" h":Math.round(m/1440)+" d"; };
+    const tab=(k,l)=>`<button class="btn ${status===k?"":"ghost"}" data-tab="${k}">${l}</button>`;
+    bd.innerHTML=`<div class="row">${tab("open",tr("Open"))}${tab("fixed",tr("Fixed"))}</div>
+      <p style="color:var(--muted);font-size:13px">${status==="open"?(j.rows.length?tr("Errors customers hit, newest first. Nobody had to report them."):tr("No open errors. KC is clean right now.")):tr("Marked fixed. If one comes back it moves to Open again.")}</p>
+      ${j.rows.map(r=>`<div class="kc-err" style="border:1px solid var(--line,#3333);border-radius:12px;padding:10px 12px;margin:8px 0">
+        <b style="word-break:break-word">${esc(r.message)}</b>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:4px">${r.count} ${tr("times")} · ${r.users} ${tr("phones")} · ${tr("last")} ${ago(r.last_at)} · ${esc(r.page||"")} · v${esc(r.app_ver||"?")}</div>
+        ${r.steps?`<div style="font-size:12.5px;margin-top:4px">${tr("Steps")}: ${esc(r.steps)}</div>`:""}
+        <details style="font-size:12px;margin-top:4px"><summary>${tr("Details")}</summary><div style="word-break:break-all">${esc(r.source||"")}<br>${esc(r.ua||"")}</div><pre style="white-space:pre-wrap;font-size:11px">${esc(r.stack||"")}</pre></details>
+        ${status==="open"?`<button class="btn ghost" data-fix="${esc(r.fp)}" style="margin-top:6px">${tr("Mark fixed")}</button>`:""}
+      </div>`).join("")}`;
+    bd.onclick=async e=>{
+      const t=e.target.closest("[data-tab]"); if(t){ openErrors(t.dataset.tab); return; }
+      const f=e.target.closest("[data-fix]"); if(f){ try{ await call("errorFixed",{session:A.session,fp:f.dataset.fix}); f.closest(".kc-err").remove(); say(tr("Marked fixed")); }catch(err){ say(err.message); } }
+    };
+  }catch(err){ bd.innerHTML=`<p>${esc(err.message)}</p>`; }
+}
 function navBtn(id,label,icon,fn){
   let b=q("#"+id); if(b) return b;
   b=document.createElement("button"); b.className="navitem"; b.id=id; b.type="button";
@@ -192,6 +215,8 @@ function nav(){
   acc.hidden=!A;
   const cus=navBtn("customersNav",tr("Customers"),'<path d="M16 19c0-2.2-1.8-4-4-4H6c-2.2 0-4 1.8-4 4M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 19c0-1.9-1.3-3.5-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',openCustomers);
   cus.hidden=!(A&&A.owner);
+  const er=navBtn("errorsNav",tr("App errors"),'<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',()=>openErrors("open"));
+  er.hidden=!(A&&A.owner);
 }
 
 /* ---------- start ---------- */
@@ -203,5 +228,5 @@ function start(){
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else setTimeout(start,0);
 
-window.kcAccount={on:true, user:()=>A, open:openAccount, customers:openCustomers};
+window.kcAccount={on:true, user:()=>A, open:openAccount, customers:openCustomers, errors:openErrors};
 })();

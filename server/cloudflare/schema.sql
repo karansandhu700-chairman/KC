@@ -46,3 +46,20 @@ CREATE TABLE IF NOT EXISTS payment_claims (
 );
 CREATE INDEX IF NOT EXISTS pc_status ON payment_claims(status);
 CREATE INDEX IF NOT EXISTS pc_email ON payment_claims(email);
+
+CREATE TABLE IF NOT EXISTS app_errors (
+  fp TEXT PRIMARY KEY,
+  message TEXT NOT NULL,
+  source TEXT,
+  stack TEXT,
+  page TEXT,
+  ua TEXT,
+  app_ver TEXT,
+  steps TEXT,
+  count INTEGER NOT NULL DEFAULT 1,
+  users INTEGER NOT NULL DEFAULT 1,
+  first_at INTEGER NOT NULL,
+  last_at INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open'
+);
+CREATE INDEX IF NOT EXISTS ae_status ON app_errors(status, last_at);

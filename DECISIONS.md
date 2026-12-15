@@ -1,0 +1,13 @@
+# KC: decisions the owner has made
+
+These are fixed. Any person or any AI session working on this repo reads this file first.
+`node .github/decisions-guard.cjs` checks them and fails the build if one is broken.
+
+1. **Name.** The app is called **KC** ("Kay-See"). The words "Key Chat", "Key AI" and "Keylyra" do not appear in anything the user sees. The app links only to its own site, never to another company's domain.
+2. **No forced password.** The app opens straight, with no lock screen. Customers sign in with their own email account (never a shared password); the owner is recognised by the server. A password is optional and only if someone sets it in Settings.
+3. **Sections.** Two sections only: Chat and Code. The Earn desk is owner-only (#owner).
+4. **Payments are automatic.** The customer pays on the Revolut link and comes back; KC claims the payment for their signed-in account and Pro turns on by itself, with no "I have paid" button and no code to paste. The first licence is short (7 days). The owner's check (`approvePayment`) makes it the full month or year, and a rejected claim (`rejectPayment`) turns Pro off.
+5. **Money and keys.** Never ask a user for an API key, password or secret in chat. The owner's UPI ID is never stored in the repo. Prices are not invented.
+6. **AI.** KC's own server is the first model in the chain. Free shared models are the fallback, not the plan.
+7. **Old phones.** `legacy.html` (built by `node scripts/build-legacy.mjs`) is the copy for phones like the iPhone 6 (iOS 12). It must parse as ES2020 with no `?.` or `??`. The service worker installs only the CORE file list; heavy files are cached when first used.
+8. **Safety.** Nothing is pushed live, sent, spent or deleted without the owner's yes.

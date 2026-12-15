@@ -8,7 +8,11 @@ const away=()=>location.replace("index.html#plans");
 const b64u=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)),c=>c.charCodeAt(0));
 (async()=>{
   try{
-    const code=(JSON.parse(localStorage.getItem("kc-plan-v1")||"{}").lic)||"";
+    /* Same rules as plans.js: the owner (signed in as owner) and the 3-day free trial are let through; everyone else needs a signed licence. */
+    try{ if((JSON.parse(localStorage.getItem("kc-account-v1")||"null")||{}).owner===true){ document.documentElement.style.visibility=""; return; } }catch(_){}
+    const D0=JSON.parse(localStorage.getItem("kc-plan-v1")||"{}");
+    if(!D0.lic&&D0.trialStart&&Math.floor((Date.now()-new Date(D0.trialStart+"T00:00:00").getTime())/864e5)<3){ document.documentElement.style.visibility=""; return; }
+    const code=D0.lic||"";
     const m=/^KC-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(code);
     if(!m) return away();
     const key=await crypto.subtle.importKey("jwk",PUB,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
