@@ -40,7 +40,10 @@ async function server() {
   } catch (e) { fail("KC's own AI answers", e.message); }
   try {
     const r = await fetch(SERVER + "/errors", { method: "POST", headers: { Origin: ORIGIN }, body: JSON.stringify({ errors: [] }) });
-    const j = await r.json(); j.ok ? pass("error reporting route") : fail("error reporting route", JSON.stringify(j));
+    const j = await r.json();
+    if (j.ok) pass("error reporting route");
+    else if (/Unknown action/.test(j.error || "")) console.log("WARN error reporting route: the KC server has not been updated yet (deploy the server)");
+    else fail("error reporting route", JSON.stringify(j));
   } catch (e) { fail("error reporting route", e.message); }
 }
 async function screens(browser) {

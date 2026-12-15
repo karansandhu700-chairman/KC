@@ -18,12 +18,10 @@ jobs:
           node-version: "22"
       - name: Install browser test tools
         run: |
-          npm install --no-save playwright@1.51.1
+          npm install --no-save playwright@1.51.1 acorn
           npx playwright install chromium
       - name: Owner decisions still hold (lock, name, payments, old phones)
-        run: |
-          npm install --no-save acorn
-          node .github/decisions-guard.cjs
+        run: node .github/decisions-guard.cjs
       - name: Router and file-builder tests
         run: node .github/kc-tools-test.cjs
       - name: Exercise app in desktop and mobile viewports
