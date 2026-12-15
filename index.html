@@ -3097,11 +3097,11 @@ $("#tidyBtn").onclick=()=>{ const bad=e=>{ const s=st(e.p,e.m), n=s.ok+s.fail; r
     try{ const c=await navigator.credentials.create({publicKey:{rp:{name:"Private"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"owner",displayName:"Owner"},challenge:crypto.getRandomValues(new Uint8Array(32)),
         pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});
       L.cred=b64(c.rawId); put(L); renderLock(); toast("Face ID is on"); }catch(e){ toast("Face ID couldn't be set up on this device"); } };
-  document.addEventListener("visibilitychange",()=>{ if(document.hidden) hidAt=Date.now(); else if(get()&&hidAt&&Date.now()-hidAt>60000&&!ov.classList.contains("show")) show("unlock"); });
-  window.__lock={show,renderLock}; renderLock(); if(get()?.hash) show("unlock"); else if(must()) show("set");
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden) hidAt=Date.now(); /* auto-lock disabled */ });
+  window.__lock={show,renderLock}; renderLock(); /* lock disabled — app opens straight */
   /* ---- Welcome card, shown once ---- */
   let seen; try{ seen=localStorage.getItem("kc-welcomed"); }catch(e){ seen="1"; }
-  if(!seen&&!get()&&!must()){ const w=$("#welcome"); w.classList.add("show"); const close=()=>{ try{ localStorage.setItem("kc-welcomed","1"); }catch(e){} w.classList.remove("show"); };
+  if(!seen){ const w=$("#welcome"); w.classList.add("show"); const close=()=>{ try{ localStorage.setItem("kc-welcomed","1"); }catch(e){} w.classList.remove("show"); };
     $("#wGo").onclick=close; $("#wPin").onclick=()=>{ close(); show("set"); };
     $("#qFree").onclick=close;
     $("#qGroq").onclick=()=>{ close(); openSheet("#settings"); setTimeout(()=>{ const el=document.querySelector('[data-provider="groq"]'); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },400); };
