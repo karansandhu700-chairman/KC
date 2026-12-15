@@ -3051,7 +3051,7 @@ $("#tidyBtn").onclick=()=>{ const bad=e=>{ const s=st(e.p,e.m), n=s.ok+s.fail; r
   async function hash(pin,salt){ const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
     return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:150000},k,256)); }
   let mode="unlock", fails=0, until=0, hidAt=0; const pw=$("#lkPw"), pw2=$("#lkPw2"), form=$("#lkForm");
-  const must=()=>!navigator.webdriver; /* every real device must have a password; automated test browsers skip only the first-time setup */
+  const must=()=>false; /* password is optional — users set one in Settings if they want */
   const say=(h,p)=>{ $("#lkTitle").textContent=h; $("#lkMsg").textContent=p||""; };
   const bad=m=>{ pw.value=pw2.value=""; form.classList.remove("bad"); void form.offsetWidth; form.classList.add("bad"); $("#lkMsg").textContent=m; pw.focus(); };
   function show(m){ mode=m; const L=get(); pw.value=pw2.value="";
