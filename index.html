@@ -1269,6 +1269,10 @@ const PROVIDERS = Object.fromEntries([
   // KC's own model, on this phone (phone-model.js)
   P("phone","KC model (on this phone)",new URL("__phone/v1",location.href).href.replace(/\/$/,""),"local","","KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.",
     {keyless:true, phone:true, defaults:["keychat"]}),
+  // KC Cloud — KC's own AI, powered by Cloudflare Workers AI
+  P("kc","KC Cloud AI","https://kc-accounts.kc-84c38e03.workers.dev","nokey","",
+    "KC's own cloud AI. No key needed. Works for everyone.",
+    {keyless:true, defaults:["keychat"]}),
   // No key needed
   P("ovh","OVH AI Endpoints","https://oai.endpoints.kepler.ai.cloud.ovh.net/v1","nokey","https://endpoints.ai.cloud.ovh.net",
     "No key. Llama 3.3 70B, GPT-OSS 120B, Mistral Small, a photo-reading Qwen model, voice-to-text and image generation.",
@@ -1415,6 +1419,13 @@ async function load(){
     for(const m of ["llama-3.3-70b","mistral-small","deepseek-chat"]){ if(!S.chain.some(e=>e.p==="pollinationsnk"&&e.m===m)) S.chain.push({p:"pollinationsnk",m,on:true}); }
     S.v=6;
   }
+  if((S.v||1) < 7){ /* add KC Cloud AI at the top of the chain */
+    if(!S.chain.some(e=>e.p==="kc")) {
+      const at=S.chain.findIndex(e=>e.p==="ovh"||e.p==="llm7"||e.p==="pollinationsnk"||e.p==="kilo");
+      S.chain.splice(at<0?0:at,0,{p:"kc",m:"keychat",on:true});
+    }
+    S.v=7;
+  }
   try{ if(navigator.storage?.persist) navigator.storage.persist(); }catch{}
   if(window.KCVault){
     const restored=await window.KCVault.restore();
@@ -1449,7 +1460,7 @@ function defaultChain(){
     const k=S.keys[p]; if(!configured(p)) continue;
     (k?.picked?.length ? k.picked : d.defaults).forEach(m=>out.push({p,m,on:true}));
   }
-  for(const p of ["ovh","llm7","pollinationsnk","kilo"]) PROVIDERS[p].defaults.forEach(m=>out.push({p,m,on:true}));
+  for(const p of ["kc","ovh","llm7","pollinationsnk","kilo"]) PROVIDERS[p].defaults.forEach(m=>out.push({p,m,on:true}));
   return out;
 }
 
@@ -1614,7 +1625,15 @@ async function routeChat(messages, opts, onToken, signal){
     let got="", model=e.m;
     try{
       const headers=authHeaders(e.p); if(e.p==="openrouter") headers["X-Title"]="KC";
-      const resp=await fetch(endpoint(e.p,"/chat/completions"),{method:"POST",headers,body:JSON.stringify({model:e.m,messages,stream:true}),signal:ctl.signal});
+      let fetchUrl, fetchBody;
+      if(e.p==="kc"){
+        fetchUrl=PROVIDERS.kc.base+"/ai";
+        fetchBody=JSON.stringify({provider:"kc",session:S.account?.session||"",body:{messages,stream:true,max_tokens:1200}});
+      } else {
+        fetchUrl=endpoint(e.p,"/chat/completions");
+        fetchBody=JSON.stringify({model:e.m,messages,stream:true});
+      }
+      const resp=await fetch(fetchUrl,{method:"POST",headers,body:fetchBody,signal:ctl.signal});
       if(!resp.ok){
         const err=new Error(`${resp.status} ${await errText(resp)}`.trim()); err.status=resp.status;
         if(resp.status===401||resp.status===403) S.pcool[e.p]=Date.now()+10*60_000;   /* needs consent or a key: stop asking for a while */
