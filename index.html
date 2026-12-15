@@ -1607,7 +1607,7 @@ async function routeChat(messages, opts, onToken, signal){
     if(signal.aborted) break;
     if(pass===0 && (st(e.p,e.m).cool>Date.now() || (S.pcool[e.p]||0)>Date.now())) continue;
     if((S.pcool[e.p]||0)>Date.now()+60_000) continue;   /* provider is out for a long while (used up, or needs a key) */
-    if((pfail[e.p]||0)>=3) continue;   /* provider failed 3 times in this pass: skip its other models */
+    if((pfail[e.p]||0)>=2) continue;   /* provider failed twice in this pass: skip its other models */
     if(tries>=sp.tries) break; tries++;
     const s=st(e.p,e.m), tStart=performance.now(), ctl=new AbortController(), onAbort=()=>ctl.abort();
     signal.addEventListener("abort",onAbort); let to=setTimeout(()=>ctl.abort("timeout"),sp.timeout);
@@ -1619,9 +1619,10 @@ async function routeChat(messages, opts, onToken, signal){
         const err=new Error(`${resp.status} ${await errText(resp)}`.trim()); err.status=resp.status;
         if(resp.status===401||resp.status===403) S.pcool[e.p]=Date.now()+10*60_000;   /* needs consent or a key: stop asking for a while */
         if(resp.status===429||resp.status===402){
-          let ra=+resp.headers.get("retry-after"); if(!(ra>0)){ const mm=/retry in (\d+) ?s/i.exec(err.message); ra=mm?+mm[1]:0; }
+          let ra=+resp.headers.get("retry-after"); if(!(ra>0)){ const mm=/retry (?:in |after )(\d+) ?s/i.exec(err.message); ra=mm?+mm[1]:0; }
           s.cool=Date.now()+Math.min(60_000,ra>0?ra*1000:15_000);
           if(ra>600) S.pcool[e.p]=Date.now()+Math.min(ra,3600)*1000;
+          else if(/per.?network|shared|global.?limit/i.test(err.message)) S.pcool[e.p]=Date.now()+Math.max((ra||45)*1000,30_000);
         }
         else if(retryable(resp.status)) s.cool=Date.now()+COOLDOWN_MS;
         else if(resp.status===401||resp.status===403) s.cool=Date.now()+10*60_000;
@@ -1656,7 +1657,10 @@ async function routeChat(messages, opts, onToken, signal){
       if(signal.aborted){ if(got) return {text:got,meta:{p:e.p,provider:PROVIDERS[e.p].name,model,ms:Math.round(performance.now()-t0),failovers:trail.length,trail,stopped:true}}; break; }
       const why = ctl.signal.reason==="timeout" ? "timed out" : (err instanceof TypeError ? netWhy(err) : err.message);
       s.fail++; s.last=why; if(!s.cool||s.cool<Date.now()) s.cool=Date.now()+COOLDOWN_MS;
-      pfail[e.p]=(pfail[e.p]||0)+1; if(pfail[e.p]>=2 && !((S.pcool[e.p]||0)>Date.now())) S.pcool[e.p]=Date.now()+30_000;
+      pfail[e.p]=(pfail[e.p]||0)+1;
+      if(pfail[e.p]>=2 && !((S.pcool[e.p]||0)>Date.now())){
+        const isTimeout=/timed out/i.test(why); S.pcool[e.p]=Date.now()+(isTimeout&&pfail[e.p]>=3?120_000:30_000);
+      }
       trail.push({p:e.p,m:e.m,ok:false,why});
       if(got) return {text:got+"\n\n_(answer was cut off by the provider)_",meta:{p:e.p,provider:PROVIDERS[e.p].name,model,ms:Math.round(performance.now()-t0),failovers:trail.length-1,trail,partial:true}};
       onToken("");
