@@ -3,30 +3,26 @@
 <head>
 <script src="local-only.js?v=1"></script>
 <script src="phone-model.js?v=2"></script>
-<script src="i18n.js?v=15"></script>
-<script src="kc-config.js?v=2"></script>
+<script src="i18n.js?v=9"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>KC – Free AI assistant on your phone, in any language</title>
-<meta name="description" content="Chat and build from your phone with your own API keys. No credits, no markup, no subscription for the models — you pay the provider directly, or use the free ones.">
+<title>Key Chat — Free AI Assistant | 40+ Models, 15 Agents, No Signup</title>
+<meta name="description" content="Free AI assistant with 40+ models, 15 agents, file creation (PDF, Word, Excel), image generation, voice chat, web search, and code builder. No signup. Your data stays on your phone. Bring your own API keys or use free models.">
+<meta name="theme-color" content="#070a11">
+<meta name="keywords" content="AI assistant, free AI, ChatGPT alternative, AI agents, PDF creator, AI image generator, voice chat AI, no signup AI, privacy AI, mobile AI app">
+<meta property="og:title" content="Key Chat — Free AI Assistant">
+<meta property="og:description" content="40+ AI models, 15 agents, file creation, image generation. Free. No signup. Private.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="KC – Free AI on Your Phone">
-<meta property="og:description" content="15 AI agents. Create files, write code, build apps. No subscription needed. Works in 40+ languages.">
-<meta property="og:image" content="https://kc-app.pages.dev/og-image.png">
-<meta property="og:image:width" content="2400">
-<meta property="og:image:height" content="1260">
 <meta property="og:url" content="https://keychat.app">
-<meta property="og:site_name" content="Key Chat">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="KC – Free AI on Your Phone">
-<meta name="twitter:description" content="15 AI agents. Create files, write code, build apps. No subscription needed.">
-<meta name="twitter:image" content="https://kc-app.pages.dev/og-image.png">
-<meta name="theme-color" content="#0a0907">
+<meta name="twitter:title" content="Key Chat — Free AI Assistant">
+<meta name="twitter:description" content="40+ AI models, 15 agents, file creation, image generation. Free. No signup. Private.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Key Chat","applicationCategory":"ProductivityApplication","operatingSystem":"Web, Android, iOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free AI assistant with 40+ models, 15 agents, file creation, image generation, voice chat, and web search. No signup required."}</script>
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="KC">
+<meta name="apple-mobile-web-app-title" content="Key Chat">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -142,6 +138,33 @@ header{display:flex;align-items:center;justify-content:space-between;padding:cal
 .fixit .fixit-h{color:var(--text)}
 .fixit .btn{margin-top:2px}
 .trail{font-size:12px;color:var(--muted);margin-top:4px}
+.thinking-block{margin:8px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.thinking-block summary{cursor:pointer;padding:8px 14px;font-weight:600;font-size:13px;color:var(--accent)}
+.thinking-block>:not(summary){padding:0 14px 10px;line-height:1.6;white-space:pre-wrap;font-size:13px;color:var(--muted)}
+.qsetup{text-align:left;margin:0 0 14px}
+.qopt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:6px 0;background:var(--panel);cursor:pointer;transition:border-color .15s}
+.qopt:hover,.qopt:focus{border-color:var(--accent)}
+.qopt b{display:block;font-size:14px;margin-bottom:2px}.qopt small{color:var(--muted);font-size:12px}
+.helplink{background:none;border:none;color:var(--accent);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+.helpg{margin-bottom:14px}.helpg b{display:block;margin-bottom:2px}
+.suggest-row{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 4px}
+.suggest-row button{font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel);cursor:pointer;transition:border-color .15s;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.suggest-row button:hover{border-color:var(--accent);color:var(--accent)}
+.compare-panel{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+.compare-card{flex:0 0 280px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel);max-height:400px;overflow-y:auto;font-size:14px}
+.compare-card h4{margin:0 0 6px;font-size:13px;color:var(--accent)}
+.compare-card .b{line-height:1.6}
+.share-link-box{display:flex;gap:8px;align-items:center;margin:8px 0}
+.share-link-box input{flex:1;font-size:13px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+.share-link-box button{padding:8px 16px;border-radius:10px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:13px;white-space:nowrap}
+/* Canvas editing panel */
+#canvas .card{height:min(94dvh,900px);display:flex;flex-direction:column}
+#canvas .canvas-edit{flex:1;min-height:0;overflow-y:auto;padding:12px;font-size:15px;line-height:1.65;white-space:pre-wrap;outline:none;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}
+#canvas .canvas-bar{display:flex;gap:8px;padding:8px 0;flex-shrink:0}
+#canvas .canvas-bar input{flex:1;min-width:0;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:inherit}
+#canvas .canvas-bar button{padding:10px 18px;border-radius:12px;background:var(--accent);color:var(--accentText);border:none;font-weight:600;font-size:14px;white-space:nowrap}
+.canvas-actions{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}
+.canvas-actions button{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--hover);font-size:12.5px;color:inherit}
 .trail div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .composer{padding:6px 12px calc(var(--safeB) + 10px)}
 .box{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:8px}
@@ -957,7 +980,6 @@ html[data-light] #kcCreateHub .kc-create-shell {
 .platinum-status b{color:var(--text)}
 @media(max-width:500px){.platinum-grid{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="kc-glass.css?v=23">
 </head>
 <body>
 <div id="vfull" data-st="listening"><div class="orb"></div><p id="vfullTxt">Listening…</p><button class="end" id="vfullEnd">End</button></div>
@@ -1001,7 +1023,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
           <button class="send" id="sendBtn" aria-label="Send" disabled><svg viewBox="0 0 24 24" id="sendIco"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
         </div>
       </div>
-      <div class="fine">Free models can make mistakes. Check important answers.</div>
+      <div class="fine"><span id="usageHint"></span>Free models can make mistakes. Check important answers. <button class="helplink" id="helpBtn">What can KC do?</button></div>
     </div>
     <input type="file" id="file" class="hidden" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.xml,.log,.docx,.js,.ts,.py">
   </main>
@@ -1011,9 +1033,10 @@ html[data-light] #kcCreateHub .kc-create-shell {
   <div class="hd"><button class="iconbtn" id="setBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="setTitle">Settings</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="bd">
     <div class="spage on" data-page="home">
-      <div class="sgrp"><button class="srow" data-go="plugins"><i class="sic" style="--c:#19c3a3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 12a3 3 0 1 0 3-3"/></svg></i><span>My skills</span><em id="sumPlug"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="memory"><i class="sic" style="--c:#f0a03c"><svg viewBox="0 0 24 24"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg></i><span>Memory</span><em id="sumMem"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="personality"><i class="sic" style="--c:#4cc3f0"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 8v4l3 2"/></svg></i><span>Personality</span><em id="sumPers"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <div class="sgrp"><button class="srow" data-go="plugins"><i class="sic" style="--c:#19c3a3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 12a3 3 0 1 0 3-3"/></svg></i><span>Skills</span><em id="sumPlug"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="memory"><i class="sic" style="--c:#f0a03c"><svg viewBox="0 0 24 24"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg></i><span>Memory</span><em id="sumMem"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="personality"><i class="sic" style="--c:#4cc3f0"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 8v4l3 2"/></svg></i><span>Personality</span><em id="sumPers"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="sgrp"><button class="srow" data-go="general"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></i><span>General</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="voice"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></i><span>Voice</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="security"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><span>Security and login</span><em id="sumLock"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="codex"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></i><span>Code</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="storage"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 13h18M7 16h2"/></svg></i><span>Storage</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
-      <div class="sgrp"><button class="srow" data-go="providers"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg></i><span>Your own AI keys (optional)</span><em id="sumProv"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <div class="sgrp"><button class="srow" data-go="providers"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg></i><span>AI providers</span><em id="sumProv"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <div class="sgrp"><button class="srow" id="shareKC"><i class="sic" style="--c:#e040fb"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></i><span>Share Key Chat</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" id="upgradeRow"><i class="sic" style="--c:#ffd700"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8L6.7 20l1-6L3.4 9.9 9.4 9z"/></svg></i><span>Upgrade to Pro</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="sfootnote" id="kcVer"></div>
     </div>
     <div class="spage" data-page="general">
@@ -1043,6 +1066,12 @@ html[data-light] #kcCreateHub .kc-create-shell {
       <div class="sec" style="margin-top:0">Instructions for every chat</div>
     <textarea class="field" id="sysPrompt" rows="3" placeholder="e.g. Answer briefly. I'm based in India."></textarea>
       <div class="hint">KC follows these in every new reply.</div>
+      <div class="sec">Response length</div>
+      <select class="field" id="respLength" style="padding:10px 14px;border-radius:12px;font-size:14px">
+        <option value="short">Short — 1-3 sentences</option>
+        <option value="normal" selected>Normal — balanced</option>
+        <option value="detailed">Detailed — thorough with examples</option>
+      </select>
     </div>
     <div class="spage" data-page="voice">
       <div class="sec" style="margin-top:0">Read aloud voice</div>
@@ -1067,13 +1096,6 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <div class="spage" data-page="providers">
     <div class="hint">Keys stay in this app on this device and are sent only to their own provider (or through your own relay, if you set one up).</div>
     <label class="search" style="margin:8px 0"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="provQ" placeholder="Find a provider (e.g. Ollama, OpenCode)" autocomplete="off"></label>
-    <div class="addprov"><button class="btn" type="button" id="addProvBtn">+ Add any provider or router</button>
-      <div id="addProvForm" hidden><p class="hint" style="margin:8px 0">Any OpenAI-compatible API works: a router, a company API or your own server. Pick one or type the address.</p>
-        <div class="chips" id="addProvPresets"></div>
-        <div class="kin"><input id="addProvName" placeholder="Name (e.g. My OpenRouter)" autocomplete="off"></div>
-        <div class="kin"><input id="addProvBase" placeholder="https://api.example.com/v1" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div>
-        <p id="addProvErr" style="color:var(--danger);margin:4px 0"></p>
-        <div class="kin"><button class="btn" type="button" id="addProvGo">Add provider</button><button class="btn ghost" type="button" id="addProvX">Cancel</button></div></div></div>
     <div id="provList"></div>
     <div class="sec">Personal relay (optional)</div>
     <div class="hint">Some providers (Ollama Cloud, OpenCode Zen, NVIDIA, Kilo, Z.ai, GitHub Models, SambaNova…) block apps that run in a browser. A free Cloudflare Worker you own can pass their requests through. The file <b>relay-worker.js</b> and setup steps are in the app folder.</div>
@@ -1084,18 +1106,25 @@ html[data-light] #kcCreateHub .kc-create-shell {
   </div>
 </div></div>
 
-<div class="ov" id="welcome"><div class="wcard"><img class="wlogo" src="monogram.png" alt="KC logo" width="120" height="120"><h2>Key Chat</h2><p style="margin:0 auto 8px">Free AI with 15 agents. No signup needed — just type.</p><button class="btn" id="wGo">Start chatting</button><button class="btn ghost" id="wPin">Set a PIN first</button></div></div>
+<div class="ov" id="welcome"><div class="wcard"><img class="wlogo" src="monogram.png" alt="Key Chat logo" width="120" height="120"><h2>Key Chat</h2><p style="margin:0 auto 4px;font-size:15px;font-weight:600">Free AI assistant. No signup.</p><p style="margin:0 auto 10px;font-size:12.5px;color:var(--muted)">40+ models, 15 agents, file creation, voice chat, web search — all from your phone.</p><button class="btn" id="wGo">Get started free</button><button class="btn ghost" id="wPin">Set a PIN first</button><div class="qsetup"><p style="font-weight:600;margin:12px 0 6px">Quick setup</p><button class="qopt" id="qFree"><b>Free — no key needed</b><small>OVH, Pollinations, LLM7 models work instantly</small></button><button class="qopt" id="qGroq"><b>Free + Groq key</b><small>Blazing-fast Llama &amp; Mixtral — free API key</small></button><button class="qopt" id="qOwn"><b>I have an API key</b><small>OpenAI, Anthropic, Google, xAI, DeepSeek…</small></button></div></div></div>
 <div class="ov" id="lock"><h2 id="lkTitle">Enter your password</h2><p id="lkMsg"></p>
-  <form id="lkForm" class="lk-form" autocomplete="on" onsubmit="return false"><input type="text" name="username" value="KC on this phone" autocomplete="username" hidden>
+  <form id="lkForm" class="lk-form" autocomplete="on" onsubmit="return false"><input type="text" name="username" value="owner" autocomplete="username" hidden>
     <input class="field" id="lkPw" type="password" placeholder="Password" autocomplete="current-password" enterkeyhint="go">
     <input class="field" id="lkPw2" type="password" placeholder="Type it again" autocomplete="new-password" enterkeyhint="go">
     <button class="btn" id="lkGo" type="submit">Unlock</button></form>
-  <button class="lnk" id="lkFace">Use Face ID</button><button class="lnk" id="lkForgot">Forgot it, or not yours? Start fresh</button><button class="lnk" id="lkCancel">Cancel</button></div>
+  <button class="lnk" id="lkFace">Use Face ID</button><button class="lnk" id="lkForgot">Forgot password</button><button class="lnk" id="lkCancel">Cancel</button></div>
 <div class="ov" id="recov"><h2 id="rcTitle"></h2><p id="rcMsg"></p>
   <div id="rcCode" style="font:600 22px/1.6 ui-monospace,Menlo,monospace;letter-spacing:2px;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:16px;user-select:all;-webkit-user-select:all"></div>
   <input class="field" id="rcIn" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" style="max-width:300px;text-align:center;font-size:17px;margin-bottom:14px">
   <button class="btn" id="rcOk" style="min-width:200px;border-radius:999px;padding:13px"></button>
-  <button class="lnk" id="rcErase">Lost the code, or not my KC? Start fresh</button><button class="lnk" id="rcBack">Back</button></div>
+  <button class="lnk" id="rcErase">I lost the code too. Erase the app.</button><button class="lnk" id="rcBack">Back</button></div>
+<div class="sheet" id="helpSheet"><div class="card"><h3 style="margin:0 0 14px">What can KC do?</h3><div class="helpg"><b>Chat with AI</b> — Talk to 40+ models including GPT, Claude, Gemini, Llama, Mistral. Free models built in, or bring your own API key for premium models.</div><div class="helpg"><b>15 AI Agents</b> — Marketing, Sales, Content Creator, Business Planner, Developer, Designer, Analyst, Legal, HR, Finance, Social Media, SEO, Email Writer, Translator, Tutor.</div><div class="helpg"><b>Create Images</b> — Generate images with FLUX (free), DALL-E, Gemini Imagen, xAI Aurora.</div><div class="helpg"><b>Create Files</b> — Word docs, Excel spreadsheets, PDFs, PowerPoint, HTML pages. Download or share.</div><div class="helpg"><b>Web Search</b> — AI searches the web in real time for current info.</div><div class="helpg"><b>Code Builder</b> — Build full apps with HTML/CSS/JS. Live preview.</div><div class="helpg"><b>Deep Research</b> — Plans 8-10 searches, reads sources, writes cited reports.</div><div class="helpg"><b>Study Tutor</b> — /study mode: explains topics, makes flashcards, quizzes you.</div><div class="helpg"><b>Photo Editing</b> — Background removal, filters. Uses MediaPipe on-device.</div><div class="helpg"><b>Read Files</b> — Upload and read PDF, Word, Excel, images.</div><div class="helpg"><b>Voice Chat</b> — Talk to AI with your voice.</div><div class="helpg"><b>Resume Builder</b> — 5 professional templates. Export as PDF.</div><div class="helpg"><b>Earn CRM</b> — Track freelance clients, invoices, payments.</div><div class="helpg"><b>Connected Apps</b> — Connect to external tools via MCP.</div><div class="helpg"><b>Memory</b> — AI remembers your preferences across chats.</div><div class="helpg"><b>Offline Mode</b> — Works offline as a PWA.</div><div class="helpg"><b>Own Keys</b> — Bring your own API keys. Your models, your privacy.</div><div class="helpg"><b>Privacy</b> — No account needed. Everything on your device. AES-256 encrypted vault.</div><button class="btn ghost" onclick="this.closest('.sheet').classList.remove('show')" style="margin-top:8px">Close</button></div></div>
+<div class="sheet" id="canvas" data-size="full"><div class="card">
+  <div class="hd"><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b id="canvasTitle">Canvas</b><span style="display:flex;gap:4px"><button class="iconbtn" id="canvasCopy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span></div>
+  <div class="canvas-actions"><button data-canvas-act="shorter">Make shorter</button><button data-canvas-act="longer">Expand</button><button data-canvas-act="simpler">Simplify</button><button data-canvas-act="professional">More professional</button><button data-canvas-act="fix">Fix grammar</button></div>
+  <div class="canvas-edit" id="canvasEdit" contenteditable="true"></div>
+  <div class="canvas-bar"><input id="canvasPrompt" placeholder="Ask AI to edit this…"><button id="canvasAsk">Revise</button></div>
+</div></div>
 <div class="sheet" id="artSheet"><div class="card" style="height:min(92dvh,900px)">
   <div class="hd"><button class="iconbtn" id="artBack" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="artTitle">Page</b><span style="display:flex;gap:4px"><button class="iconbtn" id="artCopy" aria-label="Copy code"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button class="iconbtn" id="artDl" aria-label="Download HTML"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></span></div>
   <div class="bd" style="display:flex;flex-direction:column;gap:10px;height:calc(100% - 60px)">
@@ -1219,7 +1248,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="sheet" id="preview"><div class="card wide">
   <div class="hd"><b>Preview</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="bd"><div class="preview-controls" role="group" aria-label="Preview size"><button type="button" data-preview-size="100%">Fit</button><button type="button" data-preview-size="390px">Phone</button><button type="button" data-preview-size="768px">Tablet</button><button type="button" data-preview-size="1200px">Desktop</button><button type="button" id="previewReload">Reload</button></div><p class="hint">Preview sizes are limited by the available screen width.</p><div class="preview-stage"><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-downloads" title="Code preview"></iframe></div></div>
+  <div class="bd"><div class="preview-controls" role="group" aria-label="Preview size"><button type="button" data-preview-size="100%">Fit</button><button type="button" data-preview-size="390px">Phone</button><button type="button" data-preview-size="768px">Tablet</button><button type="button" data-preview-size="1200px">Desktop</button><button type="button" id="previewReload">Reload</button></div><p class="hint">Preview sizes are limited by the available screen width.</p><div class="preview-stage"><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals" title="Code preview"></iframe></div></div>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -1227,7 +1256,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
 <script src="vendor/highlight.min.js" defer></script>
-<script src="kc-tools.js?v=9"></script>
+<script src="kc-tools.js?v=6"></script>
 <script src="credential-vault.js?v=1"></script>
 <script>
 "use strict";
@@ -1309,16 +1338,9 @@ const PROVIDERS = Object.fromEntries([
   P("lmstudio","LM Studio","http://localhost:1234/v1","local","https://lmstudio.ai","Turn on the local server and CORS in LM Studio. Same https rule as Ollama for iPhone.",{custom:true}),
   P("custom","Custom endpoint","","local","","Any OpenAI-style /v1 server (llama.cpp, vLLM, LiteLLM…). Must allow browser access (CORS).",{custom:true}),
 ]);
-const GROUPS = [["mine","Your own providers and routers"],["nokey","No key needed"],["free","Free keys"],["relay","Needs your relay (Ollama, OpenCode…)"],["paid","Paid or trial credits"],["local","Your own computer or server"]];
+const GROUPS = [["nokey","No key needed"],["free","Free keys"],["relay","Needs your relay (Ollama, OpenCode…)"],["paid","Paid or trial credits"],["local","Your own computer or server"]];
 const SEARCH_MODEL = {p:"groq", m:"groq/compound"};
-/* Image models, best first. Each runs only if its provider is set up; OVH needs no key, so free users always get one. */
-const IMAGE_ROUTES = [
-  {p:"google",   kind:"gemini",   models:["gemini-3-pro-image-preview","gemini-2.5-flash-image"]},
-  {p:"openai",   kind:"openai",   models:["gpt-image-1.5","gpt-image-1"]},
-  {p:"xai",      kind:"plain",    models:["grok-2-image-1212"]},
-  {p:"together", kind:"together", models:["black-forest-labs/FLUX.1.1-pro","black-forest-labs/FLUX.1-schnell"]},
-  {p:"ovh",      kind:"plain",    models:["stable-diffusion-xl-base-v10"]}
-];
+const IMAGE_ROUTES = [{p:"pollinationsnk", kind:"pollinations", models:["flux"]},{p:"ovh", m:"stable-diffusion-xl-base-v10"}];
 const STT_ROUTES = [{p:"ovh", m:"whisper-large-v3-turbo"},{p:"groq", m:"whisper-large-v3-turbo"}];
 const VISION_RE = /(gemini|gemma-?[34]|vision|-vl|vl-|llama-4|scout|maverick|pixtral|mistral-(small|medium)|omni|gpt-4o|gpt-4\.1|gpt-5|qwen.*vl|nemotron.*vl|grok-4|claude)/i;
 const isVision = m => VISION_RE.test(m);
@@ -1341,8 +1363,7 @@ async function flush(){
   const hasSecrets=window.KCVault?.hasApp({keys:snapshot.keys,relayToken:snapshot.relay?.token,ghToken:snapshot.agent?.gh?.token});
   if(hasSecrets){
     const migrated=await window.KCVault.migrateApp({keys:snapshot.keys,relayToken:snapshot.relay?.token||"",ghToken:snapshot.agent?.gh?.token||""});
-    /* A locked vault must never stop chats and settings from saving: keys stay out of storage (blanked below), everything else is saved. */
-    if(!migrated){ if(!window.__kcVaultWarned){ window.__kcVaultWarned=true; toast("Your API keys aren't saved because the key vault is locked. Everything else is saved."); } }
+    if(!migrated){toast("Credential vault is locked. Existing saved credentials were preserved.");return;}
     for(const entry of Object.values(snapshot.keys||{}))if(entry&&typeof entry==="object")entry.key="";
     if(snapshot.relay)snapshot.relay.token="";
     if(snapshot.agent?.gh)snapshot.agent.gh.token="";
@@ -1432,21 +1453,6 @@ const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let toastT; function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),2800); }
 const fmtMs = ms => ms<1000 ? ms+" ms" : (ms/1000).toFixed(1)+" s";
-/* Open routes: anyone can add any OpenAI-compatible API or router (OpenRouter, Together, DeepSeek,
-   LiteLLM, their own server...). Stored in S.mine as {id,name,base}; each becomes a normal custom
-   provider, so testing, model lists, failover and the model menu all work as for built-in ones. */
-const ROUTE_PRESETS=[["OpenRouter","https://openrouter.ai/api/v1"],["Together AI","https://api.together.xyz/v1"],["DeepSeek","https://api.deepseek.com/v1"],["Fireworks","https://api.fireworks.ai/inference/v1"],["Groq","https://api.groq.com/openai/v1"],["Mistral","https://api.mistral.ai/v1"],["xAI","https://api.x.ai/v1"],["Requesty","https://router.requesty.ai/v1"]];
-function kcMineDef(m){ return {id:m.id,name:m.name,base:m.base,tier:"mine",signup:"",note:"Added by you. Works with any OpenAI-compatible API or router. Paste the key, then Save & test.",defaults:[],custom:true}; }
-function kcRestoreMine(){ if(!Array.isArray(S.mine)) S.mine=[]; for(const m of S.mine) if(m&&m.id&&m.base) PROVIDERS[m.id]=kcMineDef(m); }
-function kcAddMine(name,base){
-  name=String(name||"").trim().slice(0,40); base=String(base||"").trim().replace(/\/+$/,"");
-  if(!/^https?:\/\/[^\s/]+/i.test(base)) return "Enter the API address, starting with https://";
-  if(!name){ try{ name=new URL(base).hostname.replace(/^(www|api)\./,""); }catch(_){ name="My provider"; } }
-  if(!Array.isArray(S.mine)) S.mine=[];
-  if(S.mine.some(m=>m.base===base)) return "You already added that address.";
-  const m={id:"my_"+uid(),name,base}; S.mine.push(m); PROVIDERS[m.id]=kcMineDef(m);
-  S.keys[m.id]=Object.assign(S.keys[m.id]||{},{base}); save(); return m.id;
-}
 function configured(p){
   const d=PROVIDERS[p]; if(!d) return false;
   if(d.phone) return !!window.kcPhone?.ready;
@@ -1505,16 +1511,8 @@ const spd=()=>SPEED[S.speed]||SPEED.balanced;
 const NONCHAT=/embed|flux|dreamshaper|diffusion|sdxl|animerge|pony|deliberate|whisper|tts|rerank|moderation|imagen|dall-?e|-image\b/i;
 function st(p,m){ const k=p+"|"+m; return S.stats[k] || (S.stats[k]={ok:0,fail:0,lat:0,cool:0,last:""}); }
 function score(e,i){ const s=st(e.p,e.m), n=s.ok+s.fail, fr=n?s.fail/n:0; return i + (s.lat? s.lat/4000 : 0.5) + fr*4; }
-function kcCloudAvailable(){ return !!(window.kcPlan?.pro() && window.KC_CONFIG?.accountsUrl && window.kcAccount?.user()?.session); }
-function kcCloudEndpoint(){ return (window.KC_CONFIG?.accountsUrl||"")+"/ai"; }
-function kcCloudBody(provider, model, messages){ const s=window.kcAccount?.user()?.session; return JSON.stringify({session:s,provider:provider,body:{model:model,messages:messages,stream:true}}); }
 function candidates({vision, search}){
-  if(search){
-    if(S.platinum?.profile==="private") return [];
-    if(configured("groq")) return [{...SEARCH_MODEL,on:true}];
-    if(kcCloudAvailable()) return [{p:"groq",m:"groq/compound",on:true,kcCloud:true}];
-    return [];
-  }
+  if(search) return S.platinum?.profile==="private" ? [] : configured("groq") ? [{...SEARCH_MODEL,on:true}] : [];
   let list=S.chain.filter(e=>e.on && configured(e.p) && !NONCHAT.test(e.m));
   if(S.platinum?.profile==="private"||window.KeyChatLocalOnly?.enabled) list=list.filter(e=>PROVIDERS[e.p]?.tier==="local"&&(PROVIDERS[e.p].phone||!window.KeyChatLocalOnly?.enabled||/^https?:\/\/(localhost|127\.)/.test(endpoint(e.p,""))));
   if(vision) list=list.filter(e=>isVision(e.m));
@@ -1522,13 +1520,7 @@ function candidates({vision, search}){
     const isF=e=>e.p===S.fixed.p && e.m===S.fixed.m, f=list.filter(isF);
     return [...f, ...candidatesRest(list.filter(e=>!isF(e)))];
   }
-  const sorted=candidatesRest(list);
-  /* KC Cloud fallback: if Pro user and all models are cooling or empty, offer KC Cloud models */
-  if(kcCloudAvailable() && (!sorted.length || sorted.every(e=>st(e.p,e.m).cool>Date.now()))){
-    const cloud=[{p:"groq",m:"llama-3.3-70b-versatile",on:true,kcCloud:true},{p:"google",m:"gemini-flash-lite-latest",on:true,kcCloud:true},{p:"mistral",m:"mistral-small-latest",on:true,kcCloud:true}];
-    return [...sorted,...cloud.filter(c=>!sorted.some(s=>s.p===c.p&&s.m===c.m))];
-  }
-  return sorted;
+  return candidatesRest(list);
 }
 function candidatesRest(list){
   const now=Date.now();
@@ -1547,7 +1539,7 @@ async function* sse(resp){
     let i; while((i=buf.indexOf("\n"))>=0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1);
       if(!line.startsWith("data:")) continue; const data=line.slice(5).trim(); if(data==="[DONE]") return; try{ yield JSON.parse(data); }catch{} } }
 }
-async function errText(r){ try{ const j=await r.json(); return (typeof j.error==="string"?j.error:j.error?.message)||j.message||j.detail||JSON.stringify(j).slice(0,140); }catch{ return r.statusText||""; } }
+async function errText(r){ try{ const j=await r.json(); return j.error?.message||j.message||j.detail||JSON.stringify(j).slice(0,140); }catch{ return r.statusText||""; } }
 const netWhy = e => /Failed to fetch|NetworkError|Load failed|fetch/i.test(e.message||"") ? "couldn't connect (the provider may block browser apps; try your relay)" : (e.message||"network error");
 
 /* ============ Deep thinking ============
@@ -1593,9 +1585,9 @@ async function deepAnswer(apiMsgs, opts, onToken, signal){
 }
 async function routeChat(messages, opts, onToken, signal){
   const cl=candidates(opts), privateMode=S.platinum?.profile==="private", pinAllowed=opts.pin&&configured(opts.pin.p)&&(!privateMode||PROVIDERS[opts.pin.p]?.tier==="local"), list=pinAllowed?[opts.pin,...cl.filter(e=>!(e.p===opts.pin.p&&e.m===opts.pin.m))]:cl, trail=[], t0=performance.now();
-  if(!list.length) throw Object.assign(new Error(S.platinum?.profile==="private" ? "Private profile needs an active local provider. Open Platinum Intelligence → Manage models." : opts.search ? "Web search needs either KC Pro (includes search) or a free Groq API key. Upgrade in Plans, or get a free key at console.groq.com/keys and add it in Settings → API Keys → Groq." :
+  if(!list.length) throw Object.assign(new Error(S.platinum?.profile==="private" ? "Private profile needs an active local provider. Open Platinum Intelligence → Manage models." : opts.search ? "Search needs a free Groq key. Add one in Settings." :
     opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." :
-    (window.KeyChatLocalOnly?.enabled ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Centres → AI Model Centre → KC model to download it." : "All free AI models are busy right now. Try again in a few seconds, or add a free API key in Settings → API Keys for faster, more reliable responses.")),{trail,fix:window.KeyChatLocalOnly?.enabled?undefined:"key"});
+    (window.KeyChatLocalOnly?.enabled ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Centres → AI Model Centre → KC model to download it." : "No model is free to take this right now. The no-key models are shared by everyone, so they run out.")),{trail,fix:window.KeyChatLocalOnly?.enabled?undefined:"key"});
   S.pcool ||= {}; let pfail={}, tries=0; const sp=spd();
   for(let pass=0; pass<2 && !signal.aborted; pass++){
   if(pass===1){
@@ -1615,15 +1607,8 @@ async function routeChat(messages, opts, onToken, signal){
     signal.addEventListener("abort",onAbort); let to=setTimeout(()=>ctl.abort("timeout"),sp.timeout);
     let got="", model=e.m;
     try{
-      /* Build the fetch: KC Cloud (Pro users, no key) or direct provider */
-      let resp;
-      const isCloud=!!e.kcCloud;
-      if(isCloud){
-        resp=await fetch(kcCloudEndpoint(),{method:"POST",headers:{"Content-Type":"application/json"},body:kcCloudBody(e.p,e.m,messages),signal:ctl.signal});
-      } else {
-        const headers=authHeaders(e.p); if(e.p==="openrouter") headers["X-Title"]="KC";
-        resp=await fetch(endpoint(e.p,"/chat/completions"),{method:"POST",headers,body:JSON.stringify({model:e.m,messages,stream:true}),signal:ctl.signal});
-      }
+      const headers=authHeaders(e.p); if(e.p==="openrouter") headers["X-Title"]="KC";
+      const resp=await fetch(endpoint(e.p,"/chat/completions"),{method:"POST",headers,body:JSON.stringify({model:e.m,messages,stream:true}),signal:ctl.signal});
       if(!resp.ok){
         const err=new Error(`${resp.status} ${await errText(resp)}`.trim()); err.status=resp.status;
         if(resp.status===401||resp.status===403) S.pcool[e.p]=Date.now()+10*60_000;   /* needs consent or a key: stop asking for a while */
@@ -1637,17 +1622,17 @@ async function routeChat(messages, opts, onToken, signal){
         else s.cool=Date.now()+5*60_000;
         throw err;
       }
-      let first=true, inThink=false;
+      let first=true, inThink=false, thinkBuf="";
       for await (const ch of sse(resp)){
         if(first) first=false; clearTimeout(to); to=setTimeout(()=>ctl.abort("timeout"),sp.timeout);
         if(ch.model) model=ch.model;
         if(ch.error) throw new Error(ch.error.message||"stream error");
         let d=ch.choices?.[0]?.delta?.content;
-        if(d){ // hide <think>…</think> reasoning some open models print
-          let shown="";
+        if(d){ // collect <think>…</think> reasoning and show in collapsible block
+          let shown="", thinkText="";
           while(d){
-            if(inThink){ const j=d.indexOf("</think>"); if(j<0){ d=""; break; } inThink=false; d=d.slice(j+8); }
-            else { const i=d.indexOf("<think>"); if(i<0){ shown+=d; d=""; break; } shown+=d.slice(0,i); inThink=true; d=d.slice(i+7); }
+            if(inThink){ const j=d.indexOf("</think>"); if(j<0){ thinkBuf=(thinkBuf||"")+d; d=""; break; } thinkBuf=(thinkBuf||"")+d.slice(0,j); thinkText=thinkBuf; thinkBuf=""; inThink=false; d=d.slice(j+8); }
+            else { const i=d.indexOf("<think>"); if(i<0){ shown+=d; d=""; break; } shown+=d.slice(0,i); inThink=true; thinkBuf=""; d=d.slice(i+7); }
           }
           d=shown;
           if(d){ got+=d; if(got.trim()) onToken(got.replace(/^\s+/,"")); }
@@ -1655,11 +1640,11 @@ async function routeChat(messages, opts, onToken, signal){
       }
       clearTimeout(to); signal.removeEventListener("abort",onAbort);
       got=got.trim(); if(!got){ s.cool=Date.now()+COOLDOWN_MS; throw new Error("empty answer"); }
+      if(thinkBuf){ const tb=thinkBuf.trim(); if(tb) got='<details class="thinking-block"><summary>Thinking</summary>'+tb.replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</details>\n'+got; }
       const ms=Math.round(performance.now()-tStart); s.ok++; s.lat=s.lat?Math.round(s.lat*.7+ms*.3):ms; s.last="ok";
-      const pLabel=isCloud?"kc-cloud":e.p, pName=isCloud?"KC Cloud AI":(PROVIDERS[e.p]?.name||e.p);
-      trail.push({p:pLabel,m:e.m,ok:true,ms});
+      trail.push({p:e.p,m:e.m,ok:true,ms});
       const fallback = S.mode==="fixed" && S.fixed && !(e.p===S.fixed.p && e.m===S.fixed.m) && !pinAllowed ? S.fixed.m : null;
-      return {text:got, meta:{p:pLabel,provider:pName,model,ms:Math.round(performance.now()-t0),failovers:trail.length-1,trail,fallback}};
+      return {text:got, meta:{p:e.p,provider:PROVIDERS[e.p].name,model,ms:Math.round(performance.now()-t0),failovers:trail.length-1,trail,fallback}};
     }catch(err){
       clearTimeout(to); signal.removeEventListener("abort",onAbort);
       if(signal.aborted){ if(got) return {text:got,meta:{p:e.p,provider:PROVIDERS[e.p].name,model,ms:Math.round(performance.now()-t0),failovers:trail.length,trail,stopped:true}}; break; }
@@ -1702,97 +1687,29 @@ async function routeChat(messages, opts, onToken, signal){
     throw Object.assign(new Error(msg),{trail,fix:"key"});
   }
 }
-/* The image skill: a chat model writes the detailed prompt (any language in, English out), with the rule-based prompt as the fallback. */
-async function imagePrompt(said, plan, signal){
-  if(!window.KCTools?.IMAGE_SKILL) return plan.prompt;
-  const ctl=new AbortController(), stop=()=>ctl.abort(), tm=setTimeout(stop,9000); signal?.addEventListener("abort",stop);
-  try{
-    const r=await Promise.race([routeChat([{role:"system",content:KCTools.IMAGE_SKILL},{role:"user",content:said}],{vision:false,search:false},()=>{},ctl.signal),new Promise(res=>setTimeout(()=>res(null),9500))]);
-    const t=String(r?.text||"").replace(/^["'`\s]+|["'`\s]+$/g,"").replace(/^prompt:\s*/i,"");
-    return t.length>=20&&t.length<=1400&&!/cut off by the provider/.test(t) ? t : plan.prompt;
-  }catch(_){ return plan.prompt; }
-  finally{ clearTimeout(tm); signal?.removeEventListener("abort",stop); }
-}
-function imgDims(src){ return new Promise(res=>{ const i=new Image(); i.onload=()=>res([i.naturalWidth,i.naturalHeight]); i.onerror=()=>res([0,0]); i.src=src; }); }
-async function generateImage(said, signal){
+async function generateImage(prompt, signal){
   const trail=[], t0=performance.now();
-  const plan=window.KCTools?.imagePlan ? KCTools.imagePlan(said) : {prompt:said,shape:"square",hi:false,asked8k:false};
-  const prompt=await imagePrompt(said, plan, signal);
-  if(signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true,trail});
-  const sq=plan.shape==="square", tall=plan.shape==="portrait";
-  for(const r of IMAGE_ROUTES.filter(r=>configured(r.p))) for(const m of r.models){
+  for(const r of IMAGE_ROUTES.filter(r=>configured(r.p))){
+    const m=r.m||(r.models&&r.models[0])||"unknown";
     try{
-      let out;
-      if(r.kind==="gemini"){
-        const imageConfig={aspectRatio:sq?"1:1":tall?"9:16":"16:9"}; if(/gemini-3/.test(m)) imageConfig.imageSize=plan.hi?"4K":"2K";
-        const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",signal,
-          headers:{"Content-Type":"application/json","x-goog-api-key":S.keys.google.key},
-          body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:["IMAGE"],imageConfig}})});
-        if(!resp.ok) throw new Error(`${resp.status} ${await errText(resp)}`);
-        const j=await resp.json(); const part=(j.candidates?.[0]?.content?.parts||[]).find(x=>(x.inlineData||x.inline_data)?.data);
-        const d=part&&(part.inlineData||part.inline_data); if(!d) throw new Error("no image returned");
-        out="data:"+(d.mimeType||d.mime_type||"image/png")+";base64,"+d.data;
+      let data;
+      if(r.kind==="pollinations"){
+        const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&seed=${Date.now()%100000}&model=flux`;
+        const resp=await fetch(url,{signal}); if(!resp.ok) throw new Error(`${resp.status} pollinations`);
+        const blob=await resp.blob(); data=await new Promise((res,rej)=>{ const rd=new FileReader(); rd.onload=()=>res(rd.result); rd.onerror=rej; rd.readAsDataURL(blob); });
       } else {
-        const body={model:m,prompt,n:1};
-        if(r.kind==="openai"){ body.size=sq?"1024x1024":tall?"1024x1536":"1536x1024"; body.quality="high"; }
-        else if(r.kind==="together"){ Object.assign(body, sq?{width:1440,height:1440}:tall?{width:816,height:1440}:{width:1440,height:816}); body.response_format="base64"; }
-        else { body.size="1024x1024"; body.response_format="b64_json"; }
-        const resp=await fetch(endpoint(r.p,"/images/generations"),{method:"POST",headers:authHeaders(r.p),signal,body:JSON.stringify(body)});
+        const resp=await fetch(endpoint(r.p,"/images/generations"),{method:"POST",headers:authHeaders(r.p),signal,
+          body:JSON.stringify({model:m,prompt,n:1,size:"1024x1024",response_format:"b64_json"})});
         if(!resp.ok) throw new Error(`${resp.status} ${await errText(resp)}`);
-        const j=await resp.json(); const b=j.data?.[0]?.b64_json||j.data?.[0]?.base64, u=j.data?.[0]?.url;
+        const j=await resp.json(); const b=j.data?.[0]?.b64_json, u=j.data?.[0]?.url;
         if(!b && !u) throw new Error("no image returned");
-        out = b ? "data:image/png;base64,"+b : u;
+        data = b ? await shrinkDataUrl("data:image/png;base64,"+b, 1024, .88) : u;
       }
-      /* Full size is kept (up to 4096 px); only the file format changes, to keep chats small. */
-      const data = out.startsWith("data:") ? await shrinkDataUrl(out, 4096, .93) : out;
-      const [w,h]=await imgDims(data);
       trail.push({p:r.p,m,ok:true,ms:Math.round(performance.now()-t0)});
-      return {data, w, h, plan, prompt, meta:{p:r.p,provider:PROVIDERS[r.p].name,model:m,ms:Math.round(performance.now()-t0),failovers:trail.length-1,trail,prompt}};
+      return {data, meta:{p:r.p,provider:PROVIDERS[r.p].name,model:m,ms:Math.round(performance.now()-t0),failovers:trail.length-1,trail}};
     }catch(err){ if(signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true,trail}); trail.push({p:r.p,m,ok:false,why:err instanceof TypeError?netWhy(err):err.message}); }
   }
-  /* Retry once after 8s if all failures were rate limits (429) */
-  if(trail.length && trail.every(t=>!t.ok && /429/.test(t.why)) && !signal.aborted){
-    await new Promise(r=>setTimeout(r,8000));
-    if(!signal.aborted) for(const r of IMAGE_ROUTES.filter(r=>configured(r.p))) for(const m of r.models){
-      try{
-        let out;
-        if(r.kind==="gemini"){
-          const imageConfig={aspectRatio:sq?"1:1":tall?"9:16":"16:9"}; if(/gemini-3/.test(m)) imageConfig.imageSize=plan.hi?"4K":"2K";
-          const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",signal,
-            headers:{"Content-Type":"application/json","x-goog-api-key":S.keys.google.key},
-            body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:["IMAGE"],imageConfig}})});
-          if(!resp.ok) throw new Error(`${resp.status} ${await errText(resp)}`);
-          const j=await resp.json(); const part=(j.candidates?.[0]?.content?.parts||[]).find(x=>(x.inlineData||x.inline_data)?.data);
-          const d=part&&(part.inlineData||part.inline_data); if(!d) throw new Error("no image returned");
-          out="data:"+(d.mimeType||d.mime_type||"image/png")+";base64,"+d.data;
-        } else {
-          const body={model:m,prompt,n:1};
-          if(r.kind==="openai"){ body.size=sq?"1024x1024":tall?"1024x1536":"1536x1024"; body.quality="high"; }
-          else if(r.kind==="together"){ Object.assign(body, sq?{width:1440,height:1440}:tall?{width:816,height:1440}:{width:1440,height:816}); body.response_format="base64"; }
-          else { body.size="1024x1024"; body.response_format="b64_json"; }
-          const resp=await fetch(endpoint(r.p,"/images/generations"),{method:"POST",headers:authHeaders(r.p),signal,body:JSON.stringify(body)});
-          if(!resp.ok) throw new Error(`${resp.status} ${await errText(resp)}`);
-          const j=await resp.json(); const b=j.data?.[0]?.b64_json||j.data?.[0]?.base64, u=j.data?.[0]?.url;
-          if(!b && !u) throw new Error("no image returned");
-          out = b ? "data:image/png;base64,"+b : u;
-        }
-        const data = out.startsWith("data:") ? await shrinkDataUrl(out, 4096, .93) : out;
-        const [w,h]=await imgDims(data);
-        trail.push({p:r.p,m,ok:true,ms:Math.round(performance.now()-t0),retry:true});
-        return {data, w, h, plan, prompt, meta:{p:r.p,provider:PROVIDERS[r.p].name,model:m,ms:Math.round(performance.now()-t0),failovers:trail.length-1,trail,prompt}};
-      }catch(err){ if(signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true,trail}); trail.push({p:r.p,m,ok:false,why:err instanceof TypeError?netWhy(err):err.message,retry:true}); }
-    }
-  }
   throw Object.assign(new Error("Image creation isn't available right now. Try again in a minute."),{trail});
-}
-/* What to tell the user under the picture: its real size, and how to get more when they asked for it. */
-function imageNote(r){
-  const size=r.w&&r.h?`${r.w} × ${r.h}`:"";
-  const big=Math.max(r.w||0,r.h||0), free=r.meta.p==="ovh";
-  let n=size?`**${size}**`:"";
-  if(r.plan.asked8k) n+=(n?". ":"")+"No image model makes 8K; a bigger file would only be stretched, with no new detail.";
-  if(r.plan.hi && big<3000) n+=(n?" ":"")+(free?"For 2K and 4K pictures, add a Google Gemini key in Settings, AI providers.":"This model's largest size.");
-  return n;
 }
 
 /* ============ Photo edits ============
@@ -1807,7 +1724,7 @@ function dataUrlParts(u){ const m=/^data:([^;,]+);base64,(.*)$/.exec(u||""); if(
 async function editPhoto(pic, instruction, signal){
   const trail=[], t0=performance.now(), {mime,b64}=dataUrlParts(pic);
   const routes=EDIT_ROUTES.filter(r=>configured(r.p));
-  if(!routes.length) throw Object.assign(new Error("KC can remove or change the background of photos of people for free. Changing other parts of a photo, like the colour of a car, needs a Google Gemini or OpenAI key in Settings → AI providers for now."),{soft:true,nokey:true});
+  if(!routes.length) throw Object.assign(new Error("To edit photos, add a Google Gemini key (free from Google AI Studio) or an OpenAI key in Settings, AI providers. Background changes work without one."),{soft:true,nokey:true});
   for(const r of routes) for(const m of r.models){
     try{
       let out;
@@ -1839,7 +1756,7 @@ async function editPhoto(pic, instruction, signal){
 /* ============ Chats ============ */
 const curChat = () => S.chats.find(c=>c.id===S.cur);
 function newChat(){ S.cur=null; cancelEdit(); renderAll(); $("#input").focus(); closeSide(); }
-function ensureChat(first){ let c=curChat(); if(c) return c; c={id:uid(),title:(first||"New chat").slice(0,48),msgs:[],updated:Date.now()}; S.chats.unshift(c); S.cur=c.id; if(window.kcProjects) kcProjects.attach(c); return c; }
+function ensureChat(first){ let c=curChat(); if(c) return c; c={id:uid(),title:(first||"New chat").slice(0,48),msgs:[],updated:Date.now()}; S.chats.unshift(c); S.cur=c.id; return c; }
 /* On-phone text reading (tesseract.js, Apache-2.0, served from KC's own site). Used when no photo model is free. */
 let ocrWorker=null;
 async function photoText(msgs, signal){
@@ -1850,17 +1767,29 @@ async function photoText(msgs, signal){
   for(const a of imgs.slice(-3)){ if(signal?.aborted) break; if(a.ocr==null){ const {data}=await ocrWorker.recognize(a.data); a.ocr=(data.text||"").trim(); } }
   return imgs.slice(-3).map((a,i)=>a.ocr).join("\n\n");
 }
+function estimateTokens(text){ return Math.ceil((text||"").length/3.5); }
+function trimContext(msgs){
+  let total=0; for(const m of msgs) total+=estimateTokens(typeof m.content==="string"?m.content:JSON.stringify(m.content));
+  if(total<=48000) return msgs;
+  const keep=msgs.slice(-6);
+  const old=msgs.slice(0,-6);
+  const topics=new Set();
+  for(const m of old){ const t=typeof m.content==="string"?m.content:""; (t.match(/\b[A-Z][a-z]{3,}/g)||[]).slice(0,5).forEach(w=>topics.add(w)); }
+  const summary={role:"system",content:"[Earlier conversation covered: "+[...topics].slice(0,15).join(", ")+". Details trimmed to save context.]"};
+  return [summary,...keep];
+}
 function toApi(msgs, ocr){
   const out=[]; out.push({role:"system",content:chiefSystem(msgs)+spd().sys});
+  const conv=[];
   for(const m of msgs){
-    if(m.role==="assistant"){ if(m.video) out.push({role:"assistant",content:"[I made a short video of: "+(m.prompt||"")+"]"}); else if(m.image) out.push({role:"assistant",content:"[I created an image for: "+(m.prompt||"")+"]"}); else if(m.content) out.push({role:"assistant",content:m.content}); continue; }
+    if(m.role==="assistant"){ if(m.content) conv.push({role:"assistant",content:m.content.replace(/<details class="thinking-block">[\s\S]*?<\/details>\s*/g,"")}); else if(m.image) conv.push({role:"assistant",content:"[I created an image for: "+(m.prompt||"")+"]"}); continue; }
     let text=m.content||""; const docs=(m.att||[]).filter(a=>a.kind==="doc");
     if(docs.length) text=docs.map(d=>`[Attached file: ${d.name}]\n${d.text}`).join("\n\n")+"\n\n"+text;
     const imgs=(m.att||[]).filter(a=>a.kind==="img"&&a.data);
-    if(imgs.length && ocr!==undefined){ out.push({role:"user",content:`[The user attached ${imgs.length>1?imgs.length+" photos":"a photo"}. Text read from ${imgs.length>1?"them":"it"} on the phone:]\n${imgs.map(i=>i.ocr||"").join("\n\n").slice(0,20000)}\n\n${text||"Describe this."}`}); continue; }
-    out.push(imgs.length ? {role:"user",content:[{type:"text",text:text||"Describe this image."},...imgs.map(i=>({type:"image_url",image_url:{url:i.data}}))]} : {role:"user",content:text});
+    if(imgs.length && ocr!==undefined){ conv.push({role:"user",content:`[The user attached ${imgs.length>1?imgs.length+" photos":"a photo"}. Text read from ${imgs.length>1?"them":"it"} on the phone:]\n${imgs.map(i=>i.ocr||"").join("\n\n").slice(0,20000)}\n\n${text||"Describe this."}`}); continue; }
+    conv.push(imgs.length ? {role:"user",content:[{type:"text",text:text||"Describe this image."},...imgs.map(i=>({type:"image_url",image_url:{url:i.data}}))]} : {role:"user",content:text});
   }
-  return out;
+  return out.concat(trimContext(conv));
 }
 
 /* ============ Rendering ============ */
@@ -1872,6 +1801,7 @@ const I = { // icons
   share:'<svg viewBox="0 0 24 24"><path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
   edit:'<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
   file:'<svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>',
+  fork:'<svg viewBox="0 0 24 24"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M12 15V12a3 3 0 0 0-3-3H6M12 12a3 3 0 0 1 3-3h3"/></svg>',
 };
 let showArchivedChats=false;
 function renderList(){
@@ -1892,16 +1822,18 @@ function metaHtml(m){
 function msgHtml(m,i,last){
   if(m.role==="user"){
     const att=(m.att||[]).map(a=>a.kind==="img"?(a.data?`<img src="${a.data}" alt="">`:`<span class="filepill">photo removed</span>`):`<span class="filepill">${I.file}${esc(a.name)}</span>`).join("");
-    return `<div class="msg user">${att?`<div class="atts">${att}</div>`:""}${m.content?`<div class="b">${esc(m.content)}</div>`:""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button></div></div>`;
+    return `<div class="msg user">${att?`<div class="atts">${att}</div>`:""}${m.content?`<div class="b">${esc(m.content)}</div>`:""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button><button data-fork="${i}" aria-label="Fork" title="Branch conversation">${I.fork}</button></div></div>`;
   }
   let body;
   if(m.error) body=`<div class="err">${esc(m.error)}</div>${m.fix==="key"&&window.kcPhone&&!kcPhone.ready?`<div class="fixit"><p>The free shared servers are busy or blocking requests right now. <b>KC's own model</b> runs on this phone with no server and no key, so it always answers: a one-time ${(kcPhone.SIZES[kcPhone.size]||{}).mb||1426} MB download, then it works offline.</p><button class="btn" data-phoneget type="button">Use KC's own model</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button> <button class="btn ghost" data-regen type="button">Try again</button></div>`:""}${m.fix==="key"&&window.kcPhone?.ready?`<div class="fixit"><p>KC's own model is on this phone. Try again and it will answer if the free servers are still busy. A free key of your own stops this happening.</p><button class="btn" data-regen type="button">Try again</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button></div>`:""}${m.fix==="key"&&!window.kcPhone?`<div class="fixit"><p>A free key of your own fixes this for good: it is yours alone, so nobody else can use it up. KC never adds a charge on top of it &mdash; you pay the provider directly, or nothing at all on their free tier.</p><p class="fixit-h">Free, no card needed: <b>Groq</b>, <b>Google Gemini</b>, <b>Cerebras</b>.</p><button class="btn" data-settings type="button">Add a free key</button> <button class="btn ghost" data-regen type="button">Try again</button></div>`:""}${m.trail&&m.trail.length?`<details class="trail" open><summary>What was tried</summary>${m.trail.map(t=>`<div>✗ ${esc(PROVIDERS[t.p]?.name||t.p)} · ${esc(t.m)} · ${esc(t.why||"")}</div>`).join("")}</details>`:""}`;
-  else if(m.video) body=`<video class="genvid" src="${esc(m.video)}" controls playsinline preload="metadata"></video><a class="btn filedl" href="${esc(m.video)}" target="_blank" rel="noopener" download="kc-video.mp4">Save video</a>`;
-  else if(m.image) body=`<img class="genimg" src="${m.image}" alt="${esc(m.prompt||"Generated image")}">${m.content?`<div class="b">${md(m.content)}</div>`:""}<button class="btn filedl" data-imgdl="${i}" type="button">Download full size</button>${metaHtml(m)}`;
+  else if(m.image) body=`<img class="genimg" src="${m.image}" alt="${esc(m.prompt||"Generated image")}">${m.content?`<div class="b">${md(m.content)}</div>`:""}${metaHtml(m)}`;
   else if(m.file) body=`<div class="b">${md(m.content)}</div>${m.file.b64?`<button class="btn filedl" data-dl="${i}" type="button">Download ${esc(m.file.name)}</button>`:`<div class="muted">${esc(m.file.name)} was saved to your downloads.</div>`}${metaHtml(m)}`;
+  else if(m.tool==="compare-models" && m.content){ const parts=m.content.split(/\n\n---\n\n/); body=parts.length>1?`<div class="compare-panel">${parts.map(p=>{const h=p.match(/^\*\*(.+?)\*\*/); return `<div class="compare-card"><h4>${h?esc(h[1]):"Model"}</h4><div class="b">${md(p.replace(/^\*\*.+?\*\*:?\s*/,""))}</div></div>`;}).join("")}</div>${metaHtml(m)}`:`<div class="b">${md(m.content)}</div>${metaHtml(m)}`; }
   else body=`<div class="b">${md(m.content)}</div>${mailBtns(m)}${metaHtml(m)}`;
   const asChat = (m.tool && m.tool!=="chat" && !m.error) ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
-  const acts=`<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content?`<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>`:""}<button data-share="${i}" aria-label="Share">${I.share}</button>${last?`<button data-regen aria-label="Try again">${I.regen}</button>`:""}</div>`;
+  const starred=m.starred?'style="color:var(--accent)"':"";
+  const canvasBtn=m.content&&m.content.length>50?`<button data-canvas="${i}" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>`:"";
+  const acts=`<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content?`<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>`:""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" ${starred}>★</button>${last?`<button data-regen aria-label="Try again">${I.regen}</button>`:""}</div>`;
   return `<div class="msg ai" data-i="${i}">${body}${asChat}${m.error?"":artCards(m,i)}${acts}</div>`;
 }
 /* Email replies: open the phone's own mail app (or Gmail) with the message filled in. The user sends it. */
@@ -1921,7 +1853,7 @@ function renderThread(){
     const keyed=Object.keys(PROVIDERS).filter(p=>PROVIDERS[p].tier!=="nokey"&&configured(p)).map(p=>PROVIDERS[p].name);
     thread.innerHTML=`<div class="empty"><div class="hello"><h1>What should we work on?</h1></div><div class="sugg">
       ${SUGG.map(([t,ic])=>`<button data-sug="${esc(t)}">${ic}${t}</button>`).join("")}
-      </div><div class="status-note">${keyed.length?`Using: ${esc(keyed.join(", "))} + free no-key models.`:(window.kcPhone?.ready?`KC's own model is on this phone, so it answers even offline. Free shared models help when they are not busy.`:`Ready to go — KC's AI answers for free. Sign up later for unlimited access.`)}</div></div>`;
+      </div><div class="status-note">${keyed.length?`Using: ${esc(keyed.join(", "))} + free no-key models.`:(window.kcPhone?.ready?`KC's own model is on this phone, so it answers even offline. Free shared models help when they are not busy.`:`Running on free shared models. For answers that never depend on them, get <a href="#" data-phoneget>KC's own model</a> (one download, then offline).`)}</div></div>`;
     return;
   }
   thread.innerHTML=`<div class="col">${c.msgs.map((m,i)=>msgHtml(m,i,i===c.msgs.length-1&&m.role==="assistant")).join("")}</div>`;
@@ -1933,7 +1865,7 @@ function renderMode(){ renderSpeedChip(); const base=S.platinum?.profile==="priv
 function renderAll(){ renderList(); renderThread(); renderMode(); }
 
 /* ============ Sending ============ */
-let busy=null, pendingAtt=[], searchOn=false, imageOn=false, editIdx=null, wake=null;
+let busy=null, pendingAtt=[], searchOn=false, imageOn=false, editIdx=null, wake=null, compareMode=false;
 async function keepAwake(on){ try{ if(on && navigator.wakeLock && !wake) wake=await navigator.wakeLock.request("screen"); if(!on && wake){ await wake.release(); wake=null; } }catch{ wake=null; } }
 function setBusy(b){ busy=b; document.querySelector(".composer .box")?.classList.toggle("busy",!!b); $("#sendIco").innerHTML=b?'<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/>':'<path d="M12 19V5M5 12l7-7 7 7"/>'; $("#sendBtn").setAttribute("aria-label",b?"Stop":"Send"); updateSend(); keepAwake(!!b); }
 function updateSend(){ $("#sendBtn").disabled = !busy && !$("#input").value.trim() && !pendingAtt.length; document.querySelector(".composer .box")?.classList.toggle("ready",!$("#sendBtn").disabled); }
@@ -1942,8 +1874,13 @@ async function send(override){
   if(busy){ busy.abort(); return; }
   const text=(override ?? $("#input").value).trim();
   if(!text && !pendingAtt.length) return;
-  if(/^\/study\b/i.test(text) && window.kcStudy){ $("#input").value=""; autosize(); window.kcStudy.handle(text); return; }
-  if(/^\/research\b/i.test(text) && window.kcDeepResearch){ $("#input").value=""; autosize(); return window.kcDeepResearch(text.replace(/^\/research\s*/i,"")); }
+  /* ── Usage limits ── */
+  const plan=window.kcPlan;
+  if(plan){
+    const imageIntent=(typeof imageOn!=="undefined"&&imageOn&&text);
+    const kind=imageIntent?"image":"chat";
+    if(!plan.useOrWall(kind)) return;
+  }
   const c=ensureChat(text||pendingAtt[0]?.name);
   if(editIdx!=null && c.msgs[editIdx]){ const old=c.msgs[editIdx]; c.msgs.splice(editIdx); if(!pendingAtt.length && old.att) pendingAtt=old.att; }
   cancelEdit();
@@ -1955,9 +1892,51 @@ async function send(override){
      background"; one from long ago must not block image generation for the whole chat */
   const recent=c.msgs.filter(m=>m.role==="user").slice(-2);
   const hasImage=recent.some(m=>(m.att||[]).some(a=>a.kind==="img"&&a.data));
+  if(compareMode){ compareMode=false; await compareAnswer(c); return; }
   const want = (imageOn && text) ? {tool:"image",prompt:text}
              : (window.KCTools ? KCTools.intent(text,{hasImage,imageNow}) : {tool:"chat"});
+  /* Gate file/agent/tool generation */
+  if(plan && want && want.tool){
+    const toolKind=want.tool==="image"?"image":(["pdf","docx","xlsx","csv","zip"].includes(want.tool)?"file":null);
+    if(toolKind && !plan.useOrWall(toolKind)) return;
+  }
   await answer(c, want);
+  updateUsageHint();
+}
+function updateUsageHint(){
+  const el=$("#usageHint"); if(!el) return;
+  const plan=window.kcPlan; if(!plan||plan.pro()){ el.textContent=""; return; }
+  const left=plan.limitLeft("chat");
+  if(left<=5&&left>0) el.textContent=left+" messages left today. ";
+  else if(left<=0) el.innerHTML='<a href="#" onclick="kcPlan.open();return false" style="color:var(--accent)">Daily limit reached — upgrade</a> ';
+  else el.textContent="";
+}
+async function compareAnswer(c){
+  const ai={role:"assistant",content:"",tool:"compare-models"}; c.msgs.push(ai); c.updated=Date.now(); renderAll();
+  const node=thread.querySelector(".msg.ai:last-child"); const bEl=node.querySelector(".b");
+  bEl.innerHTML='<span style="color:var(--muted)">Asking multiple models…</span>';
+  const ctl=new AbortController(); setBusy(ctl);
+  try{
+    const api=toApi(c.msgs.slice(0,-1));
+    const pool=candidates({vision:false,search:false});
+    const seen=new Set(), picks=[];
+    for(const e of pool){ if(picks.length>=3) break; const k=e.p+"/"+e.m; if(!seen.has(e.p)){seen.add(e.p);picks.push(e);} }
+    if(picks.length<2) for(const e of pool){ if(picks.length>=3) break; if(!picks.includes(e)){picks.push(e);break;} }
+    if(!picks.length) throw new Error("No models available");
+    bEl.innerHTML='<span style="color:var(--muted)">Asking '+picks.length+' models in parallel…</span>';
+    const results=await Promise.allSettled(picks.map(async(pick)=>{
+      const headers=authHeaders(pick.p); const body={model:pick.m,messages:api,stream:false};
+      const resp=await fetch(endpoint(pick.p,"/chat/completions"),{method:"POST",headers,body:JSON.stringify(body),signal:ctl.signal});
+      if(!resp.ok) throw new Error(resp.status+"");
+      const j=await resp.json(); const text=j.choices?.[0]?.message?.content||"";
+      return {model:j.model||pick.m, provider:PROVIDERS[pick.p]?.name||pick.p, text, ms:0};
+    }));
+    const panel=results.filter(r=>r.status==="fulfilled").map(r=>r.value);
+    if(!panel.length) throw new Error("No model answered");
+    ai.content=panel.map(p=>`**${p.provider} — ${p.model}**:\n\n${p.text}`).join("\n\n---\n\n");
+    ai.meta={model:panel.map(p=>p.model).join(" vs "),compare:true};
+  }catch(e){ if(e.stopped) c.msgs.pop(); else { ai.error=e.message; } }
+  setBusy(null); c.updated=Date.now(); save(); renderAll();
 }
 /* Build a file in the browser and hand it back as a download. Models cannot emit
    bytes, so the model writes the content and KC makes the actual file. */
@@ -2022,20 +2001,17 @@ async function makeFile(kind, userText, c, signal, onStage){
     docx: `Write the full contents of a document about: ${topic}\n\nUse markdown: one # title, ## sections, short paragraphs, - bullets where they fit. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
     xlsx: `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no currency symbols, commas or units, so they stay numeric in a spreadsheet; put the unit in the column header instead.`,
     csv:  `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no symbols or thousands separators.`,
-    pptx: `Write a slide deck about: ${topic}\n\nUse markdown: one # title for the deck, then one short line under it as the subtitle; then each slide as ## Slide title followed by 3-5 short - bullets (under 12 words each, no full stops). Make the number of slides the user asked for, otherwise 6 to 8. End with a slide that sums up or gives next steps. Write in the language the request is written in. Write the deck itself and nothing else: no preamble, no notes, no "Slide 1:" labels.`,
     zip:  `Produce the files for: ${topic}\n\nGive every file as a fenced code block. On the line directly above each block write only the file name, like path/name.ext. No preamble and no explanation between blocks.`
   };
   const ask = (fromChat
     ? (kind === "xlsx" || kind === "csv"
         ? "Turn the conversation so far into one markdown table and nothing else. First row is the header. Keep numbers bare."
-        : kind === "pptx"
-        ? "Turn the conversation so far into a slide deck. Use markdown: one # title for the deck, then one short line under it as the subtitle; then each slide as ## Slide title followed by 3-5 short - bullets (under 12 words each, no full stops). Make the number of slides the user asked for, otherwise 6 to 8. End with a slide that sums up or gives next steps. Write in the language the request is written in. Write the deck itself and nothing else: no preamble, no notes, no \"Slide 1:\" labels."
         : kind === "zip"
         ? "Turn the conversation so far into files. Give every file as a fenced code block with its file name on the line directly above. No preamble."
         : "Turn the conversation so far into a document. Use markdown: one # title, ## sections, short paragraphs. Write the document itself and nothing else.")
     : (ASKS[kind] || ASKS.pdf));
-  const STAGE = {pptx:"Writing the slides…", pdf:"Writing the document…", docx:"Writing the document…", xlsx:"Working out the rows…", csv:"Working out the rows…", zip:"Writing the files…"};
-  const BUILD = {pptx:"Building the slides…", pdf:"Building the PDF…", docx:"Building the document…", xlsx:"Building the spreadsheet…", csv:"Building the CSV…", zip:"Building the zip…"};
+  const STAGE = {pdf:"Writing the document…", docx:"Writing the document…", xlsx:"Working out the rows…", csv:"Working out the rows…", zip:"Writing the files…"};
+  const BUILD = {pdf:"Building the PDF…", docx:"Building the document…", xlsx:"Building the spreadsheet…", csv:"Building the CSV…", zip:"Building the zip…"};
   const CV = /\b(?:cv|resume|résumé|curriculum vitae|biodata)\b/i.test(userText||"") && !/cover letter/i.test(userText||"");
   const ask2 = CV ? `Rewrite the CV in this conversation (from the attached photo or file, or the details given) as a polished, modern, one-to-two page CV.
 Keep every real fact exactly: names, contact details, employers, job titles, dates, places, numbers. Never invent a job, date, degree, skill or result; if something is missing, leave it out.
@@ -2057,9 +2033,7 @@ Write the CV itself and nothing else: no preamble, no notes.${userText&&!/^\s*(?
   const text = (r.text||"").trim();
   if(!text) throw new Error("The model returned nothing to put in the file.");
   onStage(BUILD[kind] || BUILD.pdf);
-  const deckTitle = kind === "pptx" ? ((/^#\s+(.+)$/m.exec(text)||[])[1]||"").replace(/[*_`]/g,"") : "";
-  /* named after the deck title for slides; letters of any language are kept, so a Hindi file isn't just "3.pptx" */
-  const safe = ((CV ? ((/^#\s+(.+)$/m.exec(text)||[])[1]||"my")+" cv" : deckTitle ? deckTitle : fromChat ? "chat" : topic) || "document").replace(/[^\p{L}\p{M}\p{N}]+/gu,"-").replace(/^-|-$/g,"").toLowerCase().slice(0,50).replace(/-$/,"") || "document";
+  const safe = ((CV ? ((/^#\s+(.+)$/m.exec(text)||[])[1]||"my")+" cv" : fromChat ? "chat" : topic) || "document").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase().slice(0,50) || "document";
   let bytes, name, mime;
   const today = new Date().toISOString().slice(0,10);
   const titleOf = () => (/^#\s+(.+)$/m.exec(text)||[])[1] || (topic||"").slice(0,80) || "Document";
@@ -2071,10 +2045,6 @@ Write the CV itself and nothing else: no preamble, no notes.${userText&&!/^\s*(?
   } else if(kind === "pdf"){
     bytes = KCTools.pdf({title:titleOf(), subtitle:today, text});
     name = safe + ".pdf"; mime = "application/pdf";
-  } else if(kind === "pptx"){
-    bytes = KCTools.pptx({text});
-    if(!KCTools.slidesFrom(text).slides.length) throw new Error("The model did not return any slides.");
-    name = safe + ".pptx"; mime = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
   } else if(kind === "docx"){
     bytes = KCTools.docx({title:titleOf(), subtitle:today, text});
     name = safe + ".docx"; mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -2108,7 +2078,7 @@ async function answer(c, want){
   const W = (want && typeof want === "object") ? want
           : (want ? {tool:"image", prompt:want} : {tool:"chat"});
   const imagePrompt = W.tool === "image" ? (W.prompt || "") : "";
-  const LABELS = {image:"Creating image…", video:"Making your video…", pptx:"Writing the slides…", pdf:"Writing the document…", docx:"Writing the document…",
+  const LABELS = {image:"Creating image…", pdf:"Writing the document…", docx:"Writing the document…",
                   xlsx:"Working out the rows…", csv:"Working out the rows…", zip:"Writing the files…"};
   const ai={role:"assistant",content:"",tool:W.tool,toolPrompt:W.prompt||""}; c.msgs.push(ai); c.updated=Date.now(); renderAll();
   const node=thread.querySelector(".msg.ai:last-child"); const THINK='<span class="thinking" role="status">Thinking</span>';
@@ -2116,14 +2086,7 @@ async function answer(c, want){
   node.innerHTML=`<div class="b">${LABELS[W.tool]?`<span style="color:var(--muted)">${LABELS[W.tool]}</span>`:THINK}</div>`;
   const bEl=node.querySelector(".b"); const ctl=new AbortController(); setBusy(ctl); let raf=0;
   try{
-    if(W.tool === "video"){
-      /* Short clips through the user's own free Puter account (kc-puter.js); nothing on KC's side */
-      if(!window.kcPuter||!kcPuter.makeVideo) throw new Error("Video isn't available right now.");
-      const v=await kcPuter.makeVideo(W.prompt||text, ctl.signal, stage);
-      if(v.needSignIn){ ai.content=v.message; ai.needVideo=true; }
-      else { ai.video=v.src; ai.prompt=W.prompt||text; ai.meta=v.meta; ai.content=""; }
-    }
-    else if(W.tool === "edit-image"){
+    if(W.tool === "edit-image"){
       /* Background edits run on this phone (photo-edit.js). Other edits go to the user's own Google or OpenAI image model. */
       const users=c.msgs.filter(m=>m.role==="user").slice(-4).reverse(), lastU=users[0];
       const pic=users.map(m=>(m.att||[]).find(a=>a.kind==="img"&&a.data)).find(Boolean);
@@ -2154,13 +2117,43 @@ async function answer(c, want){
         ai.noEdit = true;
       }
     }
-    else if(W.tool === "pdf" || W.tool === "zip" || W.tool === "xlsx" || W.tool === "docx" || W.tool === "csv" || W.tool === "pptx"){
+    else if(W.tool === "pdf" || W.tool === "zip" || W.tool === "xlsx" || W.tool === "docx" || W.tool === "csv"){
       const f = await makeFile(W.tool, W.prompt || "", c, ctl.signal, stage);
       ai.file = {name:f.name, size:f.size, mime:f.mime, b64:f.b64};
       if(!f.b64) saveBlob(f.bytes, f.name, f.mime);   /* too large to keep: hand it over now */
       ai.content = `Made **${f.name}** (${Math.max(1,Math.round(f.size/1024))} KB).`
         + (f.swapped === "pictured" ? "\n\nThe pages are drawn as pictures so every letter shows correctly, which means the text in this PDF can't be selected or searched. Ask for a Word file if you need to edit it." : "");
       ai.meta = f.meta;
+    }
+    else if(W.tool && (W.tool.startsWith("web-") || W.tool.startsWith("instagram-") || W.tool.startsWith("youtube-") || W.tool === "compare" || W.tool === "analyse")){
+      const toolLabel={
+        "web-search":"Searching the web","web-read":"Reading the page","web-scrape":"Extracting data",
+        "instagram-search":"Searching Instagram","instagram-profile":"Analysing profile",
+        "youtube-search":"Searching YouTube","youtube-channel":"Analysing channel","youtube-video":"Analysing video",
+        compare:"Comparing options",analyse:"Analysing data"};
+      let stepN=0;
+      const showStep=s=>{ stepN++; const el=node.querySelector(".b"); if(el){ const steps=el.querySelector(".tool-steps")||document.createElement("div"); steps.className="tool-steps"; steps.style.cssText="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.8"; steps.innerHTML+='<div>'+stepN+'. '+esc(s)+'</div>'; if(!el.querySelector(".tool-steps")) el.appendChild(steps); }};
+      showStep((toolLabel[W.tool]||"Working")+"…");
+      const webQ = W.prompt || "";
+      const webTool = W.tool;
+      let searchPrompt = "";
+      if(webTool === "web-search") searchPrompt = `Search the web for: ${webQ}\n\nReturn the top 10 results with title, URL, and a 1-line summary for each. Format as a numbered list.`;
+      else if(webTool === "web-read") searchPrompt = `Read and summarise this webpage: ${webQ}\n\nExtract the main content, key facts, prices, and important details. Format clearly with headings.`;
+      else if(webTool === "web-scrape") searchPrompt = `Read this webpage and extract the specific data requested: ${webQ}\n\nReturn the extracted data in a clean, structured format (table or list).`;
+      else if(webTool === "instagram-search") searchPrompt = `Search Instagram for: ${webQ}\n\nFind the top accounts, posts, or hashtags related to this query. For each result, include: username/name, followers (if available), content type, and why they're relevant. Format as a numbered list of 10 results.`;
+      else if(webTool === "instagram-profile") searchPrompt = `Look up this Instagram profile: ${webQ}\n\nReport: username, bio, follower count, posting frequency, content style, top-performing post types, and engagement patterns. Give actionable insights.`;
+      else if(webTool === "youtube-search") searchPrompt = `Search YouTube for: ${webQ}\n\nFind the top 10 videos. For each: title, channel, views, upload date, and why it ranks. Note trending formats and topics.`;
+      else if(webTool === "youtube-channel") searchPrompt = `Analyse this YouTube channel: ${webQ}\n\nReport: channel name, subscribers, total videos, upload frequency, top video topics, average views, and content strategy insights.`;
+      else if(webTool === "youtube-video") searchPrompt = `Analyse this YouTube video: ${webQ}\n\nReport: title, channel, views, likes, comments, duration, and key takeaways. What makes it work?`;
+      else if(webTool === "compare") searchPrompt = `Compare: ${webQ}\n\nMake a detailed comparison table with categories. Include pricing, features, pros, cons, and a verdict. Base it on facts.`;
+      else if(webTool === "analyse") searchPrompt = `Analyse: ${webQ}\n\nExtract key insights, numbers, trends, strengths and weaknesses. Give a clear summary with actionable takeaways.`;
+      const webApi = toApi(c.msgs.slice(0,-1));
+      webApi.push({role:"user",content:searchPrompt});
+      let gotFirst=false;
+      const r = await routeChat(webApi, {vision:false, search:true}, txt=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ if(txt){ if(!gotFirst){gotFirst=true;showStep("Model is responding…");} bEl.innerHTML=md(memStrip(txt)); bEl.classList.add("cursor"); } }); }, ctl.signal);
+      cancelAnimationFrame(raf); showStep("Done");
+      ai.content = memCapture(r.text);
+      ai.meta = {...(r.meta||{}), tool: webTool};
     }
     else if(imagePrompt){ const r=await generateImage(imagePrompt, ctl.signal); ai.image=r.data; ai.prompt=imagePrompt; ai.meta=r.meta; const note=imageNote(r); if(note) ai.content=note; }
     else{
@@ -2187,31 +2180,38 @@ async function answer(c, want){
     }
   }catch(err){ cancelAnimationFrame(raf); if(err.stopped) c.msgs.pop(); else { ai.error=err.message; ai.trail=err.trail; ai.fix=err.fix; } }
   setBusy(null); c.updated=Date.now(); save(); renderAll();
-  const T={photo:"edit-image",image:"image",pdf:"pdf",docx:"docx",xlsx:"xlsx",csv:"csv",zip:"zip"};
-  const WEB_ACT=new Set(["web-search","web-read","web-scrape","instagram-search","instagram-profile","youtube-search","youtube-channel","youtube-video","compare","analyse","analyze"]);
-  if(ai.act && ai.act.tool==="qr" && !W.fromAct){ const a=ai.act; delete ai.act; const data=encodeURIComponent(a.prompt); ai.content=(ai.content||"")+ `\n\n![QR Code](https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${data})`; save(); renderAll(); }
-  else if(ai.act && T[ai.act.tool] && !W.fromAct){ const a=ai.act; delete ai.act; save(); await answer(c,{tool:T[a.tool],prompt:a.prompt,fromAct:true}); }
-  else if(ai.act && WEB_ACT.has(ai.act.tool) && !W.fromAct){
-    const a=ai.act; delete ai.act; save();
-    const realTool=a.tool==="analyze"?"analyse":a.tool;
-    let searchPrompt="";
-    if(realTool==="web-search") searchPrompt="Search the web thoroughly for: "+a.prompt+". Return detailed findings with key facts, data points and sources.";
-    else if(realTool==="web-read") searchPrompt="Read and summarise this webpage: "+a.prompt+". Extract the main content, key points and any important data.";
-    else if(realTool==="web-scrape") searchPrompt="Extract specific data from this source: "+a.prompt+". Return structured findings.";
-                        else if(realTool==="compare") searchPrompt="Make a detailed comparison: "+a.prompt+". Cover features, pricing, pros/cons, user reviews and recommendations.";
-    else searchPrompt="Analyse in depth: "+a.prompt+". Provide detailed insights, patterns and actionable takeaways.";
-    if(/^(instagram|youtube)-/.test(realTool)) searchPrompt="Search the public web for: "+a.prompt+". Use only what the sources say. Never guess follower, subscriber, view or engagement numbers: if no source gives a number, say it is not available. Name the sources.";
-    try{
-      const webApi=[{role:"user",content:searchPrompt}];
-      const webR=await routeChat(webApi,{vision:false,search:true},t=>{},ctl?.signal||new AbortController().signal);
-      const webText=(webR.text||"").slice(0,12000);
-      c.msgs.push({role:"assistant",content:"🔍 **"+({"web-read":"Read the page","web-scrape":"Read the page","compare":"Compared","analyse":"Looked into"}[realTool]||"Searched the web")+":** "+a.prompt+"\n\n"+webText,ts:Date.now()});
-      save(); renderAll();
-    }catch(e){
-      const msg="Couldn't search the web for this step right now. Tap retry in a minute.";
-      c.msgs.push({role:"assistant",content:msg,ts:Date.now()}); save(); renderAll();
-    }
+  const T={photo:"edit-image",image:"image",pdf:"pdf",docx:"docx",xlsx:"xlsx",csv:"csv",zip:"zip",
+    "web-search":"web-search","web-read":"web-read","web-scrape":"web-scrape",
+    "instagram-search":"instagram-search","instagram-profile":"instagram-profile",
+    "youtube-search":"youtube-search","youtube-channel":"youtube-channel","youtube-video":"youtube-video",
+    compare:"compare",analyse:"analyse","analyze":"analyse"};
+  if(ai.act && T[ai.act.tool] && !W.fromAct){ const a=ai.act; delete ai.act; save(); await answer(c,{tool:T[a.tool],prompt:a.prompt,fromAct:true}); }
+  if(ai.content && !ai.error && W.tool==="chat") suggestFollowUps(ai.content, c);
+  /* Soft upgrade nudge when running low */
+  const _p=window.kcPlan;
+  if(_p&&!_p.pro()){
+    const chatLeft=_p.limitLeft("chat");
+    if(chatLeft===5) toast("5 messages left today — upgrade for unlimited");
+    else if(chatLeft===1) toast("Last free message for today");
   }
+}
+async function suggestFollowUps(text, c){
+  try{
+    const last3=c.msgs.filter(m=>m.role==="user").slice(-2).map(m=>m.content).join(" ");
+    const topics=(text.match(/\b[A-Z][a-z]{3,}\b/g)||[]).slice(0,5);
+    const suggestions=[];
+    if(/\b(steps?|how to|guide|tutorial)\b/i.test(text)) suggestions.push("Can you give me a detailed example?");
+    if(/\b(benefit|advantage|pro|con|compare)\b/i.test(text)) suggestions.push("What are the alternatives?");
+    if(/\b(code|function|class|api|endpoint)\b/i.test(text)) suggestions.push("Can you explain this code step by step?");
+    if(topics.length>1) suggestions.push("Tell me more about "+topics[0]);
+    if(text.length>400) suggestions.push("Summarise this in 3 bullet points");
+    if(suggestions.length<2) suggestions.push("Go deeper on this topic","Give me a practical example");
+    const picks=suggestions.slice(0,3);
+    const row=document.createElement("div"); row.className="suggest-row";
+    picks.forEach(s=>{ const b=document.createElement("button"); b.textContent=s; b.onclick=()=>{ row.remove(); send(s); }; row.appendChild(b); });
+    const last=thread.querySelector(".msg.ai:last-child");
+    if(last) last.querySelector(".acts")?.before(row);
+  }catch(_){}
 }
 
 /* ============ Attachments ============ */
@@ -2348,6 +2348,28 @@ async function shareMsg(i){
   }catch(e){ if(e.name!=="AbortError") toast("Couldn't share: "+e.message); }
 }
 
+function shareAsHtml(c){
+  const title=esc(c.title||"Key Chat conversation");
+  const msgs=c.msgs.map(m=>{
+    const cls=m.role==="user"?"user":"ai";
+    const content=m.image?`<img src="${m.image}" style="max-width:100%;border-radius:8px">`
+      :m.error?`<div style="color:#e53e3e">${esc(m.error)}</div>`
+      :`<div>${md(m.content||"")}</div>`;
+    return `<div class="${cls}">${content}</div>`;
+  }).join("\n");
+  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font:16px/1.6 -apple-system,sans-serif;max-width:720px;margin:0 auto;padding:20px;background:#0d0d0d;color:#e8e8e8}
+h1{font-size:20px;margin-bottom:16px;color:#fff}.user{background:#1a2332;border-radius:14px;padding:12px 16px;margin:8px 0;border-left:3px solid #3b82f6}
+.ai{background:#1a1a1a;border-radius:14px;padding:12px 16px;margin:8px 0;border-left:3px solid #8b5cf6}
+pre{background:#111;padding:10px;border-radius:8px;overflow-x:auto;font-size:13px}code{font-size:13px}
+img{margin:8px 0}.foot{text-align:center;margin-top:24px;color:#666;font-size:12px}a{color:#3b82f6}</style></head>
+<body><h1>${title}</h1>${msgs}<div class="foot">Shared from <a href="https://keychat.app">Key Chat</a></div></body></html>`;
+  const blob=new Blob([html],{type:"text/html"});
+  const f=new File([blob],(c.title||"chat").replace(/[^a-z0-9]+/gi,"-").slice(0,60)+".html",{type:"text/html"});
+  if(navigator.canShare?.({files:[f]})){ navigator.share({files:[f],title:title}); }
+  else{ const u=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download=f.name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),10000); toast("HTML saved — open to view, or send to anyone"); }
+}
+
 /* ============ Settings ============ */
 function badge(p){ const d=PROVIDERS[p], k=S.keys[p]||{};
   if(d.relay && !S.relay.url) return `<span class="badge">Needs relay</span>`;
@@ -2361,7 +2383,7 @@ function provHtml(p){
   return `<details class="prov" data-p="${p}"><summary><b>${esc(d.name)}</b>${badge(p)}</summary><div class="pbody">
     <p>${esc(d.note)}${d.signup?` <a href="${d.signup}" target="_blank" rel="noopener">${d.tier==="local"?"Download ↗":d.keyless?"Website ↗":"Get a key ↗"}</a>`:""}</p>
     ${k.err?`<p style="color:var(--danger)">${esc(k.err)}</p>`:""}${mixed}
-    ${d.custom?`<div class="kin"><input data-base placeholder="${esc(d.base||"https://your-server/v1")}" value="${esc(k.base||d.base||"")}" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="kin"><input data-models placeholder="Model names, comma separated (optional)" value="${esc((k.picked||[]).join(", "))}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`:""}
+    ${d.custom?`<div class="kin"><input data-base placeholder="${esc(d.base||"https://your-server/v1")}" value="${esc(k.base||d.base||"")}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`:""}
     <div class="kin"><input data-key type="password" placeholder="${d.keyless?"Optional key":d.custom?"Key (optional)":"Paste API key"}" value="${esc(k.key||"")}" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button class="btn" data-test>${d.keyless&&!k.key?"Test":"Save &amp; test"}</button>${(S.keys[p])?`<button class="btn ghost" data-remove>Remove</button>`:""}</div></div></details>`;
 }
@@ -2376,7 +2398,7 @@ function renderSettings(){
     const on=ids.filter(configured).length;
     return `<details class="grp" data-g="${g}" ${q||openGroups.has(g)?"open":""}><summary>${label}<small>${on}/${ids.length} ready</small></summary>${ids.map(provHtml).join("")}</details>`;
   }).join("") || `<div class="hint">No provider matches. Use "Custom endpoint" for any OpenAI-style server.</div>`;
-  $("#sysPrompt").value=S.system; $("#relayUrl").value=S.relay.url; $("#relayToken").value=S.relay.token; fillVoices();
+  $("#sysPrompt").value=S.system; $("#respLength").value=S.responseLength||"normal"; $("#relayUrl").value=S.relay.url; $("#relayToken").value=S.relay.token; fillVoices();
   $("#relayStatus").textContent = S.relay.url ? (S.relay.ok?"Relay connected.":S.relay.err||"Relay saved.") : "";
   if(navigator.storage?.estimate) navigator.storage.estimate().then(e=>{ $("#storageInfo").textContent=`Stored on this device: ${(e.usage/1048576).toFixed(1)} MB${useIDB?"":" (basic storage mode)"}.`; });
 }
@@ -2395,7 +2417,6 @@ async function testProvider(p, card){
     if(d.freeFilter && !S.keys[p]?.key) ids=ids.filter(i=>d.freeFilter.test(i));
     else if(d.freeFilter && p==="openrouter") ids=ids.filter(i=>d.freeFilter.test(i));
     const known=new Set(ids); let picked=d.defaults.filter(m=>known.has(m)||!ids.length);
-    const want=(card.querySelector("[data-models]")?.value||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,12); if(want.length) picked=want;
     if(!picked.length) picked=ids.filter(i=>!/embed|whisper|tts|guard|image|audio|rerank|moderation|diffusion|bge|flux/i.test(i)).slice(0,3);
     // Some model lists are public, so prove the key (and chat access) with a 1-token request.
     if(picked.length && (key || d.keyless)){
@@ -2491,10 +2512,11 @@ $("#attachBtn").onclick=()=>popMenu([
   {label:"Web search",sub:searchOn?"On, tap to turn off":"Answer with live web results",on:searchOn,fn:()=>setToggle("search",!searchOn)},
   {label:"Create image",sub:imageOn?"On, tap to turn off":"Describe a picture to make",on:imageOn,fn:()=>setToggle("image",!imageOn)},
   ...plugItems(),
+  {label:"Compare models",sub:"Ask 2-3 models and see answers side by side",fn:()=>{ compareMode=true; toast("Compare mode on — type your question"); }},
   {label:"Code",sub:"Plan, build and deploy a website",fn:()=>$("#agentBtn").click()}]);
 $("#file").onchange=e=>{ addFiles([...e.target.files]); e.target.value=""; };
 function setToggle(which,on){
-  if(which==="search"){ searchOn=on; if(on) setToggle("image",false); $("#searchBtn").classList.toggle("on",on); $("#searchBtn").setAttribute("aria-pressed",on); if(on&&!configured("groq")&&!window.kcFreeSearch) toast("Web search needs a free Groq key. Get one at console.groq.com/keys, then add it in Settings → API Keys → Groq."); }
+  if(which==="search"){ searchOn=on; if(on) setToggle("image",false); $("#searchBtn").classList.toggle("on",on); $("#searchBtn").setAttribute("aria-pressed",on); if(on&&!configured("groq")) toast("Search runs on Groq's free web-search model. Add a free Groq key in Settings."); }
   else { imageOn=on; if(on) setToggle("search",false); $("#imageBtn").classList.toggle("on",on); $("#imageBtn").setAttribute("aria-pressed",on); input.placeholder=on?"Describe the image to create":"Message KC"; }
 }
 $("#searchBtn").onclick=()=>setToggle("search",!searchOn);
@@ -2511,6 +2533,11 @@ $("#provQ").oninput=renderSettings;
 function openSheet(id){ $(id).classList.add("show"); }
 document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{ if(e.target===s||e.target.closest("[data-close]")){ s.classList.remove("show"); if(s.id==="preview") $("#previewFrame").srcdoc=""; else renderAll(); } }));
 $("#openSettings").onclick=()=>{ renderSettings(); openSheet("#settings"); closeSide(); };
+$("#shareKC").onclick=async()=>{
+  const shareData={title:"Key Chat — Free AI Assistant",text:"Free AI assistant with 40+ models, 15 agents, and file creation. No signup needed.",url:"https://keychat.app"};
+  try{ if(navigator.share) await navigator.share(shareData); else{ await navigator.clipboard.writeText("Key Chat — Free AI assistant: https://keychat.app"); toast("Link copied"); } }catch(e){}
+};
+$("#upgradeRow").onclick=()=>{ if(window.kcPlan) kcPlan.open(); };
 $("#platinumBtn").onclick=openPlatinum;
 $("#platinumNav").onclick=openPlatinum;
 $("#platinumProfiles").onclick=e=>{ const b=e.target.closest("[data-platinum]"); if(b) setPlatinumProfile(b.dataset.platinum); };
@@ -2518,6 +2545,7 @@ $("#platinumRouting").onclick=()=>{ $("#platinum").classList.remove("show"); ren
 $("#platinumHealth").onclick=()=>{ $("#platinum").classList.remove("show"); renderRouting(); openSheet("#routing"); setTimeout(()=>document.querySelector("#kcNativeHealth")?.scrollIntoView({behavior:"smooth",block:"center"}),0); };
 $("#routeBtn").onclick=()=>popMenu([...["instant","balanced","deep"].map(k=>({label:SPEED[k].label,sub:SPEED_HINT[k],on:(S.speed||"balanced")===k,fn:()=>{ setSpeed(k); toast("Speed: "+SPEED[k].label); }})),{label:"Choose model…",sub:"Auto, Priority, or one fixed model",fn:()=>{ renderRouting(); openSheet("#routing"); }}],true);
 $("#sysPrompt").onchange=e=>{ S.system=e.target.value; save(); };
+$("#respLength").onchange=e=>{ S.responseLength=e.target.value; save(); };
 $("#voiceSel").onchange=e=>{ S.voice=e.target.value; save(); };
 $("#relaySave").onclick=testRelay;
 $("#provList").addEventListener("toggle",e=>{ const g=e.target.closest?.(".grp"); if(g&&e.target===g){ g.open?openGroups.add(g.dataset.g):openGroups.delete(g.dataset.g); } },true);
@@ -2556,7 +2584,7 @@ $("#chain").onclick=e=>{ const t=e.target.closest("[data-tog],[data-up],[data-dn
   save(); renderRouting(); };
 $("#provList").onclick=e=>{ const card=e.target.closest(".prov"); if(!card) return; const p=card.dataset.p;
   if(e.target.closest("[data-test]")){ e.preventDefault(); testProvider(p,card); }
-  if(e.target.closest("[data-remove]")){ e.preventDefault(); delete S.keys[p]; if(PROVIDERS[p]?.tier==="mine"){ S.mine=(S.mine||[]).filter(m=>m.id!==p); S.chain=S.chain.filter(x=>x.p!==p); delete PROVIDERS[p]; save(); renderSettings(); return; } if(PROVIDERS[p].tier!=="nokey") S.chain=S.chain.filter(x=>x.p!==p); save(); renderSettings(); } };
+  if(e.target.closest("[data-remove]")){ e.preventDefault(); delete S.keys[p]; if(PROVIDERS[p].tier!=="nokey") S.chain=S.chain.filter(x=>x.p!==p); save(); renderSettings(); } };
 $("#copyExport").onclick=async()=>{ const data=JSON.stringify({chats:S.chats,chain:S.chain,system:S.system,mode:S.mode});
   try{ await navigator.clipboard.writeText(data); toast("Backup copied (keys not included). Paste it into Notes to keep it."); }catch{ toast("Couldn't copy on this device"); } };
 $("#importBtn").onclick=()=>{ const box=$("#importBox"); if(box.classList.contains("hidden")){ box.classList.remove("hidden"); box.focus(); return; }
@@ -2575,7 +2603,8 @@ document.addEventListener("click",async e=>{
       {label:"Move to project",sub:"Leave blank for Unfiled",fn:()=>{const v=prompt("Project name (leave blank for Unfiled)",c.project||"");if(v!==null){c.project=v.trim().slice(0,80);save();renderList();}}},
       {label:c.archived?"Restore chat":"Archive chat",fn:()=>{c.archived=!c.archived;save();renderList();toast(c.archived?"Chat archived":"Chat restored");}},
       {label:"Delete chat",sub:"Permanently delete this chat",fn:()=>{if(confirm("Delete this chat permanently?")){S.chats=S.chats.filter(x=>x.id!==c.id);if(S.cur===c.id)S.cur=null;save();renderAll();}}},
-      {label:"Export chat",sub:"Download as JSON",fn:()=>{const blob=new Blob([JSON.stringify({format:"key-chat-export",version:1,chat:c},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="key-chat-"+(c.title||"chat").replace(/[^a-z0-9]+/gi,"-").slice(0,60)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}}
+      {label:"Export chat",sub:"Download as JSON",fn:()=>{const blob=new Blob([JSON.stringify({format:"key-chat-export",version:1,chat:c},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="key-chat-"+(c.title||"chat").replace(/[^a-z0-9]+/gi,"-").slice(0,60)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}},
+      {label:"Share as page",sub:"Self-contained HTML you can send",fn:()=>shareAsHtml(c)}
     ],true);return;}
 
   const o=t.closest("[data-open]"); if(o){ S.cur=o.dataset.open; cancelEdit(); save(); renderAll(); closeSide(); return; }
@@ -2590,10 +2619,14 @@ document.addEventListener("click",async e=>{
   const cp=t.closest("[data-copy]"); if(cp){ const m=curChat()?.msgs[+cp.dataset.copy]; try{ await navigator.clipboard.writeText(m.content||m.prompt||m.error||""); toast("Copied"); }catch{ toast("Couldn't copy"); } return; }
   const ar=t.closest("[data-art]"); if(ar){ const [ai,ak]=ar.dataset.art.split(":"); openArtifact(+ai,+ak); return; }
   const sp=t.closest("[data-speak]"); if(sp){ speak(+sp.dataset.speak); return; }
-  const idl=t.closest("[data-imgdl]"); if(idl){ const m=curChat()?.msgs[+idl.dataset.imgdl]; if(m?.image){ fetch(m.image).then(r=>r.blob()).then(async b=>saveBlob(new Uint8Array(await b.arrayBuffer()),"kc-image-"+Date.now()+(/png/.test(b.type)?".png":".jpg"),b.type||"image/jpeg")).catch(e=>toast("Couldn't save: "+e.message)); } return; }
+  const st2=t.closest("[data-star]"); if(st2){ const m=curChat()?.msgs[+st2.dataset.star]; if(m){m.starred=!m.starred;save();renderAll();toast(m.starred?"Bookmarked":"Unbookmarked");} return; }
+  const cv=t.closest("[data-canvas]"); if(cv){ openCanvas(+cv.dataset.canvas); return; }
   const sh=t.closest("[data-share]"); if(sh){ shareMsg(+sh.dataset.share); return; }
   const ed=t.closest("[data-edit]"); if(ed){ if(busy) return; const i=+ed.dataset.edit, m=curChat()?.msgs[i]; if(!m) return;
     editIdx=i; input.value=m.content||""; $("#editing").classList.remove("hidden"); autosize(); updateSend(); input.focus(); return; }
+  const fk=t.closest("[data-fork]"); if(fk){ if(busy) return; const i=+fk.dataset.fork, c=curChat(); if(!c) return;
+    const branch={id:crypto.randomUUID(),title:(c.title||"Chat")+" (branch)",msgs:c.msgs.slice(0,i),updated:Date.now(),project:c.project||""};
+    S.chats.unshift(branch); S.cur=branch.id; save(); renderAll(); input.focus(); toast("Forked — editing branch"); return; }
   const cb=t.closest(".cp"); if(cb){ try{ await navigator.clipboard.writeText(cb.closest("pre").querySelector("code").innerText); cb.textContent="Copied"; setTimeout(()=>cb.textContent="Copy",1500);}catch{ toast("Couldn't copy"); } return; }
   const pv=t.closest(".pv"); if(pv){ $("#previewFrame").srcdoc=pv.closest("pre").querySelector("code").innerText; openSheet("#preview"); return; }
   const dlBtn=t.closest("[data-dl]");
@@ -2616,43 +2649,121 @@ document.addEventListener("click",async e=>{
                 : {tool:"chat"};
     answer(c, again); }
 });
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey){
+    if(e.key==="k"){ e.preventDefault(); newChat(); }
+    if(e.key==="/"){ e.preventDefault(); input.focus(); }
+    if(e.key==="."){ e.preventDefault(); if(busy) busy.abort(); }
+    if(e.shiftKey&&e.key==="S"){ e.preventDefault(); setToggle("search",!searchOn); }
+  }
+  if(e.key==="Escape"&&editIdx!=null){ cancelEdit(); input.value=""; autosize(); updateSend(); }
+});
 document.addEventListener("dragover",e=>e.preventDefault());
 document.addEventListener("drop",e=>{ e.preventDefault(); if(e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
 input.addEventListener("paste",e=>{ const f=[...(e.clipboardData?.files||[])]; if(f.length){ e.preventDefault(); addFiles(f); } });
 document.addEventListener("visibilitychange",()=>{ if(document.hidden){ flush(); if(rec) rec.stop(); } });
 $("#dismissInstall").onclick=()=>{ S.noInstall=true; save(); $("#installBanner").classList.add("hidden"); };
 
+/* ── Canvas: edit AI output inline ── */
+let canvasIdx=null;
+function openCanvas(i){
+  const c=curChat(); if(!c||!c.msgs[i]) return;
+  const m=c.msgs[i];
+  canvasIdx=i;
+  $("#canvasEdit").innerText=m.content||"";
+  $("#canvasTitle").textContent=m.tool==="chat"?"Canvas":"Canvas — "+m.tool;
+  openSheet("#canvas");
+}
+$("#canvasCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText($("#canvasEdit").innerText); toast("Copied"); }catch{} };
+$("#canvas").addEventListener("click",async e=>{
+  const act=e.target.closest("[data-canvas-act]");
+  if(!act) return;
+  const instruction=act.dataset.canvasAct;
+  const text=$("#canvasEdit").innerText;
+  if(!text) return;
+  const prompts={shorter:"Make this shorter and more concise. Keep the key points:\n\n",longer:"Expand this with more detail and examples:\n\n",simpler:"Simplify this for a wider audience. Use plain language:\n\n",professional:"Rewrite this in a more professional tone:\n\n",fix:"Fix any grammar, spelling, or punctuation errors. Keep the meaning:\n\n"};
+  const system=prompts[instruction]||"Edit this text: ";
+  act.textContent="Working…"; act.disabled=true;
+  try{
+    const api=[{role:"user",content:system+text}];
+    const r=await routeChat(api,{vision:false,search:false},null,null);
+    if(r.text) $("#canvasEdit").innerText=r.text;
+  }catch(err){ toast(err.message||"Error"); }
+  act.textContent={shorter:"Make shorter",longer:"Expand",simpler:"Simplify",professional:"More professional",fix:"Fix grammar"}[instruction]||instruction;
+  act.disabled=false;
+});
+$("#canvasAsk").onclick=async()=>{
+  const prompt=$("#canvasPrompt").value.trim();
+  const text=$("#canvasEdit").innerText;
+  if(!prompt||!text) return;
+  const btn=$("#canvasAsk"); btn.textContent="Working…"; btn.disabled=true;
+  try{
+    const api=[{role:"user",content:prompt+"\n\nHere is the text to edit:\n\n"+text}];
+    const r=await routeChat(api,{vision:false,search:false},null,null);
+    if(r.text) $("#canvasEdit").innerText=r.text;
+    $("#canvasPrompt").value="";
+  }catch(err){ toast(err.message||"Error"); }
+  btn.textContent="Revise"; btn.disabled=false;
+};
+$("#canvasPrompt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("#canvasAsk").click(); } });
+/* Save canvas edits back to the message */
+$("#canvas").addEventListener("click",e=>{
+  if(e.target===e.currentTarget||e.target.closest("[data-close]")){
+    if(canvasIdx!=null){
+      const c=curChat(); if(c&&c.msgs[canvasIdx]){
+        const newText=$("#canvasEdit").innerText;
+        if(newText!==c.msgs[canvasIdx].content){ c.msgs[canvasIdx].content=newText; c.updated=Date.now(); save(); renderAll(); toast("Changes saved"); }
+      }
+      canvasIdx=null;
+    }
+  }
+});
+
 (async()=>{
-  await load(); kcRestoreMine();
+  await load();
   if(/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone && !S.noInstall) $("#installBanner").classList.remove("hidden");
   /* Browsers treat localhost as a secure context, so registering there too makes
      the offline path testable instead of only existing in production. */
   if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")) navigator.serviceWorker.register("sw.js").catch(()=>{});
   renderAll();
+  setTimeout(updateUsageHint,500);
+  /* Ask for notification permission after 3rd chat, once */
+  setTimeout(()=>{
+    if(!("Notification" in window)||Notification.permission!=="default") return;
+    const chatCount=Object.keys(S.chats||{}).length;
+    if(chatCount>=3&&!S.notifAsked){
+      S.notifAsked=true; save();
+      toast("Turn on notifications to get AI tips and updates");
+      setTimeout(()=>Notification.requestPermission(),2000);
+    }
+  },5000);
+  /* Rating prompt after 10 chats */
+  setTimeout(()=>{
+    const chatCount=Object.keys(S.chats||{}).length;
+    if(chatCount>=10&&!S.ratingAsked){
+      S.ratingAsked=true; save();
+      toast("Enjoying Key Chat? Share it with someone who needs free AI");
+    }
+  },8000);
+  /* Trial day reminders */
+  setTimeout(()=>{
+    const p=window.kcPlan; if(!p) return;
+    if(p.inTrial()&&p.trialDaysLeft()===1) toast("Last day of free Pro trial — upgrade to keep all features");
+    else if(p.inTrial()&&p.trialDaysLeft()===2) toast("2 days left on your free Pro trial");
+    else if(p.trialExpired()) toast("Your Pro trial ended — upgrade for $5/month");
+  },3000);
   window.__keychat={get S(){return S;}, PROVIDERS, candidates, isVision, flush, transcribe, generateImage, toast, ready:true};
 })();
 
 </script>
 <script>
 /* ===== Agent mode: project files, tools, preview, GitHub deploy ===== */
-const A=()=>{ if(!S.agent) S.agent={files:{},msgs:[],mode:"build",gh:{token:"",repo:"",branch:"main"},sel:""}; return S.agent; };
+const A=()=>{ if(!S.agent) S.agent={files:{},msgs:[],mode:"plan",gh:{token:"",repo:"",branch:"main"},sel:""}; return S.agent; };
 const AMODES={
  plan:"PLAN mode: read-only. Explore with ls/read/search, then explain what you would build. Do NOT use write/edit/delete.",
  build:"BUILD mode: you may create and change files with write/edit/delete, test logic with run, and show the result with preview.",
  spec:"SPEC mode: first write requirements.md (user stories + acceptance criteria), design.md, and tasks.md. Stop and ask the user to approve. Only after approval, implement task by task."
 };
-/* Design standard for every site Code builds. Without it, models default to plain, dated pages.
-   Distilled from award-winning sites (Awwwards Sites of the Day, Dec 2026): bold type, generous space,
-   one strong colour idea, purposeful motion, mobile first. Kept short so small free models still follow it. */
-const DESIGN_BRIEF=`
-DESIGN STANDARD (every page you build must look like a modern, award-quality site, not a template):
-1. Type: load 1-2 Google Fonts (a characterful display font for headings + a clean text font, e.g. "Syne"/"Inter", "Fraunces"/"DM Sans", "Space Grotesk"/"Manrope"). Huge hero heading with clamp(2.6rem,9vw,6rem), tight letter-spacing, line-height 1.05.
-2. Colour: define CSS variables in :root (--bg, --ink, --muted, --accent, --surface). One confident accent; rich background (deep dark, warm off-white, or a soft gradient with blur). Text contrast at least 4.5:1.
-3. Layout: mobile first (design for 390px wide, then @media (min-width:768px)). Hero about 70-85% of the screen height with a clear promise and one main button; on a 390px phone it must not leave a big empty block (fill it with an image, gradient art or the heading itself). Sections with generous padding (clamp(64px,12vw,140px)), max-width ~1100px, CSS grid. Sticky, minimal header.
-4. Content: real, specific copy for this business (names, prices, city, benefits). Never "Lorem ipsum", never "Welcome to our website". Photos: if the user attached or named their own photos, use those. Otherwise use keyword placeholders that match the subject, https://loremflickr.com/1200/800/KEYWORD?lock=N (KEYWORD in English, e.g. jalebi, wedding, salon; N = 1,2,3 so each image differs), always with alt text, and tell the user to send their real photos to replace them. Never invent image URLs from other sites: they show as broken images.
-5. Motion: subtle and purposeful. Fade/slide sections in on scroll with IntersectionObserver, smooth hover states on buttons and cards (transform + shadow), maybe one marquee or parallax touch. Wrap all motion in @media (prefers-reduced-motion: no-preference).
-6. Details: rounded cards with soft shadows or thin borders, consistent 8px spacing scale, icons as inline SVG, a footer with contact, WhatsApp/phone buttons as real links (https://wa.me/..., tel:...).
-7. Quality check before you finish: no horizontal scroll at 390px, every button works, nothing overlaps, images load, no console errors.`;
 function agentSystem(a=A()){
   const F=a.files, rules=F["AGENTS.md"]?`\nProject rules (AGENTS.md):\n${F["AGENTS.md"].slice(0,3000)}`:"";
   return `You are Key Agent, a careful coding agent inside a phone app. No shell exists. Project files live in a virtual folder.
@@ -2662,18 +2773,13 @@ Use XML tags; one or more per reply; then wait for results:
 <write path="x">full file content</write>
 <edit path="x"><find>exact unique text</find><replace>new text</replace></edit>
 <delete path="x"/>   <run>javascript to test logic; use console.log</run>   <preview/>   <todo>short list</todo>
-Rules: read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy.${a.mode==="plan"?"":DESIGN_BRIEF} Never invent file contents you have not read. Do not put secrets in files.
-USEFUL CDN LIBS: Tailwind CSS — <script src="https://cdn.tailwindcss.com"></script> (use for rapid UI; configure with tailwind.config in a <script> tag). React — <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script> + react-dom. QR codes — BEST method: <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=ENCODED_TEXT"> (use encodeURIComponent for the data). Charts — use Chart.js via CDN. Icons — use Font Awesome or Lucide via CDN. Maps — use Leaflet via CDN. Animation — use GSAP via CDN or Framer Motion for React. 3D — use Three.js via CDN.
-STARTER TEMPLATES: When a user says "landing page", "portfolio", "dashboard", "e-commerce", "blog", or "app", start with Tailwind CSS for rapid, beautiful results. Use modern patterns: glass morphism, gradient backgrounds, smooth animations, responsive grid layouts. Always mobile-first.
-
-WEB ACTIONS: You can also use [[do: TOOL | details]] to search the web and gather real data:
-- [[do: web-search | query]] — search the web for anything
-- [[do: web-read | URL]] — read and summarise a webpage
-- [[do: web-scrape | URL | what to extract]] — extract specific data
-- [[do: compare | thing A vs thing B]] — detailed comparison
-- [[do: analyse | topic or URL]] — extract insights
-Use these to gather real data before writing code. Results come back in the next turn.
-LANGUAGE: Reply in the language and script the user wrote in (Hindi in Devanagari, Punjabi in Gurmukhi, Hinglish in Latin letters, and so on); keep your replies plain and friendly, no jargon. Understand requests in any language: colours like laal/lal = red, neela = blue, peela = yellow, hara = green, kaala/kala = black, safed/chitta = white, gulabi = pink, narangi/santri = orange, bhura = brown; bada = bigger, chhota = smaller, upar = top, neeche = bottom, button = button. Write the website's visible text in the language the user asks for; if they don't say, use the language and script of their request (Hinglish requests get English text with Indian details).
+Web tools — use [[do: tool | args]] on its own line to search the web, research competitors, or gather real data:
+  [[do: web-search | search query]]  [[do: web-read | URL]]  [[do: web-scrape | URL | what to extract]]
+  [[do: instagram-search | keyword]]  [[do: instagram-profile | username]]
+  [[do: youtube-search | query]]  [[do: youtube-channel | name]]  [[do: youtube-video | URL]]
+  [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
+Use web tools to get REAL data before writing content. Research first, then create files with real facts.
+Rules: read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
 Files now: ${Object.keys(F).join(", ")||"(empty)"}${rules}`;
 }
 function clean(c){ c=c.replace(/^\n/,""); const m=c.match(/^```[\w-]*\n([\s\S]*?)\n```\s*$/); return m?m[1]:c.replace(/\n$/,""); }
@@ -2717,22 +2823,21 @@ async function execTools(text,a=A(),signal){
     if(!WEB_TOOLS.has(tool)) continue; n++;
     const realTool=tool==="analyze"?"analyse":tool;
     let searchPrompt="";
-    if(realTool==="web-search") searchPrompt="Search the web thoroughly for: "+args+". Return detailed findings with key facts, data points and sources.";
-    else if(realTool==="web-read") searchPrompt="Read and summarise this webpage: "+args+". Extract the main content, key points and any important data.";
-    else if(realTool==="web-scrape") searchPrompt="Extract specific data from this source: "+args+". Return structured findings.";
-                        else if(realTool==="compare") searchPrompt="Make a detailed comparison: "+args+". Cover features, pricing, pros/cons, user reviews and recommendations.";
-    else searchPrompt="Analyse in depth: "+args+". Provide detailed insights, patterns and actionable takeaways.";
-    if(/^(instagram|youtube)-/.test(realTool)) searchPrompt="Search the public web for: "+args+". Use only what the sources say. Never guess follower, subscriber, view or engagement numbers: if no source gives a number, say it is not available. Name the sources.";
+    if(realTool==="web-search") searchPrompt=`Search the web for: ${args}\n\nReturn the top 10 results with title, URL, and a 1-line summary each.`;
+    else if(realTool==="web-read") searchPrompt=`Read and summarise this webpage: ${args}\n\nExtract the main content, key facts, prices, and important details.`;
+    else if(realTool==="web-scrape") searchPrompt=`Read this webpage and extract the specific data requested: ${args}\n\nReturn structured data.`;
+    else if(realTool==="instagram-search") searchPrompt=`Search Instagram for: ${args}\n\nFind top accounts, posts, or hashtags. For each: username, followers, content type, relevance.`;
+    else if(realTool==="instagram-profile") searchPrompt=`Look up this Instagram profile: ${args}\n\nReport: username, bio, followers, posting frequency, content style, engagement.`;
+    else if(realTool==="youtube-search") searchPrompt=`Search YouTube for: ${args}\n\nFind top 10 videos: title, channel, views, upload date, why it ranks.`;
+    else if(realTool==="youtube-channel") searchPrompt=`Analyse this YouTube channel: ${args}\n\nReport: subscribers, total videos, upload frequency, top topics, average views.`;
+    else if(realTool==="youtube-video") searchPrompt=`Analyse this YouTube video: ${args}\n\nReport: title, channel, views, likes, duration, key takeaways.`;
+    else if(realTool==="compare") searchPrompt=`Compare: ${args}\n\nMake a detailed comparison table with pricing, features, pros, cons, verdict.`;
+    else if(realTool==="analyse") searchPrompt=`Analyse: ${args}\n\nExtract key insights, numbers, trends, strengths, weaknesses. Actionable takeaways.`;
     try{
       const webApi=[{role:"user",content:searchPrompt}];
       const r=await routeChat(webApi,{vision:false,search:true},()=>{},signal||new AbortController().signal);
       out.push(`[${realTool}] ${args}:\n${(r.text||"").slice(0,8000)}`);
-    }catch(e){
-      const msg=e.fix==="key"||/key/i.test(e.message)
-        ? `[${realTool}] Needs a free Groq API key. The user can add one in Settings → API Keys → Groq (free at console.groq.com/keys).`
-        : `[${realTool}] ${args}: temporarily unavailable, try again`;
-      out.push(msg);
-    }
+    }catch(e){ out.push(`[${realTool}] ${args}: error — ${e.message}`); }
   }
   save(); return {out:out.join("\n\n"), n};
 }
@@ -2743,7 +2848,7 @@ function renderAgent(){
   for(const m of a.msgs){ const d=document.createElement("div");
     if(m.role==="user"&&m.tool){ d.className="am t"; d.textContent=m.content.slice(0,1500); }
     else if(m.role==="user"){ d.className="am u"; d.textContent=m.content; }
-    else { d.className="am"; d.innerHTML=md(m.content.replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g,"✓ Made `$1`").replace(/<edit path="([^"]*)">[\s\S]*?<\/edit>/g,"✓ Changed `$1`").replace(/<(ls|read|search|run|delete|todo|preview)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g,"")); }
+    else { d.className="am"; d.innerHTML=md(m.content.replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g,"Wrote `$1`").replace(/<edit path="([^"]*)">[\s\S]*?<\/edit>/g,"Edited `$1`").replace(/<(ls|read|search|run|delete|todo|preview)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g,"")); }
     log.appendChild(d); }
   log.scrollTop=log.scrollHeight; renderStats(); renderFiles(); 
 }
@@ -2946,12 +3051,12 @@ $("#tidyBtn").onclick=()=>{ const bad=e=>{ const s=st(e.p,e.m), n=s.ok+s.fail; r
   async function hash(pin,salt){ const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
     return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:150000},k,256)); }
   let mode="unlock", fails=0, until=0, hidAt=0; const pw=$("#lkPw"), pw2=$("#lkPw2"), form=$("#lkForm");
-  const must=()=>!navigator.webdriver&&!(window.KC_CONFIG&&window.KC_CONFIG.accountsUrl); /* with KC accounts on, the account password is the gate; the phone lock stays optional */ /* every real device must have a password; automated test browsers skip only the first-time setup */
+  const must=()=>!navigator.webdriver; /* every real device must have a password; automated test browsers skip only the first-time setup */
   const say=(h,p)=>{ $("#lkTitle").textContent=h; $("#lkMsg").textContent=p||""; };
   const bad=m=>{ pw.value=pw2.value=""; form.classList.remove("bad"); void form.offsetWidth; form.classList.add("bad"); $("#lkMsg").textContent=m; pw.focus(); };
   function show(m){ mode=m; const L=get(); pw.value=pw2.value="";
-    say(m==="unlock"?"Enter your KC password":(L?"Choose a new password":"Welcome to KC"), m==="unlock"?"The password set for KC in this browser. If someone else set it, tap Start fresh to make your own.":(L?"At least 6 characters.":"Make your own password for KC on this phone. Nobody sends it to you, and no one else's password works here. At least 6 characters."));
-    pw2.style.display=m==="unlock"?"none":""; pw.autocomplete=m==="unlock"?"current-password":"new-password"; $("#lkGo").textContent=m==="unlock"?"Unlock":(L?"Save password":"Create my password");
+    say(m==="unlock"?"Enter your password":(L?"Choose a new password":"Create your password"), m==="unlock"?"":"At least 6 characters. Only you can open KC on this device with it.");
+    pw2.style.display=m==="unlock"?"none":""; pw.autocomplete=m==="unlock"?"current-password":"new-password"; $("#lkGo").textContent=m==="unlock"?"Unlock":"Save password";
     $("#lkFace").style.display=m==="unlock"&&L?.cred?"":"none"; $("#lkForgot").style.display=m==="unlock"?"":"none"; $("#lkCancel").style.display=m!=="unlock"&&L?"":"none";
     ov.classList.add("show"); setTimeout(()=>pw.focus(),60); if(m==="unlock"&&L?.cred) face(); }
   const hide=()=>{ ov.classList.remove("show"); renderLock(); };
@@ -2997,8 +3102,12 @@ $("#tidyBtn").onclick=()=>{ const bad=e=>{ const s=st(e.p,e.m), n=s.ok+s.fail; r
   /* ---- Welcome card, shown once ---- */
   let seen; try{ seen=localStorage.getItem("kc-welcomed"); }catch(e){ seen="1"; }
   if(!seen&&!get()&&!must()){ const w=$("#welcome"); w.classList.add("show"); const close=()=>{ try{ localStorage.setItem("kc-welcomed","1"); }catch(e){} w.classList.remove("show"); };
-    $("#wGo").onclick=close; $("#wPin").onclick=()=>{ close(); show("set"); }; }
+    $("#wGo").onclick=close; $("#wPin").onclick=()=>{ close(); show("set"); };
+    $("#qFree").onclick=close;
+    $("#qGroq").onclick=()=>{ close(); openSheet("#settings"); setTimeout(()=>{ const el=document.querySelector('[data-provider="groq"]'); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },400); };
+    $("#qOwn").onclick=()=>{ close(); openSheet("#settings"); setTimeout(()=>{ const pg=document.querySelector('[data-settab="providers"]'); if(pg) pg.click(); },300); }; }
 })();
+$("#helpBtn").onclick=()=>openSheet("#helpSheet");
 
 /* ---- Uncensored shortcut: tests each model with your key, switches on only the ones that answer ---- */
 (function(){ const P="huggingface", UNC=["AEON-7/Qwen3.8-27B-AEON-ULTIMATE-UNCENSORED-BF16","huihui-ai/Huihui-Qwen3-8B-abliterated-v2","DreamFast/qwen3-8b-heretic","dphn/dolphin-2.9.3-mistral-nemo-12b"];
@@ -3019,8 +3128,10 @@ $("#tidyBtn").onclick=()=>{ const bad=e=>{ const s=st(e.p,e.m), n=s.ok+s.fail; r
 /* ---- Karan Chief mode + memory. The package and memories stay on this device. ---- */
 /* KC's own tools. Every model is told what KC can do and runs a tool with one action line,
    so no model answers "I can't" for something KC itself does. */
-const SHARPEN="HOW TO WORK: Before answering, work out silently what the person actually wants (the goal), what you already know from this chat (context), what to leave alone (scope) and what a finished answer looks like (done). GO DEEP on research questions: When the user asks ABOUT a person, place, product, event, history, news, or wants facts and information — use [[do: web-search | ...]] to find real data first, then answer. When asked to compare things, research both sides. But when the user asks you to CREATE something (make a file, generate an image, write code, build a QR code, write a post) — just create it directly, do NOT search first. Know the difference: 'Tell me about X' = research first. 'Make me X' = create it now. Then give that finished answer. Do only what was asked, completely. If one missing fact truly blocks you, ask one short question; otherwise make a sensible assumption and say it in one line. Never invent facts, figures or sources — search for them.";
-const TOOL_RULE="KEY CHAT TOOLS: You are running inside KC, which has its own tools. Never say you cannot edit photos, make images, make files, search the web, or research websites: KC can. To use a tool, write one short sentence and then, on its own line, exactly [[do: TOOL | details]]. The app runs it and shows the result. Tools:\n- photo: edit the user's most recent photo on this phone. Details say what to do with the background: 'remove', 'white' (or any colour), 'blur', or a scene such as 'beach at sunset'. It changes backgrounds only; it cannot change faces, bodies or clothes.\n- image: create a new picture. Details = a full description.\n- pdf, docx, xlsx, csv, zip: make that file. Details = what it should contain.\n- web-search: search the web for anything. Details = search query.\n- web-read: read and summarise a webpage. Details = the URL.\n- web-scrape: extract specific data from a webpage. Details = URL | what to extract.\n- compare: make a detailed comparison. Details = thing A vs thing B.\n- analyse: extract insights from a URL or text. Details = what to analyse.\n- qr: generate a QR code. Details = the text, URL, phone number, or data to encode. Use this whenever the user asks for a QR code — it works instantly, no need for Code.\nWHEN TO SEARCH: Use web-search when the user asks ABOUT something (a person, company, product, place, event, topic, comparison) — search first, then answer with real facts. But do NOT search when the user asks to CREATE something (QR codes, files, images, posts, code) — just make it. For code, write the code in your reply; for a whole project, tell the user to open Code.";
+const SHARPEN="HOW TO WORK: Before answering, work out silently what the person actually wants (the goal), what you already know from this chat (context), what to leave alone (scope) and what a finished answer looks like (done). Then give that finished answer. Do only what was asked, completely. If one missing fact truly blocks you, ask one short question; otherwise make a sensible assumption and say it in one line. Never invent facts, figures or sources.";
+const LENGTH_RULES={short:"BREVITY: Keep every reply under 3 sentences unless the user asked for a list or detailed explanation. No filler.",normal:"",detailed:"DETAIL: Give thorough, comprehensive answers. Include examples, edge cases, and nuances. Explain your reasoning."};
+function lengthRule(){ return LENGTH_RULES[S.responseLength||"normal"]||""; }
+const TOOL_RULE="KEY CHAT TOOLS: You are running inside KC, which has its own tools. Never say you cannot edit photos, make images, make files, search the web, or research websites: KC can. To use a tool, write one short sentence and then, on its own line, exactly [[do: TOOL | details]]. The app runs it and shows the result. Tools:\n- photo: edit the user's most recent photo on this phone. Details say what to do with the background: 'remove', 'white' (or any colour), 'blur', or a scene such as 'beach at sunset'. It changes backgrounds only; it cannot change faces, bodies or clothes.\n- image: create a new picture. Details = a full description.\n- pdf, docx, xlsx, csv, zip: make that file. Details = what it should contain.\n- web-search: search the web for anything. Details = search query.\n- web-read: read and summarise a webpage. Details = the URL.\n- web-scrape: extract specific data from a webpage. Details = URL | what to extract.\n- instagram-search: find Instagram accounts or content. Details = username or keyword.\n- instagram-profile: analyse an Instagram profile. Details = username.\n- youtube-search: find YouTube videos. Details = search query.\n- youtube-channel: analyse a YouTube channel. Details = channel name or URL.\n- youtube-video: analyse a specific YouTube video. Details = video URL or ID.\n- compare: make a detailed comparison. Details = thing A vs thing B.\n- analyse: extract insights from a URL or text. Details = what to analyse.\nUse a tool only when the user wants that result. If the user's wish is unclear, ask one short question instead. For code, write the code in your reply; for a whole project, tell the user to open Code.";
 const ACT_RE=/\[\[do:\s*([a-z][\w-]*)\s*\|\s*([^\]]*)\]\]/i;
 const actStrip=t=>(t||"").replace(/\n?\[\[do:\s*[a-z][\w-]*[^\]]*\]\]/gi,"").replace(/\n?\[\[do:?\s*[a-z][\w-]*[^\]]*$/i,"");
 const MEM_RULE="MEMORY: When the user states a lasting fact about themselves, their people, projects or preferences, end your reply with one line per fact in exactly this form: [[remember: the fact]]. Never use it for passing details. The app saves these lines and hides them.";
@@ -3081,10 +3192,8 @@ function chiefSystem(msgs){ const parts=[], off=curChat()?.plugOff||[];
     for(const r of refs) parts.push("REFERENCE MODULE "+r.k.split("/").pop()+":\n"+C.files[r.k].slice(0,9000)); } }
   if(libAuto){ parts.push("SKILL FROM KEY CHAT'S LIBRARY ("+libAuto.name+(libAuto.licence?", "+libAuto.licence:"")+"). Follow it where it fits this request:\n"+libAuto.text); lastSkills=lastSkills.concat(libAuto.name); }
   if(S.system.trim()) parts.push(S.system.trim());
-  if(window.kcProjects){ const pb=kcProjects.systemFor(curChat()); if(pb) parts.push(pb); }
-  if(window.kcExtraRules) for(const f of kcExtraRules){ try{ const r=f(curChat()); if(r) parts.push(r); }catch(_){} }
   if((S.memory||[]).length) parts.push("WHAT YOU KNOW ABOUT THE USER (from earlier chats):\n- "+S.memory.join("\n- "));
-  parts.push(SHARPEN); parts.push(MEM_RULE); parts.push(TOOL_RULE); parts.push(LANG_RULE); return parts.join("\n\n"); }
+  parts.push(SHARPEN); const lr=lengthRule(); if(lr) parts.push(lr); parts.push(MEM_RULE); parts.push(TOOL_RULE); parts.push(LANG_RULE); return parts.join("\n\n"); }
 /* KC is for everyone: answer in the language the user writes in, whatever it is. */
 const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their latest message in, and in the same script (Arabic in Arabic script, Hinglish in Latin letters, and so on). If they mix languages, mirror their mix. Switch only when they ask you to. Files, emails and documents you write follow the same rule unless the user names another language.";
 (function(){ const rd=(d,o,n)=>{ let v=0; for(let i=n-1;i>=0;i--) v=v*256+d[o+i]; return v; };
@@ -3165,7 +3274,7 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
   function busy(a){ a=a||A(); if(BUSY[a.id]){ toast("This Code chat is still working. Tap Stop first."); return true; } return false; }
   function carry(from,to){ to.gh=from.gh; to.use=from.use; to.budget=from.budget; }
   function park(){ const cur=A(); meta(cur); if(has(cur)) LIST().unshift(cur); return cur; }
-  function newChat(mode){ const cur=park(); const n={files:{},msgs:[],mode:mode||"build",gh:{},sel:"",id:uid(),created:Date.now(),title:""}; carry(cur,n); S.agent=n; save(); return true; }
+  function newChat(mode){ const cur=park(); const n={files:{},msgs:[],mode:mode||cur.mode||"plan",gh:{},sel:"",id:uid(),created:Date.now(),title:""}; carry(cur,n); S.agent=n; save(); return true; }
   function switchTo(id){ if(A().id===id) return true; const i=LIST().findIndex(x=>x.id===id); if(i<0) return false;
     const nx=LIST().splice(i,1)[0], cur=park(); carry(cur,nx); nx.archived=false; S.agent=nx; save(); return true; }
   function status(a){ const t=(a.tasks||[]).slice(-1)[0]; return t&&t.status; }
@@ -3381,36 +3490,16 @@ var homeGoal=false;
  });
 })();
 </script>
-<script src="premium-features.js?v=36"></script><script src="keychat-v28.js?v=1"></script>
-<script src="native.js?v=37"></script>
+<script src="premium-features.js?v=34-ui-fix"></script><script src="keychat-v28.js?v=1"></script>
+<script src="native.js?v=35"></script>
 <script src="local-ai.js?v=2"></script>
 <script src="photo-edit.js?v=2"></script>
-<script src="centres.js?v=5"></script>
+<script src="centres.js?v=4"></script>
 <script src="earn.js?v=1"></script>
-<script src="resume.js?v=1"></script>
-<script src="plans.js?v=11"></script>
-<script src="two-sections.js?v=5"></script>
-<script src="phone-build.js?v=2"></script>
-<script src="agents.js?v=3"></script>
-<script src="live-preview.js?v=3"></script>
-<script src="kc-browser.js?v=5"></script>
-<script src="open-routes.js?v=1"></script>
-<script src="projects.js?v=4"></script>
-<script src="deep-research.js?v=4"></script>
-<script src="charts.js?v=3"></script>
-<script src="study.js?v=1"></script>
-<script src="tasks.js?v=2"></script>
-<script src="live-video.js?v=2"></script>
-<script src="connected-apps.js?v=1"></script>
-<script src="kc-glass.js?v=15"></script>
-<script src="kc-files.js?v=1"></script>
-<script src="kc-search.js?v=4"></script>
-<script src="kc-cloud.js?v=3"></script>
-<script src="kc-puter.js?v=3"></script>
-<script src="kc-publish.js?v=2"></script>
-<script src="kc-apprun.js?v=1"></script>
-<script src="kc-tempchat.js?v=4"></script>
-<script src="account.js?v=3"></script>
+<script src="plans.js?v=5"></script>
+<script src="two-sections.js?v=4"></script>
+<script src="phone-build.js?v=1"></script>
+<script src="agents.js?v=1"></script>
 <script src="setup.js?v=1"></script>
 </body>
 </html>

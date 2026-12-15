@@ -22,20 +22,20 @@ const KEY="kc-plan-v1";
    usage billed separately by the provider, and charges separately for cloud sync and for teams. */
 const TIERS=[
  {id:"free", name:"Free", price:{usd:0,inr:0,eur:0,gbp:0,aed:0}, kind:"", tag:"",
-  line:"Chat, search, files, images, slides and code. No key needed.",
-  has:["Chat with free AI models","Web search, files, images, slides and short videos","Build apps and websites with a live preview","Unlimited chats on this device"],
-  not:["Studio coding","Earn desk","Cross-device sync"]},
+  line:"Chat with the free models, or plug in your own API keys",
+  has:["Free no-key models","Your own API keys, no markup","Unlimited chats on this device","Artifacts and plugins"],
+  not:["Studio coding","Earn desk","Sync between devices"]},
  {id:"pro", name:"Pro", price:{usd:5,inr:299,eur:5,gbp:4,aed:19}, kind:"month", tag:"Monthly",
   line:"Everything KC can do, for less than a coffee a month.",
-  has:["Everything in Free","Studio: plan, build and spec","Pursue goal mode, 3 tasks at once","Earn desk: offers, leads, invoices","Cross-device sync included","Every new feature while you are subscribed"],
+  has:["Everything in Free","Studio: plan, build and spec","Pursue goal mode, 3 tasks at once","Earn desk: offers, leads, invoices","Unlimited plugins and MCP","Every new feature while you are subscribed"],
   not:[]},
  {id:"proyear", name:"Pro yearly", price:{usd:49,inr:2999,eur:49,gbp:39,aed:179}, kind:"year", tag:"2 months free",
   line:"The same Pro, paid once a year.",
   has:["Everything in Pro","Two months free compared with monthly"],
   not:[]},
- {id:"sync", name:"Sync", price:{usd:3,inr:249,eur:3,gbp:3,aed:11}, kind:"month", tag:"Included with Pro",
-  line:"Your chats, settings and resume sync between all your devices.",
-  has:["Chats and settings on every device","Hosted backup, restorable if the phone is lost","Included with Pro"],
+ {id:"sync", name:"Sync", price:{usd:3,inr:249,eur:3,gbp:3,aed:11}, kind:"month", tag:"Optional",
+  line:"The only part with a real monthly cost: your chats on a server, not just this phone.",
+  has:["Chats and settings on every device","Hosted backup, restorable if the phone is lost","Needs the Pro licence"],
   not:[]}
 ];
 
@@ -67,9 +67,14 @@ async function verify(code){
     return p;
   }catch(e){ return null; }
 }
+/* 3-day free trial: on first launch, D.trialStart is set. Pro is true during the trial. */
+if(!D.trialStart&&!D.lic) { D.trialStart=today(); save(); }
+function trialDaysLeft(){ if(!D.trialStart) return -1; return Math.max(0,3-Math.floor((Date.now()-new Date(D.trialStart+"T00:00:00").getTime())/864e5)); }
+function inTrial(){ return !D.lic&&trialDaysLeft()>0; }
+function trialExpired(){ return D.trialStart&&trialDaysLeft()===0&&!D.lic; }
 /* Pro from the old test buttons is not a licence: it stays off until a stored code verifies. */
-D.pro=false;
-verify(D.lic).then(p=>{ D.pro=!!(p&&!p.expired); D.licFor=p?p.n:""; D.licUntil=p&&p.x||""; D.licExpired=!!(p&&p.expired); D.licYear=!!(p&&p.p==="y"); if(!D.pro) D.sync=false; save(); if(sheet.classList.contains("show")) render(); });
+D.pro=inTrial();
+verify(D.lic).then(p=>{ D.pro=!!(p&&!p.expired)||inTrial(); D.licFor=p?p.n:""; D.licUntil=p&&p.x||""; D.licExpired=!!(p&&p.expired); D.licYear=!!(p&&p.p==="y"); if(!D.pro) D.sync=false; save(); if(sheet.classList.contains("show")) render(); });
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} }
 function say(t){ try{ if(typeof toast==="function") toast(t); }catch(e){} }
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -77,8 +82,9 @@ const tr=(k,...a)=>window.kcI18n?window.kcI18n.t(k,...a):a.reduce((s,v,i)=>s.rep
 const q=(s,r)=>(r||document).querySelector(s);
 const today=()=>new Date().toISOString().slice(0,10);
 
-/* Free keeps working for chat; the licence gates the extras only. */
-const GATED={studio:"Studio",earn:"Earn desk",sync:"Sync",resume:"Resume designs and tailoring"};
+/* Free tier gets daily limits so there is a reason to pay. Pro is unlimited. */
+const FREE_LIMITS={chat:25,file:3,agent:5,image:3,tool:10};
+const GATED={studio:"Studio",earn:"Earn desk",sync:"Sync"};
 function has(feature){ if(feature==="sync") return D.pro&&D.sync; return D.pro; }
 function need(feature){
   if(has(feature)) return true;
@@ -87,6 +93,20 @@ function need(feature){
 }
 function bump(kind){ const d=today(); if(D.used.d!==d) D.used={d:d}; D.used[kind]=(D.used[kind]||0)+1; save(); return D.used[kind]; }
 function usedToday(kind){ return D.used.d===today()?(D.used[kind]||0):0; }
+function limitLeft(kind){ if(D.pro) return Infinity; const cap=FREE_LIMITS[kind]; if(!cap) return Infinity; return Math.max(0,cap-usedToday(kind)); }
+function useOrWall(kind){
+  if(D.pro){ bump(kind); return true; }
+  const cap=FREE_LIMITS[kind]; if(!cap){ bump(kind); return true; }
+  const left=cap-usedToday(kind);
+  if(left>0){ bump(kind); return true; }
+  showUpgradeWall(kind,cap);
+  return false;
+}
+function showUpgradeWall(kind,cap){
+  const names={chat:"messages",file:"file exports",agent:"agent runs",image:"image generations",tool:"web tool uses"};
+  const msg=tr("You've used all {1} free {2} for today. Upgrade to Pro for unlimited access.",cap,names[kind]||kind);
+  say(msg); open();
+}
 
 const css=document.createElement("style");
 css.textContent=`
@@ -118,10 +138,6 @@ css.textContent=`
 .pw-ai p{margin:8px 0 0;color:var(--muted)}
 .pw-cta{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:999px;padding:16px;font-size:17px;font-weight:700;background:var(--text,#111);color:var(--bg,#fff);text-decoration:none}
 .pw-fine{text-align:center;font-size:12.5px;color:var(--muted);margin:10px 0 12px}
-.pw-link{display:block;margin:8px auto;background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer}
-.pw-pay-alt{margin:16px 0;padding:16px;border-radius:14px;background:var(--hover,#f0f0f0)}
-.pw-pay-alt p{margin:0 0 8px;font-weight:600;font-size:14px}
-.pw-cta.ghost{background:var(--hover,#eee);color:var(--text)}
 .pw-pay .pl-steps{margin-bottom:12px}
 .pw-foot{margin-top:18px}
 .pl-note{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 0}
@@ -176,24 +192,25 @@ function price(t){
   const v=money(t);
   return v;
 }
-/* Payments: the owner's Revolut link. The buyer enters the amount and their email in the note. */
+/* Payments: Stripe Checkout (card, Apple Pay, Google Pay) is the primary option.
+   Revolut stays as a secondary alternative. Replace these with real Stripe Payment Links. */
+const STRIPE_LINKS={pro:"https://buy.stripe.com/REPLACE_WITH_MONTHLY_LINK",proyear:"https://buy.stripe.com/REPLACE_WITH_YEARLY_LINK"};
 const REVOLUT_LINK="https://revolut.me/kittiz0f9";
 function held(t){ return t.id==="free"?!D.pro:(t.id==="pro"||t.id==="proyear")?D.pro&&t.id===(D.licYear?"proyear":"pro"):D.sync&&D.pro; }
 function daysLeft(){ if(!D.licUntil) return Infinity; return Math.ceil((new Date(D.licUntil+"T23:59:59")-new Date())/864e5); }
 
 /* Comparison rows: [feature, free, pro]. true = included, false = not, a string = what you get. */
 const ROWS=[
- ["Chat with free AI models",true,true],
+ ["AI chat","25/day","Unlimited"],
  ["Your own API keys, no markup",true,true],
- ["Files, PDFs, photos and voice",true,true],
- ["Code and run on your phone",true,true],
- ["Personal AI agents",true,true],
- ["Web search with sources",true,true],
+ ["File exports (PDF, Word, Excel)","3/day","Unlimited"],
+ ["AI image generation","3/day","Unlimited"],
+ ["AI agents","5/day","Unlimited"],
+ ["Web tools","10/day","Unlimited"],
  ["Studio: plan, build and spec",false,true],
  ["Pursue goal mode, 3 tasks at once",false,true],
  ["Earn desk: offers, leads, invoices",false,true],
- ["Deep research with cited reports",true,true],
- ["Cross-device sync",false,true],
+ ["Unlimited plugins and MCP",false,true],
  ["Every new feature first",false,true]
 ];
 const TICK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>';
@@ -201,95 +218,57 @@ let PICK="pro", PAYING=false;
 function render(){
   const t=TIERS.find(x=>x.id===PICK)||TIERS[1], amt=money(t), left=daysLeft();
   let h=`<div class="pw-hero"><div class="pw-logo">KC</div><h2>${D.pro&&left>5?tr("You have KC Pro"):tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>`;
-  if(D.pro){
+  if(inTrial()){
+    const tl=trialDaysLeft();
+    h+=`<div class="pw-status${tl<=1?" warn":""}"><b>${tr("Free Pro trial — {1} day(s) left",tl)}</b>
+      <span>${tr("You have full Pro access. Upgrade before the trial ends to keep all features.")}</span></div>`;
+  } else if(D.pro&&D.lic){
     h+=`<div class="pw-status${left<=5?" warn":""}"><b>${left<=5?tr("Pro ends on {1}.",esc(D.licUntil)):tr("You have Pro")}</b>
       <span>${tr("Licensed to {1}. Thank you.",esc(D.licFor||"you"))}${D.licUntil&&left>5?" "+tr("Pro until {1}.",esc(D.licUntil)):""}${left<=5?" "+tr("Pay again to keep it."):""}</span></div>`;
+  } else if(trialExpired()){
+    h+=`<div class="pw-status warn"><b>${tr("Your free trial has ended.")}</b><span>${tr("Upgrade to Pro to keep Studio, Earn desk, and unlimited usage.")}</span></div>`;
   } else if(D.licExpired){
     h+=`<div class="pw-status warn"><b>${tr("Your Pro has ended.")}</b><span>${tr("Pay again to keep it.")}</span></div>`;
   }
-  if(!D.pro||left<=5) h+=`<div class="pw-seg" role="tablist">
+  if(!D.pro){
+    const u=k=>usedToday(k), lim=FREE_LIMITS;
+    h+=`<div class="pl-use"><div><b>${u("chat")}/${lim.chat}</b><span>${tr("Messages")}</span></div><div><b>${u("file")}/${lim.file}</b><span>${tr("Files")}</span></div><div><b>${u("agent")}/${lim.agent}</b><span>${tr("Agents")}</span></div><div><b>${u("image")}/${lim.image}</b><span>${tr("Images")}</span></div></div>`;
+  }
+  if(inTrial()||!D.pro||left<=5) h+=`<div class="pw-seg" role="tablist">
       <button data-pick="pro" class="${PICK==="pro"?"on":""}">${tr("Monthly")}</button>
       <button data-pick="proyear" class="${PICK==="proyear"?"on":""}">${tr("Yearly")} <i>${tr("2 months free")}</i></button></div>`;
   h+=`<div class="pw-table"><div class="pw-row pw-head"><span>${tr("Features")}</span><span>${tr("Free")}</span><span class="pro">Pro</span></div>
-      ${ROWS.map(r=>`<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${r[1]===true?TICK:r[1]?`<small style="font-size:11px;line-height:1.2">${tr(r[1])}</small>`:"–"}</span><span class="c pro">${r[2]===true?TICK:r[2]?`<small style="font-size:11px;line-height:1.2">${tr(r[2])}</small>`:"–"}</span></div>`).join("")}</div>`;
+      ${ROWS.map(r=>`<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${r[1]===true?TICK:r[1]===false?"–":'<small>'+esc(tr(r[1]))+'</small>'}</span><span class="c pro">${r[2]===true?TICK:r[2]===false?"–":'<small>'+esc(tr(r[2]))+'</small>'}</span></div>`).join("")}</div>`;
   h+=`<div class="pw-ai"><b>${tr("Who pays for the AI?")}</b>
       <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free models")}</b>${tr("Work with no key and no payment. They have daily limits set by the provider.")}</div></div>
-      <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Your free Puter account")}</b>${tr("One free sign-in gives better images, photo edits, short videos, one-tap publishing, and answers when the free models are busy. Puter counts your use, not KC.")}</div></div>
-      <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free keys")}</b>${tr("Google, Groq and others give free API keys. Paste one in Settings for even faster, direct access.")}</div></div>
-      <div class="pw-ai-row"><span class="dot y"></span><div><b>${tr("Paid models")}</b>${tr("Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly. KC adds nothing on top.")}</div></div>
-      <p>${tr("Pro pays for KC's own features (Studio, goal mode, the Earn desk, sync), not for AI use. Nobody needs a key to start.")}</p></div>`;
-  if(!D.pro||left<=5){
-    h+=`<button class="pw-cta" data-act="pay">${tr("Upgrade for {1}",amt+(t.kind==="year"?" / "+tr("year"):" / "+tr("month")))}</button>`;
-    /* No extra steps — tapping Upgrade opens payment, Pro activates when they return */
+      <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free keys")}</b>${tr("Google, Groq and others give free API keys. Paste one in Settings for faster models.")}</div></div>
+      <div class="pw-ai-row"><span class="dot y"></span><div><b>${tr("Paid models")}</b>${tr("Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.")}</div></div>
+      <p>${tr("Pro pays for the app, not for AI usage. That is why it costs so little.")}</p></div>`;
+  if(inTrial()||!D.pro||left<=5){
+    if(PAYING){
+      const stripeUrl=STRIPE_LINKS[PICK]||STRIPE_LINKS.pro;
+      const stripeReady=stripeUrl&&!stripeUrl.includes("REPLACE_WITH");
+      h+=`<div class="pw-pay">
+        <div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">`;
+      if(stripeReady) h+=`<a class="pw-cta" href="${esc(stripeUrl)}" target="_blank" rel="noopener" style="background:var(--accent);color:var(--accentText)">${tr("Pay {1} with Card / Apple Pay / Google Pay",amt)}</a>`;
+      h+=`<a class="pw-cta" href="${esc(REVOLUT_LINK)}" target="_blank" rel="noopener" style="${stripeReady?"background:var(--hover);color:inherit;border:1px solid var(--line)":"background:var(--accent);color:var(--accentText)"}">${tr("Pay {1} with Revolut",amt)}</a>
+        </div>
+        <ol class="pl-steps"><li>${tr("After payment, your licence code arrives by email within 24 hours.")}</li><li>${tr("Paste the code below to activate Pro.")}</li></ol></div>`;
+    } else {
+      h+=`<button class="pw-cta" data-act="pay">${tr("Upgrade for {1}",amt+(t.kind==="year"?" / "+tr("year"):" / "+tr("month")))}</button>`;
+    }
     h+=`<p class="pw-fine">${tr("Renews only when you pay again. Nothing is charged automatically.")}</p>
       <div class="pl-code"><input id="plCode" placeholder="${tr("Have a code? KC-…")}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Licence code"><button class="btn ghost" data-act="code">${tr("Activate")}</button></div>`;
   }
   h+=`<div class="pw-foot"><div class="pl-seg">${Object.keys(CURS).map(c=>`<button data-cur="${c}" class="${D.cur===c?"on":""}">${c}</button>`).join("")}</div>
       <p class="pl-note">${tr("Monthly Pro lasts 31 days from your code, yearly lasts 366 days. To renew, pay again and you get a new code. Nothing is ever charged automatically, so you stop simply by not paying.")}</p>
-      <p class="pl-note">${tr("Card, Apple Pay, Google Pay and Revolut accepted. Your code works on any device.")}</p></div>`;
+      <p class="pl-note">${tr("Sync between devices: coming later.")} ${tr("Payment is by Revolut on Revolut's own secure page. Your code works on any device.")}</p></div>`;
   q("#plansBody").innerHTML=h;
-}
-let AWAITING_RETURN=false;
-async function startPayment(){
-  const acct=window.kcAccount&&window.kcAccount.user&&window.kcAccount.user();
-  if(!acct||!acct.session){ say(tr("Sign in first to upgrade")); return; }
-  const cfg=window.KC_CONFIG||{};
-  if(!cfg.accountsUrl){ say("Payments are not set up yet"); return; }
-  const plan=PICK==="proyear"?"year":"month";
-  /* Try Stripe first; if not configured, open Revolut directly */
-  try{
-    const r=await fetch(cfg.accountsUrl,{method:"POST",body:JSON.stringify({action:"checkout",session:acct.session,plan:plan,cur:D.cur.toLowerCase(),origin:location.origin})});
-    const j=await r.json();
-    if(j.ok&&j.url){ window.open(j.url,"_blank"); say(tr("Opening secure checkout…")); pollForLicence(acct.session); return; }
-  }catch(e){}
-  /* Open Revolut and auto-claim when user returns */
-  AWAITING_RETURN=true;
-  window.open(REVOLUT_LINK,"_blank");
-  say(tr("Opening payment… Pro activates when you come back."));
-  pollForLicence(acct.session);
-}
-document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible"&&AWAITING_RETURN){
-    AWAITING_RETURN=false;
-    autoClaimAndActivate();
-  }
-});
-async function autoClaimAndActivate(){
-  const acct=window.kcAccount&&window.kcAccount.user&&window.kcAccount.user();
-  if(!acct||!acct.session) return;
-  const cfg=window.KC_CONFIG||{};
-  const plan=PICK==="proyear"?"year":"month";
-  try{
-    const r=await fetch(cfg.accountsUrl,{method:"POST",body:JSON.stringify({action:"claimPayment",session:acct.session,plan:plan,cur:D.cur.toLowerCase()})});
-    const j=await r.json();
-    if(j.ok&&j.code){ activateCode(j.code); return; }
-    if(j.ok) say(tr("Activating Pro…"));
-  }catch(e){}
-}
-let pollTimer=0;
-function pollForLicence(sess){
-  clearInterval(pollTimer); let tries=0;
-  pollTimer=setInterval(async()=>{
-    if(++tries>60){ clearInterval(pollTimer); return; }
-    try{
-      const cfg=window.KC_CONFIG||{};
-      const r=await fetch(cfg.accountsUrl,{method:"POST",body:JSON.stringify({action:"getLicence",session:sess})});
-      const j=await r.json();
-      if(j.ok&&j.code){ clearInterval(pollTimer); activateCode(j.code); }
-    }catch(_){}
-  },5000);
-}
-function activateCode(code){
-  verify(code).then(p=>{
-    if(!p){ say("Code verification failed"); return; }
-    if(p.expired){ say("That code has expired"); return; }
-    D.lic=code.replace(/\s+/g,""); D.pro=true; D.licFor=p.n||""; D.licUntil=p.x||""; D.licExpired=false; D.licYear=p.p==="y"; save(); render(); say(tr("Pro is on. Thank you"));
-  });
 }
 q("#plansBody").addEventListener("click",async e=>{
   const t=e.target.closest("[data-cur],[data-act],[data-pick]"); if(!t) return;
   if(t.dataset.pick){ PICK=t.dataset.pick; render(); return; }
-  if(t.dataset.act==="pay"){ startPayment(); return; }
+  if(t.dataset.act==="pay"){ PAYING=true; render(); return; }
   if(t.dataset.cur&&CURS[t.dataset.cur]){ D.cur=t.dataset.cur; D.curSet=true; save(); render(); return; }
   if(t.dataset.act==="code"){
     const code=(q("#plCode")||{}).value||"";
@@ -312,14 +291,5 @@ document.addEventListener("click",e=>{
 /* Studio sends unlicensed visitors here with #plans. */
 if(location.hash==="#plans") setTimeout(open,0);
 
-/* After Stripe checkout redirect (?paid=1): poll for the licence. */
-if(new URLSearchParams(location.search).get("paid")==="1"){
-  history.replaceState(null,"",location.pathname+location.hash);
-  setTimeout(()=>{
-    const acct=window.kcAccount&&window.kcAccount.user&&window.kcAccount.user();
-    if(acct&&acct.session){ say(tr("Checking your payment…")); open(); pollForLicence(acct.session); }
-  },500);
-}
-
-window.kcPlan={ pro:()=>D.pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, usedToday:usedToday, open:open, testMode:()=>false, verify:verify };
+window.kcPlan={ pro:()=>D.pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:inTrial, trialDaysLeft:trialDaysLeft, trialExpired:trialExpired };
 })();

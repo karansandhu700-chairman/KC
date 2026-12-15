@@ -1,12 +1,16 @@
 {
-  "name": "KC",
-  "short_name": "KC",
-  "description": "KC — personal multi-model AI workspace.",
+  "name": "Key Chat — Free AI Assistant",
+  "short_name": "Key Chat",
+  "description": "Free AI assistant with 40+ models, 15 agents, file creation, image generation, voice chat, and web search. No signup needed. Your data stays on your device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fafafa",
-  "theme_color": "#fafafa",
+  "orientation": "any",
+  "background_color": "#070a11",
+  "theme_color": "#070a11",
+  "categories": ["productivity", "utilities", "business"],
+  "lang": "en",
+  "dir": "auto",
   "icons": [
     {
       "src": "icon-192.png",
@@ -18,6 +22,19 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "New Chat",
+      "url": "./?new",
+      "description": "Start a new conversation"
+    },
+    {
+      "name": "Workspace",
+      "url": "./?agent",
+      "description": "Open the AI workspace"
     }
   ]
 }
