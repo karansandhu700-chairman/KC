@@ -1,5 +1,12 @@
 # KC plan and work log
 
+> ALL saved plans (A–G) and the build order: see docs/plans/README.md
+> Saved plans A–D (waiting for "do it"): see docs/plans/kc-plans-a-to-d.md
+> Second opinion and corrections (Plan E): see docs/plans/kc-plan-e-second-opinion.md
+> Device Studio and new ideas (Plan F): see docs/plans/kc-plan-f-device-studio-and-new-ideas.md
+> Futuristic features (Plan G): see docs/plans/kc-plan-g-futuristic.md
+
+
 The one file to read first. Updated at every step: what was done, an honest verdict, and what is next.
 Older notes in NEXT.md are partly out of date; this file wins where they differ.
 
