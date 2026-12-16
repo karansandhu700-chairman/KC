@@ -304,6 +304,11 @@ function build(c,said){
   said=String(said||"");
   const th=["noir","ivory","ocean"].includes(c.theme)?c.theme:"noir";
   const lang=/[\u0600-\u06FF]/.test(said)?(/[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06D2]/.test(said)?"ur":"ar"):/[\u0900-\u097F]/.test(said)?"hi":/[\u0A00-\u0A7F]/.test(said)?"pa":/[\u0980-\u09FF]/.test(said)?"bn":/[\u3040-\u30FF]/.test(said)?"ja":/[\u4E00-\u9FFF]/.test(said)?"zh":/[\u0400-\u04FF]/.test(said)?"ru":"en";
+  /* Free models sometimes slip Indic letters into Urdu or Arabic words ("دکان" came back with Gurmukhi
+     "ਾਨ"). Map the usual slips back to Arabic letters and drop any other stray Indic letter. */
+  if(lang==="ur"||lang==="ar"){ const M={"\u093e":"ا","\u0a3e":"ا","\u09be":"ا","\u0928":"ن","\u0a28":"ن","\u09a8":"ন","\u092e":"م","\u0a2e":"م","\u0930":"ر","\u0a30":"ر","\u0932":"ل","\u0a32":"ل"}; M["\u09a8"]="ن";
+    const fix=v=>typeof v==="string"?v.replace(/[\u0900-\u0DFF]/g,ch=>M[ch]||""):Array.isArray(v)?v.map(fix):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fix(x)])):v;
+    c=fix(c); }
   /* Button and label words in the visitor's language when the model leaves them out. */
   const L={hi:["कीमत पूछें","WhatsApp पर संदेश भेजें","कॉल करें","ईमेल भेजें","हमारी कहानी","संपर्क"],ur:["قیمت کے لیے رابطہ کریں","WhatsApp پر پیغام بھیجیں","کال کریں","ای میل بھیجیں","ہماری کہانی","رابطہ"],ar:["السعر عند الطلب","راسلنا على واتساب","اتصل","أرسل بريدًا","قصتنا","تواصل"],pa:["ਕੀਮਤ ਪੁੱਛੋ","WhatsApp 'ਤੇ ਸੁਨੇਹਾ ਭੇਜੋ","ਕਾਲ ਕਰੋ","ਈਮੇਲ ਭੇਜੋ","ਸਾਡੀ ਕਹਾਣੀ","ਸੰਪਰਕ"],bn:["দাম জানতে যোগাযোগ করুন","WhatsApp-এ মেসেজ করুন","কল করুন","ইমেল পাঠান","আমাদের গল্প","যোগাযোগ"],ja:["価格はお問い合わせください","WhatsAppでメッセージ","電話する","メールを送る","私たちのストーリー","お問い合わせ"],zh:["价格请咨询","WhatsApp 留言","致电","发送邮件","我们的故事","联系"],ru:["Цена по запросу","Написать в WhatsApp","Позвонить","Написать на email","Наша история","Контакты"]}[lang];
   const U=Object.assign({price:"Price on request",whatsapp:"Message on WhatsApp",call:"Call",email:"Send an email",story:"Our story",contact:"Contact"},
