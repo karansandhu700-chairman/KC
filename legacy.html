@@ -5559,7 +5559,7 @@ const PROVIDERS = Object.fromEntries([
     "nokey",
     "https://pollinations.ai",
     "No key. Rate-limited (1 reply per 45s).",
-    { keyless: true, defaults: ["llama-3.3-70b", "mistral-small", "deepseek-chat"] }
+    { keyless: true, defaults: ["openai-fast"] }
   ),
   P(
     "llm7",
@@ -5813,6 +5813,11 @@ async function load() {
       S.chain.splice(at < 0 ? 0 : at, 0, { p: "kc", m: "keychat", on: true });
     }
     S.v = 7;
+  }
+  if ((S.v || 1) < 8) {
+    S.chain = S.chain.filter((e) => !(e.p === "pollinationsnk" && e.m !== "openai-fast"));
+    if (!S.chain.some((e) => e.p === "pollinationsnk")) S.chain.push({ p: "pollinationsnk", m: "openai-fast", on: true });
+    S.v = 8;
   }
   try {
     if ((_a2 = navigator.storage) == null ? void 0 : _a2.persist) navigator.storage.persist();
@@ -8994,6 +8999,8 @@ async function agentSend() {
       libAuto = null;
     } catch (_) {
     }
+    if (/^\/\* KC Motion/.test(a.files["style.css"] || "")) codeLib = null;
+    if (codeLib && codeLib.text && codeLib.text.length > 3e3) codeLib = { ...codeLib, text: codeLib.text.slice(0, 3e3) };
     for (let step = 0; step < maxSteps && !ctl.signal.aborted; step++) {
       while (a.queue && a.queue.length) a.msgs.push({ role: "user", content: "(Sent while you were working) " + a.queue.shift() });
       const ai = { role: "assistant", content: "", t: Date.now() };
