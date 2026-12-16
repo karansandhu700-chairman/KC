@@ -8589,7 +8589,7 @@ $("#canvas").addEventListener("click", (e) => {
 })();
 </script>
 <script>const A = () => {
-  if (!S.agent) S.agent = { files: {}, msgs: [], mode: "plan", gh: { token: "", repo: "", branch: "main" }, sel: "" };
+  if (!S.agent) S.agent = { files: {}, msgs: [], mode: "build", gh: { token: "", repo: "", branch: "main" }, sel: "" };
   return S.agent;
 };
 const AMODES = {
@@ -8615,7 +8615,7 @@ Web tools \u2014 use [[do: tool | args]] on its own line to search the web, rese
   [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
 Use web tools to get REAL data before writing content. Research first, then create files with real facts.
 Rules: read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
-Files now: ${Object.keys(F).join(", ") || "(empty)"}${rules}`;
+Files now: ${Object.keys(F).join(", ") || "(empty)"}${rules}${window.kcSiteStarter && /^\/\* KC Motion/.test(F["style.css"] || "") ? "\n\n" + window.kcSiteStarter.brief : ""}`;
 }
 function clean(c) {
   c = c.replace(/^\n/, "");
@@ -8973,6 +8973,11 @@ async function agentSend() {
   a.msgs.push({ role: "user", content: text });
   const goal = !!a.goalNext;
   a.goalNext = false;
+  const SST = window.kcSiteStarter;
+  if (SST && !Object.keys(a.files).length && SST.wants(text)) {
+    a.files = SST.files();
+    if (a.mode === "plan") a.mode = "build";
+  }
   const task = { id: uid(), title: text.slice(0, 80), status: "running", at: Date.now(), goal };
   (a.tasks || (a.tasks = [])).push(task);
   if (a.tasks.length > 30) a.tasks.splice(0, a.tasks.length - 30);
@@ -10239,7 +10244,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
   }
   function newChat(mode) {
     const cur = park();
-    const n = { files: {}, msgs: [], mode: mode || cur.mode || "plan", gh: {}, sel: "", id: uid(), created: Date.now(), title: "" };
+    const n = { files: {}, msgs: [], mode: mode || cur.mode || "build", gh: {}, sel: "", id: uid(), created: Date.now(), title: "" };
     carry(cur, n);
     S.agent = n;
     save();
@@ -10909,6 +10914,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/plans.js?v=12"></script>
 <script src="legacy/two-sections.js?v=5"></script>
 <script src="legacy/phone-build.js?v=2"></script>
+<script src="legacy/kc-site-starter.js?v=1"></script>
 <script src="legacy/agents.js?v=3"></script>
 <script src="legacy/live-preview.js?v=3"></script>
 <script src="legacy/kc-browser.js?v=6"></script>

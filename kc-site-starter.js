@@ -1,0 +1,270 @@
+/* KC Motion starter: the base every new website in Code starts from.
+   Free models write good content but weak design, so the look lives here: a cinematic hero,
+   glass navigation, scroll reveals, a moving word strip, cards with a soft light that follows
+   the finger, and three colour themes. Code fills in the words, pictures and sections.
+   Everything is KC's own; nothing is copied from another site or template library. */
+(function(){
+"use strict";
+if(window.kcSiteStarter) return;
+
+const html=`<!doctype html>
+<html lang="en" data-theme="noir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Brand · Made with care</title>
+<meta name="description" content="One line about what you do and who it is for.">
+<meta property="og:title" content="Your Brand">
+<meta property="og:description" content="One line about what you do and who it is for.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav" data-nav>
+  <a class="brand" href="#top">Your Brand</a>
+  <nav class="links" data-menu>
+    <a href="#offer">What we do</a>
+    <a href="#story">Our story</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="btn btn-glass nav-cta" href="#contact">Get in touch</a>
+  <button class="burger" type="button" aria-label="Open menu" data-burger><span></span><span></span></button>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="hero-in">
+      <p class="eyebrow reveal">Est. 2026 · Your city</p>
+      <h1 class="display split">Crafted for people who notice the details</h1>
+      <p class="lead reveal">One or two sentences that say what you offer, who it is for, and why it feels different.</p>
+      <div class="cta reveal">
+        <a class="btn btn-solid" href="#contact">Book now</a>
+        <a class="btn btn-glass" href="#offer">See what we do</a>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#offer" aria-label="Scroll down"><span></span></a>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="track">
+    <span>Quality</span><span>Made by hand</span><span>Local</span><span>Open daily</span><span>Fair prices</span>
+    <span>Quality</span><span>Made by hand</span><span>Local</span><span>Open daily</span><span>Fair prices</span>
+  </div></div>
+
+  <section id="offer" class="section">
+    <div class="head reveal">
+      <p class="eyebrow">What we do</p>
+      <h2 class="title">Three things we do best</h2>
+    </div>
+    <div class="cards">
+      <article class="card glow reveal"><span class="num">01</span><h3>First offer</h3><p>A short, honest line about this service or product.</p><b class="price">Price on request</b></article>
+      <article class="card glow reveal"><span class="num">02</span><h3>Second offer</h3><p>A short, honest line about this service or product.</p><b class="price">Price on request</b></article>
+      <article class="card glow reveal"><span class="num">03</span><h3>Third offer</h3><p>A short, honest line about this service or product.</p><b class="price">Price on request</b></article>
+    </div>
+  </section>
+
+  <section id="story" class="section split-row">
+    <figure class="media reveal"><div class="ph" role="img" aria-label="Photo"></div></figure>
+    <div class="copy reveal">
+      <p class="eyebrow">Our story</p>
+      <h2 class="title">Why we started</h2>
+      <p>Tell the real story in two or three short sentences. People buy from people.</p>
+      <ul class="ticks"><li>One real reason to choose you</li><li>Another real reason</li><li>A third real reason</li></ul>
+    </div>
+  </section>
+
+  <section id="gallery" class="section">
+    <div class="head reveal"><p class="eyebrow">Gallery</p><h2 class="title">A closer look</h2></div>
+    <div class="gallery">
+      <div class="ph tall reveal" role="img" aria-label="Photo"></div>
+      <div class="ph reveal" role="img" aria-label="Photo"></div>
+      <div class="ph reveal" role="img" aria-label="Photo"></div>
+      <div class="ph wide reveal" role="img" aria-label="Photo"></div>
+    </div>
+  </section>
+
+  <section id="contact" class="section band reveal">
+    <h2 class="display sm">Ready when you are</h2>
+    <p class="lead">Message us and we usually reply the same day.</p>
+    <div class="cta">
+      <a class="btn btn-solid" href="https://wa.me/" target="_blank" rel="noopener">Message on WhatsApp</a>
+      <a class="btn btn-glass" href="mailto:hello@example.com">Send an email</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><span>© <span data-year></span> Your Brand</span><span>Your address · Opening hours</span></footer>
+<script src="app.js"></script>
+</body>
+</html>
+`;
+
+const css=`/* KC Motion: themes are plain colour tokens, so one line changes the whole mood. */
+:root{--r:22px;--ease:cubic-bezier(.2,.7,.1,1);--display:"Fraunces",Georgia,serif;--body:"Inter",system-ui,-apple-system,sans-serif}
+[data-theme="noir"]{--bg:#0d0e11;--bg2:#15171c;--ink:#f1ece2;--mute:#a39d92;--line:rgba(255,255,255,.10);--accent:#c9a35c;--accent2:#ead4a2;--glass:rgba(255,255,255,.06);--a1:#c9a35c;--a2:#5b4a8a;--a3:#1f5d63}
+[data-theme="ivory"]{--bg:#f6f3ec;--bg2:#ece7dc;--ink:#18181b;--mute:#6b665d;--line:rgba(0,0,0,.10);--accent:#18181b;--accent2:#8a6a30;--glass:rgba(255,255,255,.55);--a1:#e8c98f;--a2:#c7b8e8;--a3:#a9d6cf}
+[data-theme="ocean"]{--bg:#06141c;--bg2:#0b1f2a;--ink:#e8f4f6;--mute:#93aab3;--line:rgba(255,255,255,.10);--accent:#5fd4c4;--accent2:#b8f2ea;--glass:rgba(255,255,255,.06);--a1:#1e8a8a;--a2:#2b4fa8;--a3:#5fd4c4}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img,video{max-width:100%;display:block}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0 0 18px}
+.display{font:400 clamp(44px,8.4vw,112px)/.98 var(--display);letter-spacing:-.03em;margin:0 0 22px;text-wrap:balance}
+.display.sm{font-size:clamp(36px,5.6vw,72px)}
+.title{font:400 clamp(32px,4.4vw,56px)/1.05 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:560px;margin:0 0 34px}
+
+/* Navigation: a glass pill that firms up once you scroll. */
+.nav{position:fixed;inset:14px 14px auto;z-index:50;display:flex;align-items:center;gap:20px;padding:10px 12px 10px 22px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 40%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);transition:background .4s var(--ease),transform .5s var(--ease);max-width:1180px;margin:0 auto}
+.nav.solid{background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.nav.hide{transform:translateY(-130%)}
+.brand{font:600 19px/1 var(--display);letter-spacing:-.01em;margin-right:auto}
+.links{display:flex;gap:26px;font-size:14px;color:var(--mute)}
+.links a{transition:color .25s}.links a:hover{color:var(--ink)}
+.burger{display:none;width:42px;height:42px;border:0;border-radius:50%;background:var(--glass);color:var(--ink);position:relative}
+.burger span{position:absolute;left:12px;right:12px;height:1.5px;background:currentColor;transition:transform .35s var(--ease)}
+.burger span:first-child{top:17px}.burger span:last-child{top:24px}
+.menu-open .burger span:first-child{transform:translateY(3.5px) rotate(45deg)}
+.menu-open .burger span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 26px;border-radius:999px;font:600 15px/1 var(--body);transition:transform .35s var(--ease),box-shadow .35s,background .3s;will-change:transform}
+.btn:active{transform:scale(.97)}
+.btn-solid{background:var(--accent);color:var(--bg);box-shadow:0 10px 40px -10px var(--accent)}
+.btn-solid:hover{box-shadow:0 16px 50px -8px var(--accent)}
+.btn-glass{border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.nav-cta{height:42px;padding:0 18px;font-size:14px}
+
+/* Hero: drifting colour light, fine grain, words rising one by one. */
+.hero{position:relative;min-height:100svh;display:grid;place-items:end start;padding:140px 6vw 12vh;overflow:hidden;isolation:isolate}
+.hero video,.hero .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;opacity:.55}
+.aurora{position:absolute;inset:-20%;z-index:-2;filter:blur(70px) saturate(1.2);opacity:.75}
+.aurora i{position:absolute;width:52vmax;height:52vmax;border-radius:50%;mix-blend-mode:screen;animation:drift 22s var(--ease) infinite alternate}
+.aurora i:nth-child(1){background:radial-gradient(circle,var(--a1),transparent 62%);left:-6%;top:6%}
+.aurora i:nth-child(2){background:radial-gradient(circle,var(--a2),transparent 62%);right:-10%;top:-12%;animation-duration:28s}
+.aurora i:nth-child(3){background:radial-gradient(circle,var(--a3),transparent 62%);left:30%;bottom:-30%;animation-duration:34s}
+[data-theme="ivory"] .aurora i{mix-blend-mode:multiply}
+@keyframes drift{to{transform:translate3d(8vw,6vh,0) scale(1.15)}}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(transparent,var(--bg));z-index:-1}
+.grain{position:absolute;inset:0;z-index:-1;opacity:.08;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero-in{max-width:1100px}
+.split .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em}
+.split .w>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s var(--ease)}
+.split.in .w>span{transform:none}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.scroll-cue{position:absolute;right:6vw;bottom:5vh;width:28px;height:46px;border:1px solid var(--line);border-radius:999px}
+.scroll-cue span{position:absolute;left:50%;top:9px;width:3px;height:8px;margin-left:-1.5px;border-radius:3px;background:var(--ink);animation:cue 2s infinite}
+@keyframes cue{60%{transform:translateY(14px);opacity:0}}
+
+/* Moving word strip */
+.marquee{border-block:1px solid var(--line);overflow:hidden;padding:22px 0;background:var(--bg2)}
+.track{display:flex;gap:56px;width:max-content;animation:slide 30s linear infinite;font:400 clamp(22px,3vw,34px)/1 var(--display);color:var(--mute)}
+.track span::after{content:"✦";margin-left:56px;color:var(--accent);font-size:.6em;vertical-align:middle}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* Sections */
+.section{padding:clamp(80px,12vw,150px) 6vw;max-width:1280px;margin:0 auto}
+.head{margin-bottom:48px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{position:relative;padding:32px 28px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);overflow:hidden;transition:transform .5s var(--ease),border-color .4s}
+.card:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.card h3{font:400 28px/1.1 var(--display);margin:42px 0 10px}
+.card p{color:var(--mute);margin:0 0 22px}
+.num{font:600 12px/1 var(--body);letter-spacing:.14em;color:var(--accent)}
+.price{font-weight:600}
+.glow::before{content:"";position:absolute;inset:0;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--accent) 18%,transparent),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
+.glow:hover::before{opacity:1}
+.split-row{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,90px);align-items:center}
+.copy p{color:var(--mute);font-size:18px}
+.ticks{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px}
+.ticks li{padding-left:30px;position:relative}
+.ticks li::before{content:"";position:absolute;left:0;top:.55em;width:14px;height:1.5px;background:var(--accent)}
+.media{margin:0}
+.ph{border-radius:var(--r);background:linear-gradient(135deg,var(--a1),var(--a2) 55%,var(--a3));background-size:cover;background-position:center;aspect-ratio:4/5;position:relative;overflow:hidden}
+.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.25))}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:220px;gap:14px}
+.gallery .ph{aspect-ratio:auto;height:100%}
+.gallery .tall{grid-row:span 2}.gallery .wide{grid-column:span 2}
+.band{text-align:center;border:1px solid var(--line);border-radius:calc(var(--r)*1.6);background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--accent) 16%,var(--bg2)),var(--bg2));margin:0 6vw 90px;max-width:none}
+.band .lead{margin-inline:auto}.band .cta{justify-content:center}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:30px 6vw 40px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+
+/* Scroll reveal */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:820px){
+  .links,.nav-cta{display:none}.burger{display:block}
+  .menu-open .links{display:flex;position:fixed;top:76px;left:14px;right:14px;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:24px;background:var(--bg2);font-size:20px}
+  .menu-open .links a{padding:12px 10px;color:var(--ink)}
+  .split-row{grid-template-columns:1fr}
+  .gallery{grid-template-columns:1fr 1fr;grid-auto-rows:160px}
+  .hero{padding-bottom:16vh}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal,.split .w>span{opacity:1;transform:none}
+}
+`;
+
+const js=`/* KC Motion: small, dependency-free motion. Respects "reduce motion". */
+(function(){
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.querySelectorAll("[data-year]").forEach(function(e){ e.textContent=new Date().getFullYear(); });
+
+/* Headline words rise one after another. */
+document.querySelectorAll(".split").forEach(function(h){
+  var words=h.textContent.trim().split(/\\s+/);
+  h.setAttribute("aria-label",h.textContent.trim());
+  h.innerHTML=words.map(function(w,i){ return '<span class="w" aria-hidden="true"><span style="transition-delay:'+(i*70)+'ms">'+w.replace(/</g,"&lt;")+'</span></span>'; }).join(" ");
+  requestAnimationFrame(function(){ setTimeout(function(){ h.classList.add("in"); },120); });
+});
+
+/* Sections fade up as they scroll into view. */
+var items=document.querySelectorAll(".reveal");
+if(reduce||!("IntersectionObserver" in window)){ items.forEach(function(e){ e.classList.add("in"); }); }
+else{
+  var io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } }); },{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+  items.forEach(function(e,i){ e.style.transitionDelay=(i%3)*90+"ms"; io.observe(e); });
+}
+
+/* Nav: firms up after the hero, hides while scrolling down, returns on scroll up. */
+var nav=document.querySelector("[data-nav]"), last=0;
+addEventListener("scroll",function(){
+  var y=scrollY; if(!nav) return;
+  nav.classList.toggle("solid",y>40);
+  nav.classList.toggle("hide",y>last&&y>400&&!document.body.classList.contains("menu-open"));
+  last=y;
+},{passive:true});
+
+/* Phone menu */
+var burger=document.querySelector("[data-burger]");
+if(burger){
+  burger.addEventListener("click",function(){ var o=document.body.classList.toggle("menu-open"); burger.setAttribute("aria-expanded",o); });
+  document.querySelectorAll("[data-menu] a").forEach(function(a){ a.addEventListener("click",function(){ document.body.classList.remove("menu-open"); }); });
+}
+
+/* Cards: a soft light follows the pointer or finger. */
+document.querySelectorAll(".glow").forEach(function(c){
+  c.addEventListener("pointermove",function(e){ var r=c.getBoundingClientRect(); c.style.setProperty("--mx",(e.clientX-r.left)+"px"); c.style.setProperty("--my",(e.clientY-r.top)+"px"); });
+});
+})();
+`;
+
+const brief=`WEBSITE QUALITY BAR (every website you build must meet it):
+- New websites start from the KC Motion starter already in the project: index.html, style.css and app.js. Keep style.css and app.js (they hold the look and the motion). Rewrite index.html with the user's real content using the same classes: .nav, .hero with .display.split headline, .marquee, .section, .cards/.card.glow, .split-row, .gallery, .band, .foot, and .reveal on blocks that should fade in. Add or remove sections to fit the business. Only edit style.css to change the theme tokens or add a few rules; never replace it with a plain stylesheet.
+- Pick the theme on <html data-theme="...">: "noir" (dark, gold; luxury, restaurants, salons, events), "ivory" (light, calm; clinics, studios, portfolios, shops), "ocean" (dark, teal; tech, travel, fitness). To use brand colours, change --accent, --a1, --a2 and --a3 in that theme.
+- Copy: short, specific and human. A headline of 4 to 9 words. No lorem ipsum, no "Welcome to our website", no invented reviews, ratings, awards or numbers. Write "Price on request" if you do not know a price, and say so in your summary.
+- Photos: put real images on .ph blocks with style="background-image:url(...)", or an <img class="hero-img"> as the first child of .hero. Use photos the user gave, or generated ones: https://image.pollinations.ai/prompt/<url-encoded description>?width=1200&height=1500&nologo=true. Describe photos precisely (subject, light, mood, "editorial photo").
+- Contact: real links only. WhatsApp as https://wa.me/<number with country code>, phone as tel:, email as mailto:. Ask for details you do not have instead of inventing them.
+- It must work on a phone first: test the menu, nothing wider than the screen, buttons at least 44px tall.`;
+
+window.kcSiteStarter={files:function(){ return {"index.html":html,"style.css":css,"app.js":js}; },brief:brief,
+  /* A website request: the words people use when they want a site, page or shop online. */
+  wants:function(t){ return /\b(web ?site|site|landing|home ?page|web ?page|portfolio|online (shop|store)|page for my|business page|restaurant|cafe|salon|shop)\b/i.test(t||"")&&!/\b(game|quiz|to-?do|calculator|app that)\b/i.test(t||""); }};
+})();

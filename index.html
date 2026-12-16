@@ -2792,7 +2792,7 @@ $("#canvas").addEventListener("click",e=>{
 </script>
 <script>
 /* ===== Agent mode: project files, tools, preview, GitHub deploy ===== */
-const A=()=>{ if(!S.agent) S.agent={files:{},msgs:[],mode:"plan",gh:{token:"",repo:"",branch:"main"},sel:""}; return S.agent; };
+const A=()=>{ if(!S.agent) S.agent={files:{},msgs:[],mode:"build",gh:{token:"",repo:"",branch:"main"},sel:""}; return S.agent; };
 const AMODES={
  plan:"PLAN mode: read-only. Explore with ls/read/search, then explain what you would build. Do NOT use write/edit/delete.",
  build:"BUILD mode: you may create and change files with write/edit/delete, test logic with run, and show the result with preview.",
@@ -2814,7 +2814,7 @@ Web tools — use [[do: tool | args]] on its own line to search the web, researc
   [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
 Use web tools to get REAL data before writing content. Research first, then create files with real facts.
 Rules: read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
-Files now: ${Object.keys(F).join(", ")||"(empty)"}${rules}`;
+Files now: ${Object.keys(F).join(", ")||"(empty)"}${rules}${window.kcSiteStarter&&/^\/\* KC Motion/.test(F["style.css"]||"")?"\n\n"+window.kcSiteStarter.brief:""}`;
 }
 function clean(c){ c=c.replace(/^\n/,""); const m=c.match(/^```[\w-]*\n([\s\S]*?)\n```\s*$/); return m?m[1]:c.replace(/\n$/,""); }
 function runJS(code){ return new Promise(res=>{
@@ -2937,6 +2937,9 @@ async function agentSend(){
   if(!text) return;
   if(Object.keys(BUSY).length>=3){ toast("3 Code tasks are already running. Wait for one to finish."); return; }
   inp.value=""; a.msgs.push({role:"user",content:text}); const goal=!!a.goalNext; a.goalNext=false;
+  /* A new website starts from the KC Motion starter, so free models only write content into a
+     finished design. "Plan" would only describe it, so a first website request builds. */
+  const SST=window.kcSiteStarter; if(SST&&!Object.keys(a.files).length&&SST.wants(text)){ a.files=SST.files(); if(a.mode==="plan") a.mode="build"; }
   const task={id:uid(),title:text.slice(0,80),status:"running",at:Date.now(),goal}; (a.tasks||=[]).push(task); if(a.tasks.length>30) a.tasks.splice(0,a.tasks.length-30);
   const ctl=new AbortController(); BUSY[a.id]=ctl; renderAgent(); let rejected=false, changed=false, checked=false;
   const maxSteps=goal?(S.goalSteps||30):8;
@@ -3319,7 +3322,7 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
   function busy(a){ a=a||A(); if(BUSY[a.id]){ toast("This Code chat is still working. Tap Stop first."); return true; } return false; }
   function carry(from,to){ to.gh=from.gh; to.use=from.use; to.budget=from.budget; }
   function park(){ const cur=A(); meta(cur); if(has(cur)) LIST().unshift(cur); return cur; }
-  function newChat(mode){ const cur=park(); const n={files:{},msgs:[],mode:mode||cur.mode||"plan",gh:{},sel:"",id:uid(),created:Date.now(),title:""}; carry(cur,n); S.agent=n; save(); return true; }
+  function newChat(mode){ const cur=park(); const n={files:{},msgs:[],mode:mode||cur.mode||"build",gh:{},sel:"",id:uid(),created:Date.now(),title:""}; carry(cur,n); S.agent=n; save(); return true; }
   function switchTo(id){ if(A().id===id) return true; const i=LIST().findIndex(x=>x.id===id); if(i<0) return false;
     const nx=LIST().splice(i,1)[0], cur=park(); carry(cur,nx); nx.archived=false; S.agent=nx; save(); return true; }
   function status(a){ const t=(a.tasks||[]).slice(-1)[0]; return t&&t.status; }
@@ -3545,6 +3548,7 @@ var homeGoal=false;
 <script src="plans.js?v=12"></script>
 <script src="two-sections.js?v=5"></script>
 <script src="phone-build.js?v=2"></script>
+<script src="kc-site-starter.js?v=1"></script>
 <script src="agents.js?v=3"></script>
 <script src="live-preview.js?v=3"></script>
 <script src="kc-browser.js?v=6"></script>
