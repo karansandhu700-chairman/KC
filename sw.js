@@ -1,5 +1,5 @@
 /* KC v28 — scope-limited, network-first shell caching. */
-const CACHE="keychat-v124-ask";
+const CACHE="keychat-v126-audit";
 const BASE=new URL(self.registration.scope);
 /* CORE installs with the app (small, so old phones with little memory do not choke). LATER is cached the first time it is used. */
 const CORE=["index.html","kc-config.js","kc-errors.js","account.js","local-only.js","two-sections.js","phone-build.js","kc-site-starter.js","agents.js","setup.js","phone-model.js","photo-edit.js","kc-tools.js","keychat-premium.css","premium-features.css","premium-features.js","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","monogram.png","key.webp","fx.js","keychat-v28.css","keychat-v28.js","kc29-logo.png","native.css","native.js","local-ai.js","centres.js","skills/policy.json","earn.js","plans.js","i18n.js","studio-gate.js","workspace-theme.js","workspace-native.css","vendor/marked.min.js","vendor/purify.min.js"];

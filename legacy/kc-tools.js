@@ -403,7 +403,7 @@ ${xref}
     if (o.hasImage && editsPic) return { tool: "edit-image", reason: "editing an attached picture" };
     if (/^\s*(?:how|what|why|when|where|which|who|explain|describe|tell me about|is|are|does|do|should|can you tell)\b/.test(low) && !new RegExp(`\\b${MAKE}\\b`).test(low))
       return { tool: "chat" };
-    if (REF.test(low) && USES_EXISTING.test(low) && !objectOf(low, "(?:pdf|xlsx|csv|docx)"))
+    if (REF.test(low) && USES_EXISTING.test(low) && !objectOf(low, "(?:pdf|xlsx|csv|docx|word\\s+(?:document|doc|file)|excel|spread ?sheet|pptx|power ?point|slides?|presentation)"))
       return { tool: "chat" };
     if (/\b(?:cv|resume|résumé|curriculum vitae|cover letter|biodata)\b/.test(low) && /\b(?:make|create|build|write|redesign|design|upgrade|improve|update|rewrite|redo|fix|polish|format|prepare|generate|draft|modernize|modernise|refresh)\b/.test(low) && !objectOf(low, "(?:\\.?xlsx|excel|spread ?sheet|workbook|\\.?csv)"))
       return { tool: /\bpdf\b/.test(low) ? "pdf" : "docx", prompt: t, doc: "cv" };
@@ -791,7 +791,18 @@ ${xref}
     return { subject, prompt, shape, hi, asked8k, style };
   }
   const IMAGE_SKILL = "You write prompts for image models. Turn the user's request into ONE detailed prompt in English. Keep their subject, their style and any words they want shown, exactly. Add what a top photographer or designer would decide: subject details, setting, composition and camera angle, lighting, colour palette, mood, and the medium (for photos: camera and lens; otherwise the art style they asked for, or the best one for the job). No text in the image unless they asked for it. Under 90 words. Reply with the prompt only, no quotes, no preamble.";
-  const api = { pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, blocks, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
+  function fileName(s) {
+    let n = String(s || "").normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").toLowerCase();
+    if (n.length > 40) {
+      n = n.slice(0, 41);
+      const cut = n.lastIndexOf("-");
+      n = cut > 15 ? n.slice(0, cut) : n.slice(0, 40);
+    }
+    n = n.replace(/-+$/, "");
+    while (/.-(?:and|or|the|of|for|with|a|an|to|in|on|at|by|&)$/.test(n)) n = n.replace(/-[^-]+$/, "");
+    return n || "document";
+  }
+  const api = { fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, blocks, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.KCTools = api;
 })(typeof window !== "undefined" ? window : globalThis);

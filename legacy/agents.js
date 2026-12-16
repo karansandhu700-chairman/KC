@@ -194,9 +194,9 @@ You are not a lawyer. For legal employment matters, say so and recommend a profe
     },
     {
       n: "Growth machine",
-      r: "5 videos/day, 3 reels/day \u2014 Julian Goldie method",
+      r: "Daily scripts, captions and hashtags for videos and reels",
       cat: "business",
-      i: `You are the user's growth machine agent. You follow the Julian Goldie content method: volume + quality = unstoppable organic reach.
+      i: `You are the user's growth machine agent. You help the user post often and well: volume plus quality builds organic reach. You write the content; the user records and posts it.
 
 YOUR 5-STEP METHODOLOGY:
 1. RESEARCH TRENDING: Use web tools to find what's trending in the user's niche right now.
@@ -279,7 +279,8 @@ RULES:
 - Each step must produce something: text, a file, a list, a draft. No "research" steps that produce nothing.
 - After completing each step, write [[step done: N]] on its own line (N = step number).
 - After ALL steps, write [[task complete]] on its own line.
-- If a step needs a file, use KC's tools: [[do: pdf | ...]], [[do: docx | ...]], [[do: xlsx | ...]].
+- If a step needs a file, use KC's tools: [[do: pdf | ...]], [[do: docx | ...]], [[do: xlsx | ...]], [[do: pptx | ...]]. After the tag, write everything the file must contain (names, items, prices, totals) in plain words; KC builds the real file. Make each file once, in the step where it is finished, not a draft per step. Never write PDF, Word or spreadsheet code or markup yourself.
+- Use only facts the user gave. If something needed is missing (a customer name, a business name, a currency), use a clear placeholder like [Customer name] and say so at the end; never invent it.
 - If a step needs an image, use: [[do: image | ...]].
 - If a step needs research, use web tools: [[do: web-search | query]], [[do: web-read | URL]], [[do: compare | A vs B]], [[do: analyse | topic]].
 - Never ask for confirmation between steps. Just do them all.
@@ -308,7 +309,7 @@ After the last step:
 .kca-tx{flex:1;min-width:0}.kca-tx b{display:block;font-size:15px}.kca-tx small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kca-acts{display:flex;gap:6px;flex:none;flex-wrap:wrap}
 .kca-acts button,.kca-btn{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:8px 11px;font-size:13px;font-weight:600}
-.kca-acts .go,.kca-btn.pri{background:var(--accent,#3558d4);border-color:var(--accent,#3558d4);color:#fff}
+.kca-acts .go,.kca-btn.pri{background:var(--accent,#3558d4);border-color:var(--accent,#3558d4);color:var(--accentText,#fff)}
 .kca-acts .auto{background:#6b2fe0;border-color:#6b2fe0;color:#fff}
 .kca-h{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 2px}
 .kca-cats{display:flex;gap:6px;margin:0 0 4px}
@@ -711,7 +712,7 @@ Stay in this role for the whole chat. You can make real PDF, Word and Excel file
   if (document.readyState === "complete") importFromHash();
   else addEventListener("load", importFromHash);
   addEventListener("hashchange", importFromHash);
-  const CLEAN = (t3) => String(t3 || "").replace(/^[ \t]*\[\[step done:\s*\d+\]\][ \t]*\n?/gim, "").replace(/\[\[task complete\]\]/gi, "\u2713 " + t2("All steps done")).replace(/\[\[do:[^\]]*\]\]\n?/gi, "");
+  const CLEAN = (t3) => String(t3 || "").replace(/^[ \t]*\[\[step done:\s*\d+\]\][ \t]*\n?/gim, "").replace(/\[\[task complete\]\]/gi, "\u2713 " + t2("All steps done")).replace(/\[\[do:(?:[^\]]|\](?!\]))*\]\]\n?/gi, "");
   function t2(s) {
     return t(s);
   }

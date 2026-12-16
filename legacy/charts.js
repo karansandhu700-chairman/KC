@@ -33,7 +33,7 @@ type is "bar", "line" or "pie" (pie uses only the first series). Up to 12 labels
     if (max <= 0) return 1;
     const p = Math.pow(10, Math.floor(Math.log10(max)));
     const n = max / p;
-    return ([1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((x) => n <= x) || 10) * p;
+    return ([1, 2, 4, 6, 8, 10].find((x) => n <= x) || 10) * p;
   }
   function fmt(v, unit) {
     const a = Math.abs(v);

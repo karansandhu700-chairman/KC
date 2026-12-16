@@ -285,5 +285,26 @@ ok(skillReadme.includes("does not fetch third-party skill files") && skillReadme
   ok(P("ارسم صورة قطة").prompt.startsWith("ارسم صورة قطة"), "imagePlan leaves other languages to the chat model");
   ok(typeof T.IMAGE_SKILL === "string" && T.IMAGE_SKILL.length > 100, "IMAGE_SKILL exists");
 }
+/* ---------- fileName: short names people can read, in any language ---------- */
+{
+  const F = T.fileName;
+  ok(F("Price list for my bakery: sourdough $9, bagels $3, croissants $4") === "price-list-for-my-bakery-sourdough-9", "fileName cuts long names at a word: " + F("Price list for my bakery: sourdough $9, bagels $3, croissants $4"));
+  ok(F("Sunrise Bakery — Spring Menu 2027 and Catering Options") === "sunrise-bakery-spring-menu-2027", "fileName drops a dangling 'and'");
+  ok(F("स्वस्थ भोजन पर प्रस्तुति") === "स्वस्थ-भोजन-पर-प्रस्तुति", "fileName keeps Hindi letters");
+  ok(F("") === "document" && F("!!!") === "document", "fileName has a fallback");
+  ok(F("x".repeat(90)).length <= 40, "fileName is never longer than 40");
+}
+/* ---------- slides: intent and a real deck ---------- */
+{
+  ok(T.intent("Make 4 slides about healthy eating").tool === "pptx", "slides go to pptx");
+  ok(T.intent("make a presentation on climate").tool === "pptx", "presentation goes to pptx");
+  ok(T.intent("Make a Word document about the opening hours of Sunrise Bakery, open 7am to 6pm").tool === "docx", "'open 7am' in the details doesn't turn a new Word file into a chat");
+  ok(T.intent("open the word document and summarise it").tool === "chat", "acting on an existing document stays chat");
+  const md = "# Healthy eating\nSmall changes that last\n\n## Eat more plants\n- Half the plate vegetables\n- Fruit for snacks\n\n## Drink water\n- Six to eight glasses\n\n## Next steps\n- Pick one change this week";
+  const d = T.slidesFrom(md);
+  ok(d.title === "Healthy eating" && d.subtitle === "Small changes that last" && d.slides.length === 3, "slidesFrom reads title, subtitle and slides");
+  const b = T.pptx({ text: md });
+  ok(b[0] === 0x50 && b[1] === 0x4b && b.length > 3000, "pptx is a zip of real size");
+}
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -193,9 +193,35 @@ html:not([lang|="en"]) .eyebrow{line-height:1.4}
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:220px;gap:14px}
 .gallery .ph{aspect-ratio:auto;height:100%}
 .gallery .tall{grid-row:span 2}.gallery .wide{grid-column:span 2}
+.gallery .solo{grid-column:1/-1;grid-row:span 2}
 .band{text-align:center;border:1px solid var(--line);border-radius:calc(var(--r)*1.6);background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--accent) 16%,var(--bg2)),var(--bg2));margin:0 6vw 90px;max-width:none}
 .band .lead{margin-inline:auto}.band .cta{justify-content:center}
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:30px 6vw 40px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+
+/* Layouts */
+.btn-sm{height:42px;padding:0 18px;font-size:14px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:6px 64px}
+.mrow{display:flex;align-items:baseline;gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
+.mrow h3{font:400 24px/1.2 var(--display);margin:0}.mrow p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.mname{flex:0 1 auto;min-width:0}.dots{flex:1;min-width:24px;border-bottom:1px dotted color-mix(in srgb,var(--ink) 35%,transparent);transform:translateY(-6px)}
+.mrow .price{flex:none;font:600 18px/1 var(--body);color:var(--accent)}
+.plist{display:grid;gap:12px}
+.prow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 26px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);overflow:hidden}
+.prow h3{font:400 26px/1.15 var(--display);margin:0}.prow p{margin:6px 0 0;color:var(--mute)}
+.pend{display:flex;align-items:center;gap:18px;flex:none}.pend .price{font-size:18px}
+.prods{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.prod{position:relative;display:flex;flex-direction:column;gap:12px;padding:12px 12px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);overflow:hidden}
+.prod .ph{aspect-ratio:1/1;border-radius:calc(var(--r) - 8px)}
+.pinfo{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 8px 0}.pinfo .price{text-align:end;max-width:45%}
+.prod h3{font:400 22px/1.2 var(--display);margin:0}.prod p{margin:0 8px;color:var(--mute);font-size:15px}
+.prod .btn{margin:auto 8px 0}
+.index{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.irow{display:grid;grid-template-columns:64px 1fr auto;align-items:baseline;gap:20px;padding:30px 0;border-bottom:1px solid var(--line);transition:padding .5s var(--ease)}
+.irow:hover{padding-left:14px}
+.irow h3{font:400 clamp(34px,5vw,64px)/1 var(--display);margin:0;letter-spacing:-.02em}.irow p{margin:10px 0 0;color:var(--mute)}
+.hero.has-img .aurora{opacity:.35}
+.hero .hero-img{animation:kenburns 24s var(--ease) infinite alternate}
+@keyframes kenburns{to{transform:scale(1.08)}}
 
 /* Scroll reveal */
 .reveal{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
@@ -207,6 +233,9 @@ html:not([lang|="en"]) .eyebrow{line-height:1.4}
   .menu-open .links a{padding:12px 10px;color:var(--ink)}
   .split-row{grid-template-columns:1fr}
   .gallery{grid-template-columns:1fr 1fr;grid-auto-rows:160px}
+  .menu{grid-template-columns:1fr;gap:0}
+  .prow{flex-direction:column;align-items:flex-start}.pend{width:100%;justify-content:space-between}
+  .irow{grid-template-columns:44px 1fr}.irow .price{grid-column:2}
   .hero{padding-bottom:16vh}
 }
 @media (prefers-reduced-motion:reduce){
@@ -300,20 +329,46 @@ function parse(text){
   const t=String(text||""), i=t.indexOf("{"), j=t.lastIndexOf("}"); if(i<0||j<=i) return null;
   try{ const o=JSON.parse(t.slice(i,j+1)); return o&&typeof o==="object"&&o.headline?o:null; }catch(e){ return null; }
 }
+/* Button and label words in the visitor's language. English, Spanish and other Latin-script sites
+   take them from the model's "ui" answer; other scripts have them here, as the model often leaves
+   them in English. */
+const LBL={
+ en:{price:"Price on request",whatsapp:"Message on WhatsApp",call:"Call",email:"Send an email",story:"Our story",contact:"Contact",gallery:"Gallery",book:"Book",order:"Order",menu:"Menu",services:"Services and prices",products:"Products",work:"Work",look:"A closer look"},
+ hi:{price:"कीमत पूछें",whatsapp:"WhatsApp पर संदेश भेजें",call:"कॉल करें",email:"ईमेल भेजें",story:"हमारी कहानी",contact:"संपर्क",gallery:"गैलरी",book:"बुक करें",order:"ऑर्डर करें",menu:"मेन्यू",services:"सेवाएँ और दाम",products:"प्रोडक्ट",work:"काम",look:"करीब से देखें"},
+ ur:{price:"قیمت کے لیے رابطہ کریں",whatsapp:"WhatsApp پر پیغام بھیجیں",call:"کال کریں",email:"ای میل بھیجیں",story:"ہماری کہانی",contact:"رابطہ",gallery:"گیلری",book:"بک کریں",order:"آرڈر کریں",menu:"مینو",services:"سروسز اور قیمتیں",products:"پروڈکٹس",work:"کام",look:"قریب سے دیکھیں"},
+ ar:{price:"السعر عند الطلب",whatsapp:"راسلنا على واتساب",call:"اتصل",email:"أرسل بريدًا",story:"قصتنا",contact:"تواصل",gallery:"المعرض",book:"احجز",order:"اطلب",menu:"القائمة",services:"الخدمات والأسعار",products:"المنتجات",work:"أعمالنا",look:"نظرة أقرب"},
+ pa:{price:"ਕੀਮਤ ਪੁੱਛੋ",whatsapp:"WhatsApp 'ਤੇ ਸੁਨੇਹਾ ਭੇਜੋ",call:"ਕਾਲ ਕਰੋ",email:"ਈਮੇਲ ਭੇਜੋ",story:"ਸਾਡੀ ਕਹਾਣੀ",contact:"ਸੰਪਰਕ",gallery:"ਗੈਲਰੀ",book:"ਬੁੱਕ ਕਰੋ",order:"ਆਰਡਰ ਕਰੋ",menu:"ਮੀਨੂ",services:"ਸੇਵਾਵਾਂ ਅਤੇ ਕੀਮਤਾਂ",products:"ਉਤਪਾਦ",work:"ਕੰਮ",look:"ਨੇੜਿਓਂ ਦੇਖੋ"},
+ bn:{price:"দাম জানতে যোগাযোগ করুন",whatsapp:"WhatsApp-এ মেসেজ করুন",call:"কল করুন",email:"ইমেল পাঠান",story:"আমাদের গল্প",contact:"যোগাযোগ",gallery:"গ্যালারি",book:"বুক করুন",order:"অর্ডার করুন",menu:"মেনু",services:"সেবা ও দাম",products:"পণ্য",work:"কাজ",look:"কাছ থেকে দেখুন"},
+ ja:{price:"価格はお問い合わせください",whatsapp:"WhatsAppでメッセージ",call:"電話する",email:"メールを送る",story:"私たちのストーリー",contact:"お問い合わせ",gallery:"ギャラリー",book:"予約する",order:"注文する",menu:"メニュー",services:"サービスと料金",products:"商品",work:"作品",look:"ギャラリー"},
+ zh:{price:"价格请咨询",whatsapp:"WhatsApp 留言",call:"致电",email:"发送邮件",story:"我们的故事",contact:"联系",gallery:"图库",book:"预约",order:"下单",menu:"菜单",services:"服务与价格",products:"商品",work:"作品",look:"细节一览"},
+ ru:{price:"Цена по запросу",whatsapp:"Написать в WhatsApp",call:"Позвонить",email:"Написать на email",story:"Наша история",contact:"Контакты",gallery:"Галерея",book:"Записаться",order:"Заказать",menu:"Меню",services:"Услуги и цены",products:"Товары",work:"Работы",look:"Подробнее"}};
+function labels(lang,ui){
+  const own=LBL[lang]&&lang!=="en";
+  const fromModel=Object.fromEntries(Object.entries(ui&&typeof ui==="object"?ui:{}).filter(([k,v])=>typeof v==="string"&&v.trim()&&v.length<40&&!/language/i.test(v)&&!(own&&/^[\x00-\x7F]*$/.test(v))));
+  return Object.assign({},LBL.en,own?LBL[lang]:{},fromModel);
+}
+function langOf(t){ t=String(t||""); return /[\u0600-\u06FF]/.test(t)?(/[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06D2]/.test(t)?"ur":"ar"):/[\u0900-\u097F]/.test(t)?"hi":/[\u0A00-\u0A7F]/.test(t)?"pa":/[\u0980-\u09FF]/.test(t)?"bn":/[\u3040-\u30FF]/.test(t)?"ja":/[\u4E00-\u9FFF]/.test(t)?"zh":/[\u0400-\u04FF]/.test(t)?"ru":"en"; }
+/* Layouts: one design language, four ways to show what a business sells. A barber needs a price list
+   with a Book button, a cafe a menu, a boutique a product grid with Order buttons, a photographer an
+   index of their work. Anything else keeps the classic cards. */
+function layoutFor(kind,said){
+  const t=(String(kind||"")+" "+String(said||"")).toLowerCase();
+  if(/barber|salon|spa\b|clinic|dentist|dental|gym|fitness|yoga|pilates|tutor|tuition|coach|repair|plumb|electrician|cleaning|nail|beauty|massage|physio|therap|lawyer|solicitor|accountant|mechanic|garage|tattoo|groom|parlou?r|सैलून|पार्लर|ਸੈਲੂਨ|سیلون|پارلر|صالون/.test(t)) return "services";
+  if(/caf[eé]|coffee|restaurant|bakery|bakehouse|\bbar\b|\bpub\b|food|kitchen|dhaba|pizza|sweets?\b|bistro|\btea\b|juice|burger|grill|catering|diner|eatery|बेकरी|ढाबा|रेस्टोरेंट|रेस्तरां|कैफ़े|कैफे|मिठाई|کیفے|ریسٹورنٹ|بیکری|ڈھابہ|مٹھائی|ਬੇਕਰੀ|ਢਾਬਾ|ਰੈਸਟੋਰੈਂਟ|ਮਿਠਾਈ|مطعم|مقهى|ресторан|кафе|пекарн|餐|咖啡|面包|カフェ|レストラン|パン/.test(t)) return "menu";
+  if(/portfolio|photograph|artist|designer|illustrat|architect|wedding|film ?maker|videograph|musician|creative|freelanc|फ़ोटोग्राफ|फोटोग्राफ|فوٹوگراف|ਫੋਟੋਗ੍ਰਾਫ/.test(t)) return "portfolio";
+  if(/shop|store|boutique|cloth|fashion|jewel|product|\bsell|market|दुकान|बुटीक|دکان|بوتیک|ਦੁਕਾਨ|ਬੁਟੀਕ|متجر|магазин|店/.test(t)) return "shop";
+  return "classic";
+}
 function build(c,said){
   said=String(said||"");
   const th=["noir","ivory","ocean"].includes(c.theme)?c.theme:"noir";
-  const lang=/[\u0600-\u06FF]/.test(said)?(/[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06D2]/.test(said)?"ur":"ar"):/[\u0900-\u097F]/.test(said)?"hi":/[\u0A00-\u0A7F]/.test(said)?"pa":/[\u0980-\u09FF]/.test(said)?"bn":/[\u3040-\u30FF]/.test(said)?"ja":/[\u4E00-\u9FFF]/.test(said)?"zh":/[\u0400-\u04FF]/.test(said)?"ru":"en";
+  const lang=langOf(said), layout=layoutFor(c.kind,said);
   /* Free models sometimes slip Indic letters into Urdu or Arabic words ("دکان" came back with Gurmukhi
      "ਾਨ"). Map the usual slips back to Arabic letters and drop any other stray Indic letter. */
   if(lang==="ur"||lang==="ar"){ const M={"\u093e":"ا","\u0a3e":"ا","\u09be":"ا","\u0928":"ن","\u0a28":"ن","\u09a8":"ন","\u092e":"م","\u0a2e":"م","\u0930":"ر","\u0a30":"ر","\u0932":"ل","\u0a32":"ل"}; M["\u09a8"]="ن";
     const fix=v=>typeof v==="string"?v.replace(/[\u0900-\u0DFF]/g,ch=>M[ch]||""):Array.isArray(v)?v.map(fix):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fix(x)])):v;
     c=fix(c); }
-  /* Button and label words in the visitor's language when the model leaves them out. */
-  const L={hi:["कीमत पूछें","WhatsApp पर संदेश भेजें","कॉल करें","ईमेल भेजें","हमारी कहानी","संपर्क"],ur:["قیمت کے لیے رابطہ کریں","WhatsApp پر پیغام بھیجیں","کال کریں","ای میل بھیجیں","ہماری کہانی","رابطہ"],ar:["السعر عند الطلب","راسلنا على واتساب","اتصل","أرسل بريدًا","قصتنا","تواصل"],pa:["ਕੀਮਤ ਪੁੱਛੋ","WhatsApp 'ਤੇ ਸੁਨੇਹਾ ਭੇਜੋ","ਕਾਲ ਕਰੋ","ਈਮੇਲ ਭੇਜੋ","ਸਾਡੀ ਕਹਾਣੀ","ਸੰਪਰਕ"],bn:["দাম জানতে যোগাযোগ করুন","WhatsApp-এ মেসেজ করুন","কল করুন","ইমেল পাঠান","আমাদের গল্প","যোগাযোগ"],ja:["価格はお問い合わせください","WhatsAppでメッセージ","電話する","メールを送る","私たちのストーリー","お問い合わせ"],zh:["价格请咨询","WhatsApp 留言","致电","发送邮件","我们的故事","联系"],ru:["Цена по запросу","Написать в WhatsApp","Позвонить","Написать на email","Наша история","Контакты"]}[lang];
-  const U=Object.assign({price:"Price on request",whatsapp:"Message on WhatsApp",call:"Call",email:"Send an email",story:"Our story",contact:"Contact"},
-    L?{price:L[0],whatsapp:L[1],call:L[2],email:L[3],story:L[4],contact:L[5]}:{},
-    ...[c.ui||{}].map(u=>Object.fromEntries(Object.entries(u).filter(([k,v])=>typeof v==="string"&&v.trim()&&v.length<40&&!/language/i.test(v)&&!(L&&/^[\x00-\x7F]*$/.test(v))))));
+  const U=labels(lang,c.ui);
   let offers=(Array.isArray(c.offers)?c.offers:[]).filter(o=>o&&grounded(o.title,said)).slice(0,6);
   /* The model left out offers the user did name: use the names KC read from the request. */
   if(!offers.length&&Array.isArray(c.named)) offers=c.named.slice(0,6).map(n=>({title:String(n).replace(/^./,x=>x.toUpperCase()),text:"",price:""}));
@@ -333,16 +388,29 @@ function build(c,said){
    .replace(/(property="og:description" content=")[^"]*/,"$1"+esc(c.seoDescription||c.lead))
       .replace('<a class="brand" href="#top">Your Brand</a>',`<a class="brand" href="#top">${esc(c.brand)}</a>`)
    .replace('<a href="#story">Our story</a>',`<a href="#story">${esc(U.story)}</a>`).replace('<a href="#contact">Contact</a>',`<a href="#contact">${esc(U.contact)}</a>`)
-   .replace('<a href="#offer">What we do</a>',`<a href="#offer">${esc(c.offerTitle||"What we do")}</a>`)
    .replace('<a class="btn btn-glass nav-cta" href="#contact">Get in touch</a>',`<a class="btn btn-glass nav-cta" href="#contact">${esc(c.cta||"Get in touch")}</a>`)
    .replace('Est. 2026 · Your city',esc(c.eyebrow||""))
    .replace('Crafted for people who notice the details',esc(c.headline))
    .replace('One or two sentences that say what you offer, who it is for, and why it feels different.',esc(c.lead))
    .replace('<a class="btn btn-solid" href="#contact">Book now</a>',`<a class="btn btn-solid" href="${main}"${wa?' target="_blank" rel="noopener"':""}>${esc(c.cta||"Get in touch")}</a>`)
-   .replace('<a class="btn btn-glass" href="#offer">See what we do</a>',`<a class="btn btn-glass" href="#offer">${esc(c.offerTitle||"See more")}</a>`);
+   .replace('<a class="btn btn-glass" href="#offer">See what we do</a>',`<a class="btn btn-glass" href="#offer">${esc(c.offerTitle||{menu:U.menu,services:U.services,shop:U.products,portfolio:U.work}[layout]||"See more")}</a>`);
   h=h.replace(/<div class="track">[\s\S]*?<\/div><\/div>/,`<div class="track">\n    ${[...words,...words].map(w=>`<span>${w}</span>`).join("")}\n  </div></div>`);
+  const okPrice=o=>o.price&&(/\d/.test(o.price)?(o.price.match(/\d+(?:[.,]\d+)?/g)||[]).every(n=>said.includes(n)):grounded(o.price,said))?o.price:"";
+  const ask=(verb,o)=>wa?`https://wa.me/${wa}?text=${encodeURIComponent(verb+": "+o.title)}`:tel?`tel:${tel}`:mail?`mailto:${mail}?subject=${encodeURIComponent(verb+": "+o.title)}`:"#contact";
+  const tgt=wa?' target="_blank" rel="noopener"':"";
+  const title=c.offerTitle||{menu:U.menu,services:U.services,shop:U.products,portfolio:U.work}[layout]||"What we do";
+  const n2=i=>String(i+1).padStart(2,"0");
+  const body={
+    classic:()=>`<div class="cards">\n${offers.map((o,i)=>`      <article class="card glow reveal"><span class="num">${n2(i)}</span><h3>${esc(o.title)}</h3>${o.text?`<p>${esc(o.text)}</p>`:""}<b class="price">${esc(okPrice(o)||U.price)}</b></article>`).join("\n")}\n    </div>`,
+    menu:()=>`<div class="menu">\n${offers.map(o=>{ const pr=okPrice(o); return `      <div class="mrow reveal"><div class="mname"><h3>${esc(o.title)}</h3>${o.text?`<p>${esc(o.text)}</p>`:""}</div>${pr?`<i class="dots"></i><b class="price">${esc(pr)}</b>`:""}</div>`; }).join("\n")}\n    </div>`,
+    services:()=>`<div class="plist">\n${offers.map(o=>`      <div class="prow glow reveal"><div class="pname"><h3>${esc(o.title)}</h3>${o.text?`<p>${esc(o.text)}</p>`:""}</div><div class="pend"><b class="price">${esc(okPrice(o)||U.price)}</b><a class="btn btn-glass btn-sm" href="${esc(ask(U.book,o))}"${tgt}>${esc(U.book)}</a></div></div>`).join("\n")}\n    </div>`,
+    shop:()=>`<div class="prods">\n${offers.map(o=>`      <article class="prod glow reveal"><div class="ph prod-ph" role="img" aria-label="${esc(o.title)}"></div><div class="pinfo"><h3>${esc(o.title)}</h3><b class="price">${esc(okPrice(o)||U.price)}</b></div>${o.text?`<p>${esc(o.text)}</p>`:""}<a class="btn btn-solid btn-sm" href="${esc(ask(U.order,o))}"${tgt}>${esc(U.order)}</a></article>`).join("\n")}\n    </div>`,
+    portfolio:()=>`<ol class="index">\n${offers.map((o,i)=>{ const pr=okPrice(o); return `      <li class="irow reveal"><span class="num">${n2(i)}</span><div><h3>${esc(o.title)}</h3>${o.text?`<p>${esc(o.text)}</p>`:""}</div>${pr?`<b class="price">${esc(pr)}</b>`:""}</li>`; }).join("\n")}\n    </ol>`
+  }[layout]();
   h=h.replace(/<div class="head reveal">\s*<p class="eyebrow">What we do<\/p>\s*<h2 class="title">[^<]*<\/h2>\s*<\/div>\s*<div class="cards">[\s\S]*?<\/div>\s*<\/section>/,
-    `<div class="head reveal">\n      <p class="eyebrow">${esc(c.offerTitle||"What we do")}</p>\n      <h2 class="title">${esc(c.offerTitle||"What we do")}</h2>\n    </div>\n    <div class="cards">\n${offers.map((o,i)=>`      <article class="card glow reveal"><span class="num">${String(i+1).padStart(2,"0")}</span><h3>${esc(o.title)}</h3>${o.text?`<p>${esc(o.text)}</p>`:""}<b class="price">${esc(o.price&&(/\d/.test(o.price)?(o.price.match(/\d+(?:[.,]\d+)?/g)||[]).every(n=>said.includes(n)):grounded(o.price,said))?o.price:U.price)}</b></article>`).join("\n")}\n    </div>\n  </section>`);
+    `<div class="head reveal">\n      <p class="eyebrow">${esc(c.brand||title)}</p>\n      <h2 class="title">${esc(c.offerTitle&&c.storyTitle!==c.offerTitle?c.offerTitle:title)}</h2>\n    </div>\n    ${body}\n  </section>`)
+   .replace('<section id="offer" class="section">',`<section id="offer" class="section" data-layout="${layout}">`)
+   .replace('<a href="#offer">What we do</a>',`<a href="#offer">${esc(title)}</a>`);
   if(!offers.length) h=h.replace(/\s*<section id="offer"[\s\S]*?<\/section>/,"").replace(/\s*<a href="#offer">[^<]*<\/a>/,"").replace(/\s*<a class="btn btn-glass" href="#offer">[^<]*<\/a>/,"").replace('href="#offer" aria-label="Scroll down"','href="#story" aria-label="Scroll down"');
   h=h.replace('<figure class="media reveal"><div class="ph" role="img" aria-label="Photo"></div></figure>',`<figure class="media reveal"><div class="ph" role="img" aria-label="${esc(ph.story||c.brand)}"></div></figure>`)
    .replace('<p class="eyebrow">Our story</p>\n      <h2 class="title">Why we started</h2>\n      <p>Tell the real story in two or three short sentences. People buy from people.</p>',`<p class="eyebrow">${esc(U.story)}</p>\n      <h2 class="title">${esc(c.storyTitle||U.story)}</h2>${c.story?`\n      <p>${esc(c.story)}</p>`:""}`)
@@ -355,8 +423,28 @@ function build(c,said){
    .replace('<span data-year></span> Your Brand</span>',`<span data-year></span> ${esc(c.brand)}</span>`);
   return {"index.html":h,"style.css":css,"app.js":js};
 }
+/* Photos the user sends (or KC makes) go where a designer would put them: the hero first, then
+   product cards in a shop, then the story, then a gallery that is added when it is needed. */
+function place(h,paths){
+  h=String(h||""); const used={hero:0,products:0,story:0,gallery:0}, left=(paths||[]).slice();
+  const U=labels(((/<html[^>]*lang="([^"]+)"/.exec(h)||[])[1]||"en").slice(0,2));
+  const bg=p=>`style="background-image:url('${p}')"`;
+  if(left.length&&!/class="hero-img"/.test(h)&&/<section class="hero">/.test(h)){ h=h.replace('<section class="hero">',`<section class="hero has-img">\n    <img class="hero-img" src="${left.shift()}" alt="">`); used.hero=1; }
+  h=h.replace(/<div class="ph prod-ph" role="img"/g,m=>left.length?(used.products++,`<div class="ph prod-ph" ${bg(left.shift())} role="img"`):m);
+  if(left.length) h=h.replace(/<figure class="media reveal"><div class="ph" role="img"/,m=>(used.story=1,`<figure class="media reveal"><div class="ph" ${bg(left.shift())} role="img"`));
+  if(left.length){
+    const solo=left.length===1&&!/<div class="gallery">/.test(h), tiles=left.map((p,i)=>`      <div class="ph reveal${solo?" solo":i%4===0?" tall":i%4===3?" wide":""}" ${bg(p)} role="img" aria-label="${esc(U.gallery)}"></div>`).join("\n"); used.gallery=left.length;
+    if(/<div class="gallery">/.test(h)) h=h.replace(/(<div class="gallery">[\s\S]*?)(\n?\s*<\/div>\s*<\/section>)/,(m,a,b)=>a+"\n"+tiles+b);
+    else {
+      const sec=`<section id="gallery" class="section">\n    <div class="head reveal"><p class="eyebrow">${esc(U.gallery)}</p><h2 class="title">${esc(U.look)}</h2></div>\n    <div class="gallery">\n${tiles}\n    </div>\n  </section>\n\n  `;
+      h=/<section id="contact"/.test(h)?h.replace(/<section id="contact"/,sec+'<section id="contact"'):h.replace("</main>",sec+"</main>");
+      if(!/href="#gallery"/.test(h)) h=h.replace(/(<nav class="links"[^>]*>[\s\S]*?)(\s*<a href="#contact">)/,(m,a,b)=>a+`\n    <a href="#gallery">${esc(U.gallery)}</a>`+b);
+    }
+  }
+  return {html:h,used};
+}
 
-window.kcSiteStarter={files:function(){ return {"index.html":html,"style.css":css,"app.js":js}; },brief:brief,ask:ASK,check:CHECK,review:check,parse:parse,build:build,json:function(t){ t=String(t||""); const i=t.indexOf("{"), j=t.lastIndexOf("}"); if(i<0||j<=i) return null; try{ return JSON.parse(t.slice(i,j+1)); }catch(e){ return null; } },
+window.kcSiteStarter={files:function(){ return {"index.html":html,"style.css":css,"app.js":js}; },brief:brief,ask:ASK,check:CHECK,review:check,parse:parse,build:build,place:place,layoutFor:layoutFor,isMotion:function(F){ return /^\/\* KC Motion/.test((F&&F["style.css"])||""); },json:function(t){ t=String(t||""); const i=t.indexOf("{"), j=t.lastIndexOf("}"); if(i<0||j<=i) return null; try{ return JSON.parse(t.slice(i,j+1)); }catch(e){ return null; } },
   /* A website request: the words people use when they want a site, page or shop online. */
   wants:function(t){ return (/\b(web ?site|site|landing|home ?page|web ?page|portfolio|online (shop|store)|page for my|business page|restaurant|cafe|salon|shop|sitio web|página web|site web|webseite|situs)\b/i.test(t||"")||/(сайт|вебсайт|वेबसाइट|ویب ?سائٹ|ਵੈੱਬਸਾਈਟ|ওয়েবসাইট|موقع|网站|網站|ウェブサイト|ホームページ)/.test(t||""))&&!/\b(game|quiz|to-?do|calculator|app that)\b/i.test(t||""); }};
 })();

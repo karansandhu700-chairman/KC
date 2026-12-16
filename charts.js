@@ -32,7 +32,7 @@ css.textContent=`.kcChart{border:1px solid var(--line,#e5e5e5);border-radius:16p
 .kcChart .err{color:var(--muted,#777);font-size:13px}`;
 document.head.appendChild(css);
 
-function nice(max){ if(max<=0) return 1; const p=Math.pow(10,Math.floor(Math.log10(max))); const n=max/p; return ([1,1.5,2,2.5,3,4,5,6,8,10].find(x=>n<=x)||10)*p; }
+function nice(max){ if(max<=0) return 1; const p=Math.pow(10,Math.floor(Math.log10(max))); const n=max/p; return ([1,2,4,6,8,10].find(x=>n<=x)||10)*p; }
 function fmt(v,unit){ const a=Math.abs(v); const s=a>=1e7?(v/1e7).toFixed(1)+"Cr":a>=1e5?(v/1e5).toFixed(1)+"L":a>=1e3?(v/1e3).toFixed(1)+"k":String(Math.round(v*100)/100); return (unit&&unit.length<=2?unit:"")+s; }
 
 function validate(d){
