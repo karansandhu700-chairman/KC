@@ -3,7 +3,7 @@
 <head><script>try{new Function("var a;a?.b")}catch(e){if(!/[?&]full=1/.test(location.search)&&location.pathname.indexOf("legacy")<0)location.replace("legacy.html"+location.hash)}</script>
 <script src="local-only.js?v=1"></script>
 <script src="phone-model.js?v=2"></script>
-<script src="i18n.js?v=16"></script>
+<script src="i18n.js?v=17"></script>
 <script src="kc-config.js?v=2"></script>
 <script src="kc-errors.js?v=1" data-build="95"></script>
 <meta charset="utf-8">
@@ -2944,8 +2944,12 @@ async function agentSend(){
   inp.value=""; a.msgs.push({role:"user",content:text}); const goal=!!a.goalNext; a.goalNext=false;
   /* A new website starts from the KC Motion starter, so free models only write content into a
      finished design. "Plan" would only describe it, so a first website request builds. */
-  const SST=window.kcSiteStarter, firstSite=!!(SST&&!Object.keys(a.files).length&&SST.wants(text)&&a.mode!=="spec");
-  if(firstSite){ a.files=SST.files(); if(a.mode==="plan") a.mode="build"; }
+  /* If KC asked about the business last time, this message answers it: build from both messages. */
+  const T=(window.kcI18n&&window.kcI18n.t)||(x=>x);
+  const SST=window.kcSiteStarter, empty=!Object.keys(a.files).length, answering=!!(SST&&empty&&a.siteAsk&&a.mode!=="spec");
+  const firstSite=!!(SST&&empty&&a.mode!=="spec"&&(answering||SST.wants(text)));
+  const brief=answering?a.siteAsk.text+"\n"+text:text; if(answering) delete a.siteAsk;
+  if(firstSite&&a.mode==="plan") a.mode="build";
   const task={id:uid(),title:text.slice(0,80),status:"running",at:Date.now(),goal}; (a.tasks||=[]).push(task); if(a.tasks.length>30) a.tasks.splice(0,a.tasks.length-30);
   const ctl=new AbortController(); BUSY[a.id]=ctl; renderAgent(); let rejected=false, changed=false, checked=false;
   let maxSteps=goal?(S.goalSteps||30):8;
@@ -2957,22 +2961,42 @@ async function agentSend(){
     if(/^\/\* KC Motion/.test(a.files["style.css"]||"")) codeLib=null;
     if(codeLib&&codeLib.text&&codeLib.text.length>3000) codeLib={...codeLib,text:codeLib.text.slice(0,3000)};
     /* First website: one content question, then KC builds the page from the finished design. */
+    let review=null;
     if(firstSite){
-      const ai={role:"assistant",content:"Writing your website…",t:Date.now()}; a.msgs.push(ai); renderAgent();
+      const ai={role:"assistant",content:T(answering?"Writing your website…":"Reading your request…"),t:Date.now()}; a.msgs.push(ai); renderAgent();
+      /* Like a designer at a first meeting: know the business before designing it. KC asks once; the
+         user can answer or say "build it now", and nothing missing is made up. */
+      const skip=answering||/\b(build it( now)?|just build|go ahead|skip|no questions)\b/i.test(text);
+      for(let tries=0;tries<2&&!review&&!ctl.signal.aborted;tries++){ try{ const opts={vision:false,search:false}; if(a.model) opts.pin=a.model;
+        const r=await routeChat([{role:"system",content:SST.check},{role:"user",content:brief}],opts,()=>{},ctl.signal);
+        const o=SST.json(r.text); if(o) review=SST.review(o,brief); }catch(e){ if(ctl.signal.aborted) throw e; } }
+      if(!review) review=SST.review(null,brief);
+      if(review.ask&&!skip){
+        a.siteAsk={text:brief};
+        ai.content=`${review.intro}\n\n${review.questions.map((q,i)=>`${i+1}. ${q}`).join("\n")}\n\n${review.outro}`;
+        maxSteps=0; renderAgent();
+      } else {
+      /* Nothing known at all: show the design with its sample text rather than invent a business. */
+      const blank=!review.kind&&!review.brand&&!review.offers.length;
+      { const before=snapFiles(a.files); a.files=SST.files(); if(blank){ const ch=fileChanges(before,a.files); changed=true; a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC added the KC Motion design with sample text.",changes:ch}); } }
+      ai.content=T(blank?"I don't know anything about the business yet, so here is the KC Motion design with sample text. Tell me what it is, its name, what you sell and how customers reach you, and I'll fill it in.":"Writing your website…"); if(blank) maxSteps=0; renderAgent();
       let built=null;
-      for(let tries=0;tries<2&&!built&&!ctl.signal.aborted;tries++){
+      for(let tries=0;tries<2&&!blank&&!built&&!ctl.signal.aborted;tries++){
         const opts={vision:false,search:false}; if(a.model) opts.pin=a.model;
-        const r=await routeChat([{role:"system",content:SST.ask},{role:"user",content:text}],opts,()=>{},ctl.signal);
-        const c=SST.parse(r.text); if(c){ built={c,files:SST.build(c,text),model:r.meta&&r.meta.model}; }
+        const r=await routeChat([{role:"system",content:SST.ask},{role:"user",content:brief}],opts,()=>{},ctl.signal);
+        const c=SST.parse(r.text); if(c){ c.kind=review.kind; c.named=review.offers; if(!review.brand) c.brand=""; built={c,files:SST.build(c,brief),model:r.meta&&r.meta.model}; }
       }
       if(built){
         const before=snapFiles(a.files); Object.assign(a.files,built.files); const ch=fileChanges(before,a.files); changed=true;
-        const c=built.c, missing=[!c.whatsapp&&!c.phone&&!c.email&&"a phone, WhatsApp or email",!c.address&&"your address",!c.hours&&"opening hours"].filter(Boolean);
-        ai.content=`Built ${c.brand}'s website: ${(c.offers||[]).length} offers, your story and a contact section. Send photos and I'll add a gallery. Tap Preview to see it on a phone and a laptop.`+(missing.length?`\n\nTo finish it, send me ${missing.length>1?missing.slice(0,-1).join(", ")+" and "+missing.slice(-1):missing[0]}, and any photos you want on it.`:"")+`\n\nAsk for any change, for example "make it lighter" or "add a menu with prices".`;
+        /* Address and hours matter for a place people visit, not for a portfolio or an online business. */
+        const place=!/portfolio|photograph|freelanc|personal|blog|online|consult|artist|design|develop|writer|coach|tutor|agency|event|wedding/i.test(review.kind+" "+brief);
+        const c=built.c, nOff=(built.files["index.html"].match(/class="card glow/g)||[]).length, missing=[!review.brand&&"The business name",!nOff&&"What you sell or offer",!c.whatsapp&&!c.phone&&!c.email&&"A phone, WhatsApp or email",...(place?[!c.address&&"Your address",!c.hours&&"Opening hours"]:[]),"Photos you want on it"].filter(Boolean);
+        ai.content=T("Your website for {1} is ready. Tap Preview to see it on a phone and a laptop.",c.brand)+`\n\n${T("To finish it, send me:")}\n${missing.map(m=>"- "+T(m)).join("\n")}\n\n`+T('Ask for any change, for example "make it lighter" or "add a menu with prices".');
         ai.model=built.model; a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC built index.html from the KC Motion design with the user's content.",changes:ch.length?ch:undefined});
         maxSteps=0;
-      } else { ai.content="Building it step by step…"; }
+      } else if(!blank){ ai.content="Building it step by step…"; }
       renderAgent();
+      }
     }
     for(let step=0;step<maxSteps&&!ctl.signal.aborted;step++){
       while(a.queue&&a.queue.length) a.msgs.push({role:"user",content:"(Sent while you were working) "+a.queue.shift()});
@@ -3576,7 +3600,7 @@ var homeGoal=false;
 <script src="plans.js?v=12"></script>
 <script src="two-sections.js?v=5"></script>
 <script src="phone-build.js?v=2"></script>
-<script src="kc-site-starter.js?v=2"></script>
+<script src="kc-site-starter.js?v=3"></script>
 <script src="agents.js?v=3"></script>
 <script src="live-preview.js?v=3"></script>
 <script src="kc-browser.js?v=6"></script>

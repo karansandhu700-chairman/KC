@@ -3,7 +3,7 @@
 <head><script src="legacy/polyfills.js"></script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=2"></script>
-<script src="legacy/i18n.js?v=16"></script>
+<script src="legacy/i18n.js?v=17"></script>
 <script src="legacy/kc-config.js?v=2"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <meta charset="utf-8">
@@ -8978,11 +8978,12 @@ async function agentSend() {
   a.msgs.push({ role: "user", content: text });
   const goal = !!a.goalNext;
   a.goalNext = false;
-  const SST = window.kcSiteStarter, firstSite = !!(SST && !Object.keys(a.files).length && SST.wants(text) && a.mode !== "spec");
-  if (firstSite) {
-    a.files = SST.files();
-    if (a.mode === "plan") a.mode = "build";
-  }
+  const T = window.kcI18n && window.kcI18n.t || ((x) => x);
+  const SST = window.kcSiteStarter, empty = !Object.keys(a.files).length, answering = !!(SST && empty && a.siteAsk && a.mode !== "spec");
+  const firstSite = !!(SST && empty && a.mode !== "spec" && (answering || SST.wants(text)));
+  const brief = answering ? a.siteAsk.text + "\n" + text : text;
+  if (answering) delete a.siteAsk;
+  if (firstSite && a.mode === "plan") a.mode = "build";
   const task = { id: uid(), title: text.slice(0, 80), status: "running", at: Date.now(), goal };
   (a.tasks || (a.tasks = [])).push(task);
   if (a.tasks.length > 30) a.tasks.splice(0, a.tasks.length - 30);
@@ -9001,39 +9002,83 @@ async function agentSend() {
     }
     if (/^\/\* KC Motion/.test(a.files["style.css"] || "")) codeLib = null;
     if (codeLib && codeLib.text && codeLib.text.length > 3e3) codeLib = { ...codeLib, text: codeLib.text.slice(0, 3e3) };
+    let review = null;
     if (firstSite) {
-      const ai = { role: "assistant", content: "Writing your website\u2026", t: Date.now() };
+      const ai = { role: "assistant", content: T(answering ? "Writing your website\u2026" : "Reading your request\u2026"), t: Date.now() };
       a.msgs.push(ai);
       renderAgent();
-      let built = null;
-      for (let tries = 0; tries < 2 && !built && !ctl.signal.aborted; tries++) {
-        const opts = { vision: false, search: false };
-        if (a.model) opts.pin = a.model;
-        const r = await routeChat([{ role: "system", content: SST.ask }, { role: "user", content: text }], opts, () => {
-        }, ctl.signal);
-        const c = SST.parse(r.text);
-        if (c) {
-          built = { c, files: SST.build(c, text), model: r.meta && r.meta.model };
+      const skip = answering || /\b(build it( now)?|just build|go ahead|skip|no questions)\b/i.test(text);
+      for (let tries = 0; tries < 2 && !review && !ctl.signal.aborted; tries++) {
+        try {
+          const opts = { vision: false, search: false };
+          if (a.model) opts.pin = a.model;
+          const r = await routeChat([{ role: "system", content: SST.check }, { role: "user", content: brief }], opts, () => {
+          }, ctl.signal);
+          const o = SST.json(r.text);
+          if (o) review = SST.review(o, brief);
+        } catch (e) {
+          if (ctl.signal.aborted) throw e;
         }
       }
-      if (built) {
-        const before = snapFiles(a.files);
-        Object.assign(a.files, built.files);
-        const ch = fileChanges(before, a.files);
-        changed = true;
-        const c = built.c, missing = [!c.whatsapp && !c.phone && !c.email && "a phone, WhatsApp or email", !c.address && "your address", !c.hours && "opening hours"].filter(Boolean);
-        ai.content = `Built ${c.brand}'s website: ${(c.offers || []).length} offers, your story and a contact section. Send photos and I'll add a gallery. Tap Preview to see it on a phone and a laptop.` + (missing.length ? `
+      if (!review) review = SST.review(null, brief);
+      if (review.ask && !skip) {
+        a.siteAsk = { text: brief };
+        ai.content = `${review.intro}
 
-To finish it, send me ${missing.length > 1 ? missing.slice(0, -1).join(", ") + " and " + missing.slice(-1) : missing[0]}, and any photos you want on it.` : "") + `
+${review.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}
 
-Ask for any change, for example "make it lighter" or "add a menu with prices".`;
-        ai.model = built.model;
-        a.msgs.push({ role: "user", tool: true, content: "Tool results:\nKC built index.html from the KC Motion design with the user's content.", changes: ch.length ? ch : void 0 });
+${review.outro}`;
         maxSteps = 0;
+        renderAgent();
       } else {
-        ai.content = "Building it step by step\u2026";
+        const blank2 = !review.kind && !review.brand && !review.offers.length;
+        {
+          const before = snapFiles(a.files);
+          a.files = SST.files();
+          if (blank2) {
+            const ch = fileChanges(before, a.files);
+            changed = true;
+            a.msgs.push({ role: "user", tool: true, content: "Tool results:\nKC added the KC Motion design with sample text.", changes: ch });
+          }
+        }
+        ai.content = T(blank2 ? "I don't know anything about the business yet, so here is the KC Motion design with sample text. Tell me what it is, its name, what you sell and how customers reach you, and I'll fill it in." : "Writing your website\u2026");
+        if (blank2) maxSteps = 0;
+        renderAgent();
+        let built = null;
+        for (let tries = 0; tries < 2 && !blank2 && !built && !ctl.signal.aborted; tries++) {
+          const opts = { vision: false, search: false };
+          if (a.model) opts.pin = a.model;
+          const r = await routeChat([{ role: "system", content: SST.ask }, { role: "user", content: brief }], opts, () => {
+          }, ctl.signal);
+          const c = SST.parse(r.text);
+          if (c) {
+            c.kind = review.kind;
+            c.named = review.offers;
+            if (!review.brand) c.brand = "";
+            built = { c, files: SST.build(c, brief), model: r.meta && r.meta.model };
+          }
+        }
+        if (built) {
+          const before = snapFiles(a.files);
+          Object.assign(a.files, built.files);
+          const ch = fileChanges(before, a.files);
+          changed = true;
+          const place = !/portfolio|photograph|freelanc|personal|blog|online|consult|artist|design|develop|writer|coach|tutor|agency|event|wedding/i.test(review.kind + " " + brief);
+          const c = built.c, nOff = (built.files["index.html"].match(/class="card glow/g) || []).length, missing = [!review.brand && "The business name", !nOff && "What you sell or offer", !c.whatsapp && !c.phone && !c.email && "A phone, WhatsApp or email", ...place ? [!c.address && "Your address", !c.hours && "Opening hours"] : [], "Photos you want on it"].filter(Boolean);
+          ai.content = T("Your website for {1} is ready. Tap Preview to see it on a phone and a laptop.", c.brand) + `
+
+${T("To finish it, send me:")}
+${missing.map((m) => "- " + T(m)).join("\n")}
+
+` + T('Ask for any change, for example "make it lighter" or "add a menu with prices".');
+          ai.model = built.model;
+          a.msgs.push({ role: "user", tool: true, content: "Tool results:\nKC built index.html from the KC Motion design with the user's content.", changes: ch.length ? ch : void 0 });
+          maxSteps = 0;
+        } else if (!blank2) {
+          ai.content = "Building it step by step\u2026";
+        }
+        renderAgent();
       }
-      renderAgent();
     }
     for (let step = 0; step < maxSteps && !ctl.signal.aborted; step++) {
       while (a.queue && a.queue.length) a.msgs.push({ role: "user", content: "(Sent while you were working) " + a.queue.shift() });
@@ -10955,7 +11000,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/plans.js?v=12"></script>
 <script src="legacy/two-sections.js?v=5"></script>
 <script src="legacy/phone-build.js?v=2"></script>
-<script src="legacy/kc-site-starter.js?v=2"></script>
+<script src="legacy/kc-site-starter.js?v=3"></script>
 <script src="legacy/agents.js?v=3"></script>
 <script src="legacy/live-preview.js?v=3"></script>
 <script src="legacy/kc-browser.js?v=6"></script>

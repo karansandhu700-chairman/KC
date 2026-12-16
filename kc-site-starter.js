@@ -114,6 +114,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body
 a{color:inherit;text-decoration:none}
 img,video{max-width:100%;display:block}
 .eyebrow{font:600 12px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0 0 18px}
+/* Spaced capitals suit Latin letters only: spacing breaks joined scripts such as Hindi or Arabic. */
+html:not([lang|="en"]) *{letter-spacing:normal!important}
+html:not([lang|="en"]) .eyebrow{line-height:1.4}
 .display{font:400 clamp(44px,8.4vw,112px)/.98 var(--display);letter-spacing:-.03em;margin:0 0 22px;text-wrap:balance}
 .display.sm{font-size:clamp(36px,5.6vw,72px)}
 .title{font:400 clamp(32px,4.4vw,56px)/1.05 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
@@ -268,31 +271,63 @@ const brief=`WEBSITE QUALITY BAR (every website you build must meet it):
    but they reliably answer one JSON question. KC asks for the content, then builds the page itself
    from the finished design, so every first website looks finished. */
 const ASK=`You write the content for a small business website. Reply with ONLY one JSON object, no other text:
-{"theme":"noir|ivory|ocean","brand":"name","eyebrow":"short line, e.g. Specialty coffee · Leeds","headline":"4 to 9 words, specific and vivid, never 'Welcome to'","lead":"one or two sentences: what, who for, why different","cta":"main button text, 1 to 3 words","offerTitle":"section title","offers":[{"title":"","text":"one honest line","price":"only a price the user wrote, otherwise exactly 'Price on request'"}],"storyTitle":"","story":"two or three sentences","reasons":["","",""],"marquee":["4 to 6 short words or phrases"],"photos":{"hero":"precise photo description","story":"","gallery":["","","",""]},"contactTitle":"","contactText":"","whatsapp":"digits with country code or empty","phone":"","email":"","address":"","hours":"","seoDescription":"under 155 characters"}
-Rules: 3 offers. Use only facts the user gave; leave unknown contact fields empty and never invent reviews, ratings, awards or numbers. Theme: noir for food, luxury, salons, events; ivory for clinics, studios, portfolios, shops; ocean for tech, travel, fitness. Photo descriptions: subject, setting, light, mood, "editorial photograph". Write in the user's language.`;
+{"theme":"noir|ivory|ocean","brand":"the business name exactly as the user wrote it, or empty","eyebrow":"short line, e.g. Specialty coffee · Leeds","headline":"4 to 9 words, specific and vivid, never 'Welcome to'","lead":"one or two sentences: what, who for, why different","cta":"main button text, 1 to 3 words","offerTitle":"section title","offers":[{"title":"a product or service the user named, in their words","text":"one honest line","price":"only a price the user wrote, otherwise exactly 'Price on request'"}],"storyTitle":"","story":"two or three sentences","reasons":["","",""],"marquee":["4 to 6 short words or phrases"],"photos":{"hero":"precise photo description","story":"","gallery":["","","",""]},"contactTitle":"","contactText":"","whatsapp":"digits with country code or empty","phone":"","email":"","address":"","hours":"","seoDescription":"under 155 characters","ui":{"price":"'Price on request' in the user's language","whatsapp":"'Message on WhatsApp' in the user's language","call":"'Call' in the user's language","email":"'Send an email' in the user's language","story":"'Our story' in the user's language","contact":"'Contact' in the user's language"}}
+Rules: offers are the products or services the user named, one per item (\"weddings and portraits\" means two offers; up to 6); if they named none, return []. Always write a story and three reasons from what the user said. Never make up products, sales, prices or a business name, and never claim anything the user did not say (delivery, online booking, years in business, awards, who it is for). Use only facts the user gave; leave unknown contact fields empty and never invent reviews, ratings, awards or numbers. Theme: noir for food, luxury, salons, events; ivory for clinics, studios, portfolios, shops; ocean for tech, travel, fitness. Photo descriptions: subject, setting, light, mood, "editorial photograph". Write in the user's language.`;
+/* Before a first build KC reads the request like a designer at a first meeting: what is the business,
+   what is it called, what does it sell, how do customers reach it. Missing answers are asked, not guessed. */
+const CHECK=`Read a request for a website. Reply with ONLY one JSON object, no other text:
+{"kind":"the kind of business or website the user said (e.g. barber shop, cafe, wedding photographer), or empty","brand":"the name exactly as the user wrote it, or empty","offers":["each product or service the user named, in their words"],"contact":"phone, WhatsApp or email the user gave, or empty","city":"town or area the user gave, or empty","intro":"one short friendly line in the user's language saying you have a few questions before you design it","outro":"one short line in the user's language: answer in one message, or tell you to build it now with what they gave","questions":["short friendly questions, in the user's language, ONLY for what is missing: what kind of business it is, its name, what it sells or offers (with prices if they want prices shown), how customers should contact them, and where it is"]}
+Never guess or fill in anything the user did not write.`;
+const words=t=>String(t||"").toLowerCase().match(/[\p{L}\p{M}\p{N}]{3,}/gu)||[];
+const grounded=(v,said)=>{ const w=words(v), s=String(said||"").toLowerCase(); return !!w.length&&w.some(x=>s.includes(x)); };
+function check(o,said){
+  o=o&&typeof o==="object"?o:{}; said=String(said||"");
+  let brand=o.brand&&said.toLowerCase().includes(String(o.brand).toLowerCase().trim())?String(o.brand).trim():"";
+  /* "my shop" or "a cafe" says what it is, not what it is called. */
+  if(/^(my|our|the|a|an|your)\s/i.test(brand)||brand.toLowerCase()===String(o.kind||"").toLowerCase().trim()) brand="";
+  const offers=(Array.isArray(o.offers)?o.offers:[]).map(String).filter(x=>grounded(x,said));
+  const kind=String(o.kind||"").trim();
+  const missing=[!kind&&"kind",!brand&&"name",!offers.length&&"offers",!o.contact&&"contact"].filter(Boolean);
+  const qs=(Array.isArray(o.questions)?o.questions:[]).map(String).map(q=>q.trim()).filter(q=>q.length>3&&q.length<200).slice(0,5);
+  const T=(window.kcI18n&&window.kcI18n.t)||(x=>x), line=v=>typeof v==="string"&&v.trim().length>3&&v.length<240?v.trim():"";
+  const base={kind:"What kind of business or website is it? For example a cafe, salon, shop or portfolio.",name:"What is it called?",offers:"What do you sell or offer? Add prices if you want them on the site.",contact:"How should customers reach you: WhatsApp, phone or email?"};
+  return {kind,brand,offers,ask:!kind||!brand||!offers.length,missing,questions:qs.length?qs:missing.map(m=>T(base[m])),
+    intro:qs.length&&line(o.intro)||T("Before I design it, a few quick questions so the site is about your business, not guesses:"),
+    outro:qs.length&&line(o.outro)||T("Answer in one message, or tell me to build it now with what you have told me.")};
+}
 const esc=v=>String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 function parse(text){
   const t=String(text||""), i=t.indexOf("{"), j=t.lastIndexOf("}"); if(i<0||j<=i) return null;
-  try{ const o=JSON.parse(t.slice(i,j+1)); return o&&typeof o==="object"&&o.headline&&o.brand?o:null; }catch(e){ return null; }
+  try{ const o=JSON.parse(t.slice(i,j+1)); return o&&typeof o==="object"&&o.headline?o:null; }catch(e){ return null; }
 }
 function build(c,said){
   said=String(said||"");
   const th=["noir","ivory","ocean"].includes(c.theme)?c.theme:"noir";
-  const offers=(Array.isArray(c.offers)?c.offers:[]).slice(0,6);
+  const lang=/[\u0600-\u06FF]/.test(said)?(/[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06D2]/.test(said)?"ur":"ar"):/[\u0900-\u097F]/.test(said)?"hi":/[\u0A00-\u0A7F]/.test(said)?"pa":/[\u0980-\u09FF]/.test(said)?"bn":/[\u3040-\u30FF]/.test(said)?"ja":/[\u4E00-\u9FFF]/.test(said)?"zh":/[\u0400-\u04FF]/.test(said)?"ru":"en";
+  /* Button and label words in the visitor's language when the model leaves them out. */
+  const L={hi:["कीमत पूछें","WhatsApp पर संदेश भेजें","कॉल करें","ईमेल भेजें","हमारी कहानी","संपर्क"],ur:["قیمت کے لیے رابطہ کریں","WhatsApp پر پیغام بھیجیں","کال کریں","ای میل بھیجیں","ہماری کہانی","رابطہ"],ar:["السعر عند الطلب","راسلنا على واتساب","اتصل","أرسل بريدًا","قصتنا","تواصل"],pa:["ਕੀਮਤ ਪੁੱਛੋ","WhatsApp 'ਤੇ ਸੁਨੇਹਾ ਭੇਜੋ","ਕਾਲ ਕਰੋ","ਈਮੇਲ ਭੇਜੋ","ਸਾਡੀ ਕਹਾਣੀ","ਸੰਪਰਕ"],bn:["দাম জানতে যোগাযোগ করুন","WhatsApp-এ মেসেজ করুন","কল করুন","ইমেল পাঠান","আমাদের গল্প","যোগাযোগ"],ja:["価格はお問い合わせください","WhatsAppでメッセージ","電話する","メールを送る","私たちのストーリー","お問い合わせ"],zh:["价格请咨询","WhatsApp 留言","致电","发送邮件","我们的故事","联系"],ru:["Цена по запросу","Написать в WhatsApp","Позвонить","Написать на email","Наша история","Контакты"]}[lang];
+  const U=Object.assign({price:"Price on request",whatsapp:"Message on WhatsApp",call:"Call",email:"Send an email",story:"Our story",contact:"Contact"},
+    L?{price:L[0],whatsapp:L[1],call:L[2],email:L[3],story:L[4],contact:L[5]}:{},
+    ...[c.ui||{}].map(u=>Object.fromEntries(Object.entries(u).filter(([k,v])=>typeof v==="string"&&v.trim()&&v.length<40&&!/language/i.test(v)&&!(L&&/^[\x00-\x7F]*$/.test(v))))));
+  let offers=(Array.isArray(c.offers)?c.offers:[]).filter(o=>o&&grounded(o.title,said)).slice(0,6);
+  /* The model left out offers the user did name: use the names KC read from the request. */
+  if(!offers.length&&Array.isArray(c.named)) offers=c.named.slice(0,6).map(n=>({title:String(n).replace(/^./,x=>x.toUpperCase()),text:"",price:""}));
+  if(!c.brand||!said.toLowerCase().includes(String(c.brand).toLowerCase())) c.brand=c.kind?String(c.kind).replace(/^./,x=>x.toUpperCase()):"Your business";
   const reasons=(Array.isArray(c.reasons)?c.reasons:[]).filter(Boolean).slice(0,4);
   const words=(Array.isArray(c.marquee)&&c.marquee.length?c.marquee:[c.brand]).slice(0,6).map(esc);
   const ph=c.photos||{};
   const wa=String(c.whatsapp||"").replace(/\D/g,""), tel=String(c.phone||"").replace(/[^\d+]/g,""), mail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email||"")?c.email:"";
-  const links=[wa&&`<a class="btn btn-solid" href="https://wa.me/${wa}" target="_blank" rel="noopener">Message on WhatsApp</a>`,
-    tel&&`<a class="btn ${wa?"btn-glass":"btn-solid"}" href="tel:${tel}">Call ${esc(c.phone)}</a>`,
-    mail&&`<a class="btn ${wa||tel?"btn-glass":"btn-solid"}" href="mailto:${esc(mail)}">Send an email</a>`].filter(Boolean);
+  const links=[wa&&`<a class="btn btn-solid" href="https://wa.me/${wa}" target="_blank" rel="noopener">${esc(U.whatsapp)}</a>`,
+    tel&&`<a class="btn ${wa?"btn-glass":"btn-solid"}" href="tel:${tel}">${esc(U.call)} ${esc(c.phone)}</a>`,
+    mail&&`<a class="btn ${wa||tel?"btn-glass":"btn-solid"}" href="mailto:${esc(mail)}">${esc(U.email)}</a>`].filter(Boolean);
   const main=links.length?(wa?`https://wa.me/${wa}`:tel?`tel:${tel}`:`mailto:${mail}`):"#contact";
-  let h=html.replace('data-theme="noir"',`data-theme="${th}"`)
+  let h=html.replace('<html lang="en" data-theme="noir">',`<html lang="${lang}"${lang==="ar"||lang==="ur"?' dir="rtl"':""} data-theme="${th}">`)
    .replace(/<title>[^<]*<\/title>/,`<title>${esc(c.brand)}${c.eyebrow?" · "+esc(c.eyebrow):""}</title>`)
    .replace(/(name="description" content=")[^"]*/,"$1"+esc(c.seoDescription||c.lead))
    .replace(/(property="og:title" content=")[^"]*/,"$1"+esc(c.brand))
    .replace(/(property="og:description" content=")[^"]*/,"$1"+esc(c.seoDescription||c.lead))
       .replace('<a class="brand" href="#top">Your Brand</a>',`<a class="brand" href="#top">${esc(c.brand)}</a>`)
+   .replace('<a href="#story">Our story</a>',`<a href="#story">${esc(U.story)}</a>`).replace('<a href="#contact">Contact</a>',`<a href="#contact">${esc(U.contact)}</a>`)
    .replace('<a href="#offer">What we do</a>',`<a href="#offer">${esc(c.offerTitle||"What we do")}</a>`)
    .replace('<a class="btn btn-glass nav-cta" href="#contact">Get in touch</a>',`<a class="btn btn-glass nav-cta" href="#contact">${esc(c.cta||"Get in touch")}</a>`)
    .replace('Est. 2026 · Your city',esc(c.eyebrow||""))
@@ -302,9 +337,10 @@ function build(c,said){
    .replace('<a class="btn btn-glass" href="#offer">See what we do</a>',`<a class="btn btn-glass" href="#offer">${esc(c.offerTitle||"See more")}</a>`);
   h=h.replace(/<div class="track">[\s\S]*?<\/div><\/div>/,`<div class="track">\n    ${[...words,...words].map(w=>`<span>${w}</span>`).join("")}\n  </div></div>`);
   h=h.replace(/<div class="head reveal">\s*<p class="eyebrow">What we do<\/p>\s*<h2 class="title">[^<]*<\/h2>\s*<\/div>\s*<div class="cards">[\s\S]*?<\/div>\s*<\/section>/,
-    `<div class="head reveal">\n      <p class="eyebrow">${esc(c.offerTitle||"What we do")}</p>\n      <h2 class="title">${esc(c.offerTitle||"What we do")}</h2>\n    </div>\n    <div class="cards">\n${offers.map((o,i)=>`      <article class="card glow reveal"><span class="num">${String(i+1).padStart(2,"0")}</span><h3>${esc(o.title)}</h3><p>${esc(o.text)}</p><b class="price">${esc(o.price&&(!/\d/.test(o.price)||(o.price.match(/\d+(?:[.,]\d+)?/g)||[]).every(n=>said.includes(n)))?o.price:"Price on request")}</b></article>`).join("\n")}\n    </div>\n  </section>`);
+    `<div class="head reveal">\n      <p class="eyebrow">${esc(c.offerTitle||"What we do")}</p>\n      <h2 class="title">${esc(c.offerTitle||"What we do")}</h2>\n    </div>\n    <div class="cards">\n${offers.map((o,i)=>`      <article class="card glow reveal"><span class="num">${String(i+1).padStart(2,"0")}</span><h3>${esc(o.title)}</h3>${o.text?`<p>${esc(o.text)}</p>`:""}<b class="price">${esc(o.price&&(/\d/.test(o.price)?(o.price.match(/\d+(?:[.,]\d+)?/g)||[]).every(n=>said.includes(n)):grounded(o.price,said))?o.price:U.price)}</b></article>`).join("\n")}\n    </div>\n  </section>`);
+  if(!offers.length) h=h.replace(/\s*<section id="offer"[\s\S]*?<\/section>/,"").replace(/\s*<a href="#offer">[^<]*<\/a>/,"").replace(/\s*<a class="btn btn-glass" href="#offer">[^<]*<\/a>/,"").replace('href="#offer" aria-label="Scroll down"','href="#story" aria-label="Scroll down"');
   h=h.replace('<figure class="media reveal"><div class="ph" role="img" aria-label="Photo"></div></figure>',`<figure class="media reveal"><div class="ph" role="img" aria-label="${esc(ph.story||c.brand)}"></div></figure>`)
-   .replace('<p class="eyebrow">Our story</p>\n      <h2 class="title">Why we started</h2>\n      <p>Tell the real story in two or three short sentences. People buy from people.</p>',`<p class="eyebrow">Our story</p>\n      <h2 class="title">${esc(c.storyTitle||"Our story")}</h2>\n      <p>${esc(c.story)}</p>`)
+   .replace('<p class="eyebrow">Our story</p>\n      <h2 class="title">Why we started</h2>\n      <p>Tell the real story in two or three short sentences. People buy from people.</p>',`<p class="eyebrow">${esc(U.story)}</p>\n      <h2 class="title">${esc(c.storyTitle||U.story)}</h2>${c.story?`\n      <p>${esc(c.story)}</p>`:""}`)
    .replace(/<ul class="ticks">[\s\S]*?<\/ul>/,reasons.length?`<ul class="ticks">${reasons.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:"");
   /* No photos yet: leave the gallery out rather than show empty frames. It comes back when the user sends photos. */
   h=h.replace(/\s*<section id="gallery"[\s\S]*?<\/section>/,"").replace(/\s*<a href="#gallery">Gallery<\/a>/,"");
@@ -315,7 +351,7 @@ function build(c,said){
   return {"index.html":h,"style.css":css,"app.js":js};
 }
 
-window.kcSiteStarter={files:function(){ return {"index.html":html,"style.css":css,"app.js":js}; },brief:brief,ask:ASK,parse:parse,build:build,
+window.kcSiteStarter={files:function(){ return {"index.html":html,"style.css":css,"app.js":js}; },brief:brief,ask:ASK,check:CHECK,review:check,parse:parse,build:build,json:function(t){ t=String(t||""); const i=t.indexOf("{"), j=t.lastIndexOf("}"); if(i<0||j<=i) return null; try{ return JSON.parse(t.slice(i,j+1)); }catch(e){ return null; } },
   /* A website request: the words people use when they want a site, page or shop online. */
-  wants:function(t){ return /\b(web ?site|site|landing|home ?page|web ?page|portfolio|online (shop|store)|page for my|business page|restaurant|cafe|salon|shop)\b/i.test(t||"")&&!/\b(game|quiz|to-?do|calculator|app that)\b/i.test(t||""); }};
+  wants:function(t){ return (/\b(web ?site|site|landing|home ?page|web ?page|portfolio|online (shop|store)|page for my|business page|restaurant|cafe|salon|shop|sitio web|página web|site web|webseite|situs)\b/i.test(t||"")||/(сайт|вебсайт|वेबसाइट|ویب ?سائٹ|ਵੈੱਬਸਾਈਟ|ওয়েবসাইট|موقع|网站|網站|ウェブサイト|ホームページ)/.test(t||""))&&!/\b(game|quiz|to-?do|calculator|app that)\b/i.test(t||""); }};
 })();
