@@ -338,7 +338,7 @@
     if (/^\s*(?:how|what|why|when|where|which|who|explain|describe|tell me about|is|are|does|do|should|can you tell)\b/.test(low) &&
         !new RegExp(`\\b${MAKE}\\b`).test(low))
       return { tool: "chat" };
-    if (REF.test(low) && USES_EXISTING.test(low) && !objectOf(low, "(?:pdf|xlsx|csv|docx)"))
+    if (REF.test(low) && USES_EXISTING.test(low) && !objectOf(low, "(?:pdf|xlsx|csv|docx|word\\s+(?:document|doc|file)|excel|spread ?sheet|pptx|power ?point|slides?|presentation)"))
       return { tool: "chat" };
 
     // A CV, résumé or cover letter is a document even when the verb is "redesign" or "upgrade".
@@ -782,7 +782,14 @@
   }
   const IMAGE_SKILL = "You write prompts for image models. Turn the user's request into ONE detailed prompt in English. Keep their subject, their style and any words they want shown, exactly. Add what a top photographer or designer would decide: subject details, setting, composition and camera angle, lighting, colour palette, mood, and the medium (for photos: camera and lens; otherwise the art style they asked for, or the best one for the job). No text in the image unless they asked for it. Under 90 words. Reply with the prompt only, no quotes, no preamble.";
 
-  const api = { pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, blocks, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
+  /* A short file name people can read: letters of any language kept, cut at a word, 40 characters at most. */
+  function fileName(s) {
+    let n = String(s || "").normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").toLowerCase();
+    if (n.length > 40) { n = n.slice(0, 41); const cut = n.lastIndexOf("-"); n = cut > 15 ? n.slice(0, cut) : n.slice(0, 40); }
+    n = n.replace(/-+$/, ""); while (/.-(?:and|or|the|of|for|with|a|an|to|in|on|at|by|&)$/.test(n)) n = n.replace(/-[^-]+$/, "");
+    return n || "document";
+  }
+  const api = { fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, blocks, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.KCTools = api;
 })(typeof window !== "undefined" ? window : globalThis);
