@@ -251,14 +251,70 @@ document.querySelectorAll(".glow").forEach(function(c){
 - New websites start from the KC Motion starter already in the project: index.html, style.css and app.js. Keep style.css and app.js (they hold the look and the motion). Rewrite index.html with the user's real content using the same classes: .nav, .hero with .display.split headline, .marquee, .section, .cards/.card.glow, .split-row, .gallery, .band, .foot, and .reveal on blocks that should fade in. Add or remove sections to fit the business. Only edit style.css to change the theme tokens or add a few rules; never replace it with a plain stylesheet.
 - Pick the theme on <html data-theme="...">: "noir" (dark, gold; luxury, restaurants, salons, events), "ivory" (light, calm; clinics, studios, portfolios, shops), "ocean" (dark, teal; tech, travel, fitness). To use brand colours, change --accent, --a1, --a2 and --a3 in that theme.
 - Copy: short, specific and human. A headline of 4 to 9 words. No lorem ipsum, no "Welcome to our website", no invented reviews, ratings, awards or numbers. Write "Price on request" if you do not know a price, and say so in your summary.
-- Photos: put real images on .ph blocks with style="background-image:url(...)", or an <img class="hero-img"> as the first child of .hero. Use photos the user gave, or generated ones: https://image.pollinations.ai/prompt/<url-encoded description>?width=1200&height=1500&nologo=true. Describe photos precisely (subject, light, mood, "editorial photo").
+- Photos: use only photos the user gave (as files in the project) on .ph blocks with style="background-image:url(file)", or an <img class="hero-img"> as the first child of .hero. Never link to image.pollinations.ai or any free image generator: visitors would see a "limit reached" picture. Without photos, keep the designed colour blocks.
 - Contact: real links only. WhatsApp as https://wa.me/<number with country code>, phone as tel:, email as mailto:. Ask for details you do not have instead of inventing them.
 - It must work on a phone first: test the menu, nothing wider than the screen, buttons at least 44px tall.`;
+  const ASK = `You write the content for a small business website. Reply with ONLY one JSON object, no other text:
+{"theme":"noir|ivory|ocean","brand":"name","eyebrow":"short line, e.g. Specialty coffee \xB7 Leeds","headline":"4 to 9 words, specific and vivid, never 'Welcome to'","lead":"one or two sentences: what, who for, why different","cta":"main button text, 1 to 3 words","offerTitle":"section title","offers":[{"title":"","text":"one honest line","price":"only a price the user wrote, otherwise exactly 'Price on request'"}],"storyTitle":"","story":"two or three sentences","reasons":["","",""],"marquee":["4 to 6 short words or phrases"],"photos":{"hero":"precise photo description","story":"","gallery":["","","",""]},"contactTitle":"","contactText":"","whatsapp":"digits with country code or empty","phone":"","email":"","address":"","hours":"","seoDescription":"under 155 characters"}
+Rules: 3 offers. Use only facts the user gave; leave unknown contact fields empty and never invent reviews, ratings, awards or numbers. Theme: noir for food, luxury, salons, events; ivory for clinics, studios, portfolios, shops; ocean for tech, travel, fitness. Photo descriptions: subject, setting, light, mood, "editorial photograph". Write in the user's language.`;
+  const esc = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  function parse(text) {
+    const t = String(text || ""), i = t.indexOf("{"), j = t.lastIndexOf("}");
+    if (i < 0 || j <= i) return null;
+    try {
+      const o = JSON.parse(t.slice(i, j + 1));
+      return o && typeof o === "object" && o.headline && o.brand ? o : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function build(c, said) {
+    said = String(said || "");
+    const th = ["noir", "ivory", "ocean"].includes(c.theme) ? c.theme : "noir";
+    const offers = (Array.isArray(c.offers) ? c.offers : []).slice(0, 6);
+    const reasons = (Array.isArray(c.reasons) ? c.reasons : []).filter(Boolean).slice(0, 4);
+    const words = (Array.isArray(c.marquee) && c.marquee.length ? c.marquee : [c.brand]).slice(0, 6).map(esc);
+    const ph = c.photos || {};
+    const wa = String(c.whatsapp || "").replace(/\D/g, ""), tel = String(c.phone || "").replace(/[^\d+]/g, ""), mail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email || "") ? c.email : "";
+    const links = [
+      wa && `<a class="btn btn-solid" href="https://wa.me/${wa}" target="_blank" rel="noopener">Message on WhatsApp</a>`,
+      tel && `<a class="btn ${wa ? "btn-glass" : "btn-solid"}" href="tel:${tel}">Call ${esc(c.phone)}</a>`,
+      mail && `<a class="btn ${wa || tel ? "btn-glass" : "btn-solid"}" href="mailto:${esc(mail)}">Send an email</a>`
+    ].filter(Boolean);
+    const main = links.length ? wa ? `https://wa.me/${wa}` : tel ? `tel:${tel}` : `mailto:${mail}` : "#contact";
+    let h = html.replace('data-theme="noir"', `data-theme="${th}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(c.brand)}${c.eyebrow ? " \xB7 " + esc(c.eyebrow) : ""}</title>`).replace(/(name="description" content=")[^"]*/, "$1" + esc(c.seoDescription || c.lead)).replace(/(property="og:title" content=")[^"]*/, "$1" + esc(c.brand)).replace(/(property="og:description" content=")[^"]*/, "$1" + esc(c.seoDescription || c.lead)).replace('<a class="brand" href="#top">Your Brand</a>', `<a class="brand" href="#top">${esc(c.brand)}</a>`).replace('<a href="#offer">What we do</a>', `<a href="#offer">${esc(c.offerTitle || "What we do")}</a>`).replace('<a class="btn btn-glass nav-cta" href="#contact">Get in touch</a>', `<a class="btn btn-glass nav-cta" href="#contact">${esc(c.cta || "Get in touch")}</a>`).replace("Est. 2026 \xB7 Your city", esc(c.eyebrow || "")).replace("Crafted for people who notice the details", esc(c.headline)).replace("One or two sentences that say what you offer, who it is for, and why it feels different.", esc(c.lead)).replace('<a class="btn btn-solid" href="#contact">Book now</a>', `<a class="btn btn-solid" href="${main}"${wa ? ' target="_blank" rel="noopener"' : ""}>${esc(c.cta || "Get in touch")}</a>`).replace('<a class="btn btn-glass" href="#offer">See what we do</a>', `<a class="btn btn-glass" href="#offer">${esc(c.offerTitle || "See more")}</a>`);
+    h = h.replace(/<div class="track">[\s\S]*?<\/div><\/div>/, `<div class="track">
+    ${[...words, ...words].map((w) => `<span>${w}</span>`).join("")}
+  </div></div>`);
+    h = h.replace(
+      /<div class="head reveal">\s*<p class="eyebrow">What we do<\/p>\s*<h2 class="title">[^<]*<\/h2>\s*<\/div>\s*<div class="cards">[\s\S]*?<\/div>\s*<\/section>/,
+      `<div class="head reveal">
+      <p class="eyebrow">${esc(c.offerTitle || "What we do")}</p>
+      <h2 class="title">${esc(c.offerTitle || "What we do")}</h2>
+    </div>
+    <div class="cards">
+${offers.map((o, i) => `      <article class="card glow reveal"><span class="num">${String(i + 1).padStart(2, "0")}</span><h3>${esc(o.title)}</h3><p>${esc(o.text)}</p><b class="price">${esc(o.price && (!/\d/.test(o.price) || (o.price.match(/\d+(?:[.,]\d+)?/g) || []).every((n) => said.includes(n))) ? o.price : "Price on request")}</b></article>`).join("\n")}
+    </div>
+  </section>`
+    );
+    h = h.replace('<figure class="media reveal"><div class="ph" role="img" aria-label="Photo"></div></figure>', `<figure class="media reveal"><div class="ph" role="img" aria-label="${esc(ph.story || c.brand)}"></div></figure>`).replace('<p class="eyebrow">Our story</p>\n      <h2 class="title">Why we started</h2>\n      <p>Tell the real story in two or three short sentences. People buy from people.</p>', `<p class="eyebrow">Our story</p>
+      <h2 class="title">${esc(c.storyTitle || "Our story")}</h2>
+      <p>${esc(c.story)}</p>`).replace(/<ul class="ticks">[\s\S]*?<\/ul>/, reasons.length ? `<ul class="ticks">${reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : "");
+    h = h.replace(/\s*<section id="gallery"[\s\S]*?<\/section>/, "").replace(/\s*<a href="#gallery">Gallery<\/a>/, "");
+    h = h.replace('<h2 class="display sm">Ready when you are</h2>\n    <p class="lead">Message us and we usually reply the same day.</p>', `<h2 class="display sm">${esc(c.contactTitle || "Get in touch")}</h2>
+    <p class="lead">${esc(c.contactText || "")}</p>`).replace(/<div class="cta">\s*<a class="btn btn-solid" href="https:\/\/wa\.me\/"[\s\S]*?<\/div>/, links.length ? `<div class="cta">
+      ${links.join("\n      ")}
+    </div>` : "").replace("<span>Your address \xB7 Opening hours</span>", `<span>${[c.address, c.hours].filter(Boolean).map(esc).join(" \xB7 ")}</span>`).replace("<span data-year></span> Your Brand</span>", `<span data-year></span> ${esc(c.brand)}</span>`);
+    return { "index.html": h, "style.css": css, "app.js": js };
+  }
   window.kcSiteStarter = {
     files: function() {
       return { "index.html": html, "style.css": css, "app.js": js };
     },
     brief,
+    ask: ASK,
+    parse,
+    build,
     /* A website request: the words people use when they want a site, page or shop online. */
     wants: function(t) {
       return /\b(web ?site|site|landing|home ?page|web ?page|portfolio|online (shop|store)|page for my|business page|restaurant|cafe|salon|shop)\b/i.test(t || "") && !/\b(game|quiz|to-?do|calculator|app that)\b/i.test(t || "");
