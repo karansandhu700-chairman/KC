@@ -2,6 +2,7 @@
 
 > Saved plans A–D (waiting for "do it"): see docs/plans/kc-plans-a-to-d.md
 > Second opinion and corrections (Plan E): see docs/plans/kc-plan-e-second-opinion.md
+> Device Studio and new ideas (Plan F): see docs/plans/kc-plan-f-device-studio-and-new-ideas.md
 
 
 The one file to read first. Updated at every step: what was done, an honest verdict, and what is next.
