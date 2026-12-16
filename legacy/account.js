@@ -55,13 +55,14 @@
     return j;
   }
   function context() {
-    let plan = "free", until = "";
+    let plan = "free", until = "", lic = "";
     try {
       const p = JSON.parse(localStorage.getItem("kc-plan-v1") || "{}");
       if (p.pro) {
         plan = p.licYear ? "year" : p.licUntil ? "month" : "life";
         until = p.licUntil || "";
       }
+      lic = p.lic || "";
     } catch (e) {
     }
     const lang = (document.documentElement.lang || navigator.language || "").slice(0, 12);
@@ -76,7 +77,7 @@
       tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     } catch (e) {
     }
-    return { plan, until, lang, country, tz };
+    return { plan, until, lic, lang, country, tz };
   }
   const css = document.createElement("style");
   css.textContent = `

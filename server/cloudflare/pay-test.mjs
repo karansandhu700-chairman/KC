@@ -28,3 +28,14 @@ r=await call({action:'pendingPayments',session:own}); const bid=r.claims[0].id;
 r=await call({action:'rejectPayment',session:own,id:bid}); ok(r.ok,'owner rejects a payment that never arrived');
 u=db.prepare("SELECT plan FROM users WHERE email='bad@x.com'").get(); ok(u.plan==='Free','rejected: Pro is switched off');
 r=await call({action:'claimPayment',session:bad,plan:'month'}); ok(!r.ok,'a rejected customer cannot just claim again');
+/* Security: the server gives Pro (and KC's paid AI) only for a licence it can check. */
+{ const fresh=await signup('fresh@x.com');
+  await call({action:'ping',session:fresh,plan:'year',until:'2099-01-01'});
+  let u=db.prepare("SELECT plan FROM users WHERE email='fresh@x.com'").get(); ok(u.plan==='Free','claiming Pro in a ping without a licence keeps the account Free');
+  const other=db.prepare("SELECT code FROM licences WHERE email='cus@x.com' ORDER BY created_at DESC").get().code;
+  await call({action:'ping',session:fresh,lic:other}); u=db.prepare("SELECT plan FROM users WHERE email='fresh@x.com'").get(); ok(u.plan==='Free','someone else\'s licence code does not give Pro');
+  await call({action:'ping',session:fresh,lic:other.slice(0,-4)+'AAAA'}); u=db.prepare("SELECT plan FROM users WHERE email='fresh@x.com'").get(); ok(u.plan==='Free','a forged code does not give Pro');
+  await call({action:'ping',session:cus,lic:other}); u=db.prepare("SELECT plan,pro_until FROM users WHERE email='cus@x.com'").get(); ok(/Pro/.test(u.plan)&&days(u.pro_until)>=30,'the owner of a real licence keeps Pro');
+  r=await call({action:'login',email:'fresh@x.com',password:'Blue-river-77',plan:'year',until:'2099-01-01'}); u=db.prepare("SELECT plan FROM users WHERE email='fresh@x.com'").get(); ok(u.plan==='Free','signing in while claiming Pro keeps the account Free');
+  r=await call({action:'login',email:'cus@x.com',password:'Blue-river-77'}); u=db.prepare("SELECT plan FROM users WHERE email='cus@x.com'").get(); ok(/Pro/.test(u.plan),'signing in again does not take away Pro that was paid for');
+}

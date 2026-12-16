@@ -63,3 +63,8 @@ CREATE TABLE IF NOT EXISTS app_errors (
   status TEXT NOT NULL DEFAULT 'open'
 );
 CREATE INDEX IF NOT EXISTS ae_status ON app_errors(status, last_at);
+
+-- Stripe subscriptions: renew automatically each month or year; cancel any time in the billing page.
+CREATE TABLE IF NOT EXISTS stripe_subs (email TEXT PRIMARY KEY, customer TEXT, subscription TEXT, plan TEXT, status TEXT, updated_at INTEGER);
+CREATE INDEX IF NOT EXISTS stripe_subs_customer ON stripe_subs(customer);
+CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, at INTEGER);

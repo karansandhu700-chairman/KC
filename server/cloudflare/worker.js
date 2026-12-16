@@ -159,7 +159,10 @@ const ACTIONS = {
   },
   async ping(q, env) {
     const u = await session(env, q.session);
-    await env.DB.prepare("UPDATE users SET last_active=?, plan=?, pro_until=? WHERE id=?").bind(now(), plan(q), String(q.until || ""), u.id).run();
+    /* The plan comes only from a licence code the server can check, never from what the app says. */
+    const lic = await licencePlan(env, q.lic, u.email);
+    if (lic) await env.DB.prepare("UPDATE users SET last_active=?, plan=?, pro_until=? WHERE id=?").bind(now(), lic.plan, lic.until, u.id).run();
+    else await env.DB.prepare("UPDATE users SET last_active=? WHERE id=?").bind(now(), u.id).run();
     return { ok: true, owner: isOwner(env, u.email) };
   },
   async errors(q, env) {
@@ -274,35 +277,59 @@ const ACTIONS = {
     await env.DB.prepare("UPDATE users SET plan='Free', pro_until=NULL WHERE email=?").bind(claim.email).run();
     return { ok: true };
   },
-  /* Stripe Checkout: creates a session, returns a URL the app opens in a new tab. */
+  /* Which ways to pay are switched on (the app shows the card button only when Stripe is fully set up). */
+  async payConfig(q, env) {
+    const pp = AI_PROVIDERS[String(env.PRO_PROVIDER || "openrouter")];
+    return { ok: true, card: !!(env.STRIPE_SECRET && env.STRIPE_WEBHOOK), proAI: !!(pp && env[pp.envKey] && env.PRO_MODEL), proLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || 60) };
+  },
+  /* Stripe Checkout as a subscription: card, Apple Pay, Google Pay. It renews by itself each month or year
+     until the customer cancels, and every renewal extends Pro automatically (see the webhook). Money goes to the
+     owner's Stripe account. Monthly or yearly only: there is no lifetime plan. */
   async checkout(q, env) {
-    if (!env.STRIPE_SECRET) throw new Error("Payments are not set up yet.");
-    const u = await session(env, q.session);
+    if (!env.STRIPE_SECRET || !env.STRIPE_WEBHOOK) throw new Error("Payments are not set up yet.");
+    const u = await session(env, q.session); await stripeTables(env);
     const plan = q.plan === "year" ? "year" : "month";
-    const prices = { month: { usd: 500, inr: 29900, eur: 500, gbp: 400, aed: 1900 },
-                     year:  { usd: 4900, inr: 299900, eur: 4900, gbp: 3900, aed: 17900 } };
     const cur = (q.cur || "usd").toLowerCase();
-    const amount = (prices[plan] || prices.month)[cur] || prices[plan].usd;
-    const currency = ["usd","inr","eur","gbp","aed"].includes(cur) ? cur : "usd";
-    const origin = String(q.origin || "https://kc-app.pages.dev");
+    const currency = Object.keys(PRICES.month).includes(cur) ? cur : "usd";
+    const amount = PRICES[plan][currency];
+    const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
+    const origin = allowed.includes(String(q.origin || "")) ? String(q.origin) : (allowed[0] || "https://karansandhu700-chairman.github.io");
+    const back = origin.replace(/\/$/, "") + (/github\.io$/.test(origin) ? "/key-chat/" : "/");
     const params = new URLSearchParams();
-    params.set("mode", "payment");
-    params.set("success_url", origin + "/?paid=1");
-    params.set("cancel_url", origin + "/?paid=0");
+    params.set("mode", "subscription");
+    params.set("success_url", back + "?paid=1");
+    params.set("cancel_url", back + "?paid=0");
     params.set("line_items[0][price_data][currency]", currency);
     params.set("line_items[0][price_data][unit_amount]", String(amount));
+    params.set("line_items[0][price_data][recurring][interval]", plan);
     params.set("line_items[0][price_data][product_data][name]", "KC Pro " + (plan === "year" ? "Yearly" : "Monthly"));
     params.set("line_items[0][quantity]", "1");
-    params.set("customer_email", u.email);
+    params.set("client_reference_id", u.id);
     params.set("metadata[email]", u.email);
     params.set("metadata[plan]", plan);
-    const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST", body: params.toString(),
-      headers: { "Authorization": "Basic " + btoa(env.STRIPE_SECRET + ":"), "Content-Type": "application/x-www-form-urlencoded" }
-    });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error?.message || "Stripe error");
+    params.set("subscription_data[metadata][email]", u.email);
+    params.set("subscription_data[metadata][plan]", plan);
+    const sub = await env.DB.prepare("SELECT customer FROM stripe_subs WHERE email=?").bind(u.email).first();
+    if (sub?.customer) params.set("customer", sub.customer); else params.set("customer_email", u.email);
+    const j = await stripe(env, "/v1/checkout/sessions", params);
     return { ok: true, url: j.url };
+  },
+  /* The customer's own Stripe page: change card, see receipts, cancel. */
+  async billingPortal(q, env) {
+    if (!env.STRIPE_SECRET) throw new Error("Payments are not set up yet.");
+    const u = await session(env, q.session); await stripeTables(env);
+    const sub = await env.DB.prepare("SELECT customer FROM stripe_subs WHERE email=?").bind(u.email).first();
+    if (!sub?.customer) throw new Error("There is no card subscription on this account.");
+    const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
+    const origin = allowed.includes(String(q.origin || "")) ? String(q.origin) : (allowed[0] || "https://karansandhu700-chairman.github.io");
+    const params = new URLSearchParams({ customer: sub.customer, return_url: origin.replace(/\/$/, "") + (/github\.io$/.test(origin) ? "/key-chat/" : "/") });
+    const j = await stripe(env, "/v1/billing_portal/sessions", params);
+    return { ok: true, url: j.url };
+  },
+  async subscription(q, env) {
+    const u = await session(env, q.session); await stripeTables(env);
+    const sub = await env.DB.prepare("SELECT plan,status FROM stripe_subs WHERE email=?").bind(u.email).first();
+    return { ok: true, sub: sub || null };
   },
   /* Poll: after payment, the app checks if a licence code is ready. */
   async getLicence(q, env) {
@@ -317,12 +344,13 @@ const HEAD = ["Email", "Name", "Country", "Language", "Time zone", "Signed up", 
 const rowOf = r => [r.email, r.name || "", r.country || "", r.lang || "", r.tz || "", r.created_at, r.last_active, r.plan || "Free", r.pro_until || "", r.signin || "", r.status || "Active"];
 
 async function signedIn(env, email, name, method, q) {
-  const t = now(), id = await sha("user:" + email);
+  const t = now(), id = await sha("user:" + email), lic = await licencePlan(env, q.lic, email);
   await env.DB.prepare(`INSERT INTO users(id,email,name,country,lang,tz,plan,pro_until,signin,created_at,last_active,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,'Active')
     ON CONFLICT(email) DO UPDATE SET name=COALESCE(NULLIF(excluded.name,''),users.name), country=COALESCE(NULLIF(excluded.country,''),users.country),
-    lang=COALESCE(NULLIF(excluded.lang,''),users.lang), tz=COALESCE(NULLIF(excluded.tz,''),users.tz), plan=excluded.plan, pro_until=excluded.pro_until,
+    lang=COALESCE(NULLIF(excluded.lang,''),users.lang), tz=COALESCE(NULLIF(excluded.tz,''),users.tz),
+    plan=CASE WHEN ?12 THEN excluded.plan ELSE COALESCE(users.plan,'Free') END, pro_until=CASE WHEN ?12 THEN excluded.pro_until ELSE users.pro_until END,
     signin=excluded.signin, last_active=excluded.last_active, status='Active'`)
-    .bind(id, email, name, String(q.country || "").slice(0, 40), String(q.lang || "").slice(0, 12), String(q.tz || "").slice(0, 40), plan(q), String(q.until || ""), method, t, t).run();
+    .bind(id, email, name, String(q.country || "").slice(0, 40), String(q.lang || "").slice(0, 12), String(q.tz || "").slice(0, 40), lic ? lic.plan : "Free", lic ? lic.until : "", method, t, t, lic ? 1 : 0).run();
   return { ok: true, session: await makeSession(env, id, email), email, name, owner: isOwner(env, email) };
 }
 async function makeSession(env, id, email) {
@@ -356,7 +384,6 @@ async function pwHash(env, pw, saltHex) {
 const randHex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, "0")).join("");
 function recoveryCode() { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c = ""; for (const x of crypto.getRandomValues(new Uint8Array(16))) c += A[x % 32]; return c.match(/.{4}/g).join("-"); }
 const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-const plan = q => q.plan === "year" ? "Pro yearly" : q.plan === "month" ? "Pro monthly" : q.plan === "life" ? "Pro lifetime" : "Free";
 const now = () => new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
 
 async function hmac(secret, s) {
@@ -368,7 +395,25 @@ function b64url(u8) { let s = ""; u8.forEach(c => s += String.fromCharCode(c)); 
 function unb64url(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
 function b64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(s); }
 
-/* ---------- Stripe webhook: payment completed → auto-generate licence ---------- */
+const PRICES = { month: { usd: 500, inr: 29900, eur: 500, gbp: 400, aed: 1900 },
+                 year:  { usd: 4900, inr: 299900, eur: 4900, gbp: 3900, aed: 17900 } };
+/* The Stripe tables are made on first use too, so payments work even if the database step of a deploy was skipped. */
+let stripeTablesReady = false;
+async function stripeTables(env) {
+  if (stripeTablesReady) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS stripe_subs (email TEXT PRIMARY KEY, customer TEXT, subscription TEXT, plan TEXT, status TEXT, updated_at INTEGER)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS stripe_subs_customer ON stripe_subs(customer)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, at INTEGER)").run();
+  stripeTablesReady = true;
+}
+async function stripe(env, path, params) {
+  const r = await fetch("https://api.stripe.com" + path, { method: "POST", body: params.toString(),
+    headers: { "Authorization": "Basic " + btoa(env.STRIPE_SECRET + ":"), "Content-Type": "application/x-www-form-urlencoded" } });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message || "Stripe error");
+  return j;
+}
+/* ---------- Stripe webhook: first payment, every renewal, failed card, cancellation ---------- */
 async function stripeWebhook(req, env, cors) {
   const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
   if (!env.STRIPE_SECRET || !env.STRIPE_WEBHOOK) return out({ ok: false, error: "Not configured" }, 500);
@@ -376,30 +421,52 @@ async function stripeWebhook(req, env, cors) {
   const sig = req.headers.get("Stripe-Signature") || "";
   const event = await verifyStripeSignature(body, sig, env.STRIPE_WEBHOOK);
   if (!event) return out({ ok: false, error: "Bad signature" }, 400);
-  if (event.type === "checkout.session.completed") {
-    const s = event.data.object;
-    if (s.payment_status === "paid") {
-      const email = cleanEmail(s.metadata?.email || s.customer_email || "");
-      const plan = s.metadata?.plan === "year" ? "year" : "month";
-      const code = await signLicence(env, email, plan);
-      const t = Date.now();
-      await env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)")
-        .bind(email, code, plan, s.id, t).run();
-      await env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?")
-        .bind(plan === "year" ? "Pro yearly" : "Pro monthly", licExpiry(plan), now(), email).run();
-    }
+  await stripeTables(env);
+  /* Stripe may send the same event more than once: handle each one once. */
+  if (await env.DB.prepare("SELECT 1 FROM stripe_events WHERE id=?").bind(event.id).first()) return out({ ok: true, duplicate: true });
+  const o = event.data.object, t = Date.now();
+  const grant = async (email, plan, ref) => {
+    /* The licence runs a little past the billing date, so a renewal that arrives a day late never cuts Pro off. */
+    const code = await signLicence(env, email, plan, plan === "year" ? 369 : 34);
+    const until = new Date(Date.now() + (plan === "year" ? 369 : 34) * 864e5).toISOString().slice(0, 10);
+    await env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)").bind(email, code, plan, ref, t).run();
+    await env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?")
+      .bind(plan === "year" ? "Pro yearly" : "Pro monthly", until, now(), email).run();
+  };
+  const setSub = (email, customer, subscription, plan, status) => env.DB.prepare(`INSERT INTO stripe_subs(email,customer,subscription,plan,status,updated_at) VALUES(?,?,?,?,?,?)
+    ON CONFLICT(email) DO UPDATE SET customer=COALESCE(excluded.customer,stripe_subs.customer), subscription=COALESCE(excluded.subscription,stripe_subs.subscription),
+    plan=COALESCE(excluded.plan,stripe_subs.plan), status=excluded.status, updated_at=excluded.updated_at`).bind(email, customer, subscription, plan, status, t).run();
+  const byCustomer = c => c ? env.DB.prepare("SELECT * FROM stripe_subs WHERE customer=?").bind(c).first() : null;
+
+  if (event.type === "checkout.session.completed" && o.payment_status === "paid") {
+    const email = cleanEmail(o.metadata?.email || o.customer_details?.email || o.customer_email || "");
+    const plan = o.metadata?.plan === "year" ? "year" : "month";
+    await grant(email, plan, o.id);
+    if (o.mode === "subscription") await setSub(email, o.customer || null, o.subscription || null, plan, "active");
+  } else if (event.type === "invoice.paid" && o.billing_reason === "subscription_cycle") {
+    /* A renewal: Stripe charged the card again, so Pro runs for another month or year. */
+    const sub = await byCustomer(o.customer);
+    const email = sub?.email || (o.customer_email ? cleanEmail(o.customer_email) : "");
+    if (email) { const plan = sub?.plan === "year" ? "year" : "month"; await grant(email, plan, o.id); await setSub(email, o.customer, o.subscription || null, plan, "active"); }
+  } else if (event.type === "invoice.payment_failed") {
+    /* Stripe retries the card by itself and emails the customer; Pro stays on until the paid period ends. */
+    const sub = await byCustomer(o.customer); if (sub) await setSub(sub.email, null, null, null, "past_due");
+  } else if (event.type === "customer.subscription.deleted") {
+    /* Cancelled: nothing more is charged. Pro stays on to the end of what was paid for, then the licence runs out by itself. */
+    const sub = await byCustomer(o.customer); if (sub) await setSub(sub.email, null, null, null, "canceled");
   }
+  await env.DB.prepare("INSERT INTO stripe_events(id,at) VALUES(?,?)").bind(event.id, t).run();
   return out({ ok: true, received: true });
 }
 async function verifyStripeSignature(body, sigHeader, secret) {
-  const parts = Object.fromEntries(sigHeader.split(",").map(p => { const [k, v] = p.split("="); return [k, v]; }));
-  const t = parts.t, v1 = parts.v1;
-  if (!t || !v1) return null;
+  const pairs = sigHeader.split(",").map(p => { const i = p.indexOf("="); return [p.slice(0, i).trim(), p.slice(i + 1).trim()]; });
+  const t = (pairs.find(p => p[0] === "t") || [])[1], v1s = pairs.filter(p => p[0] === "v1").map(p => p[1]);
+  if (!t || !v1s.length) return null;
   if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return null;
   const payload = t + "." + body;
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = [...new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(payload)))].map(b => b.toString(16).padStart(2, "0")).join("");
-  return sig === v1 ? JSON.parse(body) : null;
+  return v1s.includes(sig) ? JSON.parse(body) : null;
 }
 async function signLicence(env, email, plan, days) {
   if (!env.LIC_PRIVATE_KEY) throw new Error("Licence key not configured");
@@ -411,6 +478,21 @@ async function signLicence(env, email, plan, days) {
   const pl = b64url(enc.encode(JSON.stringify(payload)));
   const sig = b64url(new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(pl))));
   return "KC-" + pl + "." + sig;
+}
+/* Checks a licence code with the public half of the licence key. Returns the plan only when the code
+   is genuine, belongs to this email and has not run out. */
+async function licencePlan(env, code, email) {
+  try {
+    const m = /^KC-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(code || "").replace(/\s+/g, ""));
+    if (!m || !env.LIC_PRIVATE_KEY) return null;
+    const { kty, crv, x, y } = JSON.parse(env.LIC_PRIVATE_KEY);
+    const key = await crypto.subtle.importKey("jwk", { kty, crv, x, y }, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    if (!await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, unb64url(m[2]), enc.encode(m[1]))) return null;
+    const p = JSON.parse(new TextDecoder().decode(unb64url(m[1])));
+    if (!p || p.t !== "pro" || String(p.n || "").toLowerCase() !== String(email || "").toLowerCase()) return null;
+    if (p.x && p.x < new Date().toISOString().slice(0, 10)) return null;
+    return { plan: p.p === "y" ? "Pro yearly" : p.x ? "Pro monthly" : "Pro lifetime", until: p.x || "" };
+  } catch { return null; }
 }
 function licExpiry(plan) {
   const d = new Date(Date.now() + (plan === "year" ? 366 : 31) * 864e5);
@@ -425,7 +507,6 @@ const AI_PROVIDERS = {
   openrouter: { base: "https://openrouter.ai/api/v1", envKey: "OPENROUTER_KEY" },
   cerebras: { base: "https://api.cerebras.ai/v1", envKey: "CEREBRAS_KEY" },
 };
-const AI_DAILY_LIMIT = 500; /* requests per user per day across all providers */
 const KC_BACKUP_LIMIT = 20;  /* backup answers per signed-in user per day (the free Workers AI allowance is shared by everyone) */
 const KC_ANON_LIMIT = 5;     /* anonymous (not signed in) backup answers per IP per day */
 const KC_BACKUP_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
@@ -602,7 +683,9 @@ async function aiProxy(req, env, corsHeaders) {
 
   const day = new Date().toISOString().slice(0, 10);
 
-  /* Anonymous KC backup: let new users chat without signing in (IP-limited) */
+  /* Anonymous KC backup: let new users chat without signing in (IP-limited). A session that has run out is treated
+     the same, so an old sign-in never stops the free answers. */
+  if (q.session && (q.provider === "kc" || q.provider === "cf")) { try { await session(env, q.session); } catch { q.session = ""; } }
   if (!q.session && (q.provider === "kc" || q.provider === "cf"))
     return await kcBackupAnon(q, env, day, req, out, corsHeaders);
 
@@ -614,38 +697,33 @@ async function aiProxy(req, env, corsHeaders) {
      used by the app only after every free shared model has failed. No outside key is involved. */
   if (q.provider === "kc" || q.provider === "cf") return await kcBackup(q, env, u, day, out, corsHeaders);
 
+  if (q.provider !== "pro") return out({ ok: false, error: "KC Pro needed. Upgrade in Plans to use KC AI models.", fix: "pro" }, 403);
   const row = await env.DB.prepare("SELECT plan, pro_until FROM users WHERE email=?").bind(u.email).first();
   if (!row || !/pro/i.test(row.plan || "")) return out({ ok: false, error: "KC Pro needed. Upgrade in Plans to use KC AI models.", fix: "pro" }, 403);
   if (row.pro_until && row.pro_until < day) return out({ ok: false, error: "Your Pro has expired. Renew to keep using KC AI.", fix: "pro" }, 403);
 
-  /* Rate limit: daily cap */
-  const usage = await env.DB.prepare("SELECT SUM(requests) as total FROM ai_usage WHERE email=? AND day=?").bind(u.email, day).first();
+  /* KC Pro AI: a top model on the owner's key, for paying users only. The server picks the model and caps each answer,
+     so nobody can point the owner's key at another (more expensive) model or another endpoint. The owner sets
+     PRO_PROVIDER (openrouter, google, groq, mistral or cerebras), PRO_MODEL and the provider's key. */
+  const limit = Math.max(1, Number(env.PRO_DAILY_LIMIT) || 60);
+  const usage = await env.DB.prepare("SELECT requests as total FROM ai_usage WHERE email=? AND day=? AND provider='pro'").bind(u.email, day).first();
   const used = usage?.total || 0;
-  if (used >= AI_DAILY_LIMIT) return out({ ok: false, error: `Daily limit reached (${AI_DAILY_LIMIT} requests). Resets at midnight UTC.` }, 429);
-
-  /* Provider: which AI to call */
-  const provider = AI_PROVIDERS[q.provider];
-  if (!provider) return out({ ok: false, error: "Unknown provider: " + q.provider }, 400);
-  const apiKey = env[provider.envKey];
-  if (!apiKey) return out({ ok: false, error: "This AI provider is not configured yet." }, 503);
-
-  /* Forward the request */
-  const path = q.path || "/chat/completions";
-  const target = provider.base + path;
+  if (used >= limit) return out({ ok: false, error: `You have used today's ${limit} KC Pro AI answers. KC keeps answering with its free models, and Pro AI resets at midnight UTC.` }, 429);
+  const pname = String(env.PRO_PROVIDER || "openrouter"), provider = AI_PROVIDERS[pname];
+  const apiKey = provider && env[provider.envKey];
+  if (!provider || !apiKey || !env.PRO_MODEL) return out({ ok: false, error: "KC Pro AI is not switched on yet." }, 503);
+  const msgs = Array.isArray(q.body?.messages) ? q.body.messages.slice(-40) : [];
+  if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
+  const target = provider.base + "/chat/completions";
   const headers = { "Content-Type": "application/json", "Authorization": "Bearer " + apiKey };
-  if (q.provider === "openrouter") headers["X-Title"] = "KC";
-  if (q.provider === "google") { headers["x-goog-api-key"] = apiKey; delete headers.Authorization; }
-  const body = JSON.stringify(q.body || {});
-
+  if (pname === "openrouter") headers["X-Title"] = "KC";
+  if (pname === "google") { headers["x-goog-api-key"] = apiKey; delete headers.Authorization; }
+  const body = JSON.stringify({ model: env.PRO_MODEL, messages: msgs, stream: q.body?.stream !== false, max_tokens: Math.min(Number(q.body?.max_tokens) || 2000, 4000) });
   const resp = await fetch(target, { method: "POST", headers, body });
-
-  /* Track usage */
-  const tokIn = 0, tokOut = 0; /* actual token counts come from the response, but we track requests for now */
-  await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,?,1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1")
-    .bind(u.email, day, q.provider).run();
-
+  if (resp.ok) await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,?,1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1")
+    .bind(u.email, day, "pro").run();
   /* Stream or return */
-  if (q.body?.stream) {
+  if (q.body?.stream !== false) {
     const outHeaders = { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" };
     return new Response(resp.body, { status: resp.status, headers: outHeaders });
   }

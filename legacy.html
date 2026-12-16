@@ -3,7 +3,7 @@
 <head><script src="legacy/polyfills.js"></script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=2"></script>
-<script src="legacy/i18n.js?v=19"></script>
+<script src="legacy/i18n.js?v=20"></script>
 <script src="legacy/kc-config.js?v=2"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <meta charset="utf-8">
@@ -5568,6 +5568,15 @@ const PROVIDERS = Object.fromEntries([
     "KC's own cloud AI. No key needed. Works for everyone.",
     { keyless: true, defaults: ["keychat"] }
   ),
+  P(
+    "kcpro",
+    "KC Pro AI",
+    "https://kc-accounts.kc-84c38e03.workers.dev",
+    "nokey",
+    "",
+    "A top model for KC Pro members, on KC's own account. Used first while you have Pro; the free models take over if it is busy.",
+    { keyless: true, defaults: ["kc-pro"], proOnly: true }
+  ),
   // No key needed
   P(
     "ovh",
@@ -6184,10 +6193,19 @@ async function deepAnswer(apiMsgs, opts, onToken, signal) {
   }).filter(Boolean) };
   return r;
 }
+function kcSession() {
+  var _a2, _b, _c;
+  try {
+    return ((_c = (_b = (_a2 = window.kcAccount) == null ? void 0 : _a2.user) == null ? void 0 : _b.call(_a2)) == null ? void 0 : _c.session) || "";
+  } catch (_) {
+    return "";
+  }
+}
 async function routeChat(messages, opts, onToken, signal) {
-  var _a2, _b, _c, _d, _e, _f, _g, _h, _i;
+  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
   const cl = candidates(opts), privateMode = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private", pinAllowed = opts.pin && configured(opts.pin.p) && (!privateMode || ((_b = PROVIDERS[opts.pin.p]) == null ? void 0 : _b.tier) === "local"), list = pinAllowed ? [opts.pin, ...cl.filter((e) => !(e.p === opts.pin.p && e.m === opts.pin.m))] : cl, trail = [], t0 = performance.now();
   if (!list.length) throw Object.assign(new Error(((_c = S.platinum) == null ? void 0 : _c.profile) === "private" ? "Private profile needs an active local provider. Open Platinum Intelligence \u2192 Manage models." : opts.search ? "Search needs a free Groq key. Add one in Settings." : opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." : ((_d = window.KeyChatLocalOnly) == null ? void 0 : _d.enabled) ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Centres \u2192 AI Model Centre \u2192 KC model to download it." : "No model is free to take this right now. The no-key models are shared by everyone, so they run out."), { trail, fix: ((_e = window.KeyChatLocalOnly) == null ? void 0 : _e.enabled) ? void 0 : "key" });
+  if (!pinAllowed && !privateMode && S.kcPro !== false && ((_g = (_f = window.kcPlan) == null ? void 0 : _f.pro) == null ? void 0 : _g.call(_f)) && !((_i = (_h = window.kcPlan) == null ? void 0 : _h.inTrial) == null ? void 0 : _i.call(_h)) && kcSession() && !opts.search) list.unshift({ p: "kcpro", m: "kc-pro", on: true });
   S.pcool || (S.pcool = {});
   let pfail = {}, tries = 0;
   const sp = spd();
@@ -6222,9 +6240,9 @@ async function routeChat(messages, opts, onToken, signal) {
         const headers = authHeaders(e.p);
         if (e.p === "openrouter") headers["X-Title"] = "KC";
         let fetchUrl, fetchBody;
-        if (e.p === "kc") {
+        if (e.p === "kc" || e.p === "kcpro") {
           fetchUrl = PROVIDERS.kc.base + "/ai";
-          fetchBody = JSON.stringify({ provider: "kc", session: ((_f = S.account) == null ? void 0 : _f.session) || "", body: { messages, stream: true, max_tokens: 1200 } });
+          fetchBody = JSON.stringify({ provider: e.p === "kcpro" ? "pro" : "kc", session: kcSession() || "", body: { messages, stream: true, max_tokens: e.p === "kcpro" ? 2e3 : 1200 } });
         } else {
           fetchUrl = endpoint(e.p, "/chat/completions");
           fetchBody = JSON.stringify({ model: e.m, messages, stream: true });
@@ -6234,6 +6252,7 @@ async function routeChat(messages, opts, onToken, signal) {
           const err = new Error(`${resp.status} ${await errText(resp)}`.trim());
           err.status = resp.status;
           if (resp.status === 401 || resp.status === 403) S.pcool[e.p] = Date.now() + 10 * 6e4;
+          if (e.p === "kcpro" && (resp.status === 503 || resp.status === 429)) S.pcool[e.p] = Date.now() + 60 * 6e4;
           if (resp.status === 429 || resp.status === 402) {
             let ra = +resp.headers.get("retry-after");
             if (!(ra > 0)) {
@@ -6255,7 +6274,7 @@ async function routeChat(messages, opts, onToken, signal) {
           to = setTimeout(() => ctl.abort("timeout"), sp.timeout);
           if (ch.model) model = ch.model;
           if (ch.error) throw new Error(ch.error.message || "stream error");
-          let d = (_i = (_h = (_g = ch.choices) == null ? void 0 : _g[0]) == null ? void 0 : _h.delta) == null ? void 0 : _i.content;
+          let d = (_l = (_k = (_j = ch.choices) == null ? void 0 : _j[0]) == null ? void 0 : _k.delta) == null ? void 0 : _l.content;
           if (d) {
             let shown = "", thinkText = "";
             while (d) {
@@ -8964,7 +8983,7 @@ async function aiPhotos(a, ideas, onStep) {
   for (const d of ideas.slice(0, 4)) {
     try {
       onStep && onStep(paths.length);
-      const r = await fetch(window.KC_CONFIG.accountsUrl + "/image", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: String(d).slice(0, 400) + ". Editorial photograph, natural light, no text, no logos, no watermark.", session: S.account && S.account.session || "" }) });
+      const r = await fetch(window.KC_CONFIG.accountsUrl + "/image", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: String(d).slice(0, 400) + ". Editorial photograph, natural light, no text, no logos, no watermark.", session: kcSession() }) });
       const j = await r.json();
       if (!j || !j.ok || !isPhoto(j.image)) {
         error = j && j.error || "";
@@ -9662,7 +9681,7 @@ async function vTurn(text) {
     vListen();
     return;
   }
-  vSet("speaking", "Speaking\u2026 tap End to stop");
+  vSet("speaking", "Speaking\u2026 tap here to interrupt");
   if (!say(plain(m.content), () => {
     if (vOn) vListen();
   })) vListen();
@@ -9747,6 +9766,16 @@ $("#voiceBtn").onclick = () => {
 };
 $("#vend").onclick = vStop;
 $("#vfullEnd").onclick = vStop;
+["#vtxt", "#vfullTxt", "#vfull .orb"].forEach((q) => {
+  const el = document.querySelector(q);
+  if (el) el.addEventListener("click", (e) => {
+    var _a;
+    if (vOn && $("#vbar").dataset.st === "speaking") {
+      e.stopPropagation();
+      (_a = window.speechSynthesis) == null ? void 0 : _a.cancel();
+    }
+  });
+});
 $("#vsend").onclick = () => {
   if (vRec && vRec.state !== "inactive") vRec.stop();
 };
@@ -11391,7 +11420,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/centres.js?v=5"></script>
 <script src="legacy/earn.js?v=1"></script>
 <script src="legacy/resume.js?v=1"></script>
-<script src="legacy/plans.js?v=12"></script>
+<script src="legacy/plans.js?v=13"></script>
 <script src="legacy/two-sections.js?v=5"></script>
 <script src="legacy/phone-build.js?v=2"></script>
 <script src="legacy/kc-site-starter.js?v=4"></script>
@@ -11414,7 +11443,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-publish.js?v=2"></script>
 <script src="legacy/kc-apprun.js?v=1"></script>
 <script src="legacy/kc-tempchat.js?v=4"></script>
-<script src="legacy/account.js?v=4"></script>
+<script src="legacy/account.js?v=5"></script>
 <script src="legacy/setup.js?v=1"></script>
 </body>
 </html>

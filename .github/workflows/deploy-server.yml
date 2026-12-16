@@ -34,6 +34,7 @@ jobs:
           node server/cloudflare/pay-test.mjs | tee -a /tmp/t.txt
           node server/cloudflare/errors-test.mjs | tee -a /tmp/t.txt
           node server/cloudflare/img-test.mjs | tee -a /tmp/t.txt
+          node server/cloudflare/stripe-test.mjs | tee -a /tmp/t.txt
           if grep -q '^FAIL' /tmp/t.txt; then echo "Tests failed: not deploying"; exit 1; fi
       - name: Check the token is present
         id: tok

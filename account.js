@@ -31,12 +31,13 @@ async function call(action,data){
   return j;
 }
 function context(){
-  let plan="free",until="";
-  try{ const p=JSON.parse(localStorage.getItem("kc-plan-v1")||"{}"); if(p.pro){ plan=p.licYear?"year":p.licUntil?"month":"life"; until=p.licUntil||""; } }catch(e){}
+  let plan="free",until="",lic="";
+  /* The server only believes the licence code itself (it checks the signature); plan and until are just for display. */
+  try{ const p=JSON.parse(localStorage.getItem("kc-plan-v1")||"{}"); if(p.pro){ plan=p.licYear?"year":p.licUntil?"month":"life"; until=p.licUntil||""; } lic=p.lic||""; }catch(e){}
   const lang=(document.documentElement.lang||navigator.language||"").slice(0,12);
   let country=""; try{ const r=(navigator.language||"").split("-")[1]; if(r) country=new Intl.DisplayNames(["en"],{type:"region"}).of(r.toUpperCase()); }catch(e){}
   let tz=""; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(e){}
-  return {plan:plan,until:until,lang:lang,country:country,tz:tz};
+  return {plan:plan,until:until,lic:lic,lang:lang,country:country,tz:tz};
 }
 
 /* ---------- styles ---------- */

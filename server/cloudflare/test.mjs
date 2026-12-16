@@ -19,8 +19,8 @@ r=await call({action:'sendCode',email:'bo@y.com'}); ok(!r.ok&&/Wait a minute/.te
 r=await call({action:'verifyCode',email:'bo@y.com',code:'000000'}); ok(!r.ok,'wrong code refused');
 r=await call({action:'verifyCode',email:'bo@y.com',code,name:'Bo',country:'India'}); ok(r.ok&&r.session,'right code signs in'); const bo=r.session;
 r=await call({action:'verifyCode',email:'bo@y.com',code}); ok(!r.ok,'code cannot be reused');
-r=await call({action:'ping',session:ann,plan:'month',until:'2027-01-06'}); ok(r.ok,'ping');
-r=await call({action:'list',session:own}); ok(r.ok&&r.rows.length===3&&r.rows.find(x=>x[0]==='ann@x.com')[7]==='Pro monthly','owner list with plan');
+r=await call({action:'ping',session:ann,plan:'year',until:'2099-01-06'}); ok(r.ok,'ping');
+r=await call({action:'list',session:own}); ok(r.ok&&r.rows.length===3&&r.rows.find(x=>x[0]==='ann@x.com')[7]==='Free','saying "I have Pro" without a real licence does not give Pro');
 r=await call({action:'pdf',session:own}); ok(r.ok&&atob(r.base64).startsWith('%PDF'),'owner pdf'); fs.writeFileSync('/tmp/kc-customers-test.pdf',Buffer.from(r.base64,'base64'));
 r=await call({action:'syncPut',session:ann,k:'resume',v:'{"name":"Ann"}'}); ok(r.ok,'sync put');
 r=await call({action:'syncGet',session:ann}); ok(r.ok&&r.items[0].v.includes('Ann'),'sync get same account');
@@ -72,5 +72,23 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
   for(let i=0;i<19;i++) await ai({session:ann,provider:'kc',body:{messages:[{role:'user',content:'q'+i}]}});
   r=await ai({session:ann,provider:'kc',body:{messages:[{role:'user',content:'one more'}]}}); ok(r.status===429&&/20 times/.test(r.text),'backup AI capped at 20 a day per user');
   r=await ai({session:own,provider:'groq',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===403&&/Pro/.test(r.text),'other providers still need Pro');
+  /* KC Pro AI: a paying user, the model the owner chose, nothing else on the owner's key */
+  r=await ai({session:own,provider:'pro',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===403&&/Pro/.test(r.text),'KC Pro AI needs a paid plan');
+  db.prepare("UPDATE users SET plan='Pro monthly', pro_until=? WHERE email='ann@x.com'").run(new Date(Date.now()+20*864e5).toISOString().slice(0,10));
+  r=await ai({session:ann,provider:'pro',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===503&&/not switched on/.test(r.text),'clear message until the owner sets the Pro model and key');
+  env.OPENROUTER_KEY='or-key'; env.PRO_MODEL='top/model-1'; env.PRO_DAILY_LIMIT='3'; const seen=[]; const f0=globalThis.fetch;
+  globalThis.fetch=async(u,o)=>{ seen.push({u,h:o.headers,b:JSON.parse(o.body)}); return new Response('data: {"choices":[{"delta":{"content":"hi"}}]}\n\ndata: [DONE]\n\n',{status:200,headers:{'Content-Type':'text/event-stream'}}); };
+  r=await ai({session:ann,provider:'pro',path:'/images/generations',body:{model:'very/expensive-model',max_tokens:99999,messages:[{role:'user',content:'hello'}]}});
+  ok(r.status===200&&/event-stream/.test(r.type)&&r.text.includes('"hi"'),'a Pro user gets a streamed answer from the top model');
+  ok(seen[0].u==='https://openrouter.ai/api/v1/chat/completions'&&seen[0].b.model==='top/model-1'&&seen[0].b.max_tokens===4000,'the server picks the model and endpoint and caps the length; the app cannot change them');
+  ok(seen[0].h.Authorization==='Bearer or-key','the owner\'s key stays on the server');
+  await ai({session:ann,provider:'pro',body:{messages:[{role:'user',content:'2'}]}}); await ai({session:ann,provider:'pro',body:{messages:[{role:'user',content:'3'}]}});
+  r=await ai({session:ann,provider:'pro',body:{messages:[{role:'user',content:'4'}]}}); ok(r.status===429&&/today's 3/.test(r.text),'daily cap on Pro AI answers keeps the owner\'s costs fixed');
+  db.prepare("UPDATE users SET pro_until='2020-01-01' WHERE email='ann@x.com'").run();
+  r=await ai({session:ann,provider:'pro',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===403&&/expired/.test(r.text),'an expired Pro gets no paid answers');
+  globalThis.fetch=f0;
   delete env.AI; r=await ai({session:own,provider:'kc',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===503&&/not switched on/.test(r.text),'clear message when the AI binding is missing');
 }
+{ env.AI={run:async()=>new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('data: {"response":"ok"}\n\n'));c.close();}})};
+  const r=await W.fetch(new Request('https://w/ai',{method:'POST',headers:{Origin:'https://karansandhu700-chairman.github.io','CF-Connecting-IP':'9.9.9.9'},body:JSON.stringify({provider:'kc',session:'expired.session',body:{messages:[{role:'user',content:'hi'}]}})}),env);
+  ok(r.status===200,'an old or broken sign-in still gets the free KC answers'); }
