@@ -1,5 +1,8 @@
 # KC plan and work log
 
+> Saved plans A–D (waiting for "do it"): see docs/plans/kc-plans-a-to-d.md
+
+
 The one file to read first. Updated at every step: what was done, an honest verdict, and what is next.
 Older notes in NEXT.md are partly out of date; this file wins where they differ.
 
