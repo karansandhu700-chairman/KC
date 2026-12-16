@@ -5180,6 +5180,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="keychat-v28.css?v=1">
 <link rel="stylesheet" href="native.css?v=37">
 <link rel="stylesheet" href="kc-glass.css?v=23">
+<link rel="stylesheet" href="kc-luxe.css?v=1">
 <style>.kc-premium-tools {
   display: none !important;
 }
@@ -5365,7 +5366,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
   </div>
 </div></div>
 
-<div class="ov" id="welcome"><div class="wcard"><img class="wlogo" src="monogram.png" alt="KC logo" width="120" height="120"><h2>KC</h2><p style="margin:0 auto 4px;font-size:15px;font-weight:600">AI for chat and code, on any phone.</p><p style="margin:0 auto 10px;font-size:12.5px;color:var(--muted)">40+ models, 15 agents, file creation, voice chat, web search — all from your phone.</p><button class="btn" id="wGo">Get started free</button><button class="btn ghost" id="wPin" hidden style="display:none">Set a PIN first</button><div class="qsetup"><p style="font-weight:600;margin:12px 0 6px">Quick setup</p><button class="qopt" id="qFree"><b>Free — no key needed</b><small>OVH, Pollinations, LLM7 models work instantly</small></button><button class="qopt" id="qGroq"><b>Free + Groq key</b><small>Blazing-fast Llama &amp; Mixtral — free API key</small></button><button class="qopt" id="qOwn"><b>I have an API key</b><small>OpenAI, Anthropic, Google, xAI, DeepSeek…</small></button></div></div></div>
+<div class="ov" id="welcome"><div class="wcard"><img class="wlogo" src="kc-mark.png" alt="KC logo" width="120" height="120"><h2>KC</h2><p style="margin:0 auto 4px;font-size:15px;font-weight:600">AI for chat and code, on any phone.</p><p style="margin:0 auto 10px;font-size:12.5px;color:var(--muted)">40+ models, 15 agents, file creation, voice chat, web search — all from your phone.</p><button class="btn" id="wGo">Get started free</button><button class="btn ghost" id="wPin" hidden style="display:none">Set a PIN first</button><div class="qsetup"><p style="font-weight:600;margin:12px 0 6px">Quick setup</p><button class="qopt" id="qFree"><b>Free — no key needed</b><small>OVH, Pollinations, LLM7 models work instantly</small></button><button class="qopt" id="qGroq"><b>Free + Groq key</b><small>Blazing-fast Llama &amp; Mixtral — free API key</small></button><button class="qopt" id="qOwn"><b>I have an API key</b><small>OpenAI, Anthropic, Google, xAI, DeepSeek…</small></button></div></div></div>
 <div class="ov" id="lock"><h2 id="lkTitle">Enter your password</h2><p id="lkMsg"></p>
   <form id="lkForm" class="lk-form" autocomplete="on" onsubmit="return false"><input type="text" name="username" value="owner" autocomplete="username" hidden>
     <input class="field" id="lkPw" type="password" placeholder="Password" autocomplete="current-password" enterkeyhint="go">
@@ -9396,7 +9397,7 @@ document.querySelectorAll(".sheet").forEach((s) => {
   };
   const R = document.documentElement, box = $("#bgList");
   function apply() {
-    let cur = get("kc-bg") || "platinum";
+    let cur = get("kc-bg") || "black";
     const ph = get("kc-bg-photo");
     if (!BG.some((b) => b[0] === cur)) cur = "platinum";
     if (ph) R.style.setProperty("--bgphoto", `url("${ph}")`);
