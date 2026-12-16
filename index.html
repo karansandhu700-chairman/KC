@@ -3,7 +3,7 @@
 <head><script>try{new Function("var a;a?.b")}catch(e){if(!/[?&]full=1/.test(location.search)&&location.pathname.indexOf("legacy")<0)location.replace("legacy.html"+location.hash)}</script>
 <script src="local-only.js?v=1"></script>
 <script src="phone-model.js?v=2"></script>
-<script src="i18n.js?v=15"></script>
+<script src="i18n.js?v=17"></script>
 <script src="kc-config.js?v=2"></script>
 <script src="kc-errors.js?v=1" data-build="95"></script>
 <meta charset="utf-8">
@@ -1110,7 +1110,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
   </div>
 </div></div>
 
-<div class="ov" id="welcome"><div class="wcard"><img class="wlogo" src="kc-mark.png" alt="KC logo" width="120" height="120"><h2>KC</h2><p style="margin:0 auto 4px;font-size:15px;font-weight:600">AI for chat and code, on any phone.</p><p style="margin:0 auto 10px;font-size:12.5px;color:var(--muted)">40+ models, 15 agents, file creation, voice chat, web search — all from your phone.</p><button class="btn" id="wGo">Get started free</button><button class="btn ghost" id="wPin" hidden style="display:none">Set a PIN first</button><div class="qsetup"><p style="font-weight:600;margin:12px 0 6px">Quick setup</p><button class="qopt" id="qFree"><b>Free — no key needed</b><small>OVH, Pollinations, LLM7 models work instantly</small></button><button class="qopt" id="qGroq"><b>Free + Groq key</b><small>Blazing-fast Llama &amp; Mixtral — free API key</small></button><button class="qopt" id="qOwn"><b>I have an API key</b><small>OpenAI, Anthropic, Google, xAI, DeepSeek…</small></button></div></div></div>
+<div class="ov" id="welcome"><div class="wcard"><img class="wlogo" src="kc-mark.png" alt="KC logo" width="120" height="120"><h2>KC</h2><p style="margin:0 auto 4px;font-size:15px;font-weight:600">Your AI for chat, code and websites.</p><p style="margin:0 auto 10px;font-size:12.5px;color:var(--muted)">Ask anything, write, make images, build a website or talk by voice. Free to start.</p><button class="btn" id="wGo">Start free</button><button class="btn ghost" id="wPin" hidden style="display:none">Set a PIN first</button><div class="qsetup"><p style="font-weight:600;margin:12px 0 6px">Optional: faster or premium answers</p><button class="qopt" id="qGroq"><b>Faster free answers</b><small>Add a free Groq key in Settings.</small></button><button class="qopt" id="qOwn"><b>Use my own AI key</b><small>Have a key from OpenAI, Anthropic or Google? Add it in Settings.</small></button></div></div></div></div>
 <div class="ov" id="lock"><h2 id="lkTitle">Enter your password</h2><p id="lkMsg"></p>
   <form id="lkForm" class="lk-form" autocomplete="on" onsubmit="return false"><input type="text" name="username" value="owner" autocomplete="username" hidden>
     <input class="field" id="lkPw" type="password" placeholder="Password" autocomplete="current-password" enterkeyhint="go">
@@ -1282,7 +1282,7 @@ const PROVIDERS = Object.fromEntries([
     "No key. Llama 3.3 70B, GPT-OSS 120B, Mistral Small, a photo-reading Qwen model, voice-to-text and image generation.",
     {keyless:true, defaults:["Meta-Llama-3_3-70B-Instruct","gpt-oss-120b","DeepSeek-V4.1-Flash-1017","Qwen3.8-27B","Mistral-Small-3.2-24B-Instruct-2506","gemma-4-26b-a4b","Qwen2.5-VL-72B-Instruct"]}),
   P("pollinationsnk","Pollinations (no key)","https://text.pollinations.ai/v1","nokey","https://pollinations.ai","No key. Rate-limited (1 reply per 45s).",
-    {keyless:true, defaults:["llama-3.3-70b","mistral-small","deepseek-chat"]}),
+    {keyless:true, defaults:["openai-fast"]}),
   P("llm7","LLM7","https://api.llm7.io/v1","nokey","https://llm7.io","No key for basic models (rate-limited). A free key unlocks more.",
     {keyless:true, defaults:["mistral-Nemo-Instruct-2407"]}),
   P("kilo","Kilo Gateway","https://api.kilo.ai/api/gateway/v1","nokey","https://app.kilo.ai","No key for :free models (200 requests/hour). Needs your relay.",
@@ -1429,6 +1429,11 @@ async function load(){
       S.chain.splice(at<0?0:at,0,{p:"kc",m:"keychat",on:true});
     }
     S.v=7;
+  }
+  if((S.v||1) < 8){ /* 2026-12-16: keyless Pollinations now answers only "openai-fast"; the others ask for a Turnstile token (403) */
+    S.chain=S.chain.filter(e=>!(e.p==="pollinationsnk"&&e.m!=="openai-fast"));
+    if(!S.chain.some(e=>e.p==="pollinationsnk")) S.chain.push({p:"pollinationsnk",m:"openai-fast",on:true});
+    S.v=8;
   }
   try{ if(navigator.storage?.persist) navigator.storage.persist(); }catch{}
   if(window.KCVault){
@@ -2792,7 +2797,7 @@ $("#canvas").addEventListener("click",e=>{
 </script>
 <script>
 /* ===== Agent mode: project files, tools, preview, GitHub deploy ===== */
-const A=()=>{ if(!S.agent) S.agent={files:{},msgs:[],mode:"plan",gh:{token:"",repo:"",branch:"main"},sel:""}; return S.agent; };
+const A=()=>{ if(!S.agent) S.agent={files:{},msgs:[],mode:"build",gh:{token:"",repo:"",branch:"main"},sel:""}; return S.agent; };
 const AMODES={
  plan:"PLAN mode: read-only. Explore with ls/read/search, then explain what you would build. Do NOT use write/edit/delete.",
  build:"BUILD mode: you may create and change files with write/edit/delete, test logic with run, and show the result with preview.",
@@ -2814,7 +2819,7 @@ Web tools — use [[do: tool | args]] on its own line to search the web, researc
   [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
 Use web tools to get REAL data before writing content. Research first, then create files with real facts.
 Rules: read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
-Files now: ${Object.keys(F).join(", ")||"(empty)"}${rules}`;
+Files now: ${Object.keys(F).join(", ")||"(empty)"}${rules}${window.kcSiteStarter&&/^\/\* KC Motion/.test(F["style.css"]||"")?"\n\n"+window.kcSiteStarter.brief:""}`;
 }
 function clean(c){ c=c.replace(/^\n/,""); const m=c.match(/^```[\w-]*\n([\s\S]*?)\n```\s*$/); return m?m[1]:c.replace(/\n$/,""); }
 function runJS(code){ return new Promise(res=>{
@@ -2937,12 +2942,62 @@ async function agentSend(){
   if(!text) return;
   if(Object.keys(BUSY).length>=3){ toast("3 Code tasks are already running. Wait for one to finish."); return; }
   inp.value=""; a.msgs.push({role:"user",content:text}); const goal=!!a.goalNext; a.goalNext=false;
+  /* A new website starts from the KC Motion starter, so free models only write content into a
+     finished design. "Plan" would only describe it, so a first website request builds. */
+  /* If KC asked about the business last time, this message answers it: build from both messages. */
+  const T=(window.kcI18n&&window.kcI18n.t)||(x=>x);
+  const SST=window.kcSiteStarter, empty=!Object.keys(a.files).length, answering=!!(SST&&empty&&a.siteAsk&&a.mode!=="spec");
+  const firstSite=!!(SST&&empty&&a.mode!=="spec"&&(answering||SST.wants(text)));
+  const brief=answering?a.siteAsk.text+"\n"+text:text; if(answering) delete a.siteAsk;
+  if(firstSite&&a.mode==="plan") a.mode="build";
   const task={id:uid(),title:text.slice(0,80),status:"running",at:Date.now(),goal}; (a.tasks||=[]).push(task); if(a.tasks.length>30) a.tasks.splice(0,a.tasks.length-30);
   const ctl=new AbortController(); BUSY[a.id]=ctl; renderAgent(); let rejected=false, changed=false, checked=false;
-  const maxSteps=goal?(S.goalSteps||30):8;
+  let maxSteps=goal?(S.goalSteps||30):8;
   try{
     /* Code also draws on KC's own library: the best-matching coding skill or rule rides along for this task */
     let codeLib=null; try{ await Promise.race([libPrime(a.msgs),new Promise(r=>setTimeout(r,2500))]); codeLib=libAuto; libAuto=null; }catch(_){}
+    /* A KC Motion website already carries its own design rules; a library pick there matched words
+       like a cafe's name, not the task, and pushed the prompt past free models' size limits. */
+    if(/^\/\* KC Motion/.test(a.files["style.css"]||"")) codeLib=null;
+    if(codeLib&&codeLib.text&&codeLib.text.length>3000) codeLib={...codeLib,text:codeLib.text.slice(0,3000)};
+    /* First website: one content question, then KC builds the page from the finished design. */
+    let review=null;
+    if(firstSite){
+      const ai={role:"assistant",content:T(answering?"Writing your website…":"Reading your request…"),t:Date.now()}; a.msgs.push(ai); renderAgent();
+      /* Like a designer at a first meeting: know the business before designing it. KC asks once; the
+         user can answer or say "build it now", and nothing missing is made up. */
+      const skip=answering||/\b(build it( now)?|just build|go ahead|skip|no questions)\b/i.test(text);
+      for(let tries=0;tries<2&&!review&&!ctl.signal.aborted;tries++){ try{ const opts={vision:false,search:false}; if(a.model) opts.pin=a.model;
+        const r=await routeChat([{role:"system",content:SST.check},{role:"user",content:brief}],opts,()=>{},ctl.signal);
+        const o=SST.json(r.text); if(o) review=SST.review(o,brief); }catch(e){ if(ctl.signal.aborted) throw e; } }
+      if(!review) review=SST.review(null,brief);
+      if(review.ask&&!skip){
+        a.siteAsk={text:brief};
+        ai.content=`${review.intro}\n\n${review.questions.map((q,i)=>`${i+1}. ${q}`).join("\n")}\n\n${review.outro}`;
+        maxSteps=0; renderAgent();
+      } else {
+      /* Nothing known at all: show the design with its sample text rather than invent a business. */
+      const blank=!review.kind&&!review.brand&&!review.offers.length;
+      { const before=snapFiles(a.files); a.files=SST.files(); if(blank){ const ch=fileChanges(before,a.files); changed=true; a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC added the KC Motion design with sample text.",changes:ch}); } }
+      ai.content=T(blank?"I don't know anything about the business yet, so here is the KC Motion design with sample text. Tell me what it is, its name, what you sell and how customers reach you, and I'll fill it in.":"Writing your website…"); if(blank) maxSteps=0; renderAgent();
+      let built=null;
+      for(let tries=0;tries<2&&!blank&&!built&&!ctl.signal.aborted;tries++){
+        const opts={vision:false,search:false}; if(a.model) opts.pin=a.model;
+        const r=await routeChat([{role:"system",content:SST.ask},{role:"user",content:brief}],opts,()=>{},ctl.signal);
+        const c=SST.parse(r.text); if(c){ c.kind=review.kind; c.named=review.offers; if(!review.brand) c.brand=""; built={c,files:SST.build(c,brief),model:r.meta&&r.meta.model}; }
+      }
+      if(built){
+        const before=snapFiles(a.files); Object.assign(a.files,built.files); const ch=fileChanges(before,a.files); changed=true;
+        /* Address and hours matter for a place people visit, not for a portfolio or an online business. */
+        const place=!/portfolio|photograph|freelanc|personal|blog|online|consult|artist|design|develop|writer|coach|tutor|agency|event|wedding/i.test(review.kind+" "+brief);
+        const c=built.c, nOff=(built.files["index.html"].match(/class="card glow/g)||[]).length, missing=[!review.brand&&"The business name",!nOff&&"What you sell or offer",!c.whatsapp&&!c.phone&&!c.email&&"A phone, WhatsApp or email",...(place?[!c.address&&"Your address",!c.hours&&"Opening hours"]:[]),"Photos you want on it"].filter(Boolean);
+        ai.content=T("Your website for {1} is ready. Tap Preview to see it on a phone and a laptop.",c.brand)+`\n\n${T("To finish it, send me:")}\n${missing.map(m=>"- "+T(m)).join("\n")}\n\n`+T('Ask for any change, for example "make it lighter" or "add a menu with prices".');
+        ai.model=built.model; a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC built index.html from the KC Motion design with the user's content.",changes:ch.length?ch:undefined});
+        maxSteps=0;
+      } else if(!blank){ ai.content="Building it step by step…"; }
+      renderAgent();
+      }
+    }
     for(let step=0;step<maxSteps&&!ctl.signal.aborted;step++){
       while(a.queue&&a.queue.length) a.msgs.push({role:"user",content:"(Sent while you were working) "+a.queue.shift()});
       const ai={role:"assistant",content:"",t:Date.now()}; a.msgs.push(ai); renderAgent();
@@ -3147,9 +3202,10 @@ $("#tidyBtn").onclick=()=>{ const bad=e=>{ const s=st(e.p,e.m), n=s.ok+s.fail; r
   let seen; try{ seen=localStorage.getItem("kc-welcomed"); }catch(e){ seen="1"; }
   if(!seen){ const w=$("#welcome"); w.classList.add("show"); const close=()=>{ try{ localStorage.setItem("kc-welcomed","1"); }catch(e){} w.classList.remove("show"); };
     $("#wGo").onclick=close; $("#wPin").onclick=()=>{ close(); show("set"); };
-    $("#qFree").onclick=close;
-    $("#qGroq").onclick=()=>{ close(); openSheet("#settings"); setTimeout(()=>{ const el=document.querySelector('[data-provider="groq"]'); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },400); };
-    $("#qOwn").onclick=()=>{ close(); openSheet("#settings"); setTimeout(()=>{ const pg=document.querySelector('[data-settab="providers"]'); if(pg) pg.click(); },300); }; }
+    /* Both open Settings straight on AI providers; the Groq one also filters the list to Groq. */
+    const toKeys=q=>{ close(); openSheet("#settings"); setTimeout(()=>{ const go=document.querySelector('#settings [data-go="providers"]'); if(go) go.click(); const f=$("#provQ"); if(f){ f.value=q; f.dispatchEvent(new Event("input")); } },300); };
+    $("#qGroq").onclick=()=>toKeys("groq");
+    $("#qOwn").onclick=()=>toKeys(""); }
 })();
 $("#helpBtn").onclick=()=>openSheet("#helpSheet");
 
@@ -3318,7 +3374,7 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
   function busy(a){ a=a||A(); if(BUSY[a.id]){ toast("This Code chat is still working. Tap Stop first."); return true; } return false; }
   function carry(from,to){ to.gh=from.gh; to.use=from.use; to.budget=from.budget; }
   function park(){ const cur=A(); meta(cur); if(has(cur)) LIST().unshift(cur); return cur; }
-  function newChat(mode){ const cur=park(); const n={files:{},msgs:[],mode:mode||cur.mode||"plan",gh:{},sel:"",id:uid(),created:Date.now(),title:""}; carry(cur,n); S.agent=n; save(); return true; }
+  function newChat(mode){ const cur=park(); const n={files:{},msgs:[],mode:mode||cur.mode||"build",gh:{},sel:"",id:uid(),created:Date.now(),title:""}; carry(cur,n); S.agent=n; save(); return true; }
   function switchTo(id){ if(A().id===id) return true; const i=LIST().findIndex(x=>x.id===id); if(i<0) return false;
     const nx=LIST().splice(i,1)[0], cur=park(); carry(cur,nx); nx.archived=false; S.agent=nx; save(); return true; }
   function status(a){ const t=(a.tasks||[]).slice(-1)[0]; return t&&t.status; }
@@ -3544,6 +3600,7 @@ var homeGoal=false;
 <script src="plans.js?v=12"></script>
 <script src="two-sections.js?v=5"></script>
 <script src="phone-build.js?v=2"></script>
+<script src="kc-site-starter.js?v=3"></script>
 <script src="agents.js?v=3"></script>
 <script src="live-preview.js?v=3"></script>
 <script src="kc-browser.js?v=6"></script>

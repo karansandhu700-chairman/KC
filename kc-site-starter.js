@@ -1,0 +1,362 @@
+/* KC Motion starter: the base every new website in Code starts from.
+   Free models write good content but weak design, so the look lives here: a cinematic hero,
+   glass navigation, scroll reveals, a moving word strip, cards with a soft light that follows
+   the finger, and three colour themes. Code fills in the words, pictures and sections.
+   Everything is KC's own; nothing is copied from another site or template library. */
+(function(){
+"use strict";
+if(window.kcSiteStarter) return;
+
+const html=`<!doctype html>
+<html lang="en" data-theme="noir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Brand · Made with care</title>
+<meta name="description" content="One line about what you do and who it is for.">
+<meta property="og:title" content="Your Brand">
+<meta property="og:description" content="One line about what you do and who it is for.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav" data-nav>
+  <a class="brand" href="#top">Your Brand</a>
+  <nav class="links" data-menu>
+    <a href="#offer">What we do</a>
+    <a href="#story">Our story</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="btn btn-glass nav-cta" href="#contact">Get in touch</a>
+  <button class="burger" type="button" aria-label="Open menu" data-burger><span></span><span></span></button>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="hero-in">
+      <p class="eyebrow reveal">Est. 2026 · Your city</p>
+      <h1 class="display split">Crafted for people who notice the details</h1>
+      <p class="lead reveal">One or two sentences that say what you offer, who it is for, and why it feels different.</p>
+      <div class="cta reveal">
+        <a class="btn btn-solid" href="#contact">Book now</a>
+        <a class="btn btn-glass" href="#offer">See what we do</a>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#offer" aria-label="Scroll down"><span></span></a>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="track">
+    <span>Quality</span><span>Made by hand</span><span>Local</span><span>Open daily</span><span>Fair prices</span>
+    <span>Quality</span><span>Made by hand</span><span>Local</span><span>Open daily</span><span>Fair prices</span>
+  </div></div>
+
+  <section id="offer" class="section">
+    <div class="head reveal">
+      <p class="eyebrow">What we do</p>
+      <h2 class="title">Three things we do best</h2>
+    </div>
+    <div class="cards">
+      <article class="card glow reveal"><span class="num">01</span><h3>First offer</h3><p>A short, honest line about this service or product.</p><b class="price">Price on request</b></article>
+      <article class="card glow reveal"><span class="num">02</span><h3>Second offer</h3><p>A short, honest line about this service or product.</p><b class="price">Price on request</b></article>
+      <article class="card glow reveal"><span class="num">03</span><h3>Third offer</h3><p>A short, honest line about this service or product.</p><b class="price">Price on request</b></article>
+    </div>
+  </section>
+
+  <section id="story" class="section split-row">
+    <figure class="media reveal"><div class="ph" role="img" aria-label="Photo"></div></figure>
+    <div class="copy reveal">
+      <p class="eyebrow">Our story</p>
+      <h2 class="title">Why we started</h2>
+      <p>Tell the real story in two or three short sentences. People buy from people.</p>
+      <ul class="ticks"><li>One real reason to choose you</li><li>Another real reason</li><li>A third real reason</li></ul>
+    </div>
+  </section>
+
+  <section id="gallery" class="section">
+    <div class="head reveal"><p class="eyebrow">Gallery</p><h2 class="title">A closer look</h2></div>
+    <div class="gallery">
+      <div class="ph tall reveal" role="img" aria-label="Photo"></div>
+      <div class="ph reveal" role="img" aria-label="Photo"></div>
+      <div class="ph reveal" role="img" aria-label="Photo"></div>
+      <div class="ph wide reveal" role="img" aria-label="Photo"></div>
+    </div>
+  </section>
+
+  <section id="contact" class="section band reveal">
+    <h2 class="display sm">Ready when you are</h2>
+    <p class="lead">Message us and we usually reply the same day.</p>
+    <div class="cta">
+      <a class="btn btn-solid" href="https://wa.me/" target="_blank" rel="noopener">Message on WhatsApp</a>
+      <a class="btn btn-glass" href="mailto:hello@example.com">Send an email</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><span>© <span data-year></span> Your Brand</span><span>Your address · Opening hours</span></footer>
+<script src="app.js"></script>
+</body>
+</html>
+`;
+
+const css=`/* KC Motion: themes are plain colour tokens, so one line changes the whole mood. */
+:root{--r:22px;--ease:cubic-bezier(.2,.7,.1,1);--display:"Fraunces",Georgia,serif;--body:"Inter",system-ui,-apple-system,sans-serif}
+[data-theme="noir"]{--bg:#0d0e11;--bg2:#15171c;--ink:#f1ece2;--mute:#a39d92;--line:rgba(255,255,255,.10);--accent:#c9a35c;--accent2:#ead4a2;--glass:rgba(255,255,255,.06);--a1:#c9a35c;--a2:#5b4a8a;--a3:#1f5d63}
+[data-theme="ivory"]{--bg:#f6f3ec;--bg2:#ece7dc;--ink:#18181b;--mute:#6b665d;--line:rgba(0,0,0,.10);--accent:#18181b;--accent2:#8a6a30;--glass:rgba(255,255,255,.55);--a1:#e8c98f;--a2:#c7b8e8;--a3:#a9d6cf}
+[data-theme="ocean"]{--bg:#06141c;--bg2:#0b1f2a;--ink:#e8f4f6;--mute:#93aab3;--line:rgba(255,255,255,.10);--accent:#5fd4c4;--accent2:#b8f2ea;--glass:rgba(255,255,255,.06);--a1:#1e8a8a;--a2:#2b4fa8;--a3:#5fd4c4}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img,video{max-width:100%;display:block}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0 0 18px}
+/* Spaced capitals suit Latin letters only: spacing breaks joined scripts such as Hindi or Arabic. */
+html:not([lang|="en"]) *{letter-spacing:normal!important}
+html:not([lang|="en"]) .eyebrow{line-height:1.4}
+.display{font:400 clamp(44px,8.4vw,112px)/.98 var(--display);letter-spacing:-.03em;margin:0 0 22px;text-wrap:balance}
+.display.sm{font-size:clamp(36px,5.6vw,72px)}
+.title{font:400 clamp(32px,4.4vw,56px)/1.05 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:560px;margin:0 0 34px}
+
+/* Navigation: a glass pill that firms up once you scroll. */
+.nav{position:fixed;inset:14px 14px auto;z-index:50;display:flex;align-items:center;gap:20px;padding:10px 12px 10px 22px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 40%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);transition:background .4s var(--ease),transform .5s var(--ease);max-width:1180px;margin:0 auto}
+.nav.solid{background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.nav.hide{transform:translateY(-130%)}
+.brand{font:600 19px/1 var(--display);letter-spacing:-.01em;margin-right:auto}
+.links{display:flex;gap:26px;font-size:14px;color:var(--mute)}
+.links a{transition:color .25s}.links a:hover{color:var(--ink)}
+.burger{display:none;width:42px;height:42px;border:0;border-radius:50%;background:var(--glass);color:var(--ink);position:relative}
+.burger span{position:absolute;left:12px;right:12px;height:1.5px;background:currentColor;transition:transform .35s var(--ease)}
+.burger span:first-child{top:17px}.burger span:last-child{top:24px}
+.menu-open .burger span:first-child{transform:translateY(3.5px) rotate(45deg)}
+.menu-open .burger span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 26px;border-radius:999px;font:600 15px/1 var(--body);transition:transform .35s var(--ease),box-shadow .35s,background .3s;will-change:transform}
+.btn:active{transform:scale(.97)}
+.btn-solid{background:var(--accent);color:var(--bg);box-shadow:0 10px 40px -10px var(--accent)}
+.btn-solid:hover{box-shadow:0 16px 50px -8px var(--accent)}
+.btn-glass{border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.nav-cta{height:42px;padding:0 18px;font-size:14px}
+
+/* Hero: drifting colour light, fine grain, words rising one by one. */
+.hero{position:relative;min-height:100svh;display:grid;place-items:end start;padding:140px 6vw 12vh;overflow:hidden;isolation:isolate}
+.hero video,.hero .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;opacity:.55}
+.aurora{position:absolute;inset:-20%;z-index:-2;filter:blur(70px) saturate(1.2);opacity:.75}
+.aurora i{position:absolute;width:52vmax;height:52vmax;border-radius:50%;mix-blend-mode:screen;animation:drift 22s var(--ease) infinite alternate}
+.aurora i:nth-child(1){background:radial-gradient(circle,var(--a1),transparent 62%);left:-6%;top:6%}
+.aurora i:nth-child(2){background:radial-gradient(circle,var(--a2),transparent 62%);right:-10%;top:-12%;animation-duration:28s}
+.aurora i:nth-child(3){background:radial-gradient(circle,var(--a3),transparent 62%);left:30%;bottom:-30%;animation-duration:34s}
+[data-theme="ivory"] .aurora i{mix-blend-mode:multiply}
+@keyframes drift{to{transform:translate3d(8vw,6vh,0) scale(1.15)}}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(transparent,var(--bg));z-index:-1}
+.grain{position:absolute;inset:0;z-index:-1;opacity:.08;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero-in{max-width:1100px}
+.split .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em}
+.split .w>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s var(--ease)}
+.split.in .w>span{transform:none}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.scroll-cue{position:absolute;right:6vw;bottom:5vh;width:28px;height:46px;border:1px solid var(--line);border-radius:999px}
+.scroll-cue span{position:absolute;left:50%;top:9px;width:3px;height:8px;margin-left:-1.5px;border-radius:3px;background:var(--ink);animation:cue 2s infinite}
+@keyframes cue{60%{transform:translateY(14px);opacity:0}}
+
+/* Moving word strip */
+.marquee{border-block:1px solid var(--line);overflow:hidden;padding:22px 0;background:var(--bg2)}
+.track{display:flex;gap:56px;width:max-content;animation:slide 30s linear infinite;font:400 clamp(22px,3vw,34px)/1 var(--display);color:var(--mute)}
+.track span::after{content:"✦";margin-left:56px;color:var(--accent);font-size:.6em;vertical-align:middle}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* Sections */
+.section{padding:clamp(80px,12vw,150px) 6vw;max-width:1280px;margin:0 auto}
+.head{margin-bottom:48px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{position:relative;padding:32px 28px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);overflow:hidden;transition:transform .5s var(--ease),border-color .4s}
+.card:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.card h3{font:400 28px/1.1 var(--display);margin:42px 0 10px}
+.card p{color:var(--mute);margin:0 0 22px}
+.num{font:600 12px/1 var(--body);letter-spacing:.14em;color:var(--accent)}
+.price{font-weight:600}
+.glow::before{content:"";position:absolute;inset:0;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--accent) 18%,transparent),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
+.glow:hover::before{opacity:1}
+.split-row{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,90px);align-items:center}
+.copy p{color:var(--mute);font-size:18px}
+.ticks{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px}
+.ticks li{padding-left:30px;position:relative}
+.ticks li::before{content:"";position:absolute;left:0;top:.55em;width:14px;height:1.5px;background:var(--accent)}
+.media{margin:0}
+.ph{border-radius:var(--r);background:linear-gradient(135deg,var(--a1),var(--a2) 55%,var(--a3));background-size:cover;background-position:center;aspect-ratio:4/5;position:relative;overflow:hidden}
+.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.25))}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:220px;gap:14px}
+.gallery .ph{aspect-ratio:auto;height:100%}
+.gallery .tall{grid-row:span 2}.gallery .wide{grid-column:span 2}
+.band{text-align:center;border:1px solid var(--line);border-radius:calc(var(--r)*1.6);background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--accent) 16%,var(--bg2)),var(--bg2));margin:0 6vw 90px;max-width:none}
+.band .lead{margin-inline:auto}.band .cta{justify-content:center}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:30px 6vw 40px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+
+/* Scroll reveal */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:820px){
+  .links,.nav-cta{display:none}.burger{display:block}
+  .menu-open .links{display:flex;position:fixed;top:76px;left:14px;right:14px;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:24px;background:var(--bg2);font-size:20px}
+  .menu-open .links a{padding:12px 10px;color:var(--ink)}
+  .split-row{grid-template-columns:1fr}
+  .gallery{grid-template-columns:1fr 1fr;grid-auto-rows:160px}
+  .hero{padding-bottom:16vh}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal,.split .w>span{opacity:1;transform:none}
+}
+`;
+
+const js=`/* KC Motion: small, dependency-free motion. Respects "reduce motion". */
+(function(){
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.querySelectorAll("[data-year]").forEach(function(e){ e.textContent=new Date().getFullYear(); });
+
+/* Headline words rise one after another. */
+document.querySelectorAll(".split").forEach(function(h){
+  var words=h.textContent.trim().split(/\\s+/);
+  h.setAttribute("aria-label",h.textContent.trim());
+  h.innerHTML=words.map(function(w,i){ return '<span class="w" aria-hidden="true"><span style="transition-delay:'+(i*70)+'ms">'+w.replace(/</g,"&lt;")+'</span></span>'; }).join(" ");
+  requestAnimationFrame(function(){ setTimeout(function(){ h.classList.add("in"); },120); });
+});
+
+/* Sections fade up as they scroll into view. */
+var items=document.querySelectorAll(".reveal");
+if(reduce||!("IntersectionObserver" in window)){ items.forEach(function(e){ e.classList.add("in"); }); }
+else{
+  var io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } }); },{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+  items.forEach(function(e,i){ e.style.transitionDelay=(i%3)*90+"ms"; io.observe(e); });
+}
+
+/* Nav: firms up after the hero, hides while scrolling down, returns on scroll up. */
+var nav=document.querySelector("[data-nav]"), last=0;
+addEventListener("scroll",function(){
+  var y=scrollY; if(!nav) return;
+  nav.classList.toggle("solid",y>40);
+  nav.classList.toggle("hide",y>last&&y>400&&!document.body.classList.contains("menu-open"));
+  last=y;
+},{passive:true});
+
+/* Phone menu */
+var burger=document.querySelector("[data-burger]");
+if(burger){
+  burger.addEventListener("click",function(){ var o=document.body.classList.toggle("menu-open"); burger.setAttribute("aria-expanded",o); });
+  document.querySelectorAll("[data-menu] a").forEach(function(a){ a.addEventListener("click",function(){ document.body.classList.remove("menu-open"); }); });
+}
+
+/* Cards: a soft light follows the pointer or finger. */
+document.querySelectorAll(".glow").forEach(function(c){
+  c.addEventListener("pointermove",function(e){ var r=c.getBoundingClientRect(); c.style.setProperty("--mx",(e.clientX-r.left)+"px"); c.style.setProperty("--my",(e.clientY-r.top)+"px"); });
+});
+})();
+`;
+
+const brief=`WEBSITE QUALITY BAR (every website you build must meet it):
+- New websites start from the KC Motion starter already in the project: index.html, style.css and app.js. Keep style.css and app.js (they hold the look and the motion). Rewrite index.html with the user's real content using the same classes: .nav, .hero with .display.split headline, .marquee, .section, .cards/.card.glow, .split-row, .gallery, .band, .foot, and .reveal on blocks that should fade in. Add or remove sections to fit the business. Only edit style.css to change the theme tokens or add a few rules; never replace it with a plain stylesheet.
+- Pick the theme on <html data-theme="...">: "noir" (dark, gold; luxury, restaurants, salons, events), "ivory" (light, calm; clinics, studios, portfolios, shops), "ocean" (dark, teal; tech, travel, fitness). To use brand colours, change --accent, --a1, --a2 and --a3 in that theme.
+- Copy: short, specific and human. A headline of 4 to 9 words. No lorem ipsum, no "Welcome to our website", no invented reviews, ratings, awards or numbers. Write "Price on request" if you do not know a price, and say so in your summary.
+- Photos: use only photos the user gave (as files in the project) on .ph blocks with style="background-image:url(file)", or an <img class="hero-img"> as the first child of .hero. Never link to image.pollinations.ai or any free image generator: visitors would see a "limit reached" picture. Without photos, keep the designed colour blocks.
+- Contact: real links only. WhatsApp as https://wa.me/<number with country code>, phone as tel:, email as mailto:. Ask for details you do not have instead of inventing them.
+- It must work on a phone first: test the menu, nothing wider than the screen, buttons at least 44px tall.`;
+
+/* First build in one step. Free models fumble long edit loops (exact-match finds, step limits),
+   but they reliably answer one JSON question. KC asks for the content, then builds the page itself
+   from the finished design, so every first website looks finished. */
+const ASK=`You write the content for a small business website. Reply with ONLY one JSON object, no other text:
+{"theme":"noir|ivory|ocean","brand":"the business name exactly as the user wrote it, or empty","eyebrow":"short line, e.g. Specialty coffee · Leeds","headline":"4 to 9 words, specific and vivid, never 'Welcome to'","lead":"one or two sentences: what, who for, why different","cta":"main button text, 1 to 3 words","offerTitle":"section title","offers":[{"title":"a product or service the user named, in their words","text":"one honest line","price":"only a price the user wrote, otherwise exactly 'Price on request'"}],"storyTitle":"","story":"two or three sentences","reasons":["","",""],"marquee":["4 to 6 short words or phrases"],"photos":{"hero":"precise photo description","story":"","gallery":["","","",""]},"contactTitle":"","contactText":"","whatsapp":"digits with country code or empty","phone":"","email":"","address":"","hours":"","seoDescription":"under 155 characters","ui":{"price":"'Price on request' in the user's language","whatsapp":"'Message on WhatsApp' in the user's language","call":"'Call' in the user's language","email":"'Send an email' in the user's language","story":"'Our story' in the user's language","contact":"'Contact' in the user's language"}}
+Rules: offers are the products or services the user named, one per item (\"weddings and portraits\" means two offers; up to 6); if they named none, return []. Always write a story and three reasons from what the user said. Never make up products, sales, prices or a business name, and never claim anything the user did not say (delivery, online booking, years in business, awards, who it is for). Use only facts the user gave; leave unknown contact fields empty and never invent reviews, ratings, awards or numbers. Theme: noir for food, luxury, salons, events; ivory for clinics, studios, portfolios, shops; ocean for tech, travel, fitness. Photo descriptions: subject, setting, light, mood, "editorial photograph". Write in the user's language.`;
+/* Before a first build KC reads the request like a designer at a first meeting: what is the business,
+   what is it called, what does it sell, how do customers reach it. Missing answers are asked, not guessed. */
+const CHECK=`Read a request for a website. Reply with ONLY one JSON object, no other text:
+{"kind":"the kind of business or website the user said (e.g. barber shop, cafe, wedding photographer), or empty","brand":"the name exactly as the user wrote it, or empty","offers":["each product or service the user named, in their words"],"contact":"phone, WhatsApp or email the user gave, or empty","city":"town or area the user gave, or empty","intro":"one short friendly line in the user's language saying you have a few questions before you design it","outro":"one short line in the user's language: answer in one message, or tell you to build it now with what they gave","questions":["short friendly questions, in the user's language, ONLY for what is missing: what kind of business it is, its name, what it sells or offers (with prices if they want prices shown), how customers should contact them, and where it is"]}
+Never guess or fill in anything the user did not write.`;
+const words=t=>String(t||"").toLowerCase().match(/[\p{L}\p{M}\p{N}]{3,}/gu)||[];
+const grounded=(v,said)=>{ const w=words(v), s=String(said||"").toLowerCase(); return !!w.length&&w.some(x=>s.includes(x)); };
+function check(o,said){
+  o=o&&typeof o==="object"?o:{}; said=String(said||"");
+  let brand=o.brand&&said.toLowerCase().includes(String(o.brand).toLowerCase().trim())?String(o.brand).trim():"";
+  /* "my shop" or "a cafe" says what it is, not what it is called. */
+  if(/^(my|our|the|a|an|your)\s/i.test(brand)||brand.toLowerCase()===String(o.kind||"").toLowerCase().trim()) brand="";
+  const offers=(Array.isArray(o.offers)?o.offers:[]).map(String).filter(x=>grounded(x,said));
+  const kind=String(o.kind||"").trim();
+  const missing=[!kind&&"kind",!brand&&"name",!offers.length&&"offers",!o.contact&&"contact"].filter(Boolean);
+  const qs=(Array.isArray(o.questions)?o.questions:[]).map(String).map(q=>q.trim()).filter(q=>q.length>3&&q.length<200).slice(0,5);
+  const T=(window.kcI18n&&window.kcI18n.t)||(x=>x), line=v=>typeof v==="string"&&v.trim().length>3&&v.length<240?v.trim():"";
+  const base={kind:"What kind of business or website is it? For example a cafe, salon, shop or portfolio.",name:"What is it called?",offers:"What do you sell or offer? Add prices if you want them on the site.",contact:"How should customers reach you: WhatsApp, phone or email?"};
+  return {kind,brand,offers,ask:!kind||!brand||!offers.length,missing,questions:qs.length?qs:missing.map(m=>T(base[m])),
+    intro:qs.length&&line(o.intro)||T("Before I design it, a few quick questions so the site is about your business, not guesses:"),
+    outro:qs.length&&line(o.outro)||T("Answer in one message, or tell me to build it now with what you have told me.")};
+}
+const esc=v=>String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function parse(text){
+  const t=String(text||""), i=t.indexOf("{"), j=t.lastIndexOf("}"); if(i<0||j<=i) return null;
+  try{ const o=JSON.parse(t.slice(i,j+1)); return o&&typeof o==="object"&&o.headline?o:null; }catch(e){ return null; }
+}
+function build(c,said){
+  said=String(said||"");
+  const th=["noir","ivory","ocean"].includes(c.theme)?c.theme:"noir";
+  const lang=/[\u0600-\u06FF]/.test(said)?(/[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06D2]/.test(said)?"ur":"ar"):/[\u0900-\u097F]/.test(said)?"hi":/[\u0A00-\u0A7F]/.test(said)?"pa":/[\u0980-\u09FF]/.test(said)?"bn":/[\u3040-\u30FF]/.test(said)?"ja":/[\u4E00-\u9FFF]/.test(said)?"zh":/[\u0400-\u04FF]/.test(said)?"ru":"en";
+  /* Free models sometimes slip Indic letters into Urdu or Arabic words ("دکان" came back with Gurmukhi
+     "ਾਨ"). Map the usual slips back to Arabic letters and drop any other stray Indic letter. */
+  if(lang==="ur"||lang==="ar"){ const M={"\u093e":"ا","\u0a3e":"ا","\u09be":"ا","\u0928":"ن","\u0a28":"ن","\u09a8":"ন","\u092e":"م","\u0a2e":"م","\u0930":"ر","\u0a30":"ر","\u0932":"ل","\u0a32":"ل"}; M["\u09a8"]="ن";
+    const fix=v=>typeof v==="string"?v.replace(/[\u0900-\u0DFF]/g,ch=>M[ch]||""):Array.isArray(v)?v.map(fix):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fix(x)])):v;
+    c=fix(c); }
+  /* Button and label words in the visitor's language when the model leaves them out. */
+  const L={hi:["कीमत पूछें","WhatsApp पर संदेश भेजें","कॉल करें","ईमेल भेजें","हमारी कहानी","संपर्क"],ur:["قیمت کے لیے رابطہ کریں","WhatsApp پر پیغام بھیجیں","کال کریں","ای میل بھیجیں","ہماری کہانی","رابطہ"],ar:["السعر عند الطلب","راسلنا على واتساب","اتصل","أرسل بريدًا","قصتنا","تواصل"],pa:["ਕੀਮਤ ਪੁੱਛੋ","WhatsApp 'ਤੇ ਸੁਨੇਹਾ ਭੇਜੋ","ਕਾਲ ਕਰੋ","ਈਮੇਲ ਭੇਜੋ","ਸਾਡੀ ਕਹਾਣੀ","ਸੰਪਰਕ"],bn:["দাম জানতে যোগাযোগ করুন","WhatsApp-এ মেসেজ করুন","কল করুন","ইমেল পাঠান","আমাদের গল্প","যোগাযোগ"],ja:["価格はお問い合わせください","WhatsAppでメッセージ","電話する","メールを送る","私たちのストーリー","お問い合わせ"],zh:["价格请咨询","WhatsApp 留言","致电","发送邮件","我们的故事","联系"],ru:["Цена по запросу","Написать в WhatsApp","Позвонить","Написать на email","Наша история","Контакты"]}[lang];
+  const U=Object.assign({price:"Price on request",whatsapp:"Message on WhatsApp",call:"Call",email:"Send an email",story:"Our story",contact:"Contact"},
+    L?{price:L[0],whatsapp:L[1],call:L[2],email:L[3],story:L[4],contact:L[5]}:{},
+    ...[c.ui||{}].map(u=>Object.fromEntries(Object.entries(u).filter(([k,v])=>typeof v==="string"&&v.trim()&&v.length<40&&!/language/i.test(v)&&!(L&&/^[\x00-\x7F]*$/.test(v))))));
+  let offers=(Array.isArray(c.offers)?c.offers:[]).filter(o=>o&&grounded(o.title,said)).slice(0,6);
+  /* The model left out offers the user did name: use the names KC read from the request. */
+  if(!offers.length&&Array.isArray(c.named)) offers=c.named.slice(0,6).map(n=>({title:String(n).replace(/^./,x=>x.toUpperCase()),text:"",price:""}));
+  if(!c.brand||!said.toLowerCase().includes(String(c.brand).toLowerCase())) c.brand=c.kind?String(c.kind).replace(/^./,x=>x.toUpperCase()):"Your business";
+  const reasons=(Array.isArray(c.reasons)?c.reasons:[]).filter(Boolean).slice(0,4);
+  const words=(Array.isArray(c.marquee)&&c.marquee.length?c.marquee:[c.brand]).slice(0,6).map(esc);
+  const ph=c.photos||{};
+  const wa=String(c.whatsapp||"").replace(/\D/g,""), tel=String(c.phone||"").replace(/[^\d+]/g,""), mail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email||"")?c.email:"";
+  const links=[wa&&`<a class="btn btn-solid" href="https://wa.me/${wa}" target="_blank" rel="noopener">${esc(U.whatsapp)}</a>`,
+    tel&&`<a class="btn ${wa?"btn-glass":"btn-solid"}" href="tel:${tel}">${esc(U.call)} ${esc(c.phone)}</a>`,
+    mail&&`<a class="btn ${wa||tel?"btn-glass":"btn-solid"}" href="mailto:${esc(mail)}">${esc(U.email)}</a>`].filter(Boolean);
+  const main=links.length?(wa?`https://wa.me/${wa}`:tel?`tel:${tel}`:`mailto:${mail}`):"#contact";
+  let h=html.replace('<html lang="en" data-theme="noir">',`<html lang="${lang}"${lang==="ar"||lang==="ur"?' dir="rtl"':""} data-theme="${th}">`)
+   .replace(/<title>[^<]*<\/title>/,`<title>${esc(c.brand)}${c.eyebrow?" · "+esc(c.eyebrow):""}</title>`)
+   .replace(/(name="description" content=")[^"]*/,"$1"+esc(c.seoDescription||c.lead))
+   .replace(/(property="og:title" content=")[^"]*/,"$1"+esc(c.brand))
+   .replace(/(property="og:description" content=")[^"]*/,"$1"+esc(c.seoDescription||c.lead))
+      .replace('<a class="brand" href="#top">Your Brand</a>',`<a class="brand" href="#top">${esc(c.brand)}</a>`)
+   .replace('<a href="#story">Our story</a>',`<a href="#story">${esc(U.story)}</a>`).replace('<a href="#contact">Contact</a>',`<a href="#contact">${esc(U.contact)}</a>`)
+   .replace('<a href="#offer">What we do</a>',`<a href="#offer">${esc(c.offerTitle||"What we do")}</a>`)
+   .replace('<a class="btn btn-glass nav-cta" href="#contact">Get in touch</a>',`<a class="btn btn-glass nav-cta" href="#contact">${esc(c.cta||"Get in touch")}</a>`)
+   .replace('Est. 2026 · Your city',esc(c.eyebrow||""))
+   .replace('Crafted for people who notice the details',esc(c.headline))
+   .replace('One or two sentences that say what you offer, who it is for, and why it feels different.',esc(c.lead))
+   .replace('<a class="btn btn-solid" href="#contact">Book now</a>',`<a class="btn btn-solid" href="${main}"${wa?' target="_blank" rel="noopener"':""}>${esc(c.cta||"Get in touch")}</a>`)
+   .replace('<a class="btn btn-glass" href="#offer">See what we do</a>',`<a class="btn btn-glass" href="#offer">${esc(c.offerTitle||"See more")}</a>`);
+  h=h.replace(/<div class="track">[\s\S]*?<\/div><\/div>/,`<div class="track">\n    ${[...words,...words].map(w=>`<span>${w}</span>`).join("")}\n  </div></div>`);
+  h=h.replace(/<div class="head reveal">\s*<p class="eyebrow">What we do<\/p>\s*<h2 class="title">[^<]*<\/h2>\s*<\/div>\s*<div class="cards">[\s\S]*?<\/div>\s*<\/section>/,
+    `<div class="head reveal">\n      <p class="eyebrow">${esc(c.offerTitle||"What we do")}</p>\n      <h2 class="title">${esc(c.offerTitle||"What we do")}</h2>\n    </div>\n    <div class="cards">\n${offers.map((o,i)=>`      <article class="card glow reveal"><span class="num">${String(i+1).padStart(2,"0")}</span><h3>${esc(o.title)}</h3>${o.text?`<p>${esc(o.text)}</p>`:""}<b class="price">${esc(o.price&&(/\d/.test(o.price)?(o.price.match(/\d+(?:[.,]\d+)?/g)||[]).every(n=>said.includes(n)):grounded(o.price,said))?o.price:U.price)}</b></article>`).join("\n")}\n    </div>\n  </section>`);
+  if(!offers.length) h=h.replace(/\s*<section id="offer"[\s\S]*?<\/section>/,"").replace(/\s*<a href="#offer">[^<]*<\/a>/,"").replace(/\s*<a class="btn btn-glass" href="#offer">[^<]*<\/a>/,"").replace('href="#offer" aria-label="Scroll down"','href="#story" aria-label="Scroll down"');
+  h=h.replace('<figure class="media reveal"><div class="ph" role="img" aria-label="Photo"></div></figure>',`<figure class="media reveal"><div class="ph" role="img" aria-label="${esc(ph.story||c.brand)}"></div></figure>`)
+   .replace('<p class="eyebrow">Our story</p>\n      <h2 class="title">Why we started</h2>\n      <p>Tell the real story in two or three short sentences. People buy from people.</p>',`<p class="eyebrow">${esc(U.story)}</p>\n      <h2 class="title">${esc(c.storyTitle||U.story)}</h2>${c.story?`\n      <p>${esc(c.story)}</p>`:""}`)
+   .replace(/<ul class="ticks">[\s\S]*?<\/ul>/,reasons.length?`<ul class="ticks">${reasons.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:"");
+  /* No photos yet: leave the gallery out rather than show empty frames. It comes back when the user sends photos. */
+  h=h.replace(/\s*<section id="gallery"[\s\S]*?<\/section>/,"").replace(/\s*<a href="#gallery">Gallery<\/a>/,"");
+  h=h.replace('<h2 class="display sm">Ready when you are</h2>\n    <p class="lead">Message us and we usually reply the same day.</p>',`<h2 class="display sm">${esc(c.contactTitle||"Get in touch")}</h2>\n    <p class="lead">${esc(c.contactText||"")}</p>`)
+   .replace(/<div class="cta">\s*<a class="btn btn-solid" href="https:\/\/wa\.me\/"[\s\S]*?<\/div>/,links.length?`<div class="cta">\n      ${links.join("\n      ")}\n    </div>`:"")
+   .replace('<span>Your address · Opening hours</span>',`<span>${[c.address,c.hours].filter(Boolean).map(esc).join(" · ")}</span>`)
+   .replace('<span data-year></span> Your Brand</span>',`<span data-year></span> ${esc(c.brand)}</span>`);
+  return {"index.html":h,"style.css":css,"app.js":js};
+}
+
+window.kcSiteStarter={files:function(){ return {"index.html":html,"style.css":css,"app.js":js}; },brief:brief,ask:ASK,check:CHECK,review:check,parse:parse,build:build,json:function(t){ t=String(t||""); const i=t.indexOf("{"), j=t.lastIndexOf("}"); if(i<0||j<=i) return null; try{ return JSON.parse(t.slice(i,j+1)); }catch(e){ return null; } },
+  /* A website request: the words people use when they want a site, page or shop online. */
+  wants:function(t){ return (/\b(web ?site|site|landing|home ?page|web ?page|portfolio|online (shop|store)|page for my|business page|restaurant|cafe|salon|shop|sitio web|página web|site web|webseite|situs)\b/i.test(t||"")||/(сайт|вебсайт|वेबसाइट|ویب ?سائٹ|ਵੈੱਬਸਾਈਟ|ওয়েবসাইট|موقع|网站|網站|ウェブサイト|ホームページ)/.test(t||""))&&!/\b(game|quiz|to-?do|calculator|app that)\b/i.test(t||""); }};
+})();
