@@ -26,7 +26,7 @@ export default {
       "Access-Control-Allow-Methods": "POST, GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (req.method === "GET") return out({ ok: true, service: "kc-accounts", backupAI: !!env.AI });
+    if (req.method === "GET") return out({ ok: true, service: "kc-accounts", backupAI: !!env.AI, images: !!env.AI });
     /* Stripe webhook: raw body, not JSON, verified by signature */
     const url = new URL(req.url);
     if (req.method === "POST" && url.pathname === "/stripe-webhook") {
@@ -41,6 +41,12 @@ export default {
     /* Error reports: every KC phone sends its errors here so the owner sees them without anyone reporting them */
     if (req.method === "POST" && url.pathname === "/errors") {
       try { return await reportErrors(req, env, cors); }
+      catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 400); }
+    }
+    /* Website photos: Workers AI draws a photo for a site built in Code, so sites never hotlink a free image service */
+    if (req.method === "POST" && url.pathname === "/image") {
+      if (allowed.length && !allowed.includes(origin)) return out({ ok: false, error: "This site may not use KC images." }, 403);
+      try { return await makeImage(req, env, cors); }
       catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 400); }
     }
     /* AI proxy: Pro users send AI requests through KC, we inject our API keys */
@@ -530,6 +536,28 @@ async function readPage(req, env, corsHeaders) {
   const p = /html/i.test(type) ? pageToText(html) : { title: "", desc: "", text: html.slice(0, READ_MAX_CHARS) };
   if (!p.text.trim()) return out({ ok: false, error: "The page has no readable text (it may load its content with scripts)." }, 422);
   return out({ ok: true, url: cur.href, title: p.title, description: p.desc, text: p.text, at: new Date().toISOString() });
+}
+
+/* Photos for websites made in Code. FLUX.1 schnell on Workers AI returns a base64 JPEG; daily caps per
+   person keep it inside the free allowance: signed-in users get IMG_USER_LIMIT, others IMG_ANON_LIMIT. */
+const IMG_MODEL = "@cf/black-forest-labs/flux-1-schnell", IMG_ANON_LIMIT = 4, IMG_USER_LIMIT = 12;
+async function makeImage(req, env, corsHeaders) {
+  const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  if (!env.AI) return out({ ok: false, error: "KC's photo maker is not switched on yet." }, 503);
+  let q; try { q = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "Bad request" }, 400); }
+  const prompt = String(q.prompt || "").replace(/\s+/g, " ").trim().slice(0, 600);
+  if (prompt.length < 3) return out({ ok: false, error: "Describe the photo." }, 400);
+  let who = "anon:" + (req.headers.get("CF-Connecting-IP") || "unknown"), limit = IMG_ANON_LIMIT;
+  if (q.session) { try { const u = await session(env, q.session); who = u.email; limit = IMG_USER_LIMIT; } catch (_) {} }
+  const day = new Date().toISOString().slice(0, 10);
+  const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='img'").bind(who, day).first())?.requests || 0;
+  if (used >= limit) return out({ ok: false, error: "That's today's " + limit + " free photos. More tomorrow, or send your own photos." }, 429);
+  let res;
+  try { res = await env.AI.run(IMG_MODEL, { prompt }); }
+  catch (e) { return out({ ok: false, error: "KC's photo maker is busy. Try again in a moment." }, 503); }
+  if (!res || !res.image) return out({ ok: false, error: "No photo came back. Try again." }, 502);
+  await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'img',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(who, day).run();
+  return out({ ok: true, image: "data:image/jpeg;base64," + res.image, left: limit - used - 1 });
 }
 
 async function kcBackupAnon(q, env, day, req, out, corsHeaders) {

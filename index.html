@@ -3,7 +3,7 @@
 <head><script>try{new Function("var a;a?.b")}catch(e){if(!/[?&]full=1/.test(location.search)&&location.pathname.indexOf("legacy")<0)location.replace("legacy.html"+location.hash)}</script>
 <script src="local-only.js?v=1"></script>
 <script src="phone-model.js?v=2"></script>
-<script src="i18n.js?v=17"></script>
+<script src="i18n.js?v=18"></script>
 <script src="kc-config.js?v=2"></script>
 <script src="kc-errors.js?v=1" data-build="95"></script>
 <meta charset="utf-8">
@@ -2832,7 +2832,41 @@ function buildPage(a=A()){
   const F=a.files; let h=F["index.html"]; if(h==null) return null;
   h=h.replace(/<link[^>]*>/g,m=>{ const p=(m.match(/href=["']([^"']+)["']/)||[])[1]; return p&&F[p]!=null&&/stylesheet/.test(m)?`<style>${F[p]}</style>`:m; });
   h=h.replace(/<script([^>]*)><\/script>/g,(m,at)=>{ const p=(at.match(/src=["']([^"']+)["']/)||[])[1]; return p&&F[p]!=null?`<script${at.replace(/src=["'][^"']+["']/,"")}>${F[p].replace(/<\/script/g,"<\\/script")}<\/script>`:m; });
+  for(const k in F) if(isPhoto(F[k])) h=h.split(k).join(F[k]);
   return h; }
+/* ---- Website photos ----
+   Photos live in the project as photos/kc-N.jpg (stored as compressed JPEG data URLs, so they work
+   offline and in Preview) and are published to GitHub as real image files. */
+function isPhoto(v){ return typeof v==="string"&&v.startsWith("data:image/"); }
+let kcImg=null;
+/* Does KC's server make photos? Only a server with the photo maker says images:true. Asked only when
+   it matters (the + menu or a new website), never at app load: KC loads without calling any server. */
+async function kcImages(){ if(kcImg!==null) return kcImg; try{ const r=await fetch(window.KC_CONFIG.accountsUrl+"/",{cache:"no-store"}); const j=await r.json(); kcImg=!!(j&&j.images); }catch(_){ kcImg=false; } return kcImg; }
+function nextPhoto(F){ let i=1; while(F["photos/kc-"+i+".jpg"]!=null) i++; return "photos/kc-"+i+".jpg"; }
+function placePhotos(a,paths){ const SST=window.kcSiteStarter; if(!paths.length||!SST||!SST.place||!SST.isMotion(a.files)||!a.files["index.html"]) return null;
+  const r=SST.place(a.files["index.html"],paths); a.files["index.html"]=r.html; return r.used; }
+async function addPhotos(files,a=A()){
+  const T=(window.kcI18n&&window.kcI18n.t)||(x=>x), list=[...files].filter(f=>/^image\//.test(f.type));
+  if(!list.length){ toast(T("Choose photos (JPG, PNG or WebP)")); return 0; }
+  if(list.length>8) toast(T("Up to 8 photos at a time. Adding the first 8."));
+  const before=snapFiles(a.files), paths=[];
+  for(const f of list.slice(0,8)){ const u=URL.createObjectURL(f); try{ const d=await shrinkDataUrl(u,1600,.8); const p=nextPhoto(a.files); a.files[p]=d; paths.push(p); }catch(_){ toast(f.name+": "+T("could not read this photo")); } finally{ URL.revokeObjectURL(u); } }
+  if(!paths.length) return 0;
+  const used=placePhotos(a,paths), ch=fileChanges(before,a.files);
+  a.msgs.push({role:"user",tool:true,content:"Tool results:\nThe user added photos: "+paths.join(", ")+(used?". KC placed them on the page.":"."),changes:ch.length?ch:undefined});
+  a.msgs.push({role:"assistant",content:paths.length===1?(used?T("Added your photo to the website. Tap Preview to see it."):T("Added your photo to the project as {1}. Tell me where to put it.",paths[0])):used?T("Added {1} photos to your website. Tap Preview to see them.",paths.length):T("Added {1} photos to the project. Tell me where to put them.",paths.length),t:Date.now()});
+  save(); renderAgent(); return paths.length; }
+/* AI photos from KC's own server (Workers AI). Each description becomes one photo; it stops quietly at
+   the first failure (daily limit, busy) so the website is never left waiting. */
+async function aiPhotos(a,ideas,onStep){
+  if(!ideas.length||!await kcImages()) return {paths:[],error:""};
+  const paths=[]; let error="";
+  for(const d of ideas.slice(0,4)){ try{ onStep&&onStep(paths.length);
+      const r=await fetch(window.KC_CONFIG.accountsUrl+"/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:String(d).slice(0,400)+". Editorial photograph, natural light, no text, no logos, no watermark.",session:(S.account&&S.account.session)||""})});
+      const j=await r.json(); if(!j||!j.ok||!isPhoto(j.image)){ error=(j&&j.error)||""; break; }
+      const p=nextPhoto(a.files); a.files[p]=await shrinkDataUrl(j.image,1600,.82); paths.push(p);
+    }catch(e){ error=e.message||""; break; } }
+  return {paths,error}; }
 function openPreview(){ const h=buildPage(); if(h==null){ toast("No index.html yet"); return false; } $("#previewFrame").srcdoc=h; openSheet("#preview"); return true; }
 async function execTools(text,a=A(),signal){
   const F=a.files, out=[], re=/<(write|edit|read|delete|ls|search|run|todo|preview)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g; let m, n=0;
@@ -2841,10 +2875,11 @@ async function execTools(text,a=A(),signal){
     if(["write","edit","delete"].includes(t)){
       if(ro){ out.push(`${t} ${p}: refused, Plan mode is read-only (ask the user to switch to Build)`); continue; }
       if(!p||/\.\./.test(p)){ out.push(`${t}: bad path`); continue; } }
-    if(t==="ls") out.push("files: "+(Object.keys(F).map(k=>`${k} (${F[k].length}b)`).join(", ")||"(none)"));
+    if(t==="ls") out.push("files: "+(Object.keys(F).map(k=>isPhoto(F[k])?`${k} (photo)`:`${k} (${F[k].length}b)`).join(", ")||"(none)"));
+    else if(t==="read"&&isPhoto(F[p])) out.push(`read ${p}: this is a photo. Use it by its path, e.g. <img src="${p}" alt=""> or style="background-image:url('${p}')".`);
     else if(t==="read") out.push(F[p]!=null?`--- ${p} ---\n${F[p].slice(0,12000)}${F[p].length>12000?"\n[truncated]":""}`:`read ${p}: not found`);
     else if(t==="search"){ const q=((at.match(/q="([^"]*)"/)||[])[1]||"").toLowerCase(), hits=[];
-      for(const k in F) F[k].split("\n").forEach((l,i)=>{ if(q&&l.toLowerCase().includes(q)&&hits.length<30) hits.push(`${k}:${i+1}: ${l.trim().slice(0,120)}`); }); out.push(hits.join("\n")||"no matches"); }
+      for(const k in F) if(!isPhoto(F[k])) F[k].split("\n").forEach((l,i)=>{ if(q&&l.toLowerCase().includes(q)&&hits.length<30) hits.push(`${k}:${i+1}: ${l.trim().slice(0,120)}`); }); out.push(hits.join("\n")||"no matches"); }
     else if(t==="write"){ F[p]=clean(body||""); a.sel=p; out.push(`wrote ${p} (${F[p].length} chars)`); }
     else if(t==="edit"){ const fd=((body||"").match(/<find>([\s\S]*?)<\/find>/)||[])[1], rp=((body||"").match(/<replace>([\s\S]*?)<\/replace>/)||[])[1];
       if(F[p]==null) out.push(`edit ${p}: not found`); else if(fd==null||rp==null) out.push(`edit ${p}: need <find> and <replace>`);
@@ -2923,13 +2958,13 @@ function renderFiles(){
   if(a.sel&&a.files[a.sel]==null) a.sel=ks[0]||"";
   ks.forEach(k=>{ const b=document.createElement("button"); b.textContent=k; b.className=k===a.sel?"on":""; b.onclick=()=>{ a.sel=k; renderFiles(); }; L.appendChild(b); });
   const nb=document.createElement("button"); nb.textContent="+ new file"; nb.onclick=()=>{ const n=(prompt("File name (e.g. index.html)")||"").trim(); if(n&&!/\.\./.test(n)){ a.files[n]=a.files[n]??""; a.sel=n; save(); renderFiles(); } }; L.appendChild(nb);
-  const ed=$("#aEd"); ed.value=a.sel?a.files[a.sel]:""; ed.disabled=!a.sel;
+  const ed=$("#aEd"), pic=isPhoto(a.files[a.sel]); ed.value=!a.sel?"":pic?"(Photo. The page uses it by its path: "+a.sel+")":a.files[a.sel]; ed.disabled=!a.sel||pic;
 }
 const BUSY={};
 const GOAL_RULES=`
 GOAL MODE: the user's message is a goal. First write a <todo> checklist. Then work through it step by step without stopping to chat. After each change, check your work (read the file back, use <run> for logic, <preview/> for pages). Stop and ask the user only at a real decision point or before anything risky. When every item is done, reply with a short summary that starts with "GOAL DONE".`;
 function snapFiles(F){ return Object.assign({},F); }
-function fileChanges(before,after){ const out=[]; new Set([...Object.keys(before),...Object.keys(after)]).forEach(p=>{ const b=before[p]??null, c=after[p]??null; if(b!==c) out.push({p,before:(b==null||b.length<80000)?b:undefined,after:(c==null||c.length<80000)?c:undefined,big:(b&&b.length>=80000)||(c&&c.length>=80000)}); }); return out; }
+function fileChanges(before,after){ const out=[]; new Set([...Object.keys(before),...Object.keys(after)]).forEach(p=>{ const b=before[p]??null, c=after[p]??null; if(b!==c) out.push(isPhoto(b)||isPhoto(c)?{p,photo:true,big:true}:{p,before:(b==null||b.length<80000)?b:undefined,after:(c==null||c.length<80000)?c:undefined,big:(b&&b.length>=80000)||(c&&c.length>=80000)}); }); return out; }
 function pageCheck(a){ return new Promise(res=>{ const h=buildPage(a); if(h==null){ res({errors:[],skipped:true}); return; }
   const f=document.createElement("iframe"), id=Math.random().toString(36).slice(2); f.sandbox="allow-scripts"; f.style.cssText="position:fixed;left:-9999px;width:390px;height:700px";
   const done=r=>{ removeEventListener("message",hm); f.remove(); res(r); };
@@ -2990,9 +3025,19 @@ async function agentSend(){
         const before=snapFiles(a.files); Object.assign(a.files,built.files); const ch=fileChanges(before,a.files); changed=true;
         /* Address and hours matter for a place people visit, not for a portfolio or an online business. */
         const place=!/portfolio|photograph|freelanc|personal|blog|online|consult|artist|design|develop|writer|coach|tutor|agency|event|wedding/i.test(review.kind+" "+brief);
-        const c=built.c, nOff=(built.files["index.html"].match(/class="card glow/g)||[]).length, missing=[!review.brand&&"The business name",!nOff&&"What you sell or offer",!c.whatsapp&&!c.phone&&!c.email&&"A phone, WhatsApp or email",...(place?[!c.address&&"Your address",!c.hours&&"Opening hours"]:[]),"Photos you want on it"].filter(Boolean);
-        ai.content=T("Your website for {1} is ready. Tap Preview to see it on a phone and a laptop.",c.brand)+`\n\n${T("To finish it, send me:")}\n${missing.map(m=>"- "+T(m)).join("\n")}\n\n`+T('Ask for any change, for example "make it lighter" or "add a menu with prices".');
-        ai.model=built.model; a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC built index.html from the KC Motion design with the user's content.",changes:ch.length?ch:undefined});
+        const c=built.c, nOff=/<section id="offer"/.test(built.files["index.html"])?1:0, missing=[!review.brand&&"The business name",!nOff&&"What you sell or offer",!c.whatsapp&&!c.phone&&!c.email&&"A phone, WhatsApp or email",...(place?[!c.address&&"Your address",!c.hours&&"Opening hours"]:[]),"Photos you want on it"].filter(Boolean);
+        /* Mood photos made by KC's server for the hero (and the story, except for a shop, where a made-up
+           picture next to a product would look like that product). Real photos replace them later. */
+        a.sitePhotoIdeas=c.photos||{};
+        /* A portfolio shows the person's own work: a made-up photo there would pass as their work, so none. */
+        const ph=c.photos||{}, shop=/data-layout="shop"/.test(built.files["index.html"]), ideas=/data-layout="portfolio"/.test(built.files["index.html"])?[]:[ph.hero,shop?"":(ph.story||(Array.isArray(ph.gallery)&&ph.gallery[0]))].filter(x=>typeof x==="string"&&x.trim().length>8);
+        let made=0;
+        if(ideas.length&&await kcImages()){ ai.content=T("Your website is ready. Making photos for it…"); renderAgent();
+          const pb=snapFiles(a.files), r=await aiPhotos(a,ideas); made=r.paths.length;
+          if(made){ placePhotos(a,r.paths); fileChanges(pb,a.files).forEach(x=>{ const i=ch.findIndex(y=>y.p===x.p); if(i>=0&&!x.photo) ch[i]={...ch[i],after:x.after,big:x.big}; else if(i<0) ch.push(x); }); } }
+        const photoLine=made===1?T("I added a photo made by AI to start. Swap in your own: tap + then Add photos."):made?T("I added {1} photos made by AI to start. Swap in your own: tap + then Add photos.",made):T("Your photos: tap + then Add photos and I'll put them on the page");
+        ai.content=T("Your website for {1} is ready. Tap Preview to see it on a phone and a laptop.",c.brand)+`\n\n${T("To finish it, send me:")}\n${missing.filter(m=>m!=="Photos you want on it").map(m=>"- "+T(m)).join("\n")}${missing.length>1?"\n":""}- ${photoLine}\n\n`+T('Ask for any change, for example "make it lighter" or "add a menu with prices".');
+        ai.model=built.model; a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC built index.html from the KC Motion design with the user's content."+(made?" KC's server made "+made+" photos for it.":""),changes:ch.length?ch:undefined});
         maxSteps=0;
       } else if(!blank){ ai.content="Building it step by step…"; }
       renderAgent();
@@ -3035,7 +3080,7 @@ async function deployGH(){
     if(ref.s!==200) throw new Error(`Branch "${br}" not found. Make the repo with "Add a README" ticked.`);
     const head=ref.j.object.sha, base=(await gh(`/repos/${repo}/git/commits/${head}`,{},tok)).j.tree.sha;
     o.textContent="Uploading files…"; const tree=[];
-    for(const n of names){ const b=await gh(`/repos/${repo}/git/blobs`,{method:"POST",body:JSON.stringify({content:F[n],encoding:"utf-8"})},tok); tree.push({path:n,mode:"100644",type:"blob",sha:b.j.sha}); }
+    for(const n of names){ const b=await gh(`/repos/${repo}/git/blobs`,{method:"POST",body:JSON.stringify(isPhoto(F[n])?{content:F[n].slice(F[n].indexOf(",")+1),encoding:"base64"}:{content:F[n],encoding:"utf-8"})},tok); tree.push({path:n,mode:"100644",type:"blob",sha:b.j.sha}); }
     const t=await gh(`/repos/${repo}/git/trees`,{method:"POST",body:JSON.stringify({base_tree:base,tree})},tok);
     const c=await gh(`/repos/${repo}/git/commits`,{method:"POST",body:JSON.stringify({message:"Update from KC agent",tree:t.j.sha,parents:[head]})},tok);
     await gh(`/repos/${repo}/git/refs/heads/${br}`,{method:"PATCH",body:JSON.stringify({sha:c.j.sha})},tok);
@@ -3050,7 +3095,7 @@ $("#aMode").onclick=e=>{ const b=e.target.closest("button"); if(b){ A().mode=b.d
 $("#aGo").onclick=agentSend; $("#aIn").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!/iPhone|iPad|Android/.test(navigator.userAgent)){ e.preventDefault(); agentSend(); } });
 $("#aTabChat").onclick=()=>aTab("chat"); $("#aTabFiles").onclick=()=>aTab("files"); $("#aPrev").onclick=openPreview;
 $("#aEd").addEventListener("input",e=>{ const a=A(); if(a.sel){ a.files[a.sel]=e.target.value; save(); } });
-$("#aExport").onclick=async()=>{ const F=A().files, t=Object.keys(F).map(k=>`===== ${k} =====\n${F[k]}`).join("\n\n"); try{ await navigator.clipboard.writeText(t); toast("Copied all files"); }catch{ toast("Copy blocked by browser"); } };
+$("#aExport").onclick=async()=>{ const F=A().files, t=Object.keys(F).map(k=>`===== ${k} =====\n${isPhoto(F[k])?"(photo)":F[k]}`).join("\n\n"); try{ await navigator.clipboard.writeText(t); toast("Copied all files"); }catch{ toast("Copy blocked by browser"); } };
 $("#aReset").onclick=async()=>{ const a=A(); if(await approve({tag:"Can't be undone",who:"Agent",title:"Start a new project",rows:[["Clears",Object.keys(a.files||{}).length+" files","and the agent chat"]]})){ S.agent=null; A(); save(); renderAgent(); } };
 $("#aDeploy").onclick=()=>{ const g=A().gh; $("#dRepo").value=g.repo||""; $("#dTok").value=g.token||""; $("#dBranch").value=g.branch||"main"; $("#dOut").textContent=""; openSheet("#deploy"); };
 $("#dGo").onclick=deployGH;
@@ -3427,8 +3472,19 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
     {label:"Code settings",fn:openASet}],true); };
   // + menu inside a chat
   const addFile=document.createElement("input"); addFile.type="file"; addFile.multiple=true; addFile.hidden=true; document.body.appendChild(addFile);
-  addFile.onchange=async()=>{ const a=A(); let n=0; for(const f of addFile.files){ if(f.size>400000){ toast(f.name+" is too big (over 400 KB)"); continue; } a.files[f.name.replace(/[^\w.\-\/]/g,"_")]=await f.text(); n++; } addFile.value=""; if(n){ save(); renderAgent(); toast(n+" file"+(n>1?"s":"")+" added to the project"); } };
-  $("#aCPlus").onclick=()=>{ const a=A(); popMenu([
+  const photoIn=document.createElement("input"); photoIn.type="file"; photoIn.accept="image/*"; photoIn.multiple=true; photoIn.hidden=true; photoIn.className="kcPhotoIn"; document.body.appendChild(photoIn);
+  photoIn.onchange=async()=>{ const f=[...photoIn.files]; photoIn.value=""; await addPhotos(f); };
+  window.__photoItems=a=>{ const T=(window.kcI18n&&window.kcI18n.t)||(x=>x); return [
+    {label:T("Add photos"),sub:T("Your photos go on the website"),fn:()=>photoIn.click()},
+    ...(kcImg?[{label:T("Make photos with AI"),sub:T("KC makes a photo from your description"),fn:async()=>{ const id=a.sitePhotoIdeas||{}, g=(Array.isArray(id.gallery)?id.gallery:[]).filter(Boolean);
+      const d=(prompt(T("Describe the photo"),g[0]||id.hero||"")||"").trim(); if(!d) return; toast(T("Making your photo…"));
+      const before=snapFiles(a.files), r=await aiPhotos(a,[d]); if(!r.paths.length){ toast(r.error||T("No photo this time. Try again later.")); return; }
+      const used=placePhotos(a,r.paths), ch=fileChanges(before,a.files);
+      a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC's server made a photo: "+r.paths.join(", "),changes:ch.length?ch:undefined});
+      a.msgs.push({role:"assistant",content:used?T("Added a photo made by AI to your website. Tap Preview to see it."):T("Made a photo: {1}. Tell me where to put it.",r.paths[0]),t:Date.now()}); save(); renderAgent(); }}]:[])]; };
+  addFile.onchange=async()=>{ const a=A(); let n=0; const pics=[...addFile.files].filter(f=>/^image\//.test(f.type)); if(pics.length){ addFile.value=""; await addPhotos(pics); return; } for(const f of addFile.files){ if(f.size>400000){ toast(f.name+" is too big (over 400 KB)"); continue; } a.files[f.name.replace(/[^\w.\-\/]/g,"_")]=await f.text(); n++; } addFile.value=""; if(n){ save(); renderAgent(); toast(n+" file"+(n>1?"s":"")+" added to the project"); } };
+  $("#aCPlus").onclick=async()=>{ const a=A(); if(kcImg===null) await Promise.race([kcImages(),new Promise(r=>setTimeout(r,1500))]); popMenu([
+    ...window.__photoItems(a),
     {label:"Add files to project",sub:"Text and code files",fn:()=>addFile.click()},
     {label:"Files",sub:Object.keys(a.files).length+" in this project",fn:()=>aTab("files")},
     ...(typeof plugItems==="function"?plugItems():[]),
@@ -3505,9 +3561,9 @@ var homeGoal=false;
     if(m.check) h+=`<details class="astep chk" open><summary>⚠<b>Page check found problems</b></summary><pre>${esc(body.replace(/^Automatic page check found problems:\n/,"").replace(/\nFix them.*$/s,""))}</pre></details>`;
     else body.split("\n\n").forEach(part=>{ const [first,...rest]=part.split("\n"), key=(first.split(/\s|:/)[0]||"").toLowerCase(), ic=ICON[key]||(first.startsWith("---")?"📄":"•");
       const title=first.startsWith("---")?"Read "+first.replace(/-/g,"").trim():first; h+=`<details class="astep"><summary>${ic}<b>${esc(title.slice(0,90))}</b></summary>${rest.length?`<pre>${esc(rest.join("\n").slice(0,4000))}</pre>`:""}</details>`; });
-    (m.changes||[]).forEach((c,k)=>{ const d=c.big?{rows:[["g","Large file: no line view"]],add:0,del:0}:lineDiff(c.before,c.after);
+    (m.changes||[]).forEach((c,k)=>{ const d=c.photo?{rows:[["g","Photo"]],add:0,del:0}:c.big?{rows:[["g","Large file: no line view"]],add:0,del:0}:lineDiff(c.before,c.after);
       const canUndo=c.before!==undefined&&!c.undone;
-      h+=`<div class="adiff${c.undone?" undone":""}"><div class="adh"><b>${esc(c.p)}</b>${c.before==null&&c.after!=null?"<span>new</span>":""}${c.after==null?"<span>deleted</span>":""}<span class="ad">+${d.add}</span><span class="dl">−${d.del}</span>${canUndo?`<button data-undo="${i}:${k}">Undo</button>`:c.undone?"<span>undone</span>":""}</div><pre>${d.rows.map(r=>`<span class="${r[0]==="a"?"la":r[0]==="r"?"lr":r[0]==="g"?"lg":""}">${r[0]==="a"?"+ ":r[0]==="r"?"− ":r[0]==="g"?"":"  "}${esc(r[1])}</span>`).join("")}</pre></div>`; });
+      h+=`<div class="adiff${c.undone?" undone":""}"><div class="adh"><b>${esc(c.p)}</b>${c.photo?"<span>photo</span>":c.before==null&&c.after!=null?"<span>new</span>":""}${c.after==null&&!c.photo?"<span>deleted</span>":""}<span class="ad">+${d.add}</span><span class="dl">−${d.del}</span>${canUndo?`<button data-undo="${i}:${k}">Undo</button>`:c.undone?"<span>undone</span>":""}</div><pre>${d.rows.map(r=>`<span class="${r[0]==="a"?"la":r[0]==="r"?"lr":r[0]==="g"?"lg":""}">${r[0]==="a"?"+ ":r[0]==="r"?"− ":r[0]==="g"?"":"  "}${esc(r[1])}</span>`).join("")}</pre></div>`; });
     return h; }
   const prev=renderAgent;
   renderAgent=function(){ prev(); const a=A(), log=$("#aLog"), kids=[...log.children];
@@ -3525,10 +3581,11 @@ var homeGoal=false;
       ...L.map(e=>({label:short(e.m),sub:PROVIDERS[e.p].name+(CODE_RE.test(e.m)?" · good for coding":""),on:!!a.model&&a.model.p===e.p&&a.model.m===e.m,fn:()=>{ a.model={p:e.p,m:e.m}; save(); renderAgent(); toast("This chat now uses "+short(e.m)); }}))]); }
   $("#aCSub").onclick=modelMenu;
   // + menus with goal mode and model
-  const addFile=document.querySelectorAll('body>input[type=file][multiple]'); 
-  $("#aCPlus").onclick=()=>{ const a=A(); popMenu([
+  const addFile=document.querySelectorAll('body>input[type=file][multiple]:not(.kcPhotoIn)'); 
+  $("#aCPlus").onclick=async()=>{ const a=A(); if(kcImg===null) await Promise.race([kcImages(),new Promise(r=>setTimeout(r,1500))]); popMenu([
     {label:"Pursue goal",sub:a.goalNext?"On for your next message. Tap to turn off":"Works through a checklist until done ("+(S.goalSteps||30)+" steps max)",on:!!a.goalNext,fn:()=>{ a.goalNext=!a.goalNext; save(); renderAgent(); }},
     {label:"Model",sub:a.model?short(a.model.m):"Automatic",fn:modelMenu},
+    ...window.__photoItems(a),
     {label:"Add files to project",sub:"Text and code files",fn:()=>{ const f=addFile[addFile.length-1]; f&&f.click(); }},
     {label:"Files",sub:Object.keys(a.files).length+" in this project",fn:()=>aTab("files")},
     ...(typeof plugItems==="function"?plugItems():[]),
@@ -3600,7 +3657,7 @@ var homeGoal=false;
 <script src="plans.js?v=12"></script>
 <script src="two-sections.js?v=5"></script>
 <script src="phone-build.js?v=2"></script>
-<script src="kc-site-starter.js?v=3"></script>
+<script src="kc-site-starter.js?v=4"></script>
 <script src="agents.js?v=3"></script>
 <script src="live-preview.js?v=3"></script>
 <script src="kc-browser.js?v=6"></script>
