@@ -3,7 +3,7 @@
 <head><script src="legacy/polyfills.js"></script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=2"></script>
-<script src="legacy/i18n.js?v=23"></script>
+<script src="legacy/i18n.js?v=24"></script>
 <script src="legacy/kc-config.js?v=2"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <meta charset="utf-8">
@@ -8998,7 +8998,7 @@ Web tools \u2014 use [[do: tool | args]] on its own line to search the web, rese
   [[do: youtube-search | query]]  [[do: youtube-channel | name]]  [[do: youtube-video | URL]]
   [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
 Use web tools to get REAL data before writing content. Research first, then create files with real facts.
-Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. Long pages: put CSS in style.css and JS in script.js and write one file per reply, so no reply gets cut off. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
+Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. Write style.css FIRST, then index.html with <link rel="stylesheet" href="style.css">, then script.js if needed: one file per reply, so no reply gets cut off and the page never shows unstyled. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
 Files now: ${Object.keys(F).join(", ") || "(empty)"}${rules}${window.kcSiteStarter && /^\/\* KC Motion/.test(F["style.css"] || "") ? "\n\n" + window.kcSiteStarter.brief : ""}`;
 }
 function clean(c) {
@@ -9462,6 +9462,64 @@ function saveFences(w, a) {
   a.sel = w[0].p;
   return "KC saved the code from your answer into " + w.map((x) => x.p).join(", ") + ". Next time use <write> tags.";
 }
+const KC_BASE_CSS = `/* KC starter style: added because the page had no styling yet. Ask Code to change it. */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#16181d;background:#f6f5f2}
+header,nav,main,section,footer{display:block}
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #e6e3dc}
+nav ul,nav ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 auto;padding:12px 20px;max-width:1080px}
+nav a{color:inherit;text-decoration:none;font-weight:600;padding:8px 12px;border-radius:999px}
+nav a:hover{background:#efece6}
+main,section,footer{max-width:1080px;margin:0 auto;padding:28px 20px}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em;margin:0 0 .5em}
+h1{font-size:clamp(34px,7vw,60px)}
+h2{font-size:clamp(24px,4.5vw,36px)}
+p{margin:0 0 1em;color:#454a55;max-width:62ch}
+a{color:#1d4ed8}
+img,video{max-width:100%;height:auto;border-radius:16px}
+button,.btn,input[type=submit]{font:inherit;font-weight:600;border:0;border-radius:999px;padding:11px 20px;background:#16181d;color:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(22,24,29,.18)}
+nav button{background:#fff;color:#16181d;border:1px solid #e1ddd5}
+input,select,textarea{font:inherit;width:100%;padding:12px 14px;border:1px solid #d9d5cc;border-radius:12px;background:#fff}
+ul,ol{padding-left:1.2em}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px;border-bottom:1px solid #e6e3dc;text-align:left}
+footer{color:#6b7080;font-size:14px}
+`;
+function hasCss(a) {
+  const h = buildPage(a) || "";
+  return /<style[\s>][\s\S]*?\S[\s\S]*?<\/style>/i.test(h) || /style="[^"]*:[^"]*;[^"]*:/i.test(h) || /<link[^>]+stylesheet[^>]+https?:/i.test(h) || /cdn\.tailwindcss|tailwind/i.test(h);
+}
+function finishPage(a) {
+  const F = a.files;
+  if (a.mode === "plan" || F["index.html"] == null || isPhoto(F["index.html"])) return null;
+  const before = snapFiles(F), notes = [];
+  let added = false;
+  if (!hasCss(a) && !(F["style.css"] || "").trim()) {
+    F["style.css"] = KC_BASE_CSS;
+    added = true;
+  }
+  let h = F["index.html"];
+  if ((F["style.css"] || "").trim() && !/href=["']\.?\/?style\.css["']/.test(h)) {
+    h = /<\/head>/i.test(h) ? h.replace(/<\/head>/i, '<link rel="stylesheet" href="style.css">\n</head>') : '<link rel="stylesheet" href="style.css">\n' + h;
+    notes.push("linked style.css");
+  }
+  if ((F["script.js"] || "").trim() && !/src=["']\.?\/?script\.js["']/.test(h)) {
+    h = /<\/body>/i.test(h) ? h.replace(/<\/body>/i, '<script src="script.js"><\/script>\n</body>') : h + '\n<script src="script.js"><\/script>';
+    notes.push("linked script.js");
+  }
+  if (!/<meta[^>]+viewport/i.test(h) && /<head[^>]*>/i.test(h)) {
+    h = h.replace(/<head[^>]*>/i, (m) => m + '\n<meta name="viewport" content="width=device-width, initial-scale=1">');
+    notes.push("made it fit phones");
+  }
+  F["index.html"] = h;
+  const ch = fileChanges(before, F);
+  if (!ch.length) return null;
+  return { ch, added, notes };
+}
+window.kcBaseCss = KC_BASE_CSS;
+window.kcHasCss = hasCss;
 async function agentSend() {
   var _a;
   const a = A();
@@ -9686,6 +9744,14 @@ ${missing.filter((m) => m !== "Photos you want on it").map((m) => "- " + T(m)).j
         if (a.msgs[x].changes && ++k > 15) delete a.msgs[x].changes;
       }
     }
+    if (changed && !ctl.signal.aborted) {
+      const fp = finishPage(a);
+      if (fp) {
+        const T2 = window.kcI18n && window.kcI18n.t || ((x) => x);
+        a.msgs.push({ role: "user", tool: true, content: "Tool results:\nKC finished the page: " + [fp.added && "added a starter style (style.css) because the page had no styling", ...fp.notes].filter(Boolean).join(", ") + ".", changes: fp.ch });
+        if (fp.added) a.msgs.push({ role: "assistant", content: T2(`Your page had no styling yet, so I gave it KC's starter style. Ask for any look you want, for example "dark and gold" or "bright and playful".`), t: Date.now() });
+      }
+    }
     const last = ((_a = [...a.msgs].reverse().find((m) => m.role === "assistant")) == null ? void 0 : _a.content.replace(/<[^>]+>/g, "").trim()) || "";
     task.status = ctl.signal.aborted ? "stopped" : rejected || /\?\s*$/.test(last) ? "input" : "done";
   } catch (e) {
@@ -9698,6 +9764,8 @@ ${missing.filter((m) => m !== "Photos you want on it").map((m) => "- " + T(m)).j
       if (changed) {
         task.status = "input";
         const T2 = window.kcI18n && window.kcI18n.t || ((x) => x);
+        const fp = finishPage(a);
+        if (fp) a.msgs.push({ role: "user", tool: true, content: "Tool results:\nKC finished the page so far: " + [fp.added && "added a starter style (style.css)", ...fp.notes].filter(Boolean).join(", ") + ".", changes: fp.ch });
         a.msgs.push({ role: "assistant", content: T2("I saved what I built so far ({1}), but the free models stopped answering before I finished: {2}", Object.keys(a.files).filter((k) => !isPhoto(a.files[k])).slice(0, 6).join(", "), e.message) + "\n\n" + T2(`Send "continue" in a minute and I'll pick up where I stopped.`), t: Date.now() });
       } else a.msgs.push({ role: "assistant", content: "Error: " + e.message });
     }
@@ -11640,7 +11708,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/phone-build.js?v=2"></script>
 <script src="legacy/kc-site-starter.js?v=4"></script>
 <script src="legacy/agents.js?v=4"></script>
-<script src="legacy/live-preview.js?v=3"></script>
+<script src="legacy/live-preview.js?v=4"></script>
 <script src="legacy/kc-browser.js?v=7"></script>
 <script src="legacy/open-routes.js?v=1"></script>
 <script src="legacy/projects.js?v=4"></script>

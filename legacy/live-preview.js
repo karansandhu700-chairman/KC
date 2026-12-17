@@ -7,13 +7,15 @@
   css.textContent = `
 #aLive{flex:none;border-top:1px solid var(--line);background:var(--bg2,var(--bg))}
 #aLive .lh{display:flex;align-items:center;gap:8px;padding:6px 12px}
-#aLive .lh b{flex:1;font-size:14px}
+#aLive .lh b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #aLive .dot{width:8px;height:8px;border-radius:50%;background:var(--ok,#1a7f37)}
 #aLive.flash .dot{animation:kcLive .5s ease-in-out 3}
 @keyframes kcLive{50%{transform:scale(1.9);opacity:.6}}
+#aLive.building .dot{background:#d6a84a;animation:kcLive 1.2s ease-in-out infinite}
 #aLive button{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;background:var(--panel,#fff);color:var(--text)}
 #aLive iframe{display:block;width:100%;height:36vh;border:0;background:#fff}
-#aLive.min iframe{display:none}`;
+#aLive.min iframe{display:none}
+#aLive iframe{transition:opacity .2s}`;
   document.head.appendChild(css);
   let lastPage = null, lastChat = null;
   function tr(s) {
@@ -26,7 +28,8 @@
   function dock() {
     const pane = document.getElementById("aChatPane");
     if (!pane) return;
-    const a = A(), page = buildPage(a);
+    const a = A(), raw = buildPage(a), building = !!(typeof BUSY === "object" && BUSY[a.id]);
+    const bare = raw != null && window.kcHasCss && !window.kcHasCss(a), page = raw != null && bare && building ? /<head[^>]*>/i.test(raw) ? raw.replace(/<head[^>]*>/i, (m) => m + "<style>" + window.kcBaseCss + "</style>") : "<style>" + window.kcBaseCss + "</style>" + raw : raw;
     let el = document.getElementById("aLive");
     if (page == null) {
       if (el) el.hidden = true;
@@ -51,6 +54,9 @@
       });
     }
     el.hidden = false;
+    const lb = el.querySelector(".lh b");
+    if (lb) lb.textContent = building ? tr("Building\u2026") : tr("Live preview");
+    el.classList.toggle("building", building);
     const id = a.id || "";
     if (page !== lastPage || id !== lastChat) {
       el.querySelector("iframe").srcdoc = page;
