@@ -174,24 +174,27 @@ self.addEventListener("unhandledrejection",e=>send("error",[String(e.reason)]));
     c.prepend(b);
   }
   const STARTERS = [
-    "Build a website for my shop with a menu and a WhatsApp order button",
-    "Make a one-page portfolio with my photo, skills and contact",
-    "Make a quiz game with 10 questions and a score",
-    "Build a to-do list app that saves on this phone",
-    "Make a birthday invitation page with a countdown"
+    ["Shop website", "Build a website for my shop with a menu and a WhatsApp order button", '<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M10 20v-5h4v5"/>'],
+    ["Portfolio", "Make a one-page portfolio with my photo, skills and contact", '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],
+    ["Quiz game", "Make a quiz game with 10 questions and a score", '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>'],
+    ["To-do app", "Build a to-do list app that saves on this phone", '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>'],
+    ["Invitation", "Make a birthday invitation page with a countdown", '<rect x="3" y="10" width="18" height="11" rx="2"/><path d="M12 10v11M3 14h18M12 10c-2-4-6-4-6-1.5S10 10 12 10zm0 0c2-4 6-4 6-1.5S14 10 12 10z"/>']
   ];
   function mountStarters() {
     const e = document.querySelector("#agent .ahempty");
     if (!e || e.querySelector(".kc-starters")) return;
     const box = document.createElement("div");
-    box.className = "kc-starters";
+    box.className = "kc-starters lx-bento";
     const p = document.createElement("p");
     p.textContent = t("No computer needed. Try one:");
     box.appendChild(p);
-    for (const s of STARTERS) {
+    for (const [name, s, ico] of STARTERS) {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = t(s);
+      b.className = "lx-tile";
+      b.innerHTML = '<i><svg viewBox="0 0 24 24">' + ico + "</svg></i><b></b><span></span>";
+      b.querySelector("b").textContent = t(name);
+      b.querySelector("span").textContent = t(s);
       b.onclick = () => {
         const i = $("#aHIn") || $("#aIn");
         if (!i) return;

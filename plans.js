@@ -249,9 +249,10 @@ function render(){
     const u=k=>usedToday(k), lim=FREE_LIMITS;
     h+=`<div class="pl-use"><div><b>${u("chat")}/${lim.chat}</b><span>${tr("Messages")}</span></div><div><b>${u("file")}/${lim.file}</b><span>${tr("Files")}</span></div><div><b>${u("agent")}/${lim.agent}</b><span>${tr("Agents")}</span></div><div><b>${u("image")}/${lim.image}</b><span>${tr("Images")}</span></div></div>`;
   }
-  if(inTrial()||!D.pro||left<=5) h+=`<div class="pw-seg" role="tablist">
-      <button data-pick="pro" class="${PICK==="pro"?"on":""}">${tr("Monthly")}</button>
-      <button data-pick="proyear" class="${PICK==="proyear"?"on":""}">${tr("Yearly")} <i>${tr("2 months free")}</i></button></div>`;
+  if(inTrial()||!D.pro||left<=5){ const tm=TIERS.find(x=>x.id==="pro"), ty=TIERS.find(x=>x.id==="proyear");
+    h+=`<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
+      <button data-pick="pro" role="radio" aria-checked="${PICK==="pro"}" class="${PICK==="pro"?"on":""}"><span>${tr("Monthly")}</span><b>${tm?money(tm):""}</b><small>/ ${tr("month")}</small></button>
+      <button data-pick="proyear" role="radio" aria-checked="${PICK==="proyear"}" class="lift ${PICK==="proyear"?"on":""}"><i>${tr("2 months free")}</i><span>${tr("Yearly")}</span><b>${ty?money(ty):""}</b><small>/ ${tr("year")}</small></button></div>`; }
   h+=`<div class="pw-table"><div class="pw-row pw-head"><span>${tr("Features")}</span><span>${tr("Free")}</span><span class="pro">Pro</span></div>
       ${ROWS.map(r=>`<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${r[1]===true?TICK:r[1]===false?"–":'<small>'+esc(tr(r[1]))+'</small>'}</span><span class="c pro">${r[2]===true?TICK:r[2]===false?"–":'<small>'+esc(tr(r[2]))+'</small>'}</span></div>`).join("")}</div>`;
   h+=`<div class="pw-ai"><b>${tr("Who pays for the AI?")}</b>
