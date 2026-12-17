@@ -177,7 +177,7 @@ sheet.innerHTML=`<div class="card">
   <div class="bd" id="plansBody"></div></div>`;
 document.body.appendChild(sheet);
 sheet.addEventListener("click",e=>{ if(e.target===sheet||e.target.closest("[data-close]")) sheet.classList.remove("show"); });
-function open(){ PAYING=false; if(D.licYear) PICK="proyear"; render(); sheet.classList.add("show"); }
+function open(){ PAYING=false; if(D.licYear) PICK="proyear"; cardCheck(); subCheck(); render(); sheet.classList.add("show"); }
 
 const nav=document.createElement("button");
 nav.className="navitem"; nav.id="plansNav"; nav.type="button";
@@ -192,9 +192,16 @@ function price(t){
   const v=money(t);
   return v;
 }
-/* Payments: Stripe Checkout (card, Apple Pay, Google Pay) is the primary option.
-   Revolut stays as a secondary alternative. Replace these with real Stripe Payment Links. */
-const STRIPE_LINKS={pro:"https://buy.stripe.com/REPLACE_WITH_MONTHLY_LINK",proyear:"https://buy.stripe.com/REPLACE_WITH_YEARLY_LINK"};
+/* Payments. Card (Stripe Checkout: card, Apple Pay, Google Pay) is a subscription made by KC's server: it renews by
+   itself and the server extends Pro on every renewal. The card button shows only once the owner's Stripe keys are on
+   the server (payConfig). Revolut stays as the other way to pay, renewed by paying again. */
+let CARD=null, PROAI=0; /* null = not asked yet; PROAI = KC Pro AI answers a day, 0 when it is off */
+function accounts(){ const url=window.KC_CONFIG&&window.KC_CONFIG.accountsUrl, me=window.kcAccount&&window.kcAccount.user&&window.kcAccount.user(); return {url:url,me:me}; }
+async function srv(action,extra){ const a=accounts(); if(!a.url) throw new Error("no server");
+  const r=await fetch(a.url,{method:"POST",body:JSON.stringify(Object.assign({action:action,session:a.me&&a.me.session},extra||{}))}); return r.json(); }
+function cardCheck(){ if(CARD!==null) return; CARD=false; srv("payConfig").then(j=>{ CARD=!!(j&&j.card); PROAI=j&&j.proAI?Number(j.proLimit)||0:0; if((CARD||PROAI)&&sheet.classList.contains("show")) render(); }).catch(()=>{}); }
+let SUB=null;
+function subCheck(){ const a=accounts(); if(!a.me||!a.me.session) return; srv("subscription").then(j=>{ SUB=j&&j.sub||null; if(sheet.classList.contains("show")) render(); }).catch(()=>{}); }
 const REVOLUT_LINK="https://revolut.me/kittiz0f9";
 function held(t){ return t.id==="free"?!D.pro:(t.id==="pro"||t.id==="proyear")?D.pro&&t.id===(D.licYear?"proyear":"pro"):D.sync&&D.pro; }
 function daysLeft(){ if(!D.licUntil) return Infinity; return Math.ceil((new Date(D.licUntil+"T23:59:59")-new Date())/864e5); }
@@ -243,25 +250,26 @@ function render(){
       <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free models")}</b>${tr("Work with no key and no payment. They have daily limits set by the provider.")}</div></div>
       <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free keys")}</b>${tr("Google, Groq and others give free API keys. Paste one in Settings for faster models.")}</div></div>
       <div class="pw-ai-row"><span class="dot y"></span><div><b>${tr("Paid models")}</b>${tr("Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.")}</div></div>
-      <p>${tr("Pro pays for the app, not for AI usage. That is why it costs so little.")}</p></div>`;
+      ${PROAI?`<div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("KC Pro AI")}</b>${tr("Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.",String(PROAI))}</div></div>`:`<p>${tr("Pro pays for the app, not for AI usage. That is why it costs so little.")}</p>`}</div>`;
   if(inTrial()||!D.pro||left<=5){
     if(PAYING){
-      const stripeUrl=STRIPE_LINKS[PICK]||STRIPE_LINKS.pro;
-      const stripeReady=stripeUrl&&!stripeUrl.includes("REPLACE_WITH");
+      const stripeReady=CARD===true;
       h+=`<div class="pw-pay">
         <div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">`;
-      if(stripeReady) h+=`<a class="pw-cta" href="${esc(stripeUrl)}" target="_blank" rel="noopener" style="background:var(--accent);color:var(--accentText)">${tr("Pay {1} with Card / Apple Pay / Google Pay",amt)}</a>`;
+      if(stripeReady) h+=`<button class="pw-cta" data-act="card" style="background:var(--accent);color:var(--accentText)">${tr("Pay {1} with Card / Apple Pay / Google Pay",amt)}</button>
+        <p class="pw-fine" style="margin:-4px 0 4px">${PICK==="proyear"?tr("Card renews by itself each year. Cancel any time."):tr("Card renews by itself each month. Cancel any time.")}</p>`;
       h+=`<a class="pw-cta" data-act="revolut" href="${esc(REVOLUT_LINK)}" target="_blank" rel="noopener" style="${stripeReady?"background:var(--hover);color:inherit;border:1px solid var(--line)":"background:var(--accent);color:var(--accentText)"}">${tr("Pay {1} with Revolut",amt)}</a>
         </div>
         <ol class="pl-steps"><li>${tr("Pay on the Revolut page.")}</li><li>${tr("Come back to KC. Pro turns on by itself, no button and no code.")}</li></ol></div>`;
     } else {
       h+=`<button class="pw-cta" data-act="pay">${tr("Upgrade for {1}",amt+(t.kind==="year"?" / "+tr("year"):" / "+tr("month")))}</button>`;
     }
-    h+=`<p class="pw-fine">${tr("Renews only when you pay again. Nothing is charged automatically.")}</p>
+    h+=`<p class="pw-fine">${CARD?tr("Revolut: renews only when you pay again."):tr("Renews only when you pay again. Nothing is charged automatically.")}</p>
       <div class="pl-code"><input id="plCode" placeholder="${tr("Have a code? KC-…")}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Licence code"><button class="btn ghost" data-act="code">${tr("Activate")}</button></div>`;
   }
   h+=`<div class="pw-foot"><div class="pl-seg">${Object.keys(CURS).map(c=>`<button data-cur="${c}" class="${D.cur===c?"on":""}">${c}</button>`).join("")}</div>
-      <p class="pl-note">${tr("Monthly Pro lasts 31 days from your code, yearly lasts 366 days. To renew, pay again and you get a new code. Nothing is ever charged automatically, so you stop simply by not paying.")}</p>
+      ${SUB&&SUB.status!=="canceled"?`<button class="btn ghost" data-act="manage" style="width:100%;margin:0 0 10px">${tr("Manage card subscription")}</button>`:""}
+      <p class="pl-note">${CARD?tr("Paying by card starts a subscription that renews by itself; cancel any time in Manage card subscription and Pro lasts to the end of what you paid for. Paying by Revolut lasts 31 days (monthly) or 366 days (yearly); pay again to renew."):tr("Monthly Pro lasts 31 days from your code, yearly lasts 366 days. To renew, pay again and you get a new code. Nothing is ever charged automatically, so you stop simply by not paying.")}</p>
       <p class="pl-note">${tr("Sync between devices: coming later.")} ${tr("Payment is by Revolut on Revolut's own secure page. Your code works on any device.")}</p></div>`;
   q("#plansBody").innerHTML=h;
 }
@@ -269,7 +277,15 @@ q("#plansBody").addEventListener("click",async e=>{
   const t=e.target.closest("[data-cur],[data-act],[data-pick]"); if(!t) return;
   if(t.dataset.act==="revolut"){ try{ localStorage.setItem("kc-pay-pending",JSON.stringify({at:Date.now(),plan:PICK==="proyear"?"year":"month"})); }catch(_){} return; }
   if(t.dataset.pick){ PICK=t.dataset.pick; render(); return; }
-  if(t.dataset.act==="pay"){ PAYING=true; render(); return; }
+  if(t.dataset.act==="pay"){ PAYING=true; cardCheck(); render(); return; }
+  if(t.dataset.act==="card"||t.dataset.act==="manage"){
+    const a=accounts(); if(!a.me||!a.me.session){ say("Sign in so Pro turns on for your account"); try{ window.kcAccount&&window.kcAccount.open&&window.kcAccount.open(); }catch(_){} return; }
+    t.disabled=true; const was=t.textContent; t.textContent=tr("Opening the secure payment page…");
+    try{ const j=await srv(t.dataset.act==="card"?"checkout":"billingPortal",{plan:PICK==="proyear"?"year":"month",cur:(D.cur||"USD").toLowerCase(),origin:location.origin});
+      if(j&&j.ok&&j.url){ try{ localStorage.setItem("kc-card-pending",String(Date.now())); }catch(_){} location.href=j.url; return; }
+      say((j&&j.error)||"Couldn't open the payment page. Try again in a minute"); }
+    catch(_){ say("Can't reach KC right now. Check your internet connection and try again"); }
+    t.disabled=false; t.textContent=was; return; }
   if(t.dataset.cur&&CURS[t.dataset.cur]){ D.cur=t.dataset.cur; D.curSet=true; save(); render(); return; }
   if(t.dataset.act==="code"){
     const code=(q("#plCode")||{}).value||"";
@@ -300,6 +316,20 @@ async function autoClaim(){
   }catch(e){}
   claiming=false;
 }
+/* Card subscriptions: after paying, and whenever the licence is close to its end (a renewal), fetch the newest licence
+   the server made and use it when it runs later than the one on this phone. */
+let fetching=false;
+async function pickUpLicence(tries){
+  if(fetching) return; const a=accounts(); if(!a.url||!a.me||!a.me.session) return; fetching=true;
+  try{ for(let i=0;i<(tries||1);i++){ const j=await srv("getLicence");
+      if(j&&j.ok&&j.code&&j.code!==D.lic){ const p=await verify(j.code); if(p&&!p.expired&&(!D.licUntil||(p.x||"9999")>D.licUntil||!D.pro)){ await activateCode(j.code); say("Pro is on. Thank you"); try{ localStorage.removeItem("kc-card-pending"); }catch(_){} break; } }
+      if(i<(tries||1)-1) await new Promise(r=>setTimeout(r,4000)); } }catch(_){}
+  fetching=false; }
+function cardFollowUp(){ let pend=0; try{ pend=Number(localStorage.getItem("kc-card-pending")||0); }catch(_){}
+  if(/[?&]paid=1\b/.test(location.search)||(pend&&Date.now()-pend<36e5)){ pickUpLicence(15); return; }
+  if(D.lic&&D.licUntil&&daysLeft()<=7) pickUpLicence(1); }
+setTimeout(cardFollowUp,2500);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) cardFollowUp(); });
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) autoClaim(); });
 setTimeout(autoClaim,3000);
 q("#plansBody").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="plCode"){ const b=q('[data-act="code"]'); if(b) b.click(); } });
