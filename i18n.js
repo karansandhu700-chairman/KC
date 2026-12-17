@@ -418,6 +418,24 @@ for(const [l,v] of Object.entries({
   ar:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null, "تسجيل الدخول إلى KC", "تسجيل الدخول", "اسمك (اختياري)", "بريدك الإلكتروني", "أو", "اكتب بريدًا إلكترونيًا صحيحًا.", "تم تسجيل الدخول باسم {1}", "حدث خطأ ما", "أنت غير متصل. اتصل بالإنترنت وحاول مرة أخرى.", "خادم حسابات KC لا يستجيب الآن. حاول مرة أخرى بعد دقيقة.", "لم يُجب خادم KC بشكل صحيح. حاول مرة أخرى بعد دقيقة.", "تحدّث واكتب وابحث بأي لغة", "أنشئ مواقع وتطبيقات وشاهدها مباشرة", "اصنع صورًا وملصقات وفيديوهات"],
   es:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null, "Inicia sesión en KC", "Iniciar sesión", "Tu nombre (opcional)", "Tu correo", "o", "Escribe un correo válido.", "Sesión iniciada como {1}", "Algo salió mal", "No tienes conexión. Conéctate a internet e inténtalo de nuevo.", "El servidor de cuentas de KC no responde ahora. Inténtalo de nuevo en un minuto.", "El servidor de KC no respondió bien. Inténtalo de nuevo en un minuto.", "Chatea, escribe e investiga en cualquier idioma", "Crea sitios web y apps, y míralos en vivo", "Crea imágenes, pósteres y vídeos"]};
   for(const l in V){ D[l]=D[l]||{}; K.forEach((k,i)=>{ if(V[l][i]!=null&&D[l][k]==null) D[l][k]=V[l][i]; }); } }
+/* 2026-12: command menu, undo toast and loading rows (kc-micro.js, account.js). Fills only what is missing. */
+{ const K=["Undo", "Chat deleted", "Command menu", "Commands", "Chats", "No matches", "Type a command or search chats", "Focus the message box", "Loading…"];
+  const V={
+  hi:["वापस लें", "चैट मिटाई गई", "कमांड मेन्यू", "कमांड", "चैट", "कुछ नहीं मिला", "कमांड लिखें या चैट खोजें", "मैसेज बॉक्स पर जाएँ", "लोड हो रहा है…"],
+  ar:["تراجع", "تم حذف الدردشة", "قائمة الأوامر", "الأوامر", "الدردشات", "لا نتائج", "اكتب أمرًا أو ابحث في الدردشات", "انتقل إلى مربع الرسالة", "جارٍ التحميل…"],
+  es:["Deshacer", "Chat eliminado", "Menú de comandos", "Comandos", "Chats", "Sin resultados", "Escribe un comando o busca en tus chats", "Ir al cuadro de mensaje", "Cargando…"],
+  fr:["Annuler", "Discussion supprimée", "Menu des commandes", "Commandes", "Discussions", "Aucun résultat", "Tapez une commande ou cherchez une discussion", "Aller à la zone de message", "Chargement…"],
+  de:["Rückgängig", "Chat gelöscht", "Befehlsmenü", "Befehle", "Chats", "Keine Treffer", "Befehl eingeben oder Chats durchsuchen", "Zum Nachrichtenfeld", "Wird geladen…"],
+  pt:["Desfazer", "Chat excluído", "Menu de comandos", "Comandos", "Chats", "Nenhum resultado", "Digite um comando ou pesquise seus chats", "Ir para a caixa de mensagem", "Carregando…"],
+  ru:["Отменить", "Чат удалён", "Меню команд", "Команды", "Чаты", "Ничего не найдено", "Введите команду или найдите чат", "К полю сообщения", "Загрузка…"],
+  tr:["Geri al", "Sohbet silindi", "Komut menüsü", "Komutlar", "Sohbetler", "Sonuç yok", "Bir komut yaz veya sohbetlerde ara", "Mesaj kutusuna git", "Yükleniyor…"],
+  ur:["واپس لیں", "چیٹ حذف ہو گئی", "کمانڈ مینو", "کمانڈز", "چیٹس", "کچھ نہیں ملا", "کمانڈ لکھیں یا چیٹس تلاش کریں", "میسج باکس پر جائیں", "لوڈ ہو رہا ہے…"],
+  zh:["撤销", "聊天已删除", "命令菜单", "命令", "聊天", "没有匹配项", "输入命令或搜索聊天", "转到消息框", "加载中…"],
+  ja:["元に戻す", "チャットを削除しました", "コマンドメニュー", "コマンド", "チャット", "一致するものがありません", "コマンドを入力、またはチャットを検索", "メッセージ欄へ移動", "読み込み中…"],
+  bn:["ফিরিয়ে আনুন", "চ্যাট মুছে ফেলা হয়েছে", "কমান্ড মেনু", "কমান্ড", "চ্যাট", "কিছু পাওয়া যায়নি", "একটি কমান্ড লিখুন বা চ্যাট খুঁজুন", "মেসেজ বক্সে যান", "লোড হচ্ছে…"],
+  id:["Urungkan", "Chat dihapus", "Menu perintah", "Perintah", "Chat", "Tidak ada hasil", "Ketik perintah atau cari chat", "Ke kotak pesan", "Memuat…"],
+  pa:["ਵਾਪਸ ਲਓ", "ਚੈਟ ਮਿਟਾਈ ਗਈ", "ਕਮਾਂਡ ਮੀਨੂ", "ਕਮਾਂਡਾਂ", "ਚੈਟਾਂ", "ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ", "ਕਮਾਂਡ ਲਿਖੋ ਜਾਂ ਚੈਟਾਂ ਖੋਜੋ", "ਸੁਨੇਹੇ ਵਾਲੇ ਖਾਨੇ 'ਤੇ ਜਾਓ", "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…"]};
+  for(const l in V){ D[l]=D[l]||{}; K.forEach((k,i)=>{ if(V[l][i]!=null&&D[l][k]==null) D[l][k]=V[l][i]; }); } }
 /* Keys with {1}: compiled once into a regex per language. */
 const PAT={};
 for(const l of Object.keys(D)){ PAT[l]=Object.keys(D[l]).filter(k=>k.includes("{1}")).map(k=>{
