@@ -25,9 +25,10 @@ async function call(action,data){
   /* A plain-text body keeps this a "simple" request, which Apps Script answers without a CORS preflight. */
   let r,j;
   try{ r=await fetch(CFG.url,{method:"POST",body:JSON.stringify(Object.assign({action:action},data||{}))}); }
-  catch(e){ throw new Error(tr("Can't reach KC right now. Check your internet connection and try again.")); }
+  /* Only blame the internet when the phone really is offline; otherwise it's our server. */
+  catch(e){ throw new Error(navigator.onLine===false?tr("You're offline. Connect to the internet and try again."):tr("KC's account server isn't answering right now. Please try again in a minute.")); }
   try{ j=await r.json(); }catch(e){ throw new Error(tr("KC's server didn't answer properly. Please try again in a minute.")); }
-  if(!j.ok){ if(/sign in again/i.test(j.error||"")){ save(null); A=null; gate(); } throw new Error(j.error||"Something went wrong"); }
+  if(!j.ok){ if(/sign in again/i.test(j.error||"")){ save(null); A=null; gate(); } throw new Error(j.error||tr("Something went wrong")); }
   return j;
 }
 function context(){
@@ -43,8 +44,8 @@ function context(){
 /* ---------- styles ---------- */
 const css=document.createElement("style");
 css.textContent=`
-#kcGate{position:fixed;inset:0;z-index:100000;background:var(--bg,#fff);color:var(--text,#111);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
-#kcGate .g-card{width:100%;max-width:380px;text-align:center}
+#kcGate{position:fixed;inset:0;z-index:100000;background:var(--bg,#fff);color:var(--text,#111);display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow:auto}
+#kcGate .g-card{width:100%;max-width:380px;text-align:center;margin:auto 0}
 #kcGate .g-logo{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:var(--accent,#2f5bd3);color:var(--accentText,#fff);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px}
 #kcGate h1{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
 #kcGate .g-sub{color:var(--muted,#666);margin:0 0 22px;font-size:15px}
@@ -53,10 +54,17 @@ css.textContent=`
 #kcGate [hidden]{display:none!important}
 #kcGate .g-or{display:flex;align-items:center;gap:10px;color:var(--muted,#666);font-size:12px;margin:8px 0 14px}
 #kcGate .g-or:before,#kcGate .g-or:after{content:"";flex:1;height:1px;background:var(--line,#ddd)}
-#kcGate input{width:100%;box-sizing:border-box;font-size:16px;padding:13px 14px;border:1px solid var(--line,#ccc);border-radius:12px;background:transparent;color:inherit;margin-bottom:10px}
+#kcGate .g-f{text-align:start;margin-bottom:12px}
+#kcGate .g-f label{display:block;font-size:13px;font-weight:600;color:var(--text,#111);margin:0 0 5px 2px}
+#kcGate input{width:100%;box-sizing:border-box;font-size:16px;padding:13px 14px;border:1px solid var(--line,#ccc);border-radius:12px;background:transparent;color:inherit}
+#kcGate input:focus-visible{outline:2px solid var(--accent,#2f5bd3);outline-offset:1px}
+#kcGate .g-val{list-style:none;padding:0;margin:0 auto 22px;text-align:start;display:grid;gap:9px;max-width:330px}
+#kcGate .g-val li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.4}
+#kcGate .g-val svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--accent,#2f5bd3)}
 #kcGate button.g-btn{width:100%;border:0;border-radius:999px;padding:14px;font-size:16px;font-weight:700;background:var(--text,#111);color:var(--bg,#fff)}
-#kcGate button.g-link{background:none;border:0;color:var(--accent,#2f5bd3);font-size:14px;margin-top:10px}
-#kcGate .g-err{color:#d33;font-size:13.5px;min-height:1.3em;margin:6px 0}
+#kcGate button.g-link{background:none;border:0;color:var(--accent,#2f5bd3);font-size:14px;margin-top:6px;min-height:44px;padding:10px 12px}
+#kcGate .g-err{color:#e5484d;font-size:14px;line-height:1.45;margin:10px 0 0}
+#kcGate .g-err:empty{display:none}
 #kcGate .g-priv{font-size:12px;color:var(--muted,#666);line-height:1.5;margin-top:18px;text-align:left}
 .kc-acc .bd{overflow:auto;padding:8px 16px 20px}
 .kc-acc table{border-collapse:collapse;font-size:12.5px;width:100%}
@@ -68,6 +76,7 @@ css.textContent=`
 document.head.appendChild(css);
 
 /* ---------- sign-in screen ---------- */
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 let gateEl=null;
 function gate(){
   if(A&&A.session){ if(gateEl){ gateEl.remove(); gateEl=null; } return; }
@@ -77,18 +86,19 @@ function gate(){
     <div class="g-logo">KC</div>
     <h1 id="gTitle">${tr("Create your KC account")}</h1>
     <p class="g-sub" id="gSub">${tr("Free. Use your own email and make your own password. The same login works on the website, Android and iPhone.")}</p>
+    <ul class="g-val" id="gVal">${["Chat, write and research in any language","Build websites and apps, and watch them live","Make images, posters and videos"].map(x=>`<li>${TICK}<span>${tr(x)}</span></li>`).join("")}</ul>
     <div class="g-google" id="gGoogle"></div>
     <div class="g-or" id="gOr" hidden>${tr("or")}</div>
     <form id="gForm" onsubmit="return false">
-      <input id="gName" autocomplete="name" placeholder="${tr("Your name (optional)")}">
-      <input id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="${tr("Your email")}">
-      <input id="gCode" autocomplete="off" autocapitalize="characters" placeholder="${tr("Recovery code")}" hidden>
-      <input id="gPw" type="password" autocomplete="new-password" placeholder="${tr("Make a password (8+ characters)")}">
+      <div class="g-f" id="gNameF"><label for="gName">${tr("Your name (optional)")}</label><input id="gName" autocomplete="name"></div>
+      <div class="g-f"><label for="gEmail">${tr("Your email")}</label><input id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required></div>
+      <div class="g-f" id="gCodeF" hidden><label for="gCode">${tr("Recovery code")}</label><input id="gCode" autocomplete="off" autocapitalize="characters"></div>
+      <div class="g-f"><label for="gPw" id="gPwL">${tr("Make a password (8+ characters)")}</label><input id="gPw" type="password" autocomplete="new-password" required></div>
       <button class="g-btn" id="gGo" type="submit">${tr("Create account")}</button>
+      <div class="g-err" id="gErr" role="alert"></div>
     </form>
     <button class="g-link" id="gSwap">${tr("Already have an account? Sign in")}</button><br>
     <button class="g-link" id="gForgot" hidden>${tr("Forgot password?")}</button>
-    <div class="g-err" id="gErr" role="status"></div>
     <div id="gRec" hidden><p><b>${tr("Save your recovery code")}</b></p><p class="g-sub" style="margin-bottom:10px">${tr("If you forget your password, this code lets you set a new one. It is shown only once. Write it down or screenshot it.")}</p>
       <div id="gRecCode" style="font:700 20px/1.6 ui-monospace,Menlo,monospace;letter-spacing:1px;border:1px solid var(--line,#ccc);border-radius:14px;padding:12px;margin-bottom:14px;user-select:all;-webkit-user-select:all"></div>
       <button class="g-btn" id="gRecOk">${tr("I've saved it")}</button></div>
@@ -102,8 +112,8 @@ function gate(){
       login:["Sign in to KC","Use the email and password you made for KC.","Sign in","New to KC? Create an account","Your password"],
       reset:["Set a new password","Type your email, the recovery code you saved, and a new password.","Save new password","Back to sign in","New password (8+ characters)"]}[m];
     q("#gTitle",gateEl).textContent=tr(T[0]); q("#gSub",gateEl).textContent=tr(T[1]); q("#gGo",gateEl).textContent=tr(T[2]); q("#gSwap",gateEl).textContent=tr(T[3]);
-    q("#gPw",gateEl).placeholder=tr(T[4]); q("#gPw",gateEl).autocomplete=m==="login"?"current-password":"new-password";
-    q("#gName",gateEl).hidden=m!=="signup"; q("#gCode",gateEl).hidden=m!=="reset"; q("#gForgot",gateEl).hidden=m!=="login"; };
+    q("#gPwL",gateEl).textContent=tr(T[4]); q("#gPw",gateEl).autocomplete=m==="login"?"current-password":"new-password";
+    q("#gNameF",gateEl).hidden=q("#gVal",gateEl).hidden=m!=="signup"; q("#gCodeF",gateEl).hidden=m!=="reset"; q("#gForgot",gateEl).hidden=m!=="login"; };
   q("#gSwap",gateEl).onclick=()=>show(mode==="signup"?"login":mode==="login"?"signup":"login");
   q("#gForgot",gateEl).onclick=()=>show("reset");
   q("#gForm",gateEl).addEventListener("submit",async()=>{

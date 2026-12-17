@@ -455,7 +455,7 @@
         }
         say(j && j.error || "Couldn't open the payment page. Try again in a minute");
       } catch (_) {
-        say("Can't reach KC right now. Check your internet connection and try again");
+        say(navigator.onLine === false ? "You're offline. Connect to the internet and try again." : "KC's server didn't answer properly. Please try again in a minute.");
       }
       t.disabled = false;
       t.textContent = was;
