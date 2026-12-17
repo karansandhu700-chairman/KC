@@ -292,7 +292,7 @@ q("#plansBody").addEventListener("click",async e=>{
     try{ const j=await srv(t.dataset.act==="card"?"checkout":"billingPortal",{plan:PICK==="proyear"?"year":"month",cur:(D.cur||"USD").toLowerCase(),origin:location.origin});
       if(j&&j.ok&&j.url){ try{ localStorage.setItem("kc-card-pending",String(Date.now())); }catch(_){} location.href=j.url; return; }
       say((j&&j.error)||"Couldn't open the payment page. Try again in a minute"); }
-    catch(_){ say("Can't reach KC right now. Check your internet connection and try again"); }
+    catch(_){ say(navigator.onLine===false?"You're offline. Connect to the internet and try again.":"KC's server didn't answer properly. Please try again in a minute."); }
     t.disabled=false; t.textContent=was; return; }
   if(t.dataset.cur&&CURS[t.dataset.cur]){ D.cur=t.dataset.cur; D.curSet=true; save(); render(); return; }
   if(t.dataset.act==="code"){
