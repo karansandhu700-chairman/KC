@@ -590,7 +590,33 @@
     }
     if (D.lic && D.licUntil && daysLeft() <= 7) pickUpLicence(1);
   }
+  async function renewReminder() {
+    if (!D.lic || !D.licUntil || D.licExpired) return;
+    const d = daysLeft();
+    if (d > 3 || d < 0) return;
+    const today2 = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    let last = "";
+    try {
+      last = localStorage.getItem("kc-renew-said") || "";
+    } catch (_) {
+    }
+    if (last === today2) return;
+    try {
+      const a = accounts();
+      if (a.url && a.me && a.me.session) {
+        const j = await srv("subscription");
+        if (j && j.sub && /active|trialing/.test(j.sub.status || "")) return;
+      }
+    } catch (_) {
+    }
+    try {
+      localStorage.setItem("kc-renew-said", today2);
+    } catch (_) {
+    }
+    say(d <= 0 ? tr("Your Pro ends today. Open Plans to renew.") : tr("Your Pro ends in {1} day(s). Open Plans to renew.", d));
+  }
   setTimeout(cardFollowUp, 2500);
+  setTimeout(renewReminder, 9e3);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) cardFollowUp();
   });

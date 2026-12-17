@@ -218,6 +218,70 @@ function drawErrors(bd,status,j){
       }
     };
 }
+
+/* ---------- Payments agent (owner) ----------
+   Revolut on a personal account has no way for KC to see the money arrive, so this agent does everything around it:
+   customers get Pro the moment they return from Revolut (short licence), the agent watches for new claims, tells the
+   owner, lists each one with the amount to look for and the person's history, and one tap confirms or rejects.
+   Confirming issues the full month or year; the customer's phone picks it up by itself. Unconfirmed short Pro ends
+   on its own after 7 days. Only ids are kept on the phone, never emails or amounts. */
+const money=(a,c)=>{ c=String(c||"usd").toUpperCase(); try{ return new Intl.NumberFormat(undefined,{style:"currency",currency:c,maximumFractionDigits:2}).format(Number(a)||0); }catch(_){ return a+" "+c; } };
+const agoTxt=t=>{ const m=Math.max(0,Math.round((Date.now()-t)/60000)); return m<60?m+" min":m<1440?Math.round(m/60)+" h":Math.round(m/1440)+" d"; };
+function payBadge(n){ const b=q("#paymentsNav"); if(!b) return; let d=q(".kc-paybadge",b);
+  if(!n){ if(d) d.remove(); return; }
+  if(!d){ d=document.createElement("span"); d.className="kc-paybadge"; d.style.cssText="margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent,#d4af37);color:#111;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center"; b.appendChild(d); }
+  d.textContent=n>99?"99+":String(n); }
+async function payWatch(){
+  if(!(A&&A.owner&&A.session)||document.hidden) return; payLast=Date.now();
+  try{ const j=await call("pendingPayments",{session:A.session,status:"pending"}); LAST.who=A.session; LAST["pay-pending"]=j; payBadge(j.pending);
+    let seen=[]; try{ seen=JSON.parse(localStorage.getItem("kc-pay-seen")||"[]"); }catch(_){}
+    const fresh=j.claims.filter(c=>!seen.includes(c.id));
+    if(fresh.length){ const c=fresh[0];
+      say(fresh.length===1?tr("New payment to confirm: {1} from {2}. Check Revolut, then open Payments.",money(c.amount,c.currency),c.email):tr("{1} new payments to confirm. Check Revolut, then open Payments.",fresh.length));
+      try{ localStorage.setItem("kc-pay-seen",JSON.stringify(j.claims.map(c=>c.id).slice(0,200))); }catch(_){} }
+    if(q("#kcPayments.show")) openPayments(PAYTAB,true);
+  }catch(_){}
+}
+let PAYTAB="pending";
+async function openPayments(status,quiet){
+  status=["pending","approved","rejected"].includes(status)?status:"pending"; PAYTAB=status; fresh();
+  const s=sheetEl("kcPayments",tr("Payments")); const bd=q(".bd",s), key="pay-"+status;
+  if(LAST[key]) drawPayments(bd,status,LAST[key]); else if(!quiet) bd.innerHTML=`<p>${tr("Loading…")}</p>`;
+  s.classList.add("show");
+  try{ const j=await call("pendingPayments",{session:A.session,status:status}); LAST[key]=j; payBadge(j.pending); drawPayments(bd,status,j); }
+  catch(err){ if(!LAST[key]) bd.innerHTML=`<p>${esc(err.message)}</p>`; else if(!quiet) say(err.message); }
+}
+function drawPayments(bd,status,j){
+  const tab=(k,l)=>`<button class="btn ${status===k?"":"ghost"}" data-ptab="${k}">${l}${k==="pending"&&j.pending?" · "+j.pending:""}</button>`;
+  const month=(j.month||[]).map(m=>money(m.total,m.currency)).join(" + ")||money(0,"usd");
+  const card=c=>{ const h=c.history||{claims:1,rejected:0}, left=Math.ceil((c.provisional_until-Date.now())/864e5);
+    const warn=h.rejected?`<div style="color:#e5a33a;font-size:12.5px;margin-top:4px">${tr("Rejected before: {1} time(s). Check carefully.",h.rejected)}</div>`:"";
+    return `<div class="kc-pay" data-id="${c.id}" style="border:1px solid var(--line,#3333);border-radius:14px;padding:12px 14px;margin:8px 0">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:20px">${esc(money(c.amount,c.currency))}</b><span style="color:var(--muted);font-size:12.5px">${esc(agoTxt(c.created_at))}</span></div>
+      <div style="margin-top:2px;word-break:break-all">${esc(c.email)}</div>
+      <div style="color:var(--muted);font-size:12.5px;margin-top:2px">${c.plan==="year"?tr("Yearly"):tr("Monthly")} · ${h.claims} ${tr("payment(s) so far")}${status==="pending"?" · "+(left>0?tr("short Pro ends in {1} d",left):tr("short Pro has ended")):""}</div>
+      ${warn}
+      ${status==="pending"?`<div class="row" style="margin-top:10px;gap:8px"><button class="btn" data-pok="${c.id}">${tr("Received, confirm")}</button><button class="btn ghost" data-pno="${c.id}">${tr("Not received")}</button></div>`:""}
+    </div>`; };
+  bd.innerHTML=`<div class="row" style="gap:24px;margin-bottom:6px"><div><div class="stat">${j.pending||0}</div>${tr("to confirm")}</div><div><div class="stat" style="font-size:20px">${esc(month)}</div>${tr("confirmed this month")}</div></div>
+    <div class="row">${tab("pending",tr("To confirm"))}${tab("approved",tr("Confirmed"))}${tab("rejected",tr("Rejected"))}</div>
+    <p style="color:var(--muted);font-size:13px">${status==="pending"?(j.claims.length?tr("Open Revolut, find a payment of this amount, then confirm it here. The customer already has Pro for 7 days; confirming gives the full month or year."):tr("Nothing to confirm. New payments show here and KC tells you.")):""}</p>
+    ${j.claims.map(card).join("")}`;
+  bd.onclick=async e=>{
+    const t=e.target.closest("[data-ptab]"); if(t){ openPayments(t.dataset.ptab); return; }
+    const okB=e.target.closest("[data-pok]"), noB=e.target.closest("[data-pno]"); if(!okB&&!noB) return;
+    const id=Number((okB||noB).dataset[okB?"pok":"pno"]);
+    if(noB){ const c=(j.claims||[]).find(x=>x.id===id)||{};
+      const sure=typeof window.approve==="function"?await window.approve({tag:tr("Payments"),who:c.email||"",title:tr("Reject this payment? Pro is switched off for this person."),rows:[[tr("Amount"),money(c.amount,c.currency)]],ok:tr("Yes, reject"),no:tr("Keep it")}):true; if(!sure) return; }
+    /* optimistic: the card leaves at once; if the server says no, it comes back */
+    const kept={...j,claims:j.claims.slice()}, now={...j,claims:j.claims.filter(c=>c.id!==id),pending:Math.max(0,(j.pending||1)-1)};
+    LAST["pay-pending"]=now; payBadge(now.pending); drawPayments(bd,status,now);
+    delete LAST["pay-approved"]; delete LAST["pay-rejected"];
+    say(okB?tr("Confirmed. Their full Pro is on."):tr("Rejected. Pro is off for them."));
+    try{ await call(okB?"approvePayment":"rejectPayment",{session:A.session,id:id}); }
+    catch(err){ LAST["pay-pending"]=kept; payBadge(kept.pending); if(bd.isConnected) drawPayments(bd,status,kept); say(err.message); }
+  };
+}
 function navBtn(id,label,icon,fn){
   let b=q("#"+id); if(b) return b;
   b=document.createElement("button"); b.className="navitem"; b.id=id; b.type="button";
@@ -234,7 +298,11 @@ function nav(){
   cus.hidden=!(A&&A.owner);
   const er=navBtn("errorsNav",tr("App errors"),'<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',()=>openErrors("open"));
   er.hidden=!(A&&A.owner);
+  const pay=navBtn("paymentsNav",tr("Payments"),'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',()=>openPayments("pending"));
+  pay.hidden=!(A&&A.owner);
+  if(A&&A.owner&&!payTimer){ payTimer=setInterval(payWatch,30*60*1000); setTimeout(payWatch,4000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&Date.now()-payLast>5*60*1000) payWatch(); }); }
 }
+let payTimer=0, payLast=0;
 
 /* ---------- start ---------- */
 function start(){
@@ -245,5 +313,5 @@ function start(){
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else setTimeout(start,0);
 
-window.kcAccount={on:true, user:()=>A, open:openAccount, customers:openCustomers, errors:openErrors};
+window.kcAccount={on:true, user:()=>A, open:openAccount, customers:openCustomers, errors:openErrors, payments:openPayments};
 })();
