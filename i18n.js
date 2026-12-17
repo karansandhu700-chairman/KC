@@ -263,6 +263,24 @@ for(const [l,v] of Object.entries({
    ja:["テーマを調べる", "出典付きのレポート", "何かを学ぶ", "ステップごとに、クイズ付き", "KCでできること", "写真、PDF、Word、Excel、PowerPoint、ボイスメモ", "出典付きの最新の回答", "説明するとKCが描きます", "KCが作る様子をライブで見る", "フルサイズでダウンロード", "動画を保存", "+ 任意のプロバイダーやルーターを追加", "自分のプロバイダーとルーター", "プロバイダーを追加", "リンクをコピーしました", "デフォルトの声", "スライドを書いています…", "スライドを作成しています…", "画像を作成しています…", "ドキュメントを書いています…", "PDF、Word、スライド、スプレッドシート", "仕事を最初から最後までこなすAIアシスタント"]
   };
   for(const l in V){ D[l]=D[l]||{}; K.forEach((k,i)=>{ D[l][k]=V[l][i]; }); } }
+/* 2026-12: renewal reminder for customers who pay by Revolut. */
+{ const K=["Your Pro ends in {1} day(s). Open Plans to renew.", "Your Pro ends today. Open Plans to renew."];
+  const V={
+   ar:["ينتهي Pro خلال {1} يوم. افتح الخطط للتجديد.", "ينتهي Pro اليوم. افتح الخطط للتجديد."],
+   bn:["আপনার Pro {1} দিনে শেষ হবে। নবায়ন করতে Plans খুলুন।", "আপনার Pro আজ শেষ হবে। নবায়ন করতে Plans খুলুন।"],
+   de:["Dein Pro endet in {1} Tag(en). Öffne Pläne, um zu verlängern.", "Dein Pro endet heute. Öffne Pläne, um zu verlängern."],
+   es:["Tu Pro termina en {1} día(s). Abre Planes para renovar.", "Tu Pro termina hoy. Abre Planes para renovar."],
+   fr:["Votre Pro se termine dans {1} jour(s). Ouvrez Offres pour renouveler.", "Votre Pro se termine aujourd'hui. Ouvrez Offres pour renouveler."],
+   hi:["आपका Pro {1} दिन में ख़त्म होगा। नवीनीकरण के लिए Plans खोलें।", "आपका Pro आज ख़त्म हो रहा है। नवीनीकरण के लिए Plans खोलें।"],
+   id:["Pro kamu berakhir dalam {1} hari. Buka Paket untuk memperpanjang.", "Pro kamu berakhir hari ini. Buka Paket untuk memperpanjang."],
+   ja:["Pro はあと {1} 日で終了します。更新するにはプランを開いてください。", "Pro は今日で終了します。更新するにはプランを開いてください。"],
+   pa:["ਤੁਹਾਡਾ Pro {1} ਦਿਨਾਂ ਵਿੱਚ ਖ਼ਤਮ ਹੋਵੇਗਾ। ਨਵਿਆਉਣ ਲਈ Plans ਖੋਲ੍ਹੋ।", "ਤੁਹਾਡਾ Pro ਅੱਜ ਖ਼ਤਮ ਹੋ ਰਿਹਾ ਹੈ। ਨਵਿਆਉਣ ਲਈ Plans ਖੋਲ੍ਹੋ।"],
+   pt:["Seu Pro termina em {1} dia(s). Abra Planos para renovar.", "Seu Pro termina hoje. Abra Planos para renovar."],
+   ru:["Ваш Pro закончится через {1} дн. Откройте «Тарифы», чтобы продлить.", "Ваш Pro заканчивается сегодня. Откройте «Тарифы», чтобы продлить."],
+   tr:["Pro'nuz {1} gün içinde bitiyor. Yenilemek için Planlar'ı açın.", "Pro'nuz bugün bitiyor. Yenilemek için Planlar'ı açın."],
+   ur:["آپ کا Pro {1} دن میں ختم ہو جائے گا۔ تجدید کے لیے Plans کھولیں۔", "آپ کا Pro آج ختم ہو رہا ہے۔ تجدید کے لیے Plans کھولیں۔"],
+   zh:["你的 Pro 将在 {1} 天后结束。打开套餐即可续订。", "你的 Pro 今天结束。打开套餐即可续订。"]};
+  for(const l in V) if(D[l]) K.forEach((k,i)=>{ D[l][k]=V[l][i]; }); }
 /* 2026-12: KC Brain (self-learning model routing and the daily self-upgrade). */
 { const K=["Self-learning", "Learns from your votes", "KC learns which model answers each kind of question best from your thumbs up and down, and checks a public quality ranking of free models every day. Your votes stay on this phone.", "Learning on", "Learning off", "Check for better models now", "Reset what KC learned", "Votes learned from", "Stays on this phone", "Quality ranking checked", "Not yet", "{1} free models ranked", "Checks once a day", "Best models KC has learned", "Tap thumbs up or down under an answer. KC learns which model is best for code, maths, writing and other languages.", "Top free models today", "Recent upgrades", "Add a free OpenRouter key in Settings and KC will add the best new free models to your chain by itself.", "Thanks. KC will use this model more for questions like this.", "Thanks. KC will try a different model for questions like this.", "KC Brain added new free models ({1}).", "Your models are up to date.", "Turn learning on first.", "Couldn't reach the quality ranking. Try again later.", "KC Brain is learning.", "KC Brain is paused. Models are picked by speed and reliability only.", "KC Brain starts learning again from zero.", "Checking…", "Code", "Maths", "Writing", "Other languages", "General", "Last check failed: {1}", "Good answer", "Bad answer", "Forgets", "Every vote KC learned from", "on this phone", "Keeps", "Your chats and models"];
   const V={

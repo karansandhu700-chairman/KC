@@ -244,7 +244,15 @@ const ACTIONS = {
     if (!isOwner(env, u.email)) throw new Error("Only the owner can see payments.");
     const status = q.status || "pending";
     const { results } = await env.DB.prepare("SELECT id,email,plan,amount,currency,status,created_at,resolved_at FROM payment_claims WHERE status=? ORDER BY created_at DESC LIMIT 100").bind(status).all();
-    return { ok: true, claims: results };
+    /* For the Payments agent: how many wait, money confirmed this month per currency, and how often each person claimed before */
+    const month = new Date(); month.setUTCDate(1); month.setUTCHours(0, 0, 0, 0);
+    const [pend, sums, seen] = await env.DB.batch([
+      env.DB.prepare("SELECT COUNT(*) AS n FROM payment_claims WHERE status='pending'"),
+      env.DB.prepare("SELECT currency, SUM(CAST(amount AS REAL)) AS total, COUNT(*) AS n FROM payment_claims WHERE status='approved' AND resolved_at>=? GROUP BY currency").bind(month.getTime()),
+      env.DB.prepare("SELECT email, COUNT(*) AS n, SUM(status='rejected') AS rejected FROM payment_claims WHERE email IN (SELECT email FROM payment_claims WHERE status=? ORDER BY created_at DESC LIMIT 100) GROUP BY email").bind(status)]);
+    const hist = {}; (seen.results || []).forEach(r => { hist[r.email] = { claims: r.n, rejected: r.rejected || 0 }; });
+    return { ok: true, claims: results.map(c => ({ ...c, history: hist[c.email] || { claims: 1, rejected: 0 }, provisional_until: c.created_at + PROVISIONAL_DAYS * 864e5 })),
+      pending: pend.results?.[0]?.n || 0, month: sums.results || [] };
   },
   /* Owner: approve a payment claim → auto-generate licence */
   async approvePayment(q, env) {

@@ -336,7 +336,16 @@ async function pickUpLicence(tries){
 function cardFollowUp(){ let pend=0; try{ pend=Number(localStorage.getItem("kc-card-pending")||0); }catch(_){}
   if(/[?&]paid=1\b/.test(location.search)||(pend&&Date.now()-pend<36e5)){ pickUpLicence(15); return; }
   if(D.lic&&D.licUntil&&daysLeft()<=7) pickUpLicence(1); }
-setTimeout(cardFollowUp,2500);
+/* Revolut is paid by hand each time, so KC reminds the customer once a day in the last 3 days (not when a card
+   subscription renews by itself). */
+async function renewReminder(){
+  if(!D.lic||!D.licUntil||D.licExpired) return; const d=daysLeft(); if(d>3||d<0) return;
+  const today=new Date().toISOString().slice(0,10); let last=""; try{ last=localStorage.getItem("kc-renew-said")||""; }catch(_){}
+  if(last===today) return;
+  try{ const a=accounts(); if(a.url&&a.me&&a.me.session){ const j=await srv("subscription"); if(j&&j.sub&&/active|trialing/.test(j.sub.status||"")) return; } }catch(_){}
+  try{ localStorage.setItem("kc-renew-said",today); }catch(_){}
+  say(d<=0?tr("Your Pro ends today. Open Plans to renew."):tr("Your Pro ends in {1} day(s). Open Plans to renew.",d)); }
+setTimeout(cardFollowUp,2500); setTimeout(renewReminder,9000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) cardFollowUp(); });
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) autoClaim(); });
 setTimeout(autoClaim,3000);
