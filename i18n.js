@@ -299,6 +299,24 @@ for(const [l,v] of Object.entries({
    ur:["مفت ماڈل مصروف ہیں۔ {1} سیکنڈ میں دوبارہ کوشش کر رہا ہوں…", "اب تک جو بنایا وہ محفوظ کر لیا ({1})، لیکن مکمل ہونے سے پہلے مفت ماڈلز نے جواب دینا بند کر دیا: {2}", "ایک منٹ بعد \"continue\" بھیجیں، میں وہیں سے آگے بڑھوں گا جہاں رکا تھا۔"],
    zh:["免费模型正忙。{1} 秒后重试…", "我已保存目前做好的内容（{1}），但免费模型在完成前停止了响应：{2}", "一分钟后发送“continue”，我会从停下的地方继续。"]};
   for(const l in V) if(D[l]) K.forEach((k,i)=>{ D[l][k]=V[l][i]; }); }
+/* 2026-12: Code never shows an unstyled page. */
+{ const K=["Your page had no styling yet, so I gave it KC's starter style. Ask for any look you want, for example \"dark and gold\" or \"bright and playful\".", "Building…"];
+  const V={
+   ar:["لم يكن لصفحتك أي تنسيق بعد، فأعطيتها نمط KC المبدئي. اطلب أي مظهر تريده، مثل \"داكن وذهبي\" أو \"مشرق ومرح\".", "قيد البناء…"],
+   bn:["আপনার পেজে এখনও কোনো স্টাইল ছিল না, তাই KC-র স্টার্টার স্টাইল দিয়েছি। যেকোনো লুক চাইতে পারেন, যেমন \"ডার্ক আর গোল্ড\" বা \"উজ্জ্বল ও মজার\"।", "তৈরি হচ্ছে…"],
+   de:["Deine Seite hatte noch kein Design, also hat sie KCs Start-Stil bekommen. Wünsch dir jeden Look, zum Beispiel \"dunkel und gold\" oder \"hell und verspielt\".", "Wird gebaut…"],
+   es:["Tu página aún no tenía estilo, así que le puse el estilo inicial de KC. Pide el aspecto que quieras, por ejemplo \"oscuro y dorado\" o \"brillante y divertido\".", "Construyendo…"],
+   fr:["Votre page n'avait pas encore de style, je lui ai donc donné le style de départ de KC. Demandez le look que vous voulez, par exemple \"sombre et doré\" ou \"vif et ludique\".", "En construction…"],
+   hi:["आपके पेज में अभी कोई स्टाइल नहीं था, इसलिए मैंने उसे KC का स्टार्टर स्टाइल दिया। कोई भी लुक माँगें, जैसे \"डार्क और गोल्ड\" या \"चमकीला और मज़ेदार\"।", "बन रहा है…"],
+   id:["Halaman kamu belum punya gaya, jadi saya beri gaya awal KC. Minta tampilan apa pun, misalnya \"gelap dan emas\" atau \"cerah dan ceria\".", "Sedang dibuat…"],
+   ja:["ページにまだスタイルがなかったので、KC のスターター スタイルを付けました。「ダークとゴールド」「明るく楽しい」など、好きな見た目を頼んでください。", "作成中…"],
+   pa:["ਤੁਹਾਡੇ ਪੇਜ ਵਿੱਚ ਹਾਲੇ ਕੋਈ ਸਟਾਈਲ ਨਹੀਂ ਸੀ, ਇਸ ਲਈ ਮੈਂ ਇਸਨੂੰ KC ਦਾ ਸਟਾਰਟਰ ਸਟਾਈਲ ਦਿੱਤਾ। ਕੋਈ ਵੀ ਲੁੱਕ ਮੰਗੋ, ਜਿਵੇਂ \"ਡਾਰਕ ਅਤੇ ਗੋਲਡ\" ਜਾਂ \"ਚਮਕੀਲਾ ਅਤੇ ਮਜ਼ੇਦਾਰ\"।", "ਬਣ ਰਿਹਾ ਹੈ…"],
+   pt:["Sua página ainda não tinha estilo, então dei a ela o estilo inicial do KC. Peça o visual que quiser, por exemplo \"escuro e dourado\" ou \"claro e divertido\".", "Construindo…"],
+   ru:["У страницы ещё не было оформления, поэтому я дал ей стартовый стиль KC. Попросите любой вид, например \"тёмный с золотом\" или \"яркий и весёлый\".", "Собирается…"],
+   tr:["Sayfanızın henüz stili yoktu, bu yüzden KC'nin başlangıç stilini verdim. İstediğiniz görünümü isteyin, örneğin \"koyu ve altın\" ya da \"parlak ve eğlenceli\".", "Hazırlanıyor…"],
+   ur:["آپ کے صفحے میں ابھی کوئی اسٹائل نہیں تھا، اس لیے میں نے اسے KC کا اسٹارٹر اسٹائل دیا۔ کوئی بھی لُک مانگیں، جیسے \"ڈارک اور گولڈ\" یا \"روشن اور مزے دار\"۔", "بن رہا ہے…"],
+   zh:["你的页面还没有样式，所以我给它加了 KC 的入门样式。想要什么风格都可以说，比如“暗色配金色”或“明亮活泼”。", "构建中…"]};
+  for(const l in V) if(D[l]) K.forEach((k,i)=>{ D[l][k]=V[l][i]; }); }
 /* 2026-12: KC Brain (self-learning model routing and the daily self-upgrade). */
 { const K=["Self-learning", "Learns from your votes", "KC learns which model answers each kind of question best from your thumbs up and down, and checks a public quality ranking of free models every day. Your votes stay on this phone.", "Learning on", "Learning off", "Check for better models now", "Reset what KC learned", "Votes learned from", "Stays on this phone", "Quality ranking checked", "Not yet", "{1} free models ranked", "Checks once a day", "Best models KC has learned", "Tap thumbs up or down under an answer. KC learns which model is best for code, maths, writing and other languages.", "Top free models today", "Recent upgrades", "Add a free OpenRouter key in Settings and KC will add the best new free models to your chain by itself.", "Thanks. KC will use this model more for questions like this.", "Thanks. KC will try a different model for questions like this.", "KC Brain added new free models ({1}).", "Your models are up to date.", "Turn learning on first.", "Couldn't reach the quality ranking. Try again later.", "KC Brain is learning.", "KC Brain is paused. Models are picked by speed and reliability only.", "KC Brain starts learning again from zero.", "Checking…", "Code", "Maths", "Writing", "Other languages", "General", "Last check failed: {1}", "Good answer", "Bad answer", "Forgets", "Every vote KC learned from", "on this phone", "Keeps", "Your chats and models"];
   const V={
