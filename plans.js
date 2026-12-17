@@ -199,7 +199,15 @@ let CARD=null, PROAI=0; /* null = not asked yet; PROAI = KC Pro AI answers a day
 function accounts(){ const url=window.KC_CONFIG&&window.KC_CONFIG.accountsUrl, me=window.kcAccount&&window.kcAccount.user&&window.kcAccount.user(); return {url:url,me:me}; }
 async function srv(action,extra){ const a=accounts(); if(!a.url) throw new Error("no server");
   const r=await fetch(a.url,{method:"POST",body:JSON.stringify(Object.assign({action:action,session:a.me&&a.me.session},extra||{}))}); return r.json(); }
-function cardCheck(){ if(CARD!==null) return; CARD=false; srv("payConfig").then(j=>{ CARD=!!(j&&j.card); PROAI=j&&j.proAI?Number(j.proLimit)||0:0; if((CARD||PROAI)&&sheet.classList.contains("show")) render(); }).catch(()=>{}); }
+/* Plans opens at once with the last known ways to pay, then asks the server once per app launch and
+   redraws if anything changed, so a newly switched-on card button shows the first time Plans is opened. */
+function cardCheck(){ if(CARD!==null) return; CARD=false; let c=null;
+  try{ c=JSON.parse(localStorage.getItem("kc-pay-config")||"null"); }catch(_){}
+  if(c){ CARD=!!c.card; PROAI=Number(c.proAI)||0; }
+  srv("payConfig").then(j=>{ if(!j||j.ok===false) return; const was=CARD+"|"+PROAI;
+    CARD=!!j.card; PROAI=j.proAI?Number(j.proLimit)||0:0;
+    try{ localStorage.setItem("kc-pay-config",JSON.stringify({card:CARD,proAI:PROAI,t:Date.now()})); }catch(_){}
+    if(was!==CARD+"|"+PROAI&&sheet.classList.contains("show")) render(); }).catch(()=>{}); }
 let SUB=null;
 function subCheck(){ const a=accounts(); if(!a.me||!a.me.session) return; srv("subscription").then(j=>{ SUB=j&&j.sub||null; if(sheet.classList.contains("show")) render(); }).catch(()=>{}); }
 const REVOLUT_LINK="https://revolut.me/kittiz0f9";

@@ -279,53 +279,74 @@
     };
     s.classList.add("show");
   }
+  let LAST = {};
+  const fresh = () => {
+    if (LAST.who !== A.session) LAST = { who: A.session };
+  };
   async function openCustomers() {
+    fresh();
     const s = sheetEl("kcCustomers", tr("Customers"));
     const bd = q(".bd", s);
-    bd.innerHTML = `<p>${tr("Loading\u2026")}</p>`;
+    if (LAST.list) drawCustomers(bd, LAST.list);
+    else bd.innerHTML = `<p>${tr("Loading\u2026")}</p>`;
     s.classList.add("show");
     try {
       const j = await call("list", { session: A.session });
-      const pc = Math.max(j.head.indexOf("Plan"), 0), pro = j.rows.filter((r) => /^Pro/.test(r[pc] || "")).length;
-      bd.innerHTML = `<div class="row" style="gap:24px"><div><div class="stat">${j.rows.length}</div>${tr("customers")}</div><div><div class="stat">${pro}</div>${tr("on Pro")}</div></div>
+      LAST.list = j;
+      drawCustomers(bd, j);
+    } catch (err) {
+      if (!LAST.list) bd.innerHTML = `<p>${esc(err.message)}</p>`;
+      else say(err.message);
+    }
+  }
+  function drawCustomers(bd, j) {
+    const pc = Math.max(j.head.indexOf("Plan"), 0), pro = j.rows.filter((r) => /^Pro/.test(r[pc] || "")).length;
+    bd.innerHTML = `<div class="row" style="gap:24px"><div><div class="stat">${j.rows.length}</div>${tr("customers")}</div><div><div class="stat">${pro}</div>${tr("on Pro")}</div></div>
       <div class="row"><button class="btn" data-a="pdf">${tr("Download PDF")}</button></div>
       <div style="overflow:auto"><table><thead><tr>${j.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${j.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-      q("[data-a=pdf]", bd).onclick = async () => {
-        try {
-          say(tr("Making the PDF\u2026"));
-          const p = await call("pdf", { session: A.session });
-          const bin = atob(p.base64), u8 = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-          const url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" }));
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = p.name;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 4e3);
-        } catch (err) {
-          say(err.message);
-        }
-      };
-    } catch (err) {
-      bd.innerHTML = `<p>${esc(err.message)}</p>`;
-    }
+    q("[data-a=pdf]", bd).onclick = async () => {
+      try {
+        say(tr("Making the PDF\u2026"));
+        const p = await call("pdf", { session: A.session });
+        const bin = atob(p.base64), u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = p.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4e3);
+      } catch (err) {
+        say(err.message);
+      }
+    };
   }
   async function openErrors(status) {
     status = status === "fixed" ? "fixed" : "open";
+    fresh();
     const s = sheetEl("kcErrors", tr("App errors"));
-    const bd = q(".bd", s);
-    bd.innerHTML = `<p>${tr("Loading\u2026")}</p>`;
+    const bd = q(".bd", s), key = "err-" + status;
+    if (LAST[key]) drawErrors(bd, status, LAST[key]);
+    else bd.innerHTML = `<p>${tr("Loading\u2026")}</p>`;
     s.classList.add("show");
     try {
       const j = await call("errors", { session: A.session, status });
-      const ago = (t) => {
-        const m = Math.round((Date.now() - t) / 6e4);
-        return m < 60 ? m + " min" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " d";
-      };
-      const tab = (k, l) => `<button class="btn ${status === k ? "" : "ghost"}" data-tab="${k}">${l}</button>`;
-      bd.innerHTML = `<div class="row">${tab("open", tr("Open"))}${tab("fixed", tr("Fixed"))}</div>
+      LAST[key] = j;
+      drawErrors(bd, status, j);
+    } catch (err) {
+      if (!LAST[key]) bd.innerHTML = `<p>${esc(err.message)}</p>`;
+      else say(err.message);
+    }
+  }
+  function drawErrors(bd, status, j) {
+    const ago = (t) => {
+      const m = Math.round((Date.now() - t) / 6e4);
+      return m < 60 ? m + " min" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " d";
+    };
+    const tab = (k, l) => `<button class="btn ${status === k ? "" : "ghost"}" data-tab="${k}">${l}</button>`;
+    bd.innerHTML = `<div class="row">${tab("open", tr("Open"))}${tab("fixed", tr("Fixed"))}</div>
       <p style="color:var(--muted);font-size:13px">${status === "open" ? j.rows.length ? tr("Errors customers hit, newest first. Nobody had to report them.") : tr("No open errors. KC is clean right now.") : tr("Marked fixed. If one comes back it moves to Open again.")}</p>
       ${j.rows.map((r) => `<div class="kc-err" style="border:1px solid var(--line,#3333);border-radius:12px;padding:10px 12px;margin:8px 0">
         <b style="word-break:break-word">${esc(r.message)}</b>
@@ -334,26 +355,29 @@
         <details style="font-size:12px;margin-top:4px"><summary>${tr("Details")}</summary><div style="word-break:break-all">${esc(r.source || "")}<br>${esc(r.ua || "")}</div><pre style="white-space:pre-wrap;font-size:11px">${esc(r.stack || "")}</pre></details>
         ${status === "open" ? `<button class="btn ghost" data-fix="${esc(r.fp)}" style="margin-top:6px">${tr("Mark fixed")}</button>` : ""}
       </div>`).join("")}`;
-      bd.onclick = async (e) => {
-        const t = e.target.closest("[data-tab]");
-        if (t) {
-          openErrors(t.dataset.tab);
-          return;
+    bd.onclick = async (e) => {
+      const t = e.target.closest("[data-tab]");
+      if (t) {
+        openErrors(t.dataset.tab);
+        return;
+      }
+      const f = e.target.closest("[data-fix]");
+      if (f) {
+        const card = f.closest(".kc-err"), at = card.nextSibling, parent = card.parentNode, fp = f.dataset.fix;
+        const kept = LAST["err-open"] && LAST["err-open"].rows.slice();
+        card.remove();
+        if (kept) LAST["err-open"].rows = kept.filter((r) => r.fp !== fp);
+        delete LAST["err-fixed"];
+        say(tr("Marked fixed"));
+        try {
+          await call("errorFixed", { session: A.session, fp });
+        } catch (err) {
+          parent.insertBefore(card, at);
+          if (kept) LAST["err-open"].rows = kept;
+          say(err.message);
         }
-        const f = e.target.closest("[data-fix]");
-        if (f) {
-          try {
-            await call("errorFixed", { session: A.session, fp: f.dataset.fix });
-            f.closest(".kc-err").remove();
-            say(tr("Marked fixed"));
-          } catch (err) {
-            say(err.message);
-          }
-        }
-      };
-    } catch (err) {
-      bd.innerHTML = `<p>${esc(err.message)}</p>`;
-    }
+      }
+    };
   }
   function navBtn(id, label, icon, fn) {
     let b = q("#" + id);

@@ -231,12 +231,11 @@ const ACTIONS = {
     if (open) throw new Error("Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.");
     const code = await signLicence(env, u.email, plan, PROVISIONAL_DAYS);
     const until = new Date(Date.now() + PROVISIONAL_DAYS * 864e5).toISOString().slice(0, 10);
-    await env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)")
-      .bind(u.email, code, plan, "revolut-provisional", t).run();
-    await env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?")
-      .bind(plan === "year" ? "Pro yearly" : "Pro monthly", until, now(), u.email).run();
-    await env.DB.prepare("INSERT INTO payment_claims(email,plan,amount,currency,status,created_at) VALUES(?,?,?,?,'pending',?)")
-      .bind(u.email, plan, amount, cur, t).run();
+    /* one round trip, all or nothing: the licence, the plan and the claim are written together */
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)").bind(u.email, code, plan, "revolut-provisional", t),
+      env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?").bind(plan === "year" ? "Pro yearly" : "Pro monthly", until, now(), u.email),
+      env.DB.prepare("INSERT INTO payment_claims(email,plan,amount,currency,status,created_at) VALUES(?,?,?,?,'pending',?)").bind(u.email, plan, amount, cur, t)]);
     return { ok: true, code, provisional: true };
   },
   /* Owner: list pending payment claims */
@@ -256,12 +255,10 @@ const ACTIONS = {
     if (!claim) throw new Error("Claim not found or already resolved.");
     const code = await signLicence(env, claim.email, claim.plan);
     const t = Date.now();
-    await env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)")
-      .bind(claim.email, code, claim.plan, "revolut-" + id, t).run();
-    await env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?")
-      .bind(claim.plan === "year" ? "Pro yearly" : "Pro monthly", licExpiry(claim.plan), now(), claim.email).run();
-    await env.DB.prepare("UPDATE payment_claims SET status='approved', resolved_at=?, resolved_by=? WHERE id=?")
-      .bind(t, u.email, id).run();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)").bind(claim.email, code, claim.plan, "revolut-" + id, t),
+      env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?").bind(claim.plan === "year" ? "Pro yearly" : "Pro monthly", licExpiry(claim.plan), now(), claim.email),
+      env.DB.prepare("UPDATE payment_claims SET status='approved', resolved_at=?, resolved_by=? WHERE id=?").bind(t, u.email, id)]);
     return { ok: true, email: claim.email, code };
   },
   /* Owner: reject a payment claim */
@@ -271,10 +268,10 @@ const ACTIONS = {
     const id = Number(q.id);
     const claim = await env.DB.prepare("SELECT * FROM payment_claims WHERE id=?").bind(id).first();
     if (!claim) throw new Error("Claim not found.");
-    await env.DB.prepare("UPDATE payment_claims SET status='rejected', resolved_at=?, resolved_by=? WHERE id=?")
-      .bind(Date.now(), u.email, id).run();
     /* turn Pro off now; a provisional licence already on the phone lapses on its own date */
-    await env.DB.prepare("UPDATE users SET plan='Free', pro_until=NULL WHERE email=?").bind(claim.email).run();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE payment_claims SET status='rejected', resolved_at=?, resolved_by=? WHERE id=?").bind(Date.now(), u.email, id),
+      env.DB.prepare("UPDATE users SET plan='Free', pro_until=NULL WHERE email=?").bind(claim.email)]);
     return { ok: true };
   },
   /* Which ways to pay are switched on (the app shows the card button only when Stripe is fully set up). */
@@ -386,9 +383,22 @@ function recoveryCode() { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c = 
 const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const now = () => new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
 
+/* Imported crypto keys are kept for the life of the isolate: the secrets behind them only change on a redeploy,
+   and importing a key on every request (each session check, licence check and webhook) is wasted work. */
+const KEYS = new Map();
+function cachedKey(id, make) {
+  if (!KEYS.has(id)) { if (KEYS.size > 32) KEYS.clear(); KEYS.set(id, make().catch(e => { KEYS.delete(id); throw e; })); }
+  return KEYS.get(id);
+}
+const hmacKey = secret => cachedKey("h:" + secret, () => crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]));
 async function hmac(secret, s) {
-  const k = await crypto.subtle.importKey("raw", enc.encode(String(secret || "")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const k = await hmacKey(String(secret || ""));
   return b64url(new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(s))));
+}
+/* Adds one to a daily counter and returns the new total, in a single statement. */
+async function bump(env, who, day, provider) {
+  const r = await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,?,1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1 RETURNING requests").bind(who, day, provider).first();
+  return r?.requests || 1;
 }
 async function sha(s) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 32); }
 function b64url(u8) { let s = ""; u8.forEach(c => s += String.fromCharCode(c)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
@@ -429,9 +439,9 @@ async function stripeWebhook(req, env, cors) {
     /* The licence runs a little past the billing date, so a renewal that arrives a day late never cuts Pro off. */
     const code = await signLicence(env, email, plan, plan === "year" ? 369 : 34);
     const until = new Date(Date.now() + (plan === "year" ? 369 : 34) * 864e5).toISOString().slice(0, 10);
-    await env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)").bind(email, code, plan, ref, t).run();
-    await env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?")
-      .bind(plan === "year" ? "Pro yearly" : "Pro monthly", until, now(), email).run();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)").bind(email, code, plan, ref, t),
+      env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?").bind(plan === "year" ? "Pro yearly" : "Pro monthly", until, now(), email)]);
   };
   const setSub = (email, customer, subscription, plan, status) => env.DB.prepare(`INSERT INTO stripe_subs(email,customer,subscription,plan,status,updated_at) VALUES(?,?,?,?,?,?)
     ON CONFLICT(email) DO UPDATE SET customer=COALESCE(excluded.customer,stripe_subs.customer), subscription=COALESCE(excluded.subscription,stripe_subs.subscription),
@@ -464,14 +474,13 @@ async function verifyStripeSignature(body, sigHeader, secret) {
   if (!t || !v1s.length) return null;
   if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return null;
   const payload = t + "." + body;
-  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const key = await hmacKey(String(secret));
   const sig = [...new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(payload)))].map(b => b.toString(16).padStart(2, "0")).join("");
   return v1s.includes(sig) ? JSON.parse(body) : null;
 }
 async function signLicence(env, email, plan, days) {
   if (!env.LIC_PRIVATE_KEY) throw new Error("Licence key not configured");
-  const jwk = JSON.parse(env.LIC_PRIVATE_KEY);
-  const key = await crypto.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const key = await cachedKey("ls:" + env.LIC_PRIVATE_KEY, () => crypto.subtle.importKey("jwk", JSON.parse(env.LIC_PRIVATE_KEY), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]));
   days = days || (plan === "year" ? 366 : 31);
   const expiry = new Date(Date.now() + days * 864e5);
   const payload = { n: email, t: "pro", d: new Date().toISOString().slice(0, 10), x: expiry.toISOString().slice(0, 10), p: plan === "year" ? "y" : "m" };
@@ -485,8 +494,7 @@ async function licencePlan(env, code, email) {
   try {
     const m = /^KC-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(code || "").replace(/\s+/g, ""));
     if (!m || !env.LIC_PRIVATE_KEY) return null;
-    const { kty, crv, x, y } = JSON.parse(env.LIC_PRIVATE_KEY);
-    const key = await crypto.subtle.importKey("jwk", { kty, crv, x, y }, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    const key = await cachedKey("lv:" + env.LIC_PRIVATE_KEY, () => { const { kty, crv, x, y } = JSON.parse(env.LIC_PRIVATE_KEY); return crypto.subtle.importKey("jwk", { kty, crv, x, y }, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]); });
     if (!await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, unb64url(m[2]), enc.encode(m[1]))) return null;
     const p = JSON.parse(new TextDecoder().decode(unb64url(m[1])));
     if (!p || p.t !== "pro" || String(p.n || "").toLowerCase() !== String(email || "").toLowerCase()) return null;
@@ -569,22 +577,22 @@ async function reportErrors(req, env, corsHeaders) {
   const list = Array.isArray(q.errors) ? q.errors.slice(0, 10) : [];
   if (!list.length) return out({ ok: true, saved: 0 });
   const day = new Date().toISOString().slice(0, 10), ipKey = "anon:" + (req.headers.get("CF-Connecting-IP") || "unknown");
-  const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='err'").bind(ipKey, day).first())?.requests || 0;
-  if (used >= ERR_DAILY_LIMIT) return out({ ok: false, error: "Limit reached" }, 429);
-  await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'err',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(ipKey, day).run();
+  /* count and check in one statement: the counter goes up first and the new total comes back */
+  if (await bump(env, ipKey, day, "err") > ERR_DAILY_LIMIT) return out({ ok: false, error: "Limit reached" }, 429);
   const cut = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, n);
   const scrub = s => s.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]").replace(/\b(sk|kc|gsk|AIza)[-_A-Za-z0-9]{12,}/g, "[key]");
-  let saved = 0; const t = Date.now();
+  const t = Date.now(), writes = [];
   for (const e of list) {
     const message = scrub(cut(e && e.m, 500)); if (!message || ERR_NOISE.test(message)) continue;
     const source = cut(e.src, 300), stack = scrub(cut(e.stack, 3000)), page = cut(e.page, 120).replace(/[?#].*$/, ""), ua = cut(e.ua, 200), ver = cut(e.v, 40);
     const steps = scrub(cut(Array.isArray(e.steps) ? e.steps.slice(-8).join(" > ") : "", 600));
     const fp = await sha("err:" + message.replace(/\d+/g, "N") + "|" + source.replace(/[?#].*$/, "") + "|" + (e.line || ""));
-    await env.DB.prepare("INSERT INTO app_errors(fp,message,source,stack,page,ua,app_ver,steps,count,users,first_at,last_at,status) VALUES(?,?,?,?,?,?,?,?,1,1,?,?,'open') ON CONFLICT(fp) DO UPDATE SET count=count+1, users=users+(CASE WHEN ?=1 THEN 1 ELSE 0 END), last_at=excluded.last_at, stack=excluded.stack, ua=excluded.ua, app_ver=excluded.app_ver, steps=excluded.steps, page=excluded.page, status='open'")
-      .bind(fp, message, source + (e.line ? ":" + cut(e.line, 12) : ""), stack, page, ua, ver, steps, t, t, e.first ? 1 : 0).run();
-    saved++;
+    writes.push(env.DB.prepare("INSERT INTO app_errors(fp,message,source,stack,page,ua,app_ver,steps,count,users,first_at,last_at,status) VALUES(?,?,?,?,?,?,?,?,1,1,?,?,'open') ON CONFLICT(fp) DO UPDATE SET count=count+1, users=users+(CASE WHEN ?=1 THEN 1 ELSE 0 END), last_at=excluded.last_at, stack=excluded.stack, ua=excluded.ua, app_ver=excluded.app_ver, steps=excluded.steps, page=excluded.page, status='open'")
+      .bind(fp, message, source + (e.line ? ":" + cut(e.line, 12) : ""), stack, page, ua, ver, steps, t, t, e.first ? 1 : 0));
   }
-  return out({ ok: true, saved });
+  /* every error of the report is saved in one round trip instead of one query per error */
+  if (writes.length) await env.DB.batch(writes);
+  return out({ ok: true, saved: writes.length });
 }
 
 async function readPage(req, env, corsHeaders) {
@@ -593,9 +601,7 @@ async function readPage(req, env, corsHeaders) {
   let u; try { u = new URL(String(q.url || "").trim()); } catch { return out({ ok: false, error: "That is not a web address." }, 400); }
   let bad = readTargetOk(u); if (bad) return out({ ok: false, error: bad }, 400);
   const day = new Date().toISOString().slice(0, 10), ipKey = "anon:" + (req.headers.get("CF-Connecting-IP") || "unknown");
-  const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='read'").bind(ipKey, day).first())?.requests || 0;
-  if (used >= READ_DAILY_LIMIT) return out({ ok: false, error: "Page reading limit reached for today. It resets at midnight UTC." }, 429);
-  await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'read',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(ipKey, day).run();
+  if (await bump(env, ipKey, day, "read") > READ_DAILY_LIMIT) return out({ ok: false, error: "Page reading limit reached for today. It resets at midnight UTC." }, 429);
   let res, cur = u;
   for (let hop = 0; hop < 4; hop++) {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);

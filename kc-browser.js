@@ -228,7 +228,7 @@ function sharePreview(){
   const sh=document.createElement("div"); sh.className="kcb-sheet"; sh.setAttribute("role","dialog"); sh.setAttribute("aria-label",tr("Share preview"));
   sh.innerHTML=`<div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1"><h3>${tr("Share preview")}</h3><p class="sub">${tr("How the link to this page looks when you send it in a chat. Read from your page's own tags.")}</p></div>
     <button class="ib" data-b="shut" aria-label="${tr("Close")}">${svg("close")}</button></div>
-    <div class="chat"><div class="bub"><div class="card">${imgOk?`<img alt="" src="${esc(img)}" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=noimg>${esc(tr("Picture could not load"))}</div>'">`:`<div class="noimg">${tr("No picture")}</div>`}
+    <div class="chat"><div class="bub"><div class="card">${imgOk?`<img alt="" loading="lazy" decoding="async" src="${esc(img)}" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=noimg>${esc(tr("Picture could not load"))}</div>'">`:`<div class="noimg">${tr("No picture")}</div>`}
       <b>${esc(title||tr("Untitled page"))}</b>${desc?`<p>${esc(desc)}</p>`:""}<small>your-site.puter.site</small></div><span class="u">https://your-site.puter.site/${cur==="index.html"?"":esc(cur)}</span></div></div>
     <ul class="tips">${tips.map(([ok,t])=>`<li class="${ok?"ok":""}">${esc(t)}</li>`).join("")}</ul>`;
   el.querySelector(".stage").appendChild(sh);

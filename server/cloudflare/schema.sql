@@ -2,6 +2,8 @@ CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NUL
 CREATE TABLE IF NOT EXISTS sync (user_id TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (user_id, k));
 CREATE TABLE IF NOT EXISTS codes (email TEXT PRIMARY KEY, code_hash TEXT NOT NULL, expires INTEGER NOT NULL, tries INTEGER DEFAULT 0, sent_count INTEGER DEFAULT 0, window_start INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS users_last_active ON users(last_active);
+-- the owner's customer list and PDF sort by sign-up date
+CREATE INDEX IF NOT EXISTS users_created ON users(created_at);
 
 CREATE TABLE IF NOT EXISTS licences (
   email TEXT NOT NULL,
@@ -11,6 +13,8 @@ CREATE TABLE IF NOT EXISTS licences (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS licences_email ON licences(email);
+-- "my latest licence": WHERE email=? ORDER BY created_at DESC LIMIT 1
+CREATE INDEX IF NOT EXISTS licences_email_created ON licences(email, created_at);
 
 CREATE TABLE IF NOT EXISTS passwords (
   email TEXT PRIMARY KEY,
@@ -46,6 +50,9 @@ CREATE TABLE IF NOT EXISTS payment_claims (
 );
 CREATE INDEX IF NOT EXISTS pc_status ON payment_claims(status);
 CREATE INDEX IF NOT EXISTS pc_email ON payment_claims(email);
+-- owner's list (WHERE status=? ORDER BY created_at DESC) and the per-customer claim checks (WHERE email=? AND created_at>?)
+CREATE INDEX IF NOT EXISTS pc_status_created ON payment_claims(status, created_at);
+CREATE INDEX IF NOT EXISTS pc_email_created ON payment_claims(email, created_at);
 
 CREATE TABLE IF NOT EXISTS app_errors (
   fp TEXT PRIMARY KEY,

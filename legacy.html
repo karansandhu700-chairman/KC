@@ -6782,7 +6782,7 @@ function metaHtml(m) {
 function msgHtml(m, i, last) {
   var _a2;
   if (m.role === "user") {
-    const att = (m.att || []).map((a) => a.kind === "img" ? a.data ? `<img src="${a.data}" alt="">` : `<span class="filepill">photo removed</span>` : `<span class="filepill">${I.file}${esc(a.name)}</span>`).join("");
+    const att = (m.att || []).map((a) => a.kind === "img" ? a.data ? `<img src="${a.data}" alt="" loading="lazy" decoding="async">` : `<span class="filepill">photo removed</span>` : `<span class="filepill">${I.file}${esc(a.name)}</span>`).join("");
     return `<div class="msg user">${att ? `<div class="atts">${att}</div>` : ""}${m.content ? `<div class="b">${esc(m.content)}</div>` : ""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button><button data-fork="${i}" aria-label="Fork" title="Branch conversation">${I.fork}</button></div></div>`;
   }
   let body;
@@ -6791,7 +6791,7 @@ function msgHtml(m, i, last) {
     return `<div>\u2717 ${esc(((_a3 = PROVIDERS[t.p]) == null ? void 0 : _a3.name) || t.p)} \xB7 ${esc(t.m)} \xB7 ${esc(t.why || "")}</div>`;
   }).join("")}</details>` : ""}`;
   else if (m.video) body = `<video class="genvid" src="${esc(m.video)}" controls playsinline preload="metadata"></video><a class="btn filedl" href="${esc(m.video)}" target="_blank" rel="noopener" download="kc-video.mp4"><span>Save video</span></a>${metaHtml(m)}`;
-  else if (m.image) body = `<img class="genimg" src="${m.image}" alt="${esc(m.prompt || "Generated image")}">${m.content ? `<div class="b">${md(m.content)}</div>` : ""}<button class="btn filedl" data-imgdl="${i}" type="button"><span>Download full size</span></button>${metaHtml(m)}`;
+  else if (m.image) body = `<img class="genimg" loading="lazy" decoding="async" src="${m.image}" alt="${esc(m.prompt || "Generated image")}">${m.content ? `<div class="b">${md(m.content)}</div>` : ""}<button class="btn filedl" data-imgdl="${i}" type="button"><span>Download full size</span></button>${metaHtml(m)}`;
   else if (m.file) body = `<div class="b">${md(m.content)}</div>${m.file.b64 ? `<button class="btn filedl" data-dl="${i}" type="button" title="${esc(m.file.name)}"><span>Download ${esc(m.file.name)}</span></button>` : `<div class="muted">${esc(m.file.name)} was saved to your downloads.</div>`}${metaHtml(m)}`;
   else if (m.tool === "compare-models" && m.content) {
     const parts = m.content.split(/\n\n---\n\n/);
@@ -7848,7 +7848,7 @@ function shareAsHtml(c) {
   const title = esc(c.title || "KC conversation");
   const msgs = c.msgs.map((m) => {
     const cls = m.role === "user" ? "user" : "ai";
-    const content = m.image ? `<img src="${m.image}" style="max-width:100%;border-radius:8px">` : m.error ? `<div style="color:#e53e3e">${esc(m.error)}</div>` : `<div>${md(m.content || "")}</div>`;
+    const content = m.image ? `<img src="${m.image}" loading="lazy" decoding="async" style="max-width:100%;border-radius:8px">` : m.error ? `<div style="color:#e53e3e">${esc(m.error)}</div>` : `<div>${md(m.content || "")}</div>`;
     return `<div class="${cls}">${content}</div>`;
   }).join("\n");
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title>
@@ -11543,13 +11543,13 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/centres.js?v=5"></script>
 <script src="legacy/earn.js?v=1"></script>
 <script src="legacy/resume.js?v=1"></script>
-<script src="legacy/plans.js?v=13"></script>
+<script src="legacy/plans.js?v=15"></script>
 <script src="legacy/two-sections.js?v=5"></script>
 <script src="legacy/phone-build.js?v=2"></script>
 <script src="legacy/kc-site-starter.js?v=4"></script>
 <script src="legacy/agents.js?v=4"></script>
 <script src="legacy/live-preview.js?v=3"></script>
-<script src="legacy/kc-browser.js?v=6"></script>
+<script src="legacy/kc-browser.js?v=7"></script>
 <script src="legacy/open-routes.js?v=1"></script>
 <script src="legacy/projects.js?v=4"></script>
 <script src="legacy/deep-research.js?v=4"></script>
@@ -11561,12 +11561,12 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-glass.js?v=15"></script>
 <script src="legacy/kc-files.js?v=1"></script>
 <script src="legacy/kc-search.js?v=4"></script>
-<script src="legacy/kc-cloud.js?v=3"></script>
+<script src="legacy/kc-cloud.js?v=5"></script>
 <script src="legacy/kc-puter.js?v=3"></script>
 <script src="legacy/kc-publish.js?v=2"></script>
 <script src="legacy/kc-apprun.js?v=1"></script>
 <script src="legacy/kc-tempchat.js?v=4"></script>
-<script src="legacy/account.js?v=5"></script>
+<script src="legacy/account.js?v=6"></script>
 <script src="legacy/setup.js?v=1"></script>
 </body>
 </html>

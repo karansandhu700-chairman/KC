@@ -4,7 +4,7 @@ const W=(await import(new URL('./worker.js',import.meta.url))).default;
 const db=new DatabaseSync(':memory:'); db.exec(fs.readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
 const stmt=(sql)=>({_a:[],bind(...a){this._a=a;return this;},first(){return db.prepare(sql).get(...this._a)||null;},run(){db.prepare(sql).run(...this._a);return {};},all(){return {results:db.prepare(sql).all(...this._a)};}});
 const O='https://karansandhu700-chairman.github.io';
-const env={DB:{prepare:stmt},SECRET:'s',ORIGINS:O,OWNER_EMAIL:'owner@kc.test'};
+const env={DB:{prepare:stmt,batch:async(s)=>s.map(x=>x.run())},SECRET:'s',ORIGINS:O,OWNER_EMAIL:'owner@kc.test'};
 const post=async(path,body,ip='1.1.1.1',origin=O)=>{const r=await W.fetch(new Request('https://w'+path,{method:'POST',headers:{Origin:origin,'CF-Connecting-IP':ip},body:JSON.stringify(body)}),env); return {s:r.status,...(await r.json())};};
 const act=(b)=>post('/',b);
 const ok=(c,l)=>{console.log((c?'PASS ':'FAIL ')+l); if(!c) process.exitCode=1;};
@@ -29,3 +29,10 @@ r=await act({action:'errors',session:own.session}); ok(r.ok&&r.rows.length>=2&&r
 const fp=r.rows.find(x=>/Cannot read/.test(x.message)).fp;
 r=await act({action:'errorFixed',session:own.session,fp}); r=await act({action:'errors',session:own.session}); ok(!r.rows.some(x=>x.fp===fp),'marking fixed moves it out of open');
 await post('/errors',{errors:[e1]},'4.4.4.4'); r=await act({action:'errors',session:own.session}); ok(r.rows.some(x=>x.fp===fp),'a fixed error that comes back is opened again');
+{ /* speed: one report with several errors is saved in one database round trip, not one query per error */
+  const orig=env.DB.batch; let calls=0, size=0; env.DB.batch=async(s)=>{calls++; size=s.length; return orig(s);};
+  const many=[1,2,3,4].map(i=>({m:'Batch error '+i,src:'b.js',line:i}));
+  const r=await post('/errors',{errors:many},'5.5.5.5'); env.DB.batch=orig;
+  ok(r.ok&&r.saved===4&&calls===1&&size===4&&db.prepare("SELECT COUNT(*) n FROM app_errors WHERE message LIKE 'Batch error%'").get().n===4,'several errors are saved in one batch'); }
+{ /* the daily counter is one statement that adds and returns the total */
+  const n=db.prepare("SELECT requests FROM ai_usage WHERE email='anon:5.5.5.5' AND provider='err'").get().requests; ok(n===1,'the error counter counts each report once'); }
