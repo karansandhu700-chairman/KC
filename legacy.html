@@ -3,7 +3,7 @@
 <head><script src="legacy/polyfills.js"></script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=2"></script>
-<script src="legacy/i18n.js?v=20"></script>
+<script src="legacy/i18n.js?v=21"></script>
 <script src="legacy/kc-config.js?v=2"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <meta charset="utf-8">
@@ -694,6 +694,14 @@ header {
 .acts button.on {
   background: var(--hover);
   color: var(--text);
+}
+#brainOut .routeSummary {
+  margin: 12px 0 4px;
+}
+.msg .acts button[data-rate].on,
+.msg .acts button[data-rate].on svg {
+  color: var(--accent);
+  stroke: var(--accent);
 }
 .acts svg {
   width: 17px;
@@ -5198,7 +5206,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 </style>
 <link rel="stylesheet" href="keychat-v28.css?v=1">
 <link rel="stylesheet" href="native.css?v=37">
-<link rel="stylesheet" href="kc-glass.css?v=23">
+<link rel="stylesheet" href="kc-glass.css?v=24">
 <link rel="stylesheet" href="kc-luxe.css?v=1">
 <style>.kc-premium-tools {
   display: none !important;
@@ -5454,6 +5462,14 @@ html[data-light] #kcCreateHub .kc-create-shell {
         <div class="hint" id="uncOut" style="white-space:pre-wrap"></div>
       </section>
     </div>
+    <section class="routePanel" id="brainPanel">
+      <div class="routeEyebrow">Self-learning</div>
+      <div class="routeTitleRow"><div class="sec" style="margin:0">KC Brain</div><span class="routeMeta">Learns from your votes</span></div>
+      <div class="hint">KC learns which model answers each kind of question best from your thumbs up and down, and checks a public quality ranking of free models every day. Your votes stay on this phone.</div>
+      <div class="seg" id="brainSeg"><button data-brain="on">Learning on</button><button data-brain="off">Learning off</button></div>
+      <div id="brainOut" aria-live="polite"></div>
+      <div class="lockrow"><button class="btn ghost" id="brainCheck">Check for better models now</button><button class="btn ghost" id="brainReset">Reset what KC learned</button></div>
+    </section>
     <section class="routePanel routeLibrary">
       <div class="routeEyebrow">Model library</div>
       <div class="routeTitleRow"><div class="sec" style="margin:0">Add or prepare a model</div><span class="routeMeta">Uses existing provider connections</span></div>
@@ -5543,6 +5559,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="vendor/purify.min.js"></script>
 <script src="vendor/highlight.min.js" defer></script>
 <script src="legacy/kc-tools.js?v=10"></script>
+<script src="legacy/kc-brain.js?v=1"></script>
 <script src="legacy/credential-vault.js?v=1"></script>
 <script>"use strict";
 var _a;
@@ -5838,6 +5855,7 @@ async function load() {
   S.relay = Object.assign({ url: "", token: "" }, S.relay || {});
   S.platinum = Object.assign({ profile: "balanced" }, S.platinum || {});
   if (!S.chain) S.chain = defaultChain();
+  if (window.KCBrain) S.brain = KCBrain.fix(S.brain);
   if (!S.chain.some((e) => e.p === "phone")) S.chain.push({ p: "phone", m: "keychat", on: true });
   if (((saved == null ? void 0 : saved.v) || 1) < 2) {
     const add = PROVIDERS.ovh.defaults.filter((m) => !S.chain.some((e) => e.p === "ovh" && e.m === m)).map((m) => ({ p: "ovh", m, on: true }));
@@ -6056,9 +6074,11 @@ function st(p, m) {
   const k = p + "|" + m;
   return S.stats[k] || (S.stats[k] = { ok: 0, fail: 0, lat: 0, cool: 0, last: "" });
 }
+let BRAIN_KIND = "general";
+const brainBonus = (e) => window.KCBrain && S.brain ? KCBrain.bonus(S.brain, BRAIN_KIND, e.p, e.m) : 0;
 function score(e, i) {
   const s = st(e.p, e.m), n = s.ok + s.fail, fr = n ? s.fail / n : 0;
-  return i + (s.lat ? s.lat / 4e3 : 0.5) + fr * 4;
+  return i + (s.lat ? s.lat / 4e3 : 0.5) + fr * 4 - brainBonus(e);
 }
 function candidates({ vision, search }) {
   var _a2, _b, _c;
@@ -6192,6 +6212,62 @@ async function deepAnswer(apiMsgs, opts, onToken, signal) {
     return (_a3 = x.meta) == null ? void 0 : _a3.model;
   }).filter(Boolean) };
   return r;
+}
+function brainWho(m) {
+  var _a2;
+  const t = (((_a2 = m == null ? void 0 : m.meta) == null ? void 0 : _a2.trail) || []).find((x) => x.ok);
+  return t ? { p: t.p, m: t.m } : null;
+}
+const brainRated = (m) => !!(window.KCBrain && m && !m.error && !m.image && m.content && brainWho(m));
+function brainRate(m, dir) {
+  const w = brainWho(m);
+  if (!w || !window.KCBrain) return;
+  S.brain = KCBrain.fix(S.brain);
+  const k = m.kind || "general";
+  if (m.rate) KCBrain.unvote(S.brain, k, w.p, w.m, m.rate);
+  m.rate = m.rate === dir ? 0 : dir;
+  if (m.rate) KCBrain.vote(S.brain, k, w.p, w.m, m.rate);
+  save();
+  renderAll();
+  if (m.rate) toast(m.rate > 0 ? "Thanks. KC will use this model more for questions like this." : "Thanks. KC will try a different model for questions like this.");
+}
+async function brainUpgrade(force) {
+  var _a2, _b, _c;
+  if (!window.KCBrain) return null;
+  S.brain = KCBrain.fix(S.brain);
+  if (S.brain.on === false || ((_a2 = window.KeyChatLocalOnly) == null ? void 0 : _a2.enabled) || ((_b = S.platinum) == null ? void 0 : _b.profile) === "private") return null;
+  if (!force && !KCBrain.due(S.brain)) return null;
+  try {
+    const r = await KCBrain.upgrade(S.brain, S.chain, configured("openrouter"));
+    save();
+    if (r.added.length) toast(`KC Brain added new free models (${r.added.length}).`);
+    if ((_c = $("#routing")) == null ? void 0 : _c.classList.contains("open")) renderRouting();
+    else renderBrain();
+    return r;
+  } catch (e) {
+    S.brain.err = String(e.message || e).slice(0, 80);
+    renderBrain();
+    return null;
+  }
+}
+function renderBrain() {
+  var _a2;
+  const el = $("#brainOut");
+  if (!el || !window.KCBrain) return;
+  const b = S.brain = KCBrain.fix(S.brain);
+  document.querySelectorAll("#brainSeg button").forEach((x) => x.classList.toggle("on", x.dataset.brain === "on" === (b.on !== false)));
+  const NAMES = { code: "Code", maths: "Maths", writing: "Writing", lang: "Other languages", general: "General" };
+  const best = KCBrain.best(b, 2), n = Math.round(KCBrain.votes(b));
+  const when = b.checked ? new Date(b.checked).toLocaleDateString() : "";
+  let h = `<div class="routeStat"><small>Votes learned from</small><b>${n}</b><em>Stays on this phone</em></div>`;
+  h += `<div class="routeStat"><small>Quality ranking checked</small><b>${b.checked ? esc(when) : "Not yet"}</b><em>${b.cat ? esc(b.cat.n + " free models ranked") : "Checks once a day"}</em></div>`;
+  const rows = Object.keys(NAMES).filter((k) => {
+    var _a3;
+    return (_a3 = best[k]) == null ? void 0 : _a3.length;
+  }).map((k) => `<div><b>${esc(NAMES[k])}</b> <span>${best[k].map((x) => esc(x.m.split("/").pop())).join(", ")}</span></div>`).join("");
+  const top = (((_a2 = b.cat) == null ? void 0 : _a2.top) || []).slice(0, 3).map((x) => `<div>${esc(x.name)} \xB7 ${esc(String(Math.round(x.s)))}</div>`).join("");
+  const log = (b.log || []).slice(0, 3).map((l) => `<div><b>${esc(new Date(l.at).toLocaleDateString())}</b> <span>${[...l.add.map((m) => "+ " + m.split("/").pop()), ...l.off.map((m) => "\u2212 " + m.split("/").pop())].map(esc).join(", ")}</span></div>`).join("");
+  el.innerHTML = `<div class="routeSummary">${h}</div>` + (rows ? `<div class="sec">Best models KC has learned</div><div class="hint">${rows}</div>` : `<div class="hint">Tap thumbs up or down under an answer. KC learns which model is best for code, maths, writing and other languages.</div>`) + (top ? `<div class="sec">Top free models today</div><div class="hint">${top}</div>` : "") + (log ? `<div class="sec">Recent upgrades</div><div class="hint">${log}</div>` : "") + (!configured("openrouter") ? `<div class="hint">Add a free OpenRouter key in Settings and KC will add the best new free models to your chain by itself.</div>` : "") + (b.err ? `<div class="hint">Last check failed: ${esc(b.err)}</div>` : "");
 }
 function kcSession() {
   var _a2, _b, _c;
@@ -6664,6 +6740,8 @@ ${text || "Describe this."}` });
 const thread = $("#thread");
 const I = {
   // icons
+  up: '<svg viewBox="0 0 24 24"><path d="M7 10v11H4V10h3Zm0 0 4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 17.6 21H7"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="M7 14V3H4v11h3Zm0 0 4 7a2 2 0 0 0 3-2l-1-5h6a2 2 0 0 0 2-2.3l-1.4-7A2 2 0 0 0 17.6 3H7"/></svg>',
   copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
   regen: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.3L3 16M3 21v-5h5"/></svg>',
   speak: '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
@@ -6725,7 +6803,7 @@ function msgHtml(m, i, last) {
   const asChat = m.tool && m.tool !== "chat" && !m.error ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
   const starred = m.starred ? 'style="color:var(--accent)"' : "";
   const canvasBtn = m.content && m.content.length > 50 ? `<button data-canvas="${i}" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>` : "";
-  const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" ${starred}>\u2605</button>${last ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}</div>`;
+  const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" ${starred}>\u2605</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : ""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : ""}">${I.down}</button>` : ""}${last ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}</div>`;
   return `<div class="msg ai" data-i="${i}">${body}${asChat}${m.error ? "" : artCards(m, i)}${acts}</div>`;
 }
 function mailBtns(m) {
@@ -7328,6 +7406,10 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
         });
       };
       let r = null;
+      if (window.KCBrain) {
+        BRAIN_KIND = KCBrain.kind(typeof lastQ === "string" ? lastQ : "");
+        ai.kind = BRAIN_KIND;
+      }
       if (!searchOn && !vision && deepWanted(lastQ)) r = await deepAnswer(api, { vision, search: false }, paint, ctl.signal);
       if (!r) {
         try {
@@ -8043,6 +8125,7 @@ function renderRouting() {
   $("#addProv").innerHTML = provs.map((p) => `<option value="${p}">${esc(PROVIDERS[p].name)}</option>`).join("");
   if (provs.includes(keepP)) $("#addProv").value = keepP;
   fillModelOptions();
+  renderBrain();
 }
 function fillModelOptions() {
   var _a2, _b, _c;
@@ -8209,6 +8292,33 @@ $("#platinumHealth").onclick = () => {
     var _a2;
     return (_a2 = document.querySelector("#kcNativeHealth")) == null ? void 0 : _a2.scrollIntoView({ behavior: "smooth", block: "center" });
   }, 0);
+};
+document.querySelectorAll("#brainSeg button").forEach((b) => b.onclick = () => {
+  S.brain = KCBrain.fix(S.brain);
+  S.brain.on = b.dataset.brain === "on";
+  save();
+  renderBrain();
+  toast(S.brain.on ? "KC Brain is learning." : "KC Brain is paused. Models are picked by speed and reliability only.");
+});
+$("#brainCheck").onclick = async () => {
+  var _a2;
+  const b = $("#brainCheck");
+  b.disabled = true;
+  b.textContent = "Checking\u2026";
+  const r = await brainUpgrade(true);
+  b.disabled = false;
+  b.textContent = "Check for better models now";
+  if (r) toast(r.added.length ? `KC Brain added new free models (${r.added.length}).` : "Your models are up to date.");
+  else if (((_a2 = S.brain) == null ? void 0 : _a2.on) === false) toast("Turn learning on first.");
+  else toast("Couldn't reach the quality ranking. Try again later.");
+};
+$("#brainReset").onclick = async () => {
+  if (!await approve({ tag: "Can't be undone", who: "KC Brain", title: "Reset what KC learned", rows: [["Forgets", "Every vote KC learned from", "on this phone"], ["Keeps", "Your chats and models", ""]] })) return;
+  S.brain = KCBrain.fix(S.brain);
+  S.brain.votes = {};
+  save();
+  renderBrain();
+  toast("KC Brain starts learning again from zero.");
 };
 $("#routeBtn").onclick = () => popMenu([...["instant", "balanced", "deep"].map((k) => ({ label: SPEED[k].label, sub: SPEED_HINT[k], on: (S.speed || "balanced") === k, fn: () => {
   setSpeed(k);
@@ -8671,12 +8781,23 @@ document.addEventListener("click", async (e) => {
     });
     return;
   }
+  const rt = t.closest("[data-rate]");
+  if (rt) {
+    const c = curChat();
+    const m = c == null ? void 0 : c.msgs[+rt.dataset.rate];
+    if (m) brainRate(m, +rt.dataset.dir);
+    return;
+  }
   if (t.closest("[data-regen]")) {
     if (busy) return;
     const c = curChat();
     if (!c) return;
     const last = c.msgs.at(-1);
     if ((last == null ? void 0 : last.role) === "assistant") c.msgs.pop();
+    if ((last == null ? void 0 : last.role) === "assistant" && !last.rate && brainRated(last)) {
+      const w = brainWho(last);
+      KCBrain.vote(S.brain = KCBrain.fix(S.brain), last.kind || "general", w.p, w.m, -0.5);
+    }
     const lastUser = [...c.msgs].reverse().find((m) => m.role === "user");
     const again = (last == null ? void 0 : last.tool) && last.tool !== "chat" ? { tool: last.tool, prompt: last.toolPrompt || (lastUser == null ? void 0 : lastUser.content) || "" } : (last == null ? void 0 : last.image) ? { tool: "image", prompt: last.prompt || (lastUser == null ? void 0 : lastUser.content) || "" } : { tool: "chat" };
     answer(c, again);
@@ -8819,6 +8940,8 @@ $("#canvas").addEventListener("click", (e) => {
   });
   renderAll();
   setTimeout(updateUsageHint, 500);
+  setTimeout(() => brainUpgrade(false), 6e3);
+  setInterval(() => brainUpgrade(false), 3 * 3600 * 1e3);
   setTimeout(() => {
     if (!("Notification" in window) || Notification.permission !== "default") return;
     const chatCount = Object.keys(S.chats || {}).length;
