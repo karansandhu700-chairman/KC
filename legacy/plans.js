@@ -311,7 +311,6 @@
     if (c) {
       CARD = !!c.card;
       PROAI = Number(c.proAI) || 0;
-      if (Date.now() - c.t < 36e5) return;
     }
     srv("payConfig").then((j) => {
       if (!j || j.ok === false) return;

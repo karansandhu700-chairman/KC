@@ -16,9 +16,9 @@ const blocked=()=>{ try{ return S.platinum?.profile==="private" || !!window.KeyC
 let ready=false;
 const probe=()=>{ ["pointerdown","keydown"].forEach(t=>removeEventListener(t,probe,true));
   try{ const u=window.KC_CONFIG?.accountsUrl; if(!u||blocked()) return;
-    /* the server's "backup AI is on" answer rarely changes: reuse it for an hour instead of asking on every launch */
+    /* a recent "backup AI is on" is reused for an hour; "off" is always checked again, so switching it on works at once */
     let c=null; try{ c=JSON.parse(localStorage.getItem("kc-backup-ai")||"null"); }catch(_){}
-    if(c){ ready=!!c.on; if(Date.now()-c.t<36e5) return; }
+    if(c){ ready=!!c.on; if(c.on&&Date.now()-c.t<36e5) return; }
     fetch(u,{method:"GET"}).then(r=>r.json()).then(j=>{ ready=!!(j&&j.backupAI); try{ localStorage.setItem("kc-backup-ai",JSON.stringify({on:ready,t:Date.now()})); }catch(_){} }).catch(()=>{}); }catch(_){} };
 ["pointerdown","keydown"].forEach(t=>addEventListener(t,probe,true));
 const orig=window.candidates;

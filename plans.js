@@ -199,11 +199,11 @@ let CARD=null, PROAI=0; /* null = not asked yet; PROAI = KC Pro AI answers a day
 function accounts(){ const url=window.KC_CONFIG&&window.KC_CONFIG.accountsUrl, me=window.kcAccount&&window.kcAccount.user&&window.kcAccount.user(); return {url:url,me:me}; }
 async function srv(action,extra){ const a=accounts(); if(!a.url) throw new Error("no server");
   const r=await fetch(a.url,{method:"POST",body:JSON.stringify(Object.assign({action:action,session:a.me&&a.me.session},extra||{}))}); return r.json(); }
-/* Which ways to pay are on changes only when the owner sets keys, so the last answer is kept for an hour:
-   the Plans screen shows the card button straight away and asks the server again only when the copy is old. */
+/* Plans opens at once with the last known ways to pay, then asks the server once per app launch and
+   redraws if anything changed, so a newly switched-on card button shows the first time Plans is opened. */
 function cardCheck(){ if(CARD!==null) return; CARD=false; let c=null;
   try{ c=JSON.parse(localStorage.getItem("kc-pay-config")||"null"); }catch(_){}
-  if(c){ CARD=!!c.card; PROAI=Number(c.proAI)||0; if(Date.now()-c.t<36e5) return; }
+  if(c){ CARD=!!c.card; PROAI=Number(c.proAI)||0; }
   srv("payConfig").then(j=>{ if(!j||j.ok===false) return; const was=CARD+"|"+PROAI;
     CARD=!!j.card; PROAI=j.proAI?Number(j.proLimit)||0:0;
     try{ localStorage.setItem("kc-pay-config",JSON.stringify({card:CARD,proAI:PROAI,t:Date.now()})); }catch(_){}

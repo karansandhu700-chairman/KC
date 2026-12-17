@@ -37,7 +37,7 @@
       }
       if (c) {
         ready = !!c.on;
-        if (Date.now() - c.t < 36e5) return;
+        if (c.on && Date.now() - c.t < 36e5) return;
       }
       fetch(u, { method: "GET" }).then((r) => r.json()).then((j) => {
         ready = !!(j && j.backupAI);
