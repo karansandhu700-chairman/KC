@@ -109,8 +109,14 @@
 .kc-acc th{position:sticky;top:0;background:var(--panel,var(--bg))}
 .kc-acc .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .kc-acc .stat{font-size:28px;font-weight:800;margin:0 0 2px}
+.kc-sk{display:grid;gap:10px;padding:6px 0}
+.kc-sk div{height:34px;border-radius:10px;background:linear-gradient(90deg,var(--raise2,rgba(127,127,127,.12)) 25%,rgba(127,127,127,.22) 50%,var(--raise2,rgba(127,127,127,.12)) 75%);background-size:300% 100%;animation:kcSk 1.3s ease-in-out infinite}
+.kc-sk div:first-child{width:45%;height:26px}
+@keyframes kcSk{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.kc-sk div{animation:none}}
 `;
   document.head.appendChild(css);
+  const SKEL = () => `<div class="kc-sk" role="status" aria-busy="true" aria-label="${esc(tr("Loading\u2026"))}">${"<div></div>".repeat(6)}</div>`;
   const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   let gateEl = null;
   function gate() {
@@ -297,7 +303,7 @@
     const s = sheetEl("kcCustomers", tr("Customers"));
     const bd = q(".bd", s);
     if (LAST.list) drawCustomers(bd, LAST.list);
-    else bd.innerHTML = `<p>${tr("Loading\u2026")}</p>`;
+    else bd.innerHTML = SKEL();
     s.classList.add("show");
     try {
       const j = await call("list", { session: A.session });
@@ -338,7 +344,7 @@
     const s = sheetEl("kcErrors", tr("App errors"));
     const bd = q(".bd", s), key = "err-" + status;
     if (LAST[key]) drawErrors(bd, status, LAST[key]);
-    else bd.innerHTML = `<p>${tr("Loading\u2026")}</p>`;
+    else bd.innerHTML = SKEL();
     s.classList.add("show");
     try {
       const j = await call("errors", { session: A.session, status });
@@ -450,7 +456,7 @@
     const s = sheetEl("kcPayments", tr("Payments"));
     const bd = q(".bd", s), key = "pay-" + status;
     if (LAST[key]) drawPayments(bd, status, LAST[key]);
-    else if (!quiet) bd.innerHTML = `<p>${tr("Loading\u2026")}</p>`;
+    else if (!quiet) bd.innerHTML = SKEL();
     s.classList.add("show");
     try {
       const j = await call("pendingPayments", { session: A.session, status });

@@ -3,7 +3,7 @@
 <head><script src="legacy/polyfills.js"></script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=2"></script>
-<script src="legacy/i18n.js?v=25"></script>
+<script src="legacy/i18n.js?v=26"></script>
 <script src="legacy/kc-config.js?v=2"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <meta charset="utf-8">
@@ -8572,6 +8572,7 @@ document.addEventListener("click", async (e) => {
         toast(c.archived ? "Chat archived" : "Chat restored");
       } },
       { label: "Delete chat", sub: "Permanently delete this chat", fn: () => {
+        if (window.kcDeleteChat && window.kcDeleteChat(c.id)) return;
         if (confirm("Delete this chat permanently?")) {
           S.chats = S.chats.filter((x) => x.id !== c.id);
           if (S.cur === c.id) S.cur = null;
@@ -8805,7 +8806,7 @@ document.addEventListener("click", async (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey) {
-    if (e.key === "k") {
+    if (e.key === "k" && !window.kcCommandMenu) {
       e.preventDefault();
       newChat();
     }
@@ -11726,7 +11727,8 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-publish.js?v=2"></script>
 <script src="legacy/kc-apprun.js?v=1"></script>
 <script src="legacy/kc-tempchat.js?v=4"></script>
-<script src="legacy/account.js?v=8"></script>
+<script src="legacy/account.js?v=9"></script>
+<script src="legacy/kc-micro.js?v=1"></script>
 <script src="legacy/setup.js?v=1"></script>
 </body>
 </html>
