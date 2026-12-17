@@ -44,28 +44,91 @@ function context(){
 /* ---------- styles ---------- */
 const css=document.createElement("style");
 css.textContent=`
-#kcGate{position:fixed;inset:0;z-index:100000;background:var(--bg,#fff);color:var(--text,#111);display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow:auto}
-#kcGate .g-card{width:100%;max-width:380px;text-align:center;margin:auto 0}
-#kcGate .g-logo{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:var(--accent,#2f5bd3);color:var(--accentText,#fff);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px}
-#kcGate h1{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
-#kcGate .g-sub{color:var(--muted,#666);margin:0 0 22px;font-size:15px}
+#kcGate{position:fixed;inset:0;z-index:100000;color-scheme:dark;--text:#eef1ff;--muted:#a3abd0;--line:rgba(255,255,255,.14);--accent:#9b82ff;--bg:#070a22;
+  background:radial-gradient(120% 80% at 50% 0%,#1a1f5c 0%,#0b1033 45%,#05071a 100%);color:var(--text);display:flex;align-items:flex-start;justify-content:center;
+  padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:auto;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent}
+#kcGate .g-bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#kcGate .g-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:gDrift 18s ease-in-out infinite alternate}
+#kcGate .g-bg .o1{width:70vmax;height:70vmax;left:-25vmax;top:-20vmax;background:#3d4cf5}
+#kcGate .g-bg .o2{width:60vmax;height:60vmax;right:-25vmax;top:25vh;background:#7b4dff;animation-duration:22s;animation-delay:-6s}
+#kcGate .g-bg .o3{width:50vmax;height:50vmax;left:5vw;bottom:-28vmax;background:#c35bff;opacity:.35;animation-duration:26s;animation-delay:-12s}
+@keyframes gDrift{to{transform:translate3d(6vmax,-5vmax,0) scale(1.12)}}
+#kcGate .g-code{direction:ltr;unicode-bidi:isolate;text-align:left;position:absolute;inset:-10% 0 auto 0;margin:0;padding:0 22px;font:13px/1.9 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfd6ff;opacity:.075;white-space:pre;filter:blur(.6px);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 70%,transparent 100%);animation:gCode 60s linear infinite}
+@keyframes gCode{to{transform:translate3d(0,-50%,0)}}
+#kcGate .g-intro{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;
+  background:radial-gradient(70% 45% at 50% 48%,rgba(123,77,255,.42),transparent 70%),radial-gradient(120% 80% at 50% 0%,#1a1f5c 0%,#0b1033 50%,#05071a 100%);overflow:hidden;transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+#kcGate .g-intro.out{opacity:0;transform:translate3d(0,-40vh,0);pointer-events:none}
+#kcGate .g-intro>.g-glow,#kcGate .g-intro>.g-line{position:relative}
+#kcGate .g-intro .g-wm{position:absolute;top:max(28px,env(safe-area-inset-top));font-weight:700;letter-spacing:.42em;font-size:15px;color:rgba(238,241,255,.85);padding-left:.42em}
+#kcGate .g-glow{position:relative;font-weight:800;font-size:min(42vw,220px);line-height:1;letter-spacing:-.02em;
+  background:linear-gradient(100deg,#e6ddff 0%,#e6ddff 38%,#fff 47%,#c9b8ff 53%,#e6ddff 62%,#e6ddff 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 28px rgba(140,110,255,.55)) drop-shadow(0 0 70px rgba(100,80,255,.35));animation:gShine 5s ease-in-out infinite,gBreathe 4s ease-in-out infinite alternate}
+@keyframes gShine{0%{background-position:100% 0}60%,100%{background-position:-50% 0}}
+@keyframes gBreathe{to{filter:drop-shadow(0 0 40px rgba(150,120,255,.75)) drop-shadow(0 0 90px rgba(110,80,255,.45))}}
+#kcGate .g-intro .g-line{margin:14px 24px 0;font-size:17px;color:var(--muted);max-width:320px;text-wrap:balance}
+#kcGate .g-hint{position:absolute;bottom:max(34px,calc(env(safe-area-inset-bottom) + 18px));display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:600;font-size:17px;color:#dfe3ff}
+#kcGate .g-hint svg{width:26px;height:26px;animation:gBob 1.6s ease-in-out infinite}
+#kcGate .g-hint .g-bar{width:120px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);margin-top:12px}
+@keyframes gBob{50%{transform:translateY(-8px);opacity:.55}}
+#kcGate .g-card{position:relative;z-index:1;width:100%;max-width:400px;text-align:center;margin:auto 0}
+#kcGate .g-hub{margin:4px 0 8px}
+#kcGate .g-tag{font-size:clamp(28px,8vw,36px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+#kcGate .g-tag b{background:linear-gradient(90deg,#8f7bff,#e36bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#kcGate .g-tagsub{color:var(--muted);font-size:15.5px;line-height:1.45;margin:0 auto 6px;max-width:340px;text-wrap:balance}
+#kcGate .g-stage{position:relative;width:100%;aspect-ratio:1/.92;max-height:400px;margin:0 auto}
+#kcGate .g-bub{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);will-change:transform}
+#kcGate .g-bub>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;padding:2px;box-sizing:border-box;
+  background:linear-gradient(135deg,#6d7bff,#c66bff);box-shadow:0 10px 26px rgba(40,20,120,.45);animation:gFloat var(--d,6s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+#kcGate .g-bub>span>em{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#28306e,#121741);font-style:normal;font-weight:700;font-size:calc(var(--s)*.36);color:#e9e4ff}
+#kcGate .g-bub svg{width:46%;height:46%}
+@keyframes gFloat{from{transform:translate3d(0,-7px,0)}to{transform:translate3d(0,9px,0)}}
+#kcGate .g-orb{position:absolute;left:50%;top:50%;width:min(46%,190px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;background:none;color:#fff;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+#kcGate .g-orb:focus-visible{outline:none}
+#kcGate .g-orb:focus-visible .g-face{outline:3px solid #fff;outline-offset:6px}
+#kcGate .g-orb .g-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(155,130,255,.55);animation:gPulse 3s ease-out infinite;pointer-events:none}
+#kcGate .g-orb .g-ring:nth-child(2){animation-delay:1s}#kcGate .g-orb .g-ring:nth-child(3){animation-delay:2s}
+@keyframes gPulse{from{transform:scale(.8);opacity:.8}to{transform:scale(1.7);opacity:0}}
+#kcGate .g-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:50%;
+  background:linear-gradient(140deg,var(--c1),var(--c2));box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 18px 50px -8px var(--c2),0 0 80px -10px var(--c1);
+  transition:border-radius .6s cubic-bezier(.34,1.56,.64,1),transform .6s cubic-bezier(.34,1.56,.64,1),background .5s ease,box-shadow .5s ease}
+#kcGate .g-orb[data-m="1"] .g-face{border-radius:32%;transform:rotate(45deg)}
+#kcGate .g-orb[data-m="2"] .g-face{border-radius:50% 50% 50% 18%}
+#kcGate .g-face>div{display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+#kcGate .g-orb[data-m="1"] .g-face>div{transform:rotate(-45deg)}
+#kcGate .g-face svg{width:30%;height:auto}
+#kcGate .g-face b{font-size:clamp(15px,4.4vw,19px);letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+#kcGate .g-face.swap>div{animation:gSwap .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes gSwap{from{opacity:0;transform:scale(.6)}}
+#kcGate .g-orb:active .g-face{scale:.95}
+#kcGate .g-cap{min-height:44px;margin:2px auto 8px;max-width:320px;font-size:15.5px;font-weight:500;color:#e3e7ff;text-wrap:balance}
+#kcGate .g-cap.swap{animation:gCap .4s ease}
+@keyframes gCap{from{opacity:0;transform:translateY(8px)}}
+#kcGate .g-dots{display:flex;justify-content:center;gap:8px;margin:0 0 26px}
+#kcGate .g-dots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.22);transition:width .35s cubic-bezier(.2,.8,.2,1),background .35s}
+#kcGate .g-dots i.on{width:26px;background:linear-gradient(90deg,#8f7bff,#e36bff)}
+#kcGate .g-form-wrap{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:28px;padding:22px 18px 14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#kcGate h1{font-size:24px;margin:0 0 6px;letter-spacing:-.02em}
+#kcGate .g-sub{color:var(--muted);margin:0 0 20px;font-size:15px;line-height:1.45}
 #kcGate .g-google{display:flex;justify-content:center;min-height:44px;margin-bottom:14px}
 #kcGate .g-google:empty{display:none}
 #kcGate [hidden]{display:none!important}
-#kcGate .g-or{display:flex;align-items:center;gap:10px;color:var(--muted,#666);font-size:12px;margin:8px 0 14px}
-#kcGate .g-or:before,#kcGate .g-or:after{content:"";flex:1;height:1px;background:var(--line,#ddd)}
+#kcGate .g-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:8px 0 14px}
+#kcGate .g-or:before,#kcGate .g-or:after{content:"";flex:1;height:1px;background:var(--line)}
 #kcGate .g-f{text-align:start;margin-bottom:12px}
-#kcGate .g-f label{display:block;font-size:13px;font-weight:600;color:var(--text,#111);margin:0 0 5px 2px}
-#kcGate input{width:100%;box-sizing:border-box;font-size:16px;padding:13px 14px;border:1px solid var(--line,#ccc);border-radius:12px;background:transparent;color:inherit}
-#kcGate input:focus-visible{outline:2px solid var(--accent,#2f5bd3);outline-offset:1px}
-#kcGate .g-val{list-style:none;padding:0;margin:0 auto 22px;text-align:start;display:grid;gap:9px;max-width:330px}
-#kcGate .g-val li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.4}
-#kcGate .g-val svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--accent,#2f5bd3)}
-#kcGate button.g-btn{width:100%;border:0;border-radius:999px;padding:14px;font-size:16px;font-weight:700;background:var(--text,#111);color:var(--bg,#fff)}
-#kcGate button.g-link{background:none;border:0;color:var(--accent,#2f5bd3);font-size:14px;margin-top:6px;min-height:44px;padding:10px 12px}
-#kcGate .g-err{color:#e5484d;font-size:14px;line-height:1.45;margin:10px 0 0}
+#kcGate .g-f label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px 4px;letter-spacing:.01em}
+#kcGate input{width:100%;box-sizing:border-box;font-size:16px;padding:15px 16px;border:1px solid var(--line);border-radius:18px;background:rgba(10,14,45,.55);color:inherit;transition:border-color .2s,box-shadow .2s}
+#kcGate input::placeholder{color:rgba(163,171,208,.6)}
+#kcGate input:focus{outline:none;border-color:#9b82ff;box-shadow:0 0 0 4px rgba(155,130,255,.22)}
+#kcGate button.g-btn{width:100%;border:0;border-radius:20px;padding:16px;font-size:16.5px;font-weight:700;color:#fff;background:linear-gradient(100deg,#3d4cf5,#7b4dff 55%,#c35bff);
+  box-shadow:0 12px 30px -10px rgba(123,77,255,.8);cursor:pointer;transition:transform .15s,box-shadow .2s,opacity .2s}
+#kcGate button.g-btn:active{transform:scale(.98)}
+#kcGate button.g-btn:disabled{opacity:.6}
+#kcGate button.g-link{background:none;border:0;color:#c3b4ff;font-size:14px;margin-top:6px;min-height:44px;padding:10px 12px;cursor:pointer}
+#kcGate .g-err{color:#ff9aa0;font-size:14px;line-height:1.45;margin:10px 0 0}
 #kcGate .g-err:empty{display:none}
-#kcGate .g-priv{font-size:12px;color:var(--muted,#666);line-height:1.5;margin-top:18px;text-align:left}
+#kcGate .g-priv{font-size:12px;color:var(--muted);line-height:1.5;margin-top:18px;text-align:start;opacity:.85}
+@media (prefers-reduced-motion:reduce){#kcGate *,#kcGate *::before{animation:none!important;transition-duration:.01ms!important}}
 .kc-acc .bd{overflow:auto;padding:8px 16px 20px}
 .kc-acc table{border-collapse:collapse;font-size:12.5px;width:100%}
 .kc-acc th,.kc-acc td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;white-space:nowrap}
@@ -83,17 +146,107 @@ document.head.appendChild(css);
 /* Skeleton rows while a list loads: the layout appears at once instead of a "Loading…" line. */
 const SKEL=()=>`<div class="kc-sk" role="status" aria-busy="true" aria-label="${esc(tr("Loading…"))}">${'<div></div>'.repeat(6)}</div>`;
 /* ---------- sign-in screen ---------- */
-const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+/* Faint source code behind the sign-in screen: the "it's real software" feel, too dim to read. */
+const CODE=`const kc = await KC.start({ lang: navigator.language });
+
+async function answer(prompt, chat) {
+  const model = brain.pick(prompt, { speed: "fast" });
+  const reply = await model.stream(chat.with(prompt));
+  for await (const words of reply) ui.type(words);
+  return memory.keep(chat.id, reply.text);
+}
+
+async function build(site) {
+  const page = await studio.draft(site.brief);
+  preview.open(page, { phone: true, desktop: true });
+  return publish.when(site.owner.says("ship it"));
+}
+
+async function create(idea) {
+  const image = await studio.image(idea, { size: "1024x1024" });
+  return gallery.save(image, { private: true });
+}`;
+/* Bubbles around the circle: KC speaks these languages and does these things.
+   [angle deg, distance (0-1 of half the stage), parallax depth, size px, float seconds, content] */
+const ICO=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const BUBBLES=[
+  [-157,.88,.22,56,5.6,"अ"],[-112,.9,.12,46,6.4,ICO('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')],
+  [-62,.9,.3,58,5.2,"Aa"],[-18,.9,.16,46,7,ICO('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>')],
+  [26,.9,.26,54,6,"あ"],[72,.9,.1,46,6.8,ICO('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')],
+  [118,.9,.2,56,5.4,"ع"],[162,.9,.14,46,6.6,ICO('<path d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/>')]];
+const MODES=[
+  {k:"Chat",c:"Chat, write and research in any language",c1:"#3d4cf5",c2:"#7b4dff",i:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'},
+  {k:"Build",c:"Build websites and apps, and watch them live",c1:"#6a3df5",c2:"#c35bff",i:'<path d="m8 8-5 4 5 4M16 8l5 4-5 4"/>'},
+  {k:"Create",c:"Make images, posters and videos",c1:"#c35bff",c2:"#ff6fa8",i:'<path d="M12 3l2.2 5.6L20 10l-4.6 3.6L17 20l-5-3.2L7 20l1.6-6.4L4 10l5.8-1.4z"/>'}];
+const buzz=ms=>{ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} };
+const still=()=>{ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
+/* The intro: big glowing KC, swipe up (or tap, Enter, scroll) to reach the sign-up. */
+function intro(root){
+  const el=q("#gIntro",root); if(!el) return;
+  let y0=null,t0=0,dy=0,gone=false;
+  const go=key=>{ if(gone) return; gone=true; buzz(12); el.style.transform=""; el.style.opacity="";
+    el.classList.add("out"); setTimeout(()=>{ el.remove(); const o=key===true&&q("#gOrb",root); if(o) try{ o.focus({preventScroll:true}); }catch(e){} },still()?0:480); };
+  el.addEventListener("pointerdown",e=>{ y0=e.clientY; t0=performance.now(); dy=0; el.style.transition="none"; try{ el.setPointerCapture(e.pointerId); }catch(_){} });
+  el.addEventListener("pointermove",e=>{ if(y0==null) return; dy=Math.min(0,e.clientY-y0); el.style.transform=`translate3d(0,${dy*.6}px,0)`; el.style.opacity=String(1+dy/innerHeight); });
+  const up=()=>{ if(y0==null) return; const v=dy/Math.max(1,performance.now()-t0); y0=null; el.style.transition="";
+    if(dy>-8||dy<-innerHeight*.16||v<-.55) go(); else { el.style.transform=""; el.style.opacity=""; } };
+  el.addEventListener("pointerup",up); el.addEventListener("pointercancel",()=>{ y0=null; el.style.transition=""; el.style.transform=""; el.style.opacity=""; });
+  el.addEventListener("keydown",e=>{ if(["Enter"," ","ArrowUp","ArrowDown","PageDown"].includes(e.key)){ e.preventDefault(); go(true); } });
+  el.addEventListener("wheel",e=>{ if(Math.abs(e.deltaY)>6) go(); },{passive:true});
+  setTimeout(()=>{ try{ el.focus({preventScroll:true}); }catch(e){} },50);
+}
+/* The circle: tap (or swipe sideways, or arrow keys) to go Chat -> Build -> Create. */
+function hub(root){
+  const orb=q("#gOrb",root), face=q("#gFace",root), cap=q("#gCap",root), dots=[...root.querySelectorAll(".g-dots i")], stage=q("#gStage",root);
+  if(!orb) return;
+  let m=0;
+  const set=(n,feel)=>{ m=(n+MODES.length)%MODES.length; const M=MODES[m];
+    orb.dataset.m=m; face.style.setProperty("--c1",M.c1); face.style.setProperty("--c2",M.c2);
+    face.firstElementChild.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${M.i}</svg><b>${esc(tr(M.k))}</b>`;
+    cap.textContent=tr(M.c); dots.forEach((d,i)=>d.classList.toggle("on",i===m));
+    orb.setAttribute("aria-label",tr(M.k)+". "+tr(M.c));
+    if(feel){ buzz(10); face.classList.remove("swap"); cap.classList.remove("swap"); void face.offsetWidth; face.classList.add("swap"); cap.classList.add("swap"); } };
+  set(0,false);
+  let sx=null,sy=0,moved=false;
+  orb.addEventListener("pointerdown",e=>{ sx=e.clientX; sy=e.clientY; moved=false; });
+  orb.addEventListener("pointerup",e=>{ if(sx==null) return; const dx=e.clientX-sx; if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(e.clientY-sy)){ moved=true; set(m+(dx<0?1:-1),true); } sx=null; });
+  orb.addEventListener("click",e=>{ if(moved){ moved=false; return; } set(m+1,true); });
+  orb.addEventListener("keydown",e=>{ if(e.key==="ArrowRight"){ e.preventDefault(); set(m+1,true); } if(e.key==="ArrowLeft"){ e.preventDefault(); set(m-1,true); } });
+  /* Bubbles sit on a ring around the circle and drift at different depths as the page scrolls. */
+  const bubs=[...stage.querySelectorAll(".g-bub")];
+  const place=()=>{ if(!root.isConnected) return; const w=stage.clientWidth/2, h=stage.clientHeight/2, sc=root.scrollTop;
+    bubs.forEach(b=>{ const a=b.dataset.a*Math.PI/180, r=+b.dataset.r, z=+b.dataset.z;
+      b.style.transform=`translate3d(${Math.cos(a)*w*r*.92}px,${Math.sin(a)*h*r*.92 - sc*z}px,0)`; }); };
+  let raf=0; const tick=()=>{ if(!raf) raf=requestAnimationFrame(()=>{ raf=0; place(); }); };
+  place(); root.addEventListener("scroll",tick,{passive:true}); addEventListener("resize",tick);
+}
 let gateEl=null;
 function gate(){
   if(A&&A.session){ if(gateEl){ gateEl.remove(); gateEl=null; } return; }
   if(gateEl) return;
   gateEl=document.createElement("div"); gateEl.id="kcGate";
-  gateEl.innerHTML=`<div class="g-card">
-    <div class="g-logo">KC</div>
+  gateEl.innerHTML=`<div class="g-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><pre class="g-code">${esc(CODE+"\n\n"+CODE)}</pre></div>
+  <div class="g-intro" id="gIntro" role="button" tabindex="0" aria-label="${esc(tr("Swipe up to get started"))}">
+    <pre class="g-code" aria-hidden="true">${esc(CODE+"\n\n"+CODE)}</pre>
+    <div class="g-wm" aria-hidden="true">KC</div>
+    <div class="g-glow" aria-hidden="true">KC</div>
+    <p class="g-line">${tr("Your AI for chat, code and websites.")}</p>
+    <div class="g-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span>${tr("Swipe up to get started")}</span><i class="g-bar" aria-hidden="true"></i></div>
+  </div>
+  <div class="g-card">
+    <section class="g-hub" id="gVal">
+      <p class="g-tag">${tr("KC, where AI meets your everyday life").replace(/^KC/,"<b>KC</b>")}</p>
+      <p class="g-tagsub">${tr("Your words, your language, your rhythm. One AI that chats, builds and creates with you.")}</p>
+      <div class="g-stage" id="gStage">
+        ${BUBBLES.map(b=>`<div class="g-bub" aria-hidden="true" style="--s:${b[3]}px;--d:${b[4]}s;--dl:${-b[4]*b[2]}s" data-a="${b[0]}" data-r="${b[1]}" data-z="${b[2]}"><span><em>${b[5]}</em></span></div>`).join("")}
+        <button type="button" class="g-orb" id="gOrb" data-m="0"><i class="g-ring"></i><i class="g-ring"></i><i class="g-ring"></i><span class="g-face" id="gFace"><div></div></span></button>
+      </div>
+      <p class="g-cap" id="gCap" aria-live="polite"></p>
+      <div class="g-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    </section>
+    <div class="g-form-wrap">
     <h1 id="gTitle">${tr("Create your KC account")}</h1>
     <p class="g-sub" id="gSub">${tr("Free. Use your own email and make your own password. The same login works on the website, Android and iPhone.")}</p>
-    <ul class="g-val" id="gVal">${["Chat, write and research in any language","Build websites and apps, and watch them live","Make images, posters and videos"].map(x=>`<li>${TICK}<span>${tr(x)}</span></li>`).join("")}</ul>
     <div class="g-google" id="gGoogle"></div>
     <div class="g-or" id="gOr" hidden>${tr("or")}</div>
     <form id="gForm" onsubmit="return false">
@@ -107,11 +260,13 @@ function gate(){
     <button class="g-link" id="gSwap">${tr("Already have an account? Sign in")}</button><br>
     <button class="g-link" id="gForgot" hidden>${tr("Forgot password?")}</button>
     <div id="gRec" hidden><p><b>${tr("Save your recovery code")}</b></p><p class="g-sub" style="margin-bottom:10px">${tr("If you forget your password, this code lets you set a new one. It is shown only once. Write it down or screenshot it.")}</p>
-      <div id="gRecCode" style="font:700 20px/1.6 ui-monospace,Menlo,monospace;letter-spacing:1px;border:1px solid var(--line,#ccc);border-radius:14px;padding:12px;margin-bottom:14px;user-select:all;-webkit-user-select:all"></div>
+      <div id="gRecCode" style="font:700 20px/1.6 ui-monospace,Menlo,monospace;letter-spacing:1px;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px;user-select:all;-webkit-user-select:all"></div>
       <button class="g-btn" id="gRecOk">${tr("I've saved it")}</button></div>
+    </div>
     <p class="g-priv">${tr("KC keeps your email, name, country, language and plan so we can run your account and support you. Your password is stored only as a scrambled hash. Your chats stay on your phone and are never uploaded. You can delete your account any time in the menu, under Account.")}</p>
   </div>`;
   document.body.appendChild(gateEl);
+  intro(gateEl); hub(gateEl);
   let mode="signup";
   const err=t=>{ q("#gErr",gateEl).textContent=t||""; };
   const show=m=>{ mode=m; err("");
@@ -120,7 +275,7 @@ function gate(){
       reset:["Set a new password","Type your email, the recovery code you saved, and a new password.","Save new password","Back to sign in","New password (8+ characters)"]}[m];
     q("#gTitle",gateEl).textContent=tr(T[0]); q("#gSub",gateEl).textContent=tr(T[1]); q("#gGo",gateEl).textContent=tr(T[2]); q("#gSwap",gateEl).textContent=tr(T[3]);
     q("#gPwL",gateEl).textContent=tr(T[4]); q("#gPw",gateEl).autocomplete=m==="login"?"current-password":"new-password";
-    q("#gNameF",gateEl).hidden=q("#gVal",gateEl).hidden=m!=="signup"; q("#gCodeF",gateEl).hidden=m!=="reset"; q("#gForgot",gateEl).hidden=m!=="login"; };
+    q("#gNameF",gateEl).hidden=q("#gVal",gateEl).hidden=m!=="signup"; q("#gCodeF",gateEl).hidden=m!=="reset"; q("#gForgot",gateEl).hidden=m!=="login"; gateEl.dispatchEvent(new Event("scroll")); };
   q("#gSwap",gateEl).onclick=()=>show(mode==="signup"?"login":mode==="login"?"signup":"login");
   q("#gForgot",gateEl).onclick=()=>show("reset");
   q("#gForm",gateEl).addEventListener("submit",async()=>{
@@ -146,7 +301,7 @@ function googleButton(){
       try{ const j=await call("google",Object.assign({idToken:r.credential},context())); done(j); }
       catch(e){ const el=gateEl&&q("#gErr",gateEl); if(el) el.textContent=e.message; }
     }});
-    const box=gateEl&&q("#gGoogle",gateEl); if(box) google.accounts.id.renderButton(box,{theme:"outline",size:"large",shape:"pill",text:"continue_with",width:320}); const or=gateEl&&q("#gOr",gateEl); if(or) or.hidden=false;
+    const box=gateEl&&q("#gGoogle",gateEl); if(box) google.accounts.id.renderButton(box,{theme:"filled_black",size:"large",shape:"pill",text:"continue_with",width:300}); const or=gateEl&&q("#gOr",gateEl); if(or) or.hidden=false;
   }catch(e){} };
   if(window.google&&google.accounts) return draw();
   const s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client"; s.async=true; s.onload=draw; document.head.appendChild(s);
