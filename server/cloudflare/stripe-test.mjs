@@ -6,7 +6,7 @@ const db=new DatabaseSync(':memory:'); db.exec(fs.readFileSync(new URL('./schema
 const stmt=(sql)=>({_a:[],bind(...a){this._a=a;return this;},first(){return db.prepare(sql).get(...this._a)||null;},run(){db.prepare(sql).run(...this._a);return {};},all(){return {results:db.prepare(sql).all(...this._a)};}});
 const kp=await C.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
 const ORIGIN='https://karansandhu700-chairman.github.io', WH='whsec_test123';
-const env={DB:{prepare:stmt},SECRET:'s3cret',OWNER_EMAIL:'owner@example.com',ORIGINS:ORIGIN,LIC_PRIVATE_KEY:JSON.stringify(await C.subtle.exportKey('jwk',kp.privateKey))};
+const env={DB:{prepare:stmt,batch:async(s)=>Promise.all(s.map(x=>x.run()))},SECRET:'s3cret',OWNER_EMAIL:'owner@example.com',ORIGINS:ORIGIN,LIC_PRIVATE_KEY:JSON.stringify(await C.subtle.exportKey('jwk',kp.privateKey))};
 const sent=[]; const realFetch=globalThis.fetch;
 globalThis.fetch=async(u,o)=>{ if(String(u).startsWith('https://api.stripe.com')){ const p=new URLSearchParams(o.body); sent.push({u:String(u),p,auth:o.headers.Authorization});
   return new Response(JSON.stringify({url:String(u).includes('billing_portal')?'https://billing.stripe.com/p/session/x':'https://checkout.stripe.com/c/pay/cs_1'}),{status:200}); } return realFetch(u,o); };

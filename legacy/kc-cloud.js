@@ -29,8 +29,22 @@
     ["pointerdown", "keydown"].forEach((t) => removeEventListener(t, probe, true));
     try {
       const u = (_a = window.KC_CONFIG) == null ? void 0 : _a.accountsUrl;
-      if (u && !blocked()) fetch(u, { method: "GET" }).then((r) => r.json()).then((j) => {
+      if (!u || blocked()) return;
+      let c = null;
+      try {
+        c = JSON.parse(localStorage.getItem("kc-backup-ai") || "null");
+      } catch (_) {
+      }
+      if (c) {
+        ready = !!c.on;
+        if (Date.now() - c.t < 36e5) return;
+      }
+      fetch(u, { method: "GET" }).then((r) => r.json()).then((j) => {
         ready = !!(j && j.backupAI);
+        try {
+          localStorage.setItem("kc-backup-ai", JSON.stringify({ on: ready, t: Date.now() }));
+        } catch (_) {
+        }
       }).catch(() => {
       });
     } catch (_) {

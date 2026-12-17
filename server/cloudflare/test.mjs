@@ -92,3 +92,13 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
 { env.AI={run:async()=>new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('data: {"response":"ok"}\n\n'));c.close();}})};
   const r=await W.fetch(new Request('https://w/ai',{method:'POST',headers:{Origin:'https://karansandhu700-chairman.github.io','CF-Connecting-IP':'9.9.9.9'},body:JSON.stringify({provider:'kc',session:'expired.session',body:{messages:[{role:'user',content:'hi'}]}})}),env);
   ok(r.status===200,'an old or broken sign-in still gets the free KC answers'); }
+{ /* imported keys are cached per secret: a session made with one secret is never accepted under another */
+  const keep=env.SECRET; let r=await call({action:'syncGet',session:ann}); const before=r.ok;
+  env.SECRET='other-secret'; r=await call({action:'syncGet',session:ann}); const other=r.ok; env.SECRET=keep;
+  r=await call({action:'syncGet',session:ann}); ok(before&&!other&&r.ok,'cached keys stay tied to their own secret'); }
+{ /* every search and sort in the worker has an index */
+  const plan=q=>db.prepare('EXPLAIN QUERY PLAN '+q).all().map(x=>x.detail).join(' ');
+  const qs=["SELECT email FROM users ORDER BY created_at DESC","SELECT id FROM payment_claims WHERE status='pending' ORDER BY created_at DESC LIMIT 100",
+    "SELECT 1 FROM payment_claims WHERE email='a' AND created_at>5","SELECT code FROM licences WHERE email='a' ORDER BY created_at DESC LIMIT 1",
+    "SELECT * FROM stripe_subs WHERE customer='c'","SELECT fp FROM app_errors WHERE status='open' ORDER BY last_at DESC LIMIT 200"];
+  ok(qs.every(q=>/USING (COVERING )?INDEX/.test(plan(q))&&!/TEMP B-TREE/.test(plan(q))),'searches and sorts use an index, no full-table sorts'); }

@@ -2016,13 +2016,13 @@ function metaHtml(m){
 }
 function msgHtml(m,i,last){
   if(m.role==="user"){
-    const att=(m.att||[]).map(a=>a.kind==="img"?(a.data?`<img src="${a.data}" alt="">`:`<span class="filepill">photo removed</span>`):`<span class="filepill">${I.file}${esc(a.name)}</span>`).join("");
+    const att=(m.att||[]).map(a=>a.kind==="img"?(a.data?`<img src="${a.data}" alt="" loading="lazy" decoding="async">`:`<span class="filepill">photo removed</span>`):`<span class="filepill">${I.file}${esc(a.name)}</span>`).join("");
     return `<div class="msg user">${att?`<div class="atts">${att}</div>`:""}${m.content?`<div class="b">${esc(m.content)}</div>`:""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button><button data-fork="${i}" aria-label="Fork" title="Branch conversation">${I.fork}</button></div></div>`;
   }
   let body;
   if(m.error) body=`<div class="err">${esc(m.error)}</div>${m.fix==="key"&&window.kcPhone&&!kcPhone.ready?`<div class="fixit"><p>The free shared servers are busy or blocking requests right now. <b>KC's own model</b> runs on this phone with no server and no key, so it always answers: a one-time ${(kcPhone.SIZES[kcPhone.size]||{}).mb||1426} MB download, then it works offline.</p><button class="btn" data-phoneget type="button">Use KC's own model</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button> <button class="btn ghost" data-regen type="button">Try again</button></div>`:""}${m.fix==="key"&&window.kcPhone?.ready?`<div class="fixit"><p>KC's own model is on this phone. Try again and it will answer if the free servers are still busy. A free key of your own stops this happening.</p><button class="btn" data-regen type="button">Try again</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button></div>`:""}${m.fix==="key"&&!window.kcPhone?`<div class="fixit"><p>A free key of your own fixes this for good: it is yours alone, so nobody else can use it up. KC never adds a charge on top of it &mdash; you pay the provider directly, or nothing at all on their free tier.</p><p class="fixit-h">Free, no card needed: <b>Groq</b>, <b>Google Gemini</b>, <b>Cerebras</b>.</p><button class="btn" data-settings type="button">Add a free key</button> <button class="btn ghost" data-regen type="button">Try again</button></div>`:""}${m.trail&&m.trail.length?`<details class="trail" open><summary>What was tried</summary>${m.trail.map(t=>`<div>✗ ${esc(PROVIDERS[t.p]?.name||t.p)} · ${esc(t.m)} · ${esc(t.why||"")}</div>`).join("")}</details>`:""}`;
   else if(m.video) body=`<video class="genvid" src="${esc(m.video)}" controls playsinline preload="metadata"></video><a class="btn filedl" href="${esc(m.video)}" target="_blank" rel="noopener" download="kc-video.mp4"><span>Save video</span></a>${metaHtml(m)}`;
-  else if(m.image) body=`<img class="genimg" src="${m.image}" alt="${esc(m.prompt||"Generated image")}">${m.content?`<div class="b">${md(m.content)}</div>`:""}<button class="btn filedl" data-imgdl="${i}" type="button"><span>Download full size</span></button>${metaHtml(m)}`;
+  else if(m.image) body=`<img class="genimg" loading="lazy" decoding="async" src="${m.image}" alt="${esc(m.prompt||"Generated image")}">${m.content?`<div class="b">${md(m.content)}</div>`:""}<button class="btn filedl" data-imgdl="${i}" type="button"><span>Download full size</span></button>${metaHtml(m)}`;
   else if(m.file) body=`<div class="b">${md(m.content)}</div>${m.file.b64?`<button class="btn filedl" data-dl="${i}" type="button" title="${esc(m.file.name)}"><span>Download ${esc(m.file.name)}</span></button>`:`<div class="muted">${esc(m.file.name)} was saved to your downloads.</div>`}${metaHtml(m)}`;
   else if(m.tool==="compare-models" && m.content){ const parts=m.content.split(/\n\n---\n\n/); body=parts.length>1?`<div class="compare-panel">${parts.map(p=>{const h=p.match(/^\*\*(.+?)\*\*/); return `<div class="compare-card"><h4>${h?esc(h[1]):"Model"}</h4><div class="b">${md(p.replace(/^\*\*.+?\*\*:?\s*/,""))}</div></div>`;}).join("")}</div>${metaHtml(m)}`:`<div class="b">${md(m.content)}</div>${metaHtml(m)}`; }
   else body=`<div class="b">${md(m.content)}</div>${mailBtns(m)}${metaHtml(m)}`;
@@ -2571,7 +2571,7 @@ function shareAsHtml(c){
   const title=esc(c.title||"KC conversation");
   const msgs=c.msgs.map(m=>{
     const cls=m.role==="user"?"user":"ai";
-    const content=m.image?`<img src="${m.image}" style="max-width:100%;border-radius:8px">`
+    const content=m.image?`<img src="${m.image}" loading="lazy" decoding="async" style="max-width:100%;border-radius:8px">`
       :m.error?`<div style="color:#e53e3e">${esc(m.error)}</div>`
       :`<div>${md(m.content||"")}</div>`;
     return `<div class="${cls}">${content}</div>`;
@@ -3851,13 +3851,13 @@ var homeGoal=false;
 <script src="centres.js?v=5"></script>
 <script src="earn.js?v=1"></script>
 <script src="resume.js?v=1"></script>
-<script src="plans.js?v=13"></script>
+<script src="plans.js?v=14"></script>
 <script src="two-sections.js?v=5"></script>
 <script src="phone-build.js?v=2"></script>
 <script src="kc-site-starter.js?v=4"></script>
 <script src="agents.js?v=4"></script>
 <script src="live-preview.js?v=3"></script>
-<script src="kc-browser.js?v=6"></script>
+<script src="kc-browser.js?v=7"></script>
 <script src="open-routes.js?v=1"></script>
 <script src="projects.js?v=4"></script>
 <script src="deep-research.js?v=4"></script>
@@ -3869,12 +3869,12 @@ var homeGoal=false;
 <script src="kc-glass.js?v=15"></script>
 <script src="kc-files.js?v=1"></script>
 <script src="kc-search.js?v=4"></script>
-<script src="kc-cloud.js?v=3"></script>
+<script src="kc-cloud.js?v=4"></script>
 <script src="kc-puter.js?v=3"></script>
 <script src="kc-publish.js?v=2"></script>
 <script src="kc-apprun.js?v=1"></script>
 <script src="kc-tempchat.js?v=4"></script>
-<script src="account.js?v=5"></script>
+<script src="account.js?v=6"></script>
 <script src="setup.js?v=1"></script>
 </body>
 </html>

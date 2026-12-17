@@ -303,10 +303,26 @@
   function cardCheck() {
     if (CARD !== null) return;
     CARD = false;
+    let c = null;
+    try {
+      c = JSON.parse(localStorage.getItem("kc-pay-config") || "null");
+    } catch (_) {
+    }
+    if (c) {
+      CARD = !!c.card;
+      PROAI = Number(c.proAI) || 0;
+      if (Date.now() - c.t < 36e5) return;
+    }
     srv("payConfig").then((j) => {
-      CARD = !!(j && j.card);
-      PROAI = j && j.proAI ? Number(j.proLimit) || 0 : 0;
-      if ((CARD || PROAI) && sheet.classList.contains("show")) render();
+      if (!j || j.ok === false) return;
+      const was = CARD + "|" + PROAI;
+      CARD = !!j.card;
+      PROAI = j.proAI ? Number(j.proLimit) || 0 : 0;
+      try {
+        localStorage.setItem("kc-pay-config", JSON.stringify({ card: CARD, proAI: PROAI, t: Date.now() }));
+      } catch (_) {
+      }
+      if (was !== CARD + "|" + PROAI && sheet.classList.contains("show")) render();
     }).catch(() => {
     });
   }

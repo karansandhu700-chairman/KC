@@ -162,11 +162,18 @@ function openAccount(){
   };
   s.classList.add("show");
 }
+/* Owner lists open at once with the last copy (kept in memory only, never saved on the phone), then refresh. */
+let LAST={};
+const fresh=()=>{ if(LAST.who!==A.session) LAST={who:A.session}; };
 async function openCustomers(){
+  fresh();
   const s=sheetEl("kcCustomers",tr("Customers")); const bd=q(".bd",s);
-  bd.innerHTML=`<p>${tr("Loading…")}</p>`; s.classList.add("show");
-  try{
-    const j=await call("list",{session:A.session});
+  if(LAST.list) drawCustomers(bd,LAST.list); else bd.innerHTML=`<p>${tr("Loading…")}</p>`;
+  s.classList.add("show");
+  try{ const j=await call("list",{session:A.session}); LAST.list=j; drawCustomers(bd,j); }
+  catch(err){ if(!LAST.list) bd.innerHTML=`<p>${esc(err.message)}</p>`; else say(err.message); }
+}
+function drawCustomers(bd,j){
     const pc=Math.max(j.head.indexOf("Plan"),0), pro=j.rows.filter(r=>/^Pro/.test(r[pc]||"")).length;
     bd.innerHTML=`<div class="row" style="gap:24px"><div><div class="stat">${j.rows.length}</div>${tr("customers")}</div><div><div class="stat">${pro}</div>${tr("on Pro")}</div></div>
       <div class="row"><button class="btn" data-a="pdf">${tr("Download PDF")}</button></div>
@@ -177,14 +184,16 @@ async function openCustomers(){
         const url=URL.createObjectURL(new Blob([u8],{type:"application/pdf"}));
         const a=document.createElement("a"); a.href=url; a.download=p.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
       }catch(err){ say(err.message); } };
-  }catch(err){ bd.innerHTML=`<p>${esc(err.message)}</p>`; }
 }
 async function openErrors(status){
-  status=status==="fixed"?"fixed":"open";
-  const s=sheetEl("kcErrors",tr("App errors")); const bd=q(".bd",s);
-  bd.innerHTML=`<p>${tr("Loading…")}</p>`; s.classList.add("show");
-  try{
-    const j=await call("errors",{session:A.session,status:status});
+  status=status==="fixed"?"fixed":"open"; fresh();
+  const s=sheetEl("kcErrors",tr("App errors")); const bd=q(".bd",s), key="err-"+status;
+  if(LAST[key]) drawErrors(bd,status,LAST[key]); else bd.innerHTML=`<p>${tr("Loading…")}</p>`;
+  s.classList.add("show");
+  try{ const j=await call("errors",{session:A.session,status:status}); LAST[key]=j; drawErrors(bd,status,j); }
+  catch(err){ if(!LAST[key]) bd.innerHTML=`<p>${esc(err.message)}</p>`; else say(err.message); }
+}
+function drawErrors(bd,status,j){
     const ago=t=>{ const m=Math.round((Date.now()-t)/60000); return m<60?m+" min":m<1440?Math.round(m/60)+" h":Math.round(m/1440)+" d"; };
     const tab=(k,l)=>`<button class="btn ${status===k?"":"ghost"}" data-tab="${k}">${l}</button>`;
     bd.innerHTML=`<div class="row">${tab("open",tr("Open"))}${tab("fixed",tr("Fixed"))}</div>
@@ -198,9 +207,16 @@ async function openErrors(status){
       </div>`).join("")}`;
     bd.onclick=async e=>{
       const t=e.target.closest("[data-tab]"); if(t){ openErrors(t.dataset.tab); return; }
-      const f=e.target.closest("[data-fix]"); if(f){ try{ await call("errorFixed",{session:A.session,fp:f.dataset.fix}); f.closest(".kc-err").remove(); say(tr("Marked fixed")); }catch(err){ say(err.message); } }
+      const f=e.target.closest("[data-fix]"); if(f){
+        /* optimistic: the error leaves the list at once; if the server says no, it comes back where it was */
+        const card=f.closest(".kc-err"), at=card.nextSibling, parent=card.parentNode, fp=f.dataset.fix;
+        const kept=LAST["err-open"]&&LAST["err-open"].rows.slice();
+        card.remove(); if(kept) LAST["err-open"].rows=kept.filter(r=>r.fp!==fp); delete LAST["err-fixed"];
+        say(tr("Marked fixed"));
+        try{ await call("errorFixed",{session:A.session,fp:fp}); }
+        catch(err){ parent.insertBefore(card,at); if(kept) LAST["err-open"].rows=kept; say(err.message); }
+      }
     };
-  }catch(err){ bd.innerHTML=`<p>${esc(err.message)}</p>`; }
 }
 function navBtn(id,label,icon,fn){
   let b=q("#"+id); if(b) return b;
