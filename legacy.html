@@ -3,7 +3,7 @@
 <head><script src="legacy/polyfills.js"></script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=2"></script>
-<script src="legacy/i18n.js?v=22"></script>
+<script src="legacy/i18n.js?v=23"></script>
 <script src="legacy/kc-config.js?v=2"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <meta charset="utf-8">
@@ -6318,7 +6318,7 @@ async function routeChat(messages, opts, onToken, signal) {
         let fetchUrl, fetchBody;
         if (e.p === "kc" || e.p === "kcpro") {
           fetchUrl = PROVIDERS.kc.base + "/ai";
-          fetchBody = JSON.stringify({ provider: e.p === "kcpro" ? "pro" : "kc", session: kcSession() || "", body: { messages, stream: true, max_tokens: e.p === "kcpro" ? 2e3 : 1200 } });
+          fetchBody = JSON.stringify({ provider: e.p === "kcpro" ? "pro" : "kc", session: kcSession() || "", body: { messages, stream: true, max_tokens: e.p === "kcpro" ? Math.max(2e3, opts.maxTokens || 0) : opts.maxTokens || 1200 } });
         } else {
           fetchUrl = endpoint(e.p, "/chat/completions");
           fetchBody = JSON.stringify({ model: e.m, messages, stream: true });
@@ -8998,7 +8998,7 @@ Web tools \u2014 use [[do: tool | args]] on its own line to search the web, rese
   [[do: youtube-search | query]]  [[do: youtube-channel | name]]  [[do: youtube-video | URL]]
   [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
 Use web tools to get REAL data before writing content. Research first, then create files with real facts.
-Rules: read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
+Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. Long pages: put CSS in style.css and JS in script.js and write one file per reply, so no reply gets cut off. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
 Files now: ${Object.keys(F).join(", ") || "(empty)"}${rules}${window.kcSiteStarter && /^\/\* KC Motion/.test(F["style.css"] || "") ? "\n\n" + window.kcSiteStarter.brief : ""}`;
 }
 function clean(c) {
@@ -9281,7 +9281,7 @@ function renderAgent() {
       d.textContent = m.content;
     } else {
       d.className = "am";
-      d.innerHTML = md(m.content.replace(/\[\[do:\s*([a-z][\w-]*)\s*\|\s*([^\]]*)\]\]/gi, (x, t, g) => "Using " + t.replace(/-/g, " ") + ": " + g.split("|")[0].trim().slice(0, 90)).replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g, "Wrote `$1`").replace(/<edit path="([^"]*)">[\s\S]*?<\/edit>/g, "Edited `$1`").replace(/<(ls|read|search|run|delete|todo|preview)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g, ""));
+      d.innerHTML = md(m.content.replace(/\[\[do:\s*([a-z][\w-]*)\s*\|\s*([^\]]*)\]\]/gi, (x, t, g) => "Using " + t.replace(/-/g, " ") + ": " + g.split("|")[0].trim().slice(0, 90)).replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g, "Wrote `$1`").replace(/<write path="([^"]*)">(?![\s\S]*?<\/write>)[\s\S]*$/, (x, p) => BUSY[a.id] ? "Writing `" + p + "`\u2026" : "Started `" + p + "` but the answer was cut off").replace(/<edit path="([^"]*)">[\s\S]*?<\/edit>/g, "Edited `$1`").replace(/<(ls|read|search|run|delete|todo|preview)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g, ""));
     }
     log.appendChild(d);
   }
@@ -9415,6 +9415,53 @@ function pageCheck(a) {
     setTimeout(() => done({ errors: [], timedOut: true }), 6e3);
   });
 }
+function agentHistory(msgs, budget = 26e3) {
+  const out = [];
+  let used = 0;
+  for (let i = msgs.length - 1; i >= 0 && out.length < 30; i--) {
+    const m = msgs[i];
+    let c = String(m.content || "");
+    if (msgs.length - 1 - i >= 4) {
+      if (m.tool) c = c.length > 600 ? c.slice(0, 600) + "\n[older tool result shortened]" : c;
+      else if (m.role === "assistant") c = c.replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g, '<write path="$1">[saved; read the file to see it]</write>').slice(0, 1500);
+    }
+    c = c.slice(0, 9e3);
+    if (used + c.length > budget && out.length) break;
+    used += c.length;
+    out.unshift({ role: m.role === "assistant" ? "assistant" : "user", content: c });
+  }
+  const first = msgs.find((m) => m.role === "user" && !m.tool);
+  if (first && !out.some((o) => o.content === String(first.content).slice(0, 9e3))) out.unshift({ role: "user", content: "(The request) " + String(first.content).slice(0, 2e3) });
+  return out;
+}
+function cutWrites(text) {
+  return [...String(text).matchAll(/<write path="([^"]*)">(?![\s\S]*?<\/write>)/g)].map((m) => m[1]);
+}
+function fenceFiles(text) {
+  if (/<(write|edit)\b/.test(text)) return null;
+  const w = [], re = /```(html|css|javascript|js)[^\n]*\n([\s\S]*?)```/gi;
+  let m;
+  while (m = re.exec(text)) {
+    const l = m[1].toLowerCase(), b = m[2].trim();
+    const p = l === "html" ? /<html|<body|<!doctype/i.test(b) ? "index.html" : null : l === "css" ? "style.css" : "script.js";
+    if (p && b.length > 20 && !w.some((x) => x.p === p)) w.push({ p, body: b });
+  }
+  return w.length ? w : null;
+}
+function saveFences(w, a) {
+  const F = a.files;
+  w.forEach((x) => {
+    F[x.p] = x.body;
+  });
+  let h = F["index.html"];
+  if (h != null) {
+    if (F["style.css"] != null && !/href=["']style\.css["']/.test(h)) h = /<\/head>/i.test(h) ? h.replace(/<\/head>/i, '<link rel="stylesheet" href="style.css">\n</head>') : '<link rel="stylesheet" href="style.css">\n' + h;
+    if (F["script.js"] != null && !/src=["']script\.js["']/.test(h)) h = /<\/body>/i.test(h) ? h.replace(/<\/body>/i, '<script src="script.js"><\/script>\n</body>') : h + '\n<script src="script.js"><\/script>';
+    F["index.html"] = h;
+  }
+  a.sel = w[0].p;
+  return "KC saved the code from your answer into " + w.map((x) => x.p).join(", ") + ". Next time use <write> tags.";
+}
 async function agentSend() {
   var _a;
   const a = A();
@@ -9450,7 +9497,7 @@ async function agentSend() {
   const ctl = new AbortController();
   BUSY[a.id] = ctl;
   renderAgent();
-  let rejected = false, changed = false, checked = false;
+  let rejected = false, changed = false, checked = false, live = null;
   let maxSteps = goal ? S.goalSteps || 30 : 8;
   try {
     let codeLib = null;
@@ -9563,18 +9610,34 @@ ${missing.filter((m) => m !== "Photos you want on it").map((m) => "- " + T(m)).j
       const ai = { role: "assistant", content: "", t: Date.now() };
       a.msgs.push(ai);
       renderAgent();
-      const api = [{ role: "system", content: agentSystem(a) + (goal ? GOAL_RULES : "") + "\n" + (S.system || "") + (codeLib ? "\n\nSKILL FROM KC'S LIBRARY (" + codeLib.name + "). Follow it where it fits:\n" + codeLib.text : "") }, ...a.msgs.slice(0, -1).slice(-30).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.content.slice(0, 9e3) }))];
-      const opts = { vision: false, search: false };
+      const api = [{ role: "system", content: agentSystem(a) + (goal ? GOAL_RULES : "") + "\n" + (S.system || "") + (codeLib ? "\n\nSKILL FROM KC'S LIBRARY (" + codeLib.name + "). Follow it where it fits:\n" + codeLib.text : "") }, ...agentHistory(a.msgs.slice(0, -1))];
+      const opts = { vision: false, search: false, maxTokens: 3e3 };
       if (a.model) opts.pin = a.model;
-      let raf = 0;
-      const r = await routeChat(api, opts, (t) => {
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => {
-          ai.content = t;
-          renderAgent();
-        });
-      }, ctl.signal);
+      let raf = 0, r = null;
+      live = ai;
+      for (let att = 0; !r; att++) {
+        try {
+          r = await routeChat(api, opts, (t) => {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(() => {
+              ai.content = t;
+              renderAgent();
+            });
+          }, ctl.signal);
+        } catch (e) {
+          cancelAnimationFrame(raf);
+          if (ctl.signal.aborted || e.stopped || att >= 1 || !(e.trail && e.trail.length)) throw e;
+          for (let w = 30; w > 0 && !ctl.signal.aborted; w--) {
+            ai.content = T("The free models are busy. Trying again in {1} s\u2026", w);
+            renderAgent();
+            await new Promise((z) => setTimeout(z, 1e3));
+          }
+          if (ctl.signal.aborted) throw Object.assign(new Error("Stopped."), { stopped: true });
+          ai.content = "";
+        }
+      }
       cancelAnimationFrame(raf);
+      live = null;
       ai.content = r.text;
       ai.model = r.meta && r.meta.model;
       addUse(api.reduce((n, m) => n + m.content.length, 0) + r.text.length);
@@ -9587,6 +9650,21 @@ ${missing.filter((m) => m !== "Photos you want on it").map((m) => "- " + T(m)).j
       }
       const before = snapFiles(a.files);
       const res = await execTools(r.text, a, ctl.signal);
+      const cut = a.mode === "plan" ? [] : cutWrites(r.text), fen = a.mode === "plan" ? null : fenceFiles(r.text);
+      if (fen) {
+        res.out = (res.out ? res.out + "\n\n" : "") + saveFences(fen, a);
+        res.n++;
+        save();
+        ai.content = ai.content.replace(/```(html|css|javascript|js)[^\n]*\n[\s\S]*?```/gi, (x, l) => {
+          l = l.toLowerCase();
+          const q = l === "html" ? "index.html" : l === "css" ? "style.css" : "script.js";
+          return fen.some((f) => f.p === q) ? "Wrote `" + q + "`" : x;
+        });
+      }
+      if (cut.length) {
+        res.out = (res.out ? res.out + "\n\n" : "") + cut.map((p) => `write ${p}: cut off, your answer hit its length limit before </write>, so nothing was saved. Write ${p} again, shorter: move CSS to style.css and JS to script.js, one file per reply.`).join("\n");
+        res.n++;
+      }
       const ch = fileChanges(before, a.files);
       if (ch.length) changed = true;
       if (!res.n) {
@@ -9612,7 +9690,17 @@ ${missing.filter((m) => m !== "Photos you want on it").map((m) => "- " + T(m)).j
     task.status = ctl.signal.aborted ? "stopped" : rejected || /\?\s*$/.test(last) ? "input" : "done";
   } catch (e) {
     task.status = ctl.signal.aborted || e.stopped ? "stopped" : "failed";
-    if (!e.stopped && !ctl.signal.aborted) a.msgs.push({ role: "assistant", content: "Error: " + e.message });
+    if (live) {
+      const i = a.msgs.indexOf(live);
+      if (i >= 0 && (!live.content || /Trying again in|_Every free model/.test(live.content))) a.msgs.splice(i, 1);
+    }
+    if (!e.stopped && !ctl.signal.aborted) {
+      if (changed) {
+        task.status = "input";
+        const T2 = window.kcI18n && window.kcI18n.t || ((x) => x);
+        a.msgs.push({ role: "assistant", content: T2("I saved what I built so far ({1}), but the free models stopped answering before I finished: {2}", Object.keys(a.files).filter((k) => !isPhoto(a.files[k])).slice(0, 6).join(", "), e.message) + "\n\n" + T2(`Send "continue" in a minute and I'll pick up where I stopped.`), t: Date.now() });
+      } else a.msgs.push({ role: "assistant", content: "Error: " + e.message });
+    }
   }
   delete BUSY[a.id];
   save();

@@ -655,6 +655,9 @@ async function makeImage(req, env, corsHeaders) {
   return out({ ok: true, image: "data:image/jpeg;base64," + res.image, left: limit - used - 1 });
 }
 
+/* Answer length for KC's backup AI: what the app asked for, between 256 and the cap; the default when it didn't ask. */
+function backupTokens(q, dflt, cap) { const n = Math.floor(Number(q.body?.max_tokens)); return n > 0 ? Math.min(Math.max(n, 256), cap) : dflt; }
+
 async function kcBackupAnon(q, env, day, req, out, corsHeaders) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
   const ip = req.headers.get("CF-Connecting-IP") || "unknown";
@@ -664,10 +667,11 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders) {
   const msgs = (Array.isArray(q.body?.messages) ? q.body.messages : []).map(m => ({
     role: m.role === "assistant" || m.role === "system" ? m.role : "user",
     content: typeof m.content === "string" ? m.content : Array.isArray(m.content) ? m.content.filter(x => x && x.type === "text").map(x => x.text).join("\n") : ""
-  })).filter(m => m.content).slice(-6).map(m => ({ ...m, content: m.content.slice(0, 4000) }));
+  })).filter(m => m.content).slice(-6).map(m => ({ ...m, content: m.content.slice(0, m.role === "system" ? 8000 : 4000) }));
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
   let res;
-  try { res = await env.AI.run(KC_BACKUP_MODEL, { messages: msgs, stream: true, max_tokens: 800 }); }
+  /* Code's Build mode asks for longer answers so a whole file fits; capped to keep the free allowance going. */
+  try { res = await env.AI.run(KC_BACKUP_MODEL, { messages: msgs, stream: true, max_tokens: backupTokens(q, 800, 1500) }); }
   catch (e) { return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
   await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'kc',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(ipKey, day).run();
   return new Response(toOpenAIStream(res, KC_BACKUP_MODEL), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
@@ -684,7 +688,7 @@ async function kcBackup(q, env, u, day, out, corsHeaders) {
   })).filter(m => m.content).slice(-12).map(m => ({ ...m, content: m.content.slice(0, 12000) }));
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
   let res;
-  try { res = await env.AI.run(KC_BACKUP_MODEL, { messages: msgs, stream: true, max_tokens: 1200 }); }
+  try { res = await env.AI.run(KC_BACKUP_MODEL, { messages: msgs, stream: true, max_tokens: backupTokens(q, 1200, 3000) }); }
   catch (e) { return out({ ok: false, error: "KC's backup AI is busy too: " + String(e && e.message || e).slice(0, 120) }, 503); }
   await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'kc',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(u.email, day).run();
   return new Response(toOpenAIStream(res, KC_BACKUP_MODEL), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
