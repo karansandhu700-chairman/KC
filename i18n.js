@@ -436,6 +436,24 @@ for(const [l,v] of Object.entries({
   id:["Urungkan", "Chat dihapus", "Menu perintah", "Perintah", "Chat", "Tidak ada hasil", "Ketik perintah atau cari chat", "Ke kotak pesan", "Memuat…"],
   pa:["ਵਾਪਸ ਲਓ", "ਚੈਟ ਮਿਟਾਈ ਗਈ", "ਕਮਾਂਡ ਮੀਨੂ", "ਕਮਾਂਡਾਂ", "ਚੈਟਾਂ", "ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ", "ਕਮਾਂਡ ਲਿਖੋ ਜਾਂ ਚੈਟਾਂ ਖੋਜੋ", "ਸੁਨੇਹੇ ਵਾਲੇ ਖਾਨੇ 'ਤੇ ਜਾਓ", "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…"]};
   for(const l in V){ D[l]=D[l]||{}; K.forEach((k,i)=>{ if(V[l][i]!=null&&D[l][k]==null) D[l][k]=V[l][i]; }); } }
+/* 2026-12: sign-in screen intro and the Chat / Build / Create circle (account.js). Fills only what is missing. */
+{ const K=["Swipe up to get started", "KC, where AI meets your everyday life", "Your words, your language, your rhythm. One AI that chats, builds and creates with you.", "Build", "Create"];
+  const V={
+  hi:["शुरू करने के लिए ऊपर स्वाइप करें", "KC, जहाँ AI आपकी रोज़ की ज़िंदगी से मिलता है", "आपके शब्द, आपकी भाषा, आपकी लय। एक AI जो आपके साथ बात करता है, बनाता है और रचता है।", "बनाएँ", "रचें"],
+  ar:["اسحب لأعلى للبدء", "KC، حيث يلتقي الذكاء الاصطناعي بحياتك اليومية", "كلماتك، لغتك، إيقاعك. ذكاء اصطناعي واحد يدردش ويبني ويبدع معك.", "ابنِ", "أبدِع"],
+  es:["Desliza hacia arriba para empezar", "KC, donde la IA se une a tu día a día", "Tus palabras, tu idioma, tu ritmo. Una IA que conversa, construye y crea contigo.", "Construir", "Crear"],
+  fr:["Glissez vers le haut pour commencer", "KC, quand l'IA rejoint votre quotidien", "Vos mots, votre langue, votre rythme. Une IA qui discute, construit et crée avec vous.", "Construire", "Créer"],
+  de:["Nach oben wischen, um loszulegen", "KC, wo KI auf deinen Alltag trifft", "Deine Worte, deine Sprache, dein Rhythmus. Eine KI, die mit dir chattet, baut und gestaltet.", "Bauen", "Gestalten"],
+  pt:["Deslize para cima para começar", "KC, onde a IA encontra o seu dia a dia", "Suas palavras, seu idioma, seu ritmo. Uma IA que conversa, constrói e cria com você.", "Construir", "Criar"],
+  ru:["Проведите вверх, чтобы начать", "KC — где ИИ встречается с вашей жизнью", "Ваши слова, ваш язык, ваш ритм. Один ИИ, который общается, строит и творит вместе с вами.", "Создать сайт", "Творить"],
+  tr:["Başlamak için yukarı kaydır", "KC, yapay zekânın günlük hayatınla buluştuğu yer", "Senin sözlerin, senin dilin, senin ritmin. Seninle sohbet eden, inşa eden ve üreten tek bir yapay zekâ.", "İnşa et", "Üret"],
+  ur:["شروع کرنے کے لیے اوپر سوائپ کریں", "KC، جہاں AI آپ کی روزمرہ زندگی سے ملتا ہے", "آپ کے الفاظ، آپ کی زبان، آپ کی لے۔ ایک AI جو آپ کے ساتھ بات کرتا، بناتا اور تخلیق کرتا ہے۔", "بنائیں", "تخلیق کریں"],
+  zh:["向上滑动开始", "KC，让 AI 融入你的日常生活", "你的话语，你的语言，你的节奏。一个陪你聊天、搭建和创作的 AI。", "搭建", "创作"],
+  ja:["上にスワイプして始める", "KC、AIが毎日の暮らしに溶け込む場所", "あなたの言葉、あなたの言語、あなたのリズム。一緒に話し、作り、生み出すAI。", "作る", "創る"],
+  bn:["শুরু করতে উপরে সোয়াইপ করুন", "KC, যেখানে AI মেলে আপনার রোজকার জীবনে", "আপনার কথা, আপনার ভাষা, আপনার ছন্দ। একটি AI যা আপনার সাথে কথা বলে, বানায় আর সৃষ্টি করে।", "বানান", "সৃষ্টি করুন"],
+  id:["Geser ke atas untuk mulai", "KC, tempat AI bertemu keseharianmu", "Kata-katamu, bahasamu, iramamu. Satu AI yang mengobrol, membangun, dan berkarya bersamamu.", "Bangun", "Buat"],
+  pa:["ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਉੱਪਰ ਸਵਾਈਪ ਕਰੋ", "KC, ਜਿੱਥੇ AI ਤੁਹਾਡੀ ਰੋਜ਼ ਦੀ ਜ਼ਿੰਦਗੀ ਨਾਲ ਮਿਲਦਾ ਹੈ", "ਤੁਹਾਡੇ ਸ਼ਬਦ, ਤੁਹਾਡੀ ਭਾਸ਼ਾ, ਤੁਹਾਡੀ ਲੈਅ। ਇੱਕ AI ਜੋ ਤੁਹਾਡੇ ਨਾਲ ਗੱਲ ਕਰਦਾ, ਬਣਾਉਂਦਾ ਅਤੇ ਰਚਦਾ ਹੈ।", "ਬਣਾਓ", "ਰਚੋ"]};
+  for(const l in V){ D[l]=D[l]||{}; K.forEach((k,i)=>{ if(V[l][i]!=null&&D[l][k]==null) D[l][k]=V[l][i]; }); } }
 /* Keys with {1}: compiled once into a regex per language. */
 const PAT={};
 for(const l of Object.keys(D)){ PAT[l]=Object.keys(D[l]).filter(k=>k.includes("{1}")).map(k=>{
