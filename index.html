@@ -3,7 +3,7 @@
 <head><script>try{new Function("var a;a?.b")}catch(e){if(!/[?&]full=1/.test(location.search)&&location.pathname.indexOf("legacy")<0)location.replace("legacy.html"+location.hash)}</script>
 <script src="local-only.js?v=1"></script>
 <script src="phone-model.js?v=2"></script>
-<script src="i18n.js?v=22"></script>
+<script src="i18n.js?v=23"></script>
 <script src="kc-config.js?v=2"></script>
 <script src="kc-errors.js?v=1" data-build="95"></script>
 <meta charset="utf-8">
@@ -1734,7 +1734,7 @@ async function routeChat(messages, opts, onToken, signal){
       let fetchUrl, fetchBody;
       if(e.p==="kc"||e.p==="kcpro"){
         fetchUrl=PROVIDERS.kc.base+"/ai";
-        fetchBody=JSON.stringify({provider:e.p==="kcpro"?"pro":"kc",session:kcSession()||"",body:{messages,stream:true,max_tokens:e.p==="kcpro"?2000:1200}});
+        fetchBody=JSON.stringify({provider:e.p==="kcpro"?"pro":"kc",session:kcSession()||"",body:{messages,stream:true,max_tokens:e.p==="kcpro"?Math.max(2000,opts.maxTokens||0):(opts.maxTokens||1200)}});
       } else {
         fetchUrl=endpoint(e.p,"/chat/completions");
         fetchBody=JSON.stringify({model:e.m,messages,stream:true});
@@ -3009,7 +3009,7 @@ Web tools — use [[do: tool | args]] on its own line to search the web, researc
   [[do: youtube-search | query]]  [[do: youtube-channel | name]]  [[do: youtube-video | URL]]
   [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
 Use web tools to get REAL data before writing content. Research first, then create files with real facts.
-Rules: read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
+Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. Long pages: put CSS in style.css and JS in script.js and write one file per reply, so no reply gets cut off. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
 Files now: ${Object.keys(F).join(", ")||"(empty)"}${rules}${window.kcSiteStarter&&/^\/\* KC Motion/.test(F["style.css"]||"")?"\n\n"+window.kcSiteStarter.brief:""}`;
 }
 function clean(c){ c=c.replace(/^\n/,""); const m=c.match(/^```[\w-]*\n([\s\S]*?)\n```\s*$/); return m?m[1]:c.replace(/\n$/,""); }
@@ -3123,7 +3123,7 @@ function renderAgent(){
   for(const m of a.msgs){ const d=document.createElement("div");
     if(m.role==="user"&&m.tool){ d.className="am t"; d.textContent=m.content.slice(0,1500); }
     else if(m.role==="user"){ d.className="am u"; d.textContent=m.content; }
-    else { d.className="am"; d.innerHTML=md(m.content.replace(/\[\[do:\s*([a-z][\w-]*)\s*\|\s*([^\]]*)\]\]/gi,(x,t,g)=>"Using "+t.replace(/-/g," ")+": "+g.split("|")[0].trim().slice(0,90)).replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g,"Wrote `$1`").replace(/<edit path="([^"]*)">[\s\S]*?<\/edit>/g,"Edited `$1`").replace(/<(ls|read|search|run|delete|todo|preview)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g,"")); }
+    else { d.className="am"; d.innerHTML=md(m.content.replace(/\[\[do:\s*([a-z][\w-]*)\s*\|\s*([^\]]*)\]\]/gi,(x,t,g)=>"Using "+t.replace(/-/g," ")+": "+g.split("|")[0].trim().slice(0,90)).replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g,"Wrote `$1`").replace(/<write path="([^"]*)">(?![\s\S]*?<\/write>)[\s\S]*$/,(x,p)=>BUSY[a.id]?"Writing `"+p+"`…":"Started `"+p+"` but the answer was cut off").replace(/<edit path="([^"]*)">[\s\S]*?<\/edit>/g,"Edited `$1`").replace(/<(ls|read|search|run|delete|todo|preview)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g,"")); }
     log.appendChild(d); }
   log.scrollTop=log.scrollHeight; renderStats(); renderFiles(); 
 }
@@ -3162,6 +3162,35 @@ function pageCheck(a){ return new Promise(res=>{ const h=buildPage(a); if(h==nul
   const hm=e=>{ if(e.source===f.contentWindow&&e.data&&e.data.id===id) done({errors:e.data.errors||[],text:e.data.text||""}); }; addEventListener("message",hm);
   const probe=`<script>(function(){var E=[];window.addEventListener("error",function(e){E.push("Error: "+(e.message||"resource failed to load")+(e.filename?" ("+e.filename.split("/").pop()+":"+e.lineno+")":""))},true);window.addEventListener("unhandledrejection",function(e){E.push("Unhandled promise: "+(e.reason&&e.reason.message||e.reason))});var ce=console.error;console.error=function(){E.push("console.error: "+[].map.call(arguments,String).join(" "));ce.apply(console,arguments)};setTimeout(function(){var t=(document.body&&document.body.innerText||"").trim();if(!t&&!document.querySelector("canvas,img,svg,video"))E.push("The page shows nothing: no text or images");parent.postMessage({id:${JSON.stringify(id)},errors:E.slice(0,10),text:t.slice(0,300)},"*")},2500)})()<\/script>`;
   f.srcdoc=h.includes("<head>")?h.replace("<head>","<head>"+probe):probe+h; document.body.appendChild(f); setTimeout(()=>done({errors:[],timedOut:true}),6000); }); }
+/* What the model sees of the task so far. Resending every step's full text made each request
+   huge, and the shared free models then timed out or refused it ("every model is busy"). The newest
+   turns go in whole; older tool results and file bodies shrink; the first request always rides along. */
+function agentHistory(msgs,budget=26000){
+  const out=[]; let used=0;
+  for(let i=msgs.length-1;i>=0&&out.length<30;i--){ const m=msgs[i]; let c=String(m.content||"");
+    if(msgs.length-1-i>=4){
+      if(m.tool) c=c.length>600?c.slice(0,600)+"\n[older tool result shortened]":c;
+      else if(m.role==="assistant") c=c.replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g,'<write path="$1">[saved; read the file to see it]</write>').slice(0,1500); }
+    c=c.slice(0,9000); if(used+c.length>budget&&out.length) break;
+    used+=c.length; out.unshift({role:m.role==="assistant"?"assistant":"user",content:c}); }
+  const first=msgs.find(m=>m.role==="user"&&!m.tool);
+  if(first&&!out.some(o=>o.content===String(first.content).slice(0,9000))) out.unshift({role:"user",content:"(The request) "+String(first.content).slice(0,2000)});
+  return out; }
+/* A <write> the model started but never closed: its answer hit the length limit. */
+function cutWrites(text){ return [...String(text).matchAll(/<write path="([^"]*)">(?![\s\S]*?<\/write>)/g)].map(m=>m[1]); }
+/* Weak free models sometimes answer with markdown code blocks instead of <write> tags. In Build
+   mode that code is the page they meant to write, so KC saves it into the files. */
+function fenceFiles(text){ if(/<(write|edit)\b/.test(text)) return null; const w=[], re=/```(html|css|javascript|js)[^\n]*\n([\s\S]*?)```/gi; let m;
+  while((m=re.exec(text))){ const l=m[1].toLowerCase(), b=m[2].trim(); const p=l==="html"?(/<html|<body|<!doctype/i.test(b)?"index.html":null):l==="css"?"style.css":"script.js";
+    if(p&&b.length>20&&!w.some(x=>x.p===p)) w.push({p,body:b}); }
+  return w.length?w:null; }
+function saveFences(w,a){ const F=a.files; w.forEach(x=>{ F[x.p]=x.body; });
+  let h=F["index.html"];
+  if(h!=null){
+    if(F["style.css"]!=null&&!/href=["']style\.css["']/.test(h)) h=/<\/head>/i.test(h)?h.replace(/<\/head>/i,'<link rel="stylesheet" href="style.css">\n</head>'):'<link rel="stylesheet" href="style.css">\n'+h;
+    if(F["script.js"]!=null&&!/src=["']script\.js["']/.test(h)) h=/<\/body>/i.test(h)?h.replace(/<\/body>/i,'<script src="script.js"><\/script>\n</body>'):h+'\n<script src="script.js"><\/script>';
+    F["index.html"]=h; }
+  a.sel=w[0].p; return "KC saved the code from your answer into "+w.map(x=>x.p).join(", ")+". Next time use <write> tags."; }
 async function agentSend(){
   const a=A(); a.id||=uid(); const inp=$("#aIn"), text=inp.value.trim();
   if(BUSY[a.id]){ if(text){ inp.value=""; (a.queue||=[]).push(text); toast("Got it. Code will read this before its next step."); renderAgent(); } else BUSY[a.id].abort(); return; }
@@ -3177,7 +3206,7 @@ async function agentSend(){
   const brief=answering?a.siteAsk.text+"\n"+text:text; if(answering) delete a.siteAsk;
   if(firstSite&&a.mode==="plan") a.mode="build";
   const task={id:uid(),title:text.slice(0,80),status:"running",at:Date.now(),goal}; (a.tasks||=[]).push(task); if(a.tasks.length>30) a.tasks.splice(0,a.tasks.length-30);
-  const ctl=new AbortController(); BUSY[a.id]=ctl; renderAgent(); let rejected=false, changed=false, checked=false;
+  const ctl=new AbortController(); BUSY[a.id]=ctl; renderAgent(); let rejected=false, changed=false, checked=false, live=null;
   let maxSteps=goal?(S.goalSteps||30):8;
   try{
     /* Code also draws on KC's own library: the best-matching coding skill or rule rides along for this task */
@@ -3237,13 +3266,24 @@ async function agentSend(){
     for(let step=0;step<maxSteps&&!ctl.signal.aborted;step++){
       while(a.queue&&a.queue.length) a.msgs.push({role:"user",content:"(Sent while you were working) "+a.queue.shift()});
       const ai={role:"assistant",content:"",t:Date.now()}; a.msgs.push(ai); renderAgent();
-      const api=[{role:"system",content:agentSystem(a)+(goal?GOAL_RULES:"")+"\n"+(S.system||"")+(codeLib?"\n\nSKILL FROM KC'S LIBRARY ("+codeLib.name+"). Follow it where it fits:\n"+codeLib.text:"")}, ...a.msgs.slice(0,-1).slice(-30).map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.content.slice(0,9000)}))];
-      const opts={vision:false,search:false}; if(a.model) opts.pin=a.model;
-      let raf=0; const r=await routeChat(api,opts,t=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ ai.content=t; renderAgent(); }); },ctl.signal);
-      cancelAnimationFrame(raf); ai.content=r.text; ai.model=r.meta&&r.meta.model; addUse(api.reduce((n,m)=>n+m.content.length,0)+r.text.length); renderAgent();
+      const api=[{role:"system",content:agentSystem(a)+(goal?GOAL_RULES:"")+"\n"+(S.system||"")+(codeLib?"\n\nSKILL FROM KC'S LIBRARY ("+codeLib.name+"). Follow it where it fits:\n"+codeLib.text:"")}, ...agentHistory(a.msgs.slice(0,-1))];
+      const opts={vision:false,search:false,maxTokens:3000}; if(a.model) opts.pin=a.model;
+      let raf=0, r=null; live=ai;
+      /* The shared free models get busy in waves: one more try after a short wait before giving up. */
+      for(let att=0;!r;att++){
+        try{ r=await routeChat(api,opts,t=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ ai.content=t; renderAgent(); }); },ctl.signal); }
+        catch(e){ cancelAnimationFrame(raf); if(ctl.signal.aborted||e.stopped||att>=1||!(e.trail&&e.trail.length)) throw e;
+          for(let w=30;w>0&&!ctl.signal.aborted;w--){ ai.content=T("The free models are busy. Trying again in {1} s…",w); renderAgent(); await new Promise(z=>setTimeout(z,1000)); }
+          if(ctl.signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true}); ai.content=""; } }
+      cancelAnimationFrame(raf); live=null; ai.content=r.text; ai.model=r.meta&&r.meta.model; addUse(api.reduce((n,m)=>n+m.content.length,0)+r.text.length); renderAgent();
       const dels=[...r.text.matchAll(/<delete path="([^"]*)"/g)].map(m=>m[1]);
       if(dels.length && S.agentApprove!=="me" && !await approve({tag:"Deletes files",who:"Code",title:`Code wants to delete ${dels.length} file${dels.length>1?"s":""}`,rows:dels.slice(0,5).map(d=>["File",d,""])})){ rejected=true; a.msgs.push({role:"user",tool:true,content:"Tool results:\nThe user rejected the delete. Do not delete files; ask what they want instead."}); break; }
-      const before=snapFiles(a.files); const res=await execTools(r.text,a,ctl.signal); const ch=fileChanges(before,a.files); if(ch.length) changed=true;
+      const before=snapFiles(a.files); const res=await execTools(r.text,a,ctl.signal);
+      const cut=a.mode==="plan"?[]:cutWrites(r.text), fen=a.mode==="plan"?null:fenceFiles(r.text);
+      if(fen){ res.out=(res.out?res.out+"\n\n":"")+saveFences(fen,a); res.n++; save();
+        ai.content=ai.content.replace(/```(html|css|javascript|js)[^\n]*\n[\s\S]*?```/gi,(x,l)=>{ l=l.toLowerCase(); const q=l==="html"?"index.html":l==="css"?"style.css":"script.js"; return fen.some(f=>f.p===q)?"Wrote `"+q+"`":x; }); }
+      if(cut.length){ res.out=(res.out?res.out+"\n\n":"")+cut.map(p=>`write ${p}: cut off, your answer hit its length limit before </write>, so nothing was saved. Write ${p} again, shorter: move CSS to style.css and JS to script.js, one file per reply.`).join("\n"); res.n++; }
+      const ch=fileChanges(before,a.files); if(ch.length) changed=true;
       if(!res.n){
         if(!checked && changed && a.mode!=="plan" && S.aCheck!==false && buildPage(a)!=null && step<maxSteps-1){ checked=true; const pc=await pageCheck(a);
           if(pc.errors&&pc.errors.length){ a.msgs.push({role:"user",tool:true,check:true,content:"Tool results:\nAutomatic page check found problems:\n"+pc.errors.join("\n")+"\nFix them, then give a short summary."}); renderAgent(); continue; } }
@@ -3253,7 +3293,13 @@ async function agentSend(){
     }
     const last=[...a.msgs].reverse().find(m=>m.role==="assistant")?.content.replace(/<[^>]+>/g,"").trim()||"";
     task.status=ctl.signal.aborted?"stopped":(rejected||/\?\s*$/.test(last))?"input":"done";
-  }catch(e){ task.status=ctl.signal.aborted||e.stopped?"stopped":"failed"; if(!e.stopped&&!ctl.signal.aborted) a.msgs.push({role:"assistant",content:"Error: "+e.message}); }
+  }catch(e){ task.status=ctl.signal.aborted||e.stopped?"stopped":"failed";
+    if(live){ const i=a.msgs.indexOf(live); if(i>=0&&(!live.content||/Trying again in|_Every free model/.test(live.content))) a.msgs.splice(i,1); }
+    if(!e.stopped&&!ctl.signal.aborted){
+      /* Work already done stays: say so, and let the user carry on with one word. */
+      if(changed){ task.status="input"; const T=(window.kcI18n&&window.kcI18n.t)||(x=>x);
+        a.msgs.push({role:"assistant",content:T("I saved what I built so far ({1}), but the free models stopped answering before I finished: {2}",Object.keys(a.files).filter(k=>!isPhoto(a.files[k])).slice(0,6).join(", "),e.message)+"\n\n"+T("Send \"continue\" in a minute and I'll pick up where I stopped."),t:Date.now()}); }
+      else a.msgs.push({role:"assistant",content:"Error: "+e.message}); } }
   delete BUSY[a.id]; save(); renderAgent();
   if(A()!==a) toast(`Code finished: ${(a.title||task.title).slice(0,40)}`);
 }
