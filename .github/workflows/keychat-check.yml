@@ -24,6 +24,8 @@ jobs:
         run: node .github/decisions-guard.cjs
       - name: Router and file-builder tests
         run: node .github/kc-tools-test.cjs
+      - name: KC Brain (learning and daily self-upgrade) tests
+        run: node .github/kc-brain-test.cjs
       - name: Every name the app uses is defined
         run: node .github/undef-check.cjs
       - name: Exercise app in desktop and mobile viewports

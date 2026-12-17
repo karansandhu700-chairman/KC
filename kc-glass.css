@@ -127,6 +127,10 @@ html:is([data-bg],:not([data-bg])) body .sheet .sgrp,html:is([data-bg],:not([dat
 html:is([data-bg],:not([data-bg])) body .sheet .sgrp > *{background:transparent!important}
 html:is([data-bg],:not([data-bg])) body .sheet .seg{background:color-mix(in srgb,#fff 45%,transparent)!important;border:1px solid var(--kc-edge)!important}
 html:is([data-bg],:not([data-bg])) body .sheet .seg button.on{background:var(--kc-glass-strong)!important}
+/* the 45% white track above made the unselected options (Instant, Deep, Learning off) unreadable on dark backgrounds: tint it with the text colour instead, which works on light and dark */
+html:is([data-bg],:not([data-bg])) body .sheet .seg{background:color-mix(in srgb,var(--text) 7%,transparent)!important}
+html:is([data-bg],:not([data-bg])) body .sheet .seg button:not(.on){color:var(--muted)!important}
+html:is([data-bg],:not([data-bg])) body .sheet .seg button.on{background:color-mix(in srgb,var(--text) 15%,transparent)!important;color:var(--text)!important;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 /* Code */
 html:is([data-bg],:not([data-bg])) body #agent #aHomeV{background-color:var(--kc-mist)!important;background-image:var(--kc-aurora)!important;background-attachment:fixed!important}
 html:is([data-bg],:not([data-bg])) body #agent .ahempty,html:is([data-bg],:not([data-bg])) body #agent .acomp{background:transparent!important}
