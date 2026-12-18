@@ -3641,10 +3641,11 @@ async function libPrime(msgs){
   const last=[...msgs].reverse().find(m=>m.role==="user"), q=String(last?.content||""); if(q.trim().length<10) return;
   if(!LIB){ const r=await fetch(new URL("skills/lib-index.json",document.baseURI)); if(!r.ok) return; const d=await r.json();
     const items=(d.items||[]).filter(x=>x.lib), DF=new Map();
-    const L=items.map(x=>{ const n=new Set(libWords(x.name)), sm=new Set(libWords(x.summary)); for(const w of new Set([...n,...sm])) DF.set(w,(DF.get(w)||0)+1); return {x,n,sm}; });
+    /* a skill made for one product (Zoom, Twilio, Wix…) is only used when the message names that product */
+    const L=items.map(x=>{ const n=new Set(libWords(x.name)), sm=new Set(libWords(x.summary)); for(const w of new Set([...n,...sm])) DF.set(w,(DF.get(w)||0)+1); return {x,n,sm,br:Array.isArray(x.brand)?new RegExp("\\b("+x.brand.join("|")+")\\b","i"):null}; });
     LIB={L,idf:w=>Math.log(items.length/(1+(DF.get(w)||0)))}; }
   const W=new Set(libWords(q)); let best=null;
-  for(const e of LIB.L){ if(!e.n.size) continue; let nh=0,sc=0,mx=0;
+  for(const e of LIB.L){ if(!e.n.size||(e.br&&!e.br.test(q))) continue; let nh=0,sc=0,mx=0;
     for(const w of W){ if(e.n.has(w)){ nh++; const v=LIB.idf(w); sc+=3*v; mx=Math.max(mx,v); } else if(e.sm.has(w)) sc+=LIB.idf(w); }
     if(nh<1||nh/e.n.size<(e.n.size>2?0.6:0.5)||mx<3.5) continue; if(!best||sc>best.sc) best={sc,x:e.x}; }
   if(!best||best.sc<8) return;
