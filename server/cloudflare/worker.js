@@ -615,10 +615,25 @@ const KC_BACKUP_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 const KC_SPARE_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";   /* answers when the main model is busy or fails */
 /* Seconds until the daily limits reset (midnight UTC), sent as Retry-After so the app stops asking until then. */
 const untilMidnight = () => { const n = new Date(); return Math.max(60, Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n) / 1000)); };
+/* The app's chat messages, made safe for Workers AI. Llama 4 Scout reads photos, so the latest message keeps up to
+   4 of its photos (data: images under 4 MB each); older turns are text only, which keeps the free allowance going. */
+function kcMsgs(body, keep, cap, sysCap) {
+  const text = c => typeof c === "string" ? c : Array.isArray(c) ? c.filter(x => x && x.type === "text").map(x => x.text).join("\n") : "";
+  const list = (Array.isArray(body?.messages) ? body.messages : []).map(m => ({ role: m.role === "assistant" || m.role === "system" ? m.role : "user", raw: m.content }))
+    .filter(m => text(m.raw) || Array.isArray(m.raw)).slice(-keep);
+  let lastUser = -1; list.forEach((m, i) => { if (m.role === "user") lastUser = i; });
+  return list.map((m, i) => {
+    const t = text(m.raw).slice(0, m.role === "system" ? (sysCap || cap) : cap);
+    const imgs = i === lastUser && Array.isArray(m.raw) ? m.raw.filter(x => x && x.type === "image_url" && /^data:image\/(png|jpe?g|webp|gif);base64,/.test(x.image_url?.url || "") && x.image_url.url.length < 5.5e6).slice(0, 4) : [];
+    return imgs.length ? { role: m.role, content: [{ type: "text", text: t || "Describe this image." }, ...imgs.map(x => ({ type: "image_url", image_url: { url: x.image_url.url } }))] } : { role: m.role, content: t };
+  }).filter(m => m.content);
+}
+const kcHasImages = msgs => msgs.some(m => Array.isArray(m.content));
+const kcTextOnly = msgs => msgs.map(m => Array.isArray(m.content) ? { role: m.role, content: m.content.filter(x => x.type === "text").map(x => x.text).join("\n") + "\n\n[The user attached photos, but this answer could not read them. Say so briefly and ask them to try again.]" } : m);
 /* Run KC's main model, and the spare one if the main one fails. */
 async function runKC(env, msgs, max_tokens) {
   try { return { res: await env.AI.run(KC_BACKUP_MODEL, { messages: msgs, stream: true, max_tokens }), model: KC_BACKUP_MODEL }; }
-  catch (e) { return { res: await env.AI.run(KC_SPARE_MODEL, { messages: msgs, stream: true, max_tokens }), model: KC_SPARE_MODEL }; }
+  catch (e) { return { res: await env.AI.run(KC_SPARE_MODEL, { messages: kcHasImages(msgs) ? kcTextOnly(msgs) : msgs, stream: true, max_tokens }), model: KC_SPARE_MODEL }; }
 }
 
 /* Workers AI streams {"response":"..."} lines; KC's app reads the OpenAI chat format. Convert, and pass through
@@ -805,10 +820,7 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders) {
   const ipKey = "anon:" + ip;
   const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='kc'").bind(ipKey, day).first())?.requests || 0;
   if (used >= KC_ANON_LIMIT) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
-  const msgs = (Array.isArray(q.body?.messages) ? q.body.messages : []).map(m => ({
-    role: m.role === "assistant" || m.role === "system" ? m.role : "user",
-    content: typeof m.content === "string" ? m.content : Array.isArray(m.content) ? m.content.filter(x => x && x.type === "text").map(x => x.text).join("\n") : ""
-  })).filter(m => m.content).slice(-6).map(m => ({ ...m, content: m.content.slice(0, m.role === "system" ? 8000 : 4000) }));
+  const msgs = kcMsgs(q.body, 6, 4000, 8000);
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
   let res;
   /* Code's Build mode asks for longer answers so a whole file fits; capped to keep the free allowance going. */
@@ -822,11 +834,8 @@ async function kcBackup(q, env, u, day, out, corsHeaders) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
   const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='kc'").bind(u.email, day).first())?.requests || 0;
   if (used >= KC_BACKUP_LIMIT && !isOwner(env, u.email)) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's " + KC_BACKUP_LIMIT + " free KC answers. They come back at midnight UTC." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
-  /* text only, last 12 turns, capped size: keeps the shared free allowance going further */
-  const msgs = (Array.isArray(q.body?.messages) ? q.body.messages : []).map(m => ({
-    role: m.role === "assistant" || m.role === "system" ? m.role : "user",
-    content: typeof m.content === "string" ? m.content : Array.isArray(m.content) ? m.content.filter(x => x && x.type === "text").map(x => x.text).join("\n") : ""
-  })).filter(m => m.content).slice(-12).map(m => ({ ...m, content: m.content.slice(0, 12000) }));
+  /* last 12 turns, capped size, photos on the latest message only: keeps the shared free allowance going further */
+  const msgs = kcMsgs(q.body, 12, 12000);
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
   let res;
   try { res = await runKC(env, msgs, backupTokens(q, 1200, 3000)); }

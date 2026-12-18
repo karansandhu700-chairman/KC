@@ -5759,7 +5759,7 @@ const IMAGE_ROUTES = [
 ];
 const STT_ROUTES = [{ p: "ovh", m: "whisper-large-v3-turbo" }, { p: "groq", m: "whisper-large-v3-turbo" }];
 const VISION_RE = /(gemini|gemma-?[34]|vision|-vl|vl-|llama-4|scout|maverick|pixtral|mistral-(small|medium)|omni|gpt-4o|gpt-4\.1|gpt-5|qwen.*vl|nemotron.*vl|grok-4|claude)/i;
-const isVision = (m) => VISION_RE.test(m);
+const isVision = (m) => VISION_RE.test(m) || m === "keychat";
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const LSKEY = "keychat.v1";
 const blank = () => ({ v: 4, chats: [], cur: null, keys: {}, chain: null, mode: "auto", fixed: null, system: "", stats: {}, relay: { url: "", token: "" }, voice: "", noInstall: false, speed: "balanced", battery: false, pcool: {}, platinum: { profile: "balanced" } });
@@ -6102,6 +6102,10 @@ function candidates({ vision, search }) {
   if (S.mode === "fixed" && S.fixed) {
     const isF = (e) => e.p === S.fixed.p && e.m === S.fixed.m, f = list.filter(isF);
     return [...f, ...candidatesRest(list.filter((e) => !isF(e)))];
+  }
+  if (vision) {
+    const out = candidatesRest(list);
+    return [...out.filter((e) => e.p === "kc"), ...out.filter((e) => e.p !== "kc")];
   }
   return candidatesRest(list);
 }
@@ -6737,6 +6741,7 @@ function trimContext(msgs) {
   const summary = { role: "system", content: "[Earlier conversation covered: " + [...topics].slice(0, 15).join(", ") + ". Details trimmed to save context.]" };
   return [summary, ...keep];
 }
+const DOC_QA = `The user attached pages or files and asked something specific. Step 1: read every page and pick out only the lines that directly answer the question, including related words (for a spouse: visa, sponsor, dependents, family, marriage certificate, staff travel, insurance). General facts about the country or the company (values, language, currency, plugs, shopping, working days) do not answer it: never list them. Step 2: did you find such lines? If YES: answer straight away with clear numbered steps built from them, quoting the key ones briefly, and do not say the pages lack anything. If NO: start with "Your pages don't cover this." and give the standard answer you know under the heading "Generally (check with HR or the official source)". Never make up what a page says. No filler, no pep talk, no closing wishes.`;
 function toApi(msgs, ocr) {
   const out = [];
   out.push({ role: "system", content: chiefSystem(msgs) + spd().sys });
@@ -6765,6 +6770,15 @@ ${text || "Describe this."}` });
   const last = conv[conv.length - 1];
   if (window.__kcCharts && last && last.role === "user" && typeof last.content === "string" && /\b(chart|graph|plot)s?\b|चार्ट|ग्राफ़?|رسم بیانی|gráfic|graphique|diagramm/i.test(last.content))
     last.content += "\n\n(KC: show it as one ```chart block as the CHARTS rule says, plus a one-line takeaway. No ASCII art and no code.)";
+  const lastU = [...msgs].reverse().find((m) => m.role === "user");
+  if (last && last.role === "user" && ((lastU == null ? void 0 : lastU.att) || []).some((a) => a.kind === "doc" || a.kind === "img" && a.data)) {
+    const qa = "\n\n(KC: " + DOC_QA + ")";
+    if (typeof last.content === "string") last.content += qa;
+    else if (Array.isArray(last.content)) {
+      const t = last.content.find((x) => x.type === "text");
+      if (t) t.text += qa;
+    }
+  }
   return out.concat(trimContext(conv));
 }
 const thread = $("#thread");

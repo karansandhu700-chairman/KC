@@ -79,7 +79,17 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
     r=await ai({session:own,provider:'kc',body:{messages:[{role:'user',content:'owner'}]}}); ok(r.status===200,'the owner has no daily limit'); }
   { const keep=env.AI.run; env.AI.run=async(model,opts)=>{ if(/scout/.test(model)) throw new Error('capacity'); lastRun={model,opts}; return sse(['data: {"response":"ok"}\n\n','data: [DONE]\n\n']); };
     db.prepare("DELETE FROM ai_usage").run(); r=await ai({provider:'kc',body:{messages:[{role:'user',content:'spare'}]}});
-    ok(r.status===200&&/llama-3.1-8b-instruct-fast/.test(lastRun.model)&&/llama-3.1-8b/.test(r.text),'when the main model fails, the spare model answers'); env.AI.run=keep; }
+    ok(r.status===200&&/llama-3.1-8b-instruct-fast/.test(lastRun.model)&&/llama-3.1-8b/.test(r.text),'when the main model fails, the spare model answers');
+    const img={type:'image_url',image_url:{url:'data:image/jpeg;base64,/9j/AAAA'}};
+    db.prepare("DELETE FROM ai_usage").run(); r=await ai({provider:'kc',body:{messages:[{role:'user',content:[{type:'text',text:'read this'},img]}]}});
+    const sm=lastRun.opts.messages.at(-1); ok(r.status===200&&typeof sm.content==='string'&&/could not read them/.test(sm.content),'the spare model, which cannot see photos, gets the text and says it could not read them');
+    env.AI.run=keep; }
+  { const img=n=>({type:'image_url',image_url:{url:'data:image/jpeg;base64,/9j/'+n}}), bad={type:'image_url',image_url:{url:'https://evil.example/x.png'}};
+    db.prepare("DELETE FROM ai_usage").run();
+    r=await ai({provider:'kc',body:{messages:[{role:'user',content:[{type:'text',text:'old'},img('old')]},{role:'assistant',content:'seen'},{role:'user',content:[{type:'text',text:'what does it say?'},img(1),img(2),img(3),img(4),img(5),bad]}]}});
+    const m=lastRun.opts.messages, last=m.at(-1);
+    ok(r.status===200&&/scout/.test(lastRun.model)&&Array.isArray(last.content)&&last.content.filter(x=>x.type==='image_url').length===4&&last.content[0].text==='what does it say?','KC model gets the photos of the latest message (up to 4) and the question');
+    ok(typeof m[0].content==='string'&&m[0].content==='old'&&!JSON.stringify(m).includes('evil.example'),'older photos and web links are not sent'); }
   r=await ai({session:own,provider:'groq',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===403&&/Pro/.test(r.text),'other providers still need Pro');
   /* KC Pro AI: a paying user, the model the owner chose, nothing else on the owner's key */
   r=await ai({session:own,provider:'pro',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===403&&/Pro/.test(r.text),'KC Pro AI needs a paid plan');
