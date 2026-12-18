@@ -69,6 +69,7 @@ const settings=q("#quickSettings");if(settings)settings.onclick=()=>{close();q("
 const attach=q("#attachBtn");
 if(attach)attach.onclick=()=>popMenu([
  {label:"Photos & files",sub:"Photos, PDF, Word, Excel, PowerPoint, voice notes",fn:()=>q("#file").click()},
+ ...(window.kcNativeMenu?window.kcNativeMenu():[]),
  {label:"Search the web",sub:"Fresh answers with sources",on:searchOn,fn:()=>setToggle("search",!searchOn)},
  {label:"Create an image",sub:"Describe it and KC draws it",on:imageOn,fn:()=>setToggle("image",!imageOn)},
  {label:"Make a file",sub:"PDF, Word, slides or a spreadsheet",fn:()=>q("[data-open-create]")?.click()},

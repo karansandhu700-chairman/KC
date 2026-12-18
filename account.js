@@ -485,5 +485,5 @@ function start(){
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else setTimeout(start,0);
 
-window.kcAccount={on:true, user:()=>A, open:openAccount, customers:openCustomers, errors:openErrors, payments:openPayments};
+window.kcAccount={on:true, user:()=>A, open:openAccount, customers:openCustomers, errors:openErrors, payments:openPayments, context:context, finish:done};
 })();
