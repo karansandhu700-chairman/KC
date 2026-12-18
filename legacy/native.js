@@ -171,9 +171,12 @@
   out.setAttribute("aria-live", "polite");
   let controller = null;
   const test = btn("Test 3 models", async () => {
-    var _a2, _b, _c, _d;
+    var _a2, _b, _c, _d, _e, _f, _g;
     if (controller) return;
-    const tested = S.chain.filter((e) => e.on && configured(e.p) && !NONCHAT.test(e.m)).filter((e, i, a) => a.findIndex((x2) => x2.p === e.p && x2.m === e.m) === i).slice(0, 3);
+    const tested = S.chain.filter((e) => {
+      var _a3;
+      return e.on && configured(e.p) && !NONCHAT.test(e.m) && !((_a3 = PROVIDERS[e.p]) == null ? void 0 : _a3.phone);
+    }).filter((e, i, a) => a.findIndex((x2) => x2.p === e.p && x2.m === e.m) === i).slice(0, 3);
     if (!tested.length) {
       out.textContent = "No configured chat models.";
       return;
@@ -189,14 +192,20 @@
       const timeout = setTimeout(cancel, 15e3);
       const state = st(e.p, e.m);
       try {
-        const res = await fetch(endpoint(e.p, "/chat/completions"), { method: "POST", headers: authHeaders(e.p), body: JSON.stringify({ model: e.m, messages: [{ role: "user", content: "Reply OK." }], stream: false, max_tokens: 12 }), signal: a.signal });
+        const kc = e.p === "kc", msgs = [{ role: "user", content: "Reply OK." }];
+        const res = await fetch(kc ? PROVIDERS.kc.base + "/ai" : endpoint(e.p, "/chat/completions"), { method: "POST", headers: authHeaders(e.p), body: JSON.stringify(kc ? { provider: "kc", session: ((_c = (_b = (_a2 = window.kcAccount) == null ? void 0 : _a2.user) == null ? void 0 : _b.call(_a2)) == null ? void 0 : _c.session) || "", body: { messages: msgs, stream: true, max_tokens: 256 } } : { model: e.m, messages: msgs, stream: false, max_tokens: 12 }), signal: a.signal });
         if (!res.ok) {
           const err = new Error("HTTP " + res.status);
           err.status = res.status;
           throw err;
         }
-        const result = await res.json();
-        if (!((_d = (_c = (_b = (_a2 = result.choices) == null ? void 0 : _a2[0]) == null ? void 0 : _b.message) == null ? void 0 : _c.content) == null ? void 0 : _d.trim())) throw Error("Empty or invalid response");
+        if (kc) {
+          const tx = await res.text();
+          if (!/"content":"[^"]/.test(tx)) throw Error("Empty or invalid response");
+        } else {
+          const result = await res.json();
+          if (!((_g = (_f = (_e = (_d = result.choices) == null ? void 0 : _d[0]) == null ? void 0 : _e.message) == null ? void 0 : _f.content) == null ? void 0 : _g.trim())) throw Error("Empty or invalid response");
+        }
         const ms = Math.round(performance.now() - t);
         state.ok++;
         state.lat = state.lat ? Math.round(state.lat * 0.7 + ms * 0.3) : ms;

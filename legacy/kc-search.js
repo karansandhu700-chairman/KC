@@ -126,7 +126,14 @@
     const q = li >= 0 ? textOf(messages[li].content) : "";
     const auto = !opts.search && !opts.vision && q.length < 600 && NEEDS.test(q.replace(/\[Attached file:[\s\S]*$/, ""));
     if (!opts.search && !auto || blocked() || !q.trim()) return orig(messages, opts, onToken, signal);
-    if (hasSearchModel(opts)) return orig(messages, { ...opts, search: true }, onToken, signal);
+    if (hasSearchModel(opts)) {
+      try {
+        return await orig(messages, { ...opts, search: true }, onToken, signal);
+      } catch (e) {
+        if (e && e.stopped || (signal == null ? void 0 : signal.aborted)) throw e;
+        onToken("");
+      }
+    }
     onToken("_Searching the web\u2026_");
     let items = [];
     try {

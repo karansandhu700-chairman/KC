@@ -1312,8 +1312,8 @@ const PROVIDERS = Object.fromEntries([
   P("kilo","Kilo Gateway","https://api.kilo.ai/api/gateway/v1","nokey","https://app.kilo.ai","No key for :free models (200 requests/hour). Needs your relay.",
     {keyless:true, relay:true, defaults:["kilo-auto/free"], freeFilter:/:free$|\/free$/}),
   // Free keys, work directly
-  P("groq","Groq","https://api.groq.com/openai/v1","free","https://console.groq.com/keys","Very fast. Powers the Search button (groq/compound) and backup voice-to-text.",
-    {defaults:["llama-3.3-70b-versatile","openai/gpt-oss-120b","meta-llama/llama-4-scout-17b-16e-instruct"]}),
+  P("groq","Groq","https://api.groq.com/openai/v1","free","https://console.groq.com/keys","Very fast. Powers the Search button (GPT-OSS 120B with Groq browser search) and backup voice-to-text.",
+    {defaults:["openai/gpt-oss-120b","openai/gpt-oss-20b","meta-llama/llama-4-scout-17b-16e-instruct"]}),
   P("google","Google Gemini","https://generativelanguage.googleapis.com/v1beta/openai","free","https://aistudio.google.com/apikey","Free key from Google AI Studio. Reads photos.",
     {defaults:["gemini-3.5-flash-lite","gemini-flash-lite-latest","gemini-flash-latest"]}),
   P("openrouter","OpenRouter","https://openrouter.ai/api/v1","free","https://openrouter.ai/keys","One key, many models. Only models ending in :free cost nothing.",{freeFilter:/:free$|\/free$/}),
@@ -1386,7 +1386,8 @@ function kcAddMine(name,base){
   const m={id:"my_"+uid(),name,base}; S.mine.push(m); PROVIDERS[m.id]=kcMineDef(m);
   S.keys[m.id]=Object.assign(S.keys[m.id]||{},{base}); save(); return m.id;
 }
-const SEARCH_MODEL = {p:"groq", m:"groq/compound"};
+/* groq/compound was switched off by Groq on 2026-09-21; GPT-OSS 120B with Groq's built-in browser_search tool replaces it */
+const SEARCH_MODEL = {p:"groq", m:"openai/gpt-oss-120b", tools:[{type:"browser_search"}]};
 /* Image models, best first. Each runs only if its provider is set up; the last two need no key, so everyone gets a picture. */
 const IMAGE_ROUTES = [
   {p:"google",   kind:"gemini",   models:["gemini-3-pro-image-preview","gemini-2.5-flash-image"]},
@@ -1482,6 +1483,11 @@ async function load(){
     S.chain=S.chain.filter(e=>!(e.p==="pollinationsnk"&&e.m!=="openai-fast"));
     if(!S.chain.some(e=>e.p==="pollinationsnk")) S.chain.push({p:"pollinationsnk",m:"openai-fast",on:true});
     S.v=8;
+  }
+  if((S.v||1) < 9){ /* 2026-12-18: switch off models that can't chat (text-to-speech, safety classifiers) and Groq's retired compound systems */
+    for(const e of S.chain) if(NONCHAT.test(e.m)) e.on=false;
+    if(configured("groq") && !S.chain.some(e=>e.p==="groq"&&e.m==="openai/gpt-oss-120b")){ const at=S.chain.findIndex(e=>e.p==="groq"); S.chain.splice(at<0?0:at,0,{p:"groq",m:"openai/gpt-oss-120b",on:true}); }
+    S.v=9;
   }
   try{ if(navigator.storage?.persist) navigator.storage.persist(); }catch{}
   if(window.KCVault){
@@ -1586,7 +1592,10 @@ const SPEED={
   deep:{label:"Deep",timeout:45_000,tries:14,sys:"\n\nThink carefully and work through the problem step by step before giving a complete, well-checked answer."}
 };
 const spd=()=>SPEED[S.speed]||SPEED.balanced;
-const NONCHAT=/embed|flux|dreamshaper|diffusion|sdxl|animerge|pony|deliberate|whisper|tts|rerank|moderation|imagen|dall-?e|-image\b/i;
+/* not chat models: pictures, speech, embeddings, safety classifiers (prompt-guard, llama-guard, safeguard), text-to-speech (orpheus, playai), retired Groq compound */
+const NONCHAT=/embed|flux|dreamshaper|diffusion|sdxl|animerge|pony|deliberate|whisper|tts|rerank|moderation|imagen|dall-?e|-image\b|orpheus|playai|guard|transcri|speech|groq\/compound/i;
+/* an error that will never go away for this model (retired, not a chat model): switch the model off instead of retrying it */
+const GONE_RE=/does not exist|decommission|deprecated|no longer (available|supported)|model[_ ]not[_ ]found|not a chat model|does not support chat|text classification|not supported for (chat|this endpoint)|invalid model|unknown model|no such model/i;
 function st(p,m){ const k=p+"|"+m; return S.stats[k] || (S.stats[k]={ok:0,fail:0,lat:0,cool:0,last:""}); }
 /* KC Brain: the kind of question being answered, so the router can favour models that did well on that kind before */
 let BRAIN_KIND="general";
@@ -1648,11 +1657,11 @@ async function deepAnswer(apiMsgs, opts, onToken, signal){
   for(const e of cl){ if(panel.length===3) break; if(!panel.some(x=>x.p===e.p&&x.m===e.m)&&!PROVIDERS[e.p]?.phone) panel.push(e); }
   if(panel.length<2) return null;
   let done=0; const say=()=>onToken(`_Thinking deeply: ${done} of ${panel.length} models have answered…_`); say();
-  const runs=await Promise.allSettled(panel.map(e=>routeChat(apiMsgs,{...opts,pin:e},()=>{},signal).then(r=>{done++; if(!signal.aborted) say(); return r;})));
+  const runs=await Promise.allSettled(panel.map(e=>routeChat(apiMsgs,{...opts,pin:e,maxTries:2,noWait:true},()=>{},signal).then(r=>{done++; if(!signal.aborted) say(); return r;})));
   if(signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true});
   const ok=[], models=new Set();
   for(const r of runs) if(r.status==="fulfilled"&&r.value?.text?.trim()&&!models.has(r.value.meta?.model)){ models.add(r.value.meta?.model); ok.push(r.value); }
-  if(!ok.length){ const f=runs.find(r=>r.status==="rejected"); if(f) throw f.reason; return null; }
+  if(!ok.length){ onToken(""); return null; }   /* the panel couldn't meet: answer the normal way, which tries every model */
   if(ok.length===1){ onToken(""); return ok[0]; }
   onToken("_Comparing the answers…_");
   const last=[...apiMsgs].reverse().find(m=>m.role==="user");
@@ -1712,8 +1721,8 @@ async function routeChat(messages, opts, onToken, signal){
     opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." :
     (window.KeyChatLocalOnly?.enabled ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Centres → AI Model Centre → KC model to download it." : "No model is free to take this right now. The no-key models are shared by everyone, so they run out.")),{trail,fix:window.KeyChatLocalOnly?.enabled?undefined:"key"});
   if(!pinAllowed && !privateMode && S.kcPro!==false && window.kcPlan?.pro?.() && !window.kcPlan?.inTrial?.() && kcSession() && !opts.search) list.unshift({p:"kcpro",m:"kc-pro",on:true});
-  S.pcool ||= {}; let pfail={}, tries=0; const sp=spd();
-  for(let pass=0; pass<2 && !signal.aborted; pass++){
+  S.pcool ||= {}; let pfail={}, tries=0; const sp0=spd(), sp=opts.maxTries?{...sp0,tries:Math.min(sp0.tries,opts.maxTries)}:sp0;
+  for(let pass=0; pass<(opts.noWait?1:2) && !signal.aborted; pass++){
   if(pass===1){
     const left=list.filter(e=>(S.pcool[e.p]||0)<=Date.now()+60_000); if(!left.length) break;
     const soon=Math.min(...left.map(e=>Math.max(st(e.p,e.m).cool,S.pcool[e.p]||0)));
@@ -1738,7 +1747,7 @@ async function routeChat(messages, opts, onToken, signal){
         fetchBody=JSON.stringify({provider:e.p==="kcpro"?"pro":"kc",session:kcSession()||"",body:{messages,stream:true,max_tokens:e.p==="kcpro"?Math.max(2000,opts.maxTokens||0):(opts.maxTokens||1200)}});
       } else {
         fetchUrl=endpoint(e.p,"/chat/completions");
-        fetchBody=JSON.stringify({model:e.m,messages,stream:true});
+        fetchBody=JSON.stringify(e.tools?{model:e.m,messages,tools:e.tools,stream:false}:{model:e.m,messages,stream:true});
       }
       const resp=await fetch(fetchUrl,{method:"POST",headers,body:fetchBody,signal:ctl.signal});
       if(!resp.ok){
@@ -1754,10 +1763,17 @@ async function routeChat(messages, opts, onToken, signal){
         else if(retryable(resp.status)) s.cool=Date.now()+COOLDOWN_MS;
         else if(resp.status===401||resp.status===403) s.cool=Date.now()+10*60_000;
         else s.cool=Date.now()+5*60_000;
+        if((resp.status===404||resp.status===400||resp.status===410||resp.status===422) && !["kc","kcpro","phone"].includes(e.p) && !e.tools && (resp.status===404||resp.status===410||GONE_RE.test(err.message))){
+          const ce=S.chain.find(x=>x.p===e.p&&x.m===e.m); if(ce){ ce.on=false; ce.gone=String(err.message).slice(0,90); }   /* retired or not a chat model: never pick it again */
+        }
         throw err;
       }
       let first=true, inThink=false, thinkBuf="";
-      for await (const ch of sse(resp)){
+      if(e.tools){   /* built-in tools (browser search) answer in one piece */
+        const j=await resp.json(); const msg=j.choices?.[0]?.message||{}; if(j.model) model=j.model;
+        got=String(msg.content||"").replace(/<think>[\s\S]*?<\/think>/g,""); if(got.trim()) onToken(got.trim());
+      }
+      else for await (const ch of sse(resp)){
         if(first) first=false; clearTimeout(to); to=setTimeout(()=>ctl.abort("timeout"),sp.timeout);
         if(ch.model) model=ch.model;
         if(ch.error) throw new Error(ch.error.message||"stream error");
@@ -2368,6 +2384,7 @@ async function answer(c, want){
       const r = await routeChat(webApi, {vision:false, search:true}, txt=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ if(txt){ if(!gotFirst){gotFirst=true;showStep("Model is responding…");} bEl.innerHTML=md(memStrip(txt)); bEl.classList.add("cursor"); } }); }, ctl.signal);
       cancelAnimationFrame(raf); showStep("Done");
       ai.content = memCapture(r.text);
+      if(!ai.content.trim()) throw Object.assign(new Error("No model answered. Open What was tried below to see what each one said."),{trail:r.meta?.trail});
       ai.meta = {...(r.meta||{}), tool: webTool};
     }
     else if(imagePrompt){ const r=await generateImage(imagePrompt, ctl.signal); ai.image=r.data; ai.prompt=imagePrompt; ai.meta=r.meta; const note=imageNote(r); if(note) ai.content=note; }
@@ -2393,6 +2410,7 @@ async function answer(c, want){
           r=await routeChat(toApi(c.msgs.slice(0,-1),ocr),{vision:false,search:false},paint,ctl.signal);
           r.meta={...r.meta,ocr:true}; } }
       cancelAnimationFrame(raf); const acts=[...(r.text||"").matchAll(new RegExp(ACT_RE.source,"gi"))].slice(0,4).map(m=>({tool:m[1].toLowerCase(),prompt:m[2].trim()})); ai.content=memCapture(r.text); ai.meta=r.meta; if(acts.length){ ai.act=acts[0]; if(acts.length>1) ai.acts=acts; } if(lastSkills.length) ai.skills=lastSkills.slice(); if(mailTo) ai.email={to:mailTo.to};
+      if(!String(ai.content||"").trim() && !acts.length && !ai.image) throw Object.assign(new Error("No model answered. Open What was tried below to see what each one said."),{trail:r.meta?.trail});
     }
   }catch(err){ cancelAnimationFrame(raf); if(err.stopped) c.msgs.pop(); else { ai.error=err.message; ai.trail=err.trail; ai.fix=err.fix; } }
   setBusy(null); c.updated=Date.now(); save(); renderAll();
@@ -2403,6 +2421,8 @@ async function answer(c, want){
     compare:"compare",analyse:"analyse","analyze":"analyse"};
   /* every tool the reply asked for runs, in order (an agent's plan can need a file, then a picture); at most 4, and a Stop ends the run */
   if(ai.act && !W.fromAct){ const FILE=/^(pdf|docx|xlsx|csv|zip|pptx|slides)$/;
+    /* a reply that was only "do this" leaves no words: drop its empty bubble, the tool's own bubble follows */
+    if(!String(ai.content||"").trim() && !ai.image && !ai.file && c.msgs[c.msgs.length-1]===ai){ c.msgs.pop(); renderAll(); }
     /* a plan that drafts the same file step by step only gets the last, finished version */
     const list=(ai.acts||[ai.act]).filter(a=>T[a.tool]).filter((a,i,all)=>!FILE.test(a.tool)||!all.slice(i+1).some(b=>T[b.tool]===T[a.tool])); delete ai.act; delete ai.acts; save();
     for(const a of list){ const n=c.msgs.length; await answer(c,{tool:T[a.tool],prompt:a.prompt,fromAct:true}); if(c.msgs.length===n) break; } }
@@ -2637,7 +2657,7 @@ async function testProvider(p, card){
     if(d.freeFilter && !S.keys[p]?.key) ids=ids.filter(i=>d.freeFilter.test(i));
     else if(d.freeFilter && p==="openrouter") ids=ids.filter(i=>d.freeFilter.test(i));
     const known=new Set(ids); let picked=d.defaults.filter(m=>known.has(m)||!ids.length);
-    if(!picked.length) picked=ids.filter(i=>!/embed|whisper|tts|guard|image|audio|rerank|moderation|diffusion|bge|flux/i.test(i)).slice(0,3);
+    if(!picked.length) picked=ids.filter(i=>!NONCHAT.test(i)&&!/image|audio|bge/i.test(i)).slice(0,3);
     // Some model lists are public, so prove the key (and chat access) with a 1-token request.
     if(picked.length && (key || d.keyless)){
       const v=await fetch(endpoint(p,"/chat/completions"),{method:"POST",headers:authHeaders(p),body:JSON.stringify({model:picked[0],messages:[{role:"user",content:"hi"}],max_tokens:1})});
@@ -3938,7 +3958,7 @@ var homeGoal=false;
 })();
 </script>
 <script src="premium-features.js?v=36"></script><script src="keychat-v28.js?v=1"></script>
-<script src="native.js?v=37"></script>
+<script src="native.js?v=38"></script>
 <script src="local-ai.js?v=2"></script>
 <script src="photo-edit.js?v=2"></script>
 <script src="centres.js?v=5"></script>
@@ -3961,7 +3981,7 @@ var homeGoal=false;
 <script src="connected-apps.js?v=1"></script>
 <script src="kc-glass.js?v=15"></script>
 <script src="kc-files.js?v=1"></script>
-<script src="kc-search.js?v=4"></script>
+<script src="kc-search.js?v=5"></script>
 <script src="kc-cloud.js?v=5"></script>
 <script src="kc-puter.js?v=3"></script>
 <script src="kc-publish.js?v=2"></script>
