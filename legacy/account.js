@@ -34,8 +34,10 @@
   let A = load();
   async function call(action, data) {
     let r, j;
+    const body = Object.assign({ action }, data || {});
+    if (window.kcIdem && !body.idem) body.idem = window.kcIdem(action, data);
     try {
-      r = await fetch(CFG.url, { method: "POST", body: JSON.stringify(Object.assign({ action }, data || {})) });
+      r = await fetch(CFG.url, { method: "POST", body: JSON.stringify(body) });
     } catch (e) {
       throw new Error(navigator.onLine === false ? tr("You're offline. Connect to the internet and try again.") : tr("KC's account server isn't answering right now. Please try again in a minute."));
     }
@@ -774,26 +776,49 @@ async function create(idea) {
       const okB = e.target.closest("[data-pok]"), noB = e.target.closest("[data-pno]");
       if (!okB && !noB) return;
       const id = Number((okB || noB).dataset[okB ? "pok" : "pno"]);
-      if (noB) {
-        const c = (j.claims || []).find((x) => x.id === id) || {};
-        const sure = typeof window.approve === "function" ? await window.approve({ tag: tr("Payments"), who: c.email || "", title: tr("Reject this payment? Pro is switched off for this person."), rows: [[tr("Amount"), money(c.amount, c.currency)]], ok: tr("Yes, reject"), no: tr("Keep it") }) : true;
-        if (!sure) return;
-      }
       const kept = { ...j, claims: j.claims.slice() }, now = { ...j, claims: j.claims.filter((c) => c.id !== id), pending: Math.max(0, (j.pending || 1) - 1) };
       LAST["pay-pending"] = now;
       payBadge(now.pending);
       drawPayments(bd, status, now);
       delete LAST["pay-approved"];
       delete LAST["pay-rejected"];
-      say(okB ? tr("Confirmed. Their full Pro is on.") : tr("Rejected. Pro is off for them."));
-      try {
-        await call(okB ? "approvePayment" : "rejectPayment", { session: A.session, id });
-      } catch (err) {
+      const back = () => {
         LAST["pay-pending"] = kept;
         payBadge(kept.pending);
         if (bd.isConnected) drawPayments(bd, status, kept);
-        say(err.message);
+      };
+      const send = async () => {
+        try {
+          await call(okB ? "approvePayment" : "rejectPayment", { session: A.session, id });
+        } catch (err) {
+          back();
+          say(err.message);
+        }
+      };
+      if (okB) {
+        say(tr("Confirmed. Their full Pro is on."));
+        send();
+        return;
       }
+      if (!window.kcUndoToast) {
+        say(tr("Rejected. Pro is off for them."));
+        send();
+        return;
+      }
+      let undone = false, sent = false;
+      const go = () => {
+        if (undone || sent) return;
+        sent = true;
+        send();
+      };
+      const T = setTimeout(go, 6e3);
+      addEventListener("pagehide", go, { once: true });
+      window.kcUndoToast(tr("Rejected. Pro is off for them."), () => {
+        if (sent) return;
+        undone = true;
+        clearTimeout(T);
+        back();
+      }, 6e3);
     };
   }
   function navBtn(id, label, icon, fn) {

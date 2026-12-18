@@ -43,3 +43,12 @@ r=await call({action:'claimPayment',session:bad,plan:'month'}); ok(!r.ok,'a reje
 { /* the month's confirmed money and the approved list */
   const r=await call({action:'pendingPayments',session:own,status:'approved'});
   ok(r.ok&&r.claims.length>=1&&r.month.some(m=>m.total>0)&&r.pending===0,'Payments agent shows money confirmed this month'); }
+{ /* idempotency: a double tap on pay, or two at the same moment, makes one claim and one licence */
+  const dbl=await signup('dbl@x.com'), key='pay-1797584133000-month';
+  const [a,b]=await Promise.all([call({action:'claimPayment',session:dbl,plan:'month',idem:key}),call({action:'claimPayment',session:dbl,plan:'month',idem:key})]);
+  const c=await call({action:'claimPayment',session:dbl,plan:'month',idem:key});
+  const n=db.prepare("SELECT COUNT(*) n FROM payment_claims WHERE email='dbl@x.com'").get().n, l=db.prepare("SELECT COUNT(*) n FROM licences WHERE email='dbl@x.com'").get().n;
+  ok(a.ok&&b.ok&&c.ok&&a.code===b.code&&b.code===c.code&&n===1&&l===1,'same key twice (even at the same moment) gives one claim, one licence, the same answer');
+  const d=await call({action:'claimPayment',session:dbl,plan:'month',idem:'another-key-000000001'}); ok(!d.ok,'a new key still meets the normal "already claimed" rule');
+  const e=await call({action:'claimPayment',session:cus,plan:'month',idem:key}); ok(!e.ok||e.code!==a.code,'the same key from another account never gets someone else\'s answer');
+  const f=await call({action:'claimPayment',session:dbl,plan:'month',idem:'bad key!'}); ok(!f.ok&&!f.replayed,'a malformed key is ignored, the normal rules apply'); }

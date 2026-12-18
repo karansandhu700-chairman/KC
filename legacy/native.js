@@ -537,9 +537,13 @@
       const save2 = button(savedItem ? "Remove saved reference" : "Save reference", "kc-resource-save", () => {
         const current = readSaved();
         if (savedItem) {
-          if (!confirm("Remove this saved reference from this browser?")) return;
           writeSaved(current.filter((x) => x.id !== item.id));
           render();
+          (window.kcUndoToast || function() {
+          })("Saved reference removed", () => {
+            writeSaved(current);
+            render();
+          });
           return;
         }
         if (current.length >= 100) {
@@ -738,7 +742,30 @@
       render();
       return;
     }
+    if (window.kcSkeleton) list.innerHTML = window.kcSkeleton(7);
     try {
+      await loadCatalogue();
+      render();
+    } catch (err) {
+      status.textContent = err.message + "; reconnect or refresh the app to retry.";
+      list.replaceChildren();
+    }
+  });
+  let catLoad = null;
+  function loadCatalogue() {
+    if (items.length) return Promise.resolve();
+    if (!catLoad) catLoad = fetchCatalogue().catch((e) => {
+      catLoad = null;
+      throw e;
+    });
+    return catLoad;
+  }
+  window.kcWarmSkills = () => loadCatalogue().then(() => {
+    if (!sheet.classList.contains("show")) render();
+  }).catch(() => {
+  });
+  async function fetchCatalogue() {
+    {
       const response = await fetch(new URL("skills/catalog.json", document.baseURI), { cache: "no-store" });
       if (!response.ok) throw new Error("Catalogue unavailable (" + response.status + ")");
       const data = await response.json();
@@ -790,11 +817,7 @@
         o.value = c;
         category.append(o);
       }
-      render();
-    } catch (err) {
-      status.textContent = err.message + "; reconnect or refresh the app to retry.";
-      list.replaceChildren();
     }
-  });
+  }
   nav.append(launch);
 })();

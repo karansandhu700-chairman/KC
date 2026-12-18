@@ -198,7 +198,8 @@ function price(t){
 let CARD=null, PROAI=0; /* null = not asked yet; PROAI = KC Pro AI answers a day, 0 when it is off */
 function accounts(){ const url=window.KC_CONFIG&&window.KC_CONFIG.accountsUrl, me=window.kcAccount&&window.kcAccount.user&&window.kcAccount.user(); return {url:url,me:me}; }
 async function srv(action,extra){ const a=accounts(); if(!a.url) throw new Error("no server");
-  const r=await fetch(a.url,{method:"POST",body:JSON.stringify(Object.assign({action:action,session:a.me&&a.me.session},extra||{}))}); return r.json(); }
+  const body=Object.assign({action:action,session:a.me&&a.me.session},extra||{}); if(window.kcIdem&&!body.idem) body.idem=window.kcIdem(action,extra);
+  const r=await fetch(a.url,{method:"POST",body:JSON.stringify(body)}); return r.json(); }
 /* Plans opens at once with the last known ways to pay, then asks the server once per app launch and
    redraws if anything changed, so a newly switched-on card button shows the first time Plans is opened. */
 function cardCheck(){ if(CARD!==null) return; CARD=false; let c=null;
@@ -319,7 +320,7 @@ async function autoClaim(){
   if(!me||!me.session){ say("Sign in so Pro can turn on for your account"); try{ window.kcAccount&&window.kcAccount.open&&window.kcAccount.open(); }catch(_){} return; }
   claiming=true;
   try{
-    const r=await fetch(url,{method:"POST",body:JSON.stringify({action:"claimPayment",session:me.session,plan:pend.plan,cur:(D.cur||"USD").toLowerCase()})}); const j=await r.json();
+    const r=await fetch(url,{method:"POST",body:JSON.stringify({action:"claimPayment",session:me.session,plan:pend.plan,cur:(D.cur||"USD").toLowerCase(),idem:"pay-"+pend.at+"-"+(pend.plan==="year"?"year":"month")})}); const j=await r.json();
     if(j&&j.ok&&j.code){ const p=await activateCode(j.code); try{ localStorage.removeItem("kc-pay-pending"); }catch(_){} if(p) say("Pro is on. Thank you"); }
     else if(j&&j.error){ try{ localStorage.removeItem("kc-pay-pending"); }catch(_){} say(j.error); }
   }catch(e){}
@@ -364,5 +365,5 @@ document.addEventListener("click",e=>{
 if(location.hash==="#plans") setTimeout(open,0);
 window.addEventListener("hashchange",function(){ if(location.hash==="#plans") open(); });
 
-window.kcPlan={ pro:()=>D.pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:inTrial, trialDaysLeft:trialDaysLeft, trialExpired:trialExpired };
+window.kcPlan={ warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:()=>D.pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:inTrial, trialDaysLeft:trialDaysLeft, trialExpired:trialExpired };
 })();

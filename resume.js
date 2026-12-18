@@ -346,5 +346,5 @@ if(!placeNav()) document.addEventListener("DOMContentLoaded",placeNav);
 nav.onclick=()=>open();
 function open(t){ if(t) tab=t; render(); sheet.classList.add("show"); try{ if(typeof closeSide==="function") closeSide(); }catch(e){} }
 
-window.kcResume={open, data:()=>D, layout, buildPdf, pdfMeasure, canvasMeasure, keywords, matchScore, resumeMarkdown, merge};
+window.kcResume={open, warm:()=>{ if(!sheet.classList.contains("show")) render(); }, data:()=>D, layout, buildPdf, pdfMeasure, canvasMeasure, keywords, matchScore, resumeMarkdown, merge};
 })();

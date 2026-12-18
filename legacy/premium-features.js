@@ -117,7 +117,9 @@
   async function kcCall(action, data) {
     const url = kcUrl(), sess = kcSession();
     if (!url || !sess || !sess.session) throw Error("Sign in to sync");
-    const r = await fetch(url, { method: "POST", body: JSON.stringify(Object.assign({ action, session: sess.session }, data || {})) });
+    const body = Object.assign({ action, session: sess.session }, data || {});
+    if (window.kcIdem && !body.idem) body.idem = window.kcIdem(action, data);
+    const r = await fetch(url, { method: "POST", body: JSON.stringify(body) });
     const j = await r.json();
     if (!j.ok) throw Error(j.error || "Sync error");
     return j;

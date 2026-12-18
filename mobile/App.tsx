@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, Linking, Platform, StyleSheet, Text, View, Pressable } from "react-native";
+import { BackHandler, Linking, Platform, StyleSheet, Text, View, Pressable } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
@@ -17,6 +17,7 @@ import { call } from "./src/api";
 import { enablePush } from "./src/push";
 import { pickPhoto } from "./src/photos";
 import Legal from "./src/Legal";
+import Skeleton from "./src/Skeleton";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 WebBrowser.maybeCompleteAuthSession();
@@ -145,7 +146,7 @@ export default function App() {
           setSupportMultipleWindows={false}
           decelerationRate="normal"
           startInLoadingState
-          renderLoading={() => <View style={s.center}><ActivityIndicator color="#d6b46a" /></View>}
+          renderLoading={() => <Skeleton />}
           applicationNameForUserAgent="KCApp/1"
         />
         {legal ? <Legal doc={legal} onClose={() => setLegal(null)} /> : null}

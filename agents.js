@@ -427,7 +427,8 @@ function renderForm(a){
   const bk=mk("button","kca-btn",t("Back")); bk.type="button"; bk.onclick=renderList;
   row.append(sv,bk);
   if(!isNew){ const del=mk("button","kca-btn",t("Delete")); del.type="button"; del.style.color="#d6336c";
-    del.onclick=()=>{ if(!confirm(t("Delete this agent?"))) return; S.agents=st().filter(x=>x.id!==a.id); persist(); renderList(); }; row.appendChild(del); }
+    del.onclick=()=>{ const prev=st().slice(); S.agents=prev.filter(x=>x.id!==a.id); persist(); renderList();
+      (window.kcUndoToast||function(){})(t("Agent deleted"),()=>{ S.agents=prev; persist(); renderList(); }); }; row.appendChild(del); }
   f.appendChild(row); b.appendChild(f); nm.focus();
 }
 
