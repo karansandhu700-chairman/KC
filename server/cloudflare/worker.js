@@ -579,9 +579,17 @@ const AI_PROVIDERS = {
   openrouter: { base: "https://openrouter.ai/api/v1", envKey: "OPENROUTER_KEY" },
   cerebras: { base: "https://api.cerebras.ai/v1", envKey: "CEREBRAS_KEY" },
 };
-const KC_BACKUP_LIMIT = 20;  /* backup answers per signed-in user per day (the free Workers AI allowance is shared by everyone) */
-const KC_ANON_LIMIT = 5;     /* anonymous (not signed in) backup answers per IP per day */
+const KC_BACKUP_LIMIT = 300; /* KC answers per signed-in user per day; the owner has no limit */
+const KC_ANON_LIMIT = 30;    /* answers per day per network for people not signed in yet */
 const KC_BACKUP_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
+const KC_SPARE_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";   /* answers when the main model is busy or fails */
+/* Seconds until the daily limits reset (midnight UTC), sent as Retry-After so the app stops asking until then. */
+const untilMidnight = () => { const n = new Date(); return Math.max(60, Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n) / 1000)); };
+/* Run KC's main model, and the spare one if the main one fails. */
+async function runKC(env, msgs, max_tokens) {
+  try { return { res: await env.AI.run(KC_BACKUP_MODEL, { messages: msgs, stream: true, max_tokens }), model: KC_BACKUP_MODEL }; }
+  catch (e) { return { res: await env.AI.run(KC_SPARE_MODEL, { messages: msgs, stream: true, max_tokens }), model: KC_SPARE_MODEL }; }
+}
 
 /* Workers AI streams {"response":"..."} lines; KC's app reads the OpenAI chat format. Convert, and pass through
    anything that is already in OpenAI format. */
@@ -766,7 +774,7 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders) {
   const ip = req.headers.get("CF-Connecting-IP") || "unknown";
   const ipKey = "anon:" + ip;
   const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='kc'").bind(ipKey, day).first())?.requests || 0;
-  if (used >= KC_ANON_LIMIT) return out({ ok: false, error: "You've used your free tries today. Sign up for more — it's free and takes 10 seconds." }, 429);
+  if (used >= KC_ANON_LIMIT) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
   const msgs = (Array.isArray(q.body?.messages) ? q.body.messages : []).map(m => ({
     role: m.role === "assistant" || m.role === "system" ? m.role : "user",
     content: typeof m.content === "string" ? m.content : Array.isArray(m.content) ? m.content.filter(x => x && x.type === "text").map(x => x.text).join("\n") : ""
@@ -774,16 +782,16 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders) {
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
   let res;
   /* Code's Build mode asks for longer answers so a whole file fits; capped to keep the free allowance going. */
-  try { res = await env.AI.run(KC_BACKUP_MODEL, { messages: msgs, stream: true, max_tokens: backupTokens(q, 800, 1500) }); }
+  try { res = await runKC(env, msgs, backupTokens(q, 800, 1500)); }
   catch (e) { return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
   await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'kc',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(ipKey, day).run();
-  return new Response(toOpenAIStream(res, KC_BACKUP_MODEL), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
+  return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
 
 async function kcBackup(q, env, u, day, out, corsHeaders) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
   const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='kc'").bind(u.email, day).first())?.requests || 0;
-  if (used >= KC_BACKUP_LIMIT) return out({ ok: false, error: "KC's backup AI has answered " + KC_BACKUP_LIMIT + " times for you today. The free servers usually free up in a few minutes; try again soon." }, 429);
+  if (used >= KC_BACKUP_LIMIT && !isOwner(env, u.email)) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's " + KC_BACKUP_LIMIT + " free KC answers. They come back at midnight UTC." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
   /* text only, last 12 turns, capped size: keeps the shared free allowance going further */
   const msgs = (Array.isArray(q.body?.messages) ? q.body.messages : []).map(m => ({
     role: m.role === "assistant" || m.role === "system" ? m.role : "user",
@@ -791,10 +799,10 @@ async function kcBackup(q, env, u, day, out, corsHeaders) {
   })).filter(m => m.content).slice(-12).map(m => ({ ...m, content: m.content.slice(0, 12000) }));
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
   let res;
-  try { res = await env.AI.run(KC_BACKUP_MODEL, { messages: msgs, stream: true, max_tokens: backupTokens(q, 1200, 3000) }); }
-  catch (e) { return out({ ok: false, error: "KC's backup AI is busy too: " + String(e && e.message || e).slice(0, 120) }, 503); }
+  try { res = await runKC(env, msgs, backupTokens(q, 1200, 3000)); }
+  catch (e) { return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
   await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'kc',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(u.email, day).run();
-  return new Response(toOpenAIStream(res, KC_BACKUP_MODEL), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
+  return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
 
 async function aiProxy(req, env, corsHeaders) {

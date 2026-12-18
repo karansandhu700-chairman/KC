@@ -154,7 +154,7 @@ html body .popm button small{color:var(--kc-muted)!important}
 html body .popm button:active{background:color-mix(in srgb,var(--kc-indigo) 9%,transparent)!important}
 html body .popm button.on{background:color-mix(in srgb,var(--kc-indigo) 10%,transparent)!important}
 html body .popm button.on b::after{content:"  On"!important;font-size:11.5px;font-weight:600;color:var(--kc-indigo);padding-left:6px}
-html body .msg .err.kc-err,html body .msg .err{color:var(--kc-ink)!important;border:1px solid color-mix(in srgb,var(--kc-saffron) 45%,transparent)!important;background:color-mix(in srgb,var(--kc-saffron) 10%,rgba(255,255,255,.6))!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);border-radius:18px!important;padding:12px 14px!important;font-size:15px!important;line-height:1.5}
+html body .msg .err.kc-err,html body .msg .err{color:var(--kc-ink)!important;border:1px solid color-mix(in srgb,var(--kc-saffron) 45%,transparent)!important;background:color-mix(in srgb,var(--kc-saffron) 12%,var(--kc-glass-strong))!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);border-radius:18px!important;padding:12px 14px!important;font-size:15px!important;line-height:1.5}
 .kc-errd{margin-top:6px;font-size:12.5px;color:var(--kc-muted);word-break:break-word}
 .kc-errd summary{cursor:pointer;color:var(--kc-muted);font-size:12.5px;list-style:none}
 .kc-errd summary::-webkit-details-marker{display:none}
@@ -164,6 +164,7 @@ html body .msg .fixit{background:var(--kc-glass)!important;border:1px solid var(
 html body .msg .fixit p{width:100%;margin:0 0 2px!important;color:var(--kc-ink)!important;font-size:14.5px!important}
 html body .msg .fixit .btn{border-radius:999px!important;margin:0!important;background:rgba(255,255,255,.7)!important;color:var(--kc-ink)!important;border:1px solid var(--kc-edge)!important;padding:9px 15px!important;font-size:14px!important}
 html body .msg .fixit .btn[data-regen]{order:-1;background:var(--kc-indigo)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 6px 16px color-mix(in srgb,var(--kc-indigo) 35%,transparent)!important}
+html body .msg .fixit .btn[data-kcsignup]{order:-1;background:linear-gradient(100deg,#b8913f,#d6b46a 50%,#f0d48f)!important;color:#1a1408!important;font-weight:700!important;border-color:transparent!important;box-shadow:0 8px 22px -8px rgba(214,180,106,.6)!important;padding:10px 18px!important}
 html body .msg .aschat{display:inline-flex;align-items:center;margin:10px 0 2px;padding:8px 14px;border-radius:999px;background:var(--kc-glass);border:1px solid var(--kc-edge);-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);color:var(--kc-ink);font-size:14px;text-decoration:none}
 html body .msg .trail summary{color:var(--kc-muted)}
 html body .msg .fixit.kc-puter .btn[data-kcputer],html body .msg .btn.kc-puter-edit{background:var(--kc-indigo)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 6px 16px color-mix(in srgb,var(--kc-indigo) 35%,transparent)!important;border-radius:999px!important;padding:10px 18px!important}

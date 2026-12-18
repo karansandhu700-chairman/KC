@@ -3,7 +3,7 @@
 <head><script src="legacy/polyfills.js"></script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=2"></script>
-<script src="legacy/i18n.js?v=30"></script>
+<script src="legacy/i18n.js?v=31"></script>
 <script src="legacy/kc-config.js?v=2"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <meta charset="utf-8">
@@ -5206,7 +5206,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 </style>
 <link rel="stylesheet" href="keychat-v28.css?v=1">
 <link rel="stylesheet" href="native.css?v=37">
-<link rel="stylesheet" href="kc-glass.css?v=24">
+<link rel="stylesheet" href="kc-glass.css?v=25">
 <link rel="stylesheet" href="kc-luxe.css?v=1">
 <link rel="stylesheet" href="kc-p0.css?v=1">
 <style>.kc-premium-tools {
@@ -6148,7 +6148,7 @@ async function errText(r) {
   var _a2;
   try {
     const j = await r.json();
-    return ((_a2 = j.error) == null ? void 0 : _a2.message) || j.message || j.detail || JSON.stringify(j).slice(0, 140);
+    return (typeof j.error === "string" ? j.error : (_a2 = j.error) == null ? void 0 : _a2.message) || j.message || j.detail || JSON.stringify(j).slice(0, 140);
   } catch (e) {
     return r.statusText || "";
   }
@@ -6346,7 +6346,11 @@ async function routeChat(messages, opts, onToken, signal) {
             }
             s.cool = Date.now() + Math.min(6e4, ra > 0 ? ra * 1e3 : 15e3);
             if (ra > 600) S.pcool[e.p] = Date.now() + Math.min(ra, 3600) * 1e3;
-            else if (/per.?network|shared|global.?limit/i.test(err.message)) S.pcool[e.p] = Date.now() + Math.max((ra || 45) * 1e3, 3e4);
+            if (e.p === "kc" && /today/i.test(err.message)) {
+              const left = ra > 600 ? ra * 1e3 : Date.UTC((/* @__PURE__ */ new Date()).getUTCFullYear(), (/* @__PURE__ */ new Date()).getUTCMonth(), (/* @__PURE__ */ new Date()).getUTCDate() + 1) - Date.now();
+              S.pcool.kc = Date.now() + Math.min(left, 36e5);
+              S.kcLimit = { until: Date.now() + left, why: err.message };
+            } else if (/per.?network|shared|global.?limit/i.test(err.message)) S.pcool[e.p] = Date.now() + Math.max((ra || 45) * 1e3, 3e4);
           } else if (retryable(resp.status)) s.cool = Date.now() + COOLDOWN_MS;
           else if (resp.status === 401 || resp.status === 403) s.cool = Date.now() + 10 * 6e4;
           else s.cool = Date.now() + 5 * 6e4;
@@ -6481,6 +6485,8 @@ async function routeChat(messages, opts, onToken, signal) {
     if (rejMine.length) parts.push(`${joinList(rejMine)} refused the key you saved`);
     if (rejFree.length) parts.push(`${joinList(rejFree)} turned the request away, which usually means it now wants a key`);
     if (wasBusy) parts.push("some models were busy");
+    const kcLimit = bad.find((t) => t.p === "kc" && code(t) === 429 && /today/i.test(t.why || "")) || (S.kcLimit && S.kcLimit.until > Date.now() && (kcSession() ? !/account/i.test(S.kcLimit.why) : /account/i.test(S.kcLimit.why)) ? S.kcLimit : null);
+    if (kcLimit) throw Object.assign(new Error(String(kcLimit.why).replace(/^429\s*/, "")), { trail, fix: kcSession() ? "" : "signup" });
     let msg;
     if (!parts.length) msg = "No model answered. Open What was tried below to see what each one said.";
     else if (parts.length === 1 && wasBusy) msg = "Every free model I tried is busy, even after waiting. The no-key models are shared by everyone, so this happens most at peak times.";
@@ -6808,7 +6814,7 @@ function msgHtml(m, i, last) {
     return `<div class="msg user">${att ? `<div class="atts">${att}</div>` : ""}${m.content ? `<div class="b">${esc(m.content)}</div>` : ""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button><button data-fork="${i}" aria-label="Fork" title="Branch conversation">${I.fork}</button></div></div>`;
   }
   let body;
-  if (m.error) body = `<div class="err">${esc(m.error)}</div>${m.fix === "key" && window.kcPhone && !kcPhone.ready ? `<div class="fixit"><p>The free shared servers are busy or blocking requests right now. <b>KC's own model</b> runs on this phone with no server and no key, so it always answers: a one-time ${(kcPhone.SIZES[kcPhone.size] || {}).mb || 1426} MB download, then it works offline.</p><button class="btn" data-phoneget type="button">Use KC's own model</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.fix === "key" && ((_a2 = window.kcPhone) == null ? void 0 : _a2.ready) ? `<div class="fixit"><p>KC's own model is on this phone. Try again and it will answer if the free servers are still busy. A free key of your own stops this happening.</p><button class="btn" data-regen type="button">Try again</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button></div>` : ""}${m.fix === "key" && !window.kcPhone ? `<div class="fixit"><p>A free key of your own fixes this for good: it is yours alone, so nobody else can use it up. KC never adds a charge on top of it &mdash; you pay the provider directly, or nothing at all on their free tier.</p><p class="fixit-h">Free, no card needed: <b>Groq</b>, <b>Google Gemini</b>, <b>Cerebras</b>.</p><button class="btn" data-settings type="button">Add a free key</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.trail && m.trail.length ? `<details class="trail" open><summary>What was tried</summary>${m.trail.map((t) => {
+  if (m.error) body = `<div class="err">${esc(m.error)}</div>${m.fix === "signup" && window.kcAccount ? `<div class="fixit"><button class="btn" data-kcsignup type="button">${esc(window.kcI18n ? kcI18n.t("Create a free account") : "Create a free account")}</button></div>` : ""}${m.fix === "key" && window.kcPhone && !kcPhone.ready ? `<div class="fixit"><p>The free shared servers are busy or blocking requests right now. <b>KC's own model</b> runs on this phone with no server and no key, so it always answers: a one-time ${(kcPhone.SIZES[kcPhone.size] || {}).mb || 1426} MB download, then it works offline.</p><button class="btn" data-phoneget type="button">Use KC's own model</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.fix === "key" && ((_a2 = window.kcPhone) == null ? void 0 : _a2.ready) ? `<div class="fixit"><p>KC's own model is on this phone. Try again and it will answer if the free servers are still busy. A free key of your own stops this happening.</p><button class="btn" data-regen type="button">Try again</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button></div>` : ""}${m.fix === "key" && !window.kcPhone ? `<div class="fixit"><p>A free key of your own fixes this for good: it is yours alone, so nobody else can use it up. KC never adds a charge on top of it &mdash; you pay the provider directly, or nothing at all on their free tier.</p><p class="fixit-h">Free, no card needed: <b>Groq</b>, <b>Google Gemini</b>, <b>Cerebras</b>.</p><button class="btn" data-settings type="button">Add a free key</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.trail && m.trail.length ? `<details class="trail" open><summary>What was tried</summary>${m.trail.map((t) => {
     var _a3;
     return `<div>\u2717 ${esc(((_a3 = PROVIDERS[t.p]) == null ? void 0 : _a3.name) || t.p)} \xB7 ${esc(t.m)} \xB7 ${esc(t.why || "")}</div>`;
   }).join("")}</details>` : ""}`;
@@ -8816,6 +8822,14 @@ document.addEventListener("click", async (e) => {
     const c = curChat();
     const m = c == null ? void 0 : c.msgs[+rt.dataset.rate];
     if (m) brainRate(m, +rt.dataset.dir);
+    return;
+  }
+  if (t.closest("[data-kcsignup]")) {
+    e.preventDefault();
+    try {
+      kcAccount.open();
+    } catch (_) {
+    }
     return;
   }
   if (t.closest("[data-regen]")) {
@@ -11753,7 +11767,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-search.js?v=5"></script>
 <script src="legacy/kc-native.js?v=2"></script>
 <script src="legacy/kc-cloud.js?v=5"></script>
-<script src="legacy/kc-puter.js?v=3"></script>
+<script src="legacy/kc-puter.js?v=4"></script>
 <script src="legacy/kc-publish.js?v=2"></script>
 <script src="legacy/kc-apprun.js?v=1"></script>
 <script src="legacy/kc-tempchat.js?v=4"></script>
