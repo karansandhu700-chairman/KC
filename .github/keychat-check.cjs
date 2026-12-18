@@ -150,7 +150,7 @@ const assert = require("node:assert/strict");
     const offenders=d.items.filter(x=>banned.test(x.name+" "+x.summary+" "+(x.section||""))||bannedHost.test(x.repository));
     assert.equal(offenders.length,0,"piracy-adjacent entries in the directory: "+offenders.slice(0,3).map(x=>x.name).join(", "));
     const cats=new Set(d.items.map(x=>x.category));
-    for(const c of cats) assert.ok(["AI","Privacy & security","Learning","Linux & self-hosting","Mobile"].includes(c),"unexpected section shipped: "+c);
+    for(const c of cats) assert.ok(["AI","Privacy & security","Learning","Linux & self-hosting","Mobile","Developer tools","Image & design","Text & writing","Files & PDF","Internet tools","Social media tools","Video tools","Everyday life"].includes(c),"unexpected section shipped: "+c);
     assert.ok(d.items.every(x=>x.installable===false),"a link was marked installable");
     assert.ok(d.items.every(x=>/^https:\/\//.test(x.repository)),"a link is not https");
     // It must not be precached: it is a list of websites and is useless offline.

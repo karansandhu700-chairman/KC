@@ -2407,6 +2407,7 @@ async function answer(c, want){
     else{
       const vision=c.msgs.some(m=>(m.att||[]).some(a=>a.kind==="img"&&a.data));
       try{ await Promise.race([libPrime(c.msgs.slice(0,-1)),new Promise(r=>setTimeout(r,2500))]); }catch(_){ libAuto=null; }
+      try{ await Promise.race([dirPrime(c.msgs.slice(0,-1)),new Promise(r=>setTimeout(r,3000))]); }catch(_){ dirAuto=null; }
       const api=toApi(c.msgs.slice(0,-1)), lastQ=c.msgs.slice(0,-1).reverse().find(m=>m.role==="user")?.content||"";
       /* An email request: have the model write a ready-to-send email, then offer the phone's mail app. */
       const mailTo=window.KCTools?.emailOf?.(lastQ)||null;
@@ -3651,6 +3652,26 @@ async function libPrime(msgs){
   let t=LIBTXT.get(best.x.id); if(!t){ const r=await fetch(new URL(best.x.lib,document.baseURI)); if(!r.ok) return; t=await r.text(); LIBTXT.set(best.x.id,t); }
   libAuto={name:best.x.name,licence:best.x.licence||"",text:t.replace(/^---[\s\S]*?---\s*/,"").slice(0,12000)};
 }
+/* Tool finder: when someone asks for a tool, app, site or extension, KC looks in its own link directory
+   (FMHY and other lists, skills/directory.json) and gives the model real links, so it does not invent any. */
+const DSYN={photo:"image",photos:"image",picture:"image",pictures:"image",pic:"image",pics:"image",img:"image",images:"image",bg:"background",vid:"video",videos:"video",doc:"document",docs:"document",phone:"mobile",android:"mobile",iphone:"mobile",ios:"mobile",cheap:"deal",cheapest:"deal",deals:"deal",notes:"note"};
+const dirWords=t=>libWords(t).map(w=>DSYN[w]||w).map(w=>w.length>4?w.replace(/(ation|ing|al|er|es|ed|e|s)$/,""):w);
+const DIR_ASK=/\b(tools?|apps?|sites?|websites?|extensions?|alternatives?|software|programs?|platforms?|services?|resources?|editors?|converters?|generators?|managers?|players?|readers?|trackers?|clients?|builders?|makers?|recommend\w*)\b/i;
+let DIR=null, dirAuto=null;
+async function dirPrime(msgs){
+  dirAuto=null; if(S.dirAuto===false) return;
+  const last=[...msgs].reverse().find(m=>m.role==="user"), q=String(last?.content||"");
+  if(q.trim().length<8||!DIR_ASK.test(q)) return;
+  if(!DIR){ const r=await fetch(new URL("skills/directory.json",document.baseURI)); if(!r.ok) return; const d=await r.json();
+    const items=(d.items||[]).filter(x=>/^https:\/\//.test(x.repository||"")&&!/^(guide|guides|resources?|github|gitlab|discord|note|notes|mirror|subreddit|wiki|docs|website|extension|android|ios|windows|mac|linux|telegram|matrix|forum|twitter|x|reddit|addon|add-on|app|tutorial|video|readme)$/i.test(String(x.name).trim())), DF=new Map();
+    const L=items.map(x=>{ const n=new Set(dirWords(x.name)), sec=new Set(dirWords((x.section||"")+" "+(x.category||""))), b=new Set(dirWords(x.summary||"")); for(const w of new Set([...n,...sec,...b])) DF.set(w,(DF.get(w)||0)+1); return {x,n,sec,b}; });
+    DIR={L,idf:w=>Math.log(items.length/(1+(DF.get(w)||0)))}; }
+  const W=[...new Set(dirWords(q))].filter(w=>!/^(tool|app|site|websit|extension|alternativ|softwar|program|platform|servic|resourc|free|onlin|good|top|recommend|best|find)$/.test(w));
+  if(!W.length) return;
+  const sc=DIR.L.map(e=>{ let s=0,hit=0,sh=0; for(const w of W){ if(e.sec.has(w)){ s+=2*DIR.idf(w); hit++; sh++; } else if(e.n.has(w)){ s+=1.5*DIR.idf(w); hit++; } else if(e.b.has(w)){ s+=DIR.idf(w); hit++; } } return {x:e.x,s,hit,sh,tops:sh>0||W.some(w=>e.n.has(w))}; })
+    .filter(o=>(o.hit>=Math.min(2,W.length)||o.sh>0)&&o.s>=6&&o.tops).sort((a,b)=>b.s-a.s).slice(0,8);
+  if(sc.length) dirAuto=sc.map(o=>"- "+o.x.name+" ("+o.x.repository+"): "+(o.x.summary||o.x.section||"")).join("\n");
+}
 function chiefSystem(msgs){ const parts=[], off=curChat()?.plugOff||[];
   const picked=pickSkills(plugs().filter(p=>p.on&&!off.includes(p.id)),msgs); lastSkills=picked.map(p=>p.name);
   for(const C of picked){ const base=C.pkg+"/", skill=C.files[base+"SKILL.md"]; if(skill){
@@ -3666,6 +3687,7 @@ function chiefSystem(msgs){ const parts=[], off=curChat()?.plugOff||[];
   parts.push(SHARPEN); const lr=lengthRule(); if(lr) parts.push(lr); parts.push(MEM_RULE); parts.push(TOOL_RULE);
   /* rules from charts, study mode and connected apps go last, next to the request, where small models follow them */
   if(window.kcExtraRules) for(const f of kcExtraRules){ try{ const r=f(curChat()); if(r) parts.push(r); }catch(_){} }
+  if(dirAuto) parts.push("TOOL LINKS: The user is asking for a tool, site or app. KC's own directory (collected from FMHY and other public lists; other people's sites, not checked by KC) has these:\n"+dirAuto+"\nRecommend 3 to 5 of these that fit the request, each with its link exactly as written above and one line on what it does. Do not add links that are not in this list. If none fit, say KC's list has nothing for this and answer without links.");
   parts.push(LANG_RULE); return parts.join("\n\n"); }
 /* KC is for everyone: answer in the language the user writes in, whatever it is. */
 const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their latest message in, and in the same script (Arabic in Arabic script, Hinglish in Latin letters, and so on). If they mix languages, mirror their mix. Switch only when they ask you to. Files, emails and documents you write follow the same rule unless the user names another language.";
