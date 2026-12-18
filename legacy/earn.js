@@ -379,14 +379,23 @@ ${link(p.link)}</div>` : ""}${up ? `<div class="box"><b>UPI link</b>
     },
     delOffer(b) {
       const o = offer(b.dataset.id);
-      if (o && confirm('Delete offer "' + o.name + '"?')) {
-        D.offers = D.offers.filter((x) => x.id !== o.id);
-        D.leads.forEach((l) => {
-          if (l.offerId === o.id) l.offerId = "";
+      if (!o) return;
+      const prev = D.offers.slice(), linked = D.leads.filter((l) => l.offerId === o.id);
+      D.offers = prev.filter((x) => x.id !== o.id);
+      linked.forEach((l) => {
+        l.offerId = "";
+      });
+      save();
+      render();
+      (window.kcUndoToast || function() {
+      })("Offer deleted", () => {
+        D.offers = prev;
+        linked.forEach((l) => {
+          l.offerId = o.id;
         });
         save();
         render();
-      }
+      });
     },
     addLead() {
       const n = val("eaLName");
@@ -397,12 +406,19 @@ ${link(p.link)}</div>` : ""}${up ? `<div class="box"><b>UPI link</b>
     },
     delLead(b) {
       const l = lead(b.dataset.id);
-      if (l && confirm('Delete lead "' + l.name + '"? Its invoices stay.')) {
-        D.leads = D.leads.filter((x) => x.id !== l.id);
-        delete drafts[l.id];
+      if (!l) return;
+      const prev = D.leads.slice(), dr = drafts[l.id];
+      D.leads = prev.filter((x) => x.id !== l.id);
+      delete drafts[l.id];
+      save();
+      render();
+      (window.kcUndoToast || function() {
+      })("Lead deleted. Its invoices stay.", () => {
+        D.leads = prev;
+        if (dr) drafts[l.id] = dr;
         save();
         render();
-      }
+      });
     },
     draft(b) {
       draft(b.dataset.id, b.dataset.kind);
@@ -458,11 +474,17 @@ ${link(p.link)}</div>` : ""}${up ? `<div class="box"><b>UPI link</b>
     },
     delInv(b) {
       const i = D.invoices.find((x) => x.id === b.dataset.id);
-      if (i && confirm("Delete invoice " + i.no + "?")) {
-        D.invoices = D.invoices.filter((x) => x.id !== i.id);
+      if (!i) return;
+      const prev = D.invoices.slice();
+      D.invoices = prev.filter((x) => x.id !== i.id);
+      save();
+      render();
+      (window.kcUndoToast || function() {
+      })("Invoice " + i.no + " deleted", () => {
+        D.invoices = prev;
         save();
         render();
-      }
+      });
     },
     saveProfile() {
       D.profile = { name: val("eaPName"), pay: val("eaPPay"), link: val("eaPLink"), upi: val("eaPUpi"), tax: val("eaPTax"), cur: (D.profile || {}).cur };

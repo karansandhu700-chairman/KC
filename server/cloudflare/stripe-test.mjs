@@ -8,7 +8,7 @@ const kp=await C.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sig
 const ORIGIN='https://karansandhu700-chairman.github.io', WH='whsec_test123';
 const env={DB:{prepare:stmt,batch:async(s)=>Promise.all(s.map(x=>x.run()))},SECRET:'s3cret',OWNER_EMAIL:'owner@example.com',ORIGINS:ORIGIN,LIC_PRIVATE_KEY:JSON.stringify(await C.subtle.exportKey('jwk',kp.privateKey))};
 const sent=[]; const realFetch=globalThis.fetch;
-globalThis.fetch=async(u,o)=>{ if(String(u).startsWith('https://api.stripe.com')){ const p=new URLSearchParams(o.body); sent.push({u:String(u),p,auth:o.headers.Authorization});
+globalThis.fetch=async(u,o)=>{ if(String(u).startsWith('https://api.stripe.com')){ const p=new URLSearchParams(o.body); sent.push({u:String(u),p,auth:o.headers.Authorization,idem:o.headers['Idempotency-Key']});
   return new Response(JSON.stringify({url:String(u).includes('billing_portal')?'https://billing.stripe.com/p/session/x':'https://checkout.stripe.com/c/pay/cs_1'}),{status:200}); } return realFetch(u,o); };
 const call=async(o)=>{const r=await W.fetch(new Request('https://w/',{method:'POST',headers:{Origin:ORIGIN},body:JSON.stringify(o)}),env);return r.json();};
 const hook=async(ev,{forge=false,old=false}={})=>{ const body=JSON.stringify(ev), t=Math.floor(Date.now()/1000)-(old?600:0);
@@ -61,3 +61,7 @@ r=await call({action:'billingPortal',session:ses,origin:ORIGIN}); ok(r.ok&&/bill
 await call({action:'checkout',session:ses,plan:'month'}); ok(sent.at(-1).p.get('customer')==='cus_9','buying again reuses the same Stripe customer');
 const other=(await call({action:'signup',email:'other@x.com',password:'Blue-river-77'})).session;
 r=await call({action:'billingPortal',session:other}); ok(!r.ok,'someone without a subscription gets a clear message, not another person\'s page');
+{ /* a double tap on "Pay by card" makes one Stripe checkout: KC replays its answer, and Stripe gets the same key too */
+  const before=sent.length;
+  const [a,b]=await Promise.all([call({action:'checkout',session:ses,plan:'year',origin:ORIGIN,idem:'tap-0123456789abcdef'}),call({action:'checkout',session:ses,plan:'year',origin:ORIGIN,idem:'tap-0123456789abcdef'})]);
+  ok(a.ok&&b.ok&&a.url===b.url&&sent.length-before===1&&/^kc-checkout-.+-tap-0123456789abcdef$/.test(sent.at(-1).idem||''),'double tap on pay: one Stripe checkout, sent with an idempotency key'); }

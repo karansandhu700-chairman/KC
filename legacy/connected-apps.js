@@ -357,10 +357,16 @@
     }
     const d = g("[data-del]");
     if (d) {
-      if (!confirm(tr("Remove this app from KC?"))) return;
-      st().apps = list().filter((x) => x.id !== d.dataset.del);
+      const prev = list().slice();
+      st().apps = prev.filter((x) => x.id !== d.dataset.del);
       persist();
       home();
+      (window.kcUndoToast || function() {
+      })(tr("App removed from KC"), () => {
+        st().apps = prev;
+        persist();
+        home();
+      });
     }
   }
   function open() {

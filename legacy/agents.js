@@ -562,10 +562,16 @@ After the last step:
       del.type = "button";
       del.style.color = "#d6336c";
       del.onclick = () => {
-        if (!confirm(t("Delete this agent?"))) return;
-        S.agents = st().filter((x) => x.id !== a.id);
+        const prev = st().slice();
+        S.agents = prev.filter((x) => x.id !== a.id);
         persist();
         renderList();
+        (window.kcUndoToast || function() {
+        })(t("Agent deleted"), () => {
+          S.agents = prev;
+          persist();
+          renderList();
+        });
       };
       row.appendChild(del);
     }

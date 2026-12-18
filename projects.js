@@ -145,9 +145,10 @@ function onClick(e){
   else if(k==="new"){ const p={id:nid(),name:tr("New project"),instructions:"",files:[],created:Date.now()}; list().unshift(p); persist(); detail(p.id); setTimeout(()=>{ const n=el.querySelector("#pjName"); if(n){ n.focus(); n.select(); } },30); }
   else if(k==="add") el.querySelector("input[type=file]").click();
   else if(k==="chat") newChatIn(openId);
-  else if(k==="del"){ const p=byId(openId); if(!p) return; if(!confirm(tr("Delete this project? Its chats are kept and move to Unfiled."))) return;
-    for(const c of (st().chats||[])) if(c.projectId===p.id){ delete c.projectId; c.project=""; }
-    st().projects=list().filter(x=>x.id!==p.id); persist(); try{ renderList(); }catch(_){} home(); }
+  else if(k==="del"){ const p=byId(openId); if(!p) return; const prev=list().slice(), moved=(st().chats||[]).filter(c=>c.projectId===p.id).map(c=>[c,c.project]);
+    for(const [c] of moved){ delete c.projectId; c.project=""; }
+    st().projects=prev.filter(x=>x.id!==p.id); persist(); try{ renderList(); }catch(_){} home();
+    (window.kcUndoToast||function(){})(tr("Project deleted. Its chats moved to Unfiled."),()=>{ st().projects=prev; for(const [c,name] of moved){ c.projectId=p.id; c.project=name; } persist(); try{ renderList(); }catch(_){} home(); }); }
 }
 function newChatIn(id){
   const p=byId(id); if(!p) return; close();

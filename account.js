@@ -24,7 +24,8 @@ let A=load();
 async function call(action,data){
   /* A plain-text body keeps this a "simple" request, which Apps Script answers without a CORS preflight. */
   let r,j;
-  try{ r=await fetch(CFG.url,{method:"POST",body:JSON.stringify(Object.assign({action:action},data||{}))}); }
+  const body=Object.assign({action:action},data||{}); if(window.kcIdem&&!body.idem) body.idem=window.kcIdem(action,data);
+  try{ r=await fetch(CFG.url,{method:"POST",body:JSON.stringify(body)}); }
   /* Only blame the internet when the phone really is offline; otherwise it's our server. */
   catch(e){ throw new Error(navigator.onLine===false?tr("You're offline. Connect to the internet and try again."):tr("KC's account server isn't answering right now. Please try again in a minute.")); }
   try{ j=await r.json(); }catch(e){ throw new Error(tr("KC's server didn't answer properly. Please try again in a minute.")); }
@@ -445,15 +446,18 @@ function drawPayments(bd,status,j){
     const t=e.target.closest("[data-ptab]"); if(t){ openPayments(t.dataset.ptab); return; }
     const okB=e.target.closest("[data-pok]"), noB=e.target.closest("[data-pno]"); if(!okB&&!noB) return;
     const id=Number((okB||noB).dataset[okB?"pok":"pno"]);
-    if(noB){ const c=(j.claims||[]).find(x=>x.id===id)||{};
-      const sure=typeof window.approve==="function"?await window.approve({tag:tr("Payments"),who:c.email||"",title:tr("Reject this payment? Pro is switched off for this person."),rows:[[tr("Amount"),money(c.amount,c.currency)]],ok:tr("Yes, reject"),no:tr("Keep it")}):true; if(!sure) return; }
     /* optimistic: the card leaves at once; if the server says no, it comes back */
     const kept={...j,claims:j.claims.slice()}, now={...j,claims:j.claims.filter(c=>c.id!==id),pending:Math.max(0,(j.pending||1)-1)};
     LAST["pay-pending"]=now; payBadge(now.pending); drawPayments(bd,status,now);
     delete LAST["pay-approved"]; delete LAST["pay-rejected"];
-    say(okB?tr("Confirmed. Their full Pro is on."):tr("Rejected. Pro is off for them."));
-    try{ await call(okB?"approvePayment":"rejectPayment",{session:A.session,id:id}); }
-    catch(err){ LAST["pay-pending"]=kept; payBadge(kept.pending); if(bd.isConnected) drawPayments(bd,status,kept); say(err.message); }
+    const back=()=>{ LAST["pay-pending"]=kept; payBadge(kept.pending); if(bd.isConnected) drawPayments(bd,status,kept); };
+    const send=async()=>{ try{ await call(okB?"approvePayment":"rejectPayment",{session:A.session,id:id}); }catch(err){ back(); say(err.message); } };
+    if(okB){ say(tr("Confirmed. Their full Pro is on.")); send(); return; }
+    /* Reject: no "are you sure?" box. The card leaves with Undo; the server is told only when Undo has run out. */
+    if(!window.kcUndoToast){ say(tr("Rejected. Pro is off for them.")); send(); return; }
+    let undone=false, sent=false; const go=()=>{ if(undone||sent) return; sent=true; send(); };
+    const T=setTimeout(go,6000); addEventListener("pagehide",go,{once:true}); /* closing KC still sends it */
+    window.kcUndoToast(tr("Rejected. Pro is off for them."),()=>{ if(sent) return; undone=true; clearTimeout(T); back(); },6000);
   };
 }
 function navBtn(id,label,icon,fn){

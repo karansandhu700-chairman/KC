@@ -702,5 +702,7 @@ textarea.rs-f{min-height:70px;resize:vertical}
     } catch (e) {
     }
   }
-  window.kcResume = { open, data: () => D, layout, buildPdf, pdfMeasure, canvasMeasure, keywords, matchScore, resumeMarkdown, merge };
+  window.kcResume = { open, warm: () => {
+    if (!sheet.classList.contains("show")) render();
+  }, data: () => D, layout, buildPdf, pdfMeasure, canvasMeasure, keywords, matchScore, resumeMarkdown, merge };
 })();

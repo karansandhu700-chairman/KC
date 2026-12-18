@@ -236,9 +236,13 @@ function val(id){ const el=q("#"+id); return el?el.value.trim():""; }
 const click={
   starters(){ STARTERS.forEach(s=>D.offers.push(Object.assign({id:uid()},s))); save(); render(); },
   addOffer(){ const n=val("eaOName"), p=num(val("eaOPrice")); if(!n) return say("Give the offer a name"); if(isNaN(p)) return say("Enter the price as a number"); D.offers.push({id:uid(),name:n,price:p,cur:val("eaOCur")||"USD",desc:val("eaODesc")}); save(); render(); },
-  delOffer(b){ const o=offer(b.dataset.id); if(o&&confirm("Delete offer \""+o.name+"\"?")){ D.offers=D.offers.filter(x=>x.id!==o.id); D.leads.forEach(l=>{ if(l.offerId===o.id) l.offerId=""; }); save(); render(); } },
+  delOffer(b){ const o=offer(b.dataset.id); if(!o) return; const prev=D.offers.slice(), linked=D.leads.filter(l=>l.offerId===o.id);
+    D.offers=prev.filter(x=>x.id!==o.id); linked.forEach(l=>{ l.offerId=""; }); save(); render();
+    (window.kcUndoToast||function(){})("Offer deleted",()=>{ D.offers=prev; linked.forEach(l=>{ l.offerId=o.id; }); save(); render(); }); },
   addLead(){ const n=val("eaLName"); if(!n) return say("Give the lead a name"); D.leads.unshift({id:uid(),name:n,contact:val("eaLContact"),offerId:val("eaLOffer"),note:val("eaLNote"),stage:"pitched",created:today()}); save(); render(); },
-  delLead(b){ const l=lead(b.dataset.id); if(l&&confirm("Delete lead \""+l.name+"\"? Its invoices stay.")){ D.leads=D.leads.filter(x=>x.id!==l.id); delete drafts[l.id]; save(); render(); } },
+  delLead(b){ const l=lead(b.dataset.id); if(!l) return; const prev=D.leads.slice(), dr=drafts[l.id];
+    D.leads=prev.filter(x=>x.id!==l.id); delete drafts[l.id]; save(); render();
+    (window.kcUndoToast||function(){})("Lead deleted. Its invoices stay.",()=>{ D.leads=prev; if(dr) drafts[l.id]=dr; save(); render(); }); },
   draft(b){ draft(b.dataset.id,b.dataset.kind); },
   copy(b){ const t=drafts[b.dataset.id]||""; if(!t) return; navigator.clipboard.writeText(t).then(()=>say("Draft copied"),()=>say("Copy failed. Select the text and copy it by hand")); },
   toInvoice(b){ prefill=b.dataset.id; tab="pay"; const keep=prefill; render(); const sel=q("#eaILead"); if(sel){ sel.value=keep; const l=lead(keep), o=l&&offer(l.offerId); if(o){ q("#eaIAmt").value=o.price; q("#eaICur").value=o.cur; q("#eaIDesc").value=o.name; } } },
@@ -254,7 +258,9 @@ const click={
   },
   viewInv(b){ showInvoice(b.dataset.id); },
   paid(b){ const i=D.invoices.find(x=>x.id===b.dataset.id); if(!i) return; i.paid=i.paid?"":today(); const l=lead(i.leadId); if(l&&i.paid) l.stage="paid"; save(); render(); },
-  delInv(b){ const i=D.invoices.find(x=>x.id===b.dataset.id); if(i&&confirm("Delete invoice "+i.no+"?")){ D.invoices=D.invoices.filter(x=>x.id!==i.id); save(); render(); } },
+  delInv(b){ const i=D.invoices.find(x=>x.id===b.dataset.id); if(!i) return; const prev=D.invoices.slice();
+    D.invoices=prev.filter(x=>x.id!==i.id); save(); render();
+    (window.kcUndoToast||function(){})("Invoice "+i.no+" deleted",()=>{ D.invoices=prev; save(); render(); }); },
   saveProfile(){ D.profile={name:val("eaPName"),pay:val("eaPPay"),link:val("eaPLink"),upi:val("eaPUpi"),tax:val("eaPTax"),cur:(D.profile||{}).cur}; if(save()) say("Details saved"); },
   export(){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"})); a.download="keychat-earn-backup-"+today()+".json"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); },
   import(){ const f=q("#eaImp"); if(f) f.click(); }

@@ -26,7 +26,7 @@ export default {
     const origin = req.headers.get("Origin") || "";
     const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
     const cors = { "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : (allowed[0] || "*"), "Vary": "Origin",
-      "Access-Control-Allow-Methods": "POST, GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
+      "Access-Control-Allow-Methods": "POST, GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Idempotency-Key" };
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/photo/")) return servePhoto(req, env, cors);
@@ -69,10 +69,39 @@ export default {
     try { q = JSON.parse(await req.text() || "{}"); } catch { return out({ ok: false, error: "Bad request" }, 400); }
     const fn = ACTIONS[q.action];
     if (!fn) return out({ ok: false, error: "Unknown action" }, 400);
-    try { return out(await fn(q, env)); }
+    try { return out(await idempotent(env, q.action, q, () => fn(q, env))); }
     catch (e) { return out({ ok: false, error: String(e && e.message || e) }); }
   }
 };
+
+/* Idempotency: a request that changes something (payments, sign-up, deletes, sync) can carry a key ("idem").
+   The same key from the same person gets the first answer back and the action never runs twice, so a double tap,
+   a retry after a dropped connection or a second tab never charges or claims twice. Keys live for a day. */
+const IDEM_ACTIONS = new Set(["claimPayment", "approvePayment", "rejectPayment", "checkout", "billingPortal", "deleteAccount",
+  "syncPut", "sendPush", "signup", "changePassword", "resetPassword", "pushRegister", "pushUnregister", "errorFixed"]);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function idempotent(env, action, q, run) {
+  const key = String(q.idem || "");
+  if (!IDEM_ACTIONS.has(action) || !/^[A-Za-z0-9_-]{16,80}$/.test(key)) return run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS idem (k TEXT PRIMARY KEY, res TEXT, at INTEGER NOT NULL)").run();
+  const t = Date.now(), k = await sha("idem:" + action + ":" + key + ":" + String(q.session || q.email || ""));
+  if (Math.random() < 0.05) await env.DB.prepare("DELETE FROM idem WHERE at<?").bind(t - 864e5).run();
+  const mine = await env.DB.prepare("INSERT INTO idem(k,res,at) VALUES(?,NULL,?) ON CONFLICT(k) DO NOTHING RETURNING k").bind(k, t).first();
+  if (!mine) { /* the same request is running or done: wait for its answer instead of running it again */
+    for (let i = 0; i < 40; i++) {
+      const row = await env.DB.prepare("SELECT res FROM idem WHERE k=?").bind(k).first();
+      if (row && row.res) return Object.assign(JSON.parse(row.res), { replayed: true });
+      if (!row) break;
+      await wait(250);
+    }
+    return { ok: false, error: "Your last request is still being handled. Give it a moment." };
+  }
+  let res;
+  try { res = await run(); }
+  catch (e) { res = { ok: false, error: String(e && e.message || e) }; }
+  await env.DB.prepare("UPDATE idem SET res=? WHERE k=?").bind(JSON.stringify(res), k).run();
+  return res;
+}
 
 const ACTIONS = {
   /* Email + password: each customer makes their own account. No Google, no email service needed. */
@@ -372,7 +401,7 @@ const ACTIONS = {
     params.set("subscription_data[metadata][plan]", plan);
     const sub = await env.DB.prepare("SELECT customer FROM stripe_subs WHERE email=?").bind(u.email).first();
     if (sub?.customer) params.set("customer", sub.customer); else params.set("customer_email", u.email);
-    const j = await stripe(env, "/v1/checkout/sessions", params);
+    const j = await stripe(env, "/v1/checkout/sessions", params, /^[A-Za-z0-9_-]{16,80}$/.test(String(q.idem || "")) ? "kc-checkout-" + u.id + "-" + q.idem : "");
     return { ok: true, url: j.url };
   },
   /* The customer's own Stripe page: change card, see receipts, cancel. */
@@ -480,9 +509,10 @@ async function stripeTables(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, at INTEGER)").run();
   stripeTablesReady = true;
 }
-async function stripe(env, path, params) {
-  const r = await fetch("https://api.stripe.com" + path, { method: "POST", body: params.toString(),
-    headers: { "Authorization": "Basic " + btoa(env.STRIPE_SECRET + ":"), "Content-Type": "application/x-www-form-urlencoded" } });
+async function stripe(env, path, params, idem) {
+  const headers = { "Authorization": "Basic " + btoa(env.STRIPE_SECRET + ":"), "Content-Type": "application/x-www-form-urlencoded" };
+  if (idem) headers["Idempotency-Key"] = idem; /* Stripe returns the first result for a repeated key */
+  const r = await fetch("https://api.stripe.com" + path, { method: "POST", body: params.toString(), headers });
   const j = await r.json();
   if (!r.ok) throw new Error(j.error?.message || "Stripe error");
   return j;

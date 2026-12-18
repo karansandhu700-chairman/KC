@@ -297,7 +297,9 @@
   async function srv(action, extra) {
     const a = accounts();
     if (!a.url) throw new Error("no server");
-    const r = await fetch(a.url, { method: "POST", body: JSON.stringify(Object.assign({ action, session: a.me && a.me.session }, extra || {})) });
+    const body = Object.assign({ action, session: a.me && a.me.session }, extra || {});
+    if (window.kcIdem && !body.idem) body.idem = window.kcIdem(action, extra);
+    const r = await fetch(a.url, { method: "POST", body: JSON.stringify(body) });
     return r.json();
   }
   function cardCheck() {
@@ -534,7 +536,7 @@
     }
     claiming = true;
     try {
-      const r = await fetch(url, { method: "POST", body: JSON.stringify({ action: "claimPayment", session: me.session, plan: pend.plan, cur: (D.cur || "USD").toLowerCase() }) });
+      const r = await fetch(url, { method: "POST", body: JSON.stringify({ action: "claimPayment", session: me.session, plan: pend.plan, cur: (D.cur || "USD").toLowerCase(), idem: "pay-" + pend.at + "-" + (pend.plan === "year" ? "year" : "month") }) });
       const j = await r.json();
       if (j && j.ok && j.code) {
         const p = await activateCode(j.code);
@@ -646,5 +648,9 @@
   window.addEventListener("hashchange", function() {
     if (location.hash === "#plans") open();
   });
-  window.kcPlan = { pro: () => D.pro, sync: () => D.pro && D.sync, has, need, use: bump, usedToday, open, testMode: () => false, verify, useOrWall, limitLeft, FREE_LIMITS, inTrial, trialDaysLeft, trialExpired };
+  window.kcPlan = { warm: () => {
+    if (sheet.classList.contains("show")) return;
+    cardCheck();
+    render();
+  }, pro: () => D.pro, sync: () => D.pro && D.sync, has, need, use: bump, usedToday, open, testMode: () => false, verify, useOrWall, limitLeft, FREE_LIMITS, inTrial, trialDaysLeft, trialExpired };
 })();

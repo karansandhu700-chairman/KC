@@ -226,10 +226,16 @@
     }
     const d = g("[data-del]");
     if (d) {
-      if (!confirm(tr("Delete this scheduled task?"))) return;
-      st().tasks = list().filter((x) => x.id !== d.dataset.del);
+      const prev = list().slice();
+      st().tasks = prev.filter((x) => x.id !== d.dataset.del);
       persist();
       home();
+      (window.kcUndoToast || function() {
+      })(tr("Scheduled task deleted"), () => {
+        st().tasks = prev;
+        persist();
+        home();
+      });
     }
   }
   function open() {

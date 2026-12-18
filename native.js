@@ -254,7 +254,7 @@ theme();new MutationObserver(theme).observe(document.documentElement,{attributes
    const savedItem=savedIds.has(item.id);
    const save=button(savedItem?"Remove saved reference":"Save reference","kc-resource-save",()=>{
     const current=readSaved();
-    if(savedItem){if(!confirm("Remove this saved reference from this browser?"))return;writeSaved(current.filter(x=>x.id!==item.id));render();return}
+    if(savedItem){writeSaved(current.filter(x=>x.id!==item.id));render();(window.kcUndoToast||function(){})("Saved reference removed",()=>{writeSaved(current);render()});return}
     if(current.length>=100){status.textContent="Saved-reference limit reached (100). Remove an item first.";return}
     if(!confirm("Save "+item.name+" as a local reference? This does not install or execute it."))return;
     const metadata={id:item.id,name:item.name,kind:item.kind,category:item.category,summary:item.summary,source:item.source||"",repository:repoUrl||"",savedAt:new Date().toISOString()};
@@ -350,7 +350,16 @@ theme();new MutationObserver(theme).observe(document.documentElement,{attributes
  const launch=button("Skills & Resources","navitem");launch.id="kcSkillsNav";launch.addEventListener("click",async()=>{
   sheet.classList.add("show");search.value="";mode="All";for(const b of tabs.children)b.classList.toggle("on",b.textContent===mode);
   if(items.length){render();return}
-  try{
+  if(window.kcSkeleton)list.innerHTML=window.kcSkeleton(7); /* the layout appears at once while the catalogue loads */
+  try{await loadCatalogue();render();}
+  catch(err){status.textContent=err.message+"; reconnect or refresh the app to retry.";list.replaceChildren()}
+ });
+ /* Load once; opening Skills, or the pre-render of the most used screens, share the same load. */
+ let catLoad=null;
+ function loadCatalogue(){ if(items.length)return Promise.resolve(); if(!catLoad)catLoad=fetchCatalogue().catch(e=>{catLoad=null;throw e}); return catLoad; }
+ window.kcWarmSkills=()=>loadCatalogue().then(()=>{ if(!sheet.classList.contains("show"))render(); }).catch(()=>{});
+ async function fetchCatalogue(){
+  {
    const response=await fetch(new URL("skills/catalog.json",document.baseURI),{cache:"no-store"});
    if(!response.ok)throw new Error("Catalogue unavailable ("+response.status+")");
    const data=await response.json();
@@ -375,8 +384,7 @@ theme();new MutationObserver(theme).observe(document.documentElement,{attributes
     }}
    }catch(_){ /* the curated catalogue still works without the full index */ }
    for(const c of [...new Set(items.map(x=>x.category).filter(Boolean))].sort()){const o=make("option","",c);o.value=c;category.append(o)}
-   render();
-  }catch(err){status.textContent=err.message+"; reconnect or refresh the app to retry.";list.replaceChildren()}
- });
+  }
+ }
  nav.append(launch);
 })();

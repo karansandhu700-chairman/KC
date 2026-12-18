@@ -136,7 +136,8 @@ function onClick(e){
   const r=g("[data-run]"); if(r){ const t=list().find(x=>x.id===r.dataset.run); if(t){ r.disabled=true; r.textContent=tr("Running…"); runTask(t,true); } return; }
   const s=g("[data-see]"); if(s){ st().cur=s.dataset.see; close(); try{ renderAll(); closeSide(); }catch(_){} return; }
   const tg=g("[data-tog]"); if(tg){ const t=list().find(x=>x.id===tg.dataset.tog); if(t){ t.on=!t.on; if(t.on) t.next=nextRun(t,Date.now()); persist(); home(); } return; }
-  const d=g("[data-del]"); if(d){ if(!confirm(tr("Delete this scheduled task?"))) return; st().tasks=list().filter(x=>x.id!==d.dataset.del); persist(); home(); }
+  const d=g("[data-del]"); if(d){ const prev=list().slice(); st().tasks=prev.filter(x=>x.id!==d.dataset.del); persist(); home();
+    (window.kcUndoToast||function(){})(tr("Scheduled task deleted"),()=>{ st().tasks=prev; persist(); home(); }); }
 }
 function open(){ ui(); el.hidden=false; home(); }
 function close(){ if(el) el.hidden=true; }

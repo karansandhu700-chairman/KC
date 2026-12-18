@@ -192,7 +192,8 @@ async function onClick(e){
   }
   const t=g("[data-test]"); if(t){ const a=list().find(x=>x.id===t.dataset.test); if(a) test(a,t); return; }
   const tg=g("[data-tog]"); if(tg){ const a=list().find(x=>x.id===tg.dataset.tog); if(a){ a.on=a.on===false; persist(); home(); } return; }
-  const d=g("[data-del]"); if(d){ if(!confirm(tr("Remove this app from KC?"))) return; st().apps=list().filter(x=>x.id!==d.dataset.del); persist(); home(); }
+  const d=g("[data-del]"); if(d){ const prev=list().slice(); st().apps=prev.filter(x=>x.id!==d.dataset.del); persist(); home();
+    (window.kcUndoToast||function(){})(tr("App removed from KC"),()=>{ st().apps=prev; persist(); home(); }); }
 }
 function open(){ ui(); el.hidden=false; home(); }
 function nav(){
