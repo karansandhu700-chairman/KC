@@ -75,3 +75,4 @@ CREATE INDEX IF NOT EXISTS ae_status ON app_errors(status, last_at);
 CREATE TABLE IF NOT EXISTS stripe_subs (email TEXT PRIMARY KEY, customer TEXT, subscription TEXT, plan TEXT, status TEXT, updated_at INTEGER);
 CREATE INDEX IF NOT EXISTS stripe_subs_customer ON stripe_subs(customer);
 CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, at INTEGER);
+CREATE TABLE IF NOT EXISTS push_tokens (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT NOT NULL, platform TEXT, created_at INTEGER NOT NULL);

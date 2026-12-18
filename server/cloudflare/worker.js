@@ -12,7 +12,10 @@
      STRIPE_SECRET    secret: Stripe API key (sk_live_… or sk_test_…) for Checkout
      STRIPE_WEBHOOK    secret: Stripe webhook signing secret (whsec_…)
      LIC_PRIVATE_KEY   secret: JWK of the ECDSA P-256 private key that signs licence codes
-     ORIGINS          plain text: comma-separated sites allowed to call this server */
+     ORIGINS          plain text: comma-separated sites allowed to call this server
+     GOOGLE_CLIENT_ID may list several IDs, comma-separated: the web one plus the iOS and Android ones of the phone app
+     APPLE_AUDIENCES  optional plain text: the phone app's bundle ID (app.kc.chat), for Sign in with Apple
+     PHOTOS           optional R2 bucket binding (S3-compatible storage) for photos taken in the phone app */
 
 const SESSION_DAYS = 90;
 const PW_ITER = 20000; /* kept modest so sign-in fits the free plan's CPU limit; the pepper and the lockout do the rest */
@@ -26,7 +29,8 @@ export default {
       "Access-Control-Allow-Methods": "POST, GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (req.method === "GET") return out({ ok: true, service: "kc-accounts", backupAI: !!env.AI, images: !!env.AI });
+    if (req.method === "GET" && new URL(req.url).pathname.startsWith("/photo/")) return servePhoto(req, env, cors);
+    if (req.method === "GET") return out({ ok: true, service: "kc-accounts", backupAI: !!env.AI, images: !!env.AI, photos: !!env.PHOTOS });
     /* Stripe webhook: raw body, not JSON, verified by signature */
     const url = new URL(req.url);
     if (req.method === "POST" && url.pathname === "/stripe-webhook") {
@@ -37,6 +41,11 @@ export default {
     if (req.method === "POST" && url.pathname === "/read") {
       try { return await readPage(req, env, cors); }
       catch (e) { return new Response(JSON.stringify({ ok: false, error: String(e && e.message || e) }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } }); }
+    }
+    /* Photos from the phone app's camera or library, stored for the signed-in account */
+    if (req.method === "POST" && url.pathname === "/upload") {
+      try { return await uploadPhoto(req, env, cors); }
+      catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 400); }
     }
     /* Error reports: every KC phone sends its errors here so the owner sees them without anyone reporting them */
     if (req.method === "POST" && url.pathname === "/errors") {
@@ -124,10 +133,55 @@ const ACTIONS = {
     const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(q.idToken));
     if (!r.ok) throw new Error("Google sign-in failed. Try again.");
     const t = await r.json();
-    if (t.aud !== env.GOOGLE_CLIENT_ID) throw new Error("Google sign-in is not set up for this app.");
+    const auds = String(env.GOOGLE_CLIENT_ID || "").split(",").map(s => s.trim()).filter(Boolean);
+    if (!auds.includes(t.aud)) throw new Error("Google sign-in is not set up for this app.");
     if (String(t.email_verified) !== "true") throw new Error("That Google email is not verified.");
     if (Number(t.exp || 0) * 1000 < Date.now()) throw new Error("Google sign-in expired. Try again.");
     return signedIn(env, cleanEmail(t.email), String(t.name || "").slice(0, 80), "Google", q);
+  },
+  /* Sign in with Apple from the iPhone app: the identity token is a JWT signed by Apple, checked against Apple's public keys. */
+  async apple(q, env) {
+    const auds = String(env.APPLE_AUDIENCES || "").split(",").map(s => s.trim()).filter(Boolean);
+    if (!auds.length) throw new Error("Sign in with Apple is not set up for this app.");
+    const t = await verifyAppleToken(String(q.idToken || ""), auds);
+    if (!t.email) throw new Error("Apple didn't share an email. In Settings, Apple ID, Sign in with Apple, remove KC and try again.");
+    if (t.email_verified === false || t.email_verified === "false") throw new Error("That Apple email is not verified.");
+    return signedIn(env, cleanEmail(t.email), String(q.name || "").slice(0, 80), "Apple", q);
+  },
+  /* Push notifications: the phone app sends its Expo push token for the signed-in account. */
+  async pushRegister(q, env) {
+    const u = await session(env, q.session), token = String(q.token || "");
+    if (!/^Expo(nent)?PushToken\[[\w-]{10,80}\]$/.test(token)) throw new Error("That isn't a push token.");
+    await pushTable(env);
+    await env.DB.prepare("INSERT INTO push_tokens(token,user_id,email,platform,created_at) VALUES(?,?,?,?,?) ON CONFLICT(token) DO UPDATE SET user_id=excluded.user_id, email=excluded.email, platform=excluded.platform")
+      .bind(token, u.id, u.email, String(q.platform || "").slice(0, 10), Date.now()).run();
+    return { ok: true };
+  },
+  async pushUnregister(q, env) {
+    const u = await session(env, q.session); await pushTable(env);
+    await env.DB.prepare("DELETE FROM push_tokens WHERE token=? AND user_id=?").bind(String(q.token || ""), u.id).run();
+    return { ok: true };
+  },
+  /* Owner only: send a notification to every phone (or one customer). Nothing is sent unless the owner does this. */
+  async sendPush(q, env) {
+    const u = await session(env, q.session);
+    if (!isOwner(env, u.email)) throw new Error("Only the owner can send notifications.");
+    const title = String(q.title || "").slice(0, 60), body = String(q.body || "").slice(0, 180);
+    if (!title || !body) throw new Error("Write a title and a message.");
+    await pushTable(env);
+    const { results } = q.email
+      ? await env.DB.prepare("SELECT token FROM push_tokens WHERE email=?").bind(cleanEmail(q.email)).all()
+      : await env.DB.prepare("SELECT token FROM push_tokens").all();
+    let sent = 0, gone = 0;
+    for (let i = 0; i < results.length; i += 100) {
+      const batch = results.slice(i, i + 100).map(r => ({ to: r.token, title, body, sound: "default", data: q.url ? { url: String(q.url) } : {} }));
+      const r = await fetch("https://exp.host/--/api/v2/push/send", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(batch) });
+      const j = await r.json().catch(() => ({}));
+      const dead = [];
+      (j.data || []).forEach((d, k) => { if (d.status === "ok") sent++; else if (d.details?.error === "DeviceNotRegistered") { gone++; dead.push(env.DB.prepare("DELETE FROM push_tokens WHERE token=?").bind(batch[k].to).run()); } });
+      await Promise.all(dead);
+    }
+    return { ok: true, phones: results.length, sent, removed: gone };
   },
   async sendCode(q, env) {
     const email = cleanEmail(q.email);
@@ -194,6 +248,8 @@ const ACTIONS = {
   async deleteAccount(q, env) {
     const u = await session(env, q.session);
     await env.DB.batch([env.DB.prepare("DELETE FROM sync WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(u.email)]);
+    try { await pushTable(env); await env.DB.prepare("DELETE FROM push_tokens WHERE user_id=?").bind(u.id).run(); } catch (_) {}
+    if (env.PHOTOS) { let cur; do { const l = await env.PHOTOS.list({ prefix: "u/" + u.id + "/", cursor: cur }); if (l.objects.length) await env.PHOTOS.delete(l.objects.map(o => o.key)); cur = l.truncated ? l.cursor : null; } while (cur); }
     return { ok: true };
   },
   /* Same account on phone, tablet and website: small named blobs (settings, resume, agents). Chats are not synced. */
@@ -653,6 +709,53 @@ async function makeImage(req, env, corsHeaders) {
   if (!res || !res.image) return out({ ok: false, error: "No photo came back. Try again." }, 502);
   await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'img',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(who, day).run();
   return out({ ok: true, image: "data:image/jpeg;base64," + res.image, left: limit - used - 1 });
+}
+
+/* ---------- phone app: Apple sign-in, push tokens, photos ---------- */
+let appleKeys = null, appleKeysAt = 0;
+async function verifyAppleToken(tok, auds) {
+  const [h, p, sig] = tok.split(".");
+  if (!h || !p || !sig) throw new Error("Apple sign-in failed. Try again.");
+  const head = JSON.parse(new TextDecoder().decode(unb64url(h))), body = JSON.parse(new TextDecoder().decode(unb64url(p)));
+  if (head.alg !== "RS256") throw new Error("Apple sign-in failed. Try again.");
+  if (!appleKeys || Date.now() - appleKeysAt > 6 * 3600e3) {
+    const r = await fetch("https://appleid.apple.com/auth/keys"); if (!r.ok) throw new Error("Apple sign-in is busy. Try again.");
+    appleKeys = (await r.json()).keys || []; appleKeysAt = Date.now();
+  }
+  const jwk = appleKeys.find(k => k.kid === head.kid); if (!jwk) throw new Error("Apple sign-in failed. Try again.");
+  const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, unb64url(sig), enc.encode(h + "." + p));
+  if (!ok) throw new Error("Apple sign-in failed. Try again.");
+  if (body.iss !== "https://appleid.apple.com") throw new Error("Apple sign-in failed. Try again.");
+  if (!auds.includes(body.aud)) throw new Error("Sign in with Apple is not set up for this app.");
+  if (Number(body.exp || 0) * 1000 < Date.now()) throw new Error("Apple sign-in expired. Try again.");
+  return body;
+}
+async function pushTable(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS push_tokens (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT NOT NULL, platform TEXT, created_at INTEGER NOT NULL)").run();
+}
+const PHOTO_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
+const PHOTO_MAX = 8 * 1024 * 1024;
+async function uploadPhoto(req, env, corsHeaders) {
+  const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  if (!env.PHOTOS) return out({ ok: false, error: "Photo storage is not switched on yet." }, 503);
+  const raw = await req.text(); if (raw.length > PHOTO_MAX * 1.4) return out({ ok: false, error: "That photo is too big (8 MB at most)." }, 413);
+  const q = JSON.parse(raw || "{}"), u = await session(env, q.session), ext = PHOTO_TYPES[q.mime];
+  if (!ext) return out({ ok: false, error: "Only JPEG, PNG, WebP or HEIC photos." }, 400);
+  const bytes = Uint8Array.from(atob(String(q.data || "")), c => c.charCodeAt(0));
+  if (!bytes.length || bytes.length > PHOTO_MAX) return out({ ok: false, error: "That photo is too big (8 MB at most)." }, 413);
+  const key = "u/" + u.id + "/" + Date.now().toString(36) + randHex(6) + "." + ext;
+  await env.PHOTOS.put(key, bytes, { httpMetadata: { contentType: q.mime } });
+  const origin = new URL(req.url).origin, sig = (await hmac(env.SECRET, "photo:" + key)).slice(0, 32);
+  return out({ ok: true, key, url: origin + "/photo/" + key + "?s=" + sig });
+}
+/* A photo link works only with its signature, so nobody can list or guess another person's photos. */
+async function servePhoto(req, env, corsHeaders) {
+  const u = new URL(req.url), key = decodeURIComponent(u.pathname.slice(7));
+  if (!env.PHOTOS || !/^u\/[\w-]+\/[\w]+\.(jpg|png|webp|heic)$/.test(key)) return new Response("Not found", { status: 404, headers: corsHeaders });
+  if (u.searchParams.get("s") !== (await hmac(env.SECRET, "photo:" + key)).slice(0, 32)) return new Response("Not found", { status: 404, headers: corsHeaders });
+  const obj = await env.PHOTOS.get(key); if (!obj) return new Response("Not found", { status: 404, headers: corsHeaders });
+  return new Response(obj.body, { headers: { ...corsHeaders, "Content-Type": obj.httpMetadata?.contentType || "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable" } });
 }
 
 /* Answer length for KC's backup AI: what the app asked for, between 256 and the cap; the default when it didn't ask. */

@@ -3,7 +3,7 @@
 <head><script src="legacy/polyfills.js"></script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=2"></script>
-<script src="legacy/i18n.js?v=29"></script>
+<script src="legacy/i18n.js?v=30"></script>
 <script src="legacy/kc-config.js?v=2"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <meta charset="utf-8">
@@ -8211,6 +8211,7 @@ function popMenu(items, right) {
 }
 $("#attachBtn").onclick = () => popMenu([
   { label: "Add photo or file", sub: "Photos, PDF, text, code", fn: () => $("#file").click() },
+  ...window.kcNativeMenu ? window.kcNativeMenu() : [],
   { label: "Agents", sub: "Make your own AI agent", fn: () => window.KCAgents && KCAgents.open() },
   { label: "Web search", sub: searchOn ? "On, tap to turn off" : "Answer with live web results", on: searchOn, fn: () => setToggle("search", !searchOn) },
   { label: "Create image", sub: imageOn ? "On, tap to turn off" : "Describe a picture to make", on: imageOn, fn: () => setToggle("image", !imageOn) },
@@ -11726,7 +11727,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 })();
 </script>
 <script src="legacy/premium-features.js?v=36"></script><script src="legacy/keychat-v28.js?v=1"></script>
-<script src="legacy/native.js?v=38"></script>
+<script src="legacy/native.js?v=39"></script>
 <script src="legacy/local-ai.js?v=2"></script>
 <script src="legacy/photo-edit.js?v=2"></script>
 <script src="legacy/centres.js?v=5"></script>
@@ -11750,12 +11751,13 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-glass.js?v=15"></script>
 <script src="legacy/kc-files.js?v=1"></script>
 <script src="legacy/kc-search.js?v=5"></script>
+<script src="legacy/kc-native.js?v=2"></script>
 <script src="legacy/kc-cloud.js?v=5"></script>
 <script src="legacy/kc-puter.js?v=3"></script>
 <script src="legacy/kc-publish.js?v=2"></script>
 <script src="legacy/kc-apprun.js?v=1"></script>
 <script src="legacy/kc-tempchat.js?v=4"></script>
-<script src="legacy/account.js?v=10"></script>
+<script src="legacy/account.js?v=11"></script>
 <script src="legacy/kc-micro.js?v=1"></script>
 <script src="legacy/kc-p0.js?v=1"></script>
 <script src="legacy/setup.js?v=1"></script>

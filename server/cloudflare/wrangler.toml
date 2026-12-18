@@ -14,6 +14,8 @@ workers_dev = true
 [vars]
 ORIGINS = "https://kc-app.pages.dev,https://karansandhu700-chairman.github.io"
 GOOGLE_CLIENT_ID = ""
+# Sign in with Apple in the iPhone app: the app's bundle ID (public, not a secret).
+APPLE_AUDIENCES = "app.kc.chat"
 
 [[d1_databases]]
 binding = "DB"
@@ -22,3 +24,10 @@ database_id = "e59b15c0-27d8-45b1-a944-7ee4fa576ef5"
 
 [ai]
 binding = "AI"
+
+# Photo storage for the phone app (S3-compatible R2). Off until the owner turns it on:
+# Cloudflare dashboard > R2 > Create bucket "kc-photos", then remove the # from the three lines below.
+# Leaving it off is safe: uploads answer "Photo storage is not switched on yet" and photos still go into the chat.
+# [[r2_buckets]]
+# binding = "PHOTOS"
+# bucket_name = "kc-photos"

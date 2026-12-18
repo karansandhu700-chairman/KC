@@ -1,0 +1,25 @@
+{
+  "note": "Text for App Store Connect and Google Play Console. Limits: App Store name 30, subtitle 30, promotional text 170, keywords 100 bytes, description 4000. Play title 30, short description 80, full description 4000.",
+  "appStore": {
+    "name": "KC: AI Chat & Website Builder",
+    "nameFallback": "KC – AI Assistant",
+    "subtitle": "AI chat, photos and websites",
+    "promotionalText": "Ask anything, snap a photo of a receipt or homework, write in Hindi, Punjabi or 13 more languages, and build a website just by describing it.",
+    "keywords": "ai,chatbot,assistant,write,email,homework,translate,hindi,punjabi,website,builder,photo,scan,study",
+    "primaryCategory": "Productivity",
+    "secondaryCategory": "Education",
+    "supportUrl": "https://karansandhu700-chairman.github.io/key-chat/",
+    "marketingUrl": "https://karansandhu700-chairman.github.io/key-chat/",
+    "privacyPolicyUrl": "https://karansandhu700-chairman.github.io/key-chat/privacy.html",
+    "copyright": "2026 KC"
+  },
+  "googlePlay": {
+    "title": "KC: AI Chat & Website Builder",
+    "shortDescription": "Ask anything, read photos, write in 15 languages and build websites with AI.",
+    "category": "Productivity",
+    "privacyPolicyUrl": "https://karansandhu700-chairman.github.io/key-chat/privacy.html"
+  },
+  "description": "KC is one AI app for everyday life: ask questions, write and plan, read photos, and build websites, all in your own language.\n\nCHAT THAT GETS TO THE POINT\n• Trip plans, emails, recipes, study help and explanations\n• Clear answers with headings, lists and tables\n• Web search for fresh answers with sources\n\nSNAP A PHOTO, ASK ANYTHING\n• Take a photo or pick one from your library\n• Split a receipt, read a note, explain a homework question\n• Add PDF, Word, Excel and PowerPoint files too\n\nYOUR LANGUAGE\n• English, Hindi, Punjabi, Urdu, Bengali, Arabic, Spanish, French, German, Portuguese, Russian, Turkish, Chinese, Japanese and Indonesian\n• Talk with your voice and hear answers read aloud\n\nBUILD A WEBSITE BY DESCRIBING IT\n• Shop pages, portfolios, invitations, quizzes and to-do apps\n• See it live as KC builds it. No computer needed.\n\nMAKE THINGS\n• Create images from a description\n• Make PDFs, Word documents, slides and spreadsheets\n\nPRIVATE BY DESIGN\n• Sign in with Apple, Google or your email\n• Your chats are saved on your phone\n• Delete your account and its data any time from the Account page\n\nKC is free to start. AI can make mistakes, so check important answers.",
+  "whatsNew": "First release of KC for iPhone, iPad and Android.",
+  "reviewNotes": "KC is an AI assistant. Native features in this build: Sign in with Apple, Google sign-in, camera and photo library (Take photo / Choose photo in the + menu), push notifications (Settings > Notifications), and in-app Privacy Policy and Terms (Settings). Account deletion: open the side menu (top-left button) > Account > Delete my account. Paid plans are not sold inside the app. A demo account can be given in the App Review Information fields."
+}
