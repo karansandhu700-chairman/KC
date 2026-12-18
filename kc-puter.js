@@ -56,7 +56,7 @@ if(typeof origRoute==="function"){
     catch(e){
       const o=opts||{};
       if(!e||e.stopped||(signal&&signal.aborted)||blocked()||o.vision||e.fix==="search") throw e;
-      if(!signedIn()){ load().catch(()=>{}); try{ e.fix="puter"; }catch(_){} throw e; }
+      if(!signedIn()) throw e;   /* never send a customer to another website to sign up; only people already on Puter use it */
       try{ return await puterChat(messages,onToken||(()=>{}),signal,e); }
       catch(_){ throw e; }   /* Puter failed too: show the original busy message */
     }

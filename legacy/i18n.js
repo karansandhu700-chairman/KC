@@ -1229,6 +1229,16 @@
       });
     }
   }
+  {
+    const K = ["Create a free account"];
+    const V = { "hi": ["\u092E\u0941\u092B\u093C\u094D\u0924 \u0916\u093E\u0924\u093E \u092C\u0928\u093E\u090F\u0901"], "ar": ["\u0623\u0646\u0634\u0626 \u062D\u0633\u0627\u0628\u064B\u0627 \u0645\u062C\u0627\u0646\u064A\u064B\u0627"], "es": ["Crear una cuenta gratis"], "fr": ["Cr\xE9er un compte gratuit"], "de": ["Kostenloses Konto erstellen"], "pt": ["Criar uma conta gr\xE1tis"], "ru": ["\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u044B\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442"], "tr": ["\xDCcretsiz hesap olu\u015Ftur"], "ur": ["\u0645\u0641\u062A \u0627\u06A9\u0627\u0624\u0646\u0679 \u0628\u0646\u0627\u0626\u06CC\u06BA"], "zh": ["\u521B\u5EFA\u514D\u8D39\u8D26\u6237"], "ja": ["\u7121\u6599\u30A2\u30AB\u30A6\u30F3\u30C8\u3092\u4F5C\u6210"], "bn": ["\u09AC\u09BF\u09A8\u09BE\u09AE\u09C2\u09B2\u09CD\u09AF\u09C7 \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F \u09A4\u09C8\u09B0\u09BF \u0995\u09B0\u09C1\u09A8"], "id": ["Buat akun gratis"], "pa": ["\u0A2E\u0A41\u0A2B\u0A3C\u0A24 \u0A16\u0A3E\u0A24\u0A3E \u0A2C\u0A23\u0A3E\u0A13"] };
+    for (const l in V) {
+      D[l] = D[l] || {};
+      K.forEach((k, i) => {
+        if (V[l][i] != null && D[l][k] == null) D[l][k] = V[l][i];
+      });
+    }
+  }
   const PAT = {};
   for (const l of Object.keys(D)) {
     PAT[l] = Object.keys(D[l]).filter((k) => k.includes("{1}")).map((k) => {

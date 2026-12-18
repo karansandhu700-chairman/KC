@@ -61,10 +61,10 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
   const sse=(parts)=>new ReadableStream({start(c){const e=new TextEncoder();for(const p of parts)c.enqueue(e.encode(p));c.close();}});
   let lastRun=null;
   env.AI={run:async(model,opts)=>{lastRun={model,opts};return sse(['data: {"response":"Nam"}\n\ndata: {"respo','nse":"aste"}\n\n','data: [DONE]\n\n']);}};
-  const ai=async(o)=>{const r=await W.fetch(new Request('https://w/ai',{method:'POST',headers:{Origin:'https://karansandhu700-chairman.github.io'},body:JSON.stringify(o)}),env);return {status:r.status,type:r.headers.get('content-type'),text:await r.text()};};
+  const ai=async(o)=>{const r=await W.fetch(new Request('https://w/ai',{method:'POST',headers:{Origin:'https://karansandhu700-chairman.github.io'},body:JSON.stringify(o)}),env);return {status:r.status,type:r.headers.get('content-type'),retry:r.headers.get('retry-after'),text:await r.text()};};
   let r=await ai({provider:'kc',body:{messages:[{role:'user',content:'hi'}],max_tokens:99999}}); ok(r.status===200&&/event-stream/.test(r.type),'backup AI answers a visitor who has not signed in (IP-limited)');
   ok(lastRun.opts.max_tokens===1500,'a visitor\'s longer answer is capped at 1500');
-  for(let i=0;i<4;i++) await ai({provider:'kc',body:{messages:[{role:'user',content:'v'+i}]}}); r=await ai({provider:'kc',body:{messages:[{role:'user',content:'one more'}]}}); ok(r.status===429&&/free tries/.test(r.text),'visitor without an account capped at 5 a day');
+  for(let i=0;i<29;i++) await ai({provider:'kc',body:{messages:[{role:'user',content:'v'+i}]}}); r=await ai({provider:'kc',body:{messages:[{role:'user',content:'one more'}]}}); ok(r.status===429&&/free answers/.test(r.text)&&/account/.test(r.text)&&+r.retry>600,'visitor without an account capped at 30 a day, told to make a free account, asked to wait until midnight');
   r=await ai({provider:'groq',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===401,'other providers still need sign-in');
   r=await ai({session:ann,provider:'kc',body:{messages:[{role:'system',content:'Be brief'},{role:'user',content:[{type:'text',text:'hello'},{type:'image_url',image_url:{url:'data:x'}}]}],stream:true}});
   const txt=r.text.split('\n').filter(l=>l.startsWith('data: {')).map(l=>JSON.parse(l.slice(6)).choices[0].delta.content).join('');
@@ -73,8 +73,13 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
   ok(lastRun.opts.max_tokens===1200,'backup answer length stays 1200 when the app does not ask');
   await ai({session:ann,provider:'kc',body:{messages:[{role:'user',content:'build'}],max_tokens:3000}}); ok(lastRun.opts.max_tokens===3000,'Build mode can ask for a longer answer so a whole file fits');
   await ai({session:ann,provider:'kc',body:{messages:[{role:'user',content:'huge'}],max_tokens:99999}}); ok(lastRun.opts.max_tokens===3000,'a longer answer is capped at 3000');
-  for(let i=0;i<17;i++) await ai({session:ann,provider:'kc',body:{messages:[{role:'user',content:'q'+i}]}});
-  r=await ai({session:ann,provider:'kc',body:{messages:[{role:'user',content:'one more'}]}}); ok(r.status===429&&/20 times/.test(r.text),'backup AI capped at 20 a day per user');
+  for(let i=0;i<297;i++) await ai({session:ann,provider:'kc',body:{messages:[{role:'user',content:'q'+i}]}});
+  r=await ai({session:ann,provider:'kc',body:{messages:[{role:'user',content:'one more'}]}}); ok(r.status===429&&/300 free KC answers/.test(r.text)&&+r.retry>600,'KC AI capped at 300 a day per user, until midnight');
+  { for(let i=0;i<301;i++) db.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'kc',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").run('owner@example.com',new Date().toISOString().slice(0,10));
+    r=await ai({session:own,provider:'kc',body:{messages:[{role:'user',content:'owner'}]}}); ok(r.status===200,'the owner has no daily limit'); }
+  { const keep=env.AI.run; env.AI.run=async(model,opts)=>{ if(/scout/.test(model)) throw new Error('capacity'); lastRun={model,opts}; return sse(['data: {"response":"ok"}\n\n','data: [DONE]\n\n']); };
+    db.prepare("DELETE FROM ai_usage").run(); r=await ai({provider:'kc',body:{messages:[{role:'user',content:'spare'}]}});
+    ok(r.status===200&&/llama-3.1-8b-instruct-fast/.test(lastRun.model)&&/llama-3.1-8b/.test(r.text),'when the main model fails, the spare model answers'); env.AI.run=keep; }
   r=await ai({session:own,provider:'groq',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===403&&/Pro/.test(r.text),'other providers still need Pro');
   /* KC Pro AI: a paying user, the model the owner chose, nothing else on the owner's key */
   r=await ai({session:own,provider:'pro',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===403&&/Pro/.test(r.text),'KC Pro AI needs a paid plan');

@@ -86,15 +86,7 @@
       } catch (e) {
         const o = opts || {};
         if (!e || e.stopped || signal && signal.aborted || blocked() || o.vision || e.fix === "search") throw e;
-        if (!signedIn()) {
-          load().catch(() => {
-          });
-          try {
-            e.fix = "puter";
-          } catch (_) {
-          }
-          throw e;
-        }
+        if (!signedIn()) throw e;
         try {
           return await puterChat(messages, onToken || (() => {
           }), signal, e);
