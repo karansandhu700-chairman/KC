@@ -623,7 +623,9 @@ function kcMsgs(body, keep, cap, sysCap) {
     .filter(m => text(m.raw) || Array.isArray(m.raw)).slice(-keep);
   let lastUser = -1; list.forEach((m, i) => { if (m.role === "user") lastUser = i; });
   return list.map((m, i) => {
-    const t = text(m.raw).slice(0, m.role === "system" ? (sysCap || cap) : cap);
+    const full = text(m.raw), lim = m.role === "system" ? (sysCap || cap) : cap;
+    /* long instructions (a skill plus KC's rules): keep the start and the end, where KC's own rules sit */
+    const t = full.length <= lim ? full : m.role === "system" ? full.slice(0, lim - 3000) + "\n…\n" + full.slice(-3000) : full.slice(0, lim);
     const imgs = i === lastUser && Array.isArray(m.raw) ? m.raw.filter(x => x && x.type === "image_url" && /^data:image\/(png|jpe?g|webp|gif);base64,/.test(x.image_url?.url || "") && x.image_url.url.length < 5.5e6).slice(0, 4) : [];
     return imgs.length ? { role: m.role, content: [{ type: "text", text: t || "Describe this image." }, ...imgs.map(x => ({ type: "image_url", image_url: { url: x.image_url.url } }))] } : { role: m.role, content: t };
   }).filter(m => m.content);
@@ -835,7 +837,7 @@ async function kcBackup(q, env, u, day, out, corsHeaders) {
   const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='kc'").bind(u.email, day).first())?.requests || 0;
   if (used >= KC_BACKUP_LIMIT && !isOwner(env, u.email)) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's " + KC_BACKUP_LIMIT + " free KC answers. They come back at midnight UTC." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
   /* last 12 turns, capped size, photos on the latest message only: keeps the shared free allowance going further */
-  const msgs = kcMsgs(q.body, 12, 12000);
+  const msgs = kcMsgs(q.body, 12, 12000, 16000);
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
   let res;
   try { res = await runKC(env, msgs, backupTokens(q, 1200, 3000)); }

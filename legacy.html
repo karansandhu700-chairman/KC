@@ -10724,14 +10724,14 @@ async function libPrime(msgs) {
     const L = items.map((x) => {
       const n = new Set(libWords(x.name)), sm = new Set(libWords(x.summary));
       for (const w of /* @__PURE__ */ new Set([...n, ...sm])) DF.set(w, (DF.get(w) || 0) + 1);
-      return { x, n, sm };
+      return { x, n, sm, br: Array.isArray(x.brand) ? new RegExp("\\b(" + x.brand.join("|") + ")\\b", "i") : null };
     });
     LIB = { L, idf: (w) => Math.log(items.length / (1 + (DF.get(w) || 0))) };
   }
   const W = new Set(libWords(q));
   let best = null;
   for (const e of LIB.L) {
-    if (!e.n.size) continue;
+    if (!e.n.size || e.br && !e.br.test(q)) continue;
     let nh = 0, sc = 0, mx = 0;
     for (const w of W) {
       if (e.n.has(w)) {

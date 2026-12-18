@@ -90,6 +90,12 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
     const m=lastRun.opts.messages, last=m.at(-1);
     ok(r.status===200&&/scout/.test(lastRun.model)&&Array.isArray(last.content)&&last.content.filter(x=>x.type==='image_url').length===4&&last.content[0].text==='what does it say?','KC model gets the photos of the latest message (up to 4) and the question');
     ok(typeof m[0].content==='string'&&m[0].content==='old'&&!JSON.stringify(m).includes('evil.example'),'older photos and web links are not sent'); }
+  { db.prepare("DELETE FROM ai_usage").run();
+    const sys='SKILL START '+'x'.repeat(30000)+' LANGUAGE RULE END';
+    await ai({provider:'kc',body:{messages:[{role:'system',content:sys},{role:'user',content:'hi'}]}});
+    const s0=lastRun.opts.messages[0].content; ok(s0.length<=8010&&s0.startsWith('SKILL START')&&s0.endsWith('LANGUAGE RULE END'),'long instructions keep the skill start and KC\'s own rules at the end (visitor)');
+    await ai({session:ann,provider:'kc',body:{messages:[{role:'system',content:sys},{role:'user',content:'hi'}]}});
+    const s1=lastRun.opts.messages[0].content; ok(s1.length<=16010&&s1.length>12000&&s1.endsWith('LANGUAGE RULE END'),'signed-in users get room for a longer skill (16,000 characters)'); }
   r=await ai({session:own,provider:'groq',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===403&&/Pro/.test(r.text),'other providers still need Pro');
   /* KC Pro AI: a paying user, the model the owner chose, nothing else on the owner's key */
   r=await ai({session:own,provider:'pro',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===403&&/Pro/.test(r.text),'KC Pro AI needs a paid plan');
