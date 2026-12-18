@@ -84,7 +84,11 @@ window.routeChat=async function(messages, opts, onToken, signal){
   const li=lastUser(messages||[]); const q=li>=0?textOf(messages[li].content):"";
   const auto=!opts.search && !opts.vision && q.length<600 && NEEDS.test(q.replace(/\[Attached file:[\s\S]*$/,""));
   if((!opts.search && !auto) || blocked() || !q.trim()) return orig(messages,opts,onToken,signal);
-  if(hasSearchModel(opts)) return orig(messages,{...opts,search:true},onToken,signal);
+  if(hasSearchModel(opts)){
+    /* the search model first; if it is busy or gone, the free sources below still answer */
+    try{ return await orig(messages,{...opts,search:true},onToken,signal); }
+    catch(e){ if(e&&e.stopped||signal?.aborted) throw e; onToken(""); }
+  }
   onToken("_Searching the web…_");
   let items=[]; try{ items=await search(q.slice(0,300),signal); }catch(_){}
   if(signal?.aborted) return orig(messages,{...opts,search:false},onToken,signal);

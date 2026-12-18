@@ -5639,8 +5639,8 @@ const PROVIDERS = Object.fromEntries([
     "https://api.groq.com/openai/v1",
     "free",
     "https://console.groq.com/keys",
-    "Very fast. Powers the Search button (groq/compound) and backup voice-to-text.",
-    { defaults: ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "meta-llama/llama-4-scout-17b-16e-instruct"] }
+    "Very fast. Powers the Search button (GPT-OSS 120B with Groq browser search) and backup voice-to-text.",
+    { defaults: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "meta-llama/llama-4-scout-17b-16e-instruct"] }
   ),
   P(
     "google",
@@ -5748,7 +5748,7 @@ function kcAddMine(name, base) {
   save();
   return m.id;
 }
-const SEARCH_MODEL = { p: "groq", m: "groq/compound" };
+const SEARCH_MODEL = { p: "groq", m: "openai/gpt-oss-120b", tools: [{ type: "browser_search" }] };
 const IMAGE_ROUTES = [
   { p: "google", kind: "gemini", models: ["gemini-3-pro-image-preview", "gemini-2.5-flash-image"] },
   { p: "openai", kind: "openai", models: ["gpt-image-1.5", "gpt-image-1"] },
@@ -5907,6 +5907,14 @@ async function load() {
     S.chain = S.chain.filter((e) => !(e.p === "pollinationsnk" && e.m !== "openai-fast"));
     if (!S.chain.some((e) => e.p === "pollinationsnk")) S.chain.push({ p: "pollinationsnk", m: "openai-fast", on: true });
     S.v = 8;
+  }
+  if ((S.v || 1) < 9) {
+    for (const e of S.chain) if (NONCHAT.test(e.m)) e.on = false;
+    if (configured("groq") && !S.chain.some((e) => e.p === "groq" && e.m === "openai/gpt-oss-120b")) {
+      const at = S.chain.findIndex((e) => e.p === "groq");
+      S.chain.splice(at < 0 ? 0 : at, 0, { p: "groq", m: "openai/gpt-oss-120b", on: true });
+    }
+    S.v = 9;
   }
   try {
     if ((_a2 = navigator.storage) == null ? void 0 : _a2.persist) navigator.storage.persist();
@@ -6070,7 +6078,8 @@ const SPEED = {
   deep: { label: "Deep", timeout: 45e3, tries: 14, sys: "\n\nThink carefully and work through the problem step by step before giving a complete, well-checked answer." }
 };
 const spd = () => SPEED[S.speed] || SPEED.balanced;
-const NONCHAT = /embed|flux|dreamshaper|diffusion|sdxl|animerge|pony|deliberate|whisper|tts|rerank|moderation|imagen|dall-?e|-image\b/i;
+const NONCHAT = /embed|flux|dreamshaper|diffusion|sdxl|animerge|pony|deliberate|whisper|tts|rerank|moderation|imagen|dall-?e|-image\b|orpheus|playai|guard|transcri|speech|groq\/compound/i;
+const GONE_RE = /does not exist|decommission|deprecated|no longer (available|supported)|model[_ ]not[_ ]found|not a chat model|does not support chat|text classification|not supported for (chat|this endpoint)|invalid model|unknown model|no such model/i;
 function st(p, m) {
   const k = p + "|" + m;
   return S.stats[k] || (S.stats[k] = { ok: 0, fail: 0, lat: 0, cool: 0, last: "" });
@@ -6176,7 +6185,7 @@ async function deepAnswer(apiMsgs, opts, onToken, signal) {
   let done = 0;
   const say2 = () => onToken(`_Thinking deeply: ${done} of ${panel.length} models have answered\u2026_`);
   say2();
-  const runs = await Promise.allSettled(panel.map((e) => routeChat(apiMsgs, { ...opts, pin: e }, () => {
+  const runs = await Promise.allSettled(panel.map((e) => routeChat(apiMsgs, { ...opts, pin: e, maxTries: 2, noWait: true }, () => {
   }, signal).then((r2) => {
     done++;
     if (!signal.aborted) say2();
@@ -6189,8 +6198,7 @@ async function deepAnswer(apiMsgs, opts, onToken, signal) {
     ok.push(r2.value);
   }
   if (!ok.length) {
-    const f = runs.find((r2) => r2.status === "rejected");
-    if (f) throw f.reason;
+    onToken("");
     return null;
   }
   if (ok.length === 1) {
@@ -6279,14 +6287,14 @@ function kcSession() {
   }
 }
 async function routeChat(messages, opts, onToken, signal) {
-  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
+  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n;
   const cl = candidates(opts), privateMode = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private", pinAllowed = opts.pin && configured(opts.pin.p) && (!privateMode || ((_b = PROVIDERS[opts.pin.p]) == null ? void 0 : _b.tier) === "local"), list = pinAllowed ? [opts.pin, ...cl.filter((e) => !(e.p === opts.pin.p && e.m === opts.pin.m))] : cl, trail = [], t0 = performance.now();
   if (!list.length) throw Object.assign(new Error(((_c = S.platinum) == null ? void 0 : _c.profile) === "private" ? "Private profile needs an active local provider. Open Platinum Intelligence \u2192 Manage models." : opts.search ? "Search needs a free Groq key. Add one in Settings." : opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." : ((_d = window.KeyChatLocalOnly) == null ? void 0 : _d.enabled) ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Centres \u2192 AI Model Centre \u2192 KC model to download it." : "No model is free to take this right now. The no-key models are shared by everyone, so they run out."), { trail, fix: ((_e = window.KeyChatLocalOnly) == null ? void 0 : _e.enabled) ? void 0 : "key" });
   if (!pinAllowed && !privateMode && S.kcPro !== false && ((_g = (_f = window.kcPlan) == null ? void 0 : _f.pro) == null ? void 0 : _g.call(_f)) && !((_i = (_h = window.kcPlan) == null ? void 0 : _h.inTrial) == null ? void 0 : _i.call(_h)) && kcSession() && !opts.search) list.unshift({ p: "kcpro", m: "kc-pro", on: true });
   S.pcool || (S.pcool = {});
   let pfail = {}, tries = 0;
-  const sp = spd();
-  for (let pass = 0; pass < 2 && !signal.aborted; pass++) {
+  const sp0 = spd(), sp = opts.maxTries ? { ...sp0, tries: Math.min(sp0.tries, opts.maxTries) } : sp0;
+  for (let pass = 0; pass < (opts.noWait ? 1 : 2) && !signal.aborted; pass++) {
     if (pass === 1) {
       const left = list.filter((e) => (S.pcool[e.p] || 0) <= Date.now() + 6e4);
       if (!left.length) break;
@@ -6322,7 +6330,7 @@ async function routeChat(messages, opts, onToken, signal) {
           fetchBody = JSON.stringify({ provider: e.p === "kcpro" ? "pro" : "kc", session: kcSession() || "", body: { messages, stream: true, max_tokens: e.p === "kcpro" ? Math.max(2e3, opts.maxTokens || 0) : opts.maxTokens || 1200 } });
         } else {
           fetchUrl = endpoint(e.p, "/chat/completions");
-          fetchBody = JSON.stringify({ model: e.m, messages, stream: true });
+          fetchBody = JSON.stringify(e.tools ? { model: e.m, messages, tools: e.tools, stream: false } : { model: e.m, messages, stream: true });
         }
         const resp = await fetch(fetchUrl, { method: "POST", headers, body: fetchBody, signal: ctl.signal });
         if (!resp.ok) {
@@ -6342,16 +6350,29 @@ async function routeChat(messages, opts, onToken, signal) {
           } else if (retryable(resp.status)) s.cool = Date.now() + COOLDOWN_MS;
           else if (resp.status === 401 || resp.status === 403) s.cool = Date.now() + 10 * 6e4;
           else s.cool = Date.now() + 5 * 6e4;
+          if ((resp.status === 404 || resp.status === 400 || resp.status === 410 || resp.status === 422) && !["kc", "kcpro", "phone"].includes(e.p) && !e.tools && (resp.status === 404 || resp.status === 410 || GONE_RE.test(err.message))) {
+            const ce = S.chain.find((x) => x.p === e.p && x.m === e.m);
+            if (ce) {
+              ce.on = false;
+              ce.gone = String(err.message).slice(0, 90);
+            }
+          }
           throw err;
         }
         let first = true, inThink = false, thinkBuf = "";
-        for await (const ch of sse(resp)) {
+        if (e.tools) {
+          const j = await resp.json();
+          const msg = ((_k = (_j = j.choices) == null ? void 0 : _j[0]) == null ? void 0 : _k.message) || {};
+          if (j.model) model = j.model;
+          got = String(msg.content || "").replace(/<think>[\s\S]*?<\/think>/g, "");
+          if (got.trim()) onToken(got.trim());
+        } else for await (const ch of sse(resp)) {
           if (first) first = false;
           clearTimeout(to);
           to = setTimeout(() => ctl.abort("timeout"), sp.timeout);
           if (ch.model) model = ch.model;
           if (ch.error) throw new Error(ch.error.message || "stream error");
-          let d = (_l = (_k = (_j = ch.choices) == null ? void 0 : _j[0]) == null ? void 0 : _k.delta) == null ? void 0 : _l.content;
+          let d = (_n = (_m = (_l = ch.choices) == null ? void 0 : _l[0]) == null ? void 0 : _m.delta) == null ? void 0 : _n.content;
           if (d) {
             let shown = "", thinkText = "";
             while (d) {
@@ -7214,7 +7235,7 @@ Write the CV itself and nothing else: no preamble, no notes.${userText && !/^\s*
   return { name, mime, size: bytes.length, b64, bytes, meta: r.meta, swapped };
 }
 async function answer(c, want) {
-  var _a2, _b, _c, _d;
+  var _a2, _b, _c, _d, _e, _f;
   const W = want && typeof want === "object" ? want : want ? { tool: "image", prompt: want } : { tool: "chat" };
   const imagePrompt2 = W.tool === "image" ? W.prompt || "" : "";
   const LABELS = {
@@ -7373,6 +7394,7 @@ Extract key insights, numbers, trends, strengths and weaknesses. Give a clear su
       cancelAnimationFrame(raf);
       showStep("Done");
       ai.content = memCapture(r.text);
+      if (!ai.content.trim()) throw Object.assign(new Error("No model answered. Open What was tried below to see what each one said."), { trail: (_a2 = r.meta) == null ? void 0 : _a2.trail });
       ai.meta = { ...r.meta || {}, tool: webTool };
     } else if (imagePrompt2) {
       const r = await generateImage(imagePrompt2, ctl.signal);
@@ -7388,9 +7410,9 @@ Extract key insights, numbers, trends, strengths and weaknesses. Give a clear su
       } catch (_) {
         libAuto = null;
       }
-      const api = toApi(c.msgs.slice(0, -1)), lastQ = ((_a2 = c.msgs.slice(0, -1).reverse().find((m) => m.role === "user")) == null ? void 0 : _a2.content) || "";
-      const mailTo = ((_c = (_b = window.KCTools) == null ? void 0 : _b.emailOf) == null ? void 0 : _c.call(_b, lastQ)) || null;
-      if (mailTo && ((_d = api[0]) == null ? void 0 : _d.role) === "system") api[0].content += `
+      const api = toApi(c.msgs.slice(0, -1)), lastQ = ((_b = c.msgs.slice(0, -1).reverse().find((m) => m.role === "user")) == null ? void 0 : _b.content) || "";
+      const mailTo = ((_d = (_c = window.KCTools) == null ? void 0 : _c.emailOf) == null ? void 0 : _d.call(_c, lastQ)) || null;
+      if (mailTo && ((_e = api[0]) == null ? void 0 : _e.role) === "system") api[0].content += `
 
 EMAIL: The user wants an email written. Reply with the email only, ready to send: first line "Subject: ...", then a blank line, then the body with greeting and sign-off. Use the user's name for the sign-off if known, otherwise leave a short sign-off without a name. No notes, options or commentary before or after.`;
       const paint = (txt) => {
@@ -7434,6 +7456,7 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
       }
       if (lastSkills.length) ai.skills = lastSkills.slice();
       if (mailTo) ai.email = { to: mailTo.to };
+      if (!String(ai.content || "").trim() && !acts.length && !ai.image) throw Object.assign(new Error("No model answered. Open What was tried below to see what each one said."), { trail: (_f = r.meta) == null ? void 0 : _f.trail });
     }
   } catch (err) {
     cancelAnimationFrame(raf);
@@ -7472,6 +7495,10 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
   };
   if (ai.act && !W.fromAct) {
     const FILE = /^(pdf|docx|xlsx|csv|zip|pptx|slides)$/;
+    if (!String(ai.content || "").trim() && !ai.image && !ai.file && c.msgs[c.msgs.length - 1] === ai) {
+      c.msgs.pop();
+      renderAll();
+    }
     const list = (ai.acts || [ai.act]).filter((a) => T[a.tool]).filter((a, i, all) => !FILE.test(a.tool) || !all.slice(i + 1).some((b) => T[b.tool] === T[a.tool]));
     delete ai.act;
     delete ai.acts;
@@ -8004,7 +8031,7 @@ async function testProvider(p, card) {
     else if (d.freeFilter && p === "openrouter") ids = ids.filter((i) => d.freeFilter.test(i));
     const known = new Set(ids);
     let picked = d.defaults.filter((m) => known.has(m) || !ids.length);
-    if (!picked.length) picked = ids.filter((i) => !/embed|whisper|tts|guard|image|audio|rerank|moderation|diffusion|bge|flux/i.test(i)).slice(0, 3);
+    if (!picked.length) picked = ids.filter((i) => !NONCHAT.test(i) && !/image|audio|bge/i.test(i)).slice(0, 3);
     if (picked.length && (key || d.keyless)) {
       const v = await fetch(endpoint(p, "/chat/completions"), { method: "POST", headers: authHeaders(p), body: JSON.stringify({ model: picked[0], messages: [{ role: "user", content: "hi" }], max_tokens: 1 }) });
       if (v.status === 401 || v.status === 403) throw new Error(`${v.status}: ${await errText(v)}`);
@@ -11699,7 +11726,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 })();
 </script>
 <script src="legacy/premium-features.js?v=36"></script><script src="legacy/keychat-v28.js?v=1"></script>
-<script src="legacy/native.js?v=37"></script>
+<script src="legacy/native.js?v=38"></script>
 <script src="legacy/local-ai.js?v=2"></script>
 <script src="legacy/photo-edit.js?v=2"></script>
 <script src="legacy/centres.js?v=5"></script>
@@ -11722,7 +11749,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/connected-apps.js?v=1"></script>
 <script src="legacy/kc-glass.js?v=15"></script>
 <script src="legacy/kc-files.js?v=1"></script>
-<script src="legacy/kc-search.js?v=4"></script>
+<script src="legacy/kc-search.js?v=5"></script>
 <script src="legacy/kc-cloud.js?v=5"></script>
 <script src="legacy/kc-puter.js?v=3"></script>
 <script src="legacy/kc-publish.js?v=2"></script>

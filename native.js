@@ -83,7 +83,7 @@ const actions=mk("div","kc-health-actions"),out=mk("output");out.setAttribute("a
 let controller=null;
 const test=btn("Test 3 models",async()=>{
  if(controller)return;
- const tested=S.chain.filter(e=>e.on&&configured(e.p)&&!NONCHAT.test(e.m)).filter((e,i,a)=>a.findIndex(x=>x.p===e.p&&x.m===e.m)===i).slice(0,3);
+ const tested=S.chain.filter(e=>e.on&&configured(e.p)&&!NONCHAT.test(e.m)&&!PROVIDERS[e.p]?.phone).filter((e,i,a)=>a.findIndex(x=>x.p===e.p&&x.m===e.m)===i).slice(0,3);
  if(!tested.length){out.textContent="No configured chat models.";return}
  controller=new AbortController();test.disabled=true;stop.disabled=false;out.textContent="";
  for(const e of tested){
@@ -92,9 +92,12 @@ const test=btn("Test 3 models",async()=>{
   controller.signal.addEventListener("abort",cancel,{once:true});const timeout=setTimeout(cancel,15000);
   const state=st(e.p,e.m);
   try{
-   const res=await fetch(endpoint(e.p,"/chat/completions"),{method:"POST",headers:authHeaders(e.p),body:JSON.stringify({model:e.m,messages:[{role:"user",content:"Reply OK."}],stream:false,max_tokens:12}),signal:a.signal});
+   /* KC's own cloud model answers at /ai in a stream, not at /chat/completions */
+   const kc=e.p==="kc", msgs=[{role:"user",content:"Reply OK."}];
+   const res=await fetch(kc?PROVIDERS.kc.base+"/ai":endpoint(e.p,"/chat/completions"),{method:"POST",headers:authHeaders(e.p),body:JSON.stringify(kc?{provider:"kc",session:(window.kcAccount?.user?.()?.session)||"",body:{messages:msgs,stream:true,max_tokens:256}}:{model:e.m,messages:msgs,stream:false,max_tokens:12}),signal:a.signal});
    if(!res.ok){const err=new Error("HTTP "+res.status);err.status=res.status;throw err}
-   const result=await res.json();if(!result.choices?.[0]?.message?.content?.trim())throw Error("Empty or invalid response");
+   if(kc){ const tx=await res.text(); if(!/"content":"[^"]/.test(tx)) throw Error("Empty or invalid response"); }
+   else { const result=await res.json();if(!result.choices?.[0]?.message?.content?.trim())throw Error("Empty or invalid response"); }
    const ms=Math.round(performance.now()-t);state.ok++;state.lat=state.lat?Math.round(state.lat*.7+ms*.3):ms;state.last="ok";state.cool=0;
    out.textContent+=`${e.m}: success · ${ms} ms\n`;
   }catch(err){
