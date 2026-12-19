@@ -21,6 +21,19 @@ const SESSION_DAYS = 90;
 const PW_ITER = 20000; /* kept modest so sign-in fits the free plan's CPU limit; the pepper and the lockout do the rest */
 const enc = new TextEncoder();
 
+const AUTH_LIMIT = 30;
+const AUTH_WINDOW = 3600e3;
+async function ipLimit(req, env) {
+  const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+  const hour = Math.floor(Date.now() / AUTH_WINDOW);
+  const key = "rl:" + ip + ":" + hour;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS rate_limits (k TEXT PRIMARY KEY, n INTEGER, t INTEGER)").run();
+  if (Math.random() < 0.05) await env.DB.prepare("DELETE FROM rate_limits WHERE t<?").bind(hour - 2).run();
+  const row = await env.DB.prepare("INSERT INTO rate_limits(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n").bind(key, hour).first();
+  if (row && row.n > AUTH_LIMIT) throw new Error("Too many requests. Try again in a few minutes.");
+}
+const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode"]);
+
 export default {
   async fetch(req, env) {
     const origin = req.headers.get("Origin") || "";
@@ -69,6 +82,7 @@ export default {
     try { q = JSON.parse(await req.text() || "{}"); } catch { return out({ ok: false, error: "Bad request" }, 400); }
     const fn = ACTIONS[q.action];
     if (!fn) return out({ ok: false, error: "Unknown action" }, 400);
+    if (AUTH_ACTIONS.has(q.action)) await ipLimit(req, env);
     try { return out(await idempotent(env, q.action, q, () => fn(q, env))); }
     catch (e) { return out({ ok: false, error: String(e && e.message || e) }); }
   }
@@ -925,3 +939,4 @@ function customersPdf(rows) {
   out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(n => String(n).padStart(10, "0") + " 00000 n \n").join("") + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
   return enc.encode(out);
 }
+
