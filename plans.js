@@ -67,6 +67,7 @@ async function verify(code){
     return p;
   }catch(e){ return null; }
 }
+const today=()=>new Date().toISOString().slice(0,10);
 /* 3-day free trial: on first launch, D.trialStart is set. Pro is true during the trial. */
 if(!D.trialStart&&!D.lic) { D.trialStart=today(); save(); }
 function trialDaysLeft(){ if(!D.trialStart) return -1; return Math.max(0,3-Math.floor((Date.now()-new Date(D.trialStart+"T00:00:00").getTime())/864e5)); }
@@ -80,7 +81,6 @@ function say(t){ try{ if(typeof toast==="function") toast(t); }catch(e){} }
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tr=(k,...a)=>window.kcI18n?window.kcI18n.t(k,...a):a.reduce((s,v,i)=>s.replace("{"+(i+1)+"}",v),k);
 const q=(s,r)=>(r||document).querySelector(s);
-const today=()=>new Date().toISOString().slice(0,10);
 
 /* Free tier gets daily limits so there is a reason to pay. Pro is unlimited. */
 const FREE_LIMITS={chat:25,file:3,agent:5,image:3,tool:10};
