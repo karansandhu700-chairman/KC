@@ -60,18 +60,18 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
 .search svg{width:18px;height:18px;color:var(--muted)}
 .iconbtn{width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
 .iconbtn:hover{background:var(--hover)}
-.navitem{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;font-size:15px;width:100%;text-align:left}
+.navitem{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;font-size:15px;width:100%;text-align:start}
 .navitem:hover{background:var(--hover)}
 .chats{flex:1;overflow:auto;margin:6px 0;-webkit-overflow-scrolling:touch}
 .chats h6{margin:14px 10px 4px;font-size:12px;color:var(--muted);font-weight:600}
 .chatrow{display:flex;align-items:center;border-radius:10px}
 .chatrow:hover,.chatrow.active{background:var(--hover)}
-.chatrow button.t{flex:1;text-align:left;padding:9px 10px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatrow button.t{flex:1;text-align:start;padding:9px 10px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chatrow button.d{opacity:.55;padding:6px 8px}
 .chatrow button.d svg{width:17px;height:17px}
 .chatrow button.pin.on{opacity:1;color:var(--accent,#d4a94f)}.chatrow button.pin.on svg{fill:currentColor}
 .popm{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 118px);z-index:60;background:#16130e;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:18px;padding:6px;min-width:250px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
-.popm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:11px 14px;border-radius:12px}
+.popm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:start;padding:11px 14px;border-radius:12px}
 .popm button small{color:var(--muted);font-size:12.5px}.popm button.on b::after{content:" ✓"}.popm button:active{background:var(--hover)}
 #aStats{padding:4px 14px 6px;font-size:12.5px;color:var(--muted)}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:25}
@@ -87,7 +87,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:cal
 .banner{position:fixed;top:calc(var(--safeT) + 56px);left:12px;right:12px;padding:10px 12px;border-radius:14px;background:var(--hover);font-size:13.5px;display:flex;gap:10px;align-items:center;z-index:90;box-shadow:0 4px 20px rgba(0,0,0,.25);animation:bannerIn .3s ease}
 @keyframes bannerIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 .banner b{font-weight:600}.banner button{margin-left:auto;color:var(--muted);padding:10px;min-width:44px;min-height:44px;display:grid;place-items:center}
-.thread{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 0 20px}
+.thread{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 0 60px}
 .col{max-width:760px;margin:0 auto;padding:0 16px}
 .empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px}
 .empty h1{font-size:28px;font-weight:600;margin:0 0 22px;letter-spacing:-.3px}
@@ -129,7 +129,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:cal
 .thinking i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:pulse 1.1s ease-in-out infinite}
 .thinking i:nth-child(2){animation-delay:.18s}.thinking i:nth-child(3){animation-delay:.36s}
 .speedpop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 118px);z-index:60;background:#16130e;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:18px;padding:6px;min-width:240px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.speedpop button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:10px 14px;border-radius:12px}
+.speedpop button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:start;padding:10px 14px;border-radius:12px}
 .speedpop button small{color:var(--muted);font-size:12.5px}
 .speedpop button.on{background:var(--hover)}
 .speedpop button.on b::after{content:" ✓"}
@@ -456,7 +456,7 @@ html[data-light] .composer .box{box-shadow:0 8px 26px rgba(40,50,80,.14)}
 .empty h1{font-size:27px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
 .empty .sub{color:var(--muted);font-size:15px;margin:0 0 18px}
 .sugg{display:flex;flex-direction:column;gap:2px;width:min(100%,420px)}
-.sugg button,.sugg liquid-metal-card{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;text-align:left;font-size:15px;color:var(--text);transition:background .15s var(--eMove),transform .15s var(--eMove)}
+.sugg button,.sugg liquid-metal-card{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;text-align:start;font-size:15px;color:var(--text);transition:background .15s var(--eMove),transform .15s var(--eMove)}
 .sugg button svg,.sugg liquid-metal-card svg{width:20px;height:20px;color:var(--muted);flex:none}
 .sugg button:hover{background:var(--hover)}.sugg button:active,.sugg liquid-metal-card:active{background:var(--hover);transform:scale(.985)}
 .status-note{font-size:12.5px;max-width:420px;margin-top:16px}
@@ -520,7 +520,7 @@ html[data-bg="black"],html[data-bg="black"] body{background:#000}
 .gbtn:active{transform:scale(.94)}.gbtn svg{width:22px;height:22px}
 header{padding:calc(var(--safeT) + 8px) 14px 8px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 .seg2{display:flex;padding:4px;border-radius:999px;background:var(--gl);border:1px solid var(--glB);box-shadow:var(--glS)}
-.seg2 button{padding:9px 22px;border-radius:999px;font-size:16px;font-weight:500;color:var(--muted);transition:background .2s var(--eMove),color .2s}
+.seg2 button{flex:1;min-width:0;padding:9px 12px;border-radius:999px;font-size:16px;font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .2s var(--eMove),color .2s}
 .seg2 button.on{background:rgba(0,0,0,.55);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 html[data-light] .seg2 button.on{background:#fff;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 /* composer */
@@ -681,7 +681,7 @@ header .gbtn{flex:none;aspect-ratio:1/1;min-width:0}
 @keyframes spIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 .sgrp{background:var(--raise2);border:1px solid var(--line);border-radius:24px;overflow:hidden;margin:0 0 18px}
 html[data-light] .sgrp{background:#fff}
-.srow{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:12px 16px;text-align:left;font-size:17px;position:relative}
+.srow{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:12px 16px;text-align:start;font-size:17px;position:relative}
 .srow+.srow::before{content:"";position:absolute;top:0;left:56px;right:0;border-top:1px solid var(--line)}
 .srow:active{background:var(--hover)}
 .srow .sic{width:26px;height:26px;display:grid;place-items:center;color:var(--c,var(--text));flex:none}
@@ -778,7 +778,7 @@ html[data-light] #agent #aFSeg button.on{background:#fff}
 .asw:checked{background:#34c759}.asw:checked::after{transform:translateX(20px)}
 #aFiles .search,#aFSeg,.afhd{flex:none}
 #aFiles #aFileList{flex:none;display:flex;flex-direction:column;gap:0;overflow-y:auto;overflow-x:hidden;max-height:38%;padding:0;border-bottom:1px solid var(--line)}
-#aFiles #aFileList button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 20px;border-radius:0;background:none;font-size:16px;border-top:1px solid var(--line)}
+#aFiles #aFileList button{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:13px 20px;border-radius:0;background:none;font-size:16px;border-top:1px solid var(--line)}
 #aFiles #aFileList button::before{content:"";width:18px;height:18px;flex:none;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E") center/contain no-repeat}
 #aFiles #aFileList button.on{background:var(--hover);color:var(--text);font-weight:600}
 #aFiles #aFileList button:first-child{border-top:0}
@@ -987,7 +987,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 .composer #searchBtn,.composer #imageBtn{display:none!important}
 .platinum-intro{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.5}
 .platinum-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.platinum-profile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border:1px solid var(--line);border-radius:16px;text-align:left;background:var(--hover)}
+.platinum-profile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border:1px solid var(--line);border-radius:16px;text-align:start;background:var(--hover)}
 .platinum-profile.on{border-color:var(--accent);background:var(--panel);box-shadow:inset 0 0 0 1px var(--accent)}
 .platinum-profile b{font-size:15px}.platinum-profile small{color:var(--muted);line-height:1.35}
 .platinum-status{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--hover);font-size:13px;color:var(--muted)}
@@ -1052,6 +1052,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
       <div class="sgrp"><button class="srow" data-go="providers"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg></i><span>AI providers</span><em id="sumProv"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="sgrp"><button class="srow" id="shareKC"><i class="sic" style="--c:#e040fb"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></i><span>Share KC</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" id="upgradeRow"><i class="sic" style="--c:#ffd700"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8L6.7 20l1-6L3.4 9.9 9.4 9z"/></svg></i><span>Upgrade to Pro</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="sfootnote" id="kcVer"></div>
+      <div class="sfootnote" style="display:flex;gap:16px;justify-content:center;margin-top:4px"><a href="privacy.html" target="_blank" style="color:var(--muted);font-size:13px;text-decoration:underline">Privacy Policy</a><a href="terms.html" target="_blank" style="color:var(--muted);font-size:13px;text-decoration:underline">Terms of Service</a></div>
     </div>
     <div class="spage" data-page="general">
       <div class="sgrp"><button class="srow" id="openTextSize"><i class="sic"><svg viewBox="0 0 24 24"><path d="M4 18 9 6l5 12M5.6 14h6.8M15 18l3-7 3 7"/></svg></i><span>Text size</span><em id="sumTs"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="background"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></i><span>Background</span><em id="sumBg"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
@@ -2621,7 +2622,7 @@ function shareAsHtml(c){
   const title=esc(c.title||"KC conversation");
   const msgs=c.msgs.map(m=>{
     const cls=m.role==="user"?"user":"ai";
-    const content=m.image?`<img src="${m.image}" loading="lazy" decoding="async" style="max-width:100%;border-radius:8px">`
+    const content=m.image?`<img src="${m.image}" alt="Shared image" loading="lazy" decoding="async" style="max-width:100%;border-radius:8px">`
       :m.error?`<div style="color:#e53e3e">${esc(m.error)}</div>`
       :`<div>${md(m.content||"")}</div>`;
     return `<div class="${cls}">${content}</div>`;
@@ -4066,6 +4067,16 @@ var homeGoal=false;
 <script src="kc-polish.js?v=1"></script>
 <script src="kc-p0.js?v=1"></script>
 <script src="setup.js?v=1"></script>
+<div id="cookieBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:var(--panel,#1a1a1f);border-top:1px solid var(--line,#333);padding:14px 18px calc(env(safe-area-inset-bottom,0px) + 14px);font-size:14px;color:var(--text,#eee);animation:up .3s ease">
+  <div style="max-width:600px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+    <p style="flex:1;min-width:200px;margin:0;line-height:1.5">KC uses essential cookies to keep you logged in and save your preferences. No tracking, no ads. <a href="privacy.html" style="color:var(--accent,#e6b65c);text-decoration:underline">Privacy Policy</a></p>
+    <div style="display:flex;gap:8px;flex-shrink:0">
+      <button onclick="localStorage.setItem('kc_cookies','1');this.closest('#cookieBanner').remove()" style="padding:8px 18px;border-radius:999px;background:var(--accent,#e6b65c);color:#111;font-weight:600;font-size:14px;border:0;cursor:pointer">Got it</button>
+      <button onclick="localStorage.setItem('kc_cookies','0');this.closest('#cookieBanner').remove()" style="padding:8px 18px;border-radius:999px;background:transparent;color:var(--muted,#888);font-size:14px;border:1px solid var(--line,#333);cursor:pointer">Decline</button>
+    </div>
+  </div>
+</div>
+<script>if(!localStorage.getItem('kc_cookies'))document.getElementById('cookieBanner').style.display='block';</script>
 </body>
 </html>
 
