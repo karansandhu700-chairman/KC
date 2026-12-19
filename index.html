@@ -1614,9 +1614,11 @@ function candidates({vision, search}){
     const isF=e=>e.p===S.fixed.p && e.m===S.fixed.m, f=list.filter(isF);
     return [...f, ...candidatesRest(list.filter(e=>!isF(e)))];
   }
-  /* Photos: KC Cloud AI (Llama 4 Scout) reads pages well and follows the "answer the question" rule best, so it goes first */
-  if(vision){ const out=candidatesRest(list); return [...out.filter(e=>e.p==="kc"), ...out.filter(e=>e.p!=="kc")]; }
-  return candidatesRest(list);
+  /* KC Cloud always goes first — this is KC's app, KC's model answers first.
+     User's own API-key models fill in behind it. */
+  const rest=candidatesRest(list.filter(e=>e.p!=="kc"&&e.p!=="kcpro"));
+  const kc=list.filter(e=>e.p==="kc");
+  return [...kc, ...rest];
 }
 function candidatesRest(list){
   const now=Date.now();
@@ -2094,7 +2096,8 @@ function renderThread(){
   thread.scrollTop=thread.scrollHeight;
 }
 function renderSpeedChip(){ const el=$("#speedChip"); if(el) el.firstChild.nodeValue=spd().label; }
-function renderMode(){ renderSpeedChip(); const base=S.platinum?.profile==="private"?"Private":S.mode==="fixed"&&S.fixed ? (S.fixed.p==="phone"?"KC":S.fixed.m.split("/").pop()) : S.mode==="priority"?"Priority":"Auto"; $("#modeLabel").textContent = base; }
+function shortModel(m){ return (m||"").split("/").pop().replace(/:free$/,"").replace(/-Instruct[^\s]*/i,"").replace(/-\d{4}$/,"").slice(0,24); }
+function renderMode(){ renderSpeedChip(); const base=S.platinum?.profile==="private"?"Private":S.mode==="fixed"&&S.fixed ? (S.fixed.p==="phone"?"KC":shortModel(S.fixed.m)) : "KC Cloud"; $("#modeLabel").textContent = base; }
 function renderAll(){ renderList(); renderThread(); renderMode(); }
 
 /* ============ Sending ============ */
@@ -2759,7 +2762,7 @@ $("#sendBtn").onclick=()=>send();
 function popMenu(items,right){
   document.querySelectorAll(".popm").forEach(x=>x.remove());
   const d=document.createElement("div"); d.className="popm"+(right?" right":"");
-  d.innerHTML=items.map((it,i)=>`<button data-i="${i}" class="${it.on?"on":""}"><b>${esc(it.label)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:""}</button>`).join("");
+  d.innerHTML=items.map((it,i)=>it.head?`<div class="phead">${esc(it.label)}</div>`:`<button data-i="${i}" class="${it.on?"on":""}"><b>${esc(it.label)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:""}</button>`).join("");
   document.body.appendChild(d);
   const close=()=>{ d.remove(); document.removeEventListener("pointerdown",outside,true); document.removeEventListener("keydown",escape,true); };
   const outside=e=>{if(!d.contains(e.target))close();};
@@ -2810,7 +2813,25 @@ document.querySelectorAll("#brainSeg button").forEach(b=>b.onclick=()=>{ S.brain
 $("#brainCheck").onclick=async()=>{ const b=$("#brainCheck"); b.disabled=true; b.textContent="Checking…"; const r=await brainUpgrade(true); b.disabled=false; b.textContent="Check for better models now";
   if(r) toast(r.added.length?`KC Brain added new free models (${r.added.length}).`:"Your models are up to date."); else if(S.brain?.on===false) toast("Turn learning on first."); else toast("Couldn't reach the quality ranking. Try again later."); };
 $("#brainReset").onclick=async()=>{ if(!await approve({tag:"Can't be undone",who:"KC Brain",title:"Reset what KC learned",rows:[["Forgets","Every vote KC learned from","on this phone"],["Keeps","Your chats and models",""]]})) return; S.brain=KCBrain.fix(S.brain); S.brain.votes={}; save(); renderBrain(); toast("KC Brain starts learning again from zero."); };
-$("#routeBtn").onclick=()=>popMenu([...["instant","balanced","deep"].map(k=>({label:SPEED[k].label,sub:SPEED_HINT[k],on:(S.speed||"balanced")===k,fn:()=>{ setSpeed(k); toast("Speed: "+SPEED[k].label); }})),{label:"Choose model…",sub:"Auto, Priority, or one fixed model",fn:()=>{ renderRouting(); openSheet("#routing"); }}],true);
+$("#routeBtn").onclick=()=>{
+  const items=[];
+  /* KC Cloud — always first */
+  const isKC=S.mode!=="fixed"||!S.fixed;
+  items.push({label:"KC Cloud AI",sub:"KC's own model — always tries first",on:isKC,fn:()=>{ S.mode="auto"; S.fixed=null; save(); renderMode(); toast("KC Cloud AI (default)"); }});
+  /* User's own-key models */
+  const userModels=S.chain.filter(e=>e.on&&configured(e.p)&&!PROVIDERS[e.p]?.keyless&&!PROVIDERS[e.p]?.phone&&!NONCHAT.test(e.m));
+  if(userModels.length){ items.push({label:"Your models",head:true}); }
+  for(const e of userModels.slice(0,8)){
+    const isFixed=S.mode==="fixed"&&S.fixed?.p===e.p&&S.fixed?.m===e.m;
+    items.push({label:shortModel(e.m),sub:PROVIDERS[e.p].name,on:isFixed,fn:()=>{ S.mode="fixed"; S.fixed={p:e.p,m:e.m}; save(); renderMode(); toast("Using "+shortModel(e.m)); }});
+  }
+  /* Speed */
+  items.push({label:"Speed",head:true});
+  for(const k of ["instant","balanced","deep"]) items.push({label:SPEED[k].label,sub:SPEED_HINT[k],on:(S.speed||"balanced")===k,fn:()=>{ setSpeed(k); toast("Speed: "+SPEED[k].label); }});
+  /* Link to full settings */
+  items.push({label:"All models & keys…",sub:"Add your own API keys",fn:()=>{ renderRouting(); openSheet("#routing"); }});
+  popMenu(items,true);
+};
 $("#sysPrompt").onchange=e=>{ S.system=e.target.value; save(); };
 $("#respLength").onchange=e=>{ S.responseLength=e.target.value; save(); };
 $("#voiceSel").onchange=e=>{ S.voice=e.target.value; save(); };
@@ -3705,7 +3726,7 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
     return out; }
   function render(){ const P=plugs(), on=P.filter(p=>p.on);
     $("#plugList").innerHTML=P.map(p=>`<li><span>${esc(p.name)} <small style="color:var(--muted)">· ${Object.keys(p.files).length} files</small></span><span style="display:flex;gap:6px;flex:none">${p.on?`<button class="btn ghost" data-plal="${esc(p.id)}" style="padding:6px 10px;width:auto;margin:0" title="Auto: used only when the message fits. Always: sent with every message">${p.always?"Always":"Auto"}</button>`:""}<button class="btn ghost" data-plon="${esc(p.id)}" style="padding:6px 10px;width:auto;margin:0">${p.on?"Switch off":"Switch on"}</button><button data-pldel="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">✕</button></span></li>`).join("")||`<li style="color:var(--muted)">Your imported skills will appear here.</li>`;
-    $("#routeBtn").firstChild.textContent=on.length?`${on[0].name} `:"KC "; }
+    renderMode(); }
   $("#chImport").onclick=()=>$("#chFile").click();
   $("#chFile").onchange=async()=>{ const f=$("#chFile").files[0]; $("#chFile").value=""; if(!f) return;
     try{ const files=await unzip(await f.arrayBuffer()), skills=Object.keys(files).filter(k=>/(^|\/)SKILL\.md$/.test(k)); if(!skills.length) throw new Error("no SKILL.md inside");
