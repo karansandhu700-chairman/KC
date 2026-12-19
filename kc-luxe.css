@@ -44,12 +44,11 @@ body:not(.kc-home)::before{opacity:.6!important}
 .empty .hello h1{font-weight:600!important;letter-spacing:-.04em!important}
 .empty .kc-sub{letter-spacing:.005em}
 
-/* ---------- home tiles: one colour, gold line icons ---------- */
-.empty .sugg button{box-shadow:var(--kc-shadow)!important;border-radius:20px!important}
-.empty .sugg button svg{background:transparent!important;color:var(--z-gold-lo)!important;padding:0!important;width:24px!important;height:24px!important;stroke-width:1.6}
-html:not([data-light]) .empty .sugg button svg{color:var(--z-gold)!important}
-.empty .sugg button span{font-weight:600}
-@media (hover:hover){.empty .sugg button:hover{border-color:color-mix(in srgb,var(--z-gold) 45%,transparent)!important}}
+/* ---------- home tiles: liquid metal with gold icons ---------- */
+.empty .sugg liquid-metal-card{--lm-radius:20px;box-shadow:var(--kc-shadow)!important}
+.empty .sugg liquid-metal-card svg{background:transparent!important;color:var(--z-gold-lo)!important;padding:0!important;width:24px!important;height:24px!important;stroke-width:1.6}
+html:not([data-light]) .empty .sugg liquid-metal-card svg{color:var(--z-gold)!important}
+.empty .sugg liquid-metal-card span{font-weight:600}
 
 /* ---------- message box: the zari thread ---------- */
 html:is([data-bg],:not([data-bg])) body .composer .box{position:relative}

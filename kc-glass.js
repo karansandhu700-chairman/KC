@@ -41,7 +41,7 @@ function home(){
   e.dataset.kcGlass="1";
   const h=e.querySelector(".hello"); if(h){ h.insertAdjacentHTML("beforebegin",orb("kc-home-orb")); const h1=h.querySelector("h1"); if(h1) h1.textContent=greeting(); h.insertAdjacentHTML("afterend",`<p class="kc-sub">${E(tr("What are we making today?"))}</p>`); }
   const sg=e.querySelector(".sugg");
-  if(sg){ sg.innerHTML=QUICK.map(q=>`<button type="button" data-kcq="${q.k}" style="--kc-tint:${q.tint}">${ICON[q.k]}<span>${E(tr(q.t))}<small>${E(tr(q.s))}</small></span></button>`).join("");
+  if(sg){ sg.innerHTML=QUICK.map(q=>`<liquid-metal-card data-kcq="${q.k}" style="--kc-tint:${q.tint}">${ICON[q.k]}<span>${E(tr(q.t))}<small>${E(tr(q.s))}</small></span></liquid-metal-card>`).join("");
     sg.addEventListener("click",ev=>{ const b=ev.target.closest("[data-kcq]"); if(!b) return; ev.preventDefault(); ev.stopPropagation(); startQuick(b.dataset.kcq); },true); }
 }
 /* "i" button: show which model answered, only when asked */
