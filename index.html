@@ -80,7 +80,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:cal
 .modelchip:hover{background:var(--hover)}
 .modelchip small{font-weight:500;color:var(--muted);font-size:15px}
 .modelchip svg{width:16px;height:16px;color:var(--muted)}
-.banner{margin:0 12px 6px;padding:10px 12px;border-radius:14px;background:var(--hover);font-size:13.5px;display:flex;gap:10px;align-items:center}
+.banner{position:fixed;top:calc(var(--safeT) + 56px);left:12px;right:12px;padding:10px 12px;border-radius:14px;background:var(--hover);font-size:13.5px;display:flex;gap:10px;align-items:center;z-index:90;box-shadow:0 4px 20px rgba(0,0,0,.25);animation:bannerIn .3s ease}
+@keyframes bannerIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 .banner b{font-weight:600}.banner button{margin-left:auto;color:var(--muted);padding:10px;min-width:44px;min-height:44px;display:grid;place-items:center}
 .thread{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 0 20px}
 .col{max-width:760px;margin:0 auto;padding:0 16px}
@@ -2956,6 +2957,7 @@ document.addEventListener("drop",e=>{ e.preventDefault(); if(e.dataTransfer.file
 input.addEventListener("paste",e=>{ const f=[...(e.clipboardData?.files||[])]; if(f.length){ e.preventDefault(); addFiles(f); } });
 document.addEventListener("visibilitychange",()=>{ if(document.hidden){ flush(); if(rec) rec.stop(); } });
 $("#dismissInstall").onclick=()=>{ S.noInstall=true; save(); $("#installBanner").classList.add("hidden"); };
+setTimeout(()=>{ const b=$("#installBanner"); if(b&&!b.classList.contains("hidden")){ b.style.transition="opacity .4s,transform .4s"; b.style.opacity="0"; b.style.transform="translateY(-10px)"; setTimeout(()=>b.classList.add("hidden"),400); } },8000);
 
 /* ── Canvas: edit AI output inline ── */
 let canvasIdx=null;
