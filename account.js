@@ -283,7 +283,7 @@ function gate(){
     q("#gNameF",gateEl).hidden=q("#gVal",gateEl).hidden=m!=="signup"; q("#gCodeF",gateEl).hidden=m!=="reset"; q("#gForgot",gateEl).hidden=m!=="login"; gateEl.dispatchEvent(new Event("scroll")); };
   q("#gSwap",gateEl).onclick=()=>show(mode==="signup"?"login":mode==="login"?"signup":"login");
   q("#gForgot",gateEl).onclick=()=>show("reset");
-  q("#gSkip",gateEl).onclick=()=>{ try{localStorage.setItem("kc-gate-skipped","1")}catch(_){} gateEl.remove(); gateEl=null; say(tr("Using KC without an account. Sign in any time in the menu.")); };
+  q("#gSkip",gateEl).onclick=()=>{ try{localStorage.setItem("kc-gate-skipped","1");localStorage.setItem("kc-welcomed","1")}catch(_){} gateEl.remove(); gateEl=null; const w=document.getElementById("welcome"); if(w) w.classList.remove("show"); say(tr("Using KC without an account. Sign in any time in the menu.")); };
   q("#gForm",gateEl).addEventListener("submit",async()=>{
     const email=q("#gEmail",gateEl).value.trim(), pw=q("#gPw",gateEl).value; err("");
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err(tr("Type a valid email."));
