@@ -10,7 +10,7 @@ const $=s=>document.querySelector(s);
 const css=document.createElement("style");
 css.textContent=`
 #platinumBtn,#platinumNav,#agentNav,#earnNav,#plansNav,#kcCentresNav,#kcSkillsNav{display:none!important}
-.composer #routeBtn{display:none!important}
+.composer #routeBtn{display:inline-flex!important}
 /* iPhone Safari zooms the page whenever a text box under 16px gets focus, which slid screens
    sideways (seen on Earn > Get paid). On phone-width screens every text box is 16px. */
 @media (max-width:820px){input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}}
@@ -30,7 +30,7 @@ try{ if(location.hash==="#owner"){ localStorage.setItem("kc-owner","1"); history
      if(location.hash==="#user"){ localStorage.removeItem("kc-owner"); history.replaceState(null,"",location.pathname); } }catch(_){}
 const OWNER=(()=>{try{return localStorage.getItem("kc-owner")==="1"}catch(_){return false}})();
 const SV=d=>`<i class="sic"><svg viewBox="0 0 24 24">${d}</svg></i>`;
-const ICONS={"Models":SV('<path d="M4 7h16M4 12h16M4 17h10"/>'),"Deep thinking":SV('<path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3zM10 20h4"/>'),"Speed":SV('<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>'),"KC model":SV('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),
+const ICONS={"Models":SV('<path d="M4 7h16M4 12h16M4 17h10"/>'),"Deep thinking":SV('<path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3zM10 20h4"/>'),"Model & speed":SV('<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>'),"KC model":SV('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),
  "Research":SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),"Skill catalogue":SV('<path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z"/>'),"Earn (owner only)":SV('<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'),
  "Plans":SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'),"What KC can do":SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')};
 const ROWS=[
@@ -38,7 +38,7 @@ const ROWS=[
  ["Deep thinking",()=>{ const K=window.__keychat; if(!K?.S) return; const order=["auto","always","off"], cur=K.S.deep||"auto"; K.S.deep=order[(order.indexOf(cur)+1)%3]; try{K.flush()}catch(_){}
    const say={auto:"Deep thinking: Auto. Hard questions go to several models, then one compares them.",always:"Deep thinking: Always. Every message goes to several models first (slower).",off:"Deep thinking: Off. One model answers."}[K.S.deep];
    (K.toast||window.toast||alert)(say); document.querySelectorAll("[data-deepst]").forEach(e=>e.textContent=K.S.deep[0].toUpperCase()+K.S.deep.slice(1)); }],
- ["Speed",()=>{ const b=$("#routeBtn"); if(b&&b.onclick) b.onclick(); }],
+ ["Model & speed",()=>{ const b=$("#routeBtn"); if(b&&b.onclick) b.onclick(); }],
  ["KC model",()=>{ window.KeyChatLocalAI?.open?.(); }],
  ["Research",()=>$("#platinumNav")?.click()],
  ["Skill catalogue",()=>$("#kcSkillsNav")?.click()],
@@ -47,7 +47,7 @@ const ROWS=[
  ["What KC can do",()=>$("#kcCentresNav")?.click()]];
 
 /* plain words on screen; the internal names above stay the same */
-const SHOW={"Models":"AI models","Speed":"Speed or quality","KC model":"AI on this phone (offline)","Skill catalogue":"Skill library"};
+const SHOW={"Models":"AI models","Model & speed":"Model and speed","KC model":"AI on this phone (offline)","Skill catalogue":"Skill library"};
 const say=l=>{ const t=SHOW[l]||l; try{ return window.kcI18n?window.kcI18n.t(t):t; }catch(_){ return t; } };
 function addSettingsRows(){
   if($("#kcMore")) return;
