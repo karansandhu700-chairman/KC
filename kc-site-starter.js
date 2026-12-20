@@ -326,8 +326,31 @@ function check(o,said){
 }
 const esc=v=>String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 function parse(text){
-  const t=String(text||""), i=t.indexOf("{"), j=t.lastIndexOf("}"); if(i<0||j<=i) return null;
-  try{ const o=JSON.parse(t.slice(i,j+1)); return o&&typeof o==="object"&&o.headline?o:null; }catch(e){ return null; }
+  let t=String(text||"");
+  /* Strip markdown code fences the model sometimes wraps around JSON. */
+  t=t.replace(/^```(?:json)?\s*\n?/i,"").replace(/\n?```\s*$/,"");
+  const i=t.indexOf("{"), j=t.lastIndexOf("}"); if(i<0||j<=i) return null;
+  let raw=t.slice(i,j+1);
+  /* Fix trailing commas before } or ] — common with weaker models. */
+  raw=raw.replace(/,\s*([}\]])/g,"$1");
+  try{ const o=JSON.parse(raw); return o&&typeof o==="object"&&(o.headline||o.brand||o.offers)?o:null; }catch(e){ return null; }
+}
+/* When the ASK step fails to produce valid JSON, build a minimal content object from whatever
+   the CHECK step extracted, so the page still uses the KC Motion design instead of falling
+   through to the generic code agent that writes unstyled HTML from scratch. */
+function fallback(review,said){
+  said=String(said||"");
+  const kind=String(review.kind||"").trim(), brand=String(review.brand||"").trim();
+  const offers=(review.offers||[]).slice(0,6).map(function(name){
+    name=String(name); const cap=name.replace(/^./,function(x){return x.toUpperCase();});
+    /* Try to find a price the user wrote next to this item. */
+    const esc=name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    const pm=new RegExp(esc+"[^\\n]{0,30}?((?:\\$|£|€|₹|₨|Rs\\.?|AED|SAR)\\s*\\d[\\d,]*(?:\\.\\d{1,2})?)","i").exec(said);
+    const pm2=new RegExp("((?:\\$|£|€|₹|₨|Rs\\.?|AED|SAR)\\s*\\d[\\d,]*(?:\\.\\d{1,2})?)[^\\n]{0,30}?"+esc,"i").exec(said);
+    return {title:cap,text:"",price:(pm&&pm[1])||(pm2&&pm2[1])||""};
+  });
+  const th=/caf|coffee|restaurant|bakery|food|sweet|bar\b|pub\b|grill|kitchen|dhaba|pizza/i.test(kind+" "+said)?"noir":/salon|spa|clinic|dentist|beauty|nail|parlou?r/i.test(kind+" "+said)?"ivory":"noir";
+  return {theme:th,brand:brand||(kind?kind.replace(/^./,function(x){return x.toUpperCase();}):""),eyebrow:"",headline:brand||kind?("Welcome to "+(brand||kind)):"Your business",lead:"",cta:"Get in touch",offerTitle:"",offers:offers,storyTitle:"",story:"",reasons:[],marquee:brand?[brand]:kind?[kind]:[],photos:{},contactTitle:"",contactText:"",whatsapp:String(review.contact||"").replace(/\D/g,"").length>=7?String(review.contact||"").replace(/\D/g,""):"",phone:"",email:/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(review.contact||"")?review.contact:"",address:review.city||"",hours:"",seoDescription:"",ui:{},kind:kind,named:review.offers||[]};
 }
 /* Button and label words in the visitor's language. English, Spanish and other Latin-script sites
    take them from the model's "ui" answer; other scripts have them here, as the model often leaves
@@ -444,7 +467,7 @@ function place(h,paths){
   return {html:h,used};
 }
 
-window.kcSiteStarter={files:function(){ return {"index.html":html,"style.css":css,"app.js":js}; },brief:brief,ask:ASK,check:CHECK,review:check,parse:parse,build:build,place:place,layoutFor:layoutFor,isMotion:function(F){ return /^\/\* KC Motion/.test((F&&F["style.css"])||""); },json:function(t){ t=String(t||""); const i=t.indexOf("{"), j=t.lastIndexOf("}"); if(i<0||j<=i) return null; try{ return JSON.parse(t.slice(i,j+1)); }catch(e){ return null; } },
+window.kcSiteStarter={files:function(){ return {"index.html":html,"style.css":css,"app.js":js}; },brief:brief,ask:ASK,check:CHECK,review:check,parse:parse,build:build,fallback:fallback,place:place,layoutFor:layoutFor,isMotion:function(F){ return /^\/\* KC Motion/.test((F&&F["style.css"])||""); },json:function(t){ t=String(t||""); let i=t.indexOf("{"), j=t.lastIndexOf("}"); if(i<0||j<=i) return null; let raw=t.slice(i,j+1).replace(/,\s*([}\]])/g,"$1"); try{ return JSON.parse(raw); }catch(e){ return null; } },
   /* A website request: the words people use when they want a site, page or shop online. */
-  wants:function(t){ return (/\b(web ?site|site|landing|home ?page|web ?page|portfolio|online (shop|store)|page for my|business page|restaurant|cafe|salon|shop|sitio web|página web|site web|webseite|situs)\b/i.test(t||"")||/(сайт|вебсайт|वेबसाइट|ویب ?سائٹ|ਵੈੱਬਸਾਈਟ|ওয়েবসাইট|موقع|网站|網站|ウェブサイト|ホームページ)/.test(t||""))&&!/\b(game|quiz|to-?do|calculator|app that)\b/i.test(t||""); }};
+  wants:function(t){ return (/\b(web ?site|site|landing|home ?page|web ?page|portfolio|online (shop|store)|page for my|business page|restaurant|cafe|salon|shop|redesign|rebuild my|sitio web|página web|site web|webseite|situs)\b/i.test(t||"")||/(сайт|вебсайт|वेबसाइट|ویب ?سائٹ|ਵੈੱਬਸਾਈਟ|ওয়েবসাইট|موقع|网站|網站|ウェブサイト|ホームページ)/.test(t||""))&&!/\b(game|quiz|to-?do|calculator|app that)\b/i.test(t||""); }};
 })();

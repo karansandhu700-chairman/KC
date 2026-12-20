@@ -3084,7 +3084,7 @@ Web tools — use [[do: tool | args]] on its own line to search the web, researc
   [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
 Use web tools to get REAL data before writing content. Research first, then create files with real facts.
 Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. Write style.css FIRST, then index.html with <link rel="stylesheet" href="style.css">, then script.js if needed: one file per reply, so no reply gets cut off and the page never shows unstyled. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
-Files now: ${Object.keys(F).join(", ")||"(empty)"}${rules}${window.kcSiteStarter&&/^\/\* KC Motion/.test(F["style.css"]||"")?"\n\n"+window.kcSiteStarter.brief:""}`;
+Files now: ${Object.keys(F).join(", ")||"(empty)"}${rules}${window.kcSiteStarter&&/^\/\* KC Motion/.test(F["style.css"]||"")?"\n\n"+window.kcSiteStarter.brief+"\nIMPORTANT: style.css and app.js already contain the KC Motion design. NEVER overwrite them. Only edit index.html using the existing CSS classes. Use <edit> to change specific text in index.html, not <write> to rewrite it.":""}`;
 }
 function clean(c){ c=c.replace(/^\n/,""); const m=c.match(/^```[\w-]*\n([\s\S]*?)\n```\s*$/); return m?m[1]:c.replace(/\n$/,""); }
 function runJS(code){ return new Promise(res=>{
@@ -3355,6 +3355,10 @@ async function agentSend(){
         const r=await routeChat([{role:"system",content:SST.ask},{role:"user",content:brief}],opts,()=>{},ctl.signal);
         const c=SST.parse(r.text); if(c){ c.kind=review.kind; c.named=review.offers; if(!review.brand) c.brand=""; built={c,files:SST.build(c,brief),model:r.meta&&r.meta.model}; }
       }
+      /* Fallback: if the AI couldn't produce valid JSON, build from the CHECK step's data
+         so the page still uses the KC Motion design instead of falling through to the generic
+         code agent that writes raw unstyled HTML with placeholder content. */
+      if(!built&&!blank&&SST.fallback){ const fb=SST.fallback(review,brief); if(fb.brand||fb.offers.length) built={c:fb,files:SST.build(fb,brief),model:"fallback"}; }
       if(built){
         const before=snapFiles(a.files); Object.assign(a.files,built.files); const ch=fileChanges(before,a.files); changed=true;
         /* Address and hours matter for a place people visit, not for a portfolio or an online business. */
