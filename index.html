@@ -3348,6 +3348,7 @@ async function agentSend(){
       /* KC reads every URL in the request first (the same read service as chat), so the site comes from the real page. */
       const urls=(text.match(/https?:\/\/[^\s<>"')\]]+/gi)||[]).slice(0,2);
       let pageTitle="";
+      if(urls.length){ ai.content=T("Reading the page you gave…"); renderAgent(); }
       for(const u of urls){
         try{ const rr=await fetch(window.KC_CONFIG.accountsUrl+"/read",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:u}),signal:ctl.signal}); const j=await rr.json();
           if(j&&j.ok&&j.text&&!pageTitle) pageTitle=String(j.title||"");
@@ -3356,6 +3357,7 @@ async function agentSend(){
         }catch(e){ if(ctl.signal.aborted) throw e; brief+=`\n\nCOULD NOT READ ${u}: the read service did not answer. Build from the rest of the request only and do not invent its content.`; }
       }
       /* A whole website takes longer than a chat answer: the builder waits up to 2 minutes for the first words, not 25 seconds. */
+      ai.content=T("Checking what the page says…"); renderAgent();
       for(let tries=0;tries<2&&!review&&!ctl.signal.aborted;tries++){ try{ const opts={vision:false,search:false,timeout:120_000}; if(a.model) opts.pin=a.model;
         const r=await routeChat([{role:"system",content:SST.check},{role:"user",content:brief}],opts,()=>{},ctl.signal);
         const o=SST.json(r.text); if(o) review=SST.review(o,brief); }catch(e){ if(ctl.signal.aborted) throw e; } }
@@ -3364,7 +3366,7 @@ async function agentSend(){
       if(!review.brand&&pageTitle){ const pb=pageTitle.split(/\s[-|–—·:]\s|\s\|\s/)[0].replace(/\s+/g," ").trim().slice(0,60); if(pb) review.brand=pb; }
       /* KC never stops to ask before building, and never ships sample text: it builds from the request and any page it read. */
       {
-      ai.content=T("Writing your website…"); renderAgent();
+      ai.content=T("Writing your website… this usually takes under a minute."); renderAgent();
       let built=null, askErr=null;
       for(let tries=0;tries<2&&!built&&!ctl.signal.aborted;tries++){
         const opts={vision:false,search:false,timeout:120_000}; if(a.model) opts.pin=a.model;

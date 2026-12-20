@@ -8,7 +8,7 @@ const kp=await C.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sig
 const ORIGIN='https://karansandhu700-chairman.github.io', WH='whsec_test123';
 const env={DB:{prepare:stmt,batch:async(s)=>Promise.all(s.map(x=>x.run()))},SECRET:'s3cret',OWNER_EMAIL:'owner@example.com',ORIGINS:ORIGIN,LIC_PRIVATE_KEY:JSON.stringify(await C.subtle.exportKey('jwk',kp.privateKey))};
 const sent=[]; const realFetch=globalThis.fetch;
-globalThis.fetch=async(u,o)=>{ if(String(u).startsWith('https://api.stripe.com')){ const p=new URLSearchParams(o.body); sent.push({u:String(u),p,auth:o.headers.Authorization,idem:o.headers['Idempotency-Key']});
+globalThis.fetch=async(u,o)=>{ if(String(u).startsWith('https://api.stripe.com')){ if(globalThis.__stripeFail&&o.method==='DELETE') return new Response('{"error":{"message":"Stripe is down"}}',{status:500}); const p=new URLSearchParams(o.body); sent.push({u:String(u),p,auth:o.headers.Authorization,idem:o.headers['Idempotency-Key']});
   return new Response(JSON.stringify({url:String(u).includes('billing_portal')?'https://billing.stripe.com/p/session/x':'https://checkout.stripe.com/c/pay/cs_1'}),{status:200}); } return realFetch(u,o); };
 const call=async(o)=>{const r=await W.fetch(new Request('https://w/',{method:'POST',headers:{Origin:ORIGIN},body:JSON.stringify(o)}),env);return r.json();};
 const hook=async(ev,{forge=false,old=false}={})=>{ const body=JSON.stringify(ev), t=Math.floor(Date.now()/1000)-(old?600:0);
@@ -65,3 +65,24 @@ r=await call({action:'billingPortal',session:other}); ok(!r.ok,'someone without 
   const before=sent.length;
   const [a,b]=await Promise.all([call({action:'checkout',session:ses,plan:'year',origin:ORIGIN,idem:'tap-0123456789abcdef'}),call({action:'checkout',session:ses,plan:'year',origin:ORIGIN,idem:'tap-0123456789abcdef'})]);
   ok(a.ok&&b.ok&&a.url===b.url&&sent.length-before===1&&/^kc-checkout-.+-tap-0123456789abcdef$/.test(sent.at(-1).idem||''),'double tap on pay: one Stripe checkout, sent with an idempotency key'); }
+{ /* deleting an account cancels its card subscription at Stripe first; if Stripe refuses, nothing is deleted */
+  const cs=(await call({action:'signup',email:'card@x.com',password:'Blue-river-77'})).session;
+  db.prepare("INSERT OR REPLACE INTO stripe_subs(email,customer,subscription,plan,status,updated_at) VALUES(?,?,?,?,?,?)").run('card@x.com','cus_card','sub_card_1','month','active',Date.now());
+  db.prepare("UPDATE users SET plan='Pro', pro_until=? WHERE email='card@x.com'").run(Date.now()+30*864e5);
+  globalThis.__stripeFail=true;
+  r=await call({action:'deleteAccount',session:cs});
+  ok(!r.ok && !!db.prepare("SELECT 1 FROM users WHERE email='card@x.com'").get() && !!db.prepare("SELECT 1 FROM stripe_subs WHERE email='card@x.com'").get(),'if Stripe will not cancel, the account is kept and the user is told why');
+  globalThis.__stripeFail=false;
+  const before=sent.length;
+  r=await call({action:'deleteAccount',session:cs});
+  ok(r.ok&&sent.length-before===1&&sent.at(-1).u.endsWith('/v1/subscriptions/sub_card_1')&&!db.prepare("SELECT 1 FROM stripe_subs WHERE email='card@x.com'").get()&&!db.prepare("SELECT 1 FROM users WHERE email='card@x.com'").get(),'deleting the account cancels the card subscription at Stripe and removes the record');
+}
+{ /* rejecting a Revolut claim does not take Pro away from a customer who pays by card */
+  const ps=(await call({action:'signup',email:'both@x.com',password:'Blue-river-77'})).session;
+  db.prepare("INSERT OR REPLACE INTO stripe_subs(email,customer,subscription,plan,status,updated_at) VALUES(?,?,?,?,?,?)").run('both@x.com','cus_both','sub_both_1','month','active',Date.now());
+  db.prepare("UPDATE users SET plan='Pro', pro_until=? WHERE email='both@x.com'").run(Date.now()+30*864e5);
+  const cid=db.prepare("INSERT INTO payment_claims(email,plan,amount,currency,status,created_at) VALUES('both@x.com','month','5','usd','pending',?)").run(Date.now()).lastInsertRowid;
+  const owner=(await call({action:'signup',email:'owner@example.com',password:'Blue-river-77'})).session;
+  r=await call({action:'rejectPayment',session:owner,id:Number(cid)});
+  ok(r.ok&&user('both@x.com').plan==='Pro','rejecting a Revolut claim keeps Pro for a customer whose card subscription is active');
+}

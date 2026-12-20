@@ -37,7 +37,9 @@ function startQuick(k){
   if(inp){ inp.value=pre; inp.dispatchEvent(new Event("input",{bubbles:true})); inp.focus(); try{ inp.setSelectionRange(pre.length,pre.length); }catch(_){} }
 }
 function home(){
-  const e=document.querySelector("#thread .empty"); if(!e||e.dataset.kcGlass) return;
+  const e=document.querySelector("#thread .empty"); if(!e) return;
+  /* The greeting is written once per home screen; re-greet when the screen language changes. */
+  if(e.dataset.kcGlass){ const h1=e.querySelector(".hello h1"), g=greeting(); if(h1&&h1.textContent!==g) h1.textContent=g; return; }
   e.dataset.kcGlass="1";
   const h=e.querySelector(".hello"); if(h){ h.insertAdjacentHTML("beforebegin",orb("kc-home-orb")); const h1=h.querySelector("h1"); if(h1) h1.textContent=greeting(); h.insertAdjacentHTML("afterend",`<p class="kc-sub">${E(tr("What are we making today?"))}</p>`); }
   const sg=e.querySelector(".sugg");

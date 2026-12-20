@@ -290,6 +290,16 @@ const ACTIONS = {
   },
   async deleteAccount(q, env) {
     const u = await session(env, q.session);
+    /* A card subscriber is cancelled at Stripe first: deleting the account must never leave a live
+       subscription charging someone who has no account any more. If Stripe refuses, nothing is deleted. */
+    await stripeTables(env);
+    const card = await env.DB.prepare("SELECT subscription,status FROM stripe_subs WHERE email=?").bind(u.email).first();
+    if (card && card.subscription && card.status !== "canceled") {
+      if (!env.STRIPE_SECRET) throw new Error("Could not cancel your card subscription, so your account was not deleted. Contact support.");
+      const r = await fetch("https://api.stripe.com/v1/subscriptions/" + encodeURIComponent(card.subscription), { method: "DELETE", headers: { "Authorization": "Basic " + btoa(env.STRIPE_SECRET + ":") } });
+      if (!r.ok && r.status !== 404) throw new Error("Could not cancel your card subscription, so your account was not deleted. Cancel it from Manage billing, then try again.");
+    }
+    await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run();
     await env.DB.batch([env.DB.prepare("DELETE FROM sync WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(u.email)]);
     try { await pushTable(env); await env.DB.prepare("DELETE FROM push_tokens WHERE user_id=?").bind(u.id).run(); } catch (_) {}
     if (env.PHOTOS) { let cur; do { const l = await env.PHOTOS.list({ prefix: "u/" + u.id + "/", cursor: cur }); if (l.objects.length) await env.PHOTOS.delete(l.objects.map(o => o.key)); cur = l.truncated ? l.cursor : null; } while (cur); }
@@ -375,10 +385,14 @@ const ACTIONS = {
     const id = Number(q.id);
     const claim = await env.DB.prepare("SELECT * FROM payment_claims WHERE id=?").bind(id).first();
     if (!claim) throw new Error("Claim not found.");
-    /* turn Pro off now; a provisional licence already on the phone lapses on its own date */
-    await env.DB.batch([
-      env.DB.prepare("UPDATE payment_claims SET status='rejected', resolved_at=?, resolved_by=? WHERE id=?").bind(Date.now(), u.email, id),
-      env.DB.prepare("UPDATE users SET plan='Free', pro_until=NULL WHERE email=?").bind(claim.email)]);
+    /* turn Pro off now; a provisional licence already on the phone lapses on its own date.
+       A customer who pays by card keeps Pro: only the rejected Revolut claim is undone. */
+    let cardActive = false;
+    try { const card = await env.DB.prepare("SELECT status FROM stripe_subs WHERE email=?").bind(claim.email).first();
+      cardActive = !!card && ["active", "trialing", "past_due"].includes(card.status); } catch (_) {}
+    const steps = [env.DB.prepare("UPDATE payment_claims SET status='rejected', resolved_at=?, resolved_by=? WHERE id=?").bind(Date.now(), u.email, id)];
+    if (!cardActive) steps.push(env.DB.prepare("UPDATE users SET plan='Free', pro_until=NULL WHERE email=?").bind(claim.email));
+    await env.DB.batch(steps);
     return { ok: true };
   },
   /* Which ways to pay are switched on (the app shows the card button only when Stripe is fully set up). */

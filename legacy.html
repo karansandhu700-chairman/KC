@@ -9746,6 +9746,10 @@ async function agentSend() {
       renderAgent();
       const urls = (text.match(/https?:\/\/[^\s<>"')\]]+/gi) || []).slice(0, 2);
       let pageTitle = "";
+      if (urls.length) {
+        ai.content = T("Reading the page you gave\u2026");
+        renderAgent();
+      }
       for (const u of urls) {
         try {
           const rr = await fetch(window.KC_CONFIG.accountsUrl + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: u }), signal: ctl.signal });
@@ -9768,6 +9772,8 @@ COULD NOT READ ${u}: ${j && j.error || "no readable text on that page"}. Build f
 COULD NOT READ ${u}: the read service did not answer. Build from the rest of the request only and do not invent its content.`;
         }
       }
+      ai.content = T("Checking what the page says\u2026");
+      renderAgent();
       for (let tries = 0; tries < 2 && !review && !ctl.signal.aborted; tries++) {
         try {
           const opts = { vision: false, search: false, timeout: 12e4 };
@@ -9786,7 +9792,7 @@ COULD NOT READ ${u}: the read service did not answer. Build from the rest of the
         if (pb) review.brand = pb;
       }
       {
-        ai.content = T("Writing your website\u2026");
+        ai.content = T("Writing your website\u2026 this usually takes under a minute.");
         renderAgent();
         let built = null, askErr = null;
         for (let tries = 0; tries < 2 && !built && !ctl.signal.aborted; tries++) {
