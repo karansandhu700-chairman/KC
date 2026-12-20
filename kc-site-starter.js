@@ -255,6 +255,20 @@ html:not([lang|="en"]) .eyebrow{line-height:1.4}
 .stagger-reveal{opacity:0;transform:translateY(32px)}
 .stagger-reveal.in{opacity:1;transform:translateY(0);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 
+/* Phase 3: SVG morphing shapes */
+.morph{position:relative;width:100%;max-width:280px;margin:0 auto}
+.morph svg{width:100%;height:auto;display:block}
+.morph-path{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dasharray 2s var(--ease),stroke 1s;stroke-dasharray:1000;stroke-dashoffset:1000}
+.morph.active .morph-path{stroke-dashoffset:0;stroke:var(--accent2)}
+
+/* Gesture swipe hint */
+.swipe-hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font:12px var(--body);color:var(--mute);opacity:.6;animation:float 2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)},50%{transform:translateX(-50%) translateY(-8px)}}
+
+/* Touch interaction feedback */
+.touch-target{cursor:grab;user-select:none;transition:opacity .3s}
+.touch-target:active{opacity:.8;cursor:grabbing}
+
 @media (max-width:820px){
   .links,.nav-cta{display:none}.burger{display:block}
   .menu-open .links{display:flex;position:fixed;top:76px;left:14px;right:14px;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:24px;background:var(--bg2);font-size:20px}
@@ -380,11 +394,74 @@ if(typeof gsap!=="undefined"&&!reduce){
       });
     },100);
   });
+
+  /* Phase 3: SVG morphing shapes on scroll */
+  if(typeof ScrollTrigger!=="undefined"){
+    document.querySelectorAll(".morph").forEach(function(morph){
+      gsap.to(morph,{
+        scrollTrigger:{trigger:morph,start:"top 70%",toggleActions:"play none none none"},
+        duration:1.5,onStart:function(){
+          morph.classList.add("active");
+        }
+      });
+    });
+  }
+
+  /* Phase 3: Gesture interactions (swipe, drag) */
+  document.querySelectorAll(".touch-target").forEach(function(el){
+    var startX=0,startY=0;
+
+    el.addEventListener("touchstart",function(e){
+      startX=e.touches[0].clientX;
+      startY=e.touches[0].clientY;
+    });
+
+    el.addEventListener("touchmove",function(e){
+      var deltaX=e.touches[0].clientX-startX;
+      var deltaY=e.touches[0].clientY-startY;
+
+      if(Math.abs(deltaX)>Math.abs(deltaY)&&Math.abs(deltaX)>50){
+        el.style.opacity=.7;
+        if(typeof gsap!=="undefined"){
+          gsap.to(el,{x:deltaX*0.1,duration:.2,overwrite:"auto"});
+        }
+      }
+    });
+
+    el.addEventListener("touchend",function(){
+      el.style.opacity=1;
+      if(typeof gsap!=="undefined"){
+        gsap.to(el,{x:0,duration:.4,ease:"back.out"});
+      }
+    });
+  });
+
+  /* Phase 3: Illustration reveal (SVG path animation) */
+  document.querySelectorAll("svg.illustration").forEach(function(svg){
+    var paths=svg.querySelectorAll("path");
+    paths.forEach(function(p,i){
+      var len=p.getTotalLength();
+      p.style.strokeDasharray=len;
+      p.style.strokeDashoffset=len;
+
+      if(typeof gsap!=="undefined"&&typeof ScrollTrigger!=="undefined"){
+        gsap.to(p,{
+          strokeDashoffset:0,
+          duration:2,
+          delay:i*0.1,
+          scrollTrigger:{trigger:svg,start:"top 70%"},
+          ease:"power2.inOut"
+        });
+      }
+    });
+  });
 }
 })();
 `;
 
-const brief=`PHASE 2 FEATURES (now live): Spring physics on scroll reveals, kinetic typography (word-by-word reveals), staggered sequences.
+const brief=`PHASE 3 FEATURES (now live): SVG morphing shapes, gesture swipe/drag interactions, illustration reveals, touch feedback.
+PHASE 2 FEATURES: Spring physics on scroll reveals, kinetic typography (word-by-word reveals), staggered sequences.
+PHASE 1 FEATURES: Dark mode, variable fonts, GSAP smooth buttons, ScrollTrigger, theme persistence.
 
 WEBSITE QUALITY BAR (every website you build must meet it):
 - New websites start from the KC Motion starter already in the project: index.html, style.css and app.js. Keep style.css and app.js (they hold the look and the motion). Rewrite index.html with the user's real content using the same classes: .nav, .hero with .display.split headline, .marquee, .section, .cards/.card.glow, .split-row, .gallery, .band, .foot, and .reveal on blocks that should fade in. Add or remove sections to fit the business. Only edit style.css to change the theme tokens or add a few rules; never replace it with a plain stylesheet.
