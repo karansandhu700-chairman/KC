@@ -60,7 +60,12 @@
   }
   function home() {
     const e = document.querySelector("#thread .empty");
-    if (!e || e.dataset.kcGlass) return;
+    if (!e) return;
+    if (e.dataset.kcGlass) {
+      const h1 = e.querySelector(".hello h1"), g = greeting();
+      if (h1 && h1.textContent !== g) h1.textContent = g;
+      return;
+    }
     e.dataset.kcGlass = "1";
     const h = e.querySelector(".hello");
     if (h) {
