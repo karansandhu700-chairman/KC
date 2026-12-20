@@ -345,9 +345,11 @@ function fallback(review,said){
     name=String(name); const cap=name.replace(/^./,function(x){return x.toUpperCase();});
     /* Try to find a price the user wrote next to this item. */
     const esc=name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-    const pm=new RegExp(esc+"[^\\n]{0,30}?((?:\\$|£|€|₹|₨|Rs\\.?|AED|SAR)\\s*\\d[\\d,]*(?:\\.\\d{1,2})?)","i").exec(said);
-    const pm2=new RegExp("((?:\\$|£|€|₹|₨|Rs\\.?|AED|SAR)\\s*\\d[\\d,]*(?:\\.\\d{1,2})?)[^\\n]{0,30}?"+esc,"i").exec(said);
-    return {title:cap,text:"",price:(pm&&pm[1])||(pm2&&pm2[1])||""};
+    const pm=new RegExp(esc+"[^\\n]{0,30}?((?:\\$|£|€|₹|₨|Rs\\.?|AED|SAR)\\s*\\d[\\d,]*\\d(?:\\.\\d{1,2})?)","i").exec(said);
+    const pm1=!pm?new RegExp(esc+"[^\\n]{0,30}?((?:\\$|£|€|₹|₨|Rs\\.?|AED|SAR)\\s*\\d(?:\\.\\d{1,2})?)","i").exec(said):null;
+    const pm2=new RegExp("((?:\\$|£|€|₹|₨|Rs\\.?|AED|SAR)\\s*\\d[\\d,]*\\d(?:\\.\\d{1,2})?)[^\\n]{0,30}?"+esc,"i").exec(said);
+    const pm2b=!pm2?new RegExp("((?:\\$|£|€|₹|₨|Rs\\.?|AED|SAR)\\s*\\d(?:\\.\\d{1,2})?)[^\\n]{0,30}?"+esc,"i").exec(said):null;
+    return {title:cap,text:"",price:(pm&&pm[1])||(pm1&&pm1[1])||(pm2&&pm2[1])||(pm2b&&pm2b[1])||""};
   });
   const th=/caf|coffee|restaurant|bakery|food|sweet|bar\b|pub\b|grill|kitchen|dhaba|pizza/i.test(kind+" "+said)?"noir":/salon|spa|clinic|dentist|beauty|nail|parlou?r/i.test(kind+" "+said)?"ivory":"noir";
   return {theme:th,brand:brand||(kind?kind.replace(/^./,function(x){return x.toUpperCase();}):""),eyebrow:"",headline:brand||kind?("Welcome to "+(brand||kind)):"Your business",lead:"",cta:"Get in touch",offerTitle:"",offers:offers,storyTitle:"",story:"",reasons:[],marquee:brand?[brand]:kind?[kind]:[],photos:{},contactTitle:"",contactText:"",whatsapp:String(review.contact||"").replace(/\D/g,"").length>=7?String(review.contact||"").replace(/\D/g,""):"",phone:"",email:/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(review.contact||"")?review.contact:"",address:review.city||"",hours:"",seoDescription:"",ui:{},kind:kind,named:review.offers||[]};
