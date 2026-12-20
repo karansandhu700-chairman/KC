@@ -3136,7 +3136,7 @@ function openPreview(){ const h=buildPage(); if(h==null){ toast("No index.html y
 async function execTools(text,a=A(),signal){
   const F=a.files, out=[], re=/<(write|edit|read|delete|ls|search|run|todo|preview)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g; let m, n=0;
   const ro=a.mode==="plan";
-  while((m=re.exec(text))&&n<12){ n++; const [,t,at,body]=m, p=((at.match(/path="([^"]*)"/)||[])[1]||"").replace(/^\/+/,"");
+  while((m=re.exec(text))&&n<12){ n++; const [,t,at,body]=m, p=((at.match(/path="([^"]*)"/)||[])[1]||"").replace(/^(\.\/|\/)+/,"");
     if(["write","edit","delete"].includes(t)){
       if(ro){ out.push(`${t} ${p}: refused, Plan mode is read-only (ask the user to switch to Build)`); continue; }
       if(!p||/\.\./.test(p)){ out.push(`${t}: bad path`); continue; } }
@@ -3145,12 +3145,12 @@ async function execTools(text,a=A(),signal){
     else if(t==="read") out.push(F[p]!=null?`--- ${p} ---\n${F[p].slice(0,12000)}${F[p].length>12000?"\n[truncated]":""}`:`read ${p}: not found`);
     else if(t==="search"){ const q=((at.match(/q="([^"]*)"/)||[])[1]||"").toLowerCase(), hits=[];
       for(const k in F) if(!isPhoto(F[k])) F[k].split("\n").forEach((l,i)=>{ if(q&&l.toLowerCase().includes(q)&&hits.length<30) hits.push(`${k}:${i+1}: ${l.trim().slice(0,120)}`); }); out.push(hits.join("\n")||"no matches"); }
-    else if(t==="write"){ F[p]=clean(body||""); a.sel=p; out.push(`wrote ${p} (${F[p].length} chars)`); }
+    else if(t==="write"){ if(/^(style\.css|app\.js)$/.test(p)&&F[p]&&/\/\* KC Motion/.test(F[p])){ out.push(`write ${p}: refused — this file contains the KC Motion design system. Use <edit> to change specific parts instead of rewriting it.`); continue; } F[p]=clean(body||""); a.sel=p; out.push(`wrote ${p} (${F[p].length} chars)`); }
     else if(t==="edit"){ const fd=((body||"").match(/<find>([\s\S]*?)<\/find>/)||[])[1], rp=((body||"").match(/<replace>([\s\S]*?)<\/replace>/)||[])[1];
       if(F[p]==null) out.push(`edit ${p}: not found`); else if(fd==null||rp==null) out.push(`edit ${p}: need <find> and <replace>`);
       else{ const c=F[p].split(fd).length-1; if(c!==1) out.push(`edit ${p}: find text matched ${c} times, must be exactly 1; read the file and use more exact text`);
         else{ F[p]=F[p].replace(fd,()=>rp); out.push(`edited ${p}`); } } }
-    else if(t==="delete"){ if(F[p]!=null){ delete F[p]; out.push(`deleted ${p}`); } else out.push(`delete ${p}: not found`); }
+    else if(t==="delete"){ if(/^(style\.css|app\.js)$/.test(p)&&F[p]&&/\/\* KC Motion/.test(F[p])){ out.push(`delete ${p}: refused — KC Motion design file cannot be deleted`); } else if(F[p]!=null){ delete F[p]; out.push(`deleted ${p}`); } else out.push(`delete ${p}: not found`); }
     else if(t==="run"){ const r=await runJS(body||""); out.push("run result:\n"+(r.out||"")+(r.err?"\nERROR "+r.err:"")+(r.ret?"\n=> "+r.ret:"")); }
     else if(t==="todo") out.push("todo noted");
     else if(t==="preview"){ out.push(buildPage(a)==null?"preview: no index.html yet":"preview ready (user can tap Preview)"); }
@@ -3258,7 +3258,7 @@ function fenceFiles(text){ if(/<(write|edit)\b/.test(text)) return null; const w
   while((m=re.exec(text))){ const l=m[1].toLowerCase(), b=m[2].trim(); const p=l==="html"?(/<html|<body|<!doctype/i.test(b)?"index.html":null):l==="css"?"style.css":"script.js";
     if(p&&b.length>20&&!w.some(x=>x.p===p)) w.push({p,body:b}); }
   return w.length?w:null; }
-function saveFences(w,a){ const F=a.files; w.forEach(x=>{ F[x.p]=x.body; });
+function saveFences(w,a){ const F=a.files; w.forEach(x=>{ if(/^(style\.css|app\.js)$/.test(x.p)&&F[x.p]&&/\/\* KC Motion/.test(F[x.p])) return; F[x.p]=x.body; });
   let h=F["index.html"];
   if(h!=null){
     if(F["style.css"]!=null&&!/href=["']style\.css["']/.test(h)) h=/<\/head>/i.test(h)?h.replace(/<\/head>/i,'<link rel="stylesheet" href="style.css">\n</head>'):'<link rel="stylesheet" href="style.css">\n'+h;
