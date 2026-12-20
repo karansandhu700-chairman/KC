@@ -3318,7 +3318,9 @@ async function agentSend(){
   const T=(window.kcI18n&&window.kcI18n.t)||(x=>x);
   const SST=window.kcSiteStarter, empty=!Object.keys(a.files).length, answering=!!(SST&&empty&&a.siteAsk&&a.mode!=="spec");
   const hasUrl=/https?:\/\/[^\s<>"')\]]+/i.test(text);
-  const firstSite=!!(SST&&empty&&a.mode!=="spec"&&(answering||SST.wants(text)||(hasUrl&&/\b(site|website|web ?page|landing|build|make|create|design|copy|clone|redo|rebuild)\b/i.test(text))));
+  /* A web address with a website or analysis request always goes to the builder, which reads the page first.
+     The chat model is never asked to analyse a page it has not read. */
+  const firstSite=!!(SST&&a.mode!=="spec"&&((empty&&(answering||SST.wants(text)))||(hasUrl&&/\b(site|website|web ?page|landing|build|make|create|design|copy|clone|redo|rebuild|redesign|analy[sz]e?)\b/i.test(text))));
   let brief=answering?a.siteAsk.text+"\n"+text:text; if(answering) delete a.siteAsk;
   if(firstSite&&a.mode==="plan") a.mode="build";
   const task={id:uid(),title:text.slice(0,80),status:"running",at:Date.now(),goal}; (a.tasks||=[]).push(task); if(a.tasks.length>30) a.tasks.splice(0,a.tasks.length-30);
@@ -3339,8 +3341,10 @@ async function agentSend(){
          user can answer or say "build it now", and nothing missing is made up. */
       /* KC reads every URL in the request first (the same read service as chat), so the site comes from the real page. */
       const urls=(text.match(/https?:\/\/[^\s<>"')\]]+/gi)||[]).slice(0,2);
+      let pageTitle="";
       for(const u of urls){
         try{ const rr=await fetch(window.KC_CONFIG.accountsUrl+"/read",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:u}),signal:ctl.signal}); const j=await rr.json();
+          if(j&&j.ok&&j.text&&!pageTitle) pageTitle=String(j.title||"");
           if(j&&j.ok&&j.text) brief+=`\n\nPAGE READ FROM ${u}\nTitle: ${j.title||""}\nDescription: ${j.description||""}\nText:\n${String(j.text).slice(0,6000)}`;
           else brief+=`\n\nCOULD NOT READ ${u}: ${(j&&j.error)||"no readable text on that page"}. Build from the rest of the request only and do not invent its content.`;
         }catch(e){ if(ctl.signal.aborted) throw e; brief+=`\n\nCOULD NOT READ ${u}: the read service did not answer. Build from the rest of the request only and do not invent its content.`; }
@@ -3349,6 +3353,8 @@ async function agentSend(){
         const r=await routeChat([{role:"system",content:SST.check},{role:"user",content:brief}],opts,()=>{},ctl.signal);
         const o=SST.json(r.text); if(o) review=SST.review(o,brief); }catch(e){ if(ctl.signal.aborted) throw e; } }
       if(!review) review=SST.review(null,brief);
+      /* The business name comes from the page itself when the model did not find one ("Keystone India - Real Estate" -> "Keystone India"). */
+      if(!review.brand&&pageTitle){ const pb=pageTitle.split(/\s[-|–—·:]\s|\s\|\s/)[0].replace(/\s+/g," ").trim().slice(0,60); if(pb) review.brand=pb; }
       /* KC never stops to ask before building, and never ships sample text: it builds from the request and any page it read. */
       {
       ai.content=T("Writing your website…"); renderAgent();
@@ -3356,7 +3362,7 @@ async function agentSend(){
       for(let tries=0;tries<2&&!built&&!ctl.signal.aborted;tries++){
         const opts={vision:false,search:false}; if(a.model) opts.pin=a.model;
         const r=await routeChat([{role:"system",content:SST.ask},{role:"user",content:brief}],opts,()=>{},ctl.signal);
-        const c=SST.parse(r.text); if(c){ c.kind=review.kind; c.named=review.offers; if(!review.brand) c.brand=""; built={c,files:SST.build(c,brief),model:r.meta&&r.meta.model}; }
+        const c=SST.parse(r.text); if(c){ c.kind=review.kind; c.named=review.offers; c.brand=review.brand||""; built={c,files:SST.build(c,brief),model:r.meta&&r.meta.model}; }
       }
       /* Fallback: if the AI couldn't produce valid JSON, build from the CHECK step's data
          so the page still uses the KC Motion design instead of falling through to the generic
