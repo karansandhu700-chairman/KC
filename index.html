@@ -1738,7 +1738,7 @@ async function routeChat(messages, opts, onToken, signal){
     opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." :
     (window.KeyChatLocalOnly?.enabled ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Centres → AI Model Centre → KC model to download it." : "No model is free to take this right now. The no-key models are shared by everyone, so they run out.")),{trail,fix:window.KeyChatLocalOnly?.enabled?undefined:"key"});
   if(!pinAllowed && !privateMode && S.kcPro!==false && window.kcPlan?.pro?.() && !window.kcPlan?.inTrial?.() && kcSession() && !opts.search) list.unshift({p:"kcpro",m:"kc-pro",on:true});
-  S.pcool ||= {}; let pfail={}, tries=0; const sp0=spd(), sp=opts.maxTries?{...sp0,tries:Math.min(sp0.tries,opts.maxTries)}:sp0;
+  S.pcool ||= {}; let pfail={}, tries=0; const sp0=spd(), sp=(opts.maxTries||opts.timeout)?{...sp0,tries:opts.maxTries?Math.min(sp0.tries,opts.maxTries):sp0.tries,timeout:opts.timeout||sp0.timeout}:sp0;
   for(let pass=0; pass<(opts.noWait?1:2) && !signal.aborted; pass++){
   if(pass===1){
     const left=list.filter(e=>(S.pcool[e.p]||0)<=Date.now()+60_000); if(!left.length) break;
@@ -2056,6 +2056,12 @@ function renderList(){
  $("#chats").innerHTML=h+(items.length?"":'<div class="hint" style="padding:10px">No chats in this view.</div>');
 }
 
+/* "What was tried": every model KC asked for a failed reply, and why. Shown under an error so the user can see it. */
+function trailHtml(trail){
+  const t=Array.isArray(trail)?trail:[]; if(!t.length) return "";
+  const shown=t.slice(-10), more=t.length-shown.length;
+  return `<details class="trail"><summary>What was tried</summary>${more>0?`<div>…${more} earlier attempts</div>`:""}${shown.map(r=>`<div>${r.ok?"✓":"✗"} ${esc(PROVIDERS[r.p]?.name||r.p)} · ${esc(r.m||"")}${r.ok?" · "+fmtMs(r.ms):" · "+esc(r.why||"")}</div>`).join("")}</details>`;
+}
 function metaHtml(m){
   if(!m.meta) return ""; const x=m.meta, t=x.trail||[], shown=t.slice(-10), more=t.length-shown.length;
   const tried = x.failovers ? `<span class="tag">tried ${x.failovers+1} models</span>` : "";
@@ -2068,7 +2074,7 @@ function msgHtml(m,i,last){
     return `<div class="msg user">${att?`<div class="atts">${att}</div>`:""}${m.content?`<div class="b">${esc(m.content)}</div>`:""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button><button data-fork="${i}" aria-label="Fork" title="Branch conversation">${I.fork}</button></div></div>`;
   }
   let body;
-  if(m.error) body=`<div class="err">${esc(m.error)}</div>${m.fix==="signup"&&window.kcAccount?`<div class="fixit"><button class="btn" data-kcsignup type="button">${esc(window.kcI18n?kcI18n.t("Create a free account"):"Create a free account")}</button></div>`:""}${m.fix==="key"&&window.kcPhone&&!kcPhone.ready?`<div class="fixit"><p>The free shared servers are busy or blocking requests right now. <b>KC's own model</b> runs on this phone with no server and no key, so it always answers: a one-time ${(kcPhone.SIZES[kcPhone.size]||{}).mb||1426} MB download, then it works offline.</p><button class="btn" data-phoneget type="button">Use KC's own model</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button> <button class="btn ghost" data-regen type="button">Try again</button></div>`:""}${m.fix==="key"&&window.kcPhone?.ready?`<div class="fixit"><p>KC's own model is on this phone. Try again and it will answer if the free servers are still busy. A free key of your own stops this happening.</p><button class="btn" data-regen type="button">Try again</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button></div>`:""}${m.fix==="key"&&!window.kcPhone?`<div class="fixit"><p>A free key of your own fixes this for good: it is yours alone, so nobody else can use it up. KC never adds a charge on top of it &mdash; you pay the provider directly, or nothing at all on their free tier.</p><p class="fixit-h">Free, no card needed: <b>Groq</b>, <b>Google Gemini</b>, <b>Cerebras</b>.</p><button class="btn" data-settings type="button">Add a free key</button> <button class="btn ghost" data-regen type="button">Try again</button></div>`:""}${m.trail&&m.trail.length?`<details class="trail" open><summary>What was tried</summary>${m.trail.map(t=>`<div>✗ ${esc(PROVIDERS[t.p]?.name||t.p)} · ${esc(t.m)} · ${esc(t.why||"")}</div>`).join("")}</details>`:""}`;
+  if(m.error) body=`<div class="err">${esc(m.error)}</div>${trailHtml(m.trail)}${m.fix==="signup"&&window.kcAccount?`<div class="fixit"><button class="btn" data-kcsignup type="button">${esc(window.kcI18n?kcI18n.t("Create a free account"):"Create a free account")}</button></div>`:""}${m.fix==="key"&&window.kcPhone&&!kcPhone.ready?`<div class="fixit"><p>The free shared servers are busy or blocking requests right now. <b>KC's own model</b> runs on this phone with no server and no key, so it always answers: a one-time ${(kcPhone.SIZES[kcPhone.size]||{}).mb||1426} MB download, then it works offline.</p><button class="btn" data-phoneget type="button">Use KC's own model</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button> <button class="btn ghost" data-regen type="button">Try again</button></div>`:""}${m.fix==="key"&&window.kcPhone?.ready?`<div class="fixit"><p>KC's own model is on this phone. Try again and it will answer if the free servers are still busy. A free key of your own stops this happening.</p><button class="btn" data-regen type="button">Try again</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button></div>`:""}${m.fix==="key"&&!window.kcPhone?`<div class="fixit"><p>A free key of your own fixes this for good: it is yours alone, so nobody else can use it up. KC never adds a charge on top of it &mdash; you pay the provider directly, or nothing at all on their free tier.</p><p class="fixit-h">Free, no card needed: <b>Groq</b>, <b>Google Gemini</b>, <b>Cerebras</b>.</p><button class="btn" data-settings type="button">Add a free key</button> <button class="btn ghost" data-regen type="button">Try again</button></div>`:""}${m.trail&&m.trail.length?`<details class="trail" open><summary>What was tried</summary>${m.trail.map(t=>`<div>✗ ${esc(PROVIDERS[t.p]?.name||t.p)} · ${esc(t.m)} · ${esc(t.why||"")}</div>`).join("")}</details>`:""}`;
   else if(m.video) body=`<video class="genvid" src="${esc(m.video)}" controls playsinline preload="metadata"></video><a class="btn filedl" href="${esc(m.video)}" target="_blank" rel="noopener" download="kc-video.mp4"><span>Save video</span></a>${metaHtml(m)}`;
   else if(m.image) body=`<img class="genimg" loading="lazy" decoding="async" src="${m.image}" alt="${esc(m.prompt||"Generated image")}">${m.content?`<div class="b">${md(m.content)}</div>`:""}<button class="btn filedl" data-imgdl="${i}" type="button"><span>Download full size</span></button>${metaHtml(m)}`;
   else if(m.file) body=`<div class="b">${md(m.content)}</div>${m.file.b64?`<button class="btn filedl" data-dl="${i}" type="button" title="${esc(m.file.name)}"><span>Download ${esc(m.file.name)}</span></button>`:`<div class="muted">${esc(m.file.name)} was saved to your downloads.</div>`}${metaHtml(m)}`;
@@ -3349,7 +3355,8 @@ async function agentSend(){
           else brief+=`\n\nCOULD NOT READ ${u}: ${(j&&j.error)||"no readable text on that page"}. Build from the rest of the request only and do not invent its content.`;
         }catch(e){ if(ctl.signal.aborted) throw e; brief+=`\n\nCOULD NOT READ ${u}: the read service did not answer. Build from the rest of the request only and do not invent its content.`; }
       }
-      for(let tries=0;tries<2&&!review&&!ctl.signal.aborted;tries++){ try{ const opts={vision:false,search:false}; if(a.model) opts.pin=a.model;
+      /* A whole website takes longer than a chat answer: the builder waits up to 2 minutes for the first words, not 25 seconds. */
+      for(let tries=0;tries<2&&!review&&!ctl.signal.aborted;tries++){ try{ const opts={vision:false,search:false,timeout:120_000}; if(a.model) opts.pin=a.model;
         const r=await routeChat([{role:"system",content:SST.check},{role:"user",content:brief}],opts,()=>{},ctl.signal);
         const o=SST.json(r.text); if(o) review=SST.review(o,brief); }catch(e){ if(ctl.signal.aborted) throw e; } }
       if(!review) review=SST.review(null,brief);
@@ -3358,11 +3365,13 @@ async function agentSend(){
       /* KC never stops to ask before building, and never ships sample text: it builds from the request and any page it read. */
       {
       ai.content=T("Writing your website…"); renderAgent();
-      let built=null;
+      let built=null, askErr=null;
       for(let tries=0;tries<2&&!built&&!ctl.signal.aborted;tries++){
-        const opts={vision:false,search:false}; if(a.model) opts.pin=a.model;
-        const r=await routeChat([{role:"system",content:SST.ask},{role:"user",content:brief}],opts,()=>{},ctl.signal);
-        const c=SST.parse(r.text); if(c){ c.kind=review.kind; c.named=review.offers; c.brand=review.brand||""; built={c,files:SST.build(c,brief),model:r.meta&&r.meta.model}; }
+        const opts={vision:false,search:false,timeout:120_000}; if(a.model) opts.pin=a.model;
+        try{
+          const r=await routeChat([{role:"system",content:SST.ask},{role:"user",content:brief}],opts,()=>{},ctl.signal);
+          const c=SST.parse(r.text); if(c){ c.kind=review.kind; c.named=review.offers; c.brand=review.brand||""; built={c,files:SST.build(c,brief),model:r.meta&&r.meta.model}; }
+        }catch(e){ if(ctl.signal.aborted) throw e; askErr=e; }
       }
       /* Fallback: if the AI couldn't produce valid JSON, build from the CHECK step's data
          so the page still uses the KC Motion design instead of falling through to the generic
@@ -3384,8 +3393,10 @@ async function agentSend(){
           if(made){ placePhotos(a,r.paths); fileChanges(pb,a.files).forEach(x=>{ const i=ch.findIndex(y=>y.p===x.p); if(i>=0&&!x.photo) ch[i]={...ch[i],after:x.after,big:x.big}; else if(i<0) ch.push(x); }); } }
         const photoLine=made===1?T("I added a photo made by AI to start. Swap in your own: tap + then Add photos."):made?T("I added {1} photos made by AI to start. Swap in your own: tap + then Add photos.",made):T("Your photos: tap + then Add photos and I'll put them on the page");
         ai.content=T("Your website for {1} is ready. Tap Preview to see it on a phone and a laptop.",c.brand)+`\n\n${T("To finish it, send me:")}\n${missing.filter(m=>m!=="Photos you want on it").map(m=>"- "+T(m)).join("\n")}${missing.length>1?"\n":""}- ${photoLine}\n\n`+T('Ask for any change, for example "make it lighter" or "add a menu with prices".');
-        ai.model=built.model; a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC built index.html from the KC Motion design with the user's content."+(made?" KC's server made "+made+" photos for it.":""),changes:ch.length?ch:undefined});
+        ai.model=built.model; a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC built index.html from the page you gave and your request."+(made?" KC's server made "+made+" photos for it.":""),changes:ch.length?ch:undefined});
         maxSteps=0;
+      } else if(askErr){ /* no model could write the site: say so plainly and show what each model answered */
+        ai.error=T("KC couldn't reach a model to write the site just now. Send the request again in a minute."); ai.trail=askErr.trail; ai.fix=""; maxSteps=0;
       } else { ai.content=T("I couldn't build the website from this request. Send the business name, what you sell and how customers reach you, and I'll build it right away."); maxSteps=0; }
       renderAgent();
       }
