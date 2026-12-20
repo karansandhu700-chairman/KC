@@ -242,9 +242,18 @@ html:not([lang|="en"]) .eyebrow{line-height:1.4}
 .hero .hero-img{animation:kenburns 24s var(--ease) infinite alternate}
 @keyframes kenburns{to{transform:scale(1.08)}}
 
-/* Scroll reveal */
+/* Scroll reveal with spring physics */
 .reveal{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
 .reveal.in{opacity:1;transform:none}
+
+/* Phase 2: Kinetic typography */
+.kinetic{display:inline-block;overflow:hidden;line-height:1.1}
+.kinetic span{display:block;opacity:0;transform:translateY(100%);transition:opacity .6s cubic-bezier(.34,1.56,.64,1),transform .6s cubic-bezier(.34,1.56,.64,1)}
+.kinetic.active span{opacity:1;transform:translateY(0)}
+
+/* Staggered reveal for lists and grids */
+.stagger-reveal{opacity:0;transform:translateY(32px)}
+.stagger-reveal.in{opacity:1;transform:translateY(0);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 
 @media (max-width:820px){
   .links,.nav-cta{display:none}.burger{display:block}
@@ -339,21 +348,45 @@ if(typeof gsap!=="undefined"&&!reduce){
     });
   });
 
-  /* Scroll-triggered animations for reveal elements */
+  /* Phase 2: Scroll-triggered animations with spring physics */
   if(typeof ScrollTrigger!=="undefined"){
     gsap.registerPlugin(ScrollTrigger);
     document.querySelectorAll(".card").forEach(function(card,i){
       gsap.from(card,{
-        scrollTrigger:{trigger:card,start:"top 80%",end:"top 50%",scrub:.5},
-        y:40,opacity:0,duration:1,delay:i*0.1
+        scrollTrigger:{trigger:card,start:"top 85%",toggleActions:"play none none none"},
+        y:60,opacity:0,duration:1.2,delay:i*0.08,ease:"back.out"
+      });
+    });
+
+    /* Staggered list reveals */
+    document.querySelectorAll(".stagger-reveal").forEach(function(el,i){
+      gsap.from(el,{
+        scrollTrigger:{trigger:el.parentElement,start:"top 80%"},
+        y:40,opacity:0,duration:.8,delay:i*0.1,ease:"power2.out"
       });
     });
   }
+
+  /* Phase 2: Kinetic typography - word by word reveal */
+  document.querySelectorAll(".kinetic").forEach(function(el){
+    var words=el.textContent.trim().split(/\s+/);
+    el.innerHTML=words.map(function(w){return '<span>'+w.replace(/</g,"&lt;")+'</span>';}).join(" ");
+
+    setTimeout(function(){
+      el.classList.add("active");
+      var spans=el.querySelectorAll("span");
+      spans.forEach(function(sp,i){
+        sp.style.transitionDelay=(i*80)+"ms";
+      });
+    },100);
+  });
 }
 })();
 `;
 
-const brief=`WEBSITE QUALITY BAR (every website you build must meet it):
+const brief=`PHASE 2 FEATURES (now live): Spring physics on scroll reveals, kinetic typography (word-by-word reveals), staggered sequences.
+
+WEBSITE QUALITY BAR (every website you build must meet it):
 - New websites start from the KC Motion starter already in the project: index.html, style.css and app.js. Keep style.css and app.js (they hold the look and the motion). Rewrite index.html with the user's real content using the same classes: .nav, .hero with .display.split headline, .marquee, .section, .cards/.card.glow, .split-row, .gallery, .band, .foot, and .reveal on blocks that should fade in. Add or remove sections to fit the business. Only edit style.css to change the theme tokens or add a few rules; never replace it with a plain stylesheet.
 - Pick the theme on <html data-theme="...">: "noir" (dark, gold; luxury, restaurants, salons, events), "ivory" (light, calm; clinics, studios, portfolios, shops), "ocean" (dark, teal; tech, travel, fitness). To use brand colours, change --accent, --a1, --a2 and --a3 in that theme.
 - Copy: short, specific and human. A headline of 4 to 9 words. No lorem ipsum, no "Welcome to our website", no invented reviews, ratings, awards or numbers. Write "Price on request" if you do not know a price, and say so in your summary.
