@@ -18,7 +18,9 @@ const html=`<!doctype html>
 <meta property="og:description" content="One line about what you do and who it is for.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -30,7 +32,15 @@ const html=`<!doctype html>
     <a href="#gallery">Gallery</a>
     <a href="#contact">Contact</a>
   </nav>
-  <a class="btn btn-glass nav-cta" href="#contact">Get in touch</a>
+  <div class="nav-actions">
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode" data-theme-toggle>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <circle class="sun" cx="10" cy="10" r="4" opacity="1" style="transition: opacity .3s"/>
+        <path class="moon" d="M12 2a8 8 0 1 0 8 8 8 8 0 0 1-8-8z" opacity="0" style="transition: opacity .3s"/>
+      </svg>
+    </button>
+    <a class="btn btn-glass nav-cta" href="#contact">Get in touch</a>
+  </div>
   <button class="burger" type="button" aria-label="Open menu" data-burger><span></span><span></span></button>
 </header>
 
@@ -104,10 +114,11 @@ const html=`<!doctype html>
 `;
 
 const css=`/* KC Motion: themes are plain colour tokens, so one line changes the whole mood. */
-:root{--r:22px;--ease:cubic-bezier(.2,.7,.1,1);--display:"Fraunces",Georgia,serif;--body:"Inter",system-ui,-apple-system,sans-serif}
+:root{--r:22px;--ease:cubic-bezier(.2,.7,.1,1);--display:"Fraunces",Georgia,serif;--body:"Inter",system-ui,-apple-system,sans-serif;--accent-font:"Poppins",system-ui,sans-serif}
 [data-theme="noir"]{--bg:#0d0e11;--bg2:#15171c;--ink:#f1ece2;--mute:#a39d92;--line:rgba(255,255,255,.10);--accent:#c9a35c;--accent2:#ead4a2;--glass:rgba(255,255,255,.06);--a1:#c9a35c;--a2:#5b4a8a;--a3:#1f5d63}
 [data-theme="ivory"]{--bg:#f6f3ec;--bg2:#ece7dc;--ink:#18181b;--mute:#6b665d;--line:rgba(0,0,0,.10);--accent:#18181b;--accent2:#8a6a30;--glass:rgba(255,255,255,.55);--a1:#e8c98f;--a2:#c7b8e8;--a3:#a9d6cf}
 [data-theme="ocean"]{--bg:#06141c;--bg2:#0b1f2a;--ink:#e8f4f6;--mute:#93aab3;--line:rgba(255,255,255,.10);--accent:#5fd4c4;--accent2:#b8f2ea;--glass:rgba(255,255,255,.06);--a1:#1e8a8a;--a2:#2b4fa8;--a3:#5fd4c4}
+[data-theme="dark"]{--bg:#0a0a0a;--bg2:#151515;--ink:#f5f5f5;--mute:#9a9a9a;--line:rgba(255,255,255,.08);--accent:#00d9ff;--accent2:#00f4ff;--glass:rgba(255,255,255,.04);--a1:#00d9ff;--a2:#8b5cf6;--a3:#ec4899}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -129,18 +140,26 @@ html:not([lang|="en"]) .eyebrow{line-height:1.4}
 .brand{font:600 19px/1 var(--display);letter-spacing:-.01em;margin-right:auto}
 .links{display:flex;gap:26px;font-size:14px;color:var(--mute)}
 .links a{transition:color .25s}.links a:hover{color:var(--ink)}
+.nav-actions{display:flex;align-items:center;gap:14px}
+.theme-toggle{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--glass);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .3s,border-color .3s;padding:0}
+.theme-toggle:hover{background:var(--glass);border-color:var(--accent)}
+.theme-toggle svg{width:18px;height:18px}
+
 .burger{display:none;width:42px;height:42px;border:0;border-radius:50%;background:var(--glass);color:var(--ink);position:relative}
 .burger span{position:absolute;left:12px;right:12px;height:1.5px;background:currentColor;transition:transform .35s var(--ease)}
 .burger span:first-child{top:17px}.burger span:last-child{top:24px}
 .menu-open .burger span:first-child{transform:translateY(3.5px) rotate(45deg)}
 .menu-open .burger span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
 
-/* Buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 26px;border-radius:999px;font:600 15px/1 var(--body);transition:transform .35s var(--ease),box-shadow .35s,background .3s;will-change:transform}
-.btn:active{transform:scale(.97)}
-.btn-solid{background:var(--accent);color:var(--bg);box-shadow:0 10px 40px -10px var(--accent)}
-.btn-solid:hover{box-shadow:0 16px 50px -8px var(--accent)}
+/* Buttons with smooth GSAP interactions */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 26px;border-radius:999px;font:600 15px/1 var(--accent-font);transition:transform .35s var(--ease),box-shadow .35s,background .3s;will-change:transform;position:relative;overflow:hidden;cursor:pointer}
+.btn::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.1);transform:translateX(-100%);transition:transform .4s var(--ease)}
+.btn:hover::before{transform:translateX(0)}
+.btn:active{transform:scale(.96)}
+.btn-solid{background:var(--accent);color:var(--bg);box-shadow:0 10px 40px -10px var(--accent);font-weight:700}
+.btn-solid:hover{box-shadow:0 16px 50px -8px var(--accent);background:var(--accent2)}
 .btn-glass{border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.btn-glass:hover{border-color:var(--accent);background:color-mix(in srgb,var(--glass) 60%,var(--accent))}
 .nav-cta{height:42px;padding:0 18px;font-size:14px}
 
 /* Hero: drifting colour light, fine grain, words rising one by one. */
@@ -244,10 +263,33 @@ html:not([lang|="en"]) .eyebrow{line-height:1.4}
 }
 `;
 
-const js=`/* KC Motion: small, dependency-free motion. Respects "reduce motion". */
+const js=`/* KC Motion: smooth animations with GSAP, dark mode toggle, respects reduce motion. */
 (function(){
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.querySelectorAll("[data-year]").forEach(function(e){ e.textContent=new Date().getFullYear(); });
+
+/* Dark mode toggle */
+var themeToggle=document.querySelector("[data-theme-toggle]");
+if(themeToggle){
+  var saved=localStorage.getItem("kcTheme")||"noir";
+  var themes=["noir","ivory","ocean","dark"];
+  var current=themes.indexOf(saved)>=0?saved:"noir";
+  document.documentElement.setAttribute("data-theme",current);
+
+  var updateTheme=function(){
+    var idx=(themes.indexOf(current)+1)%themes.length;
+    current=themes[idx];
+    document.documentElement.setAttribute("data-theme",current);
+    localStorage.setItem("kcTheme",current);
+    var sun=themeToggle.querySelector(".sun");
+    var moon=themeToggle.querySelector(".moon");
+    if(sun) sun.style.opacity=current==="dark"?0:1;
+    if(moon) moon.style.opacity=current==="dark"?1:0;
+  };
+
+  updateTheme();
+  themeToggle.addEventListener("click",updateTheme);
+}
 
 /* Headline words rise one after another. */
 document.querySelectorAll(".split").forEach(function(h){
@@ -285,6 +327,29 @@ if(burger){
 document.querySelectorAll(".glow").forEach(function(c){
   c.addEventListener("pointermove",function(e){ var r=c.getBoundingClientRect(); c.style.setProperty("--mx",(e.clientX-r.left)+"px"); c.style.setProperty("--my",(e.clientY-r.top)+"px"); });
 });
+
+/* GSAP smooth button interactions if library is loaded */
+if(typeof gsap!=="undefined"&&!reduce){
+  document.querySelectorAll(".btn").forEach(function(btn){
+    btn.addEventListener("mouseenter",function(){
+      gsap.to(btn,{duration:.3,scale:1.05,ease:"power2.out"});
+    });
+    btn.addEventListener("mouseleave",function(){
+      gsap.to(btn,{duration:.3,scale:1,ease:"power2.out"});
+    });
+  });
+
+  /* Scroll-triggered animations for reveal elements */
+  if(typeof ScrollTrigger!=="undefined"){
+    gsap.registerPlugin(ScrollTrigger);
+    document.querySelectorAll(".card").forEach(function(card,i){
+      gsap.from(card,{
+        scrollTrigger:{trigger:card,start:"top 80%",end:"top 50%",scrub:.5},
+        y:40,opacity:0,duration:1,delay:i*0.1
+      });
+    });
+  }
+}
 })();
 `;
 
