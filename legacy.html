@@ -6343,7 +6343,7 @@ async function routeChat(messages, opts, onToken, signal) {
   if (!pinAllowed && !privateMode && S.kcPro !== false && ((_g = (_f = window.kcPlan) == null ? void 0 : _f.pro) == null ? void 0 : _g.call(_f)) && !((_i = (_h = window.kcPlan) == null ? void 0 : _h.inTrial) == null ? void 0 : _i.call(_h)) && kcSession() && !opts.search) list.unshift({ p: "kcpro", m: "kc-pro", on: true });
   S.pcool || (S.pcool = {});
   let pfail = {}, tries = 0;
-  const sp0 = spd(), sp = opts.maxTries ? { ...sp0, tries: Math.min(sp0.tries, opts.maxTries) } : sp0;
+  const sp0 = spd(), sp = opts.maxTries || opts.timeout ? { ...sp0, tries: opts.maxTries ? Math.min(sp0.tries, opts.maxTries) : sp0.tries, timeout: opts.timeout || sp0.timeout } : sp0;
   for (let pass = 0; pass < (opts.noWait ? 1 : 2) && !signal.aborted; pass++) {
     if (pass === 1) {
       const left = list.filter((e) => (S.pcool[e.p] || 0) <= Date.now() + 6e4);
@@ -6859,6 +6859,15 @@ function renderList() {
   }
   $("#chats").innerHTML = h + (items.length ? "" : '<div class="hint" style="padding:10px">No chats in this view.</div>');
 }
+function trailHtml(trail) {
+  const t = Array.isArray(trail) ? trail : [];
+  if (!t.length) return "";
+  const shown = t.slice(-10), more = t.length - shown.length;
+  return `<details class="trail"><summary>What was tried</summary>${more > 0 ? `<div>\u2026${more} earlier attempts</div>` : ""}${shown.map((r) => {
+    var _a2;
+    return `<div>${r.ok ? "\u2713" : "\u2717"} ${esc(((_a2 = PROVIDERS[r.p]) == null ? void 0 : _a2.name) || r.p)} \xB7 ${esc(r.m || "")}${r.ok ? " \xB7 " + fmtMs(r.ms) : " \xB7 " + esc(r.why || "")}</div>`;
+  }).join("")}</details>`;
+}
 function metaHtml(m) {
   if (!m.meta) return "";
   const x = m.meta, t = x.trail || [], shown = t.slice(-10), more = t.length - shown.length;
@@ -6876,7 +6885,7 @@ function msgHtml(m, i, last) {
     return `<div class="msg user">${att ? `<div class="atts">${att}</div>` : ""}${m.content ? `<div class="b">${esc(m.content)}</div>` : ""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button><button data-fork="${i}" aria-label="Fork" title="Branch conversation">${I.fork}</button></div></div>`;
   }
   let body;
-  if (m.error) body = `<div class="err">${esc(m.error)}</div>${m.fix === "signup" && window.kcAccount ? `<div class="fixit"><button class="btn" data-kcsignup type="button">${esc(window.kcI18n ? kcI18n.t("Create a free account") : "Create a free account")}</button></div>` : ""}${m.fix === "key" && window.kcPhone && !kcPhone.ready ? `<div class="fixit"><p>The free shared servers are busy or blocking requests right now. <b>KC's own model</b> runs on this phone with no server and no key, so it always answers: a one-time ${(kcPhone.SIZES[kcPhone.size] || {}).mb || 1426} MB download, then it works offline.</p><button class="btn" data-phoneget type="button">Use KC's own model</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.fix === "key" && ((_a2 = window.kcPhone) == null ? void 0 : _a2.ready) ? `<div class="fixit"><p>KC's own model is on this phone. Try again and it will answer if the free servers are still busy. A free key of your own stops this happening.</p><button class="btn" data-regen type="button">Try again</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button></div>` : ""}${m.fix === "key" && !window.kcPhone ? `<div class="fixit"><p>A free key of your own fixes this for good: it is yours alone, so nobody else can use it up. KC never adds a charge on top of it &mdash; you pay the provider directly, or nothing at all on their free tier.</p><p class="fixit-h">Free, no card needed: <b>Groq</b>, <b>Google Gemini</b>, <b>Cerebras</b>.</p><button class="btn" data-settings type="button">Add a free key</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.trail && m.trail.length ? `<details class="trail" open><summary>What was tried</summary>${m.trail.map((t) => {
+  if (m.error) body = `<div class="err">${esc(m.error)}</div>${trailHtml(m.trail)}${m.fix === "signup" && window.kcAccount ? `<div class="fixit"><button class="btn" data-kcsignup type="button">${esc(window.kcI18n ? kcI18n.t("Create a free account") : "Create a free account")}</button></div>` : ""}${m.fix === "key" && window.kcPhone && !kcPhone.ready ? `<div class="fixit"><p>The free shared servers are busy or blocking requests right now. <b>KC's own model</b> runs on this phone with no server and no key, so it always answers: a one-time ${(kcPhone.SIZES[kcPhone.size] || {}).mb || 1426} MB download, then it works offline.</p><button class="btn" data-phoneget type="button">Use KC's own model</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.fix === "key" && ((_a2 = window.kcPhone) == null ? void 0 : _a2.ready) ? `<div class="fixit"><p>KC's own model is on this phone. Try again and it will answer if the free servers are still busy. A free key of your own stops this happening.</p><button class="btn" data-regen type="button">Try again</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button></div>` : ""}${m.fix === "key" && !window.kcPhone ? `<div class="fixit"><p>A free key of your own fixes this for good: it is yours alone, so nobody else can use it up. KC never adds a charge on top of it &mdash; you pay the provider directly, or nothing at all on their free tier.</p><p class="fixit-h">Free, no card needed: <b>Groq</b>, <b>Google Gemini</b>, <b>Cerebras</b>.</p><button class="btn" data-settings type="button">Add a free key</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.trail && m.trail.length ? `<details class="trail" open><summary>What was tried</summary>${m.trail.map((t) => {
     var _a3;
     return `<div>\u2717 ${esc(((_a3 = PROVIDERS[t.p]) == null ? void 0 : _a3.name) || t.p)} \xB7 ${esc(t.m)} \xB7 ${esc(t.why || "")}</div>`;
   }).join("")}</details>` : ""}`;
@@ -9708,7 +9717,7 @@ async function agentSend() {
   const T = window.kcI18n && window.kcI18n.t || ((x) => x);
   const SST = window.kcSiteStarter, empty = !Object.keys(a.files).length, answering = !!(SST && empty && a.siteAsk && a.mode !== "spec");
   const hasUrl = /https?:\/\/[^\s<>"')\]]+/i.test(text);
-  const firstSite = !!(SST && empty && a.mode !== "spec" && (answering || SST.wants(text) || hasUrl && /\b(site|website|web ?page|landing|build|make|create|design|copy|clone|redo|rebuild)\b/i.test(text)));
+  const firstSite = !!(SST && a.mode !== "spec" && (empty && (answering || SST.wants(text)) || hasUrl && /\b(site|website|web ?page|landing|build|make|create|design|copy|clone|redo|rebuild|redesign|analy[sz]e?)\b/i.test(text)));
   let brief = answering ? a.siteAsk.text + "\n" + text : text;
   if (answering) delete a.siteAsk;
   if (firstSite && a.mode === "plan") a.mode = "build";
@@ -9736,10 +9745,12 @@ async function agentSend() {
       a.msgs.push(ai);
       renderAgent();
       const urls = (text.match(/https?:\/\/[^\s<>"')\]]+/gi) || []).slice(0, 2);
+      let pageTitle = "";
       for (const u of urls) {
         try {
           const rr = await fetch(window.KC_CONFIG.accountsUrl + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: u }), signal: ctl.signal });
           const j = await rr.json();
+          if (j && j.ok && j.text && !pageTitle) pageTitle = String(j.title || "");
           if (j && j.ok && j.text) brief += `
 
 PAGE READ FROM ${u}
@@ -9759,7 +9770,7 @@ COULD NOT READ ${u}: the read service did not answer. Build from the rest of the
       }
       for (let tries = 0; tries < 2 && !review && !ctl.signal.aborted; tries++) {
         try {
-          const opts = { vision: false, search: false };
+          const opts = { vision: false, search: false, timeout: 12e4 };
           if (a.model) opts.pin = a.model;
           const r = await routeChat([{ role: "system", content: SST.check }, { role: "user", content: brief }], opts, () => {
           }, ctl.signal);
@@ -9770,21 +9781,30 @@ COULD NOT READ ${u}: the read service did not answer. Build from the rest of the
         }
       }
       if (!review) review = SST.review(null, brief);
+      if (!review.brand && pageTitle) {
+        const pb = pageTitle.split(/\s[-|–—·:]\s|\s\|\s/)[0].replace(/\s+/g, " ").trim().slice(0, 60);
+        if (pb) review.brand = pb;
+      }
       {
         ai.content = T("Writing your website\u2026");
         renderAgent();
-        let built = null;
+        let built = null, askErr = null;
         for (let tries = 0; tries < 2 && !built && !ctl.signal.aborted; tries++) {
-          const opts = { vision: false, search: false };
+          const opts = { vision: false, search: false, timeout: 12e4 };
           if (a.model) opts.pin = a.model;
-          const r = await routeChat([{ role: "system", content: SST.ask }, { role: "user", content: brief }], opts, () => {
-          }, ctl.signal);
-          const c = SST.parse(r.text);
-          if (c) {
-            c.kind = review.kind;
-            c.named = review.offers;
-            if (!review.brand) c.brand = "";
-            built = { c, files: SST.build(c, brief), model: r.meta && r.meta.model };
+          try {
+            const r = await routeChat([{ role: "system", content: SST.ask }, { role: "user", content: brief }], opts, () => {
+            }, ctl.signal);
+            const c = SST.parse(r.text);
+            if (c) {
+              c.kind = review.kind;
+              c.named = review.offers;
+              c.brand = review.brand || "";
+              built = { c, files: SST.build(c, brief), model: r.meta && r.meta.model };
+            }
+          } catch (e) {
+            if (ctl.signal.aborted) throw e;
+            askErr = e;
           }
         }
         if (!built && SST.fallback) {
@@ -9823,7 +9843,12 @@ ${missing.filter((m) => m !== "Photos you want on it").map((m) => "- " + T(m)).j
 
 ` + T('Ask for any change, for example "make it lighter" or "add a menu with prices".');
           ai.model = built.model;
-          a.msgs.push({ role: "user", tool: true, content: "Tool results:\nKC built index.html from the KC Motion design with the user's content." + (made ? " KC's server made " + made + " photos for it." : ""), changes: ch.length ? ch : void 0 });
+          a.msgs.push({ role: "user", tool: true, content: "Tool results:\nKC built index.html from the page you gave and your request." + (made ? " KC's server made " + made + " photos for it." : ""), changes: ch.length ? ch : void 0 });
+          maxSteps = 0;
+        } else if (askErr) {
+          ai.error = T("KC couldn't reach a model to write the site just now. Send the request again in a minute.");
+          ai.trail = askErr.trail;
+          ai.fix = "";
           maxSteps = 0;
         } else {
           ai.content = T("I couldn't build the website from this request. Send the business name, what you sell and how customers reach you, and I'll build it right away.");
