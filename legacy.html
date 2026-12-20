@@ -6,20 +6,27 @@
 <script src="legacy/i18n.js?v=32"></script>
 <script src="legacy/kc-config.js?v=3"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
+<script src="legacy/kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>KC — AI for chat and code on any phone | 40+ Models, 15 Agents</title>
 <meta name="description" content="Free AI assistant with 40+ models, 15 agents, file creation (PDF, Word, Excel), image generation, voice chat, web search, and code builder. Your own KC account, your chats stay on your phone. Bring your own API keys or use free models.">
 <meta name="theme-color" content="#070a11">
+<meta name="author" content="Karandeep Singh Sandhu">
+<link rel="canonical" href="https://kc-app.pages.dev/">
 <meta name="keywords" content="AI assistant, free AI, ChatGPT alternative, AI agents, PDF creator, AI image generator, voice chat AI, privacy AI, mobile AI app">
 <meta property="og:title" content="KC — Free AI Assistant">
 <meta property="og:description" content="40+ AI models, 15 agents, file creation, image generation. Free to start. Private.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://karansandhu700-chairman.github.io/key-chat/">
+<meta property="og:url" content="https://kc-app.pages.dev/">
+<meta property="og:image" content="https://kc-app.pages.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="KC — Free AI Assistant">
 <meta name="twitter:description" content="40+ AI models, 15 agents, file creation, image generation. Free to start. Private.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"KC","applicationCategory":"ProductivityApplication","operatingSystem":"Web, Android, iOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free AI assistant with 40+ models, 15 agents, file creation, image generation, voice chat, and web search. required."}</script>
+<meta name="twitter:image" content="https://kc-app.pages.dev/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"KC","applicationCategory":"ProductivityApplication","operatingSystem":"Web, Android, iOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free AI assistant with 40+ models, 15 agents, file creation, image generation, voice chat, and web search.","author":{"@type":"Person","name":"Karandeep Singh Sandhu"},"creator":{"@type":"Person","name":"Karandeep Singh Sandhu"},"copyrightHolder":{"@type":"Person","name":"Karandeep Singh Sandhu"},"copyrightYear":"2026","license":"All rights reserved"}</script>
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -172,7 +179,7 @@ svg {
   border-radius: 10px;
   font-size: 15px;
   width: 100%;
-  text-align: left;
+  text-align: start;
 }
 .navitem:hover {
   background: var(--hover);
@@ -200,7 +207,7 @@ svg {
 }
 .chatrow button.t {
   flex: 1;
-  text-align: left;
+  text-align: start;
   padding: 9px 10px;
   font-size: 15px;
   white-space: nowrap;
@@ -240,7 +247,7 @@ svg {
   align-items: flex-start;
   gap: 2px;
   width: 100%;
-  text-align: left;
+  text-align: start;
   padding: 11px 14px;
   border-radius: 12px;
 }
@@ -329,7 +336,10 @@ header {
   color: var(--muted);
 }
 .banner {
-  margin: 0 12px 6px;
+  position: fixed;
+  top: calc(var(--safeT) + 56px);
+  left: 12px;
+  right: 12px;
   padding: 10px 12px;
   border-radius: 14px;
   background: var(--hover);
@@ -337,6 +347,19 @@ header {
   display: flex;
   gap: 10px;
   align-items: center;
+  z-index: 90;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, .25);
+  animation: bannerIn .3s ease;
+}
+@keyframes bannerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .banner b {
   font-weight: 600;
@@ -344,13 +367,17 @@ header {
 .banner button {
   margin-left: auto;
   color: var(--muted);
-  padding: 4px;
+  padding: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
 }
 .thread {
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 8px 0 20px;
+  padding: 8px 0 60px;
 }
 .col {
   max-width: 760px;
@@ -643,7 +670,7 @@ header {
   align-items: flex-start;
   gap: 2px;
   width: 100%;
-  text-align: left;
+  text-align: start;
   padding: 10px 14px;
   border-radius: 12px;
 }
@@ -794,8 +821,11 @@ header {
   color: var(--accent);
   font: inherit;
   cursor: pointer;
-  padding: 0;
+  padding: 6px 8px;
+  margin: -6px -8px;
   text-decoration: underline;
+  border-radius: 8px;
+  min-height: 32px;
 }
 .helpg {
   margin-bottom: 14px;
@@ -1031,8 +1061,8 @@ header {
   border-color: transparent;
 }
 .round {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -1048,8 +1078,8 @@ header {
   animation: pulse 1.2s infinite;
 }
 .send {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--accent);
   color: var(--accentText);
@@ -1341,7 +1371,7 @@ details.prov > summary b {
 }
 .seg button {
   flex: 1;
-  padding: 8px;
+  padding: 10px 8px;
   border-radius: 10px;
   font-size: 14px;
   color: var(--muted);
@@ -1395,7 +1425,7 @@ select.field {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--safeB) + 110px);
+  bottom: calc(var(--safeB) + 160px);
   transform: translateX(-50%);
   background: var(--accent);
   color: var(--accentText);
@@ -2607,18 +2637,20 @@ html[data-light] .composer .box {
   gap: 2px;
   width: min(100%, 420px);
 }
-.sugg button {
+.sugg button,
+.sugg liquid-metal-card {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 13px 14px;
   border-radius: 14px;
-  text-align: left;
+  text-align: start;
   font-size: 15px;
   color: var(--text);
   transition: background .15s var(--eMove), transform .15s var(--eMove);
 }
-.sugg button svg {
+.sugg button svg,
+.sugg liquid-metal-card svg {
   width: 20px;
   height: 20px;
   color: var(--muted);
@@ -2627,7 +2659,8 @@ html[data-light] .composer .box {
 .sugg button:hover {
   background: var(--hover);
 }
-.sugg button:active {
+.sugg button:active,
+.sugg liquid-metal-card:active {
   background: var(--hover);
   transform: scale(.985);
 }
@@ -2992,11 +3025,16 @@ header {
   box-shadow: var(--glS);
 }
 .seg2 button {
-  padding: 9px 22px;
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
   border-radius: 999px;
   font-size: 16px;
   font-weight: 500;
   color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   transition: background .2s var(--eMove), color .2s;
 }
 .seg2 button.on {
@@ -3031,10 +3069,13 @@ html[data-light] .seg2 button.on {
 }
 .mlabel {
   margin-left: auto;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-radius: 999px;
   font-size: 15.5px;
   white-space: nowrap;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 .mlabel b {
   font-weight: 600;
@@ -3114,12 +3155,14 @@ html[data-light] .composer .box.busy {
   margin: 0 auto;
   gap: 0;
 }
-.sugg button {
+.sugg button,
+.sugg liquid-metal-card {
   padding: 14px 6px;
   font-size: 16.5px;
   gap: 16px;
 }
-.sugg button svg {
+.sugg button svg,
+.sugg liquid-metal-card svg {
   width: 24px;
   height: 24px;
   color: var(--accent);
@@ -4040,7 +4083,7 @@ html[data-light] .sgrp {
   width: 100%;
   min-height: 58px;
   padding: 12px 16px;
-  text-align: left;
+  text-align: start;
   font-size: 17px;
   position: relative;
 }
@@ -4626,7 +4669,7 @@ html[data-light] #agent #aFSeg button.on {
   align-items: center;
   gap: 12px;
   width: 100%;
-  text-align: left;
+  text-align: start;
   padding: 13px 20px;
   border-radius: 0;
   background: none;
@@ -5235,7 +5278,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  text-align: left;
+  text-align: start;
   background: var(--hover);
 }
 .platinum-profile.on {
@@ -5326,6 +5369,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
       <div class="sgrp"><button class="srow" data-go="providers"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg></i><span>AI providers</span><em id="sumProv"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="sgrp"><button class="srow" id="shareKC"><i class="sic" style="--c:#e040fb"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></i><span>Share KC</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" id="upgradeRow"><i class="sic" style="--c:#ffd700"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8L6.7 20l1-6L3.4 9.9 9.4 9z"/></svg></i><span>Upgrade to Pro</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="sfootnote" id="kcVer"></div>
+      <div class="sfootnote" style="display:flex;gap:16px;justify-content:center;margin-top:4px"><a href="privacy.html" target="_blank" style="color:var(--muted);font-size:13px;text-decoration:underline">Privacy Policy</a><a href="terms.html" target="_blank" style="color:var(--muted);font-size:13px;text-decoration:underline">Terms of Service</a></div>
     </div>
     <div class="spage" data-page="general">
       <div class="sgrp"><button class="srow" id="openTextSize"><i class="sic"><svg viewBox="0 0 24 24"><path d="M4 18 9 6l5 12M5.6 14h6.8M15 18l3-7 3 7"/></svg></i><span>Text size</span><em id="sumTs"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="background"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></i><span>Background</span><em id="sumBg"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
@@ -5602,8 +5646,8 @@ const PROVIDERS = Object.fromEntries([
     "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
     "nokey",
     "https://endpoints.ai.cloud.ovh.net",
-    "No key. Llama 3.3 70B, GPT-OSS 120B, Mistral Small, a photo-reading Qwen model, voice-to-text and image generation.",
-    { keyless: true, defaults: ["Meta-Llama-3_3-70B-Instruct", "gpt-oss-120b", "DeepSeek-V4.1-Flash-1017", "Qwen3.8-27B", "Mistral-Small-3.2-24B-Instruct-2506", "gemma-4-26b-a4b", "Qwen2.5-VL-72B-Instruct"] }
+    "No key. Llama 3.3, DeepSeek V4.1, Mistral Small, Gemma 4 (reliable). GPT-OSS, Qwen models (rate-limited).",
+    { keyless: true, defaults: ["Meta-Llama-3_3-70B-Instruct", "DeepSeek-V4.1-Flash-1017", "Mistral-Small-3.2-24B-Instruct-2506", "gemma-4-26b-a4b", "gpt-oss-120b", "Qwen3.8-27B", "Qwen2.5-VL-72B-Instruct"] }
   ),
   P(
     "pollinationsnk",
@@ -5611,8 +5655,8 @@ const PROVIDERS = Object.fromEntries([
     "https://text.pollinations.ai/v1",
     "nokey",
     "https://pollinations.ai",
-    "No key. Rate-limited (1 reply per 45s).",
-    { keyless: true, defaults: ["openai-fast"] }
+    "No key. Rate-limited (1 reply per 45s). Currently unreliable.",
+    { keyless: true, defaults: [] }
   ),
   P(
     "llm7",
@@ -5916,6 +5960,10 @@ async function load() {
     }
     S.v = 9;
   }
+  if ((S.v || 1) < 10) {
+    for (const e of S.chain) if (e.p === "pollinationsnk") e.on = false;
+    S.v = 10;
+  }
   try {
     if ((_a2 = navigator.storage) == null ? void 0 : _a2.persist) navigator.storage.persist();
   } catch (e) {
@@ -5965,7 +6013,7 @@ function defaultChain() {
     if (!configured(p)) continue;
     (((_a2 = k == null ? void 0 : k.picked) == null ? void 0 : _a2.length) ? k.picked : d.defaults).forEach((m) => out.push({ p, m, on: true }));
   }
-  for (const p of ["kc", "ovh", "llm7", "pollinationsnk", "kilo"]) PROVIDERS[p].defaults.forEach((m) => out.push({ p, m, on: true }));
+  for (const p of ["kc", "ovh", "llm7", "kilo"]) PROVIDERS[p].defaults.forEach((m) => out.push({ p, m, on: true }));
   return out;
 }
 const $ = (s) => document.querySelector(s);
@@ -6103,11 +6151,9 @@ function candidates({ vision, search }) {
     const isF = (e) => e.p === S.fixed.p && e.m === S.fixed.m, f = list.filter(isF);
     return [...f, ...candidatesRest(list.filter((e) => !isF(e)))];
   }
-  if (vision) {
-    const out = candidatesRest(list);
-    return [...out.filter((e) => e.p === "kc"), ...out.filter((e) => e.p !== "kc")];
-  }
-  return candidatesRest(list);
+  const rest = candidatesRest(list.filter((e) => e.p !== "kc" && e.p !== "kcpro"));
+  const kc = list.filter((e) => e.p === "kc");
+  return [...kc, ...rest];
 }
 function candidatesRest(list) {
   var _a2;
@@ -6881,10 +6927,13 @@ function renderSpeedChip() {
   const el = $("#speedChip");
   if (el) el.firstChild.nodeValue = spd().label;
 }
+function shortModel(m) {
+  return (m || "").split("/").pop().replace(/:free$/, "").replace(/-Instruct[^\s]*/i, "").replace(/-\d{4}$/, "").slice(0, 24);
+}
 function renderMode() {
   var _a2;
   renderSpeedChip();
-  const base = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private" ? "Private" : S.mode === "fixed" && S.fixed ? S.fixed.p === "phone" ? "KC" : S.fixed.m.split("/").pop() : S.mode === "priority" ? "Priority" : "Auto";
+  const base = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private" ? "Private" : S.mode === "fixed" && S.fixed ? S.fixed.p === "phone" ? "KC" : shortModel(S.fixed.m) : "KC Cloud";
   $("#modeLabel").textContent = base;
 }
 function renderAll() {
@@ -7903,7 +7952,7 @@ function shareAsHtml(c) {
   const title = esc(c.title || "KC conversation");
   const msgs = c.msgs.map((m) => {
     const cls = m.role === "user" ? "user" : "ai";
-    const content = m.image ? `<img src="${m.image}" loading="lazy" decoding="async" style="max-width:100%;border-radius:8px">` : m.error ? `<div style="color:#e53e3e">${esc(m.error)}</div>` : `<div>${md(m.content || "")}</div>`;
+    const content = m.image ? `<img src="${m.image}" alt="Shared image" loading="lazy" decoding="async" style="max-width:100%;border-radius:8px">` : m.error ? `<div style="color:#e53e3e">${esc(m.error)}</div>` : `<div>${md(m.content || "")}</div>`;
     return `<div class="${cls}">${content}</div>`;
   }).join("\n");
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title>
@@ -8208,7 +8257,7 @@ function popMenu(items, right) {
   document.querySelectorAll(".popm").forEach((x) => x.remove());
   const d = document.createElement("div");
   d.className = "popm" + (right ? " right" : "");
-  d.innerHTML = items.map((it, i) => `<button data-i="${i}" class="${it.on ? "on" : ""}"><b>${esc(it.label)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ""}</button>`).join("");
+  d.innerHTML = items.map((it, i) => it.head ? `<div class="phead">${esc(it.label)}</div>` : `<button data-i="${i}" class="${it.on ? "on" : ""}"><b>${esc(it.label)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ""}</button>`).join("");
   document.body.appendChild(d);
   const close = () => {
     d.remove();
@@ -8376,13 +8425,45 @@ $("#brainReset").onclick = async () => {
   renderBrain();
   toast("KC Brain starts learning again from zero.");
 };
-$("#routeBtn").onclick = () => popMenu([...["instant", "balanced", "deep"].map((k) => ({ label: SPEED[k].label, sub: SPEED_HINT[k], on: (S.speed || "balanced") === k, fn: () => {
-  setSpeed(k);
-  toast("Speed: " + SPEED[k].label);
-} })), { label: "Choose model\u2026", sub: "Auto, Priority, or one fixed model", fn: () => {
-  renderRouting();
-  openSheet("#routing");
-} }], true);
+$("#routeBtn").onclick = () => {
+  var _a2, _b;
+  const items = [];
+  const isKC = S.mode !== "fixed" || !S.fixed;
+  items.push({ label: "KC Cloud AI", sub: "KC's own model \u2014 always tries first", on: isKC, fn: () => {
+    S.mode = "auto";
+    S.fixed = null;
+    save();
+    renderMode();
+    toast("KC Cloud AI (default)");
+  } });
+  const userModels = S.chain.filter((e) => {
+    var _a3, _b2;
+    return e.on && configured(e.p) && !((_a3 = PROVIDERS[e.p]) == null ? void 0 : _a3.keyless) && !((_b2 = PROVIDERS[e.p]) == null ? void 0 : _b2.phone) && !NONCHAT.test(e.m);
+  });
+  if (userModels.length) {
+    items.push({ label: "Your models", head: true });
+  }
+  for (const e of userModels.slice(0, 8)) {
+    const isFixed = S.mode === "fixed" && ((_a2 = S.fixed) == null ? void 0 : _a2.p) === e.p && ((_b = S.fixed) == null ? void 0 : _b.m) === e.m;
+    items.push({ label: shortModel(e.m), sub: PROVIDERS[e.p].name, on: isFixed, fn: () => {
+      S.mode = "fixed";
+      S.fixed = { p: e.p, m: e.m };
+      save();
+      renderMode();
+      toast("Using " + shortModel(e.m));
+    } });
+  }
+  items.push({ label: "Speed", head: true });
+  for (const k of ["instant", "balanced", "deep"]) items.push({ label: SPEED[k].label, sub: SPEED_HINT[k], on: (S.speed || "balanced") === k, fn: () => {
+    setSpeed(k);
+    toast("Speed: " + SPEED[k].label);
+  } });
+  items.push({ label: "All models & keys\u2026", sub: "Add your own API keys", fn: () => {
+    renderRouting();
+    openSheet("#routing");
+  } });
+  popMenu(items, true);
+};
 $("#sysPrompt").onchange = (e) => {
   S.system = e.target.value;
   save();
@@ -8918,6 +8999,15 @@ $("#dismissInstall").onclick = () => {
   save();
   $("#installBanner").classList.add("hidden");
 };
+setTimeout(() => {
+  const b = $("#installBanner");
+  if (b && !b.classList.contains("hidden")) {
+    b.style.transition = "opacity .4s,transform .4s";
+    b.style.opacity = "0";
+    b.style.transform = "translateY(-10px)";
+    setTimeout(() => b.classList.add("hidden"), 400);
+  }
+}, 8e3);
 let canvasIdx = null;
 function openCanvas(i) {
   const c = curChat();
@@ -9064,7 +9154,7 @@ Web tools \u2014 use [[do: tool | args]] on its own line to search the web, rese
   [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
 Use web tools to get REAL data before writing content. Research first, then create files with real facts.
 Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. Write style.css FIRST, then index.html with <link rel="stylesheet" href="style.css">, then script.js if needed: one file per reply, so no reply gets cut off and the page never shows unstyled. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
-Files now: ${Object.keys(F).join(", ") || "(empty)"}${rules}${window.kcSiteStarter && /^\/\* KC Motion/.test(F["style.css"] || "") ? "\n\n" + window.kcSiteStarter.brief : ""}`;
+Files now: ${Object.keys(F).join(", ") || "(empty)"}${rules}${window.kcSiteStarter && /^\/\* KC Motion/.test(F["style.css"] || "") ? "\n\n" + window.kcSiteStarter.brief + "\nIMPORTANT: style.css and app.js already contain the KC Motion design. NEVER overwrite them. Only edit index.html using the existing CSS classes. Use <edit> to change specific text in index.html, not <write> to rewrite it." : ""}`;
 }
 function clean(c) {
   c = c.replace(/^\n/, "");
@@ -9204,7 +9294,7 @@ async function execTools(text, a = A(), signal) {
   const ro = a.mode === "plan";
   while ((m = re.exec(text)) && n < 12) {
     n++;
-    const [, t, at, body] = m, p = ((at.match(/path="([^"]*)"/) || [])[1] || "").replace(/^\/+/, "");
+    const [, t, at, body] = m, p = ((at.match(/path="([^"]*)"/) || [])[1] || "").replace(/^(\.\/|\/)+/, "");
     if (["write", "edit", "delete"].includes(t)) {
       if (ro) {
         out.push(`${t} ${p}: refused, Plan mode is read-only (ask the user to switch to Build)`);
@@ -9226,6 +9316,10 @@ ${F[p].slice(0, 12e3)}${F[p].length > 12e3 ? "\n[truncated]" : ""}` : `read ${p}
       });
       out.push(hits.join("\n") || "no matches");
     } else if (t === "write") {
+      if (/^(style\.css|app\.js)$/.test(p) && F[p] && /\/\* KC Motion/.test(F[p])) {
+        out.push(`write ${p}: refused \u2014 this file contains the KC Motion design system. Use <edit> to change specific parts instead of rewriting it.`);
+        continue;
+      }
       F[p] = clean(body || "");
       a.sel = p;
       out.push(`wrote ${p} (${F[p].length} chars)`);
@@ -9242,7 +9336,9 @@ ${F[p].slice(0, 12e3)}${F[p].length > 12e3 ? "\n[truncated]" : ""}` : `read ${p}
         }
       }
     } else if (t === "delete") {
-      if (F[p] != null) {
+      if (/^(style\.css|app\.js)$/.test(p) && F[p] && /\/\* KC Motion/.test(F[p])) {
+        out.push(`delete ${p}: refused \u2014 KC Motion design file cannot be deleted`);
+      } else if (F[p] != null) {
         delete F[p];
         out.push(`deleted ${p}`);
       } else out.push(`delete ${p}: not found`);
@@ -9516,6 +9612,7 @@ function fenceFiles(text) {
 function saveFences(w, a) {
   const F = a.files;
   w.forEach((x) => {
+    if (/^(style\.css|app\.js)$/.test(x.p) && F[x.p] && /\/\* KC Motion/.test(F[x.p])) return;
     F[x.p] = x.body;
   });
   let h = F["index.html"];
@@ -9610,8 +9707,9 @@ async function agentSend() {
   a.goalNext = false;
   const T = window.kcI18n && window.kcI18n.t || ((x) => x);
   const SST = window.kcSiteStarter, empty = !Object.keys(a.files).length, answering = !!(SST && empty && a.siteAsk && a.mode !== "spec");
-  const firstSite = !!(SST && empty && a.mode !== "spec" && (answering || SST.wants(text)));
-  const brief = answering ? a.siteAsk.text + "\n" + text : text;
+  const hasUrl = /https?:\/\/[^\s<>"')\]]+/i.test(text);
+  const firstSite = !!(SST && empty && a.mode !== "spec" && (answering || SST.wants(text) || hasUrl && /\b(site|website|web ?page|landing|build|make|create|design|copy|clone|redo|rebuild)\b/i.test(text)));
+  let brief = answering ? a.siteAsk.text + "\n" + text : text;
   if (answering) delete a.siteAsk;
   if (firstSite && a.mode === "plan") a.mode = "build";
   const task = { id: uid(), title: text.slice(0, 80), status: "running", at: Date.now(), goal };
@@ -9637,7 +9735,28 @@ async function agentSend() {
       const ai = { role: "assistant", content: T(answering ? "Writing your website\u2026" : "Reading your request\u2026"), t: Date.now() };
       a.msgs.push(ai);
       renderAgent();
-      const skip = answering || /\b(build it( now)?|just build|go ahead|skip|no questions)\b/i.test(text);
+      const urls = (text.match(/https?:\/\/[^\s<>"')\]]+/gi) || []).slice(0, 2);
+      for (const u of urls) {
+        try {
+          const rr = await fetch(window.KC_CONFIG.accountsUrl + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: u }), signal: ctl.signal });
+          const j = await rr.json();
+          if (j && j.ok && j.text) brief += `
+
+PAGE READ FROM ${u}
+Title: ${j.title || ""}
+Description: ${j.description || ""}
+Text:
+${String(j.text).slice(0, 6e3)}`;
+          else brief += `
+
+COULD NOT READ ${u}: ${j && j.error || "no readable text on that page"}. Build from the rest of the request only and do not invent its content.`;
+        } catch (e) {
+          if (ctl.signal.aborted) throw e;
+          brief += `
+
+COULD NOT READ ${u}: the read service did not answer. Build from the rest of the request only and do not invent its content.`;
+        }
+      }
       for (let tries = 0; tries < 2 && !review && !ctl.signal.aborted; tries++) {
         try {
           const opts = { vision: false, search: false };
@@ -9651,31 +9770,11 @@ async function agentSend() {
         }
       }
       if (!review) review = SST.review(null, brief);
-      if (review.ask && !skip) {
-        a.siteAsk = { text: brief };
-        ai.content = `${review.intro}
-
-${review.questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}
-
-${review.outro}`;
-        maxSteps = 0;
-        renderAgent();
-      } else {
-        const blank2 = !review.kind && !review.brand && !review.offers.length;
-        {
-          const before = snapFiles(a.files);
-          a.files = SST.files();
-          if (blank2) {
-            const ch = fileChanges(before, a.files);
-            changed = true;
-            a.msgs.push({ role: "user", tool: true, content: "Tool results:\nKC added the KC Motion design with sample text.", changes: ch });
-          }
-        }
-        ai.content = T(blank2 ? "I don't know anything about the business yet, so here is the KC Motion design with sample text. Tell me what it is, its name, what you sell and how customers reach you, and I'll fill it in." : "Writing your website\u2026");
-        if (blank2) maxSteps = 0;
+      {
+        ai.content = T("Writing your website\u2026");
         renderAgent();
         let built = null;
-        for (let tries = 0; tries < 2 && !blank2 && !built && !ctl.signal.aborted; tries++) {
+        for (let tries = 0; tries < 2 && !built && !ctl.signal.aborted; tries++) {
           const opts = { vision: false, search: false };
           if (a.model) opts.pin = a.model;
           const r = await routeChat([{ role: "system", content: SST.ask }, { role: "user", content: brief }], opts, () => {
@@ -9687,6 +9786,10 @@ ${review.outro}`;
             if (!review.brand) c.brand = "";
             built = { c, files: SST.build(c, brief), model: r.meta && r.meta.model };
           }
+        }
+        if (!built && SST.fallback) {
+          const fb = SST.fallback(review, brief);
+          if (fb.brand || fb.offers.length) built = { c: fb, files: SST.build(fb, brief), model: "fallback" };
         }
         if (built) {
           const before = snapFiles(a.files);
@@ -9722,8 +9825,9 @@ ${missing.filter((m) => m !== "Photos you want on it").map((m) => "- " + T(m)).j
           ai.model = built.model;
           a.msgs.push({ role: "user", tool: true, content: "Tool results:\nKC built index.html from the KC Motion design with the user's content." + (made ? " KC's server made " + made + " photos for it." : ""), changes: ch.length ? ch : void 0 });
           maxSteps = 0;
-        } else if (!blank2) {
-          ai.content = "Building it step by step\u2026";
+        } else {
+          ai.content = T("I couldn't build the website from this request. Send the business name, what you sell and how customers reach you, and I'll build it right away.");
+          maxSteps = 0;
         }
         renderAgent();
       }
@@ -10876,7 +10980,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
   function render() {
     const P = plugs(), on = P.filter((p) => p.on);
     $("#plugList").innerHTML = P.map((p) => `<li><span>${esc(p.name)} <small style="color:var(--muted)">\xB7 ${Object.keys(p.files).length} files</small></span><span style="display:flex;gap:6px;flex:none">${p.on ? `<button class="btn ghost" data-plal="${esc(p.id)}" style="padding:6px 10px;width:auto;margin:0" title="Auto: used only when the message fits. Always: sent with every message">${p.always ? "Always" : "Auto"}</button>` : ""}<button class="btn ghost" data-plon="${esc(p.id)}" style="padding:6px 10px;width:auto;margin:0">${p.on ? "Switch off" : "Switch on"}</button><button data-pldel="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">\u2715</button></span></li>`).join("") || `<li style="color:var(--muted)">Your imported skills will appear here.</li>`;
-    $("#routeBtn").firstChild.textContent = on.length ? `${on[0].name} ` : "KC ";
+    renderMode();
   }
   $("#chImport").onclick = () => $("#chFile").click();
   $("#chFile").onchange = async () => {
@@ -11826,6 +11930,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/tasks.js?v=3"></script>
 <script src="legacy/live-video.js?v=2"></script>
 <script src="legacy/connected-apps.js?v=2"></script>
+<script src="legacy/liquid-metal.js?v=1"></script>
 <script src="legacy/kc-glass.js?v=15"></script>
 <script src="legacy/kc-files.js?v=1"></script>
 <script src="legacy/kc-search.js?v=5"></script>
@@ -11840,6 +11945,17 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-polish.js?v=1"></script>
 <script src="legacy/kc-p0.js?v=1"></script>
 <script src="legacy/setup.js?v=1"></script>
+<div id="cookieBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:var(--panel,#1a1a1f);border-top:1px solid var(--line,#333);padding:14px 18px calc(env(safe-area-inset-bottom,0px) + 14px);font-size:14px;color:var(--text,#eee);animation:up .3s ease">
+  <div style="max-width:600px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+    <p style="flex:1;min-width:200px;margin:0;line-height:1.5">KC uses essential cookies to keep you logged in and save your preferences. No tracking, no ads. <a href="privacy.html" style="color:var(--accent,#e6b65c);text-decoration:underline">Privacy Policy</a></p>
+    <div style="display:flex;gap:8px;flex-shrink:0">
+      <button onclick="localStorage.setItem('kc_cookies','1');this.closest('#cookieBanner').remove()" style="padding:8px 18px;border-radius:999px;background:var(--accent,#e6b65c);color:#111;font-weight:600;font-size:14px;border:0;cursor:pointer">Got it</button>
+      <button onclick="localStorage.setItem('kc_cookies','0');this.closest('#cookieBanner').remove()" style="padding:8px 18px;border-radius:999px;background:transparent;color:var(--muted,#888);font-size:14px;border:1px solid var(--line,#333);cursor:pointer">Decline</button>
+    </div>
+  </div>
+</div>
+<script>if (!localStorage.getItem("kc_cookies")) document.getElementById("cookieBanner").style.display = "block";
+</script>
 </body>
 </html>
 

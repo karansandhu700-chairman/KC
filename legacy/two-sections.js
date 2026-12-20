@@ -6,7 +6,7 @@
   const css = document.createElement("style");
   css.textContent = `
 #platinumBtn,#platinumNav,#agentNav,#earnNav,#plansNav,#kcCentresNav,#kcSkillsNav{display:none!important}
-.composer #routeBtn{display:none!important}
+.composer #routeBtn{display:inline-flex!important}
 /* iPhone Safari zooms the page whenever a text box under 16px gets focus, which slid screens
    sideways (seen on Earn > Get paid). On phone-width screens every text box is 16px. */
 @media (max-width:820px){input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}}
@@ -41,7 +41,7 @@
   const ICONS = {
     "Models": SV('<path d="M4 7h16M4 12h16M4 17h10"/>'),
     "Deep thinking": SV('<path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3zM10 20h4"/>'),
-    "Speed": SV('<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>'),
+    "Model & speed": SV('<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>'),
     "KC model": SV('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),
     "Research": SV('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
     "Skill catalogue": SV('<path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z"/>'),
@@ -67,7 +67,7 @@
       (K.toast || window.toast || alert)(say2);
       document.querySelectorAll("[data-deepst]").forEach((e) => e.textContent = K.S.deep[0].toUpperCase() + K.S.deep.slice(1));
     }],
-    ["Speed", () => {
+    ["Model & speed", () => {
       const b = $("#routeBtn");
       if (b && b.onclick) b.onclick();
     }],
@@ -96,7 +96,7 @@
       return (_a = $("#kcCentresNav")) == null ? void 0 : _a.click();
     }]
   ];
-  const SHOW = { "Models": "AI models", "Speed": "Speed or quality", "KC model": "AI on this phone (offline)", "Skill catalogue": "Skill library" };
+  const SHOW = { "Models": "AI models", "Model & speed": "Model and speed", "KC model": "AI on this phone (offline)", "Skill catalogue": "Skill library" };
   const say = (l) => {
     const t = SHOW[l] || l;
     try {

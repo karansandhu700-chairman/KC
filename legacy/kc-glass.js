@@ -71,7 +71,7 @@
     }
     const sg = e.querySelector(".sugg");
     if (sg) {
-      sg.innerHTML = QUICK.map((q) => `<button type="button" data-kcq="${q.k}" style="--kc-tint:${q.tint}">${ICON[q.k]}<span>${E(tr(q.t))}<small>${E(tr(q.s))}</small></span></button>`).join("");
+      sg.innerHTML = QUICK.map((q) => `<liquid-metal-card data-kcq="${q.k}" style="--kc-tint:${q.tint}">${ICON[q.k]}<span>${E(tr(q.t))}<small>${E(tr(q.s))}</small></span></liquid-metal-card>`).join("");
       sg.addEventListener("click", (ev) => {
         const b = ev.target.closest("[data-kcq]");
         if (!b) return;

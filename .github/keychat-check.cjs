@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
   const page=await browser.newPage({viewport});
   await page.route("https://**/*",route=>route.abort());
   /* Signed-in state, so the checks reach the app behind the KC account gate. */
-  await page.addInitScript(()=>{ try{ if(!localStorage.getItem("kc-account-v1")) localStorage.setItem("kc-account-v1",JSON.stringify({session:"test",email:"test@example.com",name:"Test",owner:false,ping:Date.now()})); }catch(e){} });
+  await page.addInitScript(()=>{ try{ localStorage.setItem("kc_cookies","1"); }catch(e){} try{ if(!localStorage.getItem("kc-account-v1")) localStorage.setItem("kc-account-v1",JSON.stringify({session:"test",email:"test@example.com",name:"Test",owner:false,ping:Date.now()})); }catch(e){} });
   const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error"&&!/Failed to load resource/.test(m.text()))errors.push(m.text())});
   await page.goto("http://127.0.0.1:8765/",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.__keychat?.ready&&document.querySelector("[data-open-kc=artifacts]"),{timeout:20000});
@@ -181,6 +181,7 @@ const assert = require("node:assert/strict");
       purify: typeof window.DOMPurify!=="undefined",
       hljs: typeof window.hljs!=="undefined",
       cdn: [...document.querySelectorAll("script[src],link[href]")]
+             .filter(e=>!(e.tagName==="LINK"&&/canonical|alternate/i.test(e.rel)))
              .map(e=>e.src||e.href).filter(u=>/^https?:\/\//.test(u)&&!u.startsWith("http://127.0.0.1:8765/"))
     }));
     assert.ok(vendored.marked&&vendored.purify&&vendored.hljs,"render libraries did not load from vendor/");
