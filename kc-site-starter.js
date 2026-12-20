@@ -491,7 +491,9 @@ function check(o,said){
   if(/^(my|our|the|a|an|your)\s/i.test(brand)||brand.toLowerCase()===String(o.kind||"").toLowerCase().trim()) brand="";
   const offers=(Array.isArray(o.offers)?o.offers:[]).map(String).filter(x=>grounded(x,said));
   const kind=String(o.kind||"").trim();
-  const missing=[!kind&&"kind",!brand&&"name",!offers.length&&"offers",!o.contact&&"contact"].filter(Boolean);
+  /* A phone number or email already in the request or on the page is not missing, so KC does not ask for it again. */
+  const onFile=/\+\d[\d\s().-]{7,}\d|\b\d{10}\b|[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(said);
+  const missing=[!kind&&"kind",!brand&&"name",!offers.length&&"offers",!o.contact&&!onFile&&"contact"].filter(Boolean);
   const qs=(Array.isArray(o.questions)?o.questions:[]).map(String).map(q=>q.trim()).filter(q=>q.length>3&&q.length<200).slice(0,5);
   const T=(window.kcI18n&&window.kcI18n.t)||(x=>x), line=v=>typeof v==="string"&&v.trim().length>3&&v.length<240?v.trim():"";
   const base={kind:"What kind of business or website is it? For example a cafe, salon, shop or portfolio.",name:"What is it called?",offers:"What do you sell or offer? Add prices if you want them on the site.",contact:"How should customers reach you: WhatsApp, phone or email?"};
