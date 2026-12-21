@@ -151,6 +151,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;di
         return;
       }
       this._gl = gl;
+      this._idleAt = performance.now();
       const prog = mkProgram(gl, VS, FS);
       if (!prog) {
         this._cv.style.display = "none";
@@ -172,6 +173,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;di
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       this._sample();
+      const wake = () => {
+        this._idleAt = performance.now();
+        if (!this._raf) this._tick(0);
+      };
+      ["pointerenter", "pointermove", "pointerdown"].forEach((ev) => this.addEventListener(ev, wake, { passive: true }));
       this.addEventListener("pointerenter", () => this._ht = 1);
       this.addEventListener("pointerleave", () => {
         this._ht = 0;
@@ -195,12 +201,23 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;di
       this._ro = new ResizeObserver(() => {
         this._resize();
         this._sample();
+        if (!this._raf) this._tick(0);
       });
+      this._th = new MutationObserver(() => {
+        this._sample();
+        this._idleAt = performance.now();
+        if (!this._raf) this._tick(0);
+      });
+      this._th.observe(document.documentElement, { attributes: true, attributeFilter: ["data-light", "data-bg"] });
       this._ro.observe(this);
       let st;
       this._sf = () => {
         clearTimeout(st);
-        st = setTimeout(() => this._sample(), 250);
+        st = setTimeout(() => {
+          this._sample();
+          this._idleAt = performance.now();
+          if (!this._raf) this._tick(0);
+        }, 250);
       };
       addEventListener("scroll", this._sf, { passive: true });
       this._resize();
@@ -209,7 +226,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;di
     _resize() {
       const r = this.getBoundingClientRect();
       if (!r.width || !r.height) return;
-      const d = Math.min(devicePixelRatio || 1, 2);
+      const d = Math.min(devicePixelRatio || 1, matchMedia("(pointer:fine)").matches ? 1 : 2);
       const w = Math.round(r.width * d) || 2, h = Math.round(r.height * d) || 2;
       if (this._cv.width !== w || this._cv.height !== h) {
         this._cv.width = w;
@@ -232,7 +249,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;di
         if (c) cols.push(c);
         el = el.parentElement;
       }
-      if (!cols.length) cols.push([20, 20, 35]);
+      if (!cols.length) cols.push(document.documentElement.hasAttribute("data-light") ? [250, 250, 252] : [20, 20, 35]);
       const rect = this.getBoundingClientRect();
       if (rect.width && rect.height) {
         const probes = [
@@ -285,11 +302,17 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;di
         this._raf = 0;
         return;
       }
+      if (!this._ht && !this._at && this._h < 0.01 && this._a < 0.01 && performance.now() - (this._idleAt || 0) > 1e4) {
+        this._raf = 0;
+        return;
+      }
       this._raf = requestAnimationFrame((t2) => this._tick(t2));
       this._h += (this._ht - this._h) * 0.1;
       this._a += (this._at - this._a) * 0.15;
       const gl = this._gl;
       if (!gl) return;
+      if (t && this._lt && t - this._lt < 30) return;
+      this._lt = t;
       gl.useProgram(this._prog);
       gl.uniform1f(this._u.T, t * 1e-3);
       gl.uniform2f(this._u.M, this._m[0], this._m[1]);

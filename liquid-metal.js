@@ -148,6 +148,7 @@ class LM extends HTMLElement{
     const gl=this._cv.getContext('webgl2',{alpha:false,antialias:false,premultipliedAlpha:false});
     if(!gl){this._cv.style.display='none';this.classList.add('lm-fallback');return}
     this._gl=gl;
+    this._idleAt=performance.now();
     const prog=mkProgram(gl,VS,FS);
     if(!prog){this._cv.style.display='none';this.classList.add('lm-fallback');return}
     this._prog=prog;
@@ -170,6 +171,9 @@ class LM extends HTMLElement{
 
     this._sample();
 
+    /* Any interaction wakes the animation; it stops again after 10 s of stillness so an idle page costs nothing */
+    const wake=()=>{this._idleAt=performance.now();if(!this._raf)this._tick(0)};
+    ['pointerenter','pointermove','pointerdown'].forEach(ev=>this.addEventListener(ev,wake,{passive:true}));
     this.addEventListener('pointerenter',()=>this._ht=1);
     this.addEventListener('pointerleave',()=>{this._ht=0;this._m=[.5,.5]});
     this.addEventListener('pointermove',e=>{
@@ -186,10 +190,13 @@ class LM extends HTMLElement{
     });
     this._io.observe(this);
 
-    this._ro=new ResizeObserver(()=>{this._resize();this._sample()});
+    this._ro=new ResizeObserver(()=>{this._resize();this._sample();if(!this._raf)this._tick(0)});
+    /* Switching the theme or background re-tints the card straight away */
+    this._th=new MutationObserver(()=>{this._sample();this._idleAt=performance.now();if(!this._raf)this._tick(0)});
+    this._th.observe(document.documentElement,{attributes:true,attributeFilter:['data-light','data-bg']});
     this._ro.observe(this);
 
-    let st;this._sf=()=>{clearTimeout(st);st=setTimeout(()=>this._sample(),250)};
+    let st;this._sf=()=>{clearTimeout(st);st=setTimeout(()=>{this._sample();this._idleAt=performance.now();if(!this._raf)this._tick(0)},250)};
     addEventListener('scroll',this._sf,{passive:true});
 
     this._resize();
@@ -199,7 +206,8 @@ class LM extends HTMLElement{
   _resize(){
     const r=this.getBoundingClientRect();
     if(!r.width||!r.height)return;
-    const d=Math.min(devicePixelRatio||1,2);
+    /* Desktop screens render at 1x: the card is a soft gradient, and 1x cuts the work per frame to a quarter on retina laptops */
+    const d=Math.min(devicePixelRatio||1,matchMedia('(pointer:fine)').matches?1:2);
     const w=Math.round(r.width*d)||2,h=Math.round(r.height*d)||2;
     if(this._cv.width!==w||this._cv.height!==h){
       this._cv.width=w;this._cv.height=h;
@@ -223,7 +231,8 @@ class LM extends HTMLElement{
       if(c)cols.push(c);
       el=el.parentElement;
     }
-    if(!cols.length)cols.push([20,20,35]);
+    /* Nothing behind the card has a colour (the page background is on the body): match the theme, not a dark default */
+    if(!cols.length)cols.push(document.documentElement.hasAttribute('data-light')?[250,250,252]:[20,20,35]);
 
     const rect=this.getBoundingClientRect();
     if(rect.width&&rect.height){
@@ -274,12 +283,15 @@ class LM extends HTMLElement{
   _tick(t){
     if(!this._alive)return;
     if(!this._vis&&this._h<.01&&this._a<.01){this._raf=0;return}
+    if(!this._ht&&!this._at&&this._h<.01&&this._a<.01&&performance.now()-(this._idleAt||0)>10000){this._raf=0;return}
     this._raf=requestAnimationFrame(t=>this._tick(t));
 
     this._h+=(this._ht-this._h)*.1;
     this._a+=(this._at-this._a)*.15;
 
     const gl=this._gl;if(!gl)return;
+    /* The colour fade above still runs every frame; the GPU draw runs at 30 fps, which is smooth for a slow gradient and halves the GPU work */
+    if(t&&this._lt&&t-this._lt<30)return;this._lt=t;
     gl.useProgram(this._prog);
     gl.uniform1f(this._u.T,t*.001);
     gl.uniform2f(this._u.M,this._m[0],this._m[1]);

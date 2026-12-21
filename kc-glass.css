@@ -9,7 +9,8 @@
   --kc-glass:rgba(255,255,255,.58); --kc-glass-strong:rgba(255,255,255,.78);
   --kc-edge:rgba(255,255,255,.85); --kc-edge-soft:rgba(21,24,35,.08);
   --kc-shadow:0 8px 30px rgba(36,44,92,.12),0 1px 2px rgba(36,44,92,.08);
-  --kc-blur:saturate(170%) blur(18px);
+  /* No backdrop blur on the always-visible glass (sidebar, header, composer, bubbles): each blurred layer forced a re-blur every frame, which made laptops and PCs slow. The tinted glass background is kept. */
+  --kc-blur:none;
   --kc-display:"Bricolage Grotesque","KC Display",ui-sans-serif,system-ui,sans-serif;
   --bg:var(--kc-mist); --bg2:rgba(255,255,255,.5); --text:var(--kc-ink); --muted:var(--kc-muted); --accent:var(--kc-indigo);
 }
@@ -54,7 +55,7 @@ body:not(.kc-home)::before{opacity:.55}
 .empty{display:flex;flex-direction:column;align-items:center;justify-content:safe center;min-height:100%;padding:24px 20px!important;gap:0!important}
 .empty .kc-home-orb{width:108px;height:108px;margin-bottom:14px}
 @media (prefers-reduced-motion:no-preference){ .empty .kc-home-orb{animation:kcBreathe 5.5s ease-in-out infinite} }
-@keyframes kcBreathe{0%,100%{transform:scale(1);filter:saturate(1)}50%{transform:scale(1.05);filter:saturate(1.25)}}
+@keyframes kcBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .empty .hello h1{font:700 clamp(30px,8.6vw,44px)/1.04 var(--kc-display)!important;letter-spacing:-.035em!important;text-align:center;margin:0 0 6px!important;color:var(--kc-ink)}
 .empty .kc-sub{color:var(--kc-muted);font-size:16px;margin:0 0 26px;text-align:center}
 .empty .kc-anylang,.empty .status-note,.empty .kc-agent-entry{display:none!important}
@@ -192,3 +193,9 @@ html body .msg .btn.kc-puter-edit[data-kcputer=image]{background:var(--kc-glass)
 
 .main>header .kc-hright{display:flex;align-items:center;gap:8px;justify-self:end}
 .msg .genvid{display:block;width:100%;max-width:420px;border-radius:18px;background:#000;margin:4px 0 8px;box-shadow:0 10px 30px rgba(20,24,40,.18)}
+
+/* Small always-visible controls and list rows: no backdrop blur (same reason as --kc-blur above). Sheets and menus keep theirs. */
+.gbtn,.avatar,.task{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* Light theme: the home tiles are light metal, so their subtitles need dark text (the white default vanished on them) */
+html[data-light] .empty .sugg liquid-metal-card small{color:rgba(28,30,38,.74);text-shadow:0 1px 1px rgba(255,255,255,.45)}
