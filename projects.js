@@ -190,6 +190,7 @@ function boot(){
   if(typeof renderAll==="function"){ const prev=renderAll; renderAll=function(){ prev.apply(this,arguments); try{ chip(); }catch(_){} }; }
   chip();
 }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&el&&!el.hidden&&!document.querySelector(".sheet.show")) close(); });
 boot();
 window.kcProjects={open,close,systemFor,attach,newChatIn,list,get next(){ return nextProject; }};
 })();

@@ -206,6 +206,7 @@ function nav(){
   anchor.parentNode.insertBefore(b,anchor.nextSibling);
 }
 function boot(){ if(!(window.__keychat&&window.__keychat.ready)) return setTimeout(boot,200); setTimeout(nav,600); hook(); }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&el&&!el.hidden&&!document.querySelector(".sheet.show")) el.hidden=true; });
 boot();
 window.kcApps={open,connect,callTool,list,afterAnswer};
 })();

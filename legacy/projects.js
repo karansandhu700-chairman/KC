@@ -361,6 +361,9 @@ This chat is inside the user's project "` + p.name + '".';
     }
     chip();
   }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && el && !el.hidden && !document.querySelector(".sheet.show")) close();
+  });
   boot();
   window.kcProjects = { open, close, systemFor, attach, newChatIn, list, get next() {
     return nextProject;

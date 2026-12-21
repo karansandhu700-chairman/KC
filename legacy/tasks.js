@@ -274,6 +274,9 @@
       if (!document.hidden) tick();
     });
   }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && el && !el.hidden && !document.querySelector(".sheet.show")) close();
+  });
   boot();
   window.kcTasks = { open, close, tick, nextRun, runTask, list };
 })();

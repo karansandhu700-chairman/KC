@@ -2664,7 +2664,7 @@ function provHtml(p){
     ${k.err?`<p style="color:var(--danger)">${esc(k.err)}</p>`:""}${mixed}
     ${d.custom?`<div class="kin"><input data-base placeholder="${esc(d.base||"https://your-server/v1")}" value="${esc(k.base||d.base||"")}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`:""}
     <div class="kin"><input data-key type="password" placeholder="${d.keyless?"Optional key":d.custom?"Key (optional)":"Paste API key"}" value="${esc(k.key||"")}" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <button class="btn" data-test>${d.keyless&&!k.key?"Test":"Save &amp; test"}</button>${(S.keys[p])?`<button class="btn ghost" data-remove>Remove</button>`:""}</div></div></details>`;
+      <button class="btn" data-test aria-label="${d.keyless&&!k.key?"Test":"Save &amp; test"} ${esc(d.name||p)}">${d.keyless&&!k.key?"Test":"Save &amp; test"}</button>${(S.keys[p])?`<button class="btn ghost" data-remove>Remove</button>`:""}</div></div></details>`;
 }
 let openGroups=new Set(["nokey","free"]);
 function renderSettings(){
@@ -2812,6 +2812,8 @@ $("#q").oninput=renderList;
 $("#provQ").oninput=renderSettings;
 function openSheet(id){ $(id).classList.add("show"); }
 document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{ if(e.target===s||e.target.closest("[data-close]")){ s.classList.remove("show"); if(s.id==="preview") $("#previewFrame").srcdoc=""; else renderAll(); } }));
+/* Escape closes the top sheet the same way its X does; lock, recovery and approval stay until the user answers them */
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape"||document.querySelector(".popm")) return; const s=[...document.querySelectorAll(".sheet.show")].filter(x=>!["lock","recov","approve"].includes(x.id)).pop(); if(!s) return; (s.querySelector("[data-close]")||s).click(); e.stopImmediatePropagation(); });
 $("#openSettings").onclick=()=>{ renderSettings(); openSheet("#settings"); closeSide(); };
 $("#shareKC").onclick=async()=>{
   const shareData={title:"KC — Free AI Assistant",text:"Free AI assistant with 40+ models, 15 agents, and file creation, for chat and code on any phone.",url:"https://karansandhu700-chairman.github.io/key-chat/"};
@@ -3759,8 +3761,10 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
       if(name.endsWith("/")||!/\.(md|yaml|yml|json|txt)$/i.test(name)||name.includes("..")) continue; const ds=lo+30+rd(d,lo+26,2)+rd(d,lo+28,2), raw=d.subarray(ds,ds+cs);
       out[name]= meth===0? td.decode(raw) : meth===8? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text() : ""; }
     return out; }
-  function render(){ const P=plugs(), on=P.filter(p=>p.on);
-    $("#plugList").innerHTML=P.map(p=>`<li><span>${esc(p.name)} <small style="color:var(--muted)">· ${Object.keys(p.files).length} files</small></span><span style="display:flex;gap:6px;flex:none">${p.on?`<button class="btn ghost" data-plal="${esc(p.id)}" style="padding:6px 10px;width:auto;margin:0" title="Auto: used only when the message fits. Always: sent with every message">${p.always?"Always":"Auto"}</button>`:""}<button class="btn ghost" data-plon="${esc(p.id)}" style="padding:6px 10px;width:auto;margin:0">${p.on?"Switch off":"Switch on"}</button><button data-pldel="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">✕</button></span></li>`).join("")||`<li style="color:var(--muted)">Your imported skills will appear here.</li>`;
+  function memRender(){ const L=$("#memList"); if(!L) return; const m=S.memory||[];
+    L.innerHTML=m.length?m.map((f,i)=>`<li><span>${esc(f)}</span><button data-md="${i}" aria-label="Remove fact: ${esc(f)}">Remove</button></li>`).join(""):`<li style="color:var(--muted)">No facts yet. Add one below and KC will use it in every chat.</li>`; }
+  function render(){ memRender(); const P=plugs(), on=P.filter(p=>p.on);
+    $("#plugList").innerHTML=P.map(p=>`<li><span>${esc(p.name)} <small style="color:var(--muted)">· ${Object.keys(p.files).length} files</small></span><span style="display:flex;gap:6px;flex:none">${p.on?`<button class="btn ghost" data-plal="${esc(p.id)}" style="padding:6px 10px;width:auto;margin:0" title="Auto: used only when the message fits. Always: sent with every message">${p.always?"Always":"Auto"}</button>`:""}<button class="btn ghost" data-plon="${esc(p.id)}" aria-label="${p.on?"Switch off":"Switch on"} ${esc(p.name)}" style="padding:6px 10px;width:auto;margin:0">${p.on?"Switch off":"Switch on"}</button><button data-pldel="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">✕</button></span></li>`).join("")||`<li style="color:var(--muted)">Your imported skills will appear here.</li>`;
     renderMode(); }
   $("#chImport").onclick=()=>$("#chFile").click();
   $("#chFile").onchange=async()=>{ const f=$("#chFile").files[0]; $("#chFile").value=""; if(!f) return;
@@ -3773,7 +3777,7 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
     if(tg){ const p=P.find(x=>x.id===tg.dataset.plon); if(p){ p.on=!p.on; save(); render(); toast(`${p.name} is ${p.on?"on":"off"}`); } }
     if(dl){ const p=P.find(x=>x.id===dl.dataset.pldel); if(p&&await approve({tag:"Removes the plugin",who:p.name,title:`Remove ${p.name} from this phone`,rows:[["Keeps","Your chats and memory",""]]})){ S.plugins=plugs().filter(x=>x!==p); save(); render(); toast(`${p.name} removed`); } } };
   $("#memList").onclick=e=>{ const b=e.target.closest("[data-md]"); if(!b) return; S.memory.splice(+b.dataset.md,1); save(); render(); };
-  $("#memAddBtn").onclick=()=>{ if(memAdd($("#memIn").value)){ $("#memIn").value=""; save(); render(); } };
+  $("#memAddBtn").onclick=()=>{ const v=$("#memIn").value.trim(); if(memAdd(v)){ $("#memIn").value=""; save(); render(); } else toast(v.length<4?"Write a fact of at least 4 characters":"KC already knows that"); };
   const b64=a=>{ let s=""; for(const x of new Uint8Array(a)) s+=String.fromCharCode(x); return btoa(s); }, ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const key=async(pw,salt)=>crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:200000},await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]),{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
   $("#memBackup").onclick=async()=>{ if(!(S.memory||[]).length){ toast("No memories to back up"); return; } const pw=prompt("Choose a password for this backup. You need it to restore."); if(!pw) return;
@@ -4073,13 +4077,13 @@ var homeGoal=false;
 <script src="live-preview.js?v=4"></script>
 <script src="kc-browser.js?v=7"></script>
 <script src="open-routes.js?v=1"></script>
-<script src="projects.js?v=5"></script>
+<script src="projects.js?v=6"></script>
 <script src="deep-research.js?v=4"></script>
 <script src="charts.js?v=4"></script>
 <script src="study.js?v=1"></script>
-<script src="tasks.js?v=3"></script>
+<script src="tasks.js?v=4"></script>
 <script src="live-video.js?v=2"></script>
-<script src="connected-apps.js?v=2"></script>
+<script src="connected-apps.js?v=3"></script>
 <script src="liquid-metal.js?v=1"></script>
 <script src="kc-glass.js?v=16"></script>
 <script src="kc-files.js?v=1"></script>
