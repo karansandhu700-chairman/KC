@@ -258,6 +258,15 @@
       D[l][k] = MORE[l][i];
     });
   }
+  const EXTRA_KEYS = {
+    "Model and speed": { ar: "\u0627\u0644\u0646\u0645\u0648\u0630\u062C \u0648\u0627\u0644\u0633\u0631\u0639\u0629", es: "Modelo y velocidad", hi: "\u092E\u0949\u0921\u0932 \u0914\u0930 \u0917\u0924\u093F", fr: "Mod\xE8le et vitesse", pt: "Modelo e velocidade", de: "Modell und Geschwindigkeit", id: "Model dan kecepatan", tr: "Model ve h\u0131z", ru: "\u041C\u043E\u0434\u0435\u043B\u044C \u0438 \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C", ur: "\u0645\u0627\u0688\u0644 \u0627\u0648\u0631 \u0631\u0641\u062A\u0627\u0631", pa: "\u0A2E\u0A3E\u0A21\u0A32 \u0A05\u0A24\u0A47 \u0A30\u0A2B\u0A3C\u0A24\u0A3E\u0A30", bn: "\u09AE\u09A1\u09C7\u09B2 \u0993 \u0997\u09A4\u09BF", zh: "\u6A21\u578B\u548C\u901F\u5EA6", ja: "\u30E2\u30C7\u30EB\u3068\u901F\u5EA6" },
+    "Skills": { de: "F\xE4higkeiten", pa: "\u0A39\u0A41\u0A28\u0A30" },
+    "AI providers": { pa: "AI \u0A2A\u0A4D\u0A30\u0A26\u0A3E\u0A24\u0A3E" },
+    "Background": { ar: "\u0627\u0644\u062E\u0644\u0641\u064A\u0629", es: "Fondo", hi: "\u092A\u0943\u0937\u094D\u0920\u092D\u0942\u092E\u093F", fr: "Arri\xE8re-plan", pt: "Plano de fundo", de: "Hintergrund", id: "Latar belakang", tr: "Arka plan", ru: "\u0424\u043E\u043D", ur: "\u067E\u0633 \u0645\u0646\u0638\u0631", pa: "\u0A2A\u0A3F\u0A1B\u0A4B\u0A15\u0A5C", bn: "\u09AA\u099F\u09AD\u09C2\u09AE\u09BF", zh: "\u80CC\u666F", ja: "\u80CC\u666F" }
+  };
+  for (const k in EXTRA_KEYS) for (const l in EXTRA_KEYS[k]) {
+    (D[l] || (D[l] = {}))[k] = EXTRA_KEYS[k][l];
+  }
   for (const [l, v] of Object.entries({ "hi": ["\u092E\u0941\u092B\u093C\u094D\u0924 \u0938\u093E\u091D\u093E \u092E\u0949\u0921\u0932\u094B\u0902 \u092A\u0930 \u091A\u0932 \u0930\u0939\u093E \u0939\u0948\u0964 \u0910\u0938\u0947 \u091C\u0935\u093E\u092C\u094B\u0902 \u0915\u0947 \u0932\u093F\u090F \u091C\u094B \u0909\u0928 \u092A\u0930 \u0928\u093F\u0930\u094D\u092D\u0930 \u0928 \u0939\u094B\u0902, \u092A\u093E\u090F\u0901", "KC \u0915\u093E \u0905\u092A\u0928\u093E \u092E\u0949\u0921\u0932", "(\u090F\u0915 \u092C\u093E\u0930 \u0921\u093E\u0909\u0928\u0932\u094B\u0921, \u092B\u093F\u0930 \u092C\u093F\u0928\u093E \u0907\u0902\u091F\u0930\u0928\u0947\u091F)\u0964"], "fr": ["Fonctionne avec des mod\xE8les gratuits partag\xE9s. Pour des r\xE9ponses qui n'en d\xE9pendent jamais, installez", "le mod\xE8le de KC", "(un seul t\xE9l\xE9chargement, puis hors ligne)."], "pt": ["Usando modelos gratuitos compartilhados. Para respostas que nunca dependam deles, baixe", "o modelo pr\xF3prio do KC", "(um download, depois funciona offline)."], "de": ["L\xE4uft mit kostenlosen geteilten Modellen. F\xFCr Antworten, die nie von ihnen abh\xE4ngen, hol dir", "KCs eigenes Modell", "(einmal herunterladen, dann offline)."], "id": ["Berjalan dengan model gratis bersama. Untuk jawaban yang tidak bergantung padanya, pakai", "model milik KC", "(sekali unduh, lalu offline)."], "tr": ["\xDCcretsiz payla\u015F\u0131lan modellerle \xE7al\u0131\u015F\u0131yor. Onlara hi\xE7 ba\u011Fl\u0131 olmayan yan\u0131tlar i\xE7in", "KC'nin kendi modelini", "edinin (bir kez indirin, sonra \xE7evrimd\u0131\u015F\u0131)."], "ru": ["\u0420\u0430\u0431\u043E\u0442\u0430\u0435\u0442 \u043D\u0430 \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u044B\u0445 \u043E\u0431\u0449\u0438\u0445 \u043C\u043E\u0434\u0435\u043B\u044F\u0445. \u0427\u0442\u043E\u0431\u044B \u043E\u0442\u0432\u0435\u0442\u044B \u043E\u0442 \u043D\u0438\u0445 \u043D\u0435 \u0437\u0430\u0432\u0438\u0441\u0435\u043B\u0438, \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435", "\u0441\u043E\u0431\u0441\u0442\u0432\u0435\u043D\u043D\u0443\u044E \u043C\u043E\u0434\u0435\u043B\u044C KC", "(\u043E\u0434\u0438\u043D \u0440\u0430\u0437 \u0441\u043A\u0430\u0447\u0430\u0442\u044C, \u0434\u0430\u043B\u044C\u0448\u0435 \u0431\u0435\u0437 \u0438\u043D\u0442\u0435\u0440\u043D\u0435\u0442\u0430)."], "ur": ["\u0645\u0641\u062A \u0645\u0634\u062A\u0631\u06A9\u06C1 \u0645\u0627\u0688\u0644\u0632 \u067E\u0631 \u0686\u0644 \u0631\u06C1\u0627 \u06C1\u06D2\u06D4 \u0627\u06CC\u0633\u06D2 \u062C\u0648\u0627\u0628\u0627\u062A \u06A9\u06D2 \u0644\u06CC\u06D2 \u062C\u0648 \u0627\u0646 \u067E\u0631 \u0645\u0646\u062D\u0635\u0631 \u0646\u06C1 \u06C1\u0648\u06BA\u060C \u062D\u0627\u0635\u0644 \u06A9\u0631\u06CC\u06BA", "KC \u06A9\u0627 \u0627\u067E\u0646\u0627 \u0645\u0627\u0688\u0644", "(\u0627\u06CC\u06A9 \u0628\u0627\u0631 \u0688\u0627\u0624\u0646 \u0644\u0648\u0688\u060C \u067E\u06BE\u0631 \u0628\u063A\u06CC\u0631 \u0627\u0646\u0679\u0631\u0646\u06CC\u0679)\u06D4"], "bn": ["\u09AB\u09CD\u09B0\u09BF \u09B6\u09C7\u09AF\u09BC\u09BE\u09B0 \u0995\u09B0\u09BE \u09AE\u09A1\u09C7\u09B2\u09C7 \u099A\u09B2\u099B\u09C7\u0964 \u098F\u09AE\u09A8 \u0989\u09A4\u09CD\u09A4\u09B0\u09C7\u09B0 \u099C\u09A8\u09CD\u09AF \u09AF\u09BE \u098F\u0997\u09C1\u09B2\u09CB\u09B0 \u0989\u09AA\u09B0 \u09A8\u09BF\u09B0\u09CD\u09AD\u09B0 \u0995\u09B0\u09C7 \u09A8\u09BE, \u09A8\u09BF\u09A8", "KC-\u09B0 \u09A8\u09BF\u099C\u09B8\u09CD\u09AC \u09AE\u09A1\u09C7\u09B2", "(\u098F\u0995\u09AC\u09BE\u09B0 \u09A1\u09BE\u0989\u09A8\u09B2\u09CB\u09A1, \u09A4\u09BE\u09B0\u09AA\u09B0 \u0985\u09AB\u09B2\u09BE\u0987\u09A8\u09C7)\u0964"], "zh": ["\u6B63\u5728\u4F7F\u7528\u514D\u8D39\u5171\u4EAB\u6A21\u578B\u3002\u60F3\u8981\u5B8C\u5168\u4E0D\u4F9D\u8D56\u5B83\u4EEC\u7684\u56DE\u7B54\uFF0C\u8BF7\u83B7\u53D6", "KC \u81EA\u5E26\u6A21\u578B", "\uFF08\u4E0B\u8F7D\u4E00\u6B21\uFF0C\u4E4B\u540E\u53EF\u79BB\u7EBF\u4F7F\u7528\uFF09\u3002"], "ja": ["\u7121\u6599\u306E\u5171\u6709\u30E2\u30C7\u30EB\u3067\u52D5\u4F5C\u4E2D\u3067\u3059\u3002\u305D\u308C\u306B\u983C\u3089\u306A\u3044\u56DE\u7B54\u306B\u306F", "KC\u5C02\u7528\u30E2\u30C7\u30EB", "\u3092\u3069\u3046\u305E\uFF08\u4E00\u5EA6\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3059\u308C\u3070\u30AA\u30D5\u30E9\u30A4\u30F3\u3067\u4F7F\u3048\u307E\u3059\uFF09\u3002"] })) ["Running on free shared models. For answers that never depend on them, get", "KC's own model", "(one download, then offline)."].forEach((k, i) => {
     D[l][k] = v[i];
   });
@@ -1305,10 +1314,14 @@
   const orig = /* @__PURE__ */ new WeakMap(), hits = /* @__PURE__ */ new WeakMap();
   function tooMany(o) {
     var _a;
-    const n = (hits.get(o) || 0) + 1;
-    hits.set(o, n);
-    if (n === 12 && window.kcI18nDebug) console.log("kc-i18n gave up on", o.nodeValue || ((_a = o.outerHTML) == null ? void 0 : _a.slice(0, 80)));
-    return n > 12;
+    const now = Date.now(), h = hits.get(o) || { n: 0, t: 0, l: null };
+    if (now - h.t > 1e3 || h.l !== lang) h.n = 0;
+    h.n++;
+    h.t = now;
+    h.l = lang;
+    hits.set(o, h);
+    if (h.n === 12 && window.kcI18nDebug) console.log("kc-i18n gave up on", o.nodeValue || ((_a = o.outerHTML) == null ? void 0 : _a.slice(0, 80)));
+    return h.n > 12;
   }
   function doText(n) {
     const el = n.parentElement;

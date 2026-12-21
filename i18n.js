@@ -129,6 +129,14 @@ const MORE={
  ja:["チャット", "コード", "今日は何をしましょう？", "トピックをわかりやすく説明して", "ビジネスメールを書いて", "PDFを要約して", "画像を作成して", "タスク用のコードを書いて", "無料モデルは間違えることがあります。重要な回答は確認してください。", "どの言語でも入力・音声入力できます。KCはあなたの言語で答えます。", "言語", "ようこそ", "あなた専用のAIワークスペース。すべてこのスマホの中に保存されます。", "始める", "先にPINを設定", "KCにメッセージ", "写真やファイルを添付", "音声入力", "KCと話す", "新しいチャット", "メニューを開く", "チャットを検索", "設定", "アーカイブしたチャットを表示", "ここにはチャットがありません。", "モデル", "じっくり思考", "速度", "KCモデル", "リサーチ", "スキル一覧", "プラン", "KCでできること", "スキル", "メモリー", "パーソナリティ", "一般", "音声", "セキュリティとログイン", "ストレージ", "AIプロバイダー", "閉じる", "文字サイズ", "パフォーマンス", "オン", "オフ", "自動", "デフォルト", "なし", "空", "コピー", "読み上げ", "共有", "再試行", "チャットで回答する", "メールアプリで開く", "Gmailで開く", "Revolutで一回払い、サブスクなし", "無料", "Proライセンス", "一回払い", "一回", "現在のプラン", "有効にする", "ライセンスコード", "近日公開", "Revolutで{1}を支払う", "Revolutで{1}を支払ってください（カード、Apple Pay、Revolut）。", "支払いメモにメールアドレスを書いてください。", "ライセンスコードはメールで届きます（通常24時間以内）。下に貼り付けてください。", "アプリは一度購入するだけ。今後のアップデートもすべて含まれます。", "永久アップデート、サブスクなし", "無料プランのすべて", "同期", "任意", "/ 月", "Proライセンスが必要です", "今日のメッセージ"],
 };
 for(const l in MORE){ D[l]={}; MORE_KEYS.forEach((k,i)=>{ D[l][k]=MORE[l][i]; }); }
+/* Two labels that were English in every language: the model control's name and the Background row in Settings. */
+const EXTRA_KEYS={
+ "Model and speed":{ar:"النموذج والسرعة",es:"Modelo y velocidad",hi:"मॉडल और गति",fr:"Modèle et vitesse",pt:"Modelo e velocidade",de:"Modell und Geschwindigkeit",id:"Model dan kecepatan",tr:"Model ve hız",ru:"Модель и скорость",ur:"ماڈل اور رفتار",pa:"ਮਾਡਲ ਅਤੇ ਰਫ਼ਤਾਰ",bn:"মডেল ও গতি",zh:"模型和速度",ja:"モデルと速度"},
+ "Skills":{de:"Fähigkeiten",pa:"ਹੁਨਰ"},
+ "AI providers":{pa:"AI ਪ੍ਰਦਾਤਾ"},
+ "Background":{ar:"الخلفية",es:"Fondo",hi:"पृष्ठभूमि",fr:"Arrière-plan",pt:"Plano de fundo",de:"Hintergrund",id:"Latar belakang",tr:"Arka plan",ru:"Фон",ur:"پس منظر",pa:"ਪਿਛੋਕੜ",bn:"পটভূমি",zh:"背景",ja:"背景"}
+};
+for(const k in EXTRA_KEYS) for(const l in EXTRA_KEYS[k]){ (D[l]||(D[l]={}))[k]=EXTRA_KEYS[k][l]; }
 for(const [l,v] of Object.entries({"hi": ["मुफ़्त साझा मॉडलों पर चल रहा है। ऐसे जवाबों के लिए जो उन पर निर्भर न हों, पाएँ", "KC का अपना मॉडल", "(एक बार डाउनलोड, फिर बिना इंटरनेट)।"], "fr": ["Fonctionne avec des modèles gratuits partagés. Pour des réponses qui n'en dépendent jamais, installez", "le modèle de KC", "(un seul téléchargement, puis hors ligne)."], "pt": ["Usando modelos gratuitos compartilhados. Para respostas que nunca dependam deles, baixe", "o modelo próprio do KC", "(um download, depois funciona offline)."], "de": ["Läuft mit kostenlosen geteilten Modellen. Für Antworten, die nie von ihnen abhängen, hol dir", "KCs eigenes Modell", "(einmal herunterladen, dann offline)."], "id": ["Berjalan dengan model gratis bersama. Untuk jawaban yang tidak bergantung padanya, pakai", "model milik KC", "(sekali unduh, lalu offline)."], "tr": ["Ücretsiz paylaşılan modellerle çalışıyor. Onlara hiç bağlı olmayan yanıtlar için", "KC'nin kendi modelini", "edinin (bir kez indirin, sonra çevrimdışı)."], "ru": ["Работает на бесплатных общих моделях. Чтобы ответы от них не зависели, установите", "собственную модель KC", "(один раз скачать, дальше без интернета)."], "ur": ["مفت مشترکہ ماڈلز پر چل رہا ہے۔ ایسے جوابات کے لیے جو ان پر منحصر نہ ہوں، حاصل کریں", "KC کا اپنا ماڈل", "(ایک بار ڈاؤن لوڈ، پھر بغیر انٹرنیٹ)۔"], "bn": ["ফ্রি শেয়ার করা মডেলে চলছে। এমন উত্তরের জন্য যা এগুলোর উপর নির্ভর করে না, নিন", "KC-র নিজস্ব মডেল", "(একবার ডাউনলোড, তারপর অফলাইনে)।"], "zh": ["正在使用免费共享模型。想要完全不依赖它们的回答，请获取", "KC 自带模型", "（下载一次，之后可离线使用）。"], "ja": ["無料の共有モデルで動作中です。それに頼らない回答には", "KC専用モデル", "をどうぞ（一度ダウンロードすればオフラインで使えます）。"]})) ["Running on free shared models. For answers that never depend on them, get", "KC's own model", "(one download, then offline)."].forEach((k,i)=>{ D[l][k]=v[i]; });
 
 /* File download button ("Download sales-report.pdf"). */
@@ -568,7 +576,10 @@ const ATTRS=["placeholder","aria-label","title"];
 const orig=new WeakMap(), hits=new WeakMap();
 /* If another script keeps writing English back into the same spot, stop after a few rounds
    instead of fighting it forever (that would freeze the page). */
-function tooMany(o){ const n=(hits.get(o)||0)+1; hits.set(o,n); if(n===12&&window.kcI18nDebug) console.log("kc-i18n gave up on",o.nodeValue||o.outerHTML?.slice(0,80)); return n>12; }
+/* Counts only rapid repeats in the same language. A fight is many rewrites within a second; a user changing
+   language, or toggling a mode, later than that starts a fresh count (a lifetime count stopped translating
+   after 12 language changes in one session). */
+function tooMany(o){ const now=Date.now(), h=hits.get(o)||{n:0,t:0,l:null}; if(now-h.t>1000||h.l!==lang) h.n=0; h.n++; h.t=now; h.l=lang; hits.set(o,h); if(h.n===12&&window.kcI18nDebug) console.log("kc-i18n gave up on",o.nodeValue||o.outerHTML?.slice(0,80)); return h.n>12; }
 
 function doText(n){
   const el=n.parentElement; if(!el||el.closest(SKIP)||/^(SCRIPT|STYLE)$/.test(el.tagName)) return;
