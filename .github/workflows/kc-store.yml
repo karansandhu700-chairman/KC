@@ -1,0 +1,60 @@
+name: KC store staging
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Upload to TestFlight, Google Play internal draft, or both
+        type: choice
+        options: [all, ios, android]
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: kc-store-staging
+  cancel-in-progress: false
+jobs:
+  web:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/keychat-check.yml
+  mobile:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/kc-mobile-check.yml
+  upload:
+    needs: [web, mobile]
+    runs-on: ubuntu-24.04
+    environment: kc-stores
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      PLATFORM: ${{ inputs.platform }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate account links and stage submission settings
+        env:
+          KC_ASC_APP_ID: ${{ vars.KC_ASC_APP_ID }}
+        run: node store-check.mjs --release "$PLATFORM" --ci-write
+      - name: Verify the hosted web shell and public support resources match this build
+        run: |
+          set -euo pipefail
+          base=$(node -p 'require("./app.json").expo.extra.kcUrl')
+          for resource in index.html plans.js kc-reports.js privacy.html terms.html support.html; do
+            curl --fail --silent --show-error --retry 2 --max-time 30 "$base$resource" -o "$RUNNER_TEMP/$resource"
+            cmp "../$resource" "$RUNNER_TEMP/$resource"
+          done
+      - name: Install locked mobile dependencies and Expo CLI
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --global eas-cli@28.5.0 --no-audit --no-fund
+      - name: Build and submit the same build to the testing destinations
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          test -n "$EXPO_TOKEN" || { echo "::error::Set EXPO_TOKEN in kc-stores"; exit 1; }
+          eas build --non-interactive --platform "$PLATFORM" --profile production --auto-submit --wait

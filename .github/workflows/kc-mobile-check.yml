@@ -3,6 +3,7 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -26,6 +27,8 @@ jobs:
       - name: Check both Expo bundles without credentials
         working-directory: mobile
         run: |
+          node store-check.mjs
+          node --test store-check.test.mjs
           npm ci --no-audit --no-fund
           npx --no-install tsc --noEmit
           npx --no-install expo export --platform ios --output-dir dist/ios

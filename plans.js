@@ -88,8 +88,8 @@ function useOrWall(kind){
 }
 function showUpgradeWall(kind,cap){
   const names={chat:"messages",file:"file exports",agent:"agent runs",image:"image generations",tool:"web tool uses"};
-  const msg=tr("You've used all {1} free {2} for today. See Plans for your options.",cap,names[kind]||kind);
-  say(msg); open();
+  const msg=tr("You've used all {1} free {2} for today. Your draft is still in the message box.",cap,names[kind]||kind);
+  open(msg);
 }
 
 const css=document.createElement("style");
@@ -144,7 +144,15 @@ css.textContent=`
 .pl-has li.no:before{background:none;border:1px solid var(--muted);width:6px;height:6px}
 .pl-tag{font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:1px 8px}
 .pl-test{border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.5}
-.pl-use{display:flex;gap:10px;margin:0 0 14px}
+.pl-use{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 14px}
+.pl-use progress{width:100%;height:6px;accent-color:var(--lx-gold,#c9a35c)}
+#plans .pw-fine{line-height:1.5}
+#plans .pl-seg button{min-height:44px}
+#plans .pw-pay{padding:12px 0}
+#plans .pw-cta{line-height:1.35;min-height:48px}
+#plans .pw-pay .pw-cta{border-radius:18px}
+#plans .pw-plans button span{padding-inline-end:18px}
+@media(max-width:355px){#plans .pw-plans button b{font-size:21px}.pl-use div{padding:6px}}
 .pl-use div{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px}
 .pl-use b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
 .pl-use span{font-size:11.5px;color:var(--muted)}
@@ -161,7 +169,7 @@ sheet.innerHTML=`<div class="card">
   <div class="bd" id="plansBody"></div></div>`;
 document.body.appendChild(sheet);
 sheet.addEventListener("click",e=>{ if(e.target===sheet||e.target.closest("[data-close]")) sheet.classList.remove("show"); });
-function open(){ refreshAccess(); PAYING=false; if(D.licYear) PICK="proyear"; cardCheck(); subCheck(); render(); sheet.classList.add("show"); }
+function open(message){ notice=typeof message==="string"?message:""; refreshAccess(); PAYING=false; if(D.licYear) PICK="proyear"; cardCheck(); subCheck(); render(); q("#plansBody").scrollTop=0; sheet.classList.add("show"); }
 
 const nav=document.createElement("button");
 nav.className="navitem"; nav.id="plansNav"; nav.type="button";
@@ -215,16 +223,26 @@ function annualSavings(){
  return tr("Save {1}",c.sym+saved.toLocaleString(c.loc));
 }
 const TICK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>';
-let PICK="pro", PAYING=false;
+let PICK="pro", PAYING=false, notice="";
+function usage(){
+  if(D.pro) return "";
+  const rows=[["chat","Messages"],["file","Files"],["image","Images"]].map(([key,label])=>{
+    const cap=FREE_LIMITS[key], used=usedToday(key);
+    return `<div><span>${esc(tr(label))}</span><b>${used}/${cap}</b><progress aria-label="${esc(tr(label))}" max="${cap}" value="${Math.min(used,cap)}"></progress></div>`;
+  });
+  return `<p class="pl-note">${tr("Used today · Resets at 00:00 UTC")}</p><div class="pl-use">${rows.join("")}</div>`;
+}
 function render(){
   refreshAccess();
+  const reason=notice?`<div role="status" class="pw-status warn">${esc(notice)}</div>`:"";
   if(nativeApp){
     const status=inTrial()?tr("Free Pro trial — {1} day(s) left",trialDaysLeft()):D.pro?tr("You have Pro"):tr("Free");
-    q("#plansBody").innerHTML='<div class="pw-hero"><div class="pw-logo">KC</div><h2>'+esc(status)+'</h2><p>'+esc(tr("AI providers and KC services have daily limits."))+'</p></div>';
+    q("#plansBody").innerHTML='<div class="pw-hero"><div class="pw-logo">KC</div><h2>'+esc(status)+'</h2><p>'+esc(tr("AI providers and KC services have daily limits."))+'</p></div>'+reason+usage();
     return;
   }
   const t=TIERS.find(x=>x.id===PICK)||TIERS[1], amt=money(t), left=daysLeft();
   let h=`<div class="pw-hero"><div class="pw-logo">KC</div><h2>${D.pro&&!inTrial()&&left>5?tr("You have KC Pro"):tr("Get KC Pro")}</h2><p>${tr("Build a website or tailor a CV to your next job.")}</p></div>`;
+  h+=reason;
   if(inTrial()){
     const tl=trialDaysLeft();
     h+=`<div class="pw-status${tl<=1?" warn":""}"><b>${tr("Free Pro trial — {1} day(s) left",tl)}</b>
@@ -232,33 +250,22 @@ function render(){
   } else if(D.pro&&D.lic){
     h+=`<div class="pw-status${left<=5?" warn":""}"><b>${left<=5?tr("Pro ends on {1}.",esc(D.licUntil)):tr("You have Pro")}</b>
       <span>${tr("Licensed to {1}. Thank you.",esc(D.licFor||"you"))}${D.licUntil&&left>5?" "+tr("Pro until {1}.",esc(D.licUntil)):""}${left<=5?" "+tr("Pay again to keep it."):""}</span></div>`;
-  } else if(trialExpired()){
+  } else if(trialExpired()&&!notice){
     h+=`<div class="pw-status warn"><b>${tr("Your free trial has ended.")}</b><span>${tr("Keep Studio and premium CV tools with Pro.")}</span></div>`;
   } else if(D.licExpired){
     h+=`<div class="pw-status warn"><b>${tr("Your Pro has ended.")}</b><span>${tr("Pay again to keep it.")}</span></div>`;
   }
-  if(!D.pro){
-    const u=k=>usedToday(k), lim=FREE_LIMITS;
-    h+=`<div class="pl-use"><div><b>${u("chat")}/${lim.chat}</b><span>${tr("Messages")}</span></div><div><b>${u("file")}/${lim.file}</b><span>${tr("Files")}</span></div><div><b>${u("agent")}/${lim.agent}</b><span>${tr("Agents")}</span></div><div><b>${u("image")}/${lim.image}</b><span>${tr("Images")}</span></div></div>`;
-  }
+  h+=usage();
   if(inTrial()||!D.pro||left<=5){ const tm=TIERS.find(x=>x.id==="pro"), ty=TIERS.find(x=>x.id==="proyear");
     h+=`<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
       <button data-pick="pro" role="radio" aria-checked="${PICK==="pro"}" class="${PICK==="pro"?"on":""}"><span>${tr("Monthly")}</span><b>${tm?money(tm):""}</b><small>/ ${tr("month")}</small></button>
       <button data-pick="proyear" role="radio" aria-checked="${PICK==="proyear"}" class="lift ${PICK==="proyear"?"on":""}"><i>${annualSavings()}</i><span>${tr("Yearly")}</span><b>${ty?money(ty):""}</b><small>/ ${tr("year")}</small></button></div>`; }
-  h+=`<div class="pw-table"><div class="pw-row pw-head"><span>${tr("Features")}</span><span>${tr("Free")}</span><span class="pro">Pro</span></div>
-      ${ROWS.map(r=>`<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${r[1]===true?TICK:r[1]===false?"–":'<small>'+esc(tr(r[1]))+'</small>'}</span><span class="c pro">${r[2]===true?TICK:r[2]===false?"–":'<small>'+esc(tr(r[2]))+'</small>'}</span></div>`).join("")}</div>`;
-  h+='<p class="pw-fine">'+esc(tr("Pro removes the daily app limits shown above. KC servers and AI providers still have usage limits."))+'</p>';
-  h+=`<div class="pw-ai"><b>${tr("Who pays for the AI?")}</b>
-      <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free models")}</b>${tr("Work with no key and no payment. They have daily limits set by the provider.")}</div></div>
-      <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free keys")}</b>${tr("Google, Groq and others give free API keys. Paste one in Settings for faster models.")}</div></div>
-      <div class="pw-ai-row"><span class="dot y"></span><div><b>${tr("Paid models")}</b>${tr("Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.")}</div></div>
-      ${PROAI?`<div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("KC Pro AI")}</b>${tr("KC Pro AI includes up to {1} answers per day. Other providers have separate limits.",String(PROAI))}</div></div>`:`<p>${tr("Pro pays for the app, not for AI usage. That is why it costs so little.")}</p>`}</div>`;
   if(inTrial()||!D.pro||left<=5){
     if(PAYING){
       const stripeReady=CARD===true;
       h+=`<div class="pw-pay">
         <div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">`;
-      if(stripeReady) h+=`<button class="pw-cta" data-act="card" style="background:var(--accent);color:var(--accentText)">${tr("Pay {1} with Card / Apple Pay / Google Pay",amt)}</button>
+      if(stripeReady) h+=`<button class="pw-cta" data-act="card" style="background:var(--accent);color:var(--accentText)">${tr("Pay {1} by card",amt)}</button>
         <p class="pw-fine" style="margin:-4px 0 4px">${PICK==="proyear"?tr("Card renews by itself each year. Cancel any time."):tr("Card renews by itself each month. Cancel any time.")}</p>`;
       h+=`<a class="pw-cta" data-act="revolut" href="${esc(REVOLUT_LINK)}" target="_blank" rel="noopener" style="${stripeReady?"background:var(--hover);color:inherit;border:1px solid var(--line)":"background:var(--accent);color:var(--accentText)"}">${tr("Pay {1} with Revolut",amt)}</a>
         </div>
@@ -269,6 +276,14 @@ function render(){
     h+=`<p class="pw-fine">${CARD?tr("Revolut: renews only when you pay again."):tr("Renews only when you pay again. Nothing is charged automatically.")}</p>
       <div class="pl-code"><input id="plCode" placeholder="${tr("Have a code? KC-…")}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Licence code"><button class="btn ghost" data-act="code">${tr("Activate")}</button></div>`;
   }
+  h+=`<div class="pw-table"><div class="pw-row pw-head"><span>${tr("Features")}</span><span>${tr("Free")}</span><span class="pro">Pro</span></div>
+      ${ROWS.map(r=>`<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${r[1]===true?TICK:r[1]===false?"–":'<small>'+esc(tr(r[1]))+'</small>'}</span><span class="c pro">${r[2]===true?TICK:r[2]===false?"–":'<small>'+esc(tr(r[2]))+'</small>'}</span></div>`).join("")}</div>`;
+  h+='<p class="pw-fine">'+esc(tr("Pro removes the daily app limits shown above. KC servers and AI providers still have usage limits."))+'</p>';
+  h+=`<div class="pw-ai"><b>${tr("Who pays for the AI?")}</b>
+      <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free models")}</b>${tr("Work with no key and no payment. They have daily limits set by the provider.")}</div></div>
+      <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free keys")}</b>${tr("Google, Groq and others give free API keys. Paste one in Settings for faster models.")}</div></div>
+      <div class="pw-ai-row"><span class="dot y"></span><div><b>${tr("Paid models")}</b>${tr("Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.")}</div></div>
+      ${PROAI?`<div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("KC Pro AI")}</b>${tr("KC Pro AI includes up to {1} answers per day. Other providers have separate limits.",String(PROAI))}</div></div>`:`<p>${tr("Pro covers KC features. Separate model charges may apply.")}</p>`}</div>`;
   h+=`<div class="pw-foot"><div class="pl-seg">${Object.keys(CURS).map(c=>`<button data-cur="${c}" class="${D.cur===c?"on":""}">${c}</button>`).join("")}</div>
       ${SUB&&SUB.status!=="canceled"?`<button class="btn ghost" data-act="manage" style="width:100%;margin:0 0 10px">${tr("Manage card subscription")}</button>`:""}
       <p class="pl-note">${CARD?tr("Paying by card starts a subscription that renews by itself; cancel any time in Manage card subscription and Pro lasts to the end of what you paid for. Paying by Revolut lasts 31 days (monthly) or 366 days (yearly); pay again to renew."):tr("Monthly Pro lasts 31 days and yearly Pro lasts 366 days. Revolut payments do not renew automatically.")}</p>
@@ -293,7 +308,9 @@ q("#plansBody").addEventListener("click",async e=>{
       else say(tr("Sign in before paying."));
       return;
     }
-    PAYING=true; cardCheck(); render(); return; }
+    PAYING=true; cardCheck(); render();
+    const payment=q(".pw-pay",sheet); if(payment) payment.scrollIntoView({block:"nearest"});
+    return; }
   if(t.dataset.act==="card"||t.dataset.act==="manage"){
     const a=accounts(); if(!a.me||!a.me.session){ say("Sign in so Pro turns on for your account"); try{ window.kcAccount&&window.kcAccount.open&&window.kcAccount.open(); }catch(_){} return; }
     t.disabled=true; const was=t.textContent; t.textContent=tr("Opening the secure payment page…");

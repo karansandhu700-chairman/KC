@@ -38,6 +38,9 @@ const url = "http://127.0.0.1:8765/";
       await page.waitForSelector("#plans.show");
       assert.equal(await page.inputValue("#input"),draft);
       assert.deepEqual(await page.evaluate(()=>[kcPlan.usedToday("file"),kcPlan.usedToday("chat")]),[3,0]);
+      await page.screenshot({path:"test-shots/usage-"+width+".png"});
+      assert.equal(await page.locator("#plansBody progress").count(),3);
+      assert.match(await page.innerText("#plansBody"),/draft is still/);
       if(native){
         assert.equal(await page.locator("#plans [data-act], #plans [data-cur], #plans a, #plCode").count(),0);
         assert.doesNotMatch(await page.innerText("#plansBody"),/Revolut|Stripe|Pay again/);
@@ -87,8 +90,14 @@ const url = "http://127.0.0.1:8765/";
     await page.addInitScript(()=>{if(top===window) localStorage.setItem("kc_cookies","1");});
     await page.goto(url,{waitUntil:"domcontentloaded"});
     await page.locator("#gIntro").click();
+    await page.locator("#gIntro").waitFor({state:"detached"});
+    await page.screenshot({path:"test-shots/welcome.png"});
     await page.locator("#gSkip").click();
     assert.equal(await page.locator("#kcGate").count(),0);
+    await page.screenshot({path:"test-shots/chat.png"});
+    for(const id of ["#segChat","#agentBtn"]){
+      assert.ok(await page.locator(id).evaluate(el=>el.clientWidth>=el.scrollWidth-1),id+" is clipped");
+    }
     assert.equal(await page.evaluate(()=>kcEarn.data()),null);
     await page.locator("#menu").click();
     await page.locator("#accountNav").click();

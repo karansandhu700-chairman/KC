@@ -344,7 +344,15 @@ function openAccount(){
     const desk=document.createElement("button");
     desk.type="button"; desk.className="btn ghost"; desk.id="kcOpenEarn"; desk.textContent=tr("Earn (owner only)");
     desk.onclick=()=>{ s.classList.remove("show"); window.kcEarn.open(); };
-    q(".bd",s).appendChild(desk);
+    const controls=document.createElement("div");
+    controls.className="row";
+    controls.appendChild(desk);
+    for(const [name,show] of [[tr("Payments"),()=>openPayments("pending")],[tr("Customers"),openCustomers],[tr("App errors"),()=>openErrors("open")]]){
+      const b=document.createElement("button"); b.type="button"; b.className="btn ghost"; b.textContent=name;
+      b.onclick=()=>{s.classList.remove("show"); show();};
+      controls.appendChild(b);
+    }
+    q(".bd",s).appendChild(controls);
   }
   q(".bd",s).onclick=async e=>{
     const b=e.target.closest("[data-a]"); if(!b) return;
