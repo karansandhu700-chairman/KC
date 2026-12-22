@@ -1,40 +1,109 @@
 {
-  "updated": "18 December 2026",
-  "operator": "",
-  "contact": "",
+  "updated": "22 December 2026",
+  "operator": "Karandeep Singh Sandhu",
+  "contact": "karansandhu700@gmail.com",
   "privacy": {
     "title": "Privacy Policy",
     "intro": "This policy explains what KC (the app and website) collects, why, who it is shared with, and how you can delete it. KC has no adverts, does not sell your data and does not track you across other apps or websites.",
     "sections": [
-      ["Your account", "When you create an account KC keeps your email, the name you give, your country, language and time zone, your plan, how you signed in and when. If you use a password it is stored only as a scrambled hash, never as text. If you sign in with Apple or Google, KC receives the email and name they share with us (Apple may give a private relay email instead)."],
-      ["Your chats", "Chats are stored on your phone or computer. They are uploaded to KC's server only if you turn on Sync, so the same account can see them on another device. You can turn Sync off at any time."],
-      ["How answers are made", "To answer you, the text of your message, and any photo or file you attach, is sent to the AI model that writes the answer. That is KC's own server (which uses Cloudflare Workers AI) or one of the AI providers KC uses, such as Groq, OpenRouter, Google Gemini, OVHcloud, Mistral, Pollinations and LLM7, or a provider you add with your own key. Puter is used only if you choose to sign in to Puter. Each provider handles that data under its own privacy policy. In the Private profile and local-only mode your messages stay on your device."],
-      ["Web search", "When KC searches the web for you, only the search words are sent, to Groq's browser search or to free sources: GDELT (news), Wikipedia and Open-Meteo (weather)."],
-      ["Photos in the phone app", "When you take or pick a photo in the KC phone app while signed in, a copy is stored in KC's photo storage, linked to your account, so it can be shown in your chat. It is deleted when you delete your account."],
-      ["Notifications", "If you turn on notifications, KC stores your phone's push token with your account so it can send you messages about KC. Turn them off in your phone's Settings at any time."],
-      ["Usage limits", "KC counts how many AI answers each account (or, when not signed in, each internet address) uses per day, to keep the free allowance fair. It does not store what you asked."],
-      ["Error reports", "When something breaks, KC sends a technical report so it can be fixed: the error text, the screen, the app version, the device or browser type, and the last few app steps. Reports do not include your chats."],
-      ["Payments", "Payments are handled by the payment provider you use (such as Revolut or Stripe, or Apple or Google in the stores). KC never sees your card number. KC keeps a record of the plan, amount, currency and status of each payment."],
-      ["Where data is kept", "KC's server and storage run on Cloudflare. Data may be processed in other countries by KC and the providers named above."],
-      ["Keeping and deleting", "Your account data is kept while you have an account. Delete it any time in Settings, Account, Delete my account. This removes your account, synced data and stored photos from KC's server. Chats on your device are removed when you delete the app or clear its data."],
-      ["Children", "KC is not meant for children under 13, and KC does not knowingly collect their data."],
-      ["Your rights", "You can ask to see, correct or delete your data. Use the contact below. Where the law gives you more rights (for example in the EU, UK or California), KC follows them."],
-      ["Changes", "If this policy changes, the new version is shown here with a new date."]
+      [
+        "Your account",
+        "When you create an account KC keeps your email, the name you give, your country, language and time zone, your plan, how you signed in and when. If you use a password it is stored only as a scrambled hash, never as text. If you sign in with Apple or Google, KC receives the email and name they share with us (Apple may give a private relay email instead)."
+      ],
+      [
+        "Your chats",
+        "Your conversation history is saved on the device. KC can sync selected settings, agent and résumé data to the account server. A cloud AI request can include earlier messages for context."
+      ],
+      [
+        "How answers are made",
+        "To answer you, the text of your message, and any photo or file you attach, is sent to the AI model that writes the answer. That is KC's own server (which uses Cloudflare Workers AI) or one of the AI providers KC uses, such as Groq, OpenRouter, Google Gemini, OVHcloud, Mistral, Pollinations and LLM7, or a provider you add with your own key. Puter is used only if you choose to sign in to Puter. Each provider handles that data under its own privacy policy. In the Private profile and local-only mode your messages stay on your device."
+      ],
+      [
+        "Web search",
+        "When KC searches the web for you, only the search words are sent, to Groq's browser search or to free sources: GDELT (news), Wikipedia and Open-Meteo (weather)."
+      ],
+      [
+        "Photos in the phone app",
+        "Choosing or taking a photo prepares an attachment on your device. The phone app does not upload a separate backup when you pick it. A photo you send for online analysis goes to the selected AI service."
+      ],
+      [
+        "Notifications",
+        "If you turn on notifications, KC stores your phone's push token with your account so it can send you messages about KC. Turn them off in your phone's Settings at any time."
+      ],
+      [
+        "Usage limits",
+        "KC counts how many AI answers each account (or, when not signed in, each internet address) uses per day, to keep the free allowance fair. It does not store what you asked."
+      ],
+      [
+        "Error reports",
+        "When something breaks, KC sends a technical report so it can be fixed: the error text, the screen, the app version, the device or browser type, and the last few app steps. Reports do not include your chats."
+      ],
+      [
+        "Payments",
+        "Web payments use Revolut or Stripe when available. KC records the plan, amount, currency and status. KC does not collect your full card number. This mobile version does not sell subscriptions."
+      ],
+      [
+        "Where data is kept",
+        "KC's server and storage run on Cloudflare. Data may be processed in other countries by KC and the providers named above."
+      ],
+      [
+        "Keeping and deleting",
+        "In Account, select Delete my account. You can also request deletion by email using the contact below. Include your account email only. We check ownership before deletion. KC removes account details, synced data, push tokens and stored account photos. Payment, licence and usage records may remain for reconciliation and abuse prevention. Clear site data or remove the app to remove local chats."
+      ],
+      [
+        "Children",
+        "KC is not meant for children under 13, and KC does not knowingly collect their data."
+      ],
+      [
+        "Your rights",
+        "You can ask to see, correct or delete your data. Use the contact below. Where the law gives you more rights (for example in the EU, UK or California), KC follows them."
+      ],
+      [
+        "Changes",
+        "If this policy changes, the new version is shown here with a new date."
+      ]
     ]
   },
   "terms": {
     "title": "Terms of Service",
     "intro": "By using KC you agree to these terms.",
     "sections": [
-      ["The service", "KC is an AI assistant for chatting, writing, building websites and making images and files. Answers come from AI models and can be wrong. Check anything important, and do not rely on KC for medical, legal or financial decisions."],
-      ["Your account", "Keep your sign-in details safe. You are responsible for what is done with your account. You must be at least 13 years old."],
-      ["Fair use", "Do not use KC to break the law, harm others, make spam or malware, invade privacy, or get around KC's limits. KC may limit or close accounts that do."],
-      ["Your content", "What you write and make with KC is yours. You give KC only the permission it needs to run the service, such as sending your message to an AI model to answer it."],
-      ["Plans and payments", "KC has a free plan and Pro plans billed monthly or yearly. Prices are shown before you pay. A plan renews only as described when you buy it, and you can cancel before the next period. Purchases made through the App Store or Google Play follow their refund rules."],
-      ["Changes and availability", "KC may change features or limits, and the free AI models it uses may be busy or unavailable at times."],
-      ["Liability", "KC is provided as is. To the extent the law allows, KC is not liable for indirect losses or for losses caused by relying on AI answers."],
-      ["Ending", "You can stop using KC and delete your account at any time. KC may suspend accounts that break these terms."],
-      ["Changes to these terms", "If these terms change, the new version is shown here with a new date. Using KC after that means you accept them."]
+      [
+        "The service",
+        "KC is an AI assistant for chatting, writing, building websites and making images and files. Answers come from AI models and can be wrong. Check anything important, and do not rely on KC for medical, legal or financial decisions."
+      ],
+      [
+        "Your account",
+        "Keep your sign-in details safe. You are responsible for what is done with your account. You must be at least 13 years old."
+      ],
+      [
+        "Fair use",
+        "Do not use KC to break the law, harm others, make spam or malware, invade privacy, or get around KC's limits. KC may limit or close accounts that do."
+      ],
+      [
+        "Your content",
+        "What you write and make with KC is yours. You give KC only the permission it needs to run the service, such as sending your message to an AI model to answer it."
+      ],
+      [
+        "Plans and payments",
+        "KC has a free plan and Pro plans billed monthly or yearly. Prices are shown before you pay. A plan renews only as described when you buy it, and you can cancel before the next period. Purchases made through the App Store or Google Play follow their refund rules."
+      ],
+      [
+        "Changes and availability",
+        "KC may change features or limits, and the free AI models it uses may be busy or unavailable at times."
+      ],
+      [
+        "Liability",
+        "KC is provided as is. To the extent the law allows, KC is not liable for indirect losses or for losses caused by relying on AI answers."
+      ],
+      [
+        "Ending",
+        "You can stop using KC and delete your account at any time. KC may suspend accounts that break these terms."
+      ],
+      [
+        "Changes to these terms",
+        "If these terms change, the new version is shown here with a new date. Using KC after that means you accept them."
+      ]
     ]
   }
 }

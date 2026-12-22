@@ -1,0 +1,32 @@
+name: KC mobile and account checks
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check account, payment and native server behaviour
+        run: |
+          set -eo pipefail
+          for suite in server/cloudflare/*test.mjs; do
+            node "$suite" | tee /tmp/kc-suite
+            if grep -q '^FAIL' /tmp/kc-suite; then exit 1; fi
+          done
+          node scripts/build-legal.mjs
+          git diff --exit-code -- privacy.html terms.html support.html
+      - name: Check both Expo bundles without credentials
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install tsc --noEmit
+          npx --no-install expo export --platform ios --output-dir dist/ios
+          npx --no-install expo export --platform android --output-dir dist/android
