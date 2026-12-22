@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { BackHandler, Linking, Platform, StyleSheet, Text, View, ScrollView, Pressable } from "react-native";
+import { Alert, BackHandler, Linking, Platform, StyleSheet, Text, View, ScrollView, Pressable } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import * as SecureStore from "expo-secure-store";
@@ -41,6 +41,7 @@ export default function App() {
       .then(value => setConsent(value === "yes"), () => setConsent(false))
       .finally(() => SplashScreen.hideAsync().catch(() => {}));
   }, []);
+  const [declined, setDeclined] = useState(false);
   const [failed, setFailed] = useState(false);
   const [canBack, setCanBack] = useState(false);
   const googleWait = useRef<null | { id: number; ctx: any }>(null);
@@ -48,6 +49,23 @@ export default function App() {
   const [, googleRes, googlePrompt] = Google.useIdTokenAuthRequest({ ...GOOGLE, clientId: GOOGLE.webClientId || "unset" });
 
   const send = useCallback((id: number, ok: boolean, data?: unknown, error?: string) => web.current?.injectJavaScript(reply(id, ok, data, error)), []);
+
+  function withdrawPermission() {
+    Alert.alert("Withdraw AI permission?", "This closes the current screen. Copy any unfinished work first. Previous requests and stored data are unaffected.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Withdraw", style: "destructive", onPress: async () => {
+        try {
+          await SecureStore.deleteItemAsync("kc.cloudConsent.v1");
+          googleWait.current = null;
+          setCanBack(false);
+          setFailed(false);
+          setLegal(null);
+          setDeclined(true);
+          setConsent(false);
+        } catch { Alert.alert("KC could not save your choice", "Try again before continuing."); }
+      }}
+    ]);
+  }
 
   /* Google answers through a hook, so its result is finished here. */
   useEffect(() => {
@@ -130,13 +148,20 @@ export default function App() {
         {consent === null ? <Skeleton /> : !consent ? (
           <ScrollView contentContainerStyle={s.consent}>
             <Text style={s.brand}>KC</Text>
+            {declined ? <>
+              <Text style={s.title} accessibilityRole="header">AI processing is off</Text>
+              <Text style={s.sub}>Chat is closed. You can still read the policies below or review your choice at any time.</Text>
+              <Pressable accessibilityRole="button" style={s.btn} onPress={() => setDeclined(false)}><Text style={s.btnT}>Review my choice</Text></Pressable>
+            </> : <>
             <Text style={s.title} accessibilityRole="header">Before you chat</Text>
             <Text style={s.sub}>To generate answers, KC may send your message, earlier messages for context and the files or photos you attach to AI providers. They can include Cloudflare, Google, Groq, OpenRouter and providers you configure. If one cannot answer, another may receive the same request.</Text>
-            <Text style={s.sub}>Read how KC handles data in the Privacy Policy. Leave out passwords, confidential documents and anything you do not want to share. You can decline by leaving this screen.</Text>
+            <Text style={s.sub}>Read how KC handles data in the Privacy Policy. Leave out passwords, confidential documents and anything you do not want to share. To withdraw permission later, open Privacy Policy in Settings.</Text>
             <Pressable accessibilityRole="button" style={s.btn} onPress={() => {
               setConsent(true);
               SecureStore.setItemAsync("kc.cloudConsent.v1", "yes").catch(() => {});
             }}><Text style={s.btnT}>Allow AI processing and continue</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setDeclined(true)}><Text style={s.link}>Decline</Text></Pressable>
+            </>}
             <Pressable accessibilityRole="button" onPress={() => setLegal("privacy")}><Text style={s.link}>Privacy Policy</Text></Pressable>
             <Pressable accessibilityRole="button" onPress={() => setLegal("terms")}><Text style={s.link}>Terms of Service</Text></Pressable>
           </ScrollView>
@@ -183,7 +208,7 @@ export default function App() {
           applicationNameForUserAgent="KCApp/1"
         />
         </>}
-        {legal ? <Legal doc={legal} onClose={() => setLegal(null)} /> : null}
+        {legal ? <Legal doc={legal} onWithdraw={consent && legal === "privacy" ? withdrawPermission : undefined} onClose={() => setLegal(null)} /> : null}
       </SafeAreaView>
     </SafeAreaProvider>
   );
