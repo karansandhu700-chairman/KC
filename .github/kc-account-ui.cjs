@@ -9,11 +9,12 @@ async function exercise(engine, width, theme) {
     const page = await browser.newPage({viewport:{width,height:740},isMobile:true,hasTouch:true,
       reducedMotion:"reduce", locale:"en-IN"});
     const errors=[], actions=[];
-    page.setDefaultTimeout(12000);
+    page.setDefaultTimeout(18000);
+    page.setDefaultNavigationTimeout(55000);
+    page.on("requestfailed",req=>{if(req.url().startsWith(url)) console.log(label,"resource failed",new URL(req.url()).pathname,req.failure()?.errorText);});
     page.on("pageerror", e=>errors.push(e.message));
-    await page.route("**/*",route=>{
+    await page.route("https://**/*",route=>{
       const req = route.request();
-      if(req.url().startsWith(url)) return route.continue();
       let body={};
       try { body=JSON.parse(req.postData()||"{}"); } catch {}
       if(body.action) actions.push(body.action);
@@ -29,7 +30,8 @@ async function exercise(engine, width, theme) {
       localStorage.setItem("kc_cookies","1"); localStorage.setItem("kc-bg",theme);
       localStorage.setItem("kc-welcomed","1");
     },theme);
-    await page.goto(url,{waitUntil:"domcontentloaded"});
+    await page.goto(url,{waitUntil:"commit"});
+    await page.waitForFunction(()=>window.__keychat?.ready && !!window.kcAccount,null,{timeout:55000});
     const tap=selector=>page.locator(selector).tap();
     const openAccount=async()=>{
       if(!await page.locator("#app.open").count()) await tap("#menu");

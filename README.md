@@ -1,40 +1,18 @@
 # KC
 
-**Your own API keys. No markup. Nothing stops working because you ran out of credits.**
+KC is a phone-first assistant for asking questions, building documents and making websites. Use **Chat** for conversations and files or **Code** for projects and previews.
 
-KC is a web app that runs AI models from your phone's browser. There is
-nothing to install and no account to create: open the page, add a key from a
-provider you choose, and it works. Your key stays in your browser and talks to
-the provider directly. KC never sits in the middle and never adds a charge
-on top.
+[Open the current website](https://karansandhu700-chairman.github.io/KC/) · [Launch audit](docs/KC-LAUNCH-AUDIT.md) · [Phone builds](mobile/LAUNCH.md) · [Owner decisions](DECISIONS.md)
 
-Live at <https://karansandhu700-chairman.github.io/KC/> — on iPhone, open
-it in Safari and use Share → Add to Home Screen.
+On iPhone, open the site in Safari and use Share → Add to Home Screen. On Android, use the install option in your browser. The native iOS and Android project lives in `mobile/`. A source branch can be ahead of the public website.
 
-## Why bring your own key
+### Accounts, prices and privacy
 
-Every competitor in this space sells credits. You buy a bundle, the AI makes a
-mistake, and you pay again to have it fixed. The complaint is the same
-everywhere, and it is structural: their revenue is your token spend.
-
-KC cannot have that problem, because it never resells tokens. You pay the
-provider directly, at their price, or nothing at all on a free tier.
-
-There is a second reason, and it comes from Anthropic's own documentation.
-[The Remote Control docs](https://code.claude.com/docs/en/remote-control) state:
-
-> Subscription: available on Pro, Max, Ultra, Team, and Enterprise plans.
-> **API keys are not supported.**
-
-And [the Agent SDK quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart):
-
-> Unless previously approved, Anthropic does not allow third party developers to
-> offer claude.ai login or rate limits for their products... **Use the API key
-> authentication methods described in this document instead.**
-
-Read together: if you hold an API key, the official mobile route is closed to
-you — and bring-your-own-key is the only model a third-party app is permitted to
-use. KC is built for exactly that gap.
+- Try KC as a guest or sign in with an individual account. Save the recovery code in a safe place. Signing out leaves local conversations on the device.
+- The web version offers Free and Pro. The India prices in the code are ₹299/month and ₹2,999/year. The phone builds show plan status without selling a subscription.
+- KC can use its account server and cloud models. Providers may have limits or charges. A key is optional for some services. Keep secrets out of chat and source control.
+- Online requests can send messages, context and attachments to providers. Read the [privacy policy source](mobile/src/legal.json) and [support and deletion information](support.html).
+- The owner can prepare a property page, follow-up draft and invoice in Account → Earn. The owner records actual payments separately. Local records can be lost if site data is cleared.
 
 ## What it does
 
@@ -42,7 +20,7 @@ Type what you want. KC works out which tool to use.
 
 | You type | What happens |
 | --- | --- |
-| a question | chat, with failover across every provider you have configured |
+| a question | chat with fallback to available providers |
 | attach a photo and ask about it | the image is read by a vision model |
 | `create an image of a sunset` | an image is generated |
 | `make a pdf about our pricing` | a real PDF, built in your browser |
@@ -54,10 +32,10 @@ Type what you want. KC works out which tool to use.
 | `write an email to sam@acme.com about the invoice` | a ready-to-send email, with buttons that open your mail app or Gmail filled in |
 | `एक पीडीएफ बनाओ` / `haz un pdf` / `اعمل ملف pdf` / `做一个PDF` | the same, in Hindi, Hinglish, Spanish, Portuguese, French, Indonesian, Turkish, Russian, Arabic, Urdu, Bengali or Chinese |
 
-KC answers in whatever language you type or speak. The screens come in 14
+The interface has a translation catalogue for 15
 languages: English, Arabic, Spanish, Hindi, French, Portuguese, German,
-Indonesian, Turkish, Russian, Urdu, Bengali, Chinese and Japanese (Arabic and
-Urdu right to left). They follow the phone's language, or the language button
+Indonesian, Turkish, Russian, Urdu, Punjabi, Bengali, Chinese and Japanese (Arabic and
+Urdu right to left). Some new screens are still in English. Use the language button
 on the home and welcome screens.
 
 KC in your language: [English](https://karansandhu700-chairman.github.io/KC/en/) · [العربية](https://karansandhu700-chairman.github.io/KC/ar/) · [Español](https://karansandhu700-chairman.github.io/KC/es/) · [हिन्दी](https://karansandhu700-chairman.github.io/KC/hi/) · [Français](https://karansandhu700-chairman.github.io/KC/fr/) · [Português](https://karansandhu700-chairman.github.io/KC/pt/) · [Deutsch](https://karansandhu700-chairman.github.io/KC/de/) · [Bahasa Indonesia](https://karansandhu700-chairman.github.io/KC/id/) · [Türkçe](https://karansandhu700-chairman.github.io/KC/tr/) · [Русский](https://karansandhu700-chairman.github.io/KC/ru/) · [اردو](https://karansandhu700-chairman.github.io/KC/ur/) · [বাংলা](https://karansandhu700-chairman.github.io/KC/bn/) · [中文](https://karansandhu700-chairman.github.io/KC/zh/) · [日本語](https://karansandhu700-chairman.github.io/KC/ja/) Voice typing listens in the chosen language,
@@ -65,9 +43,7 @@ and read-aloud picks a voice for the language of the text.
 Plans show prices in USD, EUR, GBP, INR or AED. Word files written in Arabic,
 Urdu, Persian or Hebrew run right to left.
 
-Files are built **in the browser**, with no library downloaded and no server
-involved. Nothing you write is sent anywhere except to the model provider you
-chose.
+The browser builds file exports locally. Asking AI to write the contents or analyse an attachment may use online services.
 
 If it picks the wrong tool, every reply carries **Answer in chat instead**, and
 you can force a tool with a slash: `/pdf`, `/xlsx`, `/docx`, `/csv`, `/zip`,
@@ -77,42 +53,36 @@ Also included: voice in and voice out, a coding studio with per-file diffs and
 preview, document reading (PDF, DOCX, CSV, text), and an offers and invoices
 desk for freelance work.
 
-## What it does not do
+## Limits
 
-Stated plainly, because a tool that pretends is worse than one that is honest.
+- Review drafts before sending. KC can open a mail client with prepared content. You decide whether to send it.
+- Image generation and editing depend on the selected service, available credentials and limits.
+- Some non-Latin PDFs are rendered as page images. Choose Word if you need editable text.
+- Closed browser tabs do not provide a reliable background task runner. KC uses a separate Cloudflare Worker for accounts, model routing and billing.
+- A local static server still points at the configured production services. Use the fixture tests for development. Never enter real customer credentials or trigger real transactions in a test.
 
-- **It cannot send email by itself.** A web page has no way to send mail. KC writes the email and opens your own mail app or Gmail with everything filled in; you tap Send.
-- **Photo edits other than backgrounds need a key.** Background changes run on the phone with no key. Other edits use Google's or OpenAI's image model, so they need a Google Gemini key (free from AI Studio) or an OpenAI key.
-- **PDFs in non-Latin scripts are pictures of the pages.** Arabic, Hindi,
-  Chinese and other scripts come out correctly, but the phone draws each page,
-  so that text can't be selected or searched and the file is larger. Latin
-  PDFs have real, searchable text. Ask for a Word file when you need to edit.
-- **It does not work while closed.** A browser page cannot run when it is
-  closed. Scheduled work and alerts need a server, which KC does not have yet.
+## Run and check the source
 
-## Getting a key
-
-Free, no card needed: **Groq**, **Google AI Studio**, **Cerebras**. Several
-models also work with no key at all, though those are shared by everyone and
-run out at busy times.
-
-Settings → AI providers → paste the key → Save and test.
-
-## Running it yourself
-
-Static files, no build step.
+Use Node 24 for the full set of tests. Start the website from the repository root.
 
 ```bash
-python3 -m http.server 8765
+python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Then open <http://localhost:8765>.
-
-Tests:
+Open <http://127.0.0.1:8765/>. In a separate terminal run the checks below. CI also runs a combined undefined-name check, mobile TypeScript compilation, listing validation and Expo exports for both platforms.
 
 ```bash
-node .github/kc-tools-test.cjs      # router and file builders, 90 assertions
-node .github/keychat-check.cjs      # browser checks, needs a server on 8765
+npm install --no-save playwright@1.51.1 acorn eslint@9 globals@15
+npx playwright install chromium webkit
+node .github/decisions-guard.cjs
+node .github/kc-tools-test.cjs
+node .github/kc-brain-test.cjs
+node .github/undef-check.cjs
+node .github/kc-launch-test.cjs
+node .github/kc-account-ui.cjs
+node .github/keychat-check.cjs
+node mobile/store-check.mjs
+node --test mobile/store-check.test.mjs
 ```
 
-Both run in CI on every pull request.
+Follow the [account and payment workflow](.github/workflows/kc-mobile-check.yml) for SQLite fixtures. Each server suite must finish without a FAIL line. The [browser workflow](.github/workflows/keychat-check.yml) includes Linux browser dependencies. After editing the web sources, regenerate the old-phone edition using [the legacy build](scripts/build-legacy.mjs) and update versioned assets and the service worker together.

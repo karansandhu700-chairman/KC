@@ -31,7 +31,8 @@ jobs:
         run: node .github/undef-check.cjs
       - name: Exercise app in desktop and mobile viewports
         run: |
-          python3 -m http.server 8765 > /tmp/keychat-server.log 2>&1 &
+          python3 -c 'from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler; ThreadingHTTPServer.request_queue_size=128; ThreadingHTTPServer(("127.0.0.1",8765), SimpleHTTPRequestHandler).serve_forever()' > /tmp/keychat-server.log 2>&1 &
+          curl -fsS --retry 3 --retry-connrefused http://127.0.0.1:8765/ -o /dev/null
           node .github/kc-launch-test.cjs
           node .github/kc-account-ui.cjs
           node .github/keychat-check.cjs

@@ -30,6 +30,12 @@ r=await call({action:'syncGet',session:ann}); ok(r.ok&&r.items[0].v.includes('An
 r=await call({action:'syncGet',session:bo}); ok(r.ok&&r.items.length===0,'other account cannot see it');
 r=await call({action:'ping',session:ann.slice(0,-2)+'xx'}); ok(!r.ok&&/sign in again/.test(r.error),'tampered session refused');
 r=await call({action:'list',session:own},'https://evil.example'); ok(!r.ok,'other website refused');
+const readiness=await W.fetch(new Request("https://w/ready/mobile"),env);
+ok(readiness.status===200 && (await readiness.json()).mobileReports===1,"staging sees the deployed content reporting schema");
+const oldDb=new DatabaseSync(":memory:");
+const oldResponse=await W.fetch(new Request("https://w/ready/mobile"),{...env,DB:oldDb});
+ok(oldResponse.status===503 && (await oldResponse.text())==='{"ok":false}',"staging stops on a missing table without sending database errors");
+oldDb.close();
 const report = {action:'reportContent', session:bo, reason:'unsafe', kind:'image', details:'Wrong content', idem:'report-example-12345'};
 ok((await call(report)).ok,'signed-in user submits an AI report');
 ok((await call(report)).ok && db.prepare("SELECT COUNT(*) n FROM content_reports").get().n===1,'duplicate report retry saved once');

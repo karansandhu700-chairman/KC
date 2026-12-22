@@ -44,10 +44,13 @@ jobs:
         run: |
           set -euo pipefail
           base=$(node -p 'require("./app.json").expo.extra.kcUrl')
-          for resource in index.html plans.js kc-reports.js privacy.html terms.html support.html; do
+          for resource in index.html account.js plans.js kc-native.js kc-reports.js privacy.html terms.html support.html; do
             curl --fail --silent --show-error --retry 2 --max-time 30 "$base$resource" -o "$RUNNER_TEMP/$resource"
             cmp "../$resource" "$RUNNER_TEMP/$resource"
           done
+          api=$(node -p 'require("./app.json").expo.extra.apiUrl')
+          curl --fail --silent --show-error --retry 2 --max-time 30 "$api/ready/mobile" -o "$RUNNER_TEMP/mobile-ready.json"
+          node -e 'const r=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"));if(r.ok!==true || r.mobileReports!==1)throw Error("Deploy the account server and reporting schema before submitting")' "$RUNNER_TEMP/mobile-ready.json"
       - name: Install locked mobile dependencies and Expo CLI
         run: |
           npm ci --no-audit --no-fund

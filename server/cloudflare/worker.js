@@ -43,6 +43,13 @@ export default {
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/photo/")) return servePhoto(req, env, cors);
+    // Read-only preflight for the phone release. Check the deployed schema without returning rows.
+    if (req.method === "GET" && new URL(req.url).pathname === "/ready/mobile") {
+      try {
+        await env.DB.prepare("SELECT id,user_id,kind,reason,details,created_at,reviewed_at FROM content_reports LIMIT 0").all();
+        return out({ok:true, mobileReports:1});
+      } catch (_) { return out({ok:false},503); }
+    }
     if (req.method === "GET") return out({ ok: true, service: "kc-accounts", backupAI: !!env.AI, images: !!env.AI, photos: !!env.PHOTOS });
     /* Stripe webhook: raw body, not JSON, verified by signature */
     const url = new URL(req.url);
