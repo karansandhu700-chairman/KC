@@ -29,7 +29,9 @@ jobs:
           node-version: 22
       - name: Server tests
         run: |
+          set -eo pipefail
           node server/cloudflare/test.mjs | tee /tmp/t.txt
+          node server/cloudflare/native-test.mjs | tee -a /tmp/t.txt
           node server/cloudflare/read-test.mjs | tee -a /tmp/t.txt
           node server/cloudflare/pay-test.mjs | tee -a /tmp/t.txt
           node server/cloudflare/errors-test.mjs | tee -a /tmp/t.txt

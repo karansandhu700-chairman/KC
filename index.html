@@ -2083,7 +2083,7 @@ function msgHtml(m,i,last){
   const asChat = (m.tool && m.tool!=="chat" && !m.error) ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
   const starred=m.starred?'style="color:var(--accent)"':"";
   const canvasBtn=m.content&&m.content.length>50?`<button data-canvas="${i}" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>`:"";
-  const acts=`<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content?`<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>`:""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" ${starred}>★</button>${brainRated(m)?`<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate>0}" class="${m.rate>0?"on":""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate<0}" class="${m.rate<0?"on":""}">${I.down}</button>`:""}${last?`<button data-regen aria-label="Try again">${I.regen}</button>`:""}</div>`;
+  const acts=`<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content?`<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>`:""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-kc-report="${i}" title="Report AI content" aria-label="Report AI content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 22V3c5-4 9 4 15 0v11c-6 4-10-4-15 0"/></svg></button><button data-star="${i}" aria-label="Bookmark" ${starred}>★</button>${brainRated(m)?`<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate>0}" class="${m.rate>0?"on":""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate<0}" class="${m.rate<0?"on":""}">${I.down}</button>`:""}${last?`<button data-regen aria-label="Try again">${I.regen}</button>`:""}</div>`;
   return `<div class="msg ai" data-i="${i}">${body}${asChat}${m.error?"":artCards(m,i)}${acts}</div>`;
 }
 /* Email replies: open the phone's own mail app (or Gmail) with the message filled in. The user sends it. */
@@ -2128,31 +2128,25 @@ async function send(override){
   if(/^\/study\b/i.test(text) && window.kcStudy){ $("#input").value=""; autosize(); window.kcStudy.handle(text); return; }
   if(/^\/research\b/i.test(text) && window.kcDeepResearch){ $("#input").value=""; autosize(); return window.kcDeepResearch(text.replace(/^\/research\s*/i,"")); }
   /* ── Usage limits ── */
-  const plan=window.kcPlan;
-  if(plan){
-    const imageIntent=(typeof imageOn!=="undefined"&&imageOn&&text);
-    const kind=imageIntent?"image":"chat";
-    if(!plan.useOrWall(kind)) return;
-  }
-  const c=ensureChat(text||pendingAtt[0]?.name);
-  if(editIdx!=null && c.msgs[editIdx]){ const old=c.msgs[editIdx]; c.msgs.splice(editIdx); if(!pendingAtt.length && old.att) pendingAtt=old.att; }
+  // Resolve the destination and check one allowance before editing history or clearing the draft.
+  const current = curChat();
+  const editing = editIdx != null && current && current.msgs[editIdx];
+  const attachments = pendingAtt.length ? pendingAtt : (editing && editing.att || []);
+  const imageNow = attachments.some(a => a.kind === "img" && a.data);
+  const history = current ? current.msgs.slice(0, editing ? editIdx : current.msgs.length) : [];
+  const previous = history.filter(m => m.role === "user").pop();
+  const hasImage = imageNow || !!(previous && (previous.att || []).some(a => a.kind === "img" && a.data));
+  const want = compareMode ? {tool:"chat"} : (imageOn && text ? {tool:"image",prompt:text}
+    : (window.KCTools ? KCTools.intent(text,{hasImage,imageNow}) : {tool:"chat"}));
+  const kind = want.tool === "image" ? "image" : (["pdf","docx","xlsx","csv","zip"].includes(want.tool) ? "file" : "chat");
+  if (window.kcPlan && !window.kcPlan.useOrWall(kind)) return;
+  const c = ensureChat(text || (attachments[0] && attachments[0].name));
+  if (editing) c.msgs.splice(editIdx);
   cancelEdit();
-  c.msgs.push({role:"user",content:text,att:pendingAtt}); pendingAtt=[]; renderPending();
+  c.msgs.push({role:"user",content:text,att:attachments});
+  pendingAtt=[]; renderPending();
   $("#input").value=""; autosize();
-  const last=c.msgs[c.msgs.length-1];
-  const imageNow=(last.att||[]).some(a=>a.kind==="img"&&a.data);
-  /* a picture from the last couple of turns can still be the subject of "change the
-     background"; one from long ago must not block image generation for the whole chat */
-  const recent=c.msgs.filter(m=>m.role==="user").slice(-2);
-  const hasImage=recent.some(m=>(m.att||[]).some(a=>a.kind==="img"&&a.data));
   if(compareMode){ compareMode=false; await compareAnswer(c); return; }
-  const want = (imageOn && text) ? {tool:"image",prompt:text}
-             : (window.KCTools ? KCTools.intent(text,{hasImage,imageNow}) : {tool:"chat"});
-  /* Gate file/agent/tool generation */
-  if(plan && want && want.tool){
-    const toolKind=want.tool==="image"?"image":(["pdf","docx","xlsx","csv","zip"].includes(want.tool)?"file":null);
-    if(toolKind && !plan.useOrWall(toolKind)) return;
-  }
   await answer(c, want);
   updateUsageHint();
 }
@@ -2161,7 +2155,7 @@ function updateUsageHint(){
   const plan=window.kcPlan; if(!plan||plan.pro()){ el.textContent=""; return; }
   const left=plan.limitLeft("chat");
   if(left<=5&&left>0) el.textContent=left+" messages left today. ";
-  else if(left<=0) el.innerHTML='<a href="#" onclick="kcPlan.open();return false" style="color:var(--accent)">Daily limit reached — upgrade</a> ';
+  else if(left<=0) el.innerHTML='<a href="#" onclick="kcPlan.open();return false" style="color:var(--accent)">Daily limit reached — view Plans</a> ';
   else el.textContent="";
 }
 async function compareAnswer(c){
@@ -2470,7 +2464,7 @@ async function answer(c, want){
   const _p=window.kcPlan;
   if(_p&&!_p.pro()){
     const chatLeft=_p.limitLeft("chat");
-    if(chatLeft===5) toast("5 messages left today — upgrade for unlimited");
+    if(chatLeft===5) toast("5 messages left today — review your plan");
     else if(chatLeft===1) toast("Last free message for today");
   }
 }
@@ -3061,9 +3055,9 @@ $("#canvas").addEventListener("click",e=>{
   /* Trial day reminders */
   setTimeout(()=>{
     const p=window.kcPlan; if(!p) return;
-    if(p.inTrial()&&p.trialDaysLeft()===1) toast("Last day of free Pro trial — upgrade to keep all features");
+    if(p.inTrial()&&p.trialDaysLeft()===1) toast("Last day of free Pro trial — see Plans for details");
     else if(p.inTrial()&&p.trialDaysLeft()===2) toast("2 days left on your free Pro trial");
-    else if(p.trialExpired()) toast("Your Pro trial ended — upgrade for $5/month");
+    else if(p.trialExpired()) toast("Your Pro trial ended — view Plans for details");
   },3000);
   window.__keychat={get S(){return S;}, PROVIDERS, candidates, isVision, flush, transcribe, generateImage, toast, ready:true};
 })();
@@ -4069,7 +4063,7 @@ var homeGoal=false;
 <script src="centres.js?v=5"></script>
 <script src="earn.js?v=2"></script>
 <script src="resume.js?v=2"></script>
-<script src="plans.js?v=19"></script>
+<script src="plans.js?v=20"></script>
 <script src="two-sections.js?v=5"></script>
 <script src="phone-build.js?v=3"></script>
 <script src="kc-site-starter.js?v=5"></script>
@@ -4109,6 +4103,7 @@ var homeGoal=false;
   </div>
 </div>
 <script>if(!localStorage.getItem('kc_cookies'))document.getElementById('cookieBanner').style.display='block';</script>
+<script src="kc-reports.js?v=1"></script>
 </body>
 </html>
 

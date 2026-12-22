@@ -31,6 +31,10 @@
         "If you turn on notifications, KC stores your phone's push token with your account so it can send you messages about KC. Turn them off in your phone's Settings at any time."
       ],
       [
+        "Reporting AI content",
+        "When you send a report, KC stores the category, content type, time and any details you enter with your account ID for review. Chat history and attachments are not included. Review clears the details. Deleting your account removes the reports."
+      ],
+      [
         "Usage limits",
         "KC counts how many AI answers each account (or, when not signed in, each internet address) uses per day, to keep the free allowance fair. It does not store what you asked."
       ],

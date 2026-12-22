@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { BackHandler, Linking, Platform, StyleSheet, Text, View, Pressable } from "react-native";
+import { BackHandler, Linking, Platform, StyleSheet, Text, View, ScrollView, Pressable } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import * as SecureStore from "expo-secure-store";
 import * as SplashScreen from "expo-splash-screen";
 import * as WebBrowser from "expo-web-browser";
 import * as Google from "expo-auth-session/providers/google";
@@ -34,6 +35,12 @@ function isKC(link: string) {
 export default function App() {
   const web = useRef<WebViewHandle>(null);
   const [legal, setLegal] = useState<null | "privacy" | "terms">(null);
+  const [consent, setConsent] = useState<boolean | null>(null);
+  useEffect(() => {
+    SecureStore.getItemAsync("kc.cloudConsent.v1")
+      .then(value => setConsent(value === "yes"), () => setConsent(false))
+      .finally(() => SplashScreen.hideAsync().catch(() => {}));
+  }, []);
   const [failed, setFailed] = useState(false);
   const [canBack, setCanBack] = useState(false);
   const googleWait = useRef<null | { id: number; ctx: any }>(null);
@@ -120,6 +127,20 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar style="light" />
       <SafeAreaView style={s.root} edges={["top", "bottom"]}>
+        {consent === null ? <Skeleton /> : !consent ? (
+          <ScrollView contentContainerStyle={s.consent}>
+            <Text style={s.brand}>KC</Text>
+            <Text style={s.title} accessibilityRole="header">Before you chat</Text>
+            <Text style={s.sub}>To generate answers, KC may send your message, earlier messages for context and the files or photos you attach to AI providers. They can include Cloudflare, Google, Groq, OpenRouter and providers you configure. If one cannot answer, another may receive the same request.</Text>
+            <Text style={s.sub}>Read how KC handles data in the Privacy Policy. Leave out passwords, confidential documents and anything you do not want to share. You can decline by leaving this screen.</Text>
+            <Pressable accessibilityRole="button" style={s.btn} onPress={() => {
+              setConsent(true);
+              SecureStore.setItemAsync("kc.cloudConsent.v1", "yes").catch(() => {});
+            }}><Text style={s.btnT}>Allow AI processing and continue</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setLegal("privacy")}><Text style={s.link}>Privacy Policy</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setLegal("terms")}><Text style={s.link}>Terms of Service</Text></Pressable>
+          </ScrollView>
+        ) : <>
         {failed ? (
           <View style={s.center}>
             <Text style={s.title}>KC can't connect</Text>
@@ -135,7 +156,7 @@ export default function App() {
           injectedJavaScriptBeforeContentLoaded={BRIDGE}
           onMessage={onMessage}
           onLoadEnd={() => SplashScreen.hideAsync().catch(() => {})}
-          onHttpError={e => { if (e.nativeEvent.url === KC_URL && e.nativeEvent.statusCode >= 400) setFailed(true); }}
+          onHttpError={(e: { nativeEvent: { url: string; statusCode: number } }) => { if (e.nativeEvent.url === KC_URL && e.nativeEvent.statusCode >= 400) setFailed(true); }}
           onError={() => { setFailed(true); SplashScreen.hideAsync().catch(() => {}); }}
           onNavigationStateChange={(n: { canGoBack: boolean }) => setCanBack(n.canGoBack)}
           onShouldStartLoadWithRequest={(r: { url: string; isTopFrame?: boolean }) => {
@@ -161,6 +182,7 @@ export default function App() {
           renderLoading={() => <Skeleton />}
           applicationNameForUserAgent="KCApp/1"
         />
+        </>}
         {legal ? <Legal doc={legal} onClose={() => setLegal(null)} /> : null}
       </SafeAreaView>
     </SafeAreaProvider>
@@ -169,10 +191,13 @@ export default function App() {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#0b0a09" },
+  consent: { flexGrow: 1, justifyContent: "center", alignItems: "center", padding: 26 },
+  brand: { color: "#d6b46a", fontSize: 32, fontWeight: "700", marginBottom: 20 },
+  link: { color: "#d6b46a", fontSize: 16, padding: 14 },
   web: { flex: 1, backgroundColor: "#0b0a09" },
   center: { ...StyleSheet.absoluteFill, zIndex: 2, alignItems: "center", justifyContent: "center", padding: 32, backgroundColor: "#0b0a09" },
   title: { color: "#ece6da", fontSize: 22, fontWeight: "600", marginBottom: 8 },
-  sub: { color: "#9c968b", fontSize: 15, textAlign: "center", marginBottom: 22 },
+  sub: { color: "#c6bfb1", fontSize: 15, textAlign: "center", marginBottom: 22 },
   btn: { backgroundColor: "#d6b46a", paddingHorizontal: 26, paddingVertical: 13, borderRadius: 999 },
   btnT: { color: "#1b1813", fontSize: 16, fontWeight: "600" },
 });
