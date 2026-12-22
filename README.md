@@ -72,7 +72,7 @@ python3 -m http.server 8765 --bind 127.0.0.1
 Open <http://127.0.0.1:8765/>. In a separate terminal run the checks below. CI also runs a combined undefined-name check, mobile TypeScript compilation, listing validation and Expo exports for both platforms.
 
 ```bash
-npm install --no-save playwright@1.51.1 acorn eslint@9 globals@15
+npm install --no-save playwright@1.56.1 acorn eslint@9 globals@15
 npx playwright install chromium webkit
 node .github/decisions-guard.cjs
 node .github/kc-tools-test.cjs

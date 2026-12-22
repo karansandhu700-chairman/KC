@@ -3,12 +3,17 @@ const { chromium, webkit, devices } = require("playwright");
 const assert = require("node:assert/strict");
 const url = "http://127.0.0.1:8765/";
 async function exercise(engine, width, theme) {
-  const browser = await engine.launch();
+  const browser = await engine.launch(engine === webkit && process.platform === "linux" ? {
+    env:{...process.env,WEBKIT_DISABLE_DMABUF_RENDERER:"1", LIBGL_ALWAYS_SOFTWARE:"1"}
+  } : {});
   const label = engine.name()+"-"+width;
   try {
     const page = await browser.newPage({...(engine === webkit ? devices["iPhone 13"] : {}),viewport:{width,height:740},isMobile:true,hasTouch:true,
       reducedMotion:"reduce", locale:"en-IN"});
     const errors=[], actions=[];
+    page.on("crash",()=>console.error(label,"Web content process crashed"));
+    page.on("domcontentloaded",()=>console.log(label,"DOM ready"));
+    page.on("load",()=>console.log(label,"resources loaded"));
     page.setDefaultTimeout(18000);
     page.setDefaultNavigationTimeout(55000);
     page.on("requestfailed",req=>{if(req.url().startsWith(url)) console.log(label,"resource failed",new URL(req.url()).pathname,req.failure()?.errorText);});
