@@ -169,7 +169,7 @@ sheet.innerHTML=`<div class="card">
   <div class="bd" id="plansBody"></div></div>`;
 document.body.appendChild(sheet);
 sheet.addEventListener("click",e=>{ if(e.target===sheet||e.target.closest("[data-close]")) sheet.classList.remove("show"); });
-function open(message){ notice=typeof message==="string"?message:""; refreshAccess(); PAYING=false; if(D.licYear) PICK="proyear"; cardCheck(); subCheck(); render(); q("#plansBody").scrollTop=0; sheet.classList.add("show"); }
+function open(message){ notice=typeof message==="string"?message:""; refreshAccess(); PAYING=false; if(D.licYear) PICK="proyear"; cardCheck(); subCheck(); if(!D.lic) pickUpLicence(1); render(); q("#plansBody").scrollTop=0; sheet.classList.add("show"); }
 
 const nav=document.createElement("button");
 nav.className="navitem"; nav.id="plansNav"; nav.type="button";
@@ -364,7 +364,7 @@ function cardFollowUp(){
   if(/[?&]paid=0\b/.test(location.search)){ try{localStorage.removeItem("kc-card-pending");}catch(_){} return; }
   let pend=0; try{ pend=Number(localStorage.getItem("kc-card-pending")||0); }catch(_){}
   if(/[?&]paid=1\b/.test(location.search)||(pend&&Date.now()-pend<36e5)){ pickUpLicence(15); return; }
-  if(!D.lic||(D.licUntil&&daysLeft()<=7)) pickUpLicence(1); }
+  if(D.lic&&D.licUntil&&daysLeft()<=7) pickUpLicence(1); }
 /* Revolut is paid by hand each time, so KC reminds the customer once a day in the last 3 days (not when a card
    subscription renews by itself). */
 async function renewReminder(){
