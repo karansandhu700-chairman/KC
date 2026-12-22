@@ -1,7 +1,7 @@
 /* KC in the phone app (mobile/, an Expo app that shows this page). The app gives the page window.KCNative;
    on the website that object is missing and this file only adds the Privacy Policy and Terms links.
    In the app: Continue with Apple / Google on the sign-in screen, Take photo and Choose photo in the + menu
-   (photos also go to KC's photo storage when signed in), and a Notifications switch in Settings.
+   (photo selection only prepares an attachment), and a Notifications switch in Settings.
    App stores require their own payment system for digital plans, so the app does not show KC's web checkout. */
 (function(){
 "use strict";
@@ -60,7 +60,7 @@ async function gateButtons(){
 /* ---------- + menu: Take photo / Choose photo ---------- */
 async function photo(source){
   try{
-    const a=acc(), p=await N.call("photo",{source,session:a&&a.session||""}); if(!p) return;
+    const p=await N.call("photo",{source}); if(!p) return;
     const blob=await (await fetch(p.dataUrl)).blob();
     const f=new File([blob],(source==="camera"?"photo":"image")+"-"+Date.now()+".jpg",{type:blob.type||"image/jpeg"});
     if(typeof addFiles==="function") await addFiles([f]);

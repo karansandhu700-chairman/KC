@@ -20,3 +20,18 @@ ${who ? `<h2>Contact</h2><p>${who}</p>` : ""}
   writeFileSync(new URL("../" + file, import.meta.url), html);
 }
 console.log("legal pages: privacy.html, terms.html");
+
+if (!L.contact || !L.operator) throw new Error("Missing KC operator or support email");
+const support = esc(L.contact);
+const body = readFileSync(new URL("../privacy.html", import.meta.url), "utf8")
+  .split("<body>")[0].replace(/<title>.*?<\/title>/,"<title>KC · Support and account deletion</title>");
+writeFileSync(new URL("../support.html",import.meta.url),body + `<body><main>
+<h1>KC support</h1>
+<p>For help with sign-in, billing or the app, contact ${esc(L.operator)} at <a href="mailto:${support}">${support}</a>. Tell us which device you use and what went wrong. Keep passwords, recovery codes, API keys and card details private.</p>
+<h2 id="delete">Delete your KC account and data</h2>
+<p>In KC, open the menu, choose Account and select Delete my account. You can also request deletion here without reinstalling KC.</p>
+<p><a href="mailto:${support}?subject=Delete%20my%20KC%20account">Email a deletion request</a> from your registered address or write to ${support} with the subject “Delete my KC account”. If you used an Apple relay address, include that address. We verify ownership before deleting data. Sending an email does not immediately erase the account.</p>
+<p>${esc(L.privacy.sections.find(([h]) => h === "Keeping and deleting")[1])}</p>
+<p>For a recurring web subscription, confirm cancellation in your billing account. Ask support about any pending payment before deleting.</p>
+<p><a href="./">Open KC</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+</main></body></html>\n`);

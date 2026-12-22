@@ -30,7 +30,25 @@ r=await call({action:'syncGet',session:ann}); ok(r.ok&&r.items[0].v.includes('An
 r=await call({action:'syncGet',session:bo}); ok(r.ok&&r.items.length===0,'other account cannot see it');
 r=await call({action:'ping',session:ann.slice(0,-2)+'xx'}); ok(!r.ok&&/sign in again/.test(r.error),'tampered session refused');
 r=await call({action:'list',session:own},'https://evil.example'); ok(!r.ok,'other website refused');
+const readiness=await W.fetch(new Request("https://w/ready/mobile"),env);
+ok(readiness.status===200 && (await readiness.json()).mobileReports===1,"staging sees the deployed content reporting schema");
+const oldDb=new DatabaseSync(":memory:");
+const oldResponse=await W.fetch(new Request("https://w/ready/mobile"),{...env,DB:oldDb});
+ok(oldResponse.status===503 && (await oldResponse.text())==='{"ok":false}',"staging stops on a missing table without sending database errors");
+oldDb.close();
+const report = {action:'reportContent', session:bo, reason:'unsafe', kind:'image', details:'Wrong content', idem:'report-example-12345'};
+ok((await call(report)).ok,'signed-in user submits an AI report');
+ok((await call(report)).ok && db.prepare("SELECT COUNT(*) n FROM content_reports").get().n===1,'duplicate report retry saved once');
+ok(!(await call({...report,idem:'',details:'x'.repeat(501)})).ok,'report too long is refused');
+ok(!(await call({action:'contentReports',session:ann})).ok,'only the owner can see content reports');
+const queue=await call({action:'contentReports',session:own});
+ok(queue.rows.length===1 && queue.rows[0].details===report.details && !queue.rows[0].user_id,'owner sees reported details without account ID');
+const review={action:'reviewContent',session:own,id:queue.rows[0].id};
+ok(!(await call({...review,session:ann})).ok,'other customers cannot review content');
+ok((await call(review)).ok && !(await call({action:'contentReports',session:own})).rows.length && db.prepare("SELECT details FROM content_reports").get().details==='','review closes queue item and clears free text');
 r=await call({action:'deleteAccount',session:bo}); r=await call({action:'list',session:own}); ok(r.rows.length===2,'delete account removes row');
+ok(!db.prepare("SELECT 1 FROM content_reports").get(),'deletion removes content reports');
+ok((await call({...report,session:'',idem:'guest-report-123456'})).ok && db.prepare("SELECT user_id FROM content_reports").get().user_id==='', 'guests can report content without storing an account ID');
 // ---- email + password accounts ----
 r=await call({action:'signup',email:'Cara@Z.com',password:'short'}); ok(!r.ok&&/8 characters/.test(r.error),'short password refused');
 r=await call({action:'signup',email:'cara@z.com',password:'password123'}); ok(!r.ok&&/easy/.test(r.error),'easy password refused');

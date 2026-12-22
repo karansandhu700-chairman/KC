@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import L from "./legal.json";
 
 /* The privacy policy and terms, built into the app so they open even when offline. */
-export default function Legal({ doc, onClose }: { doc: "privacy" | "terms"; onClose: () => void }) {
+export default function Legal({ doc, onClose, onWithdraw }: { doc: "privacy" | "terms"; onClose: () => void; onWithdraw?: () => void }) {
   const d = L[doc];
   const pad = useSafeAreaInsets();
   return (
@@ -14,6 +14,7 @@ export default function Legal({ doc, onClose }: { doc: "privacy" | "terms"; onCl
       </View>
       <ScrollView contentContainerStyle={[s.body, { paddingBottom: pad.bottom + 40 }]}>
         <Text style={s.date}>Last updated {L.updated}</Text>
+        {onWithdraw ? <Pressable accessibilityRole="button" onPress={onWithdraw} style={{ minHeight: 48, justifyContent: "center", marginBottom: 14 }}><Text style={s.close}>Withdraw AI permission</Text></Pressable> : null}
         <Text style={s.p}>{d.intro}</Text>
         {d.sections.map(([h, t]) => (
           <View key={h}><Text style={s.h}>{h}</Text><Text style={s.p}>{t}</Text></View>

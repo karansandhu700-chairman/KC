@@ -117,3 +117,15 @@ html[dir=rtl] .lx-hero>svg{transform:scaleX(-1)}
   .lx-tile,.lx-hero,#plans .pw-plans button{transition:none}
   #installBanner.lx-toast{animation:none}
 }
+
+/* Keep both modes readable when the font metrics for Chat and Code differ. */
+.main>header .seg2 button{flex:0 1 auto;min-width:min-content}
+@media(max-width:480px){
+  .main>header .seg2 button{padding-inline:7px!important}
+}
+@media(max-width:370px){
+  .main>header .premium-logo{display:none!important}
+  .main>header{grid-template-columns:auto minmax(0,1fr) auto!important;gap:4px!important}
+}
+#kcAccount .bd .row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+#kcAccount .bd button{min-height:44px}

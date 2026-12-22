@@ -1,3 +1,9 @@
+# Retired Android wrapper
+
+Do not use this project for a KC release. The current phone code and shared app identifier live in [mobile](../mobile/LAUNCH.md). The old instructions below refer to a different host and package. They are preserved only for historical context.
+
+<details><summary>Historical build notes</summary>
+
 # KC Android APK Build
 
 ## What this is
@@ -51,3 +57,5 @@ Then create `.well-known/assetlinks.json` on keychat.app with:
 - Android Studio or Gradle 8.5+
 - JDK 11+
 - Android SDK 34
+
+</details>

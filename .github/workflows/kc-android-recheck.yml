@@ -1,0 +1,47 @@
+name: Recheck a KC QA APK
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: KC native QA workflow run with a KC-Android-QA artifact
+        required: true
+        type: string
+  push:
+    branches: [codex/kc-store-readiness-20261222]
+    paths:
+      - .github/workflows/kc-android-recheck.yml
+      - mobile/android-emulator.sh
+      - mobile/android-smoke.py
+permissions:
+  contents: read
+  actions: read
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    if: github.event.repository.private == false
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/download-artifact@v4
+        with:
+          name: KC-Android-QA
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id || '51093333388' }}
+          path: mobile
+      - name: Verify the APK and exercise the local phone screens
+        working-directory: mobile
+        run: |
+          sha256sum -c KC-QA.apk.sha256
+          bash android-emulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: KC-Android-screen
+          path: mobile/android-*.png
+          retention-days: 3

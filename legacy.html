@@ -5251,7 +5251,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="native.css?v=37">
 <link rel="stylesheet" href="kc-glass.css?v=27">
 <link rel="stylesheet" href="kc-luxe.css?v=1">
-<link rel="stylesheet" href="kc-p0.css?v=1">
+<link rel="stylesheet" href="kc-p0.css?v=2">
 <style>.kc-premium-tools {
   display: none !important;
 }
@@ -6902,7 +6902,7 @@ function msgHtml(m, i, last) {
   const asChat = m.tool && m.tool !== "chat" && !m.error ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
   const starred = m.starred ? 'style="color:var(--accent)"' : "";
   const canvasBtn = m.content && m.content.length > 50 ? `<button data-canvas="${i}" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>` : "";
-  const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" ${starred}>\u2605</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : ""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : ""}">${I.down}</button>` : ""}${last ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}</div>`;
+  const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-kc-report="${i}" title="Report AI content" aria-label="Report AI content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 22V3c5-4 9 4 15 0v11c-6 4-10-4-15 0"/></svg></button><button data-star="${i}" aria-label="Bookmark" ${starred}>\u2605</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : ""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : ""}">${I.down}</button>` : ""}${last ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}</div>`;
   return `<div class="msg ai" data-i="${i}">${body}${asChat}${m.error ? "" : artCards(m, i)}${acts}</div>`;
 }
 function mailBtns(m) {
@@ -6999,38 +6999,25 @@ async function send(override) {
     autosize();
     return window.kcDeepResearch(text.replace(/^\/research\s*/i, ""));
   }
-  const plan = window.kcPlan;
-  if (plan) {
-    const imageIntent = typeof imageOn !== "undefined" && imageOn && text;
-    const kind = imageIntent ? "image" : "chat";
-    if (!plan.useOrWall(kind)) return;
-  }
-  const c = ensureChat(text || ((_a2 = pendingAtt[0]) == null ? void 0 : _a2.name));
-  if (editIdx != null && c.msgs[editIdx]) {
-    const old = c.msgs[editIdx];
-    c.msgs.splice(editIdx);
-    if (!pendingAtt.length && old.att) pendingAtt = old.att;
-  }
+  // Resolve the destination and check one allowance before editing history or clearing the draft.
+  const current = curChat();
+  const editing = editIdx != null && current && current.msgs[editIdx];
+  const attachments = pendingAtt.length ? pendingAtt : (editing && editing.att || []);
+  const imageNow = attachments.some(a => a.kind === "img" && a.data);
+  const history = current ? current.msgs.slice(0, editing ? editIdx : current.msgs.length) : [];
+  const previous = history.filter(m => m.role === "user").pop();
+  const hasImage = imageNow || !!(previous && (previous.att || []).some(a => a.kind === "img" && a.data));
+  const want = compareMode ? {tool:"chat"} : (imageOn && text ? {tool:"image",prompt:text}
+    : (window.KCTools ? KCTools.intent(text,{hasImage,imageNow}) : {tool:"chat"}));
+  const kind = want.tool === "image" ? "image" : (["pdf","docx","xlsx","csv","zip"].includes(want.tool) ? "file" : "chat");
+  if (window.kcPlan && !window.kcPlan.useOrWall(kind)) return;
+  const c = ensureChat(text || (attachments[0] && attachments[0].name));
+  if (editing) c.msgs.splice(editIdx);
   cancelEdit();
-  c.msgs.push({ role: "user", content: text, att: pendingAtt });
-  pendingAtt = [];
-  renderPending();
-  $("#input").value = "";
-  autosize();
-  const last = c.msgs[c.msgs.length - 1];
-  const imageNow = (last.att || []).some((a) => a.kind === "img" && a.data);
-  const recent = c.msgs.filter((m) => m.role === "user").slice(-2);
-  const hasImage = recent.some((m) => (m.att || []).some((a) => a.kind === "img" && a.data));
-  if (compareMode) {
-    compareMode = false;
-    await compareAnswer(c);
-    return;
-  }
-  const want = imageOn && text ? { tool: "image", prompt: text } : window.KCTools ? KCTools.intent(text, { hasImage, imageNow }) : { tool: "chat" };
-  if (plan && want && want.tool) {
-    const toolKind = want.tool === "image" ? "image" : ["pdf", "docx", "xlsx", "csv", "zip"].includes(want.tool) ? "file" : null;
-    if (toolKind && !plan.useOrWall(toolKind)) return;
-  }
+  c.msgs.push({role:"user",content:text,att:attachments});
+  pendingAtt=[]; renderPending();
+  $("#input").value=""; autosize();
+  if(compareMode){ compareMode=false; await compareAnswer(c); return; }
   await answer(c, want);
   updateUsageHint();
 }
@@ -7598,7 +7585,7 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
   const _p = window.kcPlan;
   if (_p && !_p.pro()) {
     const chatLeft = _p.limitLeft("chat");
-    if (chatLeft === 5) toast("5 messages left today \u2014 upgrade for unlimited");
+    if (chatLeft === 5) toast("5 messages left today \u2014 review your plan");
     else if (chatLeft === 1) toast("Last free message for today");
   }
 }
@@ -9134,9 +9121,9 @@ $("#canvas").addEventListener("click", (e) => {
   setTimeout(() => {
     const p = window.kcPlan;
     if (!p) return;
-    if (p.inTrial() && p.trialDaysLeft() === 1) toast("Last day of free Pro trial \u2014 upgrade to keep all features");
+    if (p.inTrial() && p.trialDaysLeft() === 1) toast("Last day of free Pro trial \u2014 see Plans for details");
     else if (p.inTrial() && p.trialDaysLeft() === 2) toast("2 days left on your free Pro trial");
-    else if (p.trialExpired()) toast("Your Pro trial ended \u2014 upgrade for $5/month");
+    else if (p.trialExpired()) toast("Your Pro trial ended \u2014 view Plans for details");
   }, 3e3);
   window.__keychat = { get S() {
     return S;
@@ -11959,10 +11946,10 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/local-ai.js?v=2"></script>
 <script src="legacy/photo-edit.js?v=2"></script>
 <script src="legacy/centres.js?v=5"></script>
-<script src="legacy/earn.js?v=2"></script>
+<script src="legacy/earn.js?v=5"></script>
 <script src="legacy/resume.js?v=2"></script>
-<script src="legacy/plans.js?v=19"></script>
-<script src="legacy/two-sections.js?v=5"></script>
+<script src="legacy/plans.js?v=22"></script>
+<script src="legacy/two-sections.js?v=6"></script>
 <script src="legacy/phone-build.js?v=3"></script>
 <script src="legacy/kc-site-starter.js?v=5"></script>
 <script src="legacy/agents.js?v=5"></script>
@@ -11980,13 +11967,13 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-glass.js?v=16"></script>
 <script src="legacy/kc-files.js?v=1"></script>
 <script src="legacy/kc-search.js?v=5"></script>
-<script src="legacy/kc-native.js?v=2"></script>
+<script src="legacy/kc-native.js?v=3"></script>
 <script src="legacy/kc-cloud.js?v=5"></script>
 <script src="legacy/kc-puter.js?v=4"></script>
 <script src="legacy/kc-publish.js?v=2"></script>
 <script src="legacy/kc-apprun.js?v=1"></script>
 <script src="legacy/kc-tempchat.js?v=4"></script>
-<script src="legacy/account.js?v=15"></script>
+<script src="legacy/account.js?v=17"></script>
 <script src="legacy/kc-micro.js?v=1"></script>
 <script src="legacy/kc-polish.js?v=1"></script>
 <script src="legacy/kc-p0.js?v=1"></script>
@@ -12002,6 +11989,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 </div>
 <script>if (!localStorage.getItem("kc_cookies")) document.getElementById("cookieBanner").style.display = "block";
 </script>
+<script src="legacy/kc-reports.js?v=2"></script>
 </body>
 </html>
 

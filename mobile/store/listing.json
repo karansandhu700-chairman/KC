@@ -8,7 +8,7 @@
     "keywords": "ai,chatbot,assistant,write,email,homework,translate,hindi,punjabi,website,builder,photo,scan,study",
     "primaryCategory": "Productivity",
     "secondaryCategory": "Education",
-    "supportUrl": "https://karansandhu700-chairman.github.io/KC/",
+    "supportUrl": "https://karansandhu700-chairman.github.io/KC/support.html",
     "marketingUrl": "https://karansandhu700-chairman.github.io/KC/",
     "privacyPolicyUrl": "https://karansandhu700-chairman.github.io/KC/privacy.html",
     "copyright": "2026 KC"
@@ -17,9 +17,17 @@
     "title": "KC: AI Chat & Website Builder",
     "shortDescription": "Ask anything, read photos, write in 15 languages and build websites with AI.",
     "category": "Productivity",
-    "privacyPolicyUrl": "https://karansandhu700-chairman.github.io/KC/privacy.html"
+    "privacyPolicyUrl": "https://karansandhu700-chairman.github.io/KC/privacy.html",
+    "accountDeletionUrl": "https://karansandhu700-chairman.github.io/KC/support.html#delete"
   },
-  "description": "KC is one AI app for everyday life: ask questions, write and plan, read photos, and build websites, all in your own language.\n\nCHAT THAT GETS TO THE POINT\n• Trip plans, emails, recipes, study help and explanations\n• Clear answers with headings, lists and tables\n• Web search for fresh answers with sources\n\nSNAP A PHOTO, ASK ANYTHING\n• Take a photo or pick one from your library\n• Split a receipt, read a note, explain a homework question\n• Add PDF, Word, Excel and PowerPoint files too\n\nYOUR LANGUAGE\n• English, Hindi, Punjabi, Urdu, Bengali, Arabic, Spanish, French, German, Portuguese, Russian, Turkish, Chinese, Japanese and Indonesian\n• Talk with your voice and hear answers read aloud\n\nBUILD A WEBSITE BY DESCRIBING IT\n• Shop pages, portfolios, invitations, quizzes and to-do apps\n• See it live as KC builds it. No computer needed.\n\nMAKE THINGS\n• Create images from a description\n• Make PDFs, Word documents, slides and spreadsheets\n\nPRIVATE BY DESIGN\n• Sign in with Apple, Google or your email\n• Your chats are saved on your phone\n• Delete your account and its data any time from the Account page\n\nKC is free to start. AI can make mistakes, so check important answers.",
+  "description": "KC is one AI app for everyday life: ask questions, write and plan, read photos, and build websites, all in your own language.\n\nCHAT THAT GETS TO THE POINT\n• Trip plans, emails, recipes, study help and explanations\n• Clear answers with headings, lists and tables\n• Web search for fresh answers with sources\n\nSNAP A PHOTO, ASK ANYTHING\n• Take a photo or pick one from your library\n• Split a receipt, read a note, explain a homework question\n• Add PDF, Word, Excel and PowerPoint files too\n\nYOUR LANGUAGE\n• English, Hindi, Punjabi, Urdu, Bengali, Arabic, Spanish, French, German, Portuguese, Russian, Turkish, Chinese, Japanese and Indonesian\n• Talk with your voice and hear answers read aloud\n\nBUILD A WEBSITE BY DESCRIBING IT\n• Shop pages, portfolios, invitations, quizzes and to-do apps\n• See it live as KC builds it. No computer needed.\n\nMAKE THINGS\n• Create images from a description\n• Make PDFs, Word documents, slides and spreadsheets\n\nPRIVATE BY DESIGN\n• Sign in with email, or use Apple on supported iOS devices\n• Your chats are saved on your phone\n• Request account deletion from Account or the support page\n\nKC is free to start. AI can make mistakes, so check important answers.",
   "whatsNew": "First release of KC for iPhone, iPad and Android.",
-  "reviewNotes": "KC is an AI assistant. Native features in this build: Sign in with Apple, Google sign-in, camera and photo library (Take photo / Choose photo in the + menu), push notifications (Settings > Notifications), and in-app Privacy Policy and Terms (Settings). Account deletion: open the side menu (top-left button) > Account > Delete my account. Paid plans are not sold inside the app. A demo account can be given in the App Review Information fields."
+  "reviewNotes": "Sign in with email. Sign in with Apple is available on supported iOS devices. Camera and library are in the + menu. Settings includes notifications, privacy and terms. For deletion select Account > Delete my account. This version does not sell subscriptions. Use the review account supplied in the console. AI processing permission appears at first launch. Use the flag below an AI answer to report it.",
+  "screenshotFiles": [
+    "1-home.png",
+    "2-trip.png",
+    "3-photo.png",
+    "4-hindi.png",
+    "5-code.png"
+  ]
 }

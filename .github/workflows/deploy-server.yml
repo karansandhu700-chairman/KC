@@ -29,7 +29,9 @@ jobs:
           node-version: 22
       - name: Server tests
         run: |
+          set -eo pipefail
           node server/cloudflare/test.mjs | tee /tmp/t.txt
+          node server/cloudflare/native-test.mjs | tee -a /tmp/t.txt
           node server/cloudflare/read-test.mjs | tee -a /tmp/t.txt
           node server/cloudflare/pay-test.mjs | tee -a /tmp/t.txt
           node server/cloudflare/errors-test.mjs | tee -a /tmp/t.txt
@@ -57,6 +59,8 @@ jobs:
               data=json.dumps({"sql":sql}).encode(), method="POST",
               headers={"Authorization":"Bearer "+os.environ["CF_TOKEN"],"Content-Type":"application/json"})
           r=json.load(urllib.request.urlopen(req)); print("schema applied:", r.get("success"))
+          if r.get("success") is not True or not r.get("result") or any(statement.get("success") is not True for statement in r["result"]):
+              raise SystemExit("Database schema update failed. Stopping before worker deployment.")
           PY
       - name: Deploy
         if: steps.tok.outputs.has == 'true'

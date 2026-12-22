@@ -43,6 +43,13 @@ export default {
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/photo/")) return servePhoto(req, env, cors);
+    // Read-only preflight for the phone release. Check the deployed schema without returning rows.
+    if (req.method === "GET" && new URL(req.url).pathname === "/ready/mobile") {
+      try {
+        await env.DB.prepare("SELECT id,user_id,kind,reason,details,created_at,reviewed_at FROM content_reports LIMIT 0").all();
+        return out({ok:true, mobileReports:1});
+      } catch (_) { return out({ok:false},503); }
+    }
     if (req.method === "GET") return out({ ok: true, service: "kc-accounts", backupAI: !!env.AI, images: !!env.AI, photos: !!env.PHOTOS });
     /* Stripe webhook: raw body, not JSON, verified by signature */
     const url = new URL(req.url);
@@ -82,8 +89,10 @@ export default {
     try { q = JSON.parse(await req.text() || "{}"); } catch { return out({ ok: false, error: "Bad request" }, 400); }
     const fn = ACTIONS[q.action];
     if (!fn) return out({ ok: false, error: "Unknown action" }, 400);
-    if (AUTH_ACTIONS.has(q.action)) await ipLimit(req, env);
-    try { return out(await idempotent(env, q.action, q, () => fn(q, env))); }
+    try {
+      if (AUTH_ACTIONS.has(q.action)) await ipLimit(req, env);
+      return out(await idempotent(env, q.action, q, () => fn(q, env, req)));
+    }
     catch (e) { return out({ ok: false, error: String(e && e.message || e) }); }
   }
 };
@@ -91,7 +100,7 @@ export default {
 /* Idempotency: a request that changes something (payments, sign-up, deletes, sync) can carry a key ("idem").
    The same key from the same person gets the first answer back and the action never runs twice, so a double tap,
    a retry after a dropped connection or a second tab never charges or claims twice. Keys live for a day. */
-const IDEM_ACTIONS = new Set(["claimPayment", "approvePayment", "rejectPayment", "checkout", "billingPortal", "deleteAccount",
+const IDEM_ACTIONS = new Set(["reportContent", "claimPayment", "approvePayment", "rejectPayment", "checkout", "billingPortal", "deleteAccount",
   "syncPut", "sendPush", "signup", "changePassword", "resetPassword", "pushRegister", "pushUnregister", "errorFixed"]);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function idempotent(env, action, q, run) {
@@ -262,6 +271,31 @@ const ACTIONS = {
     else await env.DB.prepare("UPDATE users SET last_active=? WHERE id=?").bind(now(), u.id).run();
     return { ok: true, owner: isOwner(env, u.email) };
   },
+  async reportContent(q, env, req) {
+    const u = q.session ? await session(env, q.session) : null;
+    const day=now().slice(0,10);
+    const who=u ? u.id : "guest:" + await sha(env.SECRET + day + (req.headers.get("CF-Connecting-IP") || "unknown"));
+    if (!["text", "image", "video", "file"].includes(q.kind) ||
+        !["unsafe", "abuse", "sexual", "misleading", "privacy", "other"].includes(q.reason) ||
+        typeof q.details !== "string" || q.details.length > 500) throw new Error("Invalid content report.");
+    if (await bump(env, who, day, "content-report") > 20) throw new Error("Daily report limit reached.");
+    await env.DB.prepare("INSERT INTO content_reports(user_id,kind,reason,details,created_at) VALUES(?,?,?,?,?)")
+      .bind(u ? u.id : "", q.kind, q.reason, q.details.trim(), Date.now()).run();
+    return { ok: true };
+  },
+  async contentReports(q, env) {
+    const u = await session(env, q.session);
+    if (!isOwner(env, u.email)) throw new Error("Only the owner can review reports.");
+    const { results } = await env.DB.prepare("SELECT id,kind,reason,details,created_at FROM content_reports WHERE reviewed_at IS NULL ORDER BY created_at LIMIT 50").all();
+    return { ok: true, rows: results };
+  },
+  async reviewContent(q, env) {
+    const u = await session(env, q.session);
+    if (!isOwner(env, u.email)) throw new Error("Only the owner can review reports.");
+    if (!Number.isSafeInteger(q.id) || q.id < 1) throw new Error("Invalid report.");
+    await env.DB.prepare("UPDATE content_reports SET reviewed_at=?,details='' WHERE id=? AND reviewed_at IS NULL").bind(Date.now(),q.id).run();
+    return { ok: true };
+  },
   async errors(q, env) {
     const u = await session(env, q.session);
     if (!isOwner(env, u.email)) throw new Error("Only the owner can see app errors.");
@@ -303,7 +337,10 @@ const ACTIONS = {
       if (!r.ok && r.status !== 404) throw new Error("Could not cancel your card subscription, so your account was not deleted. Cancel it from Manage billing, then try again.");
     }
     await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run();
-    await env.DB.batch([env.DB.prepare("DELETE FROM sync WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(u.email)]);
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM content_reports WHERE user_id=?").bind(u.id),
+      env.DB.prepare("DELETE FROM ai_usage WHERE email=? AND provider='content-report'").bind(u.id),
+      env.DB.prepare("DELETE FROM sync WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(u.email)]);
     try { await pushTable(env); await env.DB.prepare("DELETE FROM push_tokens WHERE user_id=?").bind(u.id).run(); } catch (_) {}
     if (env.PHOTOS) { let cur; do { const l = await env.PHOTOS.list({ prefix: "u/" + u.id + "/", cursor: cur }); if (l.objects.length) await env.PHOTOS.delete(l.objects.map(o => o.key)); cur = l.truncated ? l.cursor : null; } while (cur); }
     return { ok: true };
