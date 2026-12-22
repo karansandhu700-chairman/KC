@@ -36,7 +36,9 @@ const owner=()=>{ const u=window.kcAccount&&window.kcAccount.user&&window.kcAcco
 /* ---------- styles ---------- */
 const css=document.createElement("style");
 css.textContent=`
-#earn .ea-tabs{display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto}
+#earn .ea-tabs{display:flex;flex-shrink:0;gap:6px;padding:0 16px 10px}
+#earn .hd{flex-shrink:0}
+#earn .bd{min-height:0;overscroll-behavior:contain}
 #earn .ea-tabs button{flex:1;min-width:0;min-height:44px;padding:6px 2px;line-height:1.15;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font-size:13px;font-weight:600}
 #earn .ea-tabs button.on{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
 #earn .bd{overflow-y:auto;padding:4px 16px 18px}
@@ -75,7 +77,7 @@ const inv=document.createElement("div");
 inv.className="sheet"; inv.id="earnInv";
 inv.innerHTML=`<div class="card">
   <div class="hd"><div><b id="earnInvTitle">Invoice</b></div><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="bd"><iframe id="earnInvFrame" title="Invoice preview"></iframe>
+  <div class="bd"><div class="ea-note" id="earnInvNotice" role="status"></div><iframe id="earnInvFrame" title="Invoice preview"></iframe>
     <div class="ea-row"><button class="btn" id="earnInvCopy">Copy text</button><button class="btn ghost" id="earnInvDl">Download</button><button class="btn ghost" id="earnInvPrint">Print or save PDF</button></div></div>
 </div>`;
 document.body.appendChild(sheet); document.body.appendChild(inv);
@@ -152,7 +154,7 @@ function viewOffers(){
     <input class="field" id="eaOName" placeholder="Name, for example Launch check" maxlength="80">
     <div class="ea-row"><input class="field" id="eaOPrice" inputmode="decimal" placeholder="Price"><select class="field" id="eaOCur">${curOptions("USD")}</select></div>
     <input class="field" id="eaODesc" placeholder="One line on what the client gets" maxlength="160" style="margin-top:8px">
-    <div class="ea-row"><button class="btn" data-act="addOffer">Add offer</button></div></div>`;
+    <div class="ea-note" id="eaOfferStatus" role="status"></div><div class="ea-row"><button class="btn" data-act="addOffer">Add offer</button></div></div>`;
   return h;
 }
 
@@ -243,6 +245,7 @@ const TABNAMES={offers:"Offers",leads:"Leads",pay:"Get paid",totals:"Totals"};
 function render(){
   q("#earnTabs").innerHTML=Object.keys(VIEWS).map(k=>`<button type="button" role="tab" data-tab="${k}" class="${k===tab?"on":""}" aria-selected="${k===tab}">${TABNAMES[k]}</button>`).join("");
   q("#earnBody").innerHTML=VIEWS[tab]();
+  q("#earnBody").scrollTop=0;
   prefill=null;
 }
 
@@ -295,6 +298,8 @@ let curInv=null;
 function showInvoice(id){
   const i=D.invoices.find(x=>x.id===id); if(!i) return; curInv=i;
   q("#earnInvTitle").textContent="Invoice "+i.no;
+  const pay=D.profile||{};
+  q("#earnInvNotice").textContent=pay.pay||pay.link||upiLink(i)?"":"No payment details on this invoice. Add them in Get paid before sharing.";
   q("#earnInvFrame").srcdoc=invHtml(i); inv.classList.add("show");
 }
 q("#earnInvCopy").onclick=async()=>{ if(!curInv) return; try{ await navigator.clipboard.writeText(invText(curInv)); say("Invoice text copied"); }catch(e){ say("Copy failed. Use Download instead"); } };
@@ -325,7 +330,7 @@ const click={
     catch(_){ f.focus(); f.select(); say("Select Copy to copy this follow-up"); }
   },
   starters(){ STARTERS.forEach(s=>D.offers.push(Object.assign({id:uid()},s))); save(); render(); },
-  addOffer(){ const n=val("eaOName"), p=num(val("eaOPrice")); if(!n) return say("Give the offer a name"); if(!val("eaOPrice")||isNaN(p)) return say("Enter a price, or 0 for a free offer"); D.offers.push({id:uid(),name:n,price:p,cur:val("eaOCur")||"USD",desc:val("eaODesc")}); save(); render(); },
+  addOffer(){ const n=val("eaOName"), p=num(val("eaOPrice")); if(!n||!val("eaOPrice")||isNaN(p)){q("#eaOfferStatus").textContent=!n?"Give the offer a name.":"Enter a price, or 0 for a free offer."; q(!n?"#eaOName":"#eaOPrice").focus(); return;} D.offers.push({id:uid(),name:n,price:p,cur:val("eaOCur")||"USD",desc:val("eaODesc")}); save(); render(); },
   delOffer(b){ const o=offer(b.dataset.id); if(!o) return; const prev=D.offers.slice(), linked=D.leads.filter(l=>l.offerId===o.id);
     D.offers=prev.filter(x=>x.id!==o.id); linked.forEach(l=>{ l.offerId=""; }); save(); render();
     (window.kcUndoToast||function(){})("Offer deleted",()=>{ D.offers=prev; linked.forEach(l=>{ l.offerId=o.id; }); save(); render(); }); },
@@ -345,7 +350,7 @@ const click={
     const dueDate=new Date(t.getTime()+(isNaN(due)||due<0?7:due)*864e5).toISOString().slice(0,10);
     const rec={id:uid(),no,leadId:l.id,amount:a,cur:val("eaICur")||"USD",desc:d,date:today(),due:dueDate,paid:""};
     D.invoices.push(rec); save(); render(); showInvoice(rec.id);
-    if(!(D.profile&&(D.profile.pay||D.profile.link||D.profile.upi))) say("No payout details saved yet. Add them under Get paid so clients know where to pay");
+    
   },
   async copyReminder(b){
     const input=b.closest("details").querySelector("textarea");

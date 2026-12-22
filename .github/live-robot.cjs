@@ -15,13 +15,13 @@ const SIZES = [
   { name: "Android", width: 412, height: 915, mobile: true },
   { name: "Desktop", width: 1440, height: 900, mobile: false },
 ];
-const fails = [];
+const fails = [], skips = [];
 const fail = (what, detail) => { fails.push(what + (detail ? ": " + String(detail).slice(0, 300) : "")); console.log("FAIL " + what + (detail ? " — " + detail : "")); };
 const pass = what => console.log("PASS " + what);
 const noise = m => /sandboxed|ResizeObserver|webkit-masked-url/i.test(m);
 
 async function files() {
-  for (const f of ["", "index.html", "legacy.html", "sw.js", "manifest.webmanifest", "kc-errors.js", "account.js", "plans.js"]) {
+  for (const f of ["", "index.html", "legacy.html", "sw.js", "manifest.webmanifest", "kc-errors.js", "account.js", "plans.js", "kc-reports.js", "privacy.html", "support.html", "terms.html"]) {
     try { const r = await fetch(SITE + f, { cache: "no-store" }); r.ok ? pass("live file " + (f || "/")) : fail("live file " + (f || "/"), "HTTP " + r.status); }
     catch (e) { fail("live file " + (f || "/"), e.message); }
   }
@@ -34,7 +34,7 @@ async function server() {
     const r = await fetch(SERVER + "/ai", { method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json" },
       body: JSON.stringify({ provider: "kc", body: { messages: [{ role: "user", content: "Reply with one word: ready" }] } }) });
     const t = await r.text();
-    if (r.status === 429) pass("KC's own AI (daily robot tries used up, skipped)");
+    if (r.status === 429) { skips.push("AI response"); console.log("::warning::AI response skipped due to rate limit"); }
     else if (r.ok && /data:/.test(t) && /"content"/.test(t)) pass("KC's own AI answers");
     else fail("KC's own AI answers", "HTTP " + r.status + " " + t.slice(0, 160));
   } catch (e) { fail("KC's own AI answers", e.message); }
@@ -93,6 +93,6 @@ async function report() {
   await files(); await server();
   const browser = await chromium.launch(); try { await screens(browser); } finally { await browser.close(); }
   await report();
-  console.log(fails.length ? "\n" + fails.length + " problem(s) on the live site." : "\nLive site: everything works.");
+  console.log(fails.length ? "\n" + fails.length + " problem(s) on the live site." : skips.length ? "\nLive checks incomplete. Skipped "+skips.join(", ") : "\nAll monitored live checks passed.");
   process.exit(fails.length ? 1 : 0);
 })();

@@ -20,7 +20,7 @@ jobs:
       - name: Install browser test tools
         run: |
           npm install --no-save playwright@1.51.1 acorn eslint@9 globals@15
-          npx playwright install chromium
+          npx playwright install --with-deps chromium webkit
       - name: Owner decisions still hold (lock, name, payments, old phones)
         run: node .github/decisions-guard.cjs
       - name: Router and file-builder tests
@@ -33,6 +33,7 @@ jobs:
         run: |
           python3 -m http.server 8765 > /tmp/keychat-server.log 2>&1 &
           node .github/kc-launch-test.cjs
+          node .github/kc-account-ui.cjs
           node .github/keychat-check.cjs
       - name: Keep browser images of synthetic test sessions
         if: always()

@@ -153,6 +153,7 @@ const url = "http://127.0.0.1:8765/";
     assert.match(await preview.locator("a").getAttribute("href"),/^https:\/\/wa.me\/12025550145\?text=/);
     assert.ok(await preview.locator("body").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await page.locator("#eaResult iframe").scrollIntoViewIfNeeded();
+    assert.ok(await page.evaluate(()=>document.querySelector("#earnTabs button").getBoundingClientRect().bottom<=document.querySelector("#earnBody").getBoundingClientRect().top+1));
     await page.screenshot({path:"test-shots/listing.png"});
     const saved=page.waitForEvent("download");
     await action("downloadPack").click();
