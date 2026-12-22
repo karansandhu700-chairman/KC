@@ -20,8 +20,8 @@
   const user = () => window.kcAccount && window.kcAccount.user && window.kcAccount.user();
   async function request(action, data) {
     const me = user();
-    if (!me || !me.session) throw Error("Sign in to send a report.");
-    const body = Object.assign({action, session:me.session}, data);
+    if (action !== "reportContent" && (!me || !me.session)) throw Error("Sign in to send a report.");
+    const body = Object.assign({action, session:me && me.session || ""}, data);
     if (action === "reportContent" && window.kcIdem) body.idem = window.kcIdem(action, data);
     const res = await fetch(window.KC_CONFIG.accountsUrl, {method:"POST", body:JSON.stringify(body)});
     const result = await res.json();
@@ -57,7 +57,7 @@
       <option value="sexual">Sexual content</option><option value="misleading">Misleading</option>
       <option value="privacy">Privacy concern</option><option value="other">Other</option></select></label>
       <label>Optional details<textarea rows="3" name="details" maxlength="500" placeholder="Describe the issue without personal details"></textarea></label>
-      <p>KC receives the category, content type and any details you enter, linked to your account. No chat, images or files are attached.</p>
+      <p>KC receives the category, content type and any details you enter. If signed in, your account is linked to this report. No chat, images or files are attached.</p>
       <button type="submit">Send report</button>`;
     body.querySelector("select").focus();
     form.onsubmit = async event => {
@@ -72,7 +72,7 @@
         status.textContent = "Report received. Thank you.";
         close.textContent = "Done"; close.focus();
       } catch (_) {
-        status.textContent = "Report not sent. Check your connection and sign-in, then try again.";
+        status.textContent = "Report not sent. Check your connection and try again.";
         button.disabled = false;
       }
     };
@@ -107,6 +107,7 @@
       report(msg.querySelector(".genimg") ? "image" : msg.querySelector("video") ? "video" : msg.querySelector("[data-dl]") ? "file" : "text");
     }
   });
+  window.addEventListener("kc-signed-out",()=>document.querySelectorAll(".kc-report").forEach(el=>el.remove()));
   const observer = new MutationObserver(() => {
     const account = document.querySelector("#kcAccount.show .bd");
     if (!account || !user() || !user().owner || account.querySelector("#kcReviewReports")) return;

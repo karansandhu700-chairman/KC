@@ -42,6 +42,7 @@ ok(!(await call({...review,session:ann})).ok,'other customers cannot review cont
 ok((await call(review)).ok && !(await call({action:'contentReports',session:own})).rows.length && db.prepare("SELECT details FROM content_reports").get().details==='','review closes queue item and clears free text');
 r=await call({action:'deleteAccount',session:bo}); r=await call({action:'list',session:own}); ok(r.rows.length===2,'delete account removes row');
 ok(!db.prepare("SELECT 1 FROM content_reports").get(),'deletion removes content reports');
+ok((await call({...report,session:'',idem:'guest-report-123456'})).ok && db.prepare("SELECT user_id FROM content_reports").get().user_id==='', 'guests can report content without storing an account ID');
 // ---- email + password accounts ----
 r=await call({action:'signup',email:'Cara@Z.com',password:'short'}); ok(!r.ok&&/8 characters/.test(r.error),'short password refused');
 r=await call({action:'signup',email:'cara@z.com',password:'password123'}); ok(!r.ok&&/easy/.test(r.error),'easy password refused');

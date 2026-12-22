@@ -31,6 +31,7 @@ function money(n,cur){ try{ return new Intl.NumberFormat("en",{style:"currency",
 function num(v){ const n=Number(String(v==null?"":v).replace(/,/g,"").trim()); return isFinite(n)&&n>=0?n:NaN; }
 const offer=id=>D.offers.find(o=>o.id===id), lead=id=>D.leads.find(l=>l.id===id);
 const today=()=>new Date().toISOString().slice(0,10);
+const owner=()=>{ const u=window.kcAccount&&window.kcAccount.user&&window.kcAccount.user(); return !!(u&&u.owner&&u.session); };
 
 /* ---------- styles ---------- */
 const css=document.createElement("style");
@@ -45,7 +46,7 @@ css.textContent=`
 .ea-row .field{flex:1;min-width:110px}
 .ea-sec{font-size:12px;font-weight:700;color:var(--muted);margin:16px 0 8px}
 .ea-card textarea.field{min-height:64px;resize:vertical;font-family:inherit}
-.ea-tot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ea-tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ea-card{overflow-wrap:anywhere}.ea-card .field{box-sizing:border-box;max-width:100%}
 .ea-big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .ea-pill{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--muted)}
 .ea-pill.ok{color:var(--ok);border-color:var(--ok)}
@@ -80,7 +81,7 @@ nav.className="navitem"; nav.id="earnNav"; nav.type="button";
 nav.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.8-1.5-1.2-2.8-1.2-1.6 0-2.7.8-2.7 2 0 3 5.6 1.4 5.6 4.2 0 1.2-1.2 2-2.9 2-1.4 0-2.5-.5-3-1.4M12 6.5V8m0 8v1.5"/></svg>Earn';
 const agentNav=q("#agentNav");
 if(agentNav&&agentNav.parentNode) agentNav.parentNode.insertBefore(nav,agentNav.nextSibling);
-nav.onclick=()=>{ render(); sheet.classList.add("show"); try{ if(typeof closeSide==="function") closeSide(); }catch(e){} };
+nav.onclick=()=>{ if(!owner()) return; render(); sheet.classList.add("show"); try{ if(typeof closeSide==="function") closeSide(); }catch(e){} };
 
 /* ---------- views ---------- */
 function offerOptions(sel){ return '<option value="">No offer</option>'+D.offers.map(o=>`<option value="${esc(o.id)}"${o.id===sel?" selected":""}>${esc(o.name)}</option>`).join(""); }
@@ -156,6 +157,7 @@ function viewTotals(){
   const paid=D.invoices.filter(i=>i.paid), open=D.invoices.filter(i=>!i.paid);
   const sum=(arr)=>{ const m={}; arr.forEach(i=>{ m[i.cur]=(m[i.cur]||0)+i.amount; }); return m; };
   const fmt=m=>Object.keys(m).length?Object.keys(m).map(c=>`<div class="ea-big">${esc(money(m[c],c))}</div>`).join(""):`<div class="ea-big">0</div>`;
+  const overdue=open.filter(i=>i.due && i.due<today()).sort((a,b)=>a.due.localeCompare(b.due));
   const stageCount=STAGES.map(s=>`${s}: ${D.leads.filter(l=>l.stage===s).length}`).join(" · ");
   return `<div class="ea-tot">
     <div class="ea-card"><div class="ea-sub">Paid this month</div>${fmt(sum(paid.filter(i=>i.paid.slice(0,7)===ym)))}</div>
@@ -163,6 +165,17 @@ function viewTotals(){
     <div class="ea-card"><div class="ea-sub">Waiting to be paid</div>${fmt(sum(open))}</div>
     <div class="ea-card"><div class="ea-sub">Leads</div><div class="ea-big">${D.leads.length}</div></div></div>
     <p class="ea-note">${esc(stageCount)}</p>
+    <div class="ea-sec">Overdue invoices · ${overdue.length}</div>
+    ${overdue.length?`<div class="ea-card">${fmt(sum(overdue))}<p class="ea-note">Included in the unpaid balance. Check your bank before following up.</p></div>`:'<p class="ea-note">No overdue invoices.</p>'}
+    ${overdue.map(i=>{
+      const l=lead(i.leadId);
+      const message="Hello"+(l?" "+l.name:"")+", I’m following up on invoice "+i.no+" for "+money(i.amount,i.cur)+", due "+i.due+". Could you confirm when payment is expected? If already paid, please send the payment reference. Thank you.";
+      return `<div class="ea-card"><b>${esc(i.no)}</b><p class="ea-sub">${esc(l?l.name:"Deleted lead")} · ${esc(money(i.amount,i.cur))} · Due ${esc(i.due)}</p>
+        <details><summary style="padding:12px 0;cursor:pointer">Payment reminder</summary>
+        <textarea aria-label="Payment reminder" class="field" rows="5" style="width:100%">${esc(message)}</textarea>
+        <button class="btn ghost" data-act="copyReminder">Copy reminder</button></details>
+        <div class="ea-row"><button class="btn" data-act="viewInv" data-id="${esc(i.id)}">View invoice</button></div></div>`;
+    }).join("")}
     <p class="ea-note">Currencies are never added together, because rates change. Totals only count invoices you marked paid.</p>
     <div class="ea-sec">Backup</div><div class="ea-card"><div class="ea-row"><button class="btn ghost" data-act="export">Download backup</button><button class="btn ghost" data-act="import">Restore backup</button></div>
     <input type="file" id="eaImp" accept="application/json" hidden><p class="ea-note">Browser storage can be cleared. Download a backup now and then.</p></div>`;
@@ -256,13 +269,18 @@ const click={
     D.invoices.push(rec); save(); render(); showInvoice(rec.id);
     if(!(D.profile&&(D.profile.pay||D.profile.link||D.profile.upi))) say("No payout details saved yet. Add them under Get paid so clients know where to pay");
   },
+  async copyReminder(b){
+    const input=b.closest("details").querySelector("textarea");
+    try { await navigator.clipboard.writeText(input.value); say("Reminder copied"); }
+    catch(_){ input.focus(); input.select(); say("Select Copy to copy the reminder"); }
+  },
   viewInv(b){ showInvoice(b.dataset.id); },
-  paid(b){ const i=D.invoices.find(x=>x.id===b.dataset.id); if(!i) return; i.paid=i.paid?"":today(); const l=lead(i.leadId); if(l&&i.paid) l.stage="paid"; save(); render(); },
+  paid(b){ const i=D.invoices.find(x=>x.id===b.dataset.id); if(!i) return; i.paid=i.paid?"":today(); const l=lead(i.leadId); if(l){ if(i.paid) l.stage="paid"; else if(l.stage==="paid"&&!D.invoices.some(x=>x.leadId===l.id&&x.paid)) l.stage="won"; } save(); render(); },
   delInv(b){ const i=D.invoices.find(x=>x.id===b.dataset.id); if(!i) return; const prev=D.invoices.slice();
     D.invoices=prev.filter(x=>x.id!==i.id); save(); render();
     (window.kcUndoToast||function(){})("Invoice "+i.no+" deleted",()=>{ D.invoices=prev; save(); render(); }); },
   saveProfile(){ D.profile={name:val("eaPName"),pay:val("eaPPay"),link:val("eaPLink"),upi:val("eaPUpi"),tax:val("eaPTax"),cur:(D.profile||{}).cur}; if(save()) say("Details saved"); },
-  export(){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"})); a.download="keychat-earn-backup-"+today()+".json"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); },
+  export(){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"})); a.download="kc-earn-backup-"+today()+".json"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); },
   import(){ const f=q("#eaImp"); if(f) f.click(); }
 };
 const body=q("#earnBody");
@@ -282,5 +300,11 @@ body.addEventListener("change",e=>{
 body.addEventListener("input",e=>{ const t=e.target; if(t.dataset&&t.dataset.act==="draftText") drafts[t.dataset.id]=t.value; });
 q("#earnTabs").addEventListener("click",e=>{ const b=e.target.closest("[data-tab]"); if(b){ tab=b.dataset.tab; render(); } });
 
-window.kcEarn={open(){ nav.click(); },data:()=>D};
+window.addEventListener("kc-signed-out",()=>{
+  if(running && running.abort) running.abort();
+  sheet.classList.remove("show"); inv.classList.remove("show");
+  q("#earnBody").textContent="";
+  q("#earnInvFrame").srcdoc="";
+});
+window.kcEarn={open(){ if(owner()) nav.click(); },data:()=>owner()?D:null};
 })();

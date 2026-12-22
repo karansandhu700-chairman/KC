@@ -9,7 +9,7 @@ const url = "http://127.0.0.1:8765/";
       [320,640,false,false],[390,844,true,false],[412,915,true,false],
       [768,1024,false,true],[1440,900,false,false]
     ]) {
-      const page = await browser.newPage({viewport:{width,height}, locale:"en-IN",serviceWorkers:"block"});
+      const page = await browser.newPage({viewport:{width,height}, locale:"en-IN"});
       page.setDefaultTimeout(9000);
       const errors=[], calls=[];
       page.on("pageerror",e=>errors.push(e.message));
@@ -21,6 +21,7 @@ const url = "http://127.0.0.1:8765/";
         return route.fulfill({status:200,headers:{"Access-Control-Allow-Origin":"*"},json:{ok:true,card:true,proAI:false}});
       });
       await page.addInitScript(({native,width})=>{
+        if (window.top !== window) return;
         localStorage.setItem("kc_cookies","1");
         localStorage.setItem("kc-welcomed","1");
         localStorage.setItem("kc-account-v1",JSON.stringify({session:"fixture",email:"test@example.com",name:"Test",owner:false,ping:Date.now()}));
@@ -47,6 +48,7 @@ const url = "http://127.0.0.1:8765/";
         await page.locator('#plans [data-act="pay"]').click();
         assert.match(await page.innerText('#plans [data-act="revolut"]'),/2,999/);
       }
+      await page.screenshot({path:"test-shots/plans-"+width+".png"});
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2 && document.querySelector('#plansBody').scrollWidth<=document.querySelector('#plansBody').clientWidth+2),"horizontal overflow at "+width);
       await page.locator("#plans [data-close]").click();
       await page.evaluate(()=>{
@@ -64,6 +66,7 @@ const url = "http://127.0.0.1:8765/";
       assert.equal(calls.filter(c=>c.action==="reportContent").length,0);
       await flag.click();
       await page.locator(".kc-report textarea").fill("Check this answer");
+      await page.screenshot({path:"test-shots/report-"+width+".png"});
       await page.locator(".kc-report [type=submit]").click();
       await page.getByText("Report received. Thank you.").waitFor();
       const reports=calls.filter(c=>c.action==="reportContent");
@@ -75,5 +78,46 @@ const url = "http://127.0.0.1:8765/";
       console.log("PASS",width,native?"native web UI":"browser",legacy?"legacy":"modern","quota, draft, billing, report and layout");
       await page.close();
     }
+    // Fresh install, guest re-entry, then an owner fixture with mixed outstanding and paid work.
+    const page=await browser.newPage({viewport:{width:375,height:740},reducedMotion:"reduce"});
+    page.setDefaultTimeout(10000);
+    const errors=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    await page.route("https://**/*",route=>route.fulfill({status:200,headers:{"Access-Control-Allow-Origin":"*"},json:{ok:true,rows:[],claims:[]}}));
+    await page.addInitScript(()=>{if(top===window) localStorage.setItem("kc_cookies","1");});
+    await page.goto(url,{waitUntil:"domcontentloaded"});
+    await page.locator("#gIntro").click();
+    await page.locator("#gSkip").click();
+    assert.equal(await page.locator("#kcGate").count(),0);
+    assert.equal(await page.evaluate(()=>kcEarn.data()),null);
+    await page.locator("#menu").click();
+    await page.locator("#accountNav").click();
+    await page.locator("#gEmail").waitFor();
+    assert.equal(await page.locator("#gIntro").count(),0);
+    assert.equal(await page.locator("#gPw").getAttribute("autocomplete"),"current-password");
+    await page.locator("#gSkip").click();
+    await page.evaluate(()=>{
+      localStorage.setItem("kc-account-v1",JSON.stringify({session:"fixture",email:"owner@example.com",owner:true,ping:Date.now()}));
+      localStorage.setItem("kc-plan-v1",JSON.stringify({trialStart:"2025-01-01"}));
+      localStorage.setItem("kc-earn-v1",JSON.stringify({leads:[{id:"lead1",name:"Client fixture",stage:"won"}],invoices:[
+        {id:"open",no:"INV-001",leadId:"lead1",amount:2500,cur:"INR",date:"2025-02-10",due:"2025-02-17",paid:""},
+        {id:"paid",no:"INV-002",leadId:"lead1",amount:100,cur:"USD",date:"2025-02-10",due:"2025-02-17",paid:"2025-02-16"}
+      ]}));
+    });
+    await page.reload({waitUntil:"domcontentloaded"});
+    await page.locator("#menu").click();
+    await page.locator("#accountNav").click();
+    await page.locator("#kcOpenEarn").click();
+    await page.locator("#earnTabs [data-tab=totals]").click();
+    await page.getByText("Overdue invoices · 1").waitFor();
+    await page.locator("#earnBody summary").click();
+    const reminder=await page.locator("#earnBody details textarea").inputValue();
+    await page.screenshot({path:"test-shots/owner.png"});
+    assert.match(reminder,/INV-001/);
+    assert.match(reminder,/2,500/);
+    assert.doesNotMatch(reminder,/INV-002/);
+    assert.deepEqual(errors,[]);
+    console.log("PASS guest sign-in, owner access after trial, overdue invoice and editable reminder");
+    await page.close();
   } finally { await browser.close(); }
 })().catch(err=>{console.error(err);process.exitCode=1;});

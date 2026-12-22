@@ -32,7 +32,7 @@
       ],
       [
         "Reporting AI content",
-        "When you send a report, KC stores the category, content type, time and any details you enter with your account ID for review. Chat history and attachments are not included. Review clears the details. Deleting your account removes the reports."
+        "When you send a report, KC stores the category, content type, time and any details you enter for review. Signed-in reports include your account ID. Guest reports have no account ID. KC uses a daily network identifier to limit guest reports. Chat history and attachments are not included. Review clears the details. Deleting your account removes the reports."
       ],
       [
         "Usage limits",

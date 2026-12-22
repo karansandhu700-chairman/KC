@@ -82,8 +82,10 @@ export default {
     try { q = JSON.parse(await req.text() || "{}"); } catch { return out({ ok: false, error: "Bad request" }, 400); }
     const fn = ACTIONS[q.action];
     if (!fn) return out({ ok: false, error: "Unknown action" }, 400);
-    if (AUTH_ACTIONS.has(q.action)) await ipLimit(req, env);
-    try { return out(await idempotent(env, q.action, q, () => fn(q, env))); }
+    try {
+      if (AUTH_ACTIONS.has(q.action)) await ipLimit(req, env);
+      return out(await idempotent(env, q.action, q, () => fn(q, env, req)));
+    }
     catch (e) { return out({ ok: false, error: String(e && e.message || e) }); }
   }
 };
@@ -262,14 +264,16 @@ const ACTIONS = {
     else await env.DB.prepare("UPDATE users SET last_active=? WHERE id=?").bind(now(), u.id).run();
     return { ok: true, owner: isOwner(env, u.email) };
   },
-  async reportContent(q, env) {
-    const u = await session(env, q.session);
+  async reportContent(q, env, req) {
+    const u = q.session ? await session(env, q.session) : null;
+    const day=now().slice(0,10);
+    const who=u ? u.id : "guest:" + await sha(env.SECRET + day + (req.headers.get("CF-Connecting-IP") || "unknown"));
     if (!["text", "image", "video", "file"].includes(q.kind) ||
         !["unsafe", "abuse", "sexual", "misleading", "privacy", "other"].includes(q.reason) ||
         typeof q.details !== "string" || q.details.length > 500) throw new Error("Invalid content report.");
-    if (await bump(env, u.id, now().slice(0,10), "content-report") > 20) throw new Error("Daily report limit reached.");
+    if (await bump(env, who, day, "content-report") > 20) throw new Error("Daily report limit reached.");
     await env.DB.prepare("INSERT INTO content_reports(user_id,kind,reason,details,created_at) VALUES(?,?,?,?,?)")
-      .bind(u.id, q.kind, q.reason, q.details.trim(), Date.now()).run();
+      .bind(u ? u.id : "", q.kind, q.reason, q.details.trim(), Date.now()).run();
     return { ok: true };
   },
   async contentReports(q, env) {

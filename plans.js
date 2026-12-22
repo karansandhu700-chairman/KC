@@ -286,7 +286,14 @@ q("#plansBody").addEventListener("click",async e=>{
     return;
   }
   if(t.dataset.pick){ PICK=t.dataset.pick; render(); return; }
-  if(t.dataset.act==="pay"){ PAYING=true; cardCheck(); render(); return; }
+  if(t.dataset.act==="pay"){
+    const me=accounts().me;
+    if(!me||!me.session){
+      if(window.kcAccount && window.kcAccount.open) window.kcAccount.open();
+      else say(tr("Sign in before paying."));
+      return;
+    }
+    PAYING=true; cardCheck(); render(); return; }
   if(t.dataset.act==="card"||t.dataset.act==="manage"){
     const a=accounts(); if(!a.me||!a.me.session){ say("Sign in so Pro turns on for your account"); try{ window.kcAccount&&window.kcAccount.open&&window.kcAccount.open(); }catch(_){} return; }
     t.disabled=true; const was=t.textContent; t.textContent=tr("Opening the secure payment page…");
@@ -332,6 +339,7 @@ let fetching=false;
 async function pickUpLicence(tries){
   if(fetching) return; const a=accounts(); if(!a.url||!a.me||!a.me.session) return; fetching=true;
   try{ for(let i=0;i<(tries||1);i++){ const j=await srv("getLicence");
+      if(!accounts().me || accounts().me.session!==a.me.session) break;
       if(j&&j.ok&&j.code&&j.code!==D.lic){ const p=await verify(j.code); if(p&&!p.expired&&(!D.licUntil||(p.x||"9999")>D.licUntil||!D.pro)){ await activateCode(j.code); say("Pro is on. Thank you"); try{ localStorage.removeItem("kc-card-pending"); }catch(_){} break; } }
       if(i<(tries||1)-1) await new Promise(r=>setTimeout(r,4000)); } }catch(_){}
   fetching=false; }
@@ -339,7 +347,7 @@ function cardFollowUp(){
   if(/[?&]paid=0\b/.test(location.search)){ try{localStorage.removeItem("kc-card-pending");}catch(_){} return; }
   let pend=0; try{ pend=Number(localStorage.getItem("kc-card-pending")||0); }catch(_){}
   if(/[?&]paid=1\b/.test(location.search)||(pend&&Date.now()-pend<36e5)){ pickUpLicence(15); return; }
-  if(D.lic&&D.licUntil&&daysLeft()<=7) pickUpLicence(1); }
+  if(!D.lic||(D.licUntil&&daysLeft()<=7)) pickUpLicence(1); }
 /* Revolut is paid by hand each time, so KC reminds the customer once a day in the last 3 days (not when a card
    subscription renews by itself). */
 async function renewReminder(){
@@ -350,18 +358,34 @@ async function renewReminder(){
   try{ const a=accounts(); if(a.url&&a.me&&a.me.session){ const j=await srv("subscription"); if(j&&j.sub&&/active|trialing/.test(j.sub.status||"")) return; } }catch(_){}
   try{ localStorage.setItem("kc-renew-said",today); }catch(_){}
   say(d<=0?tr("Your Pro ends today. Open Plans to renew."):tr("Your Pro ends in {1} day(s). Open Plans to renew.",d)); }
+window.addEventListener("kc-signed-in",()=>{
+  if(sheet.classList.contains("show")) open();
+  pickUpLicence(1);
+});
+window.addEventListener("kc-signed-out",()=>{
+  sheet.classList.remove("show");
+  SUB=null; PAYING=false;
+  try{ ["kc-pay-pending","kc-card-pending"].forEach(k=>localStorage.removeItem(k)); }catch(_){}
+  if(D.lic && D.licFor && D.licFor.indexOf("@")>=0){
+    delete D.lic; D.pro=false; D.sync=false; D.licFor=""; D.licUntil=""; D.licYear=false; save();
+  }
+});
 setTimeout(cardFollowUp,2500); setTimeout(renewReminder,9000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) cardFollowUp(); });
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) autoClaim(); });
 setTimeout(autoClaim,3000);
 q("#plansBody").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="plCode"){ const b=q('[data-act="code"]'); if(b) b.click(); } });
 
-/* Pro features: the Earn desk and Studio open only with a licence. Capture phase, so this runs
-   before the handlers that open them. */
+/* The local Earn desk belongs to the owner. A customer Pro plan grants access to Studio only. */
 document.addEventListener("click",e=>{
   const earn=e.target.closest("#earnNav");
   const studio=e.target.closest('a[href*="kc29-studio.html"]');
-  if((earn&&!has("earn"))||(studio&&!has("studio"))){ e.preventDefault(); e.stopImmediatePropagation(); need(earn?"earn":"studio"); }
+  if(earn){
+    const me=accounts().me;
+    if(!(me && me.owner && me.session)){ e.preventDefault(); e.stopImmediatePropagation(); }
+    return;
+  }
+  if(studio&&!has("studio")){ e.preventDefault(); e.stopImmediatePropagation(); need("studio"); }
 },true);
 
 /* Studio sends unlicensed visitors here with #plans. */
