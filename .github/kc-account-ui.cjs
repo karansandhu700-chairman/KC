@@ -7,7 +7,7 @@ async function exercise(engine, width, theme) {
   const label = engine.name()+"-"+width;
   try {
     const page = await browser.newPage({viewport:{width,height:740},isMobile:true,hasTouch:true,
-      reducedMotion:"reduce", locale:"en-IN",serviceWorkers:"block"});
+      reducedMotion:"reduce", locale:"en-IN"});
     const errors=[], actions=[];
     page.setDefaultTimeout(12000);
     page.on("pageerror", e=>errors.push(e.message));
@@ -25,6 +25,7 @@ async function exercise(engine, width, theme) {
       return route.fulfill({json,headers:{"Access-Control-Allow-Origin":"*"}});
     });
     await page.addInitScript(theme=>{
+      if (window.top !== window) return;
       localStorage.setItem("kc_cookies","1"); localStorage.setItem("kc-bg",theme);
       localStorage.setItem("kc-welcomed","1");
     },theme);
