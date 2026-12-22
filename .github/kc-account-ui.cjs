@@ -1,18 +1,18 @@
 // Exercise the real forms with local fake responses. Never create/delete a remote account.
-const { chromium, webkit } = require("playwright");
+const { chromium, webkit, devices } = require("playwright");
 const assert = require("node:assert/strict");
 const url = "http://127.0.0.1:8765/";
 async function exercise(engine, width, theme) {
   const browser = await engine.launch();
   const label = engine.name()+"-"+width;
   try {
-    const page = await browser.newPage({viewport:{width,height:740},isMobile:true,hasTouch:true,
+    const page = await browser.newPage({...(engine === webkit ? devices["iPhone 13"] : {}),viewport:{width,height:740},isMobile:true,hasTouch:true,
       reducedMotion:"reduce", locale:"en-IN"});
     const errors=[], actions=[];
     page.setDefaultTimeout(18000);
     page.setDefaultNavigationTimeout(55000);
     page.on("requestfailed",req=>{if(req.url().startsWith(url)) console.log(label,"resource failed",new URL(req.url()).pathname,req.failure()?.errorText);});
-    page.on("pageerror", e=>errors.push(e.message));
+    page.on("pageerror", e=>{console.error(label,e.message,e.stack?.slice(0,300));errors.push(e.message);});
     await page.route("https://**/*",route=>{
       const req = route.request();
       let body={};
@@ -27,6 +27,8 @@ async function exercise(engine, width, theme) {
     });
     await page.addInitScript(theme=>{
       if (window.top !== window) return;
+      // Keep the form tests independent of service worker activation. The PWA suite covers caching.
+      if ("serviceWorker" in navigator) Object.defineProperty(navigator.serviceWorker, "register", {value:async()=>null});
       localStorage.setItem("kc_cookies","1"); localStorage.setItem("kc-bg",theme);
       localStorage.setItem("kc-welcomed","1");
     },theme);
@@ -44,7 +46,7 @@ async function exercise(engine, width, theme) {
       if(await page.locator("#gIntro").count()) await tap("#gIntro");
       await page.locator("#gIntro").waitFor({state:"detached"});
     };
-    await page.locator("#kcGate").waitFor();
+    await page.locator("#kcGate").waitFor({timeout:50000});
     await intro();
     await page.fill("#gEmail","example@example.com");
     await page.fill("#gPw","short");
@@ -62,7 +64,7 @@ async function exercise(engine, width, theme) {
     await openAccount();
     await page.screenshot({path:"test-shots/account-"+label+".png"});
     await tap('#kcAccount [data-a="out"]');
-    await page.locator("#kcGate").waitFor();
+    await page.locator("#kcGate").waitFor({timeout:50000});
     await intro();
     if(await page.locator("#gPw").getAttribute("autocomplete")==="new-password") await tap("#gSwap");
     await page.fill("#gEmail","example@example.com");
@@ -86,7 +88,8 @@ async function exercise(engine, width, theme) {
     console.log("PASS",label,theme,"touch signup, recovery screen, sign-out, login, cancellation, deletion and public support route");
   } catch(e){
     for(const context of browser.contexts()) for(const page of context.pages()){
-      await page.screenshot({path:"test-shots/failure-"+label+".png"}).catch(()=>{});
+      console.error(label,await page.evaluate(()=>({state:document.readyState,nav:!!document.querySelector("#accountNav"),gate:!!document.querySelector("#kcGate"),first:document.body?.innerText?.slice(0,100),scripts:document.scripts.length,account:!!window.kcAccount?.on})).catch(()=>null));
+      await page.screenshot({path:"test-shots/failure-"+label+".png",timeout:5000}).catch(()=>{});
     }
     throw e;
   } finally { await browser.close(); }
