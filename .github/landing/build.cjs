@@ -2,7 +2,7 @@
    Run: node .github/landing/build.cjs   Pages are plain HTML with no script, so they load fast
    and search engines read every word. Each page's button opens KC in that language. */
 const fs=require("fs"), path=require("path");
-const ROOT=path.join(__dirname,"..",".."), BASE="https://karansandhu700-chairman.github.io/key-chat/";
+const ROOT=path.join(__dirname,"..",".."), BASE="https://karansandhu700-chairman.github.io/KC/";
 const P=JSON.parse(fs.readFileSync(path.join(__dirname,"pages.json"),"utf8"));
 const RTL={ar:1,ur:1};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -60,6 +60,9 @@ const today=new Date().toISOString().slice(0,10);
 fs.writeFileSync(path.join(ROOT,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 <url><loc>${BASE}</loc><lastmod>${today}</lastmod></url>
+<url><loc>${BASE}privacy.html</loc><lastmod>${today}</lastmod></url>
+<url><loc>${BASE}terms.html</loc><lastmod>${today}</lastmod></url>
+<url><loc>${BASE}offers.html</loc><lastmod>${today}</lastmod></url>
 ${codes.map(c=>`<url><loc>${BASE}${c}/</loc><lastmod>${today}</lastmod>${codes.map(k=>`<xhtml:link rel="alternate" hreflang="${k}" href="${BASE}${k}/"/>`).join("")}</url>`).join("\n")}
 <url><loc>${BASE}download.html</loc><lastmod>${today}</lastmod></url>
 </urlset>

@@ -8020,7 +8020,7 @@ a {
   color: #3b82f6;
 }
 </style></head>
-<body><h1>${title}</h1>${msgs}<div class="foot">Shared from <a href="https://karansandhu700-chairman.github.io/key-chat/">KC</a></div></body></html>`;
+<body><h1>${title}</h1>${msgs}<div class="foot">Shared from <a href="https://karansandhu700-chairman.github.io/KC/">KC</a></div></body></html>`;
   const blob = new Blob([html], { type: "text/html" });
   const f = new File([blob], (c.title || "chat").replace(/[^a-z0-9]+/gi, "-").slice(0, 60) + ".html", { type: "text/html" });
   if ((_a2 = navigator.canShare) == null ? void 0 : _a2.call(navigator, { files: [f] })) {
@@ -8374,7 +8374,7 @@ $("#openSettings").onclick = () => {
   closeSide();
 };
 $("#shareKC").onclick = async () => {
-  const shareData = { title: "KC \u2014 Free AI Assistant", text: "Free AI assistant with 40+ models, 15 agents, and file creation, for chat and code on any phone.", url: "https://karansandhu700-chairman.github.io/key-chat/" };
+  const shareData = { title: "KC \u2014 Free AI Assistant", text: "Free AI assistant with 40+ models, 15 agents, and file creation, for chat and code on any phone.", url: "https://karansandhu700-chairman.github.io/KC/" };
   try {
     if (navigator.share) await navigator.share(shareData);
     else {

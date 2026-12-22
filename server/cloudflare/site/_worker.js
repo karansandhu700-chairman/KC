@@ -1,9 +1,10 @@
 /* KC on Cloudflare Pages: serves the app at the root of its own address.
-   Every request is read from the GitHub Pages copy (karansandhu700-chairman.github.io/key-chat),
+   Every request is read from the GitHub Pages copy (karansandhu700-chairman.github.io/KC),
    so each push to main is live here too, with nothing to redeploy.
    It also answers /.well-known/assetlinks.json, which lets the Android app open full screen. */
 const ORIGIN = "https://karansandhu700-chairman.github.io";
-const BASE = "/key-chat";
+const BASE = "/KC";
+const OLD = "/key-chat"; /* the repo's name before the rename: those links are redirected, not served */
 const ASSETLINKS = [{
   relation: ["delegate_permission/common.handle_all_urls"],
   target: { namespace: "android_app", package_name: "com.keychat.kc",
@@ -17,13 +18,13 @@ export default {
     if (url.pathname === "/.well-known/assetlinks.json")
       return new Response(JSON.stringify(ASSETLINKS), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" } });
     if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
-    if (url.pathname === BASE || url.pathname.startsWith(BASE + "/"))   /* old /key-chat/... links */
-      return Response.redirect(url.origin + (url.pathname.slice(BASE.length) || "/") + url.search, 301);
+    if (url.pathname === OLD || url.pathname.startsWith(OLD + "/"))   /* old /key-chat/... links */
+      return Response.redirect(url.origin + (url.pathname.slice(OLD.length) || "/") + url.search, 301);
     const up = await fetch(ORIGIN + BASE + url.pathname + url.search, { method: req.method, redirect: "manual", cf: { cacheTtl: 120, cacheEverything: true } });
     const h = new Headers(up.headers);
     ["x-github-request-id", "x-fastly-request-id", "x-served-by", "x-cache", "x-cache-hits", "x-timer", "via", "x-proxy-cache"].forEach(k => h.delete(k));
     const loc = h.get("Location");
-    if (loc) h.set("Location", loc.replace(ORIGIN + BASE, url.origin).replace(/^\/key-chat/, ""));
+    if (loc) h.set("Location", loc.replace(ORIGIN + BASE, url.origin).replace(new RegExp("^" + BASE), ""));
     if (up.status === 404) {
       const nf = await fetch(ORIGIN + BASE + "/404.html");
       if (nf.ok) return new Response(fix(await nf.text(), url.origin), { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } });

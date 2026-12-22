@@ -2642,7 +2642,7 @@ h1{font-size:20px;margin-bottom:16px;color:#fff}.user{background:#1a2332;border-
 .ai{background:#1a1a1a;border-radius:14px;padding:12px 16px;margin:8px 0;border-left:3px solid #8b5cf6}
 pre{background:#111;padding:10px;border-radius:8px;overflow-x:auto;font-size:13px}code{font-size:13px}
 img{margin:8px 0}.foot{text-align:center;margin-top:24px;color:#666;font-size:12px}a{color:#3b82f6}</style></head>
-<body><h1>${title}</h1>${msgs}<div class="foot">Shared from <a href="https://karansandhu700-chairman.github.io/key-chat/">KC</a></div></body></html>`;
+<body><h1>${title}</h1>${msgs}<div class="foot">Shared from <a href="https://karansandhu700-chairman.github.io/KC/">KC</a></div></body></html>`;
   const blob=new Blob([html],{type:"text/html"});
   const f=new File([blob],(c.title||"chat").replace(/[^a-z0-9]+/gi,"-").slice(0,60)+".html",{type:"text/html"});
   if(navigator.canShare?.({files:[f]})){ navigator.share({files:[f],title:title}); }
@@ -2816,7 +2816,7 @@ document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{ i
 document.addEventListener("keydown",e=>{ if(e.key!=="Escape"||document.querySelector(".popm")) return; const s=[...document.querySelectorAll(".sheet.show")].filter(x=>!["lock","recov","approve"].includes(x.id)).pop(); if(!s) return; (s.querySelector("[data-close]")||s).click(); e.stopImmediatePropagation(); });
 $("#openSettings").onclick=()=>{ renderSettings(); openSheet("#settings"); closeSide(); };
 $("#shareKC").onclick=async()=>{
-  const shareData={title:"KC — Free AI Assistant",text:"Free AI assistant with 40+ models, 15 agents, and file creation, for chat and code on any phone.",url:"https://karansandhu700-chairman.github.io/key-chat/"};
+  const shareData={title:"KC — Free AI Assistant",text:"Free AI assistant with 40+ models, 15 agents, and file creation, for chat and code on any phone.",url:"https://karansandhu700-chairman.github.io/KC/"};
   try{ if(navigator.share) await navigator.share(shareData); else{ await navigator.clipboard.writeText("KC — Free AI assistant: "+shareData.url); toast("Link copied"); } }
   catch(e){ if(e&&e.name==="AbortError") return; try{ await navigator.clipboard.writeText("KC — Free AI assistant: "+shareData.url); toast("Link copied"); }catch(_){ toast(shareData.url); } }
 };

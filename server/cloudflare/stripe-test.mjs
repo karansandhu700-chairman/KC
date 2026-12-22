@@ -27,7 +27,7 @@ r=await call({action:'checkout',session:ses,plan:'month',cur:'inr',origin:ORIGIN
 ok(r.ok&&/checkout\.stripe\.com/.test(r.url),'checkout returns a Stripe payment page');
 ok(p.get('mode')==='subscription'&&p.get('line_items[0][price_data][recurring][interval]')==='month','monthly plan is a real monthly subscription (renews by itself)');
 ok(p.get('line_items[0][price_data][currency]')==='inr'&&p.get('line_items[0][price_data][unit_amount]')==='29900','price is ₹299 in rupees');
-ok(p.get('success_url')===ORIGIN+'/key-chat/?paid=1'&&p.get('metadata[email]')==='buyer@x.com','returns to the app and carries the buyer email');
+ok(p.get('success_url')===ORIGIN+'/KC/?paid=1'&&p.get('metadata[email]')==='buyer@x.com','returns to the app and carries the buyer email');
 ok(sent.at(-1).auth==='Basic '+btoa('sk_test_abc:'),'uses the owner\'s Stripe key, so money goes to the owner\'s Stripe account');
 await call({action:'checkout',session:ses,plan:'year',origin:'https://evil.example'}); const p2=sent.at(-1).p;
 ok(p2.get('line_items[0][price_data][recurring][interval]')==='year'&&p2.get('line_items[0][price_data][unit_amount]')==='4900','yearly plan: $49 a year');

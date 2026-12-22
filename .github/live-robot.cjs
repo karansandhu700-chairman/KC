@@ -4,7 +4,7 @@
 // error list, so it shows under App errors in the owner menu.
 // Run by hand: node .github/live-robot.cjs   (needs: npm i playwright && npx playwright install chromium)
 const { chromium } = require("playwright");
-const SITE = process.env.KC_SITE || "https://karansandhu700-chairman.github.io/key-chat/";
+const SITE = process.env.KC_SITE || "https://karansandhu700-chairman.github.io/KC/";
 const ORIGIN = new URL(SITE).origin;
 const fs = require("fs");
 const cfg = fs.readFileSync(require("path").join(__dirname, "..", "kc-config.js"), "utf8");

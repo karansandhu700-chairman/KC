@@ -278,8 +278,11 @@ const ACTIONS = {
   async list(q, env) {
     const u = await session(env, q.session);
     if (!isOwner(env, u.email)) throw new Error("Only the owner can see customers.");
-    const { results } = await env.DB.prepare("SELECT email,name,country,lang,tz,created_at,last_active,plan,pro_until,signin,status FROM users ORDER BY created_at DESC").all();
-    return { ok: true, head: HEAD, rows: results.map(rowOf) };
+    /* One page at a time (100 by default, 200 at most). An unpaged list pulls every customer into memory on each open. */
+    const limit = Math.min(Math.max(parseInt(q.limit, 10) || 100, 1), 200), offset = Math.max(parseInt(q.offset, 10) || 0, 0);
+    const { results } = await env.DB.prepare("SELECT email,name,country,lang,tz,created_at,last_active,plan,pro_until,signin,status FROM users ORDER BY created_at DESC LIMIT ? OFFSET ?").bind(limit, offset).all();
+    const c = await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN plan LIKE 'Pro%' THEN 1 ELSE 0 END) AS pro FROM users").first();
+    return { ok: true, head: HEAD, rows: results.map(rowOf), total: Number(c && c.total) || 0, pro: Number(c && c.pro) || 0 };
   },
   async pdf(q, env) {
     const u = await session(env, q.session);
@@ -412,7 +415,7 @@ const ACTIONS = {
     const amount = PRICES[plan][currency];
     const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
     const origin = allowed.includes(String(q.origin || "")) ? String(q.origin) : (allowed[0] || "https://karansandhu700-chairman.github.io");
-    const back = origin.replace(/\/$/, "") + (/github\.io$/.test(origin) ? "/key-chat/" : "/");
+    const back = origin.replace(/\/$/, "") + (/github\.io$/.test(origin) ? "/KC/" : "/");
     const params = new URLSearchParams();
     params.set("mode", "subscription");
     params.set("success_url", back + "?paid=1");
@@ -440,7 +443,7 @@ const ACTIONS = {
     if (!sub?.customer) throw new Error("There is no card subscription on this account.");
     const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
     const origin = allowed.includes(String(q.origin || "")) ? String(q.origin) : (allowed[0] || "https://karansandhu700-chairman.github.io");
-    const params = new URLSearchParams({ customer: sub.customer, return_url: origin.replace(/\/$/, "") + (/github\.io$/.test(origin) ? "/key-chat/" : "/") });
+    const params = new URLSearchParams({ customer: sub.customer, return_url: origin.replace(/\/$/, "") + (/github\.io$/.test(origin) ? "/KC/" : "/") });
     const j = await stripe(env, "/v1/billing_portal/sessions", params);
     return { ok: true, url: j.url };
   },
@@ -752,7 +755,7 @@ async function readPage(req, env, corsHeaders) {
   let res, cur = u;
   for (let hop = 0; hop < 4; hop++) {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
-    try { res = await fetch(cur.href, { redirect: "manual", signal: ctl.signal, headers: { "User-Agent": "KC-reader/1.0 (+https://karansandhu700-chairman.github.io/key-chat/)", "Accept": "text/html,text/plain;q=0.9" } }); }
+    try { res = await fetch(cur.href, { redirect: "manual", signal: ctl.signal, headers: { "User-Agent": "KC-reader/1.0 (+https://karansandhu700-chairman.github.io/KC/)", "Accept": "text/html,text/plain;q=0.9" } }); }
     catch (e) { return out({ ok: false, error: "That page did not answer in time." }, 504); }
     finally { clearTimeout(to); }
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {

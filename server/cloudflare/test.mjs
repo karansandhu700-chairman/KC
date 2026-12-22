@@ -21,6 +21,9 @@ r=await call({action:'verifyCode',email:'bo@y.com',code,name:'Bo',country:'India
 r=await call({action:'verifyCode',email:'bo@y.com',code}); ok(!r.ok,'code cannot be reused');
 r=await call({action:'ping',session:ann,plan:'year',until:'2099-01-06'}); ok(r.ok,'ping');
 r=await call({action:'list',session:own}); ok(r.ok&&r.rows.length===3&&r.rows.find(x=>x[0]==='ann@x.com')[7]==='Free','saying "I have Pro" without a real licence does not give Pro');
+r=await call({action:'list',session:own,limit:2,offset:0}); ok(r.ok&&r.rows.length===2&&r.total===3&&r.pro===0,'owner list is paged: first 2 of 3 customers, true total');
+r=await call({action:'list',session:own,limit:2,offset:2}); ok(r.ok&&r.rows.length===1&&r.total===3,'owner list: the last page has the remaining customer');
+r=await call({action:'list',session:own,limit:9999}); ok(r.ok&&r.rows.length===3,'owner list: a huge limit is capped, not refused');
 r=await call({action:'pdf',session:own}); ok(r.ok&&atob(r.base64).startsWith('%PDF'),'owner pdf'); fs.writeFileSync('/tmp/kc-customers-test.pdf',Buffer.from(r.base64,'base64'));
 r=await call({action:'syncPut',session:ann,k:'resume',v:'{"name":"Ann"}'}); ok(r.ok,'sync put');
 r=await call({action:'syncGet',session:ann}); ok(r.ok&&r.items[0].v.includes('Ann'),'sync get same account');

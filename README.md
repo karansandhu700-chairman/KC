@@ -8,7 +8,7 @@ provider you choose, and it works. Your key stays in your browser and talks to
 the provider directly. KC never sits in the middle and never adds a charge
 on top.
 
-Live at <https://karansandhu700-chairman.github.io/key-chat/> — on iPhone, open
+Live at <https://karansandhu700-chairman.github.io/KC/> — on iPhone, open
 it in Safari and use Share → Add to Home Screen.
 
 ## Why bring your own key
@@ -60,7 +60,7 @@ Indonesian, Turkish, Russian, Urdu, Bengali, Chinese and Japanese (Arabic and
 Urdu right to left). They follow the phone's language, or the language button
 on the home and welcome screens.
 
-KC in your language: [English](https://karansandhu700-chairman.github.io/key-chat/en/) · [العربية](https://karansandhu700-chairman.github.io/key-chat/ar/) · [Español](https://karansandhu700-chairman.github.io/key-chat/es/) · [हिन्दी](https://karansandhu700-chairman.github.io/key-chat/hi/) · [Français](https://karansandhu700-chairman.github.io/key-chat/fr/) · [Português](https://karansandhu700-chairman.github.io/key-chat/pt/) · [Deutsch](https://karansandhu700-chairman.github.io/key-chat/de/) · [Bahasa Indonesia](https://karansandhu700-chairman.github.io/key-chat/id/) · [Türkçe](https://karansandhu700-chairman.github.io/key-chat/tr/) · [Русский](https://karansandhu700-chairman.github.io/key-chat/ru/) · [اردو](https://karansandhu700-chairman.github.io/key-chat/ur/) · [বাংলা](https://karansandhu700-chairman.github.io/key-chat/bn/) · [中文](https://karansandhu700-chairman.github.io/key-chat/zh/) · [日本語](https://karansandhu700-chairman.github.io/key-chat/ja/) Voice typing listens in the chosen language,
+KC in your language: [English](https://karansandhu700-chairman.github.io/KC/en/) · [العربية](https://karansandhu700-chairman.github.io/KC/ar/) · [Español](https://karansandhu700-chairman.github.io/KC/es/) · [हिन्दी](https://karansandhu700-chairman.github.io/KC/hi/) · [Français](https://karansandhu700-chairman.github.io/KC/fr/) · [Português](https://karansandhu700-chairman.github.io/KC/pt/) · [Deutsch](https://karansandhu700-chairman.github.io/KC/de/) · [Bahasa Indonesia](https://karansandhu700-chairman.github.io/KC/id/) · [Türkçe](https://karansandhu700-chairman.github.io/KC/tr/) · [Русский](https://karansandhu700-chairman.github.io/KC/ru/) · [اردو](https://karansandhu700-chairman.github.io/KC/ur/) · [বাংলা](https://karansandhu700-chairman.github.io/KC/bn/) · [中文](https://karansandhu700-chairman.github.io/KC/zh/) · [日本語](https://karansandhu700-chairman.github.io/KC/ja/) Voice typing listens in the chosen language,
 and read-aloud picks a voice for the language of the text.
 Plans show prices in USD, EUR, GBP, INR or AED. Word files written in Arabic,
 Urdu, Persian or Hebrew run right to left.

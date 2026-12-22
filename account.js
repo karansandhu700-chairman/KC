@@ -353,16 +353,20 @@ async function openCustomers(){
   catch(err){ if(!LAST.list) bd.innerHTML=`<p>${esc(err.message)}</p>`; else say(err.message); }
 }
 function drawCustomers(bd,j){
-    const pc=Math.max(j.head.indexOf("Plan"),0), pro=j.rows.filter(r=>/^Pro/.test(r[pc]||"")).length;
-    bd.innerHTML=`<div class="row" style="gap:24px"><div><div class="stat">${j.rows.length}</div>${tr("customers")}</div><div><div class="stat">${pro}</div>${tr("on Pro")}</div></div>
+    const pc=Math.max(j.head.indexOf("Plan"),0);
+    const total=j.total!=null?j.total:j.rows.length, pro=j.pro!=null?j.pro:j.rows.filter(r=>/^Pro/.test(r[pc]||"")).length, more=j.rows.length<total;
+    bd.innerHTML=`<div class="row" style="gap:24px"><div><div class="stat">${total}</div>${tr("customers")}</div><div><div class="stat">${pro}</div>${tr("on Pro")}</div></div>
       <div class="row"><button class="btn" data-a="pdf">${tr("Download PDF")}</button></div>
-      <div style="overflow:auto"><table><thead><tr>${j.head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${j.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      <div style="overflow:auto"><table><thead><tr>${j.head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${j.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      ${more?`<div class="row"><button class="btn ghost" data-a="more">${tr("Show more")} (${j.rows.length} / ${total})</button></div>`:""}`;
     q("[data-a=pdf]",bd).onclick=async()=>{
       try{ say(tr("Making the PDF…")); const p=await call("pdf",{session:A.session});
         const bin=atob(p.base64), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
         const url=URL.createObjectURL(new Blob([u8],{type:"application/pdf"}));
         const a=document.createElement("a"); a.href=url; a.download=p.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
       }catch(err){ say(err.message); } };
+    const mb=q("[data-a=more]",bd);
+    if(mb) mb.onclick=async()=>{ mb.disabled=true; try{ const p=await call("list",{session:A.session,offset:j.rows.length}); j.rows=j.rows.concat(p.rows); j.total=p.rows.length?p.total:j.rows.length; j.pro=p.pro; drawCustomers(bd,j); }catch(err){ mb.disabled=false; say(err.message); } };
 }
 async function openErrors(status){
   status=status==="fixed"?"fixed":"open"; fresh();

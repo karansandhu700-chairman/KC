@@ -91,7 +91,7 @@ Everything is in `mobile/store/`:
 - `feature-graphic.png` 1024×500 (Google Play)
 - App icon: `mobile/assets/icon.png` (1024×1024, no transparency)
 
-Privacy policy URL: https://karansandhu700-chairman.github.io/key-chat/privacy.html
+Privacy policy URL: https://karansandhu700-chairman.github.io/KC/privacy.html
 
 Also fill in, in the store consoles: Apple's App Privacy questions and Google's Data safety form (use the
 privacy policy sections), the age rating questionnaire, and a demo login for App Review.

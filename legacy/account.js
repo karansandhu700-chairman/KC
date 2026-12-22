@@ -614,10 +614,12 @@ async function create(idea) {
     }
   }
   function drawCustomers(bd, j) {
-    const pc = Math.max(j.head.indexOf("Plan"), 0), pro = j.rows.filter((r) => /^Pro/.test(r[pc] || "")).length;
-    bd.innerHTML = `<div class="row" style="gap:24px"><div><div class="stat">${j.rows.length}</div>${tr("customers")}</div><div><div class="stat">${pro}</div>${tr("on Pro")}</div></div>
+    const pc = Math.max(j.head.indexOf("Plan"), 0);
+    const total = j.total != null ? j.total : j.rows.length, pro = j.pro != null ? j.pro : j.rows.filter((r) => /^Pro/.test(r[pc] || "")).length, more = j.rows.length < total;
+    bd.innerHTML = `<div class="row" style="gap:24px"><div><div class="stat">${total}</div>${tr("customers")}</div><div><div class="stat">${pro}</div>${tr("on Pro")}</div></div>
       <div class="row"><button class="btn" data-a="pdf">${tr("Download PDF")}</button></div>
-      <div style="overflow:auto"><table><thead><tr>${j.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${j.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      <div style="overflow:auto"><table><thead><tr>${j.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${j.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      ${more ? `<div class="row"><button class="btn ghost" data-a="more">${tr("Show more")} (${j.rows.length} / ${total})</button></div>` : ""}`;
     q("[data-a=pdf]", bd).onclick = async () => {
       try {
         say(tr("Making the PDF\u2026"));
@@ -633,6 +635,20 @@ async function create(idea) {
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4e3);
       } catch (err) {
+        say(err.message);
+      }
+    };
+    const mb = q("[data-a=more]", bd);
+    if (mb) mb.onclick = async () => {
+      mb.disabled = true;
+      try {
+        const p = await call("list", { session: A.session, offset: j.rows.length });
+        j.rows = j.rows.concat(p.rows);
+        j.total = p.rows.length ? p.total : j.rows.length;
+        j.pro = p.pro;
+        drawCustomers(bd, j);
+      } catch (err) {
+        mb.disabled = false;
         say(err.message);
       }
     };
