@@ -72,14 +72,25 @@ jobs:
             fi
           fi
           sdkmanager --sdk_root="$ANDROID_HOME" "system-images;android-35;google_apis;x86_64" "emulator"
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -d pixel_6 -n kcqa -k "system-images;android-35;google_apis;x86_64" --force
-          emulator -avd kcqa -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          if [ ! -f "$ANDROID_AVD_HOME/kcqa.ini" ]; then
+            ini=$(find "$HOME" "$RUNNER_TEMP" -name kcqa.ini -print -quit)
+            test -f "$ini"
+            export ANDROID_AVD_HOME="$(dirname "$ini")"
+          fi
+          emulator -list-avds | grep -w kcqa
+          emulator -avd kcqa -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader > "$RUNNER_TEMP/emulator.log" 2>&1 &
           emulator_pid=$!
           until timeout 8 adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do
             if ! kill -0 "$emulator_pid" || [ "$SECONDS" -gt 400 ]; then tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; fi
             sleep 5
           done
           adb shell input keyevent 82
+          adb shell wm dismiss-keyguard
           adb shell wm size 1080x2400
           adb shell wm density 380
           adb install KC-QA.apk
@@ -98,6 +109,7 @@ jobs:
           adb logcat -d -s AndroidRuntime:E ReactNativeJS:E | tail -50
           exit 1
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: KC-Android-first-launch
           path: mobile/android-first-launch.png

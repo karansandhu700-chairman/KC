@@ -31,7 +31,8 @@ async function exercise(engine, width, theme) {
     await page.goto(url,{waitUntil:"domcontentloaded"});
     const tap=selector=>page.locator(selector).tap();
     const openAccount=async()=>{
-      if(!await page.locator("#scrim").isVisible()) await tap("#menu");
+      if(!await page.locator("#app.open").count()) await tap("#menu");
+      await page.locator("#app.open").waitFor();
       await tap("#accountNav");
       await page.locator("#kcAccount.show").waitFor();
       assert.equal(await page.locator("#kcOpenEarn, #kcReviewReports").count(),0);
