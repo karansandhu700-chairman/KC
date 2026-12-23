@@ -17,7 +17,7 @@ async function tap(re, ms = 20000) { /* taps the first thing on the phone's scre
 let finished = false; process.on("exit", () => { if (!finished) { console.log("FAIL the test stopped before its end"); process.exitCode = 1; } }); /* silence must never look like success */
 const end = () => { finished = true; console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0); };
 const front = () => new RegExp("topResumedActivity=.*" + PKG.replace(/\./g, "\\.") + "/").test(adb("shell", "dumpsys activity activities | grep topResumedActivity; true"));
-const pid = () => { try { return adb("shell", "pidof", PKG).trim(); } catch (_) { return ""; } };
+const pid = () => { try { return adb("shell", "pidof", PKG).trim(); } catch (e) { if (/offline|not found|no devices/.test(e.message + e.stderr)) throw new Error("the phone itself went down, not KC"); return ""; } };
 async function openPage() { /* connects to the web page inside the app and waits until KC is ready */
   let seen = false, why = "the app never started";
   for (const till = Date.now() + 120000; Date.now() < till; await wait(1500)) {
