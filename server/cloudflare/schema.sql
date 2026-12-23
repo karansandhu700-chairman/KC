@@ -76,3 +76,5 @@ CREATE TABLE IF NOT EXISTS stripe_subs (email TEXT PRIMARY KEY, customer TEXT, s
 CREATE INDEX IF NOT EXISTS stripe_subs_customer ON stripe_subs(customer);
 CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, at INTEGER);
 CREATE TABLE IF NOT EXISTS push_tokens (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT NOT NULL, platform TEXT, created_at INTEGER NOT NULL);
+-- Per account (hashed id): when its email was proved, and the time before which every sign-in is void.
+CREATE TABLE IF NOT EXISTS account_sec (user_id TEXT PRIMARY KEY, verified_at INTEGER, sessions_from INTEGER NOT NULL DEFAULT 0);

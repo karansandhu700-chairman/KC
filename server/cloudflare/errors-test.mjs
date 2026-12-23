@@ -4,7 +4,7 @@ const W=(await import(new URL('./worker.js',import.meta.url))).default;
 const db=new DatabaseSync(':memory:'); db.exec(fs.readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
 const stmt=(sql)=>({_a:[],bind(...a){this._a=a;return this;},first(){return db.prepare(sql).get(...this._a)||null;},run(){db.prepare(sql).run(...this._a);return {};},all(){return {results:db.prepare(sql).all(...this._a)};}});
 const O='https://karansandhu700-chairman.github.io';
-const env={DB:{prepare:stmt,batch:async(s)=>s.map(x=>x.run())},SECRET:'s',ORIGINS:O,OWNER_EMAIL:'owner@kc.test'};
+const env={DB:{prepare:stmt,batch:async(s)=>s.map(x=>x.run())},SECRET:'s',OWNER_SIGNUP:'on',ORIGINS:O,OWNER_EMAIL:'owner@kc.test'};
 const post=async(path,body,ip='1.1.1.1',origin=O)=>{const r=await W.fetch(new Request('https://w'+path,{method:'POST',headers:{Origin:origin,'CF-Connecting-IP':ip},body:JSON.stringify(body)}),env); return {s:r.status,...(await r.json())};};
 const act=(b)=>post('/',b);
 const ok=(c,l)=>{console.log((c?'PASS ':'FAIL ')+l); if(!c) process.exitCode=1;};

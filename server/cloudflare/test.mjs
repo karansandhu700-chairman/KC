@@ -45,13 +45,14 @@ db.prepare("UPDATE passwords SET locked_until=0").run();
 r=await call({action:'resetPassword',email:'cara@z.com',code:'AAAA-BBBB-CCCC-DDDD',password:'New-river-88'}); ok(!r.ok,'wrong recovery code refused');
 r=await call({action:'resetPassword',email:'cara@z.com',code:rec.toLowerCase().replace(/-/g,' '),password:'New-river-88'}); ok(r.ok&&r.recovery&&r.recovery!==rec,'recovery code resets password, new code issued');
 r=await call({action:'login',email:'cara@z.com',password:'Blue-river-77'}); ok(!r.ok,'old password stops working');
-r=await call({action:'login',email:'cara@z.com',password:'New-river-88'}); ok(r.ok,'new password works');
+ok(!(await call({action:'syncGet',session:cara})).ok,'the reset signed the old phone out');
+r=await call({action:'login',email:'cara@z.com',password:'New-river-88'}); ok(r.ok,'new password works'); const cara2=r.session;
 r=await call({action:'resetPassword',email:'cara@z.com',code:rec,password:'Third-river-99'}); ok(!r.ok,'old recovery code is used up');
-r=await call({action:'changePassword',session:r.session||cara,old:'nope',password:'Fourth-river-1'}); ok(!r.ok&&/current password/.test(r.error),'change needs current password');
-r=await call({action:'changePassword',session:cara,old:'New-river-88',password:'Fourth-river-1'}); ok(r.ok,'change password');
+r=await call({action:'changePassword',session:cara2,old:'nope',password:'Fourth-river-1'}); ok(!r.ok&&/current password/.test(r.error),'change needs current password');
+r=await call({action:'changePassword',session:cara2,old:'New-river-88',password:'Fourth-river-1'}); ok(r.ok&&r.session,'change password'); const cara3=r.session;
 r=await call({action:'login',email:'cara@z.com',password:'Fourth-river-1'}); ok(r.ok,'changed password works');
 ok(!JSON.stringify(db.prepare("SELECT * FROM passwords").all()).includes('Fourth-river-1'),'password never stored in plain text');
-r=await call({action:'deleteAccount',session:cara}); ok(!db.prepare("SELECT 1 FROM passwords WHERE email='cara@z.com'").get(),'delete removes password too');
+r=await call({action:'deleteAccount',session:cara3}); ok(!db.prepare("SELECT 1 FROM passwords WHERE email='cara@z.com'").get(),'delete removes password too');
 
 // ---- checkout and getLicence ----
 r=await call({action:'checkout',session:ann,plan:'month',cur:'usd',origin:'https://kc-app.pages.dev'}); ok(!r.ok&&/not set up/.test(r.error),'checkout without STRIPE_SECRET fails gracefully');

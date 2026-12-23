@@ -15,6 +15,8 @@
      ORIGINS          plain text: comma-separated sites allowed to call this server
      GOOGLE_CLIENT_ID may list several IDs, comma-separated: the web one plus the iOS and Android ones of the phone app
      APPLE_AUDIENCES  optional plain text: the phone app's bundle ID (app.kc.chat), for Sign in with Apple
+     OWNER_SIGNUP     optional plain text "on": lets OWNER_EMAIL create its password account. Needed once on a brand-new
+                      server; leave it off afterwards, because sign-up does not prove who owns an email address
      PHOTOS           optional R2 bucket binding (S3-compatible storage) for photos taken in the phone app */
 
 const SESSION_DAYS = 90;
@@ -122,7 +124,11 @@ const ACTIONS = {
   async signup(q, env) {
     const email = cleanEmail(q.email), pw = String(q.password || "");
     checkPassword(pw, email);
-    if (await env.DB.prepare("SELECT 1 FROM passwords WHERE email=?").bind(email).first()) throw new Error("That email already has a KC account. Sign in instead.");
+    /* Sign-up does not prove the email is theirs, so it may only make a NEW account: never add a password to someone who
+       signs in with Google or Apple, and never create the owner's account (unless the owner switched OWNER_SIGNUP on). */
+    const taken = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM passwords WHERE email=?1) AS pw, (SELECT signin FROM users WHERE email=?1) AS how").bind(email).first();
+    if (taken?.pw || (isOwner(env, email) && env.OWNER_SIGNUP !== "on")) throw new Error("That email already has a KC account. Sign in instead.");
+    if (taken?.how) throw new Error("That email already has a KC account. Sign in with " + (/^(Google|Apple)$/.test(taken.how) ? taken.how : "the way you used before") + " instead.");
     const code = recoveryCode(), salt = randHex(16);
     await env.DB.prepare("INSERT INTO passwords(email,salt,hash,rec_hash,fails,locked_until,created_at) VALUES(?,?,?,?,0,0,?)")
       .bind(email, salt, await pwHash(env, pw, salt), await sha("rec:" + email + ":" + normCode(code) + ":" + env.SECRET), Date.now()).run();
@@ -158,6 +164,7 @@ const ACTIONS = {
     const code = recoveryCode(), salt = randHex(16);
     await env.DB.prepare("UPDATE passwords SET salt=?, hash=?, rec_hash=?, fails=0, locked_until=0 WHERE email=?")
       .bind(salt, await pwHash(env, pw, salt), await sha("rec:" + email + ":" + normCode(code) + ":" + env.SECRET), email).run();
+    await endSessions(env, await sha("user:" + email));
     const out = await signedIn(env, email, "", "Password", q);
     out.recovery = code;
     return out;
@@ -169,7 +176,9 @@ const ACTIONS = {
     const salt = randHex(16), h = await pwHash(env, pw, salt);
     if (row) await env.DB.prepare("UPDATE passwords SET salt=?, hash=?, fails=0 WHERE email=?").bind(salt, h, u.email).run();
     else await env.DB.prepare("INSERT INTO passwords(email,salt,hash,rec_hash,fails,locked_until,created_at) VALUES(?,?,?,'',0,0,?)").bind(u.email, salt, h, Date.now()).run();
-    return { ok: true };
+    /* every other phone is signed out; this one gets a fresh session */
+    await endSessions(env, u.id);
+    return { ok: true, session: await makeSession(env, u.id, u.email) };
   },
   async google(q, env) {
     if (!q.idToken) throw new Error("Missing Google token");
@@ -180,6 +189,7 @@ const ACTIONS = {
     if (!auds.includes(t.aud)) throw new Error("Google sign-in is not set up for this app.");
     if (String(t.email_verified) !== "true") throw new Error("That Google email is not verified.");
     if (Number(t.exp || 0) * 1000 < Date.now()) throw new Error("Google sign-in expired. Try again.");
+    await provedEmail(env, cleanEmail(t.email));
     return signedIn(env, cleanEmail(t.email), String(t.name || "").slice(0, 80), "Google", q);
   },
   /* Sign in with Apple from the iPhone app: the identity token is a JWT signed by Apple, checked against Apple's public keys. */
@@ -189,6 +199,7 @@ const ACTIONS = {
     const t = await verifyAppleToken(String(q.idToken || ""), auds);
     if (!t.email) throw new Error("Apple didn't share an email. In Settings, Apple ID, Sign in with Apple, remove KC and try again.");
     if (t.email_verified === false || t.email_verified === "false") throw new Error("That Apple email is not verified.");
+    await provedEmail(env, cleanEmail(t.email));
     return signedIn(env, cleanEmail(t.email), String(q.name || "").slice(0, 80), "Apple", q);
   },
   /* Push notifications: the phone app sends its Expo push token for the signed-in account. */
@@ -252,15 +263,16 @@ const ACTIONS = {
       throw new Error("That code is wrong or has expired.");
     }
     await env.DB.prepare("UPDATE codes SET expires=0 WHERE email=?").bind(email).run();
+    await provedEmail(env, email);
     return signedIn(env, email, String(q.name || "").slice(0, 80), "Email code", q);
   },
   async ping(q, env) {
     const u = await session(env, q.session);
     /* The plan comes only from a licence code the server can check, never from what the app says. */
-    const lic = await licencePlan(env, q.lic, u.email);
+    const revoked = await licenceRevoked(env, q.lic, u.email), lic = revoked ? null : await licencePlan(env, q.lic, u.email);
     if (lic) await env.DB.prepare("UPDATE users SET last_active=?, plan=?, pro_until=? WHERE id=?").bind(now(), lic.plan, lic.until, u.id).run();
     else await env.DB.prepare("UPDATE users SET last_active=? WHERE id=?").bind(now(), u.id).run();
-    return { ok: true, owner: isOwner(env, u.email) };
+    return { ok: true, owner: isOwner(env, u.email), ...(revoked ? { revoked: true } : {}) };
   },
   async errors(q, env) {
     const u = await session(env, q.session);
@@ -303,7 +315,9 @@ const ACTIONS = {
       if (!r.ok && r.status !== 404) throw new Error("Could not cancel your card subscription, so your account was not deleted. Cancel it from Manage billing, then try again.");
     }
     await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run();
-    await env.DB.batch([env.DB.prepare("DELETE FROM sync WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(u.email)]);
+    await env.DB.batch([env.DB.prepare("DELETE FROM sync WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(u.email),
+      env.DB.prepare("DELETE FROM licences WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM ai_usage WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM codes WHERE email=?").bind(u.email)]);
+    await endSessions(env, u.id, true);
     try { await pushTable(env); await env.DB.prepare("DELETE FROM push_tokens WHERE user_id=?").bind(u.id).run(); } catch (_) {}
     if (env.PHOTOS) { let cur; do { const l = await env.PHOTOS.list({ prefix: "u/" + u.id + "/", cursor: cur }); if (l.objects.length) await env.PHOTOS.delete(l.objects.map(o => o.key)); cur = l.truncated ? l.cursor : null; } while (cur); }
     return { ok: true };
@@ -388,12 +402,14 @@ const ACTIONS = {
     const id = Number(q.id);
     const claim = await env.DB.prepare("SELECT * FROM payment_claims WHERE id=?").bind(id).first();
     if (!claim) throw new Error("Claim not found.");
-    /* turn Pro off now; a provisional licence already on the phone lapses on its own date.
+    /* turn Pro off now; the phone drops the code at its next check-in.
        A customer who pays by card keeps Pro: only the rejected Revolut claim is undone. */
     let cardActive = false;
     try { const card = await env.DB.prepare("SELECT status FROM stripe_subs WHERE email=?").bind(claim.email).first();
       cardActive = !!card && ["active", "trialing", "past_due"].includes(card.status); } catch (_) {}
-    const steps = [env.DB.prepare("UPDATE payment_claims SET status='rejected', resolved_at=?, resolved_by=? WHERE id=?").bind(Date.now(), u.email, id)];
+    const steps = [env.DB.prepare("UPDATE payment_claims SET status='rejected', resolved_at=?, resolved_by=? WHERE id=?").bind(Date.now(), u.email, id),
+      /* the codes this claim produced stop counting: without this the phone's next check-in turned Pro back on */
+      env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND (stripe_session=? OR (stripe_session='revolut-provisional' AND created_at=?))").bind(claim.email, "revolut-" + id, claim.created_at)];
     if (!cardActive) steps.push(env.DB.prepare("UPDATE users SET plan='Free', pro_until=NULL WHERE email=?").bind(claim.email));
     await env.DB.batch(steps);
     return { ok: true };
@@ -416,6 +432,12 @@ const ACTIONS = {
     const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
     const origin = allowed.includes(String(q.origin || "")) ? String(q.origin) : (allowed[0] || "https://karansandhu700-chairman.github.io");
     const back = origin.replace(/\/$/, "") + (/github\.io$/.test(origin) ? "/KC/" : "/");
+    /* Someone who already pays by card must never end up with two subscriptions: they get their billing page instead. */
+    const sub = await env.DB.prepare("SELECT customer,status FROM stripe_subs WHERE email=?").bind(u.email).first();
+    if (sub?.customer && ["active", "trialing", "past_due"].includes(sub.status)) {
+      const j = await stripe(env, "/v1/billing_portal/sessions", new URLSearchParams({ customer: sub.customer, return_url: back }));
+      return { ok: true, url: j.url, portal: true };
+    }
     const params = new URLSearchParams();
     params.set("mode", "subscription");
     params.set("success_url", back + "?paid=1");
@@ -430,7 +452,6 @@ const ACTIONS = {
     params.set("metadata[plan]", plan);
     params.set("subscription_data[metadata][email]", u.email);
     params.set("subscription_data[metadata][plan]", plan);
-    const sub = await env.DB.prepare("SELECT customer FROM stripe_subs WHERE email=?").bind(u.email).first();
     if (sub?.customer) params.set("customer", sub.customer); else params.set("customer_email", u.email);
     const j = await stripe(env, "/v1/checkout/sessions", params, /^[A-Za-z0-9_-]{16,80}$/.test(String(q.idem || "")) ? "kc-checkout-" + u.id + "-" + q.idem : "");
     return { ok: true, url: j.url };
@@ -455,7 +476,7 @@ const ACTIONS = {
   /* Poll: after payment, the app checks if a licence code is ready. */
   async getLicence(q, env) {
     const u = await session(env, q.session);
-    const row = await env.DB.prepare("SELECT code,plan,created_at FROM licences WHERE email=? ORDER BY created_at DESC LIMIT 1").bind(u.email).first();
+    const row = await env.DB.prepare("SELECT code,plan,created_at FROM licences WHERE email=? AND COALESCE(stripe_session,'')<>'revoked' ORDER BY created_at DESC LIMIT 1").bind(u.email).first();
     if (!row) return { ok: true, code: null };
     return { ok: true, code: row.code, plan: row.plan, created_at: row.created_at };
   }
@@ -465,7 +486,7 @@ const HEAD = ["Email", "Name", "Country", "Language", "Time zone", "Signed up", 
 const rowOf = r => [r.email, r.name || "", r.country || "", r.lang || "", r.tz || "", r.created_at, r.last_active, r.plan || "Free", r.pro_until || "", r.signin || "", r.status || "Active"];
 
 async function signedIn(env, email, name, method, q) {
-  const t = now(), id = await sha("user:" + email), lic = await licencePlan(env, q.lic, email);
+  const t = now(), id = await sha("user:" + email), lic = await licenceRevoked(env, q.lic, email) ? null : await licencePlan(env, q.lic, email);
   await env.DB.prepare(`INSERT INTO users(id,email,name,country,lang,tz,plan,pro_until,signin,created_at,last_active,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,'Active')
     ON CONFLICT(email) DO UPDATE SET name=COALESCE(NULLIF(excluded.name,''),users.name), country=COALESCE(NULLIF(excluded.country,''),users.country),
     lang=COALESCE(NULLIF(excluded.lang,''),users.lang), tz=COALESCE(NULLIF(excluded.tz,''),users.tz),
@@ -483,7 +504,35 @@ async function session(env, tok) {
   if (!body || !sig || sig !== await hmac(env.SECRET, body)) throw new Error("Please sign in again.");
   const p = JSON.parse(new TextDecoder().decode(unb64url(body)));
   if (!p.e || p.x < Date.now()) throw new Error("Please sign in again.");
+  await secTable(env);
+  const cut = await env.DB.prepare("SELECT sessions_from FROM account_sec WHERE user_id=?").bind(p.i).first();
+  if (cut && p.x - SESSION_DAYS * 864e5 < cut.sessions_from) throw new Error("Please sign in again.");
   return { id: p.i, email: p.e };
+}
+/* Per account: when its email was proved to belong to them, and the moment before which every sign-in is void
+   (password changed or reset, account deleted). Keyed by the account's hashed id, never by email. */
+let secTableReady = false;
+async function secTable(env) {
+  if (secTableReady) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS account_sec (user_id TEXT PRIMARY KEY, verified_at INTEGER, sessions_from INTEGER NOT NULL DEFAULT 0)").run();
+  secTableReady = true;
+}
+async function endSessions(env, userId, forget) {
+  await secTable(env);
+  await env.DB.prepare("INSERT INTO account_sec(user_id,sessions_from) VALUES(?1,?2) ON CONFLICT(user_id) DO UPDATE SET sessions_from=?2" + (forget ? ", verified_at=NULL" : "")).bind(userId, Date.now()).run();
+}
+/* Google, Apple or an emailed code proved who owns this email. The first time that happens, a password someone set earlier
+   by plain sign-up is removed and its sign-ins end: it may belong to somebody who only typed this address. */
+async function provedEmail(env, email) {
+  await secTable(env);
+  const id = await sha("user:" + email);
+  if ((await env.DB.prepare("SELECT verified_at FROM account_sec WHERE user_id=?").bind(id).first())?.verified_at) return;
+  const steps = [env.DB.prepare("INSERT INTO account_sec(user_id,verified_at) VALUES(?1,?2) ON CONFLICT(user_id) DO UPDATE SET verified_at=?2").bind(id, Date.now())];
+  if (await env.DB.prepare("SELECT 1 FROM passwords WHERE email=?").bind(email).first()) {
+    await endSessions(env, id);
+    steps.push(env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(email));
+  }
+  await env.DB.batch(steps);
 }
 const isOwner = (env, e) => !!e && e === String(env.OWNER_EMAIL || "").trim().toLowerCase();
 function cleanEmail(e) {
@@ -586,6 +635,12 @@ async function stripeWebhook(req, env, cors) {
   } else if (event.type === "invoice.payment_failed") {
     /* Stripe retries the card by itself and emails the customer; Pro stays on until the paid period ends. */
     const sub = await byCustomer(o.customer); if (sub) await setSub(sub.email, null, null, null, "past_due");
+  } else if (event.type === "charge.refunded" && o.refunded === true) {
+    /* All the money went back: Pro goes with it. A part refund (goodwill) changes nothing. */
+    const sub = await byCustomer(o.customer);
+    if (sub) await env.DB.batch([
+      env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND COALESCE(stripe_session,'') NOT LIKE 'revolut-%'").bind(sub.email),
+      env.DB.prepare("UPDATE users SET plan='Free', pro_until=NULL WHERE email=?").bind(sub.email)]);
   } else if (event.type === "customer.subscription.deleted") {
     /* Cancelled: nothing more is charged. Pro stays on to the end of what was paid for, then the licence runs out by itself. */
     const sub = await byCustomer(o.customer); if (sub) await setSub(sub.email, null, null, null, "canceled");
@@ -626,6 +681,10 @@ async function licencePlan(env, code, email) {
     if (p.x && p.x < new Date().toISOString().slice(0, 10)) return null;
     return { plan: p.p === "y" ? "Pro yearly" : p.x ? "Pro monthly" : "Pro lifetime", until: p.x || "" };
   } catch { return null; }
+}
+async function licenceRevoked(env, code, email) {
+  code = String(code || "").replace(/\s+/g, ""); if (!code) return false;
+  return !!await env.DB.prepare("SELECT 1 FROM licences WHERE email=? AND code=? AND stripe_session='revoked'").bind(email, code).first();
 }
 function licExpiry(plan) {
   const d = new Date(Date.now() + (plan === "year" ? 366 : 31) * 864e5);
@@ -745,6 +804,15 @@ async function reportErrors(req, env, corsHeaders) {
   return out({ ok: true, saved: writes.length });
 }
 
+/* Reads at most max bytes and stops the download there, so a huge page can't fill the server's memory. */
+async function readUpTo(res, max) {
+  const parts = []; let n = 0; const rd = res.body && res.body.getReader(); if (!rd) return new Uint8Array();
+  while (n < max) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; }
+  if (n >= max) rd.cancel().catch(() => {});
+  const all = new Uint8Array(Math.min(n, max)); let at = 0;
+  for (const p of parts) { const x = p.subarray(0, all.length - at); all.set(x, at); at += x.length; }
+  return all;
+}
 async function readPage(req, env, corsHeaders) {
   const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   let q; try { q = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "Bad request" }, 400); }
@@ -768,7 +836,7 @@ async function readPage(req, env, corsHeaders) {
   if (!res || res.status >= 300) return out({ ok: false, error: "That page answered with " + (res ? res.status : "no reply") + "." }, 502);
   const type = res.headers.get("content-type") || "";
   if (!/text\/(html|plain)|application\/xhtml/i.test(type)) return out({ ok: false, error: "KC can read web pages and plain text here, not " + (type.split(";")[0] || "that file type") + "." }, 415);
-  const buf = new Uint8Array(await res.arrayBuffer()).slice(0, READ_MAX_BYTES);
+  const buf = await readUpTo(res, READ_MAX_BYTES);
   const html = new TextDecoder("utf-8", { fatal: false }).decode(buf);
   const p = /html/i.test(type) ? pageToText(html) : { title: "", desc: "", text: html.slice(0, READ_MAX_CHARS) };
   if (!p.text.trim()) return out({ ok: false, error: "The page has no readable text (it may load its content with scripts)." }, 422);
