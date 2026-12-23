@@ -62,4 +62,4 @@ r=await post('/read',JSON.stringify({url:'https://huge.example/'})); ok(r.ok&&pu
 // 7. too many sign-in tries from one address: a proper answer the app can show, not a crash
 db.exec('DELETE FROM rate_limits'); let last; for(let i=0;i<31;i++) last=await W.fetch(new Request('https://x/',{method:'POST',headers:{'CF-Connecting-IP':'9.9.9.9',Origin:'https://karansandhu700-chairman.github.io'},body:JSON.stringify({action:'login',email:'u'+i+'@x.com',password:'whatever-1'})}),env).catch(e=>({crash:e.message}));
 ok(!last.crash&&last.headers.get('Access-Control-Allow-Origin')&&/Too many requests/.test((await last.json()).error),'the sign-in limit answers with a clear message',);
-console.log(bad?bad+' FAILED':'all security checks passed');
+console.log(bad?bad+' FAILED':'all security checks passed'); if(bad) process.exitCode=1;

@@ -14,7 +14,7 @@ const call=async(o)=>{const r=await W.fetch(new Request('https://w/',{method:'PO
 const hook=async(ev,{forge=false,old=false}={})=>{ const body=JSON.stringify(ev), t=Math.floor(Date.now()/1000)-(old?600:0);
   const sig=createHmac('sha256',forge?'whsec_wrong':WH).update(t+'.'+body).digest('hex');
   const r=await W.fetch(new Request('https://w/stripe-webhook',{method:'POST',headers:{'Stripe-Signature':`t=${t},v1=${sig}`},body}),env); return {status:r.status,...(await r.json())}; };
-const ok=(c,l)=>console.log((c?'PASS ':'FAIL ')+l);
+const ok=(c,l)=>{console.log((c?'PASS ':'FAIL ')+l); if(!c) process.exitCode=1;};
 const days=(x)=>Math.round((new Date(x)-Date.now())/864e5);
 const user=e=>db.prepare("SELECT plan,pro_until FROM users WHERE email=?").get(e);
 const ses=(await call({action:'signup',email:'buyer@x.com',password:'Blue-river-77'})).session;

@@ -6,7 +6,7 @@ const stmt=(sql)=>({_a:[],bind(...a){this._a=a;return this;},first(){return db.p
 const kp=await C.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
 const env={DB:{prepare:stmt,batch:async(s)=>s.map(x=>x.run())},SECRET:'s3cret',OWNER_SIGNUP:'on',OWNER_EMAIL:'owner@example.com',ORIGINS:'https://karansandhu700-chairman.github.io',LIC_PRIVATE_KEY:JSON.stringify(await C.subtle.exportKey('jwk',kp.privateKey))};
 const call=async(o)=>{const r=await W.fetch(new Request('https://w/',{method:'POST',headers:{Origin:'https://karansandhu700-chairman.github.io'},body:JSON.stringify(o)}),env);return r.json();};
-const ok=(c,l)=>console.log((c?'PASS ':'FAIL ')+l);
+const ok=(c,l)=>{console.log((c?'PASS ':'FAIL ')+l); if(!c) process.exitCode=1;};
 const signup=async(e)=>(await call({action:'signup',email:e,password:'Blue-river-77'})).session;
 const cus=await signup('cus@x.com'), own=await signup('owner@example.com'), bad=await signup('bad@x.com');
 const days=(x)=>Math.round((new Date(x)-Date.now())/864e5);

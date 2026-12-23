@@ -8,7 +8,7 @@ const env={DB:{prepare:stmt,batch:async(s)=>s.map(x=>x.run())},SECRET:'s3cret',O
   EMAIL:{send:async m=>sent.push(m)},MAIL_FROM:'kc@example.org'};
 globalThis.fetch=async(u)=>{const t=decodeURIComponent(u.split('id_token=')[1]); const [email,aud]=t.split('|'); return {ok:true,json:async()=>({email,aud,email_verified:'true',name:'Test '+email,exp:String(Math.floor(Date.now()/1000)+600)})};};
 const call=async(o,origin='https://karansandhu700-chairman.github.io')=>{const r=await W.fetch(new Request('https://w/',{method:'POST',headers:{Origin:origin},body:JSON.stringify(o)}),env);return {cors:r.headers.get('access-control-allow-origin'),...(await r.json())};};
-const ok=(c,l)=>console.log((c?'PASS ':'FAIL ')+l);
+const ok=(c,l)=>{console.log((c?'PASS ':'FAIL ')+l); if(!c) process.exitCode=1;};
 let r=await call({action:'google',idToken:'Ann@X.com|cid.apps.googleusercontent.com',country:'United Kingdom',lang:'en',tz:'Europe/London'}); ok(r.ok&&r.session&&r.email==='ann@x.com'&&!r.owner&&r.cors==='https://karansandhu700-chairman.github.io','google sign-in customer');
 const ann=r.session;
 r=await call({action:'google',idToken:'a@x.com|wrong'}); ok(!r.ok&&/not set up/.test(r.error),'rejects wrong client id');
