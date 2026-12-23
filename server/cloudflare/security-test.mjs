@@ -6,7 +6,7 @@ const db=new DatabaseSync(':memory:'); db.exec(fs.readFileSync(new URL('./schema
 const stmt=sql=>({_a:[],bind(...a){this._a=a;return this;},async first(){return db.prepare(sql).get(...this._a)||null;},async run(){return {success:true,results:db.prepare(sql).all(...this._a)};},async all(){return {results:db.prepare(sql).all(...this._a)};}});
 const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
 const env={DB:{prepare:stmt,batch:async s=>Promise.all(s.map(x=>x.run()))},SECRET:'s3cret',OWNER_EMAIL:'owner@example.com',GOOGLE_CLIENT_ID:'cid',ORIGINS:'https://karansandhu700-chairman.github.io',
-  LIC_PRIVATE_KEY:JSON.stringify(await crypto.subtle.exportKey('jwk',k.privateKey)),STRIPE_SECRET:'sk_test_x',STRIPE_WEBHOOK:'whsec_x'};
+  LIC_PRIVATE_KEY:JSON.stringify(await crypto.subtle.exportKey('jwk',k.privateKey)),STRIPE_SECRET:'sk_live_x',STRIPE_WEBHOOK:'whsec_x'};
 const stripeCalls=[]; let pulled=0;
 globalThis.fetch=async(u,o={})=>{ u=String(u);
   if(u.includes('id_token=')){ const [email,aud]=decodeURIComponent(u.split('id_token=')[1]).split('|'); return new Response(JSON.stringify({email,aud,email_verified:'true',name:'T',exp:String(Math.floor(Date.now()/1000)+600)})); }
