@@ -3,7 +3,8 @@
    Talks to the page straight through adb, no other tools. Run (Node 22+): node mobile/test/android-smoke.cjs <app.apk> [folder] */
 const { execFileSync } = require("child_process"); const fs = require("fs");
 const PORT = 9333, PKG = "app.kc.chat", [apk, out = "."] = process.argv.slice(2);
-const adb = (...a) => execFileSync("adb", a, { encoding: "utf8", maxBuffer: 64e6, timeout: 180000 });
+const run = (a, o) => { try { return execFileSync("adb", a, { maxBuffer: 64e6, timeout: 60000, ...o }); } catch (e) { if (e.code === "ETIMEDOUT") e.message = "the phone froze at: adb " + a.join(" ").slice(0, 80); throw e; } };
+const adb = (...a) => run(a, { encoding: "utf8", ...(a[0] === "install" && { timeout: 180000 }) });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (c, m, why) => { console.log((c ? "PASS " : "FAIL ") + m + (c || why === undefined ? "" : "  → " + JSON.stringify(why).slice(0, 400))); if (!c) bad++; };
 const screen = () => { try { adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); return adb("shell", "cat", "/sdcard/ui.xml"); } catch (_) { return ""; } };
@@ -42,7 +43,7 @@ const report = () => { /* what the phone says about the app, so a failure explai
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   adb("install", "-r", "-g", apk); adb("logcat", "-G", "16M"); adb("logcat", "-c"); adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivity");
-  const shot = async n => fs.writeFileSync(out + "/" + n + ".png", execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 64e6, timeout: 60000 }));
+  const shot = async n => fs.writeFileSync(out + "/" + n + ".png", run(["exec-out", "screencap", "-p"]));
   let page; try { page = await openPage(); } catch (e) { ok(false, "KC opens inside the app", e.message); await shot("failed"); report(); return end(); }
   await wait(2500); await shot("1-start"); ok(true, "KC opens inside the app");
   const f = await page.evaluate(() => KCNative.call("features").then(x => ({ ...x, on: KCNative.platform })));
