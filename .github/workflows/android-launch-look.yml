@@ -1,0 +1,37 @@
+name: Look at the Android launch
+
+# Temporary: opens the app that was already built and prints everything the phone says about it.
+on:
+  push:
+    paths: [.github/workflows/android-launch-look.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: KC-android-test-app, run-id: 51293355109, github-token: "${{ github.token }}", path: apk }
+      - name: Start an Android phone
+        run: bash mobile/test/emulator.sh
+      - name: Open the app and listen
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"; mkdir -p shots
+          APK="$(find apk -name '*.apk' | head -1)"
+          focus() { adb shell dumpsys activity activities | grep -E 'topResumedActivity|ResumedActivity' | head -2; echo "pid: $(adb shell pidof app.kc.chat)"; adb shell cat /proc/net/unix | grep -a webview_devtools || echo "no page to connect to"; }
+          adb install -r -g "$APK"; adb logcat -G 16M; adb logcat -c
+          for n in 1 2; do
+            echo "=== launch $n"; adb shell am start -W -n app.kc.chat/.MainActivity
+            for t in 2 5 10 20; do sleep "$t"; echo "--- after $t more seconds"; focus; adb exec-out screencap -p > "shots/$n-$t.png"; done
+          done
+          echo "=== what the phone logged"
+          adb logcat -d > shots/log.txt
+          grep -E "FATAL|AndroidRuntime|ReactNativeJS|app\.kc\.chat|am_crash|has died|Force finishing|tombstone|libc  " shots/log.txt | cut -c1-300 | head -150
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: look, path: shots }
