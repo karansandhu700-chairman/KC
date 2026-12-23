@@ -32,10 +32,11 @@ jobs:
       - name: KC in the engine of iOS ${{ matrix.ios }}
         run: |
           mkdir -p /tmp/pw
-          docker run --rm --ipc=host -v "$PWD:/kc" -v /tmp/pw:/pw -w /pw -e PW=/pw/node_modules/${{ matrix.module }} -e LIGHT=${{ matrix.light }} \
+          docker run --rm --ipc=host -v "$PWD:/kc" -v /tmp/pw:/pw -w /pw -e PW=/root/pw/node_modules/${{ matrix.module }} -e LIGHT=${{ matrix.light }} \
             mcr.microsoft.com/playwright:${{ matrix.image }} bash -c '
-              if [ "${{ matrix.ios }}" = 13 ]; then unset PLAYWRIGHT_BROWSERS_PATH; export PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.playwright.dev; else export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1; fi
-              npm init -y > /dev/null && npm install ${{ matrix.package }} 2>&1 | tail -5; cp -r /kc /tmp/kc; cd /pw && node /tmp/kc/.github/old-iphone-check.cjs' | tee /tmp/out.txt
+              if [ "${{ matrix.ios }}" = 13 ]; then export PLAYWRIGHT_BROWSERS_PATH=/root/pwb PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.playwright.dev; mkdir -p /root/pwb; else export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1; fi
+              mkdir -p /root/pw && cd /root/pw && npm init -y > /dev/null && npm install --unsafe-perm ${{ matrix.package }} 2>&1 | tail -12
+              cp -r /kc /tmp/kc; cd /pw && node /tmp/kc/.github/old-iphone-check.cjs' | tee /tmp/out.txt
           grep -qx "ALL PASS" /tmp/out.txt
       - uses: actions/upload-artifact@v4
         if: always()

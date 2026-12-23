@@ -23,6 +23,7 @@ h2{font-size:21px;margin:30px 0 10px}ol{padding-inline-start:22px}ol li{margin:0
 .price{border-inline-start:4px solid var(--acc);padding:6px 14px;margin:24px 0}
 details{border-bottom:1px solid var(--line);padding:10px 0}summary{font-weight:700;cursor:pointer}details p{margin:8px 0 0;color:var(--mute)}
 table{border-collapse:collapse;width:100%;margin:14px 0;font-size:16px}th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}.shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;margin:26px 0 6px}.note{font-size:14.5px;color:var(--mute);margin:0 0 20px}
+.tw{overflow-x:auto}@media (max-width:360px){main{padding-left:16px;padding-right:16px}table{font-size:14px}th,td{padding:8px 5px}nav a{white-space:normal!important}}
 nav{margin-top:40px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 14px}nav a{color:var(--mute);white-space:nowrap}nav a[aria-current]{color:var(--ink);font-weight:700}
 `;
 const T=JSON.parse(fs.readFileSync(path.join(__dirname,"tools.json"),"utf8"));
@@ -67,7 +68,7 @@ ${c==="en"?`<nav aria-label="Pages">${Object.keys(T).map(k=>`<a href="../${k}/">
 for(const k of Object.keys(T)){
   const p=T[k], url=BASE+k+"/", app="../?"+p.open;
   const ld={"@context":"https://schema.org","@type":"FAQPage","mainEntity":p.faq.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))};
-  const table=t=>`<table><thead><tr>${t.head.map(x=>`<th scope="col">${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const table=t=>`<div class="tw"><table><thead><tr>${t.head.map(x=>`<th scope="col">${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   fs.mkdirSync(path.join(ROOT,k),{recursive:true});
   fs.writeFileSync(path.join(ROOT,k,"index.html"),`<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
