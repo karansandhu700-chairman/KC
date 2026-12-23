@@ -26,10 +26,14 @@ WebBrowser.maybeCompleteAuthSession();
 
 type Msg = { id: number; type: string; args: Record<string, any> };
 const HOME = new URL(KC_URL);
-/* only KC's own pages may talk to the phone or open inside the app */
+/* only KC's own pages may open inside the app */
 function isKC(link: string) {
   try { const u = new URL(link); return u.origin === HOME.origin && u.pathname.startsWith(HOME.pathname); } catch { return false; }
 }
+
+/* Only KC's own site may talk to the phone. Android names just the site a message came from, without the page, so the path
+   can't be checked here; a preview or a page from anywhere else has another site (or "null") and is ignored. */
+function fromKC(link: string) { try { return new URL(link).origin === HOME.origin; } catch { return false; } }
 
 export default function App() {
   const web = useRef<WebViewHandle>(null);
@@ -74,7 +78,7 @@ export default function App() {
   }, [canBack, legal]);
 
   const onMessage = useCallback(async (ev: WebViewMessageEvent) => {
-    if (!isKC(ev.nativeEvent.url)) return;
+    if (!fromKC(ev.nativeEvent.url)) return;
     let m: Msg; try { m = JSON.parse(ev.nativeEvent.data); } catch { return; }
     if (!m || typeof m.id !== "number" || typeof m.type !== "string") return;
     const a = m.args || {};

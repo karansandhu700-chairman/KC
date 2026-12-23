@@ -58,7 +58,7 @@ const report = () => { /* what the phone says about the app, so a failure explai
   ok(r && r.saved === false, "closing the save screen saves nothing and breaks nothing", r);
 
   if (!await page.evaluate(() => true).catch(() => false)) ok(false, "the app is still open");
-  await page.evaluate(() => { KCNative.call("legal", { doc: "privacy" }); }); await wait(1500); await shot("3-privacy"); ok(/Privacy Policy/.test(screen()), "the privacy policy opens inside the app"); adb("shell", "input", "keyevent", "BACK");
+  await page.evaluate(() => { KCNative.call("legal", { doc: "privacy" }); }); let shown = false; for (let i = 0; i < 6 && !shown; i++) { await wait(1500); shown = /Privacy Policy/.test(screen()); } await shot("3-privacy"); ok(shown, "the privacy policy opens inside the app"); adb("shell", "input", "keyevent", "BACK");
   const log = adb("logcat", "-d"); const crash = log.split("\n").filter(l => /FATAL EXCEPTION|Process: app\.kc\.chat/.test(l)); ok(!crash.length, "no crash", crash.slice(0, 3));
   if (bad) report(); end();
 })().catch(e => { ok(false, "the test ran to its end", e.message); try { report(); } catch (_) {} end(); });
