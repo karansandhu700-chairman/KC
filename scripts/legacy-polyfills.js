@@ -15,6 +15,9 @@
   if(window.crypto&&!crypto.randomUUID) crypto.randomUUID=function(){ var b=crypto.getRandomValues(new Uint8Array(16)); b[6]=b[6]&15|64; b[8]=b[8]&63|128; var h=Array.prototype.map.call(b,function(x){return("0"+x.toString(16)).slice(-2)}).join(""); return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20); };
   if(window.Element&&!Element.prototype.replaceChildren) Element.prototype.replaceChildren=function(){ while(this.firstChild) this.removeChild(this.firstChild); for(var i=0;i<arguments.length;i++) this.appendChild(typeof arguments[i]==="string"?document.createTextNode(arguments[i]):arguments[i]); };
   if(window.Element&&!Element.prototype.append) Element.prototype.append=function(){ for(var i=0;i<arguments.length;i++) this.appendChild(typeof arguments[i]==="string"?document.createTextNode(arguments[i]):arguments[i]); };
+  /* reading a file: Safari before 14 has no blob.arrayBuffer() or blob.text(); PDFs in other alphabets need them */
+  if(window.Blob&&!Blob.prototype.arrayBuffer) Blob.prototype.arrayBuffer=function(){ var b=this; return new Promise(function(res,rej){ var f=new FileReader(); f.onload=function(){ res(f.result); }; f.onerror=function(){ rej(f.error); }; f.readAsArrayBuffer(b); }); };
+  if(window.Blob&&!Blob.prototype.text) Blob.prototype.text=function(){ var b=this; return new Promise(function(res,rej){ var f=new FileReader(); f.onload=function(){ res(f.result); }; f.onerror=function(){ rej(f.error); }; f.readAsText(b); }); };
   if(!window.CSS) window.CSS={}; if(!CSS.supports) CSS.supports=function(){ return false; };
   document.documentElement.className+=" kc-legacy";
 })();

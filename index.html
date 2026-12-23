@@ -3684,7 +3684,7 @@ const TOOL_RULE="KC TOOLS: You are running inside KC, which has its own tools. N
 const ACT_RE=/\[\[do:\s*([a-z][\w-]*)\s*\|\s*((?:[^\]]|\](?!\]))*)\]\]/i;   /* details may hold [placeholders] */
 const actStrip=t=>(t||"").replace(/\n?\[\[do:\s*[a-z][\w-]*[^\]]*\]\]/gi,"").replace(/\n?\[\[do:?\s*[a-z][\w-]*[^\]]*$/i,"");
 const MEM_RULE="MEMORY: When the user states a lasting fact about themselves, their people, projects or preferences, end your reply with one line per fact in exactly this form: [[remember: the fact]]. Never use it for passing details. The app saves these lines and hides them.";
-const memStrip=t=>actStrip(t).replace(/\n?\[\[remember:[^\]]*\]\]?/gi,"").replace(/\n?\[\[rem[a-z]*:?[^\]]*$/i,"");
+const memStrip=t=>actStrip(t).replace(/\n?\[\[remember:[^\]]*\]\]?/gi,"").replace(/\n?\[\[rem[a-z]*:?[^\]]*$/i,"").replace(/\s*\[\[\s*(?:\]\]?\s*)?$/,"");   /* and an empty [[ ]] a model leaves at the end */
 function memAdd(f){ f=(f||"").trim().replace(/\s+/g," ").slice(0,300); if(f.length<4) return false; S.memory=S.memory||[]; if(S.memory.some(x=>x.toLowerCase()===f.toLowerCase())) return false; S.memory.push(f); if(S.memory.length>200) S.memory.shift(); return true; }
 function memCapture(t){ let n=0; (t||"").replace(/\[\[remember:([^\]]*)\]\]/gi,(_,f)=>{ if(memAdd(f)) n++; return ""; }); if(n){ save(); toast(n>1?`Saved ${n} memories`:"Saved to memory"); if(window.__chief) __chief.render(); } return memStrip(t).trim(); }
 function plugs(){ if(!S.plugins){ S.plugins=[]; if(S.chief?.files) S.plugins.push({id:"karan-chief",pkg:S.chief.pkg,name:S.chief.pkg,files:S.chief.files,on:!!S.chief.on}); delete S.chief; }

@@ -221,7 +221,7 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     const v = await visit("urdu-arabic-word/"); await v.p.click("a.cta"); await v.p.waitForURL(u => !/urdu-arabic/.test(u.pathname)); await v.ready();
     ok(/letter in Urdu/.test(await v.p.inputValue("#input")) && await v.free(), "Word page: the sample request is in the message box"); ok(!v.sent.some(x => /letter in Urdu/.test(x)), "Word page: a link never sends anything", v.sent.find(x => /letter in Urdu/.test(x))); await v.ctx.close();
     const h = await visit("?ask=" + encodeURIComponent("<img src=x onerror=window.hacked=1>" + "a".repeat(900))); await h.ready();
-    ok((await h.p.inputValue("#input")).length === 500 && !await h.p.evaluate(() => window.hacked), "a link can only put 500 characters of plain text in the box"); ok(!h.errs.length, "ask link: no page errors", h.errs); await h.ctx.close();
+    ok((await h.p.inputValue("#input")).length === 500 && !await h.p.evaluate(() => window.hacked), "a link can only put 500 characters of plain text in the box"); ok(await h.p.evaluate(() => memStrip("Bread is good. [[ ]]") === "Bread is good." && memStrip("Hi [[") === "Hi" && memStrip("Use `[[ ]]` in bash.") === "Use `[[ ]]` in bash."), "an empty [[ ]] left by a model is not shown; in the middle of a text it stays"); ok(!h.errs.length, "ask link: no page errors", h.errs); await h.ctx.close();
   }
   async function firstScreen() {
     const pc = await visit("", true); await pc.p.waitForSelector("#kcGate .g-hint"); const t = await pc.p.innerText("#kcGate .g-hint"); ok(/Start free/.test(t), "computer: the first screen doesn't ask people to swipe", t); await pc.ctx.close();

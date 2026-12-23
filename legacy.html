@@ -10892,7 +10892,7 @@ const TOOL_RULE = "KC TOOLS: You are running inside KC, which has its own tools.
 const ACT_RE = /\[\[do:\s*([a-z][\w-]*)\s*\|\s*((?:[^\]]|\](?!\]))*)\]\]/i;
 const actStrip = (t) => (t || "").replace(/\n?\[\[do:\s*[a-z][\w-]*[^\]]*\]\]/gi, "").replace(/\n?\[\[do:?\s*[a-z][\w-]*[^\]]*$/i, "");
 const MEM_RULE = "MEMORY: When the user states a lasting fact about themselves, their people, projects or preferences, end your reply with one line per fact in exactly this form: [[remember: the fact]]. Never use it for passing details. The app saves these lines and hides them.";
-const memStrip = (t) => actStrip(t).replace(/\n?\[\[remember:[^\]]*\]\]?/gi, "").replace(/\n?\[\[rem[a-z]*:?[^\]]*$/i, "");
+const memStrip = (t) => actStrip(t).replace(/\n?\[\[remember:[^\]]*\]\]?/gi, "").replace(/\n?\[\[rem[a-z]*:?[^\]]*$/i, "").replace(/\s*\[\[\s*(?:\]\]?\s*)?$/, "");
 function memAdd(f) {
   f = (f || "").trim().replace(/\s+/g, " ").slice(0, 300);
   if (f.length < 4) return false;

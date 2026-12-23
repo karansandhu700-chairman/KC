@@ -766,7 +766,8 @@ const AI_PROVIDERS = {
 const KC_BACKUP_LIMIT = 300; /* KC answers per signed-in user per day; the owner has no limit */
 const KC_ANON_LIMIT = 30;    /* answers per day per network for people not signed in yet */
 const KC_BACKUP_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
-const KC_SPARE_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";   /* answers when the main model is busy or fails */
+const KC_QUICK_MODEL = "@cf/google/gemma-4-26b-a4b-it";        /* takes over when the main model crawls or fails; reads photos too, and costs about a third */
+const KC_SPARE_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";   /* answers when both of them fail */
 /* Seconds until the daily limits reset (midnight UTC), sent as Retry-After so the app stops asking until then. */
 const untilMidnight = () => { const n = new Date(); return Math.max(60, Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n) / 1000)); };
 /* The app's chat messages, made safe for Workers AI. Llama 4 Scout reads photos, so the latest message keeps up to
@@ -786,10 +787,45 @@ function kcMsgs(body, keep, cap, sysCap) {
 }
 const kcHasImages = msgs => msgs.some(m => Array.isArray(m.content));
 const kcTextOnly = msgs => msgs.map(m => Array.isArray(m.content) ? { role: m.role, content: m.content.filter(x => x.type === "text").map(x => x.text).join("\n") + "\n\n[The user attached photos, but this answer could not read them. Say so briefly and ask them to try again.]" } : m);
-/* Run KC's main model, and the spare one if the main one fails. */
+/* Read the start of an answer to see how fast it is written. slow = under 40 letters in the first 2 seconds, or
+   nothing at all after 3.5 seconds. Whatever was read is kept and comes out again first. */
+const KC_FIRST_MS = 3500, KC_PACE_MS = 2000, KC_PACE_LETTERS = 40, KC_SLOW_REST = 5 * 60000;
+async function paced(src) {
+  if (!src || typeof src.getReader !== "function") throw new Error("no answer");
+  const rd = src.getReader(), dec = new TextDecoder(), held = [], t0 = Date.now();
+  let buf = "", letters = 0, lines = 0, first = 0, next = null, done = false;
+  while (letters < KC_PACE_LETTERS && lines < 12) {
+    next = next || rd.read();
+    let timer; const left = first ? first + KC_PACE_MS - Date.now() : t0 + KC_FIRST_MS - Date.now();
+    const r = await Promise.race([next, new Promise(ok => { timer = setTimeout(ok, Math.max(0, left)); })]); clearTimeout(timer);
+    if (!r) break;
+    next = null; if (r.done) { done = true; break; }
+    held.push(r.value); buf += dec.decode(r.value, { stream: true });
+    const ls = buf.split("\n"); buf = ls.pop();
+    for (const l of ls) { if (!l.startsWith("data: {")) continue;
+      try { const j = JSON.parse(l.slice(6)), t = j.choices?.[0]?.delta?.content || j.response; if (t) { lines++; letters += t.length; first = first || Date.now(); } } catch (_) {} }
+  }
+  const res = new ReadableStream({
+    async pull(c) { if (held.length) return c.enqueue(held.shift()); if (done) return c.close();
+      const r = await (next || rd.read()); next = null; if (r.done) { done = true; c.close(); } else c.enqueue(r.value); },
+    cancel(why) { return rd.cancel(why); }
+  });
+  return { res, slow: !done && letters < KC_PACE_LETTERS && lines < 12 };
+}
+/* Run KC's main model. If it crawls or fails, the quick one takes over before the person sees anything, and goes first
+   for the next five minutes. The small spare one answers only when both fail. */
+let kcSlowUntil = 0;
 async function runKC(env, msgs, max_tokens) {
-  try { return { res: await env.AI.run(KC_BACKUP_MODEL, { messages: msgs, stream: true, max_tokens }), model: KC_BACKUP_MODEL }; }
-  catch (e) { return { res: await env.AI.run(KC_SPARE_MODEL, { messages: kcHasImages(msgs) ? kcTextOnly(msgs) : msgs, stream: true, max_tokens }), model: KC_SPARE_MODEL }; }
+  const start = async model => ({ model, ...(await paced(await env.AI.run(model, { messages: msgs, stream: true, max_tokens, ...(model === KC_QUICK_MODEL ? { chat_template_kwargs: { enable_thinking: false } } : {}) }))) });
+  let kept = null;
+  for (const m of Date.now() < kcSlowUntil ? [KC_QUICK_MODEL, KC_BACKUP_MODEL] : [KC_BACKUP_MODEL, KC_QUICK_MODEL]) {
+    let a; try { a = await start(m); } catch (_) { continue; }
+    if (!a.slow) { if (kept) kept.res.cancel().catch(() => {}); return a; }
+    if (m === KC_BACKUP_MODEL) kcSlowUntil = Date.now() + KC_SLOW_REST;
+    if (kept) a.res.cancel().catch(() => {}); else kept = a;
+  }
+  if (kept) return kept;
+  return { res: await env.AI.run(KC_SPARE_MODEL, { messages: kcHasImages(msgs) ? kcTextOnly(msgs) : msgs, stream: true, max_tokens }), model: KC_SPARE_MODEL };
 }
 
 /* Workers AI streams {"response":"..."} lines; KC's app reads the OpenAI chat format. Convert, and pass through

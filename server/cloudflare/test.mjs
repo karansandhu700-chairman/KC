@@ -8,7 +8,7 @@ const env={DB:{prepare:stmt,batch:async(s)=>s.map(x=>x.run())},SECRET:'s3cret',O
   EMAIL:{send:async m=>sent.push(m)},MAIL_FROM:'kc@example.org'};
 globalThis.fetch=async(u)=>{const t=decodeURIComponent(u.split('id_token=')[1]); const [email,aud]=t.split('|'); return {ok:true,json:async()=>({email,aud,email_verified:'true',name:'Test '+email,exp:String(Math.floor(Date.now()/1000)+600)})};};
 const call=async(o,origin='https://karansandhu700-chairman.github.io')=>{const r=await W.fetch(new Request('https://w/',{method:'POST',headers:{Origin:origin},body:JSON.stringify(o)}),env);return {cors:r.headers.get('access-control-allow-origin'),...(await r.json())};};
-const ok=(c,l)=>console.log((c?'PASS ':'FAIL ')+l);
+const ok=(c,l)=>{console.log((c?'PASS ':'FAIL ')+l); if(!c) process.exitCode=1;};
 let r=await call({action:'google',idToken:'Ann@X.com|cid.apps.googleusercontent.com',country:'United Kingdom',lang:'en',tz:'Europe/London'}); ok(r.ok&&r.session&&r.email==='ann@x.com'&&!r.owner&&r.cors==='https://karansandhu700-chairman.github.io','google sign-in customer');
 const ann=r.session;
 r=await call({action:'google',idToken:'a@x.com|wrong'}); ok(!r.ok&&/not set up/.test(r.error),'rejects wrong client id');
@@ -81,9 +81,23 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
   r=await ai({session:ann,provider:'kc',body:{messages:[{role:'user',content:'one more'}]}}); ok(r.status===429&&/300 free KC answers/.test(r.text)&&+r.retry>600,'KC AI capped at 300 a day per user, until midnight');
   { for(let i=0;i<301;i++) db.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'kc',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").run('owner@example.com',new Date().toISOString().slice(0,10));
     r=await ai({session:own,provider:'kc',body:{messages:[{role:'user',content:'owner'}]}}); ok(r.status===200,'the owner has no daily limit'); }
-  { const keep=env.AI.run; env.AI.run=async(model,opts)=>{ if(/scout/.test(model)) throw new Error('capacity'); lastRun={model,opts}; return sse(['data: {"response":"ok"}\n\n','data: [DONE]\n\n']); };
+  { /* the main model fails, or writes slower than people read */
+    const keep=env.AI.run, ran=[]; let stopped=0; const say=t=>'data: '+JSON.stringify({choices:[{delta:{content:t}}]})+'\n\n', e=new TextEncoder();
+    const slow=ms=>{ let t; return new ReadableStream({start(c){ let n=0; t=setInterval(()=>{ c.enqueue(e.encode(say('s'+n+' '))); if(++n===14){ clearInterval(t); c.enqueue(e.encode('data: [DONE]\n\n')); c.close(); } },ms); },cancel(){ clearInterval(t); stopped++; }}); };
+    const words=t=>t.split('\n').filter(l=>l.startsWith('data: {')).map(l=>JSON.parse(l.slice(6)).choices[0].delta.content).join('');
+    const ask=()=>{ db.prepare("DELETE FROM ai_usage").run(); return ai({provider:'kc',body:{messages:[{role:'user',content:'speed'}]}}); };
+    env.AI.run=async(model,opts)=>{ ran.push(model); lastRun={model,opts}; if(/scout/.test(model)) throw new Error('capacity'); return sse([say('quick answer'),'data: [DONE]\n\n']); };
+    r=await ask(); ok(/gemma-4/.test(lastRun.model)&&lastRun.opts.chat_template_kwargs.enable_thinking===false&&words(r.text)==='quick answer','when the main model fails, the quick one answers, without thinking out loud');
+    env.AI.run=async(model)=>{ ran.push(model); return slow(300); }; ran.length=0; const t0=Date.now(); r=await ask();
+    ok(words(r.text)===[...Array(14).keys()].map(n=>'s'+n+' ').join('')&&ran.length===2&&/scout/.test(ran[0])&&/gemma/.test(ran[1])&&stopped===1&&Date.now()-t0<8000,'both slow: the first answer goes on, complete and in order, and the other is stopped');
+    env.AI.run=async(model)=>{ ran.push(model); return /scout/.test(model)?slow(300):sse([say('quick answer '.repeat(5)),'data: [DONE]\n\n']); }; ran.length=0; r=await ask();
+    ok(ran.length===1&&/gemma-4/.test(ran[0])&&/^quick answer/.test(words(r.text)),'after a slow answer the quick model goes first for a while');
+    const now=Date.now; Date.now=()=>now()+6*60000; ran.length=0; await ask(); Date.now=()=>now()+20*60000; ok(/scout/.test(ran[0]),'after that the main model is tried again');
+    await new Promise(k=>setTimeout(k,10)); Date.now=()=>now()+60*60000; env.AI.run=keep; await ask(); globalThis.__realNow=now;
+    }
+  { const keep=env.AI.run; env.AI.run=async(model,opts)=>{ if(!/llama-3.1/.test(model)) throw new Error('capacity'); lastRun={model,opts}; return sse(['data: {"response":"ok"}\n\n','data: [DONE]\n\n']); };
     db.prepare("DELETE FROM ai_usage").run(); r=await ai({provider:'kc',body:{messages:[{role:'user',content:'spare'}]}});
-    ok(r.status===200&&/llama-3.1-8b-instruct-fast/.test(lastRun.model)&&/llama-3.1-8b/.test(r.text),'when the main model fails, the spare model answers');
+    ok(r.status===200&&/llama-3.1-8b-instruct-fast/.test(lastRun.model)&&/llama-3.1-8b/.test(r.text),'when both fail, the spare model answers');
     const img={type:'image_url',image_url:{url:'data:image/jpeg;base64,/9j/AAAA'}};
     db.prepare("DELETE FROM ai_usage").run(); r=await ai({provider:'kc',body:{messages:[{role:'user',content:[{type:'text',text:'read this'},img]}]}});
     const sm=lastRun.opts.messages.at(-1); ok(r.status===200&&typeof sm.content==='string'&&/could not read them/.test(sm.content),'the spare model, which cannot see photos, gets the text and says it could not read them');
@@ -92,7 +106,7 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
     db.prepare("DELETE FROM ai_usage").run();
     r=await ai({provider:'kc',body:{messages:[{role:'user',content:[{type:'text',text:'old'},img('old')]},{role:'assistant',content:'seen'},{role:'user',content:[{type:'text',text:'what does it say?'},img(1),img(2),img(3),img(4),img(5),bad]}]}});
     const m=lastRun.opts.messages, last=m.at(-1);
-    ok(r.status===200&&/scout/.test(lastRun.model)&&Array.isArray(last.content)&&last.content.filter(x=>x.type==='image_url').length===4&&last.content[0].text==='what does it say?','KC model gets the photos of the latest message (up to 4) and the question');
+    ok(r.status===200&&/scout/.test(lastRun.model)&&Array.isArray(last.content)&&last.content.filter(x=>x.type==='image_url').length===4&&last.content[0].text==='what does it say?','KC model gets the photos of the latest message (up to 4) and the question'); if(globalThis.__realNow) Date.now=globalThis.__realNow;
     ok(typeof m[0].content==='string'&&m[0].content==='old'&&!JSON.stringify(m).includes('evil.example'),'older photos and web links are not sent'); }
   { db.prepare("DELETE FROM ai_usage").run();
     const sys='SKILL START '+'x'.repeat(30000)+' LANGUAGE RULE END';

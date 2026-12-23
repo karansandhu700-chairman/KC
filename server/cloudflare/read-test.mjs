@@ -12,7 +12,7 @@ const pages={
  'https://empty.example.com/':{type:'text/html',body:'<html><body><script>app()</script></body></html>'}};
 globalThis.fetch=async(u)=>{const p=pages[u]; if(!p) throw new Error('no route'); if(p.redirect) return new Response(null,{status:302,headers:{location:p.redirect}}); return new Response(p.body,{status:200,headers:{'content-type':p.type}});};
 const read=async(url,ip='1.1.1.1')=>{const r=await W.fetch(new Request('https://w/read',{method:'POST',headers:{Origin:'https://karansandhu700-chairman.github.io','CF-Connecting-IP':ip},body:JSON.stringify({url})}),env); return {s:r.status,...(await r.json())};};
-const ok=(c,l)=>console.log((c?'PASS ':'FAIL ')+l);
+const ok=(c,l)=>{console.log((c?'PASS ':'FAIL ')+l); if(!c) process.exitCode=1;};
 let r=await read('https://shop.example.com/'); ok(r.ok&&r.title==='Guru Sweets & Bakery'&&r.description==='Fresh mithai daily','reads title and description');
 ok(/Guru Sweets/.test(r.text)&&/Open 9am to 9pm/.test(r.text)&&/Ladoo ₹400\/kg/.test(r.text),'keeps the visible text');
 ok(!/alert\(1\)|\.x\{\}|<p>/.test(r.text),'drops scripts, styles and tags');
