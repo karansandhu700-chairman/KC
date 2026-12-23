@@ -5,6 +5,8 @@ const engine = require("playwright")[process.env.BROWSER || "chromium"]; /* BROW
 const URL_ = "http://127.0.0.1:8765/";
 let bad = 0; const ok = (c, m, why) => { console.log((c ? "PASS " : "FAIL ") + m + (c || why === undefined ? "" : "  → " + String(typeof why === "string" ? why : JSON.stringify(why)).slice(0, 300))); if (!c) bad++; };
 const DAY = 864e5;
+/* Playwright blocks service workers by touching them in every frame, which throws inside KC's sandboxed previews. plain() below proves KC itself never causes it. */
+const TOOL = /'serviceWorker' property from 'Navigator'|Service Worker is disabled because the context is sandboxed/;
 const JSONH = { status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" } };
 
 (async () => {
@@ -27,7 +29,7 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
       if (o.native) { window.__calls = []; window.KCNative = { platform: "ios", version: "1.0.0", call: (t, a) => { window.__calls.push([t, a || {}]);
         return Promise.resolve({ features: { iap: !!o.iap, save: true }, save: { saved: true }, offers: { month: "£3.99", year: "£38.99" }, buy: { bought: true }, restore: { active: false } }[t] || null); } }; }
     }, { native, iap, lang, store, consent, ping: !!server.ping });
-    const p = await ctx.newPage(); p.on("pageerror", e => { if (!/'serviceWorker' property from 'Navigator'/.test(e.message)) errs.push(e.message); }); /* that one comes from Playwright blocking service workers inside KC's sandboxed previews */
+    const p = await ctx.newPage(); p.on("pageerror", e => { if (!TOOL.test(e.message)) errs.push(e.message); });
     await p.goto(URL_ + path, { waitUntil: "load" }); await p.waitForFunction(() => window.__keychat && window.__keychat.ready && window.kcPlan, null, { timeout: 20000 }); await p.waitForTimeout(700);
     return { p, ctx, sent, errs, toast: () => p.evaluate(() => [...document.querySelectorAll(".toast,#toast,#kcToast")].map(x => x.textContent).join(" ")) };
   }
@@ -94,6 +96,14 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     await g.p.click("#accountNav"); await g.p.waitForSelector("#kcGate"); await g.p.waitForTimeout(400); await g.p.fill("#gEmail", "guest@kc.test"); await g.p.fill("#gPw", "Blue-river-77"); await g.p.evaluate(() => document.querySelector("#gGo").click()); await g.p.waitForTimeout(700);
     ok(await g.p.evaluate(() => !document.querySelector("#kcGate") && JSON.parse(localStorage.getItem("kc-account-v1")).email === "guest@kc.test"), "guest: can sign in later"); await g.ctx.close();
   }
+  /* the app exactly as people get it, service worker on and nothing filtered: not one error */
+  async function plain() {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const errs = [];
+    await ctx.addInitScript(() => { if (location.hostname !== "127.0.0.1") return; try { localStorage.setItem("kc-account-v1", JSON.stringify({ session: "t1", email: "buyer@kc.test", name: "Buyer", ping: Date.now() })); localStorage.setItem("kc-welcomed", "1"); } catch (_) {} });
+    await ctx.route(u => u.hostname !== "127.0.0.1", r => r.abort());
+    const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message)); await p.goto(URL_, { waitUntil: "load" }); await p.waitForFunction(() => window.__keychat && window.__keychat.ready); await p.waitForTimeout(3000);
+    ok(!errs.length, "the app as people get it opens without a single error", errs); await ctx.close();
+  }
   /* one message costs one allowance, and nothing the person wrote is lost at the limit */
   async function limits() {
     const run = async (used, text, edit, end) => { const { p, ctx } = await open({ store: { "kc-plan-v1": JSON.stringify({ trialStart: "2026-01-01", used: { d: today, ...used }, cur: "USD", curSet: true }) } });
@@ -157,13 +167,13 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     ok(r[0] && r[1], "Studio opens during the trial (new and older phones)", r); ok(!r[2], "Studio closes when the trial is over", r); ok(r[3], "Studio opens with a Pro code that is still valid", r); ok(!r[4], "Studio refuses a Pro code that has run out", r); await kp.close();
   }
   async function web() {
-    for (const [w, h] of [[360, 740], [390, 844], [820, 1180], [1440, 900]]) for (const lang of w === 390 ? ["en", "de", "ru", "hi", "id"] : ["en"]) {
+    for (const [w, h] of [[360, 740], [390, 844], [820, 1180], [1440, 900]]) for (const lang of w === 390 ? ["en", "de", "ru", "hi", "id"] : w === 360 ? ["en", "ru", "de", "tr", "ar"] : ["en"]) {
       const { p, ctx, errs } = await open({ w, h, lang, store: over });
       const m = await p.evaluate(() => { const r = x => x.getBoundingClientRect(), b = document.querySelector("#cookieBanner"), c = document.querySelector(".composer"), hd = document.querySelector(".main>header .seg2");
         return { tabs: [...hd.children].filter(x => x.offsetWidth).map(x => [x.textContent, x.scrollWidth <= x.clientWidth + 1]), banner: b && !b.classList.contains("hidden") ? r(b).bottom <= r(c).top + 1 && r(b).height > 20 : null, over: document.documentElement.scrollWidth > innerWidth + 1, right: r(hd).right <= innerWidth }; });
       ok(m.tabs.length === 2 && m.tabs.every(x => x[1]) && m.right && !m.over, `${w} ${lang}: Chat and Code tabs are fully readable`, m); ok(m.banner === true, `${w} ${lang}: the privacy note does not cover the message box`, m);
       ok(await p.evaluate(() => { toast("A message that is long enough to take two or three lines on a small phone, like this one."); const t = document.querySelector("#toast").getBoundingClientRect(), b = document.querySelector("#cookieBanner").getBoundingClientRect(); return t.bottom <= b.top; }), `${w} ${lang}: pop-up messages do not cover the privacy note`);
-      ok(await p.evaluate(async () => { kcPlan.open(); await new Promise(r => setTimeout(r, 300)); const bad = [...document.querySelectorAll(".pw-row")].filter(r => { const [a, b] = [r.children[1], r.children[2]].map(x => { const q = document.createRange(); q.selectNodeContents(x); return q.getBoundingClientRect(); }); return a.width && b.width && a.right + 3 > b.left; }).length; document.querySelector("#plans").classList.remove("show"); return bad === 0; }), `${w} ${lang}: Free and Pro columns in Plans don't touch`);
+      ok(await p.evaluate(async () => { kcPlan.open(); await new Promise(r => setTimeout(r, 300)); const bad = [...document.querySelectorAll(".pw-row")].filter(r => { const [a, b] = [r.children[1], r.children[2]].map(x => { const q = document.createRange(); q.selectNodeContents(x); return q.getBoundingClientRect(); }); return a.width && b.width && Math.max(b.left - a.right, a.left - b.right) < 3; /* either way round: Arabic and Urdu run right to left */ }).length; document.querySelector("#plans").classList.remove("show"); return bad === 0; }), `${w} ${lang}: Free and Pro columns in Plans don't touch`);
       await p.click("#cookieBanner button"); ok(await p.evaluate(() => !document.querySelector("#cookieBanner") && localStorage.getItem("kc_cookies") === "1"), `${w} ${lang}: OK closes it for good`); ok(!errs.length, `${w} ${lang}: no page errors`, errs); await ctx.close();
     }
   }
@@ -191,7 +201,7 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     const { p, ctx, errs } = await open({ path: "legacy.html" });
     ok(await p.evaluate(() => /<strong>hi<\/strong>/.test(marked.parse("**hi**")) && [...document.scripts].filter(s => /vendor/.test(s.src)).every(s => /legacy\/vendor/.test(s.src))), "old phones: answers are formatted (own copy of the libraries)"); ok(!errs.length, "old phones: no page errors", errs); await ctx.close();
   }
-  const jobs = [appSettings, account, limits, appNoStore, appConsent, appFiles, appStore, report, trial, studio, web, plansWeb, licence, oldPhones];
+  const jobs = [plain, appSettings, account, limits, appNoStore, appConsent, appFiles, appStore, report, trial, studio, web, plansWeb, licence, oldPhones];
   if (process.env.ONLY) jobs.splice(0, jobs.length, ...jobs.filter(j => process.env.ONLY.split(",").includes(j.name)));
   let i = 0; const run = async () => { while (i < jobs.length) { const j = jobs[i++]; try { await j(); } catch (e) { ok(false, j.name + " ran to the end", e.message.split("\n")[0]); } } };
   await Promise.all([run(), run(), run()]);

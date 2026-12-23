@@ -120,11 +120,11 @@ css.textContent=`
 .pw-seg button.on{background:var(--bg,#fff);color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .pw-seg i{font-style:normal;font-size:11px;color:var(--accent);font-weight:700}
 .pw-table{border:1px solid var(--line);border-radius:18px;padding:6px 16px;margin:0 0 14px}
-.pw-row{display:grid;grid-template-columns:1fr 58px 76px;column-gap:6px;align-items:center;min-height:46px;font-size:14.5px;line-height:1.35}
+.pw-row{display:grid;grid-template-columns:1fr 70px 80px;column-gap:6px;align-items:center;min-height:46px;font-size:14.5px;line-height:1.35}
 .pw-row .c{display:flex;justify-content:center;text-align:center;color:var(--muted)}
 .pw-row .c.pro{color:var(--accent)}
 .pw-head{color:var(--muted);font-weight:600}
-.pw-head span:not(:first-child){text-align:center}
+.pw-head span:not(:first-child){text-align:center;font-size:12.5px}
 .pw-head .pro{color:var(--accent)}
 .pw-ai{border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin:0 0 16px;font-size:13px;line-height:1.5}
 .pw-ai>b{display:block;font-size:15px;margin-bottom:6px}
