@@ -269,7 +269,7 @@ function gate(){
       <div id="gRecCode" style="font:700 20px/1.6 ui-monospace,Menlo,monospace;letter-spacing:1px;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px;user-select:all;-webkit-user-select:all"></div>
       <button class="g-btn" id="gRecOk">${tr("I've saved it")}</button></div>
     </div>
-    <p class="g-priv">${tr("KC keeps your email, name, country, language and plan so we can run your account and support you. Your password is stored only as a scrambled hash. Your chats stay on your phone and are never uploaded. You can delete your account any time in the menu, under Account.")}</p>
+    <p class="g-priv">${tr("KC keeps your email, name, country, language and plan so we can run your account and support you. Your password is stored only as a scrambled hash. Your chats are saved on your phone. Your messages go to an AI company so it can write the answer. You can delete your account any time in the menu, under Account.")}</p>
   </div>`;
   document.body.appendChild(gateEl);
   intro(gateEl); hub(gateEl);
@@ -334,7 +334,7 @@ function openAccount(){
   q(".bd",s).onclick=async e=>{
     const b=e.target.closest("[data-a]"); if(!b) return;
     if(b.dataset.a==="pw"){ const old=prompt(tr("Your current password")); if(old===null) return; const nw=prompt(tr("New password (8+ characters)")); if(!nw) return;
-      try{ await call("changePassword",{session:A.session,old:old,password:nw}); say(tr("Password changed")); }catch(err){ say(err.message); } }
+      try{ const j=await call("changePassword",{session:A.session,old:old,password:nw}); if(j.session){ A.session=j.session; save(A); } say(tr("Password changed. Your other devices are signed out.")); }catch(err){ say(err.message); } }
     if(b.dataset.a==="out"){ save(null); A=null; s.classList.remove("show"); nav(); gate(); }
     if(b.dataset.a==="del"){ if(!confirm(tr("Delete your KC account? This cannot be undone."))) return;
       try{ await call("deleteAccount",{session:A.session}); save(null); A=null; s.classList.remove("show"); nav(); gate(); say(tr("Your account is deleted")); }catch(err){ say(err.message); } }
@@ -494,7 +494,7 @@ let payTimer=0, payLast=0;
 function start(){
   nav(); gate();
   if(A&&A.session&&Date.now()-(A.ping||0)>6*36e5){
-    call("ping",Object.assign({session:A.session},context())).then(j=>{ A.owner=!!j.owner; A.ping=Date.now(); save(A); nav(); }).catch(()=>{});
+    call("ping",Object.assign({session:A.session},context())).then(j=>{ A.owner=!!j.owner; A.ping=Date.now(); save(A); nav(); if(j.revoked&&window.kcPlan&&kcPlan.drop) kcPlan.drop(); }).catch(()=>{});
   }
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else setTimeout(start,0);

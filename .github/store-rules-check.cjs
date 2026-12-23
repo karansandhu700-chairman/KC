@@ -1,0 +1,153 @@
+/* What the App Store and Google Play require of the phone app, and the screens people pay on.
+   The phone app is played by a stand-in for window.KCNative; no AI company, store or payment page is contacted.
+   Run: python3 -m http.server 8765 --bind 127.0.0.1   then   node .github/store-rules-check.cjs */
+const { chromium } = require("playwright");
+const URL_ = "http://127.0.0.1:8765/";
+let bad = 0; const ok = (c, m, why) => { console.log((c ? "PASS " : "FAIL ") + m + (c || why === undefined ? "" : "  → " + String(typeof why === "string" ? why : JSON.stringify(why)).slice(0, 300))); if (!c) bad++; };
+const DAY = 864e5;
+const JSONH = { status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" } };
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  async function open({ native, iap, w = 390, h = 844, lang = "en", store = {}, server = {}, path = "", consent }) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 800, hasTouch: w < 800, serviceWorkers: "block" });
+    const sent = [], errs = [];
+    await ctx.route(u => u.hostname !== "127.0.0.1", async r => {
+      const q = r.request(); let body = null; try { body = JSON.parse(q.postData() || "null"); } catch (_) {}
+      const rec = { url: q.url(), body }; sent.push(rec);
+      if (/workers\.dev/.test(q.url())) { const a = body && body.action, f = server[a || new URL(q.url()).pathname]; return r.fulfill({ ...JSONH, body: JSON.stringify(f ? f(body) : { ok: true }) }); }
+      return r.abort();
+    });
+    await ctx.addInitScript(o => {
+      if (location.hostname !== "127.0.0.1") return;
+      const L = (k, v) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); };
+      L("kc-account-v1", JSON.stringify({ session: "t1", email: "buyer@kc.test", name: "Buyer", ping: o.ping ? 0 : Date.now() })); L("kc-welcomed", "1"); L("kc-lang", o.lang);
+      if (o.consent) L("kc-ai-ok-v1", "1");
+      for (const k in o.store) L(k, o.store[k]);
+      if (o.native) { window.__calls = []; window.KCNative = { platform: "ios", version: "1.0.0", call: (t, a) => { window.__calls.push([t, a || {}]);
+        return Promise.resolve({ features: { iap: !!o.iap, save: true }, save: { saved: true }, offers: { month: "£3.99", year: "£38.99" }, buy: { bought: true }, restore: { active: false } }[t] || null); } }; }
+    }, { native, iap, lang, store, consent, ping: !!server.ping });
+    const p = await ctx.newPage(); p.on("pageerror", e => { if (!/'serviceWorker' property from 'Navigator'/.test(e.message)) errs.push(e.message); }); /* that one comes from Playwright blocking service workers inside KC's sandboxed previews */
+    await p.goto(URL_ + path, { waitUntil: "load" }); await p.waitForFunction(() => window.__keychat && window.__keychat.ready && window.kcPlan, null, { timeout: 20000 }); await p.waitForTimeout(700);
+    return { p, ctx, sent, errs, toast: () => p.evaluate(() => [...document.querySelectorAll(".toast,#toast,#kcToast")].map(x => x.textContent).join(" ")) };
+  }
+  const over = { "kc-plan-v1": JSON.stringify({ pro: false, trialStart: "2026-01-01", used: {}, cur: "USD", curSet: true }) };
+  const usedUp = d => ({ "kc-plan-v1": JSON.stringify({ pro: false, trialStart: "2026-01-01", used: { d, chat: 25 }, cur: "USD", curSet: true }) });
+  const today = new Date().toISOString().slice(0, 10);
+
+  async function appNoStore() {
+    const { p, ctx, errs } = await open({ native: true, store: over, consent: true });
+    await p.evaluate(() => kcPlan.open()); await p.waitForTimeout(500);
+    const t = await p.evaluate(() => document.querySelector("#plansBody").innerText);
+    ok(!/[$€£₹]|AED|revolut|stripe|card|code|upgrade|licen[cs]e|bought/i.test(t), "app: Plans sells nothing and names no price, code or payment", t);
+    ok(/0\/25/.test(t) && /0\/3/.test(t), "app: Plans shows what was used today", t);
+    ok(!await p.evaluate(() => !!document.querySelector("#plCode,[data-act=pay],[data-act=revolut],[data-act=card],[data-act=manage]")), "app: no payment button exists in the page");
+    ok(errs.length === 0, "app: no page errors", errs); await ctx.close();
+    const b = await open({ native: true, store: usedUp(today), consent: true });
+    await b.p.fill("#input", "hello"); await b.p.evaluate(() => send()); await b.p.waitForTimeout(400);
+    const say = await b.toast(), shown = await b.p.evaluate(() => document.querySelector("#plans").classList.contains("show"));
+    ok(/25/.test(say) && /tomorrow/i.test(say) && !/pro|upgrade/i.test(say) && !shown, "app: at the daily limit it says when it resets and sells nothing", say); await b.ctx.close();
+  }
+  async function appConsent() {
+    const { p, ctx, sent, errs } = await open({ native: true, server: { "/ai": () => ({ ok: true }) } });
+    const ai = () => sent.filter(x => JSON.stringify(x.body || "").includes("zebra-question") || /zebra-question/.test(x.url));
+    await p.fill("#input", "zebra-question about lunch"); p.evaluate(() => { send(); }); await p.waitForSelector(".kc-ask", { timeout: 5000 });
+    const t = await p.evaluate(() => document.querySelector(".kc-ask").innerText);
+    ok(/Cloudflare/.test(t) && /Groq/.test(t) && /Google/.test(t) && /photo or file/.test(t) && /Privacy Policy/.test(t), "app: before the first answer it names the AI companies and what is sent", t);
+    ok(ai().length === 0, "app: nothing is sent before the person agrees", ai()[0]);
+    await p.click(".kc-ask .n"); await p.waitForTimeout(900);
+    ok(ai().length === 0, "app: after Not now nothing is sent", ai()[0]);
+    await p.fill("#input", "zebra-question again"); p.evaluate(() => { send(); }); await p.waitForSelector(".kc-ask", { timeout: 5000 }); ok(true, "app: it asks again next time");
+    await p.click(".kc-ask .y"); await p.waitForTimeout(2500);
+    ok(ai().length > 0, "app: after agreeing the question is sent"); ok(await p.evaluate(() => localStorage.getItem("kc-ai-ok-v1") === "1" && !document.querySelector(".kc-ask")), "app: the answer is remembered");
+    ok(errs.length === 0, "app: no page errors in the permission flow", errs); await ctx.close();
+    const w = await open({}); await w.p.fill("#input", "hello"); w.p.evaluate(() => { send(); }); await w.p.waitForTimeout(900); ok(await w.p.evaluate(() => !document.querySelector(".kc-ask")), "website: no extra question"); await w.ctx.close();
+    const hi = await open({ native: true, lang: "hi" }); await hi.p.fill("#input", "namaste"); hi.p.evaluate(() => { send(); }); await hi.p.waitForSelector(".kc-ask"); ok(/[\u0900-\u097F]{3}/.test(await hi.p.evaluate(() => document.querySelector(".kc-ask p").innerText)), "app: the question is in the person's language"); await hi.ctx.close();
+  }
+  async function appFiles() {
+    const { p, ctx } = await open({ native: true, consent: true });
+    const saved = () => p.evaluate(() => window.__calls.filter(c => c[0] === "save").map(c => c[1]));
+    await p.evaluate(() => saveBlob(new TextEncoder().encode("%PDF-1.4 test"), "My report.pdf", "application/pdf")); await p.waitForFunction(() => window.__calls.some(c => c[0] === "save"), null, { timeout: 5000 }).catch(() => {});
+    let s = await saved(); ok(s.length === 1 && s[0].name === "My report.pdf" && s[0].mime === "application/pdf" && Buffer.from(s[0].data, "base64").toString() === "%PDF-1.4 test", "app: a file KC makes reaches the phone with its name, type and content", s);
+    await p.evaluate(() => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["hi"], { type: "text/plain" })); a.download = "note.txt"; a.textContent = "get"; a.id = "tlink"; document.body.append(a); }); await p.evaluate(() => { document.querySelector("#tlink").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); }); await p.waitForFunction(() => window.__calls.filter(c => c[0] === "save").length > 1, null, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);
+    s = await saved(); ok(s.length === 2 && s[1].name === "note.txt", "app: tapping a download link saves it once", s.length); await ctx.close();
+  }
+  async function appStore() {
+    let bought = 0; const { p, ctx, sent } = await open({ native: true, iap: true, store: over, consent: true, server: { storeUser: () => ({ ok: true, id: "a".repeat(32) }), getLicence: () => { bought++; return { ok: true, code: null }; }, payConfig: () => ({ ok: true, card: true }) } });
+    await p.evaluate(() => kcPlan.open()); await p.waitForSelector('[data-act="storebuy"]', { timeout: 5000 });
+    const t = await p.evaluate(() => document.querySelector("#plansBody").innerText);
+    ok(/£3\.99/.test(t) && /£38\.99/.test(t) && !/\$5|\$49|revolut/i.test(t), "app with store payment: only the store's own prices are shown", t);
+    ok(/Restore purchases/.test(t) && /Terms of Service/.test(t) && /Privacy Policy/.test(t) && /Renews by itself/.test(t), "app with store payment: restore, terms, privacy and renewal are stated");
+    await p.click('[data-pick="proyear"]'); await p.click('[data-act="storebuy"]'); await p.waitForTimeout(700);
+    const c = await p.evaluate(() => window.__calls.filter(x => x[0] === "buy").map(x => x[1])); ok(c.length === 1 && c[0].plan === "year" && c[0].user === "a".repeat(32), "app with store payment: the chosen plan is bought for this account", c);
+    ok(bought > 0 && !JSON.stringify(c).includes("buyer@"), "app with store payment: Pro is picked up from KC's server, and the store never gets the email");
+    ok(!sent.some(x => x.body && x.body.action === "checkout"), "app with store payment: card checkout is never used"); await ctx.close();
+  }
+  async function report() {
+    const chat = { "kc-plan-v1": over["kc-plan-v1"] };
+    for (const w of [360, 1440]) {
+      const { p, ctx, sent } = await open({ w, store: chat, server: { "/errors": () => ({ ok: true, saved: 1 }) } });
+      await p.evaluate(() => { const S = __keychat.S; S.chats = [{ id: "r1", title: "T", msgs: [{ role: "user", content: "hi" }, { role: "assistant", content: "An answer that is long enough to show every single button under it, really.", meta: { trail: [{ ok: true, p: "groq", m: "x" }] } }], updated: Date.now() }]; S.cur = "r1"; if (typeof openChat === "function") try { openChat("r1"); } catch (_) {} renderAll(); });
+      await p.waitForSelector("[data-report]", { timeout: 5000 });
+      const fit = await p.evaluate(() => { const a = document.querySelector(".msg.ai .acts"); return [...a.children].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }); });
+      ok(fit, w + ": every button under an answer is on the screen");
+      await p.evaluate(() => document.querySelector("[data-report]").click()); await p.waitForSelector(".kc-ask"); await p.click(".kc-ask label:nth-of-type(2)"); await p.click(".kc-ask .y"); await p.waitForTimeout(500);
+      const r = sent.find(x => x.body && x.body.report); ok(r && r.body.report.reason === "Wrong or misleading" && /long enough/.test(r.body.report.text) && r.body.report.model === "groq/x", w + ": Report this answer sends the answer and the reason", r); await ctx.close();
+    }
+  }
+  async function trial() {
+    const at = async start => { const { p, ctx } = await open({ store: { "kc-plan-v1": JSON.stringify({ trialStart: start, used: {} }) } }); const r = await p.evaluate(() => [kcPlan.trialDaysLeft(), kcPlan.inTrial(), kcPlan.trialExpired()]); await ctx.close(); return r; };
+    const [now, d1, d29, d31, old, oldDone] = await Promise.all([at(Date.now()), at(Date.now() - 1.1 * DAY), at(Date.now() - 2.9 * DAY), at(Date.now() - 3.1 * DAY), at(today), at("2026-01-01")]);
+    ok(now[0] === 3 && now[1], "trial: 3 days on the first day", now); ok(d1[0] === 2, "trial: 2 days left after a day", d1); ok(d29[0] === 1 && d29[1], "trial: still on until three full days have passed", d29);
+    ok(d31[0] === 0 && !d31[1] && d31[2], "trial: over after three days", d31); ok(old[0] === 3, "trial: phones that stored only a date keep at least three days", old); ok(oldDone[2], "trial: an old trial stays over", oldDone);
+  }
+  /* Studio decides on its own page who gets in, with the same rules as Plans */
+  async function studio() {
+    const kp = await browser.newContext(); const kpg = await kp.newPage(); await kpg.goto(URL_ + "terms.html");
+    const gate = async (plan, code) => { const ctx = await browser.newContext(); await ctx.route(u => u.hostname !== "127.0.0.1", r => r.abort());
+      if (code) await ctx.route("**/studio-gate.js*", async r => { const t = await (await r.fetch()).text(); r.fulfill({ contentType: "text/javascript", body: t.replace(/x:"RW8[^"]+",y:"[^"]+"/, `x:"${code.x}",y:"${code.y}"`) }); });
+      await ctx.addInitScript(p => { try { localStorage.setItem("kc-plan-v1", p); } catch (_) {} }, JSON.stringify(plan)); const p = await ctx.newPage(); await p.goto(URL_ + "kc29-studio.html"); await p.waitForTimeout(1200); const at = p.url(); await ctx.close(); return /studio/.test(at); };
+    const make = x => kpg.evaluate(async x => { const b = u => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), k = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]), j = await crypto.subtle.exportKey("jwk", k.publicKey);
+      const pl = b(new TextEncoder().encode(JSON.stringify({ n: "a@b.c", t: "pro", x }))), sg = b(new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k.privateKey, new TextEncoder().encode(pl)))); return { code: "KC-" + pl + "." + sg, x: j.x, y: j.y }; }, x);
+    const good = await make("2099-01-01"), past = await make("2026-01-01");
+    const r = await Promise.all([gate({ trialStart: Date.now() }), gate({ trialStart: today }), gate({ trialStart: Date.now() - 3.1 * DAY }), gate({ lic: good.code }, good), gate({ lic: past.code }, past)]);
+    ok(r[0] && r[1], "Studio opens during the trial (new and older phones)", r); ok(!r[2], "Studio closes when the trial is over", r); ok(r[3], "Studio opens with a Pro code that is still valid", r); ok(!r[4], "Studio refuses a Pro code that has run out", r); await kp.close();
+  }
+  async function web() {
+    for (const [w, h] of [[360, 740], [390, 844], [820, 1180], [1440, 900]]) for (const lang of w === 390 ? ["en", "de", "ru", "hi", "id"] : ["en"]) {
+      const { p, ctx, errs } = await open({ w, h, lang, store: over });
+      const m = await p.evaluate(() => { const r = x => x.getBoundingClientRect(), b = document.querySelector("#cookieBanner"), c = document.querySelector(".composer"), hd = document.querySelector(".main>header .seg2");
+        return { tabs: [...hd.children].filter(x => x.offsetWidth).map(x => [x.textContent, x.scrollWidth <= x.clientWidth + 1]), banner: b && !b.classList.contains("hidden") ? r(b).bottom <= r(c).top + 1 && r(b).height > 20 : null, over: document.documentElement.scrollWidth > innerWidth + 1, right: r(hd).right <= innerWidth }; });
+      ok(m.tabs.length === 2 && m.tabs.every(x => x[1]) && m.right && !m.over, `${w} ${lang}: Chat and Code tabs are fully readable`, m); ok(m.banner === true, `${w} ${lang}: the privacy note does not cover the message box`, m);
+      ok(await p.evaluate(() => { toast("A message that is long enough to take two or three lines on a small phone, like this one."); const t = document.querySelector("#toast").getBoundingClientRect(), b = document.querySelector("#cookieBanner").getBoundingClientRect(); return t.bottom <= b.top; }), `${w} ${lang}: pop-up messages do not cover the privacy note`);
+      ok(await p.evaluate(async () => { kcPlan.open(); await new Promise(r => setTimeout(r, 300)); const bad = [...document.querySelectorAll(".pw-row")].filter(r => { const [a, b] = [r.children[1], r.children[2]].map(x => { const q = document.createRange(); q.selectNodeContents(x); return q.getBoundingClientRect(); }); return a.width && b.width && a.right + 3 > b.left; }).length; document.querySelector("#plans").classList.remove("show"); return bad === 0; }), `${w} ${lang}: Free and Pro columns in Plans don't touch`);
+      await p.click("#cookieBanner button"); ok(await p.evaluate(() => !document.querySelector("#cookieBanner") && localStorage.getItem("kc_cookies") === "1"), `${w} ${lang}: OK closes it for good`); ok(!errs.length, `${w} ${lang}: no page errors`, errs); await ctx.close();
+    }
+  }
+  async function plansWeb() {
+    const { p, ctx } = await open({ w: 1440, h: 900, store: over, server: { payConfig: () => ({ ok: true, card: false }) } });
+    await p.evaluate(() => kcPlan.open()); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => document.querySelector(".pw-table").getBoundingClientRect().width <= 700), "website: Plans is a readable width on a computer");
+    const t = await p.evaluate(() => document.querySelector("#plansBody").innerText); ok(!/Earn desk|goal mode|every new feature|plugins/i.test(t), "website: Plans promises nothing that customers can't get", t);
+    await p.click('[data-act="pay"]'); const s = await p.evaluate(() => document.querySelector(".pl-steps").innerText); ok(/\$5/.test(s) && /buyer@kc\.test/.test(s) && /note/.test(s), "website: Revolut steps say the amount and what to write in the note", s);
+    await p.evaluate(() => { document.querySelector("#plans").classList.remove("show"); renderSettings(); openSheet("#settings"); }); await p.waitForTimeout(300);
+    await p.evaluate(() => [...document.querySelectorAll("#kcMore .srow")].find(b => /CV builder/.test(b.textContent)).click()); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => document.querySelector("#kcResume").classList.contains("show")), "the CV builder opens from Settings"); await ctx.close();
+  }
+  async function licence() {
+    const D = { "kc-plan-v1": JSON.stringify({ lic: "KC-aaaa.bbbb", pro: true, licUntil: "2099-01-01", trialStart: "2026-01-01", used: {} }) };
+    const { p, ctx } = await open({ store: D, server: { ping: () => ({ ok: true, owner: false, revoked: true }) } }); await p.waitForTimeout(1500);
+    ok(await p.evaluate(() => !kcPlan.pro() && !JSON.parse(localStorage.getItem("kc-plan-v1")).lic), "a code the server took back is dropped from the phone"); await ctx.close();
+    const c = await open({ server: { changePassword: () => ({ ok: true, session: "t2-new" }) } }); c.p.on("dialog", d => d.accept("New-river-88"));
+    await c.p.evaluate(() => kcAccount.open()); await c.p.waitForSelector('[data-a="pw"]'); await c.p.click('[data-a="pw"]'); await c.p.waitForTimeout(500);
+    ok(await c.p.evaluate(() => JSON.parse(localStorage.getItem("kc-account-v1")).session === "t2-new"), "after a password change this phone stays signed in"); await c.ctx.close();
+  }
+  async function oldPhones() {
+    const { p, ctx, errs } = await open({ path: "legacy.html" });
+    ok(await p.evaluate(() => /<strong>hi<\/strong>/.test(marked.parse("**hi**")) && [...document.scripts].filter(s => /vendor/.test(s.src)).every(s => /legacy\/vendor/.test(s.src))), "old phones: answers are formatted (own copy of the libraries)"); ok(!errs.length, "old phones: no page errors", errs); await ctx.close();
+  }
+  const jobs = [appNoStore, appConsent, appFiles, appStore, report, trial, studio, web, plansWeb, licence, oldPhones];
+  let i = 0; const run = async () => { while (i < jobs.length) { const j = jobs[i++]; try { await j(); } catch (e) { ok(false, j.name + " ran to the end", e.message.split("\n")[0]); } } };
+  await Promise.all([run(), run(), run()]);
+  await browser.close(); console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error("ERROR", e.message); process.exit(2); });

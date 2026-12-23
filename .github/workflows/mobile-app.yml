@@ -1,0 +1,108 @@
+name: KC phone apps
+
+# Builds the iPhone and Android apps whenever mobile/ changes, opens them on a simulator and an emulator, and keeps the
+# Android file and screenshots (Actions > this run > Artifacts). Free: the repository is public.
+# On main it also sends both apps to the stores through Expo (EAS), once the repository has the secret EXPO_TOKEN and
+# mobile/app.json has the project ID. iPhone goes to TestFlight, Android to the internal track as a draft: nothing is
+# public until a person presses release in App Store Connect or Play Console. Setup: mobile/LAUNCH.md
+on:
+  push:
+    paths: [mobile/**, .github/workflows/mobile-app.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_KC_TEST: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Check the code
+        working-directory: mobile
+        run: npm ci && npx tsc --noEmit
+      - name: Build the Android app
+        working-directory: mobile
+        run: |
+          npx expo prebuild --platform android --no-install
+          cd android && ./gradlew --no-daemon :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --console=plain
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/KC-test.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: KC-android-test-app, path: "${{ runner.temp }}/KC-test.apk" }
+      - name: Start an Android phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          IMG="system-images;android-35;google_apis;x86_64"
+          yes | sdkmanager "emulator" "platform-tools" "$IMG" > /dev/null
+          echo no | avdmanager create avd -n kc -k "$IMG" -d pixel_6 --force
+          nohup emulator -avd kc -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+          adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
+      - name: Open the app and use it
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y > /dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i playwright@1.51.1 > /dev/null
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node "$GITHUB_WORKSPACE/mobile/test/android-smoke.cjs" "$RUNNER_TEMP/KC-test.apk" "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-screenshots, path: "${{ runner.temp }}/shots", if-no-files-found: ignore }
+
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build the iPhone app for the simulator
+        working-directory: mobile
+        run: |
+          npm ci
+          npx expo prebuild --platform ios --no-install
+          cd ios && pod install
+          xcodebuild -workspace "$(ls -d *.xcworkspace)" -scheme "$(basename "$(ls -d *.xcworkspace)" .xcworkspace)" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: Open the app
+        run: |
+          APP="$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app)"
+          ID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")][-1])')"
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" "$APP"; xcrun simctl launch "$ID" app.kc.chat
+          sleep 40; mkdir -p "$RUNNER_TEMP/shots"; xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/shots/iphone.png"
+          xcrun simctl spawn "$ID" launchctl list | grep -q app.kc.chat && echo "PASS the iPhone app is still running after 40 seconds"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone-screenshots, path: "${{ runner.temp }}/shots", if-no-files-found: ignore }
+
+  stores:
+    needs: [android, iphone]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Send both apps to TestFlight and Google Play internal testing
+        working-directory: mobile
+        run: |
+          PROJECT="$(node -p 'require("./app.json").expo.extra.eas.projectId')"
+          if [ -z "$EXPO_TOKEN" ] || [ -z "$PROJECT" ]; then
+            echo "::notice::Store upload skipped: add the repository secret EXPO_TOKEN and run eas init once (mobile/LAUNCH.md, steps 3 and 6)."; exit 0
+          fi
+          npm ci
+          npx --yes eas-cli build --platform all --profile production --non-interactive --no-wait --auto-submit

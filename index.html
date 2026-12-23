@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script>try{new Function("var a;a?.b")}catch(e){if(!/[?&]full=1/.test(location.search)&&location.pathname.indexOf("legacy")<0)location.replace("legacy.html"+location.hash)}</script>
+<head><script>try{new Function("var a;a?.b;a??=1")}catch(e){if(!/[?&]full=1/.test(location.search)&&location.pathname.indexOf("legacy")<0)location.replace("legacy.html"+location.hash)}</script>
 <script src="local-only.js?v=1"></script>
 <script src="phone-model.js?v=2"></script>
-<script src="i18n.js?v=34"></script>
+<script src="i18n.js?v=35"></script>
 <script src="kc-config.js?v=3"></script>
 <script src="kc-errors.js?v=1" data-build="95"></script>
 <script src="kc-provider-failover.js?v=1"></script>
@@ -140,7 +140,9 @@ header{display:flex;align-items:center;justify-content:space-between;padding:cal
 .meta .tag{display:inline-flex;align-items:center;gap:4px}
 .meta .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
 .meta .dot.fo{background:var(--warn)}
-.acts{display:flex;gap:2px;margin-left:-6px}
+.acts{display:flex;flex-wrap:wrap;gap:2px;margin-left:-6px}
+#cookieBanner{display:flex;align-items:center;gap:12px;width:calc(100% - 28px);max-width:760px;margin:0 auto 8px;padding:8px 8px 8px 16px;box-sizing:border-box;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--muted);font-size:13px;line-height:1.4}
+#cookieBanner.hidden{display:none}#cookieBanner span{flex:1}#cookieBanner a{color:var(--text);text-decoration:underline}#cookieBanner .btn{flex:none;padding:7px 16px;font-size:13px}
 .acts button{padding:6px;border-radius:8px;color:var(--muted)}
 .acts button:hover,.acts button.on{background:var(--hover);color:var(--text)}
 #brainOut .routeSummary{margin:12px 0 4px}
@@ -253,7 +255,7 @@ select.field{-webkit-appearance:none;appearance:none;background-image:linear-gra
 .addm{display:flex;gap:6px;margin-top:8px}
 .addm select,.addm input{flex:1;min-width:0}
 .toast{position:fixed;left:50%;bottom:calc(var(--safeB) + 160px);transform:translateX(-50%);background:var(--accent);color:var(--accentText);
-  padding:10px 16px;border-radius:12px;font-size:14px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+  padding:10px 16px;border-radius:12px;font-size:14px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;box-sizing:border-box;max-width:90%;text-align:center}
 .toast.show{opacity:1}
 .hidden{display:none!important}
 /* ===== Refined glass ===== */
@@ -523,7 +525,7 @@ html[data-bg="black"],html[data-bg="black"] body{background:#000}
 .gbtn:active{transform:scale(.94)}.gbtn svg{width:22px;height:22px}
 header{padding:calc(var(--safeT) + 8px) 14px 8px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 .seg2{display:flex;padding:4px;border-radius:999px;background:var(--gl);border:1px solid var(--glB);box-shadow:var(--glS)}
-.seg2 button{flex:1;min-width:0;padding:9px 12px;border-radius:999px;font-size:16px;font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .2s var(--eMove),color .2s}
+.seg2 button{flex:1 0 auto;padding:9px 12px;border-radius:999px;font-size:16px;font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .2s var(--eMove),color .2s}
 .seg2 button.on{background:rgba(0,0,0,.55);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 html[data-light] .seg2 button.on{background:#fff;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 /* composer */
@@ -1023,6 +1025,8 @@ html[data-light] #kcCreateHub .kc-create-shell {
     </header>
     <div class="banner lx-toast hidden" id="installBanner" role="status"><i class="lx-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><rect x="4" y="17" width="16" height="4" rx="2"/></svg></i><span><b>Install KC</b><small>Tap Share, then Add to Home Screen</small></span><button id="dismissInstall" aria-label="Dismiss"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="thread" id="thread"></div>
+    <div id="cookieBanner" class="hidden"><span>KC saves your sign-in and settings on this device. No tracking, no ads. <a href="privacy.html">Privacy Policy</a></span><button class="btn ghost" type="button">OK</button></div>
+    <script>(function(){var b=document.getElementById("cookieBanner");try{if(window.KCNative||localStorage.getItem("kc_cookies"))return}catch(e){return}b.classList.remove("hidden");b.querySelector("button").onclick=function(){try{localStorage.setItem("kc_cookies","1")}catch(e){}b.remove()}})()</script>
     <div class="composer">
       <div class="box">
         <div id="vbar" class="hidden"><span class="dot"></span><span id="vtxt">Listening…</span><button class="go hidden" id="vsend">Send</button><button id="vend">End voice</button></div>
@@ -1544,7 +1548,7 @@ function defaultChain(){
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-let toastT; function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),2800); }
+let toastT; function toast(t){ const el=$("#toast"); el.textContent=t; const cb=$("#cookieBanner:not(.hidden)"); el.style.bottom=cb?(innerHeight-cb.getBoundingClientRect().top+10)+"px":""; /* never on top of the privacy note */ el.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),2800); }
 const fmtMs = ms => ms<1000 ? ms+" ms" : (ms/1000).toFixed(1)+" s";
 function configured(p){
   const d=PROVIDERS[p]; if(!d) return false;
@@ -2083,7 +2087,7 @@ function msgHtml(m,i,last){
   const asChat = (m.tool && m.tool!=="chat" && !m.error) ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
   const starred=m.starred?'style="color:var(--accent)"':"";
   const canvasBtn=m.content&&m.content.length>50?`<button data-canvas="${i}" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>`:"";
-  const acts=`<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content?`<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>`:""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" ${starred}>★</button>${brainRated(m)?`<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate>0}" class="${m.rate>0?"on":""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate<0}" class="${m.rate<0?"on":""}">${I.down}</button>`:""}${last?`<button data-regen aria-label="Try again">${I.regen}</button>`:""}</div>`;
+  const acts=`<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content?`<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>`:""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" ${starred}>★</button>${brainRated(m)?`<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate>0}" class="${m.rate>0?"on":""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate<0}" class="${m.rate<0?"on":""}">${I.down}</button>`:""}${m.content&&!m.error?`<button data-report="${i}" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>`:""}${last?`<button data-regen aria-label="Try again">${I.regen}</button>`:""}</div>`;
   return `<div class="msg ai" data-i="${i}">${body}${asChat}${m.error?"":artCards(m,i)}${acts}</div>`;
 }
 /* Email replies: open the phone's own mail app (or Gmail) with the message filled in. The user sends it. */
@@ -2130,9 +2134,7 @@ async function send(override){
   /* ── Usage limits ── */
   const plan=window.kcPlan;
   if(plan){
-    const imageIntent=(typeof imageOn!=="undefined"&&imageOn&&text);
-    const kind=imageIntent?"image":"chat";
-    if(!plan.useOrWall(kind)) return;
+    if(!plan.useOrWall(imageOn&&text?"image":"chat")) return;
   }
   const c=ensureChat(text||pendingAtt[0]?.name);
   if(editIdx!=null && c.msgs[editIdx]){ const old=c.msgs[editIdx]; c.msgs.splice(editIdx); if(!pendingAtt.length && old.att) pendingAtt=old.att; }
@@ -2150,7 +2152,8 @@ async function send(override){
              : (window.KCTools ? KCTools.intent(text,{hasImage,imageNow}) : {tool:"chat"});
   /* Gate file/agent/tool generation */
   if(plan && want && want.tool){
-    const toolKind=want.tool==="image"?"image":(["pdf","docx","xlsx","csv","zip"].includes(want.tool)?"file":null);
+    /* with the image button on, this picture was already counted above */
+    const toolKind=want.tool==="image"?(imageOn?null:"image"):(["pdf","docx","xlsx","csv","zip","pptx"].includes(want.tool)?"file":null);
     if(toolKind && !plan.useOrWall(toolKind)) return;
   }
   await answer(c, want);
@@ -2161,7 +2164,7 @@ function updateUsageHint(){
   const plan=window.kcPlan; if(!plan||plan.pro()){ el.textContent=""; return; }
   const left=plan.limitLeft("chat");
   if(left<=5&&left>0) el.textContent=left+" messages left today. ";
-  else if(left<=0) el.innerHTML='<a href="#" onclick="kcPlan.open();return false" style="color:var(--accent)">Daily limit reached — upgrade</a> ';
+  else if(left<=0) el.innerHTML='<a href="#" onclick="kcPlan.open();return false" style="color:var(--accent)">Today\'s free messages are used up</a> ';
   else el.textContent="";
 }
 async function compareAnswer(c){
@@ -2470,7 +2473,7 @@ async function answer(c, want){
   const _p=window.kcPlan;
   if(_p&&!_p.pro()){
     const chatLeft=_p.limitLeft("chat");
-    if(chatLeft===5) toast("5 messages left today — upgrade for unlimited");
+    if(chatLeft===5) toast("5 free messages left today.");
     else if(chatLeft===1) toast("Last free message for today");
   }
 }
@@ -2947,6 +2950,8 @@ document.addEventListener("click",async e=>{
     const off=kcPhone.on(st=>{ b.textContent=st.error?"Couldn't download: "+st.error:st.ready?"Ready":"Downloading "+(st.pct||0)+"%"; if(st.error){b.disabled=false;off();} });
     kcPhone.load().then(()=>{ off(); const r=document.querySelector("[data-regen]"); if(r) r.click(); }).catch(()=>{});
     return; }
+  const rp=t.closest("[data-report]");
+  if(rp){ const m=curChat()?.msgs[+rp.dataset.report]; const w=brainWho(m); if(m&&window.kcReportAnswer) kcReportAnswer(m.content,w?w.p+"/"+w.m:""); return; }
   const rt=t.closest("[data-rate]");
   if(rt){ const c=curChat(); const m=c?.msgs[+rt.dataset.rate]; if(m) brainRate(m, +rt.dataset.dir); return; }
   if(t.closest("[data-kcsignup]")){ e.preventDefault(); try{ kcAccount.open(); }catch(_){} return; }
@@ -3058,12 +3063,12 @@ $("#canvas").addEventListener("click",e=>{
       toast("Enjoying KC? Share it with someone who needs free AI");
     }
   },8000);
-  /* Trial day reminders */
+  /* Trial reminders: once a day during the last two days, and once when it ends */
   setTimeout(()=>{
-    const p=window.kcPlan; if(!p) return;
-    if(p.inTrial()&&p.trialDaysLeft()===1) toast("Last day of free Pro trial — upgrade to keep all features");
-    else if(p.inTrial()&&p.trialDaysLeft()===2) toast("2 days left on your free Pro trial");
-    else if(p.trialExpired()) toast("Your Pro trial ended — upgrade for $5/month");
+    const p=window.kcPlan; if(!p) return; const day=new Date().toDateString(), once=(k,t)=>{ if(S.trialSaid===k) return; S.trialSaid=k; save(); toast(t); };
+    if(p.inTrial()&&p.trialDaysLeft()===1) once("1 "+day,"Last day of your free Pro trial.");
+    else if(p.inTrial()&&p.trialDaysLeft()===2) once("2 "+day,"2 days left in your free Pro trial.");
+    else if(p.trialExpired()) once("over","Your Pro trial has ended. KC stays free, with daily limits.");
   },3000);
   window.__keychat={get S(){return S;}, PROVIDERS, candidates, isVision, flush, transcribe, generateImage, toast, ready:true};
 })();
@@ -4069,8 +4074,8 @@ var homeGoal=false;
 <script src="centres.js?v=5"></script>
 <script src="earn.js?v=2"></script>
 <script src="resume.js?v=2"></script>
-<script src="plans.js?v=19"></script>
-<script src="two-sections.js?v=5"></script>
+<script src="plans.js?v=20"></script>
+<script src="two-sections.js?v=6"></script>
 <script src="phone-build.js?v=3"></script>
 <script src="kc-site-starter.js?v=5"></script>
 <script src="agents.js?v=5"></script>
@@ -4088,27 +4093,17 @@ var homeGoal=false;
 <script src="kc-glass.js?v=16"></script>
 <script src="kc-files.js?v=1"></script>
 <script src="kc-search.js?v=5"></script>
-<script src="kc-native.js?v=2"></script>
+<script src="kc-native.js?v=3"></script>
 <script src="kc-cloud.js?v=5"></script>
 <script src="kc-puter.js?v=4"></script>
 <script src="kc-publish.js?v=2"></script>
 <script src="kc-apprun.js?v=1"></script>
 <script src="kc-tempchat.js?v=4"></script>
-<script src="account.js?v=15"></script>
+<script src="account.js?v=16"></script>
 <script src="kc-micro.js?v=1"></script>
 <script src="kc-polish.js?v=1"></script>
 <script src="kc-p0.js?v=1"></script>
 <script src="setup.js?v=1"></script>
-<div id="cookieBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:var(--panel,#1a1a1f);border-top:1px solid var(--line,#333);padding:14px 18px calc(env(safe-area-inset-bottom,0px) + 14px);font-size:14px;color:var(--text,#eee);animation:up .3s ease">
-  <div style="max-width:600px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px">
-    <p style="flex:1;min-width:200px;margin:0;line-height:1.5">KC uses essential cookies to keep you logged in and save your preferences. No tracking, no ads. <a href="privacy.html" style="color:var(--accent,#e6b65c);text-decoration:underline">Privacy Policy</a></p>
-    <div style="display:flex;gap:8px;flex-shrink:0">
-      <button onclick="localStorage.setItem('kc_cookies','1');this.closest('#cookieBanner').remove()" style="padding:8px 18px;border-radius:999px;background:var(--accent,#e6b65c);color:#111;font-weight:600;font-size:14px;border:0;cursor:pointer">Got it</button>
-      <button onclick="localStorage.setItem('kc_cookies','0');this.closest('#cookieBanner').remove()" style="padding:8px 18px;border-radius:999px;background:transparent;color:var(--muted,#888);font-size:14px;border:1px solid var(--line,#333);cursor:pointer">Decline</button>
-    </div>
-  </div>
-</div>
-<script>if(!localStorage.getItem('kc_cookies'))document.getElementById('cookieBanner').style.display='block';</script>
 </body>
 </html>
 

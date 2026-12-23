@@ -47,6 +47,7 @@
     "Skill catalogue": SV('<path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z"/>'),
     "Earn (owner only)": SV('<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'),
     "Plans": SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'),
+    "CV builder": SV('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><circle cx="12" cy="11.5" r="1.8"/><path d="M9 17c.4-1.6 1.5-2.4 3-2.4s2.6.8 3 2.4"/>'),
     "What KC can do": SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')
   };
   const ROWS = [
@@ -82,6 +83,10 @@
     ["Skill catalogue", () => {
       var _a;
       return (_a = $("#kcSkillsNav")) == null ? void 0 : _a.click();
+    }],
+    ["CV builder", () => {
+      var _a, _b;
+      return (_b = (_a = window.kcResume) == null ? void 0 : _a.open) == null ? void 0 : _b.call(_a);
     }],
     ...OWNER ? [["Earn (owner only)", () => {
       var _a;

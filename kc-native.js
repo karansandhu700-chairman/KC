@@ -1,8 +1,9 @@
 /* KC in the phone app (mobile/, an Expo app that shows this page). The app gives the page window.KCNative;
    on the website that object is missing and this file only adds the Privacy Policy and Terms links.
    In the app: Continue with Apple / Google on the sign-in screen, Take photo and Choose photo in the + menu
-   (photos also go to KC's photo storage when signed in), and a Notifications switch in Settings.
-   App stores require their own payment system for digital plans, so the app does not show KC's web checkout. */
+   (photos also go to KC's photo storage when signed in), a Notifications switch in Settings, saving files to the phone,
+   and the question Apple requires before a message goes to an AI company. Plans in the app: see plans.js.
+   Everywhere: "Report this answer", which Google Play requires of AI apps. */
 (function(){
 "use strict";
 if(window.__kcNative) return; window.__kcNative=true;
@@ -32,6 +33,34 @@ function settingsRows(){
       catch(e){ say(e.message); } };
   }
 }
+
+/* ---------- a small question box, used for the report and for the AI permission ---------- */
+const css0=document.createElement("style");
+css0.textContent=`.kc-ask{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.55)}
+@media(min-width:640px){.kc-ask{align-items:center}}
+.kc-ask>div{width:100%;max-width:420px;max-height:100%;overflow:auto;box-sizing:border-box;padding:22px;border-radius:24px;background:var(--panel,#16140f);color:var(--text,#ece6da);border:1px solid var(--line,#333)}
+.kc-ask h3{margin:0 0 8px;font-size:19px}.kc-ask p{margin:0 0 14px;font-size:14.5px;line-height:1.5;color:var(--muted,#9c968b)}.kc-ask p a{color:var(--text,#ece6da);text-decoration:underline}
+.kc-ask label{display:flex;align-items:center;gap:12px;min-height:46px;font-size:15.5px}.kc-ask input{width:20px;height:20px;accent-color:var(--accent,#d6b46a)}
+.kc-ask button{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:999px;font-size:16px;font-weight:600}
+.kc-ask .y{background:var(--accent,#d6b46a);color:var(--accentText,#1b1813)}.kc-ask .n{color:var(--muted,#9c968b)}`;
+document.head.appendChild(css0);
+function ask(title,body,yes,no){ return new Promise(res=>{
+  const back=document.activeElement, d=document.createElement("div"); d.className="kc-ask"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label",title);
+  d.innerHTML=`<div><h3>${title}</h3>${body}<button type="button" class="y">${yes}</button><button type="button" class="n">${no}</button></div>`;
+  const done=v=>{ document.removeEventListener("keydown",key,true); d.remove(); try{ back&&back.focus&&back.focus(); }catch(_){} res(v); }, key=e=>{ if(e.key==="Escape"){ e.stopPropagation(); done(null); } };
+  $(".y",d).onclick=()=>done(d); $(".n",d).onclick=()=>done(null); document.addEventListener("keydown",key,true);
+  document.body.appendChild(d); $(".y",d).focus(); }); }
+
+/* ---------- Report this answer: the owner sees it in App errors ---------- */
+window.kcReportAnswer=async(text,model)=>{
+  const url=(window.KC_CONFIG||{}).accountsUrl; if(!url) return;
+  const WHY=["Harmful or offensive","Wrong or misleading","Something else"];
+  const d=await ask(tr("Report this answer"),WHY.map((w,i)=>`<label><input type="radio" name="kcWhy" value="${i}"${i?"":" checked"}>${tr(w)}</label>`).join("")+`<p>${tr("Only this answer is sent to KC, not the rest of your chat.")}</p>`,tr("Send report"),tr("Cancel"));
+  if(!d) return; const why=WHY[+($("input:checked",d)||{value:2}).value];
+  try{ const r=await fetch(url.replace(/\/+$/,"")+"/errors",{method:"POST",body:JSON.stringify({report:{reason:why,text:String(text||"").slice(0,3000),model:model||"",ua:navigator.userAgent.slice(0,200)}})});
+    const j=await r.json(); if(!j.ok||!j.saved) throw 0; say(tr("Thank you. We'll look at it.")); }
+  catch(_){ say(tr("The report wasn't sent. Check your internet and try again.")); }
+};
 
 if(!N){ const go=()=>settingsRows(); document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go(); return; }
 document.documentElement.classList.add("kc-native","kc-native-"+(N.platform||"app"));
@@ -68,19 +97,45 @@ async function photo(source){
 }
 window.kcNativeMenu=()=>[{label:tr("Take photo"),sub:tr("Use the camera"),fn:()=>photo("camera")},{label:tr("Choose photo"),sub:tr("From your photo library"),fn:()=>photo("library")}];
 
+/* ---------- saving files: a web view has no downloads, so the app saves them ---------- */
+const blobs=new Map(), mk=URL.createObjectURL.bind(URL), rv=URL.revokeObjectURL.bind(URL);
+URL.createObjectURL=o=>{ const u=mk(o); if(o instanceof Blob) blobs.set(u,o); return u; };
+URL.revokeObjectURL=u=>{ blobs.delete(u); rv(u); };
+const isFile=a=>!!a&&a.hasAttribute("download")&&/^(blob|data):/.test(a.href);
+async function keep(a){
+  const name=a.download||"KC file", got=blobs.get(a.href);
+  try{ const b=got||await (await fetch(a.href)).blob();
+    const data=await new Promise((r,j)=>{ const f=new FileReader(); f.onload=()=>r(String(f.result).split(",")[1]||""); f.onerror=()=>j(new Error(tr("This file couldn't be read."))); f.readAsDataURL(b); });
+    const r=await N.call("save",{name,mime:(b.type||"").split(";")[0]||"application/octet-stream",data}); if(r&&r.saved) say(tr("Saved")); }
+  catch(e){ say(e.message); }
+}
+const realClick=HTMLAnchorElement.prototype.click;
+HTMLAnchorElement.prototype.click=function(){ if(isFile(this)) keep(this); else realClick.call(this); };
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a[download]"); if(isFile(a)){ e.preventDefault(); keep(a); } },true);
+
+/* ---------- before the first answer: say who gets the message, and ask ----------
+   Apple 5.1.2(i): name the third-party AI and get permission before personal data goes to it. */
+const AIK="kc-ai-ok-v1"; let asking=null;
+const agreed=()=>{ try{ return localStorage.getItem(AIK)==="1"||localStorage.getItem("keychat.local-only.v1")==="1"; }catch(_){ return false; } };
+function aiOk(){
+  if(agreed()) return Promise.resolve(true);
+  return asking||(asking=ask(tr("Before KC answers"),`<p>${tr("To answer you, KC sends your message, and any photo or file you add, to an AI company: Cloudflare, Groq, OpenRouter, Google, Mistral, OVHcloud, Pollinations, LLM7, or one you add yourself. They use it to write the answer.")}</p><p>${tr("Your chats are kept on this phone.")} <a href="#" data-priv>${tr("Privacy Policy")}</a></p>`,tr("Agree and continue"),tr("Not now"))
+    .then(v=>{ asking=null; if(v) try{ localStorage.setItem(AIK,"1"); }catch(_){} return !!v; }));
+}
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-priv]")){ e.preventDefault(); legal("privacy"); } });
+["routeChat","generateImage","transcribe"].forEach(k=>{ const f=window[k]; if(typeof f!=="function") return;
+  window[k]=async function(...a){ if(!await aiOk()) throw new DOMException("Stopped","AbortError"); return f.apply(this,a); }; });
+
 /* ---------- styles ---------- */
 const st=document.createElement("style");
 st.textContent=`.kc-nsign{display:grid;gap:10px;margin:4px 0 14px}
 .kc-nbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;border-radius:999px;font:600 16px/1 inherit;border:1px solid var(--line,#333);cursor:pointer}
 .kc-apple{background:#fff;color:#000;border-color:#fff}html[data-light] .kc-apple{background:#000;color:#fff;border-color:#000}
 .kc-google{background:var(--card,#16140f);color:var(--text,#ece6da)}.kc-nbtn:disabled{opacity:.6}
-.kc-nor{display:flex;align-items:center;gap:10px;color:var(--muted,#9c968b);font-size:13px;margin-top:4px}.kc-nor:before,.kc-nor:after{content:"";flex:1;height:1px;background:var(--line,#333)}
-.kc-native #plans .pw-cta,.kc-native #plans .pw-seg{display:none!important}
-.kc-native #plans .bd:after{content:attr(data-kc-store);display:block;margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;color:var(--muted);font-size:14px;line-height:1.5}`;
+.kc-nor{display:flex;align-items:center;gap:10px;color:var(--muted,#9c968b);font-size:13px;margin-top:4px}.kc-nor:before,.kc-nor:after{content:"";flex:1;height:1px;background:var(--line,#333)}`;
 document.head.appendChild(st);
-function storeNote(){ const b=$("#plans .bd"); if(b&&!b.dataset.kcStore) b.dataset.kcStore=tr("Pro can't be bought inside the app yet. Everything on the free plan works here."); }
 
-const mo=new MutationObserver(()=>{ gateButtons(); settingsRows(); storeNote(); });
-const start=()=>{ mo.observe(document.body,{childList:true,subtree:true}); gateButtons(); settingsRows(); storeNote(); };
+const mo=new MutationObserver(()=>{ gateButtons(); settingsRows(); });
+const start=()=>{ mo.observe(document.body,{childList:true,subtree:true}); gateButtons(); settingsRows(); };
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",start):start();
 })();

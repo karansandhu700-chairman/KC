@@ -2,7 +2,8 @@ const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 (async () => {
  const browser=await chromium.launch({headless:true});
- for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
+ /* VIEW=phone or VIEW=desktop runs one half, so the two can run side by side; without it both run */
+ for(const viewport of [{width:390,height:844},{width:1440,height:900}].filter(v=>!process.env.VIEW||(process.env.VIEW==="phone")===(v.width<820))){
   const page=await browser.newPage({viewport});
   await page.route("https://**/*",route=>route.abort());
   /* Signed-in state, so the checks reach the app behind the KC account gate. */
@@ -79,7 +80,7 @@ const assert = require("node:assert/strict");
   // The whole public listing ships with the app. Opening it must not call
   // skills.sh, GitHub or anything else: nothing leaves KC.
   const offsite=[];
-  const watch=r=>{const u=r.url();if(!/^http:\/\/127\.0\.0\.1:8765\//.test(u)&&!/^data:|^blob:/.test(u))offsite.push(u)};
+  const watch=r=>{const u=r.url();if(!/^http:\/\/127\.0\.0\.1:8765\//.test(u)&&!/^data:|^blob:/.test(u)&&!/ClawLabsAI\/free-ai-models/.test(u))offsite.push(u)}; // KC's own daily model-list refresh can land here on a slow machine; it carries nothing the person typed
   page.on("request",watch);
   await page.locator("#kcResourceCentre input[type=search]").fill("playwright");
   await page.waitForTimeout(400);

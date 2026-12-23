@@ -15,6 +15,7 @@
      ORIGINS          plain text: comma-separated sites allowed to call this server
      GOOGLE_CLIENT_ID may list several IDs, comma-separated: the web one plus the iOS and Android ones of the phone app
      APPLE_AUDIENCES  optional plain text: the phone app's bundle ID (app.kc.chat), for Sign in with Apple
+     RC_WEBHOOK_AUTH  optional secret: the Authorization value set on RevenueCat's webhook. Switches on App Store / Google Play purchases
      OWNER_SIGNUP     optional plain text "on": lets OWNER_EMAIL create its password account. Needed once on a brand-new
                       server; leave it off afterwards, because sign-up does not prove who owns an email address
      PHOTOS           optional R2 bucket binding (S3-compatible storage) for photos taken in the phone app */
@@ -51,6 +52,11 @@ export default {
     if (req.method === "POST" && url.pathname === "/stripe-webhook") {
       try { return await stripeWebhook(req, env, cors); }
       catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 400); }
+    }
+    /* App Store and Google Play purchases, reported by RevenueCat */
+    if (req.method === "POST" && url.pathname === "/store-webhook") {
+      try { return await storeWebhook(req, env, cors); }
+      catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 500); }
     }
     /* Page reader: KC fetches a public web page itself and returns its text, so web tools do not depend on shared search models */
     if (req.method === "POST" && url.pathname === "/read") {
@@ -456,6 +462,10 @@ const ACTIONS = {
     const j = await stripe(env, "/v1/checkout/sessions", params, /^[A-Za-z0-9_-]{16,80}$/.test(String(q.idem || "")) ? "kc-checkout-" + u.id + "-" + q.idem : "");
     return { ok: true, url: j.url };
   },
+  /* The id the phone app gives the App Store / Google Play purchase, so the store never sees the email. */
+  async storeUser(q, env) {
+    return { ok: true, id: (await session(env, q.session)).id };
+  },
   /* The customer's own Stripe page: change card, see receipts, cancel. */
   async billingPortal(q, env) {
     if (!env.STRIPE_SECRET) throw new Error("Payments are not set up yet.");
@@ -638,14 +648,66 @@ async function stripeWebhook(req, env, cors) {
   } else if (event.type === "charge.refunded" && o.refunded === true) {
     /* All the money went back: Pro goes with it. A part refund (goodwill) changes nothing. */
     const sub = await byCustomer(o.customer);
-    if (sub) await env.DB.batch([
-      env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND COALESCE(stripe_session,'') NOT LIKE 'revolut-%'").bind(sub.email),
-      env.DB.prepare("UPDATE users SET plan='Free', pro_until=NULL WHERE email=?").bind(sub.email)]);
+    if (sub) {
+      await env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND COALESCE(stripe_session,'') NOT LIKE 'revolut-%' AND COALESCE(stripe_session,'') NOT LIKE 'store-%'").bind(sub.email).run();
+      await planFromLicences(env, sub.email);
+    }
   } else if (event.type === "customer.subscription.deleted") {
     /* Cancelled: nothing more is charged. Pro stays on to the end of what was paid for, then the licence runs out by itself. */
     const sub = await byCustomer(o.customer); if (sub) await setSub(sub.email, null, null, null, "canceled");
   }
   await env.DB.prepare("INSERT INTO stripe_events(id,at) VALUES(?,?)").bind(event.id, t).run();
+  return out({ ok: true, received: true });
+}
+/* After codes are taken back: the plan is whatever the person's remaining codes still give, else Free. */
+async function planFromLicences(env, email) {
+  const { results } = await env.DB.prepare("SELECT code FROM licences WHERE email=? AND COALESCE(stripe_session,'')<>'revoked' ORDER BY created_at DESC LIMIT 20").bind(email).all();
+  let best = null;
+  for (const r of results) { const l = await licencePlan(env, r.code, email); if (l && (!best || !l.until || (best.until && l.until > best.until))) best = l; }
+  await env.DB.prepare("UPDATE users SET plan=?, pro_until=? WHERE email=?").bind(best ? best.plan : "Free", best ? best.until : null, email).run();
+}
+/* ---------- App Store / Google Play, through RevenueCat ----------
+   The buyer is the KC account id the app passed to the store. A store code remembers the paid-until time in its
+   reference (store-<ms>), so a late message about an old month can't end a renewed one. */
+async function storeWebhook(req, env, cors) {
+  const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+  if (!env.RC_WEBHOOK_AUTH) return out({ ok: false, error: "Not configured" }, 500);
+  if (await sha("rc:" + (req.headers.get("Authorization") || "")) !== await sha("rc:" + env.RC_WEBHOOK_AUTH)) return out({ ok: false, error: "Wrong secret" }, 401);
+  let ev; try { ev = JSON.parse(await req.text()).event; } catch { ev = null; }
+  if (!ev || !ev.id || !ev.type) return out({ ok: false, error: "Bad request" }, 400);
+  await stripeTables(env);
+  const seen = "rc:" + String(ev.id).slice(0, 120), t = Date.now(), exp = Number(ev.expiration_at_ms) || 0;
+  if (await env.DB.prepare("SELECT 1 FROM stripe_events WHERE id=?").bind(seen).first()) return out({ ok: true, duplicate: true });
+  const find = async ids => { for (const id of ids.flat()) if (/^[a-f0-9]{32}$/.test(String(id))) { const u = await env.DB.prepare("SELECT email FROM users WHERE id=?").bind(id).first(); if (u) return u.email; } return ""; };
+  const grant = async (email, plan, until, spare) => {
+    const days = Math.max(1, Math.ceil((until - t) / 864e5) + spare), code = await signLicence(env, email, plan, days);
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)").bind(email, code, plan, "store-" + until, t),
+      env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?").bind(plan === "year" ? "Pro yearly" : "Pro monthly", new Date(t + days * 864e5).toISOString().slice(0, 10), now(), email)]);
+  };
+  const end = async (email, upTo) => {
+    await env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND stripe_session LIKE 'store-%' AND CAST(substr(stripe_session,7) AS INTEGER)<=?").bind(email, upTo).run();
+    await planFromLicences(env, email);
+  };
+  const LATER = 9e15;
+  if (ev.type === "TRANSFER") {
+    /* the same store account restored its purchase on another KC account: Pro moves, it is never in two places */
+    const from = await find([ev.transferred_from || []]), to = await find([ev.transferred_to || []]);
+    const had = from && await env.DB.prepare("SELECT plan, CAST(substr(stripe_session,7) AS INTEGER) AS until FROM licences WHERE email=? AND stripe_session LIKE 'store-%' ORDER BY until DESC LIMIT 1").bind(from).first();
+    if (from && from !== to) await end(from, LATER);
+    if (to && from !== to && had && had.until > t) await grant(to, had.plan === "year" ? "year" : "month", had.until, 3);
+  } else if (ev.type !== "TEST") {
+    const email = await find([ev.app_user_id, ev.original_app_user_id, ev.aliases || []]);
+    if (email) {
+      if (["INITIAL_PURCHASE", "RENEWAL", "UNCANCELLATION", "SUBSCRIPTION_EXTENDED", "REFUND_REVERSED"].includes(ev.type) && exp > t) {
+        const yearly = /year|annual/i.test(String(ev.product_id || "")) || exp - (Number(ev.purchased_at_ms) || t) > 60 * 864e5;
+        /* sandbox purchases (App Review, testers) last minutes, so they get no spare days */
+        await grant(email, yearly ? "year" : "month", exp, ev.environment === "SANDBOX" ? 0 : 3);
+      } else if (ev.type === "EXPIRATION") await end(email, exp || LATER);
+      else if (ev.type === "CANCELLATION" && ev.cancel_reason === "CUSTOMER_SUPPORT") await end(email, LATER); /* the store gave the money back */
+    }
+  }
+  await env.DB.prepare("INSERT INTO stripe_events(id,at) VALUES(?,?)").bind(seen, t).run();
   return out({ ok: true, received: true });
 }
 async function verifyStripeSignature(body, sigHeader, secret) {
@@ -783,7 +845,10 @@ async function reportErrors(req, env, corsHeaders) {
   if (allowed.length && origin && !allowed.includes(origin)) return out({ ok: false, error: "Not allowed" }, 403);
   const body = await req.text(); if (body.length > 60000) return out({ ok: false, error: "Too big" }, 413);
   let q; try { q = JSON.parse(body || "{}"); } catch { return out({ ok: false, error: "Bad request" }, 400); }
-  const list = Array.isArray(q.errors) ? q.errors.slice(0, 10) : [];
+  /* "Report answer": the person chose to send this one answer to the owner. It joins the same list as the errors. */
+  const rp = q.report, said = rp && String(rp.text || "").trim();
+  const list = said ? [{ m: "Reported answer: " + String(rp.reason || "no reason given").slice(0, 60) + ": " + said.slice(0, 80), stack: said, src: "model " + String(rp.model || "unknown").slice(0, 100), page: "chat", ua: rp.ua, v: rp.v, first: true }]
+    : Array.isArray(q.errors) ? q.errors.slice(0, 10) : [];
   if (!list.length) return out({ ok: true, saved: 0 });
   const day = new Date().toISOString().slice(0, 10), ipKey = "anon:" + (req.headers.get("CF-Connecting-IP") || "unknown");
   /* count and check in one statement: the counter goes up first and the new total comes back */

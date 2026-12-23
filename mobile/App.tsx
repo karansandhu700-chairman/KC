@@ -16,6 +16,8 @@ import { BRIDGE, reply } from "./src/bridge";
 import { call } from "./src/api";
 import { enablePush } from "./src/push";
 import { pickPhoto } from "./src/photos";
+import { saveFile } from "./src/files";
+import { buy, iapReady, manage, offers, restore } from "./src/purchases";
 import Legal from "./src/Legal";
 import Skeleton from "./src/Skeleton";
 
@@ -30,6 +32,7 @@ export default function App() {
   const [legal, setLegal] = useState<null | "privacy" | "terms">(null);
   const [failed, setFailed] = useState(false);
   const [canBack, setCanBack] = useState(false);
+  const [page, setPage] = useState(0);
   const googleWait = useRef<null | { id: number; ctx: any }>(null);
   /* Google needs a client ID per platform; without them the hook still has to run, so it gets a placeholder and the button stays hidden. */
   const [, googleRes, googlePrompt] = Google.useIdTokenAuthRequest({ ...GOOGLE, clientId: GOOGLE.webClientId || "unset" });
@@ -73,7 +76,7 @@ export default function App() {
     try {
       switch (m.type) {
         case "features":
-          return send(m.id, true, { google: googleReady, apple: Platform.OS === "ios" && await AppleAuthentication.isAvailableAsync() });
+          return send(m.id, true, { google: googleReady, iap: iapReady, save: true, apple: Platform.OS === "ios" && await AppleAuthentication.isAvailableAsync() });
         case "signin": {
           const ctx = a.ctx && typeof a.ctx === "object" ? a.ctx : {};
           if (a.provider === "apple") {
@@ -97,6 +100,16 @@ export default function App() {
         case "push":
           if (typeof a.session !== "string" || !a.session) throw new Error("Sign in first to turn on notifications.");
           return send(m.id, true, await enablePush(a.session));
+        case "save":
+          return send(m.id, true, await saveFile(a.name, a.mime, a.data));
+        case "offers":
+          return send(m.id, true, await offers(a.user));
+        case "buy":
+          return send(m.id, true, await buy(a.user, a.plan));
+        case "restore":
+          return send(m.id, true, await restore(a.user));
+        case "manage":
+          return send(m.id, true, await manage(a.user));
         case "legal":
           setLegal(a.doc === "terms" ? "terms" : "privacy");
           return send(m.id, true, null);
@@ -121,6 +134,7 @@ export default function App() {
           </View>
         ) : null}
         <WebView
+          key={page}
           ref={web}
           source={{ uri: KC_URL }}
           style={[s.web, failed && { opacity: 0 }]}
@@ -128,6 +142,9 @@ export default function App() {
           onMessage={onMessage}
           onLoadEnd={() => SplashScreen.hideAsync().catch(() => {})}
           onError={() => { setFailed(true); SplashScreen.hideAsync().catch(() => {}); }}
+          /* the phone can stop a web page to free memory; load KC again instead of leaving a blank screen */
+          onContentProcessDidTerminate={() => web.current?.reload()}
+          onRenderProcessGone={() => setPage(n => n + 1)}
           onNavigationStateChange={(n: { canGoBack: boolean }) => setCanBack(n.canGoBack)}
           onShouldStartLoadWithRequest={(r: { url: string; isTopFrame?: boolean }) => {
             /* KC's own pages stay in the app; every other site opens in the browser */
@@ -147,6 +164,7 @@ export default function App() {
           decelerationRate="normal"
           startInLoadingState
           renderLoading={() => <Skeleton />}
+          webviewDebuggingEnabled={process.env.EXPO_PUBLIC_KC_TEST === "1"} /* only the automatic test build */
           applicationNameForUserAgent="KCApp/1"
         />
         {legal ? <Legal doc={legal} onClose={() => setLegal(null)} /> : null}

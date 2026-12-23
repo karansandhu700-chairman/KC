@@ -13,3 +13,5 @@ export const GOOGLE = {
 export const googleReady = !!(GOOGLE.iosClientId || GOOGLE.androidClientId || GOOGLE.webClientId);
 export const EAS_PROJECT_ID: string = extra.eas?.projectId || "";
 export const APP_VERSION: string = Constants.expoConfig?.version ?? "1.0.0";
+/* RevenueCat's public SDK keys (appl_… and goog_…). Empty means the app sells nothing. */
+export const REVENUECAT = { ios: String(extra.revenueCatIosKey || ""), android: String(extra.revenueCatAndroidKey || "") };

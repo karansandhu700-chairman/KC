@@ -15,13 +15,13 @@ you type them only into the websites and terminals named below.
 | Apple Developer Program | US$99 a year | developer.apple.com/programs/enroll |
 | Google Play developer account | US$25 once | play.google.com/console/signup |
 
-## 2. Fill in the details only you know
+## 2. Your details
 
-1. `mobile/src/legal.json`: set `"operator"` (your name or company) and `"contact"` (a support email).
-   Then run `node scripts/build-legal.mjs` from the repo root so `privacy.html` and `terms.html` match.
-   Both stores ask for a contact in the privacy policy.
-2. `mobile/app.json`: the bundle ID and package are `app.kc.chat`. Change them now if you want another one;
-   they can't be changed after the first upload.
+The owner's name and support email are already in `mobile/src/legal.json`, so they show on the privacy, terms and
+account deletion pages. If you change them, run `node scripts/build-legal.mjs` from the repo root.
+
+`mobile/app.json`: the bundle ID and package are `app.kc.chat`. Change them now if you want another one;
+they can't be changed after the first upload.
 
 ## 3. Link the app to Expo
 
@@ -64,6 +64,8 @@ Until then the app says "Photo storage is not switched on yet." and still attach
 
 ## 6. Build and send to the stores
 
+**The first time, by hand** (Apple and Google both require a person here), in the `mobile` folder:
+
 ```bash
 npx eas-cli build --platform all --profile production
 ```
@@ -72,13 +74,25 @@ npx eas-cli build --platform all --profile production
 npx eas-cli submit --platform ios --latest
 ```
 
-```bash
-npx eas-cli submit --platform android --latest
-```
+EAS asks you to sign in to Apple and creates the signing certificates. Say yes when it offers to save an App Store Connect
+API key: automatic uploads need it. For Google Play, download the `.aab` file from expo.dev and upload it yourself in
+Play Console (Testing > Internal testing > Create release).
 
-The first time, EAS asks you to sign in to Apple and creates the signing certificates. For Google Play, the
-first upload must be done by hand in Play Console (Internal testing > Create release), then `eas submit` works.
-Android goes to the **internal** track as a **draft**, so nothing is public until you press publish.
+**After that, automatic.** `.github/workflows/mobile-app.yml` builds both apps on every change in `mobile/`, opens them on an
+Android emulator and an iPhone simulator, and on `main` sends them to TestFlight and Google Play. To switch the sending on:
+
+1. expo.dev > Account settings > Access tokens: create a token. In GitHub: KC repository > Settings > Secrets and variables >
+   Actions > New repository secret, name `EXPO_TOKEN`.
+2. In `mobile/eas.json`, add your app's number from App Store Connect (App Information > Apple ID) as
+   `"ascAppId": "1234567890"` inside `submit.production.ios`.
+3. For Google Play, upload a service account key at expo.dev > your project > Credentials > Android
+   (steps: docs.expo.dev/submit/android).
+
+Without `EXPO_TOKEN` the workflow still builds and tests; it only skips the sending. Android goes to the **internal** track as a
+**draft** and iPhone goes to TestFlight, so nothing is public until you press release.
+
+**New personal Google Play accounts** must run a closed test with at least 12 testers for 14 days in a row before Google
+allows a public release. Line up the 12 people early.
 
 ## 7. Store pages
 
@@ -91,17 +105,33 @@ Everything is in `mobile/store/`:
 - `feature-graphic.png` 1024×500 (Google Play)
 - App icon: `mobile/assets/icon.png` (1024×1024, no transparency)
 
-Privacy policy URL: https://karansandhu700-chairman.github.io/KC/privacy.html
+- Privacy policy: https://karansandhu700-chairman.github.io/KC/privacy.html
+- Account deletion page (Google Play > App content > Data deletion): https://karansandhu700-chairman.github.io/KC/delete-account.html
 
 Also fill in, in the store consoles: Apple's App Privacy questions and Google's Data safety form (use the
 privacy policy sections), the age rating questionnaire, and a demo login for App Review.
 
-## Two things to know before you submit
+## 8. Selling Pro inside the apps (off until you switch it on)
 
-1. **Paid plans.** Apple and Google require their own in-app purchase system for digital subscriptions bought
-   inside an app. So the app hides KC's web checkout and says "Pro can't be bought inside the app yet."
-   Selling Pro in the apps needs in-app purchases added later (for example with RevenueCat). Revolut payments
-   keep working on the website.
-2. **Apple guideline 4.2 (Minimum Functionality).** Apple rejects apps that are mostly a website in a frame.
-   KC adds native sign-in, camera, photo library and notifications, which helps, but a rejection is still possible.
-   If it happens, reply in App Store Connect describing these native features; Google Play is usually less strict.
+Apple and Google require their own payment for digital subscriptions sold inside an app. Until this is set up, the phone app
+sells nothing: no prices, no licence codes, no mention of paying elsewhere. People who bought Pro on the website get it in
+the app by signing in. The code for store payments is written, using RevenueCat, which is free up to US$2,500 of sales a
+month. **It has not been tested with real store payments, because that needs your store accounts.** To switch it on:
+
+1. App Store Connect and Play Console: create two subscriptions, one monthly and one yearly.
+2. revenuecat.com: create a project, add both apps and both products, and make an offering with a Monthly and an Annual package.
+3. Put RevenueCat's two public keys in `mobile/app.json` > `extra` (`revenueCatIosKey` starts with `appl_`,
+   `revenueCatAndroidKey` starts with `goog_`). These are public, not secrets.
+4. Think of a long random password. In Cloudflare > Workers > kc-accounts > Settings > Variables, add it as the **secret**
+   `RC_WEBHOOK_AUTH`. In RevenueCat > Integrations > Webhooks, set the URL to
+   `https://kc-accounts.kc-84c38e03.workers.dev/store-webhook` and the authorization header value to the same password.
+5. Buy once with a store test account (Apple sandbox, Google licence tester) and check that Pro turns on, before releasing.
+
+## What can still get the app rejected
+
+1. **Apple guideline 4.2 (Minimum Functionality).** Apple rejects apps that are mostly a website in a frame. KC adds native
+   sign-in, camera, photo library, file saving and, once set up, store payments, which helps, but a rejection is still possible.
+   If it happens, reply in App Store Connect describing these native features. Google Play is usually less strict.
+2. **A review login that doesn't work.** Make a fresh KC account for the reviewer and check it signs in on the day you submit.
+3. **Forms that don't match the app.** The App Privacy and Data safety answers must say what the privacy policy says,
+   including that messages go to outside AI companies.
