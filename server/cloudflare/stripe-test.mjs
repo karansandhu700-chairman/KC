@@ -9,6 +9,7 @@ const ORIGIN='https://karansandhu700-chairman.github.io', WH='whsec_test123';
 const env={DB:{prepare:stmt,batch:async(s)=>Promise.all(s.map(x=>x.run()))},SECRET:'s3cret',OWNER_SIGNUP:'on',OWNER_EMAIL:'owner@example.com',ORIGINS:ORIGIN,LIC_PRIVATE_KEY:JSON.stringify(await C.subtle.exportKey('jwk',kp.privateKey))};
 const sent=[]; const realFetch=globalThis.fetch;
 globalThis.fetch=async(u,o)=>{ if(String(u).startsWith('https://api.stripe.com')){ if(globalThis.__stripeFail&&o.method==='DELETE') return new Response('{"error":{"message":"Stripe is down"}}',{status:500}); const p=new URLSearchParams(o.body); sent.push({u:String(u),p,auth:o.headers.Authorization,idem:o.headers['Idempotency-Key']});
+  if(globalThis.__noCustomer&&p.get('customer')===globalThis.__noCustomer) return new Response(JSON.stringify({error:{code:'resource_missing',param:'customer',message:"No such customer: '"+p.get('customer')+"'"}}),{status:400});
   return new Response(JSON.stringify({url:String(u).includes('billing_portal')?'https://billing.stripe.com/p/session/x':'https://checkout.stripe.com/c/pay/cs_1'}),{status:200}); } return realFetch(u,o); };
 const call=async(o)=>{const r=await W.fetch(new Request('https://w/',{method:'POST',headers:{Origin:ORIGIN},body:JSON.stringify(o)}),env);return r.json();};
 const hook=async(ev,{forge=false,old=false}={})=>{ const body=JSON.stringify(ev), t=Math.floor(Date.now()/1000)-(old?600:0);
@@ -21,14 +22,14 @@ const ses=(await call({action:'signup',email:'buyer@x.com',password:'Blue-river-
 
 let r=await call({action:'payConfig'}); ok(r.ok&&r.card===false,'card payments show as off until Stripe keys are added');
 r=await call({action:'checkout',session:ses,plan:'month'}); ok(!r.ok&&/not set up/.test(r.error),'checkout says clearly when Stripe is not set up');
-env.STRIPE_SECRET='sk_test_abc'; env.STRIPE_WEBHOOK=WH;
+env.STRIPE_SECRET='sk_live_abc'; env.STRIPE_WEBHOOK=WH;
 r=await call({action:'payConfig'}); ok(r.card===true,'card payments switch on once both Stripe keys are in place');
 r=await call({action:'checkout',session:ses,plan:'month',cur:'inr',origin:ORIGIN}); const p=sent.at(-1).p;
 ok(r.ok&&/checkout\.stripe\.com/.test(r.url),'checkout returns a Stripe payment page');
 ok(p.get('mode')==='subscription'&&p.get('line_items[0][price_data][recurring][interval]')==='month','monthly plan is a real monthly subscription (renews by itself)');
 ok(p.get('line_items[0][price_data][currency]')==='inr'&&p.get('line_items[0][price_data][unit_amount]')==='29900','price is ₹299 in rupees');
 ok(p.get('success_url')===ORIGIN+'/KC/?paid=1'&&p.get('metadata[email]')==='buyer@x.com','returns to the app and carries the buyer email');
-ok(sent.at(-1).auth==='Basic '+btoa('sk_test_abc:'),'uses the owner\'s Stripe key, so money goes to the owner\'s Stripe account');
+ok(sent.at(-1).auth==='Basic '+btoa('sk_live_abc:'),'uses the owner\'s Stripe key, so money goes to the owner\'s Stripe account');
 await call({action:'checkout',session:ses,plan:'year',origin:'https://evil.example'}); const p2=sent.at(-1).p;
 ok(p2.get('line_items[0][price_data][recurring][interval]')==='year'&&p2.get('line_items[0][price_data][unit_amount]')==='4900','yearly plan: $49 a year');
 ok(p2.get('success_url').startsWith(ORIGIN),'another website cannot be used as the return page');
@@ -85,4 +86,19 @@ r=await call({action:'billingPortal',session:other}); ok(!r.ok,'someone without 
   const owner=(await call({action:'signup',email:'owner@example.com',password:'Blue-river-77'})).session;
   r=await call({action:'rejectPayment',session:owner,id:Number(cid)});
   ok(r.ok&&user('both@x.com').plan==='Pro','rejecting a Revolut claim keeps Pro for a customer whose card subscription is active');
+}
+{ /* Stripe's test mode on the live server: anyone can type the public test card 4242..., so only the owner may use it */
+  for(const k of ['sk_test_abc','rk_test_abc']){ env.STRIPE_SECRET=k;
+    const o=(await call({action:'login',email:'owner@example.com',password:'Blue-river-77'})).session, v=(await call({action:'login',email:'other@x.com',password:'Blue-river-77'})).session;
+    ok((await call({action:'payConfig'})).card===false&&(await call({action:'payConfig',session:v})).card===false&&(await call({action:'payConfig',session:o})).card===true,k.slice(0,7)+': only the owner sees the card button');
+    const n=sent.length; r=await call({action:'checkout',session:v,plan:'month',origin:ORIGIN}); ok(!r.ok&&sent.length===n,k.slice(0,7)+': a customer cannot reach a test checkout');
+    r=await call({action:'checkout',session:o,plan:'month',origin:ORIGIN}); ok(r.ok&&/checkout\.stripe\.com/.test(r.url),k.slice(0,7)+': the owner can'); }
+  const ev=(id,email,live)=>({id,type:'checkout.session.completed',livemode:live,data:{object:{id:'cs_'+id,mode:'subscription',payment_status:'paid',customer:'cus_'+id,subscription:'sub_'+id,metadata:{email,plan:'month'}}}});
+  env.STRIPE_SECRET='sk_test_abc'; for(const [e,want] of [['owner+test@example.com',true],['owner+test@evil.com',false],['notowner+test@example.com',false],['ownerx@example.com',false]]){ const t=(await call({action:'signup',email:e,password:'Blue-river-77'})).session; ok(!!t&&(await call({action:'payConfig',session:t})).card===want,'test mode, '+e+': '+(want?'the owner\'s second address may test':'no card button')); }
+  const was=user('other@x.com').plan; r=await hook(ev('t1','other@x.com',false)); ok(r.ok&&user('other@x.com').plan===was&&!db.prepare("SELECT 1 FROM stripe_subs WHERE email='other@x.com'").get(),'a test payment gives a customer nothing');
+  await hook(ev('t2','owner@example.com',false)); ok(/Pro/.test(user('owner@example.com').plan),'a test payment turns Pro on for the owner, so the whole path can be tried');
+  env.STRIPE_SECRET='sk_live_abc'; await hook(ev('t3','other@x.com',true)); ok(/Pro/.test(user('other@x.com').plan),'a real payment works for everyone');
+  /* the customer made in test mode does not exist in live mode */
+  globalThis.__noCustomer='cus_t2'; const o=(await call({action:'login',email:'owner@example.com',password:'Blue-river-77'})).session; r=await call({action:'checkout',session:o,plan:'year',origin:ORIGIN});
+  ok(r.ok&&/checkout\.stripe\.com/.test(r.url)&&sent.at(-1).p.get('customer_email')==='owner@example.com'&&!sent.at(-1).p.get('customer'),'after the switch to live, a customer left over from testing is forgotten and checkout works'); globalThis.__noCustomer='';
 }

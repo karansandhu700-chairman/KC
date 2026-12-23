@@ -29,17 +29,22 @@ KC's server speaks only to Stripe today: Dodo needs its own connection written a
 
 ## Switch on card payments with Stripe
 
-1. stripe.com: open an account and finish the business details, so Stripe can pay out to your bank. Stay in **test mode** for now.
+1. https://dashboard.stripe.com/register: open an account, with the country your bank account is in. Stripe can pay out to a Revolut
+   account too. Stay in **test mode** (Stripe also calls it a sandbox) for now.
 2. Stripe > Developers > API keys: copy the **secret key** (`sk_test_…`).
-   In Cloudflare > Workers & Pages > kc-accounts > Settings > Variables and Secrets, add it as a **secret** named `STRIPE_SECRET`.
-3. Stripe > Developers > Webhooks > Add endpoint:
+   In Cloudflare > Workers & Pages > kc-accounts > Settings > Variables and Secrets > Add: type **Secret**, name `STRIPE_SECRET`, paste, Deploy.
+   Nothing changes for customers yet: the card button needs step 4 as well.
+3. Stripe > Developers > Webhooks > Add endpoint (Stripe may call it an event destination):
    - address: `https://kc-accounts.kc-84c38e03.workers.dev/stripe-webhook`
    - events: `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`, `customer.subscription.deleted`
-4. Copy the endpoint's **signing secret** (`whsec_…`) and add it in Cloudflare as the secret `STRIPE_WEBHOOK`.
+4. Copy the endpoint's **signing secret** (`whsec_…`) and add it in Cloudflare in the same way as `STRIPE_WEBHOOK`.
 5. Stripe > Settings > Billing > Customer portal: switch it on, so customers can cancel and change their card.
-6. Open KC, sign in with a second email, choose Plans > Upgrade > Card and pay with Stripe's test card `4242 4242 4242 4242`.
+6. With a test key only the owner can pay, because anyone can type Stripe's public test card. Open KC and make an account with your own
+   address plus "+test" (name+test@gmail.com): your normal account has Pro for life, so it never shows the pay button.
+   Choose Plans > Upgrade > Card and pay with `4242 4242 4242 4242`, any future date and any three digits.
    Check that Pro turns on. Then refund it in Stripe and check that Pro turns off.
-7. Switch Stripe to live mode, repeat steps 2 to 4 with the live key and a live endpoint, and make one real payment yourself.
+7. Switch Stripe to live mode, repeat steps 2 to 5 with the live key and a live endpoint, and make one real payment yourself.
+   From then on every customer sees the card button.
 
 You don't create products in Stripe. The server sends the price: US$5 or US$49, ₹299 or ₹2,999, €5 or €49, £4 or £39, AED 19 or AED 179.
 

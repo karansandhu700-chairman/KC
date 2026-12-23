@@ -38,7 +38,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "62fdb46f7de4";
+const KC_VERSION = "1622c9e7931a";
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
@@ -427,7 +427,9 @@ const ACTIONS = {
   /* Which ways to pay are switched on (the app shows the card button only when Stripe is fully set up). */
   async payConfig(q, env) {
     const pp = AI_PROVIDERS[String(env.PRO_PROVIDER || "openrouter")];
-    return { ok: true, card: !!(env.STRIPE_SECRET && env.STRIPE_WEBHOOK), proAI: !!(pp && env[pp.envKey] && env.PRO_MODEL), proLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || 60) };
+    let card = !!(env.STRIPE_SECRET && env.STRIPE_WEBHOOK);
+    if (card && stripeTestKey(env)) { let u = null; try { u = q.session ? await session(env, q.session) : null; } catch (_) {} card = !!u && mayTestPay(env, u.email); }
+    return { ok: true, card, proAI: !!(pp && env[pp.envKey] && env.PRO_MODEL), proLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || 60) };
   },
   /* Stripe Checkout as a subscription: card, Apple Pay, Google Pay. It renews by itself each month or year
      until the customer cancels, and every renewal extends Pro automatically (see the webhook). Money goes to the
@@ -435,6 +437,7 @@ const ACTIONS = {
   async checkout(q, env) {
     if (!env.STRIPE_SECRET || !env.STRIPE_WEBHOOK) throw new Error("Payments are not set up yet.");
     const u = await session(env, q.session); await stripeTables(env);
+    if (stripeTestKey(env) && !mayTestPay(env, u.email)) throw new Error("Payments are not set up yet.");
     const plan = q.plan === "year" ? "year" : "month";
     const cur = (q.cur || "usd").toLowerCase();
     const currency = Object.keys(PRICES.month).includes(cur) ? cur : "usd";
@@ -443,10 +446,12 @@ const ACTIONS = {
     const origin = allowed.includes(String(q.origin || "")) ? String(q.origin) : (allowed[0] || "https://karansandhu700-chairman.github.io");
     const back = origin.replace(/\/$/, "") + (/github\.io$/.test(origin) ? "/KC/" : "/");
     /* Someone who already pays by card must never end up with two subscriptions: they get their billing page instead. */
-    const sub = await env.DB.prepare("SELECT customer,status FROM stripe_subs WHERE email=?").bind(u.email).first();
+    let sub = await env.DB.prepare("SELECT customer,status FROM stripe_subs WHERE email=?").bind(u.email).first();
+    /* A customer made while testing does not exist once the live key is in: forget it and start a fresh checkout. */
+    const gone = async e => { if (!/no such customer/i.test(String(e && e.message))) throw e; await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run(); sub = null; };
     if (sub?.customer && ["active", "trialing", "past_due"].includes(sub.status)) {
-      const j = await stripe(env, "/v1/billing_portal/sessions", new URLSearchParams({ customer: sub.customer, return_url: back }));
-      return { ok: true, url: j.url, portal: true };
+      try { const j = await stripe(env, "/v1/billing_portal/sessions", new URLSearchParams({ customer: sub.customer, return_url: back })); return { ok: true, url: j.url, portal: true }; }
+      catch (e) { await gone(e); }
     }
     const params = new URLSearchParams();
     params.set("mode", "subscription");
@@ -462,9 +467,15 @@ const ACTIONS = {
     params.set("metadata[plan]", plan);
     params.set("subscription_data[metadata][email]", u.email);
     params.set("subscription_data[metadata][plan]", plan);
-    if (sub?.customer) params.set("customer", sub.customer); else params.set("customer_email", u.email);
-    const j = await stripe(env, "/v1/checkout/sessions", params, /^[A-Za-z0-9_-]{16,80}$/.test(String(q.idem || "")) ? "kc-checkout-" + u.id + "-" + q.idem : "");
-    return { ok: true, url: j.url };
+    const idem = /^[A-Za-z0-9_-]{16,80}$/.test(String(q.idem || "")) ? "kc-checkout-" + u.id + "-" + q.idem : "";
+    const had = !!sub?.customer;
+    if (had) {
+      params.set("customer", sub.customer);
+      try { return { ok: true, url: (await stripe(env, "/v1/checkout/sessions", params, idem)).url }; } catch (e) { await gone(e); }
+      params.delete("customer");
+    }
+    params.set("customer_email", u.email);
+    return { ok: true, url: (await stripe(env, "/v1/checkout/sessions", params, idem && (sub === null && had ? idem + "-new" : idem))).url };
   },
   /* The id the phone app gives the App Store / Google Play purchase, so the store never sees the email. */
   async storeUser(q, env) {
@@ -609,6 +620,14 @@ async function stripeTables(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, at INTEGER)").run();
   stripeTablesReady = true;
 }
+/* Stripe's test mode takes the public test card 4242..., so with a test key only the owner may pay: their own address,
+   or a second one like name+test@gmail.com (the owner's own account has Pro for life and never sees the pay button). */
+const stripeTestKey = env => /^(sk|rk)_test_/.test(String(env.STRIPE_SECRET || ""));
+function mayTestPay(env, email) {
+  if (isOwner(env, email)) return true;
+  const o = String(env.OWNER_EMAIL || "").trim().toLowerCase().split("@"), e = String(email || "").split("@");
+  return o.length === 2 && e.length === 2 && !!o[0] && e[1] === o[1] && e[0].startsWith(o[0] + "+");
+}
 async function stripe(env, path, params, idem) {
   const headers = { "Authorization": "Basic " + btoa(env.STRIPE_SECRET + ":"), "Content-Type": "application/x-www-form-urlencoded" };
   if (idem) headers["Idempotency-Key"] = idem; /* Stripe returns the first result for a repeated key */
@@ -629,7 +648,9 @@ async function stripeWebhook(req, env, cors) {
   /* Stripe may send the same event more than once: handle each one once. */
   if (await env.DB.prepare("SELECT 1 FROM stripe_events WHERE id=?").bind(event.id).first()) return out({ ok: true, duplicate: true });
   const o = event.data.object, t = Date.now();
+  const counts = email => event.livemode !== false || mayTestPay(env, email); /* a test payment is not money */
   const grant = async (email, plan, ref) => {
+    if (!counts(email)) return;
     /* The licence runs a little past the billing date, so a renewal that arrives a day late never cuts Pro off. */
     const code = await signLicence(env, email, plan, plan === "year" ? 369 : 34);
     const until = new Date(Date.now() + (plan === "year" ? 369 : 34) * 864e5).toISOString().slice(0, 10);
@@ -637,7 +658,7 @@ async function stripeWebhook(req, env, cors) {
       env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)").bind(email, code, plan, ref, t),
       env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?").bind(plan === "year" ? "Pro yearly" : "Pro monthly", until, now(), email)]);
   };
-  const setSub = (email, customer, subscription, plan, status) => env.DB.prepare(`INSERT INTO stripe_subs(email,customer,subscription,plan,status,updated_at) VALUES(?,?,?,?,?,?)
+  const setSub = async (email, customer, subscription, plan, status) => counts(email) && env.DB.prepare(`INSERT INTO stripe_subs(email,customer,subscription,plan,status,updated_at) VALUES(?,?,?,?,?,?)
     ON CONFLICT(email) DO UPDATE SET customer=COALESCE(excluded.customer,stripe_subs.customer), subscription=COALESCE(excluded.subscription,stripe_subs.subscription),
     plan=COALESCE(excluded.plan,stripe_subs.plan), status=excluded.status, updated_at=excluded.updated_at`).bind(email, customer, subscription, plan, status, t).run();
   const byCustomer = c => c ? env.DB.prepare("SELECT * FROM stripe_subs WHERE customer=?").bind(c).first() : null;
