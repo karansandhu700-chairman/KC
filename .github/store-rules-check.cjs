@@ -21,9 +21,9 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     await ctx.addInitScript(o => {
       if (location.hostname !== "127.0.0.1") return;
       const L = (k, v) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); };
+      for (const k in o.store) L(k, o.store[k]);
       L("kc-account-v1", JSON.stringify({ session: "t1", email: "buyer@kc.test", name: "Buyer", ping: o.ping ? 0 : Date.now() })); L("kc-welcomed", "1"); L("kc-lang", o.lang);
       if (o.consent) L("kc-ai-ok-v1", "1");
-      for (const k in o.store) L(k, o.store[k]);
       if (o.native) { window.__calls = []; window.KCNative = { platform: "ios", version: "1.0.0", call: (t, a) => { window.__calls.push([t, a || {}]);
         return Promise.resolve({ features: { iap: !!o.iap, save: true }, save: { saved: true }, offers: { month: "£3.99", year: "£38.99" }, buy: { bought: true }, restore: { active: false } }[t] || null); } }; }
     }, { native, iap, lang, store, consent, ping: !!server.ping });
@@ -63,6 +63,47 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     ok(errs.length === 0, "app: no page errors in the permission flow", errs); await ctx.close();
     const w = await open({}); await w.p.fill("#input", "hello"); w.p.evaluate(() => { send(); }); await w.p.waitForTimeout(900); ok(await w.p.evaluate(() => !document.querySelector(".kc-ask")), "website: no extra question"); await w.ctx.close();
     const hi = await open({ native: true, lang: "hi" }); await hi.p.fill("#input", "namaste"); hi.p.evaluate(() => { send(); }); await hi.p.waitForSelector(".kc-ask"); ok(/[\u0900-\u097F]{3}/.test(await hi.p.evaluate(() => document.querySelector(".kc-ask p").innerText)), "app: the question is in the person's language"); await hi.ctx.close();
+  }
+  /* every screen a person can open from Settings in the phone app, not only Plans */
+  async function appSettings() {
+    const { p, ctx, errs } = await open({ native: true, store: over, consent: true });
+    await p.evaluate(() => { renderSettings(); openSheet("#settings"); }); await p.waitForTimeout(400);
+    const seen = () => p.evaluate(() => [...document.querySelectorAll(".sheet.show")].map(s => s.innerText).join(" "));
+    const sells = t => (t.match(/upgrade to pro|[$€£₹]\s?\d|revolut|stripe|licen[cs]e code|buy pro|get kc pro/i) || [])[0];
+    let t = await seen(); ok(!sells(t), "app: Settings has no offer to buy", sells(t)); ok(/AI permission/.test(t) && /Plans/.test(t), "app: Settings shows the AI permission");
+    await p.click("#kcAiRow"); await p.waitForTimeout(200); ok(await p.evaluate(() => !localStorage.getItem("kc-ai-ok-v1") && document.querySelector("#kcAiRow em").textContent === "Off"), "app: the AI permission can be taken back");
+    await p.click("#kcAiRow"); await p.waitForSelector(".kc-ask"); await p.click(".kc-ask .y"); await p.waitForTimeout(200); ok(await p.evaluate(() => document.querySelector("#kcAiRow em").textContent === "On"), "app: and given again");
+    for (const k of ["Plans", "What KC can do", "CV builder", "Skill catalogue"]) {
+      await p.evaluate(() => { document.querySelectorAll(".sheet.show").forEach(s => s.classList.remove("show")); renderSettings(); openSheet("#settings"); });
+      const show = { "Skill catalogue": "Skill library" }[k] || k; await p.evaluate(k => [...document.querySelectorAll("#kcMore .srow")].find(b => b.textContent.includes(k)).click(), show); await p.waitForTimeout(500);
+      t = await seen(); ok(t.length > 40 && !sells(t), `app: "${show}" has no offer to buy`, sells(t) || t.slice(0, 80));
+    }
+    ok(errs.length === 0, "app: no page errors in Settings", errs); await ctx.close();
+    const s = await open({ native: true, iap: true, store: over, consent: true }); await s.p.evaluate(() => { renderSettings(); openSheet("#settings"); }); await s.p.waitForTimeout(1500);
+    ok(await s.p.evaluate(() => !!document.querySelector("#upgradeRow").offsetWidth), "app with store payment: Settings offers Pro again"); await s.ctx.close();
+  }
+  /* the menu, for a customer, the owner and a guest */
+  async function account() {
+    const menu = async (acc, server) => { const o = await open({ store: { "kc-account-v1": JSON.stringify(acc), ...(acc ? {} : { "kc-gate-skipped": "1" }), ...over }, server }); await o.p.evaluate(() => document.querySelector("#menu").click()); await o.p.waitForTimeout(400); return o; };
+    const c = await menu({ session: "t1", email: "buyer@kc.test", name: "Buyer", ping: Date.now() }); await c.p.click("#accountNav"); await c.p.waitForTimeout(400);
+    let t = await c.p.evaluate(() => document.querySelector("#kcAccount.show") ? document.querySelector("#kcAccount").innerText : ""); ok(/Delete my account/.test(t) && !/Payments|Customers|Earn/.test(t), "menu > Account > Delete my account is there, and no owner screens", t); await c.ctx.close();
+    const w = await menu({ session: "t1", email: "boss@kc.test", name: "Boss", owner: true, ping: Date.now() }, { payments: () => ({ ok: true, claims: [] }) }); await w.p.click("#accountNav"); await w.p.waitForTimeout(400);
+    t = await w.p.evaluate(() => document.querySelector("#kcOwner") ? document.querySelector("#kcOwner").innerText : ""); ok(["Payments", "Customers", "App errors", "Earn"].every(x => t.includes(x)), "owner: Payments, Customers, App errors and Earn open from Account", t);
+    await w.p.click("#kcOwner button:last-child"); await w.p.waitForTimeout(400); ok(await w.p.evaluate(() => document.querySelector("#earn").classList.contains("show") && /property listing/i.test(document.querySelector("#earn").innerText)), "owner: Earn opens"); ok(!w.errs.length, "owner: no page errors", w.errs); await w.ctx.close();
+    const g = await menu(null, { login: () => ({ ok: true, session: "s9", email: "guest@kc.test", name: "Guest" }) }); ok(await g.p.evaluate(() => document.querySelector("#accountNav").textContent.trim() === "Sign in"), "guest: the menu offers Sign in");
+    await g.p.click("#accountNav"); await g.p.waitForSelector("#kcGate"); await g.p.waitForTimeout(400); await g.p.fill("#gEmail", "guest@kc.test"); await g.p.fill("#gPw", "Blue-river-77"); await g.p.evaluate(() => document.querySelector("#gGo").click()); await g.p.waitForTimeout(700);
+    ok(await g.p.evaluate(() => !document.querySelector("#kcGate") && JSON.parse(localStorage.getItem("kc-account-v1")).email === "guest@kc.test"), "guest: can sign in later"); await g.ctx.close();
+  }
+  /* one message costs one allowance, and nothing the person wrote is lost at the limit */
+  async function limits() {
+    const run = async (used, text, edit) => { const { p, ctx } = await open({ store: { "kc-plan-v1": JSON.stringify({ trialStart: "2026-01-01", used: { d: today, ...used }, cur: "USD", curSet: true }) } });
+      const r = await p.evaluate(async ({ text, edit }) => { window.answer = async () => {}; try { answer = async () => {}; } catch (_) {}
+        if (edit) { const S = __keychat.S; S.chats = [{ id: "e1", title: "T", msgs: [{ role: "user", content: "first" }, { role: "assistant", content: "one" }], updated: Date.now() }]; S.cur = "e1"; renderAll(); editIdx = 0; }
+        document.querySelector("#input").value = text; await send(); const c = __keychat.S.chats.find(x => x.id === __keychat.S.cur); return { used: JSON.parse(localStorage.getItem("kc-plan-v1")).used, box: document.querySelector("#input").value, msgs: c ? c.msgs.map(m => m.content) : [] }; }, { text, edit }); await ctx.close(); return r; };
+    const [pdf, full, edited] = await Promise.all([run({}, "Make a PDF about solar power"), run({ file: 3 }, "Make a PDF about solar power"), run({ chat: 25 }, "changed question", true)]);
+    ok(pdf.used.file === 1 && !pdf.used.chat && pdf.msgs.length === 1, "limits: a file request uses one file and no message", pdf);
+    ok(full.box === "Make a PDF about solar power" && !full.msgs.length && full.used.file === 3, "limits: at the file limit the text stays in the box", full);
+    ok(edited.box === "changed question" && edited.msgs.join() === "first,one", "limits: editing at the limit deletes nothing", edited);
   }
   async function appFiles() {
     const { p, ctx } = await open({ native: true, consent: true });
@@ -129,6 +170,8 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     await p.evaluate(() => kcPlan.open()); await p.waitForTimeout(500);
     ok(await p.evaluate(() => document.querySelector(".pw-table").getBoundingClientRect().width <= 700), "website: Plans is a readable width on a computer");
     const t = await p.evaluate(() => document.querySelector("#plansBody").innerText); ok(!/Earn desk|goal mode|every new feature|plugins/i.test(t), "website: Plans promises nothing that customers can't get", t);
+    const save = {}; for (const [cur, want] of [["USD", "$11"], ["INR", "₹589"], ["GBP", "£9"], ["AED", "49"]]) { await p.evaluate(c => { const d = document.querySelector(`#plans [data-cur="${c}"]`); if (d) d.click(); }, cur); await p.waitForTimeout(120); save[cur] = [await p.evaluate(() => document.querySelector('#plans [data-pick="proyear"] i').textContent), want]; }
+    ok(Object.values(save).every(([got, want]) => got.includes(want)), "website: the yearly saving is the real difference in each currency", save); await p.evaluate(() => { const d = document.querySelector('#plans [data-cur="USD"]'); if (d) d.click(); }); await p.waitForTimeout(150);
     await p.click('[data-act="pay"]'); const s = await p.evaluate(() => document.querySelector(".pl-steps").innerText); ok(/\$5/.test(s) && /buyer@kc\.test/.test(s) && /note/.test(s), "website: Revolut steps say the amount and what to write in the note", s);
     await p.evaluate(() => { document.querySelector("#plans").classList.remove("show"); renderSettings(); openSheet("#settings"); }); await p.waitForTimeout(300);
     await p.evaluate(() => [...document.querySelectorAll("#kcMore .srow")].find(b => /CV builder/.test(b.textContent)).click()); await p.waitForTimeout(400);
@@ -146,7 +189,8 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     const { p, ctx, errs } = await open({ path: "legacy.html" });
     ok(await p.evaluate(() => /<strong>hi<\/strong>/.test(marked.parse("**hi**")) && [...document.scripts].filter(s => /vendor/.test(s.src)).every(s => /legacy\/vendor/.test(s.src))), "old phones: answers are formatted (own copy of the libraries)"); ok(!errs.length, "old phones: no page errors", errs); await ctx.close();
   }
-  const jobs = [appNoStore, appConsent, appFiles, appStore, report, trial, studio, web, plansWeb, licence, oldPhones];
+  const jobs = [appSettings, account, limits, appNoStore, appConsent, appFiles, appStore, report, trial, studio, web, plansWeb, licence, oldPhones];
+  if (process.env.ONLY) jobs.splice(0, jobs.length, ...jobs.filter(j => process.env.ONLY.split(",").includes(j.name)));
   let i = 0; const run = async () => { while (i < jobs.length) { const j = jobs[i++]; try { await j(); } catch (e) { ok(false, j.name + " ran to the end", e.message.split("\n")[0]); } } };
   await Promise.all([run(), run(), run()]);
   await browser.close(); console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0);

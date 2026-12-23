@@ -90,8 +90,10 @@ export default {
     try { q = JSON.parse(await req.text() || "{}"); } catch { return out({ ok: false, error: "Bad request" }, 400); }
     const fn = ACTIONS[q.action];
     if (!fn) return out({ ok: false, error: "Unknown action" }, 400);
-    if (AUTH_ACTIONS.has(q.action)) await ipLimit(req, env);
-    try { return out(await idempotent(env, q.action, q, () => fn(q, env))); }
+    try {
+      if (AUTH_ACTIONS.has(q.action)) await ipLimit(req, env);
+      return out(await idempotent(env, q.action, q, () => fn(q, env)));
+    }
     catch (e) { return out({ ok: false, error: String(e && e.message || e) }); }
   }
 };

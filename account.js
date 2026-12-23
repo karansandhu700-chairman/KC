@@ -29,7 +29,7 @@ async function call(action,data){
   /* Only blame the internet when the phone really is offline; otherwise it's our server. */
   catch(e){ throw new Error(navigator.onLine===false?tr("You're offline. Connect to the internet and try again."):tr("KC's account server isn't answering right now. Please try again in a minute.")); }
   try{ j=await r.json(); }catch(e){ throw new Error(tr("KC's server didn't answer properly. Please try again in a minute.")); }
-  if(!j.ok){ if(/sign in again/i.test(j.error||"")){ save(null); A=null; gate(); } throw new Error(j.error||tr("Something went wrong")); }
+  if(!j.ok){ if(/sign in again/i.test(j.error||"")){ save(null); A=null; left(); gate(); } throw new Error(j.error||tr("Something went wrong")); }
   return j;
 }
 function context(){
@@ -225,9 +225,10 @@ function hub(root){
   place(); root.addEventListener("scroll",tick,{passive:true}); addEventListener("resize",tick);
 }
 let gateEl=null;
-function gate(){
+/* explicit: the person tapped Sign in, so show it even if they chose "Try without an account" before */
+function gate(explicit){
   if(A&&A.session){ if(gateEl){ gateEl.remove(); gateEl=null; } return; }
-  try{if(localStorage.getItem("kc-gate-skipped")==="1") return;}catch(_){}
+  try{if(!explicit&&localStorage.getItem("kc-gate-skipped")==="1") return;}catch(_){}
   if(gateEl) return;
   gateEl=document.createElement("div"); gateEl.id="kcGate";
   gateEl.innerHTML=`<div class="g-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><pre class="g-code">${esc(CODE+"\n\n"+CODE)}</pre></div>
@@ -272,7 +273,8 @@ function gate(){
     <p class="g-priv">${tr("KC keeps your email, name, country, language and plan so we can run your account and support you. Your password is stored only as a scrambled hash. Your chats are saved on your phone. Your messages go to an AI company so it can write the answer. You can delete your account any time in the menu, under Account.")}</p>
   </div>`;
   document.body.appendChild(gateEl);
-  intro(gateEl); hub(gateEl);
+  if(explicit){ const g=q("#gIntro",gateEl); if(g) g.remove(); } else intro(gateEl);
+  hub(gateEl);
   let mode="signup";
   const err=t=>{ q("#gErr",gateEl).textContent=t||""; };
   const show=m=>{ mode=m; err("");
@@ -295,10 +297,11 @@ function gate(){
       const j=mode==="signup"?await call("signup",Object.assign(base,{name:q("#gName",gateEl).value.trim()}))
         :mode==="login"?await call("login",base):await call("resetPassword",Object.assign(base,{code:q("#gCode",gateEl).value}));
       q("#gPw",gateEl).value="";
-      if(j.recovery){ q("#gForm",gateEl).hidden=q("#gSwap",gateEl).hidden=q("#gForgot",gateEl).hidden=true; q("#gRecCode",gateEl).textContent=j.recovery; q("#gRec",gateEl).hidden=false; q("#gRecOk",gateEl).onclick=()=>done(j); }
+      if(j.recovery){ q("#gSkip",gateEl).hidden=q("#gForm",gateEl).hidden=q("#gSwap",gateEl).hidden=q("#gForgot",gateEl).hidden=true; q("#gRecCode",gateEl).textContent=j.recovery; q("#gRec",gateEl).hidden=false; q("#gRecOk",gateEl).onclick=()=>done(j); }
       else done(j);
     }catch(e){ err(e.message); } finally{ if(go) go.disabled=false; }
   });
+  if(explicit) show("login");
   googleButton();
 }
 function googleButton(){
@@ -315,6 +318,7 @@ function googleButton(){
 }
 function done(j){
   A={session:j.session,email:j.email,name:j.name||"",owner:!!j.owner,ping:Date.now()};
+  try{ localStorage.removeItem("kc-gate-skipped"); }catch(_){}
   save(A); gate(); nav(); say(tr("Signed in as {1}",j.email));
 }
 
@@ -326,18 +330,27 @@ function sheetEl(id,title){
   s.addEventListener("click",e=>{ if(e.target===s||e.target.closest("[data-close]")) s.classList.remove("show"); });
   document.body.appendChild(s); return s;
 }
+/* lets other screens (the owner's business desk) close and forget what they show */
+function left(){ window.dispatchEvent(new Event("kc-signed-out")); }
 function openAccount(){
+  if(!A||!A.session){ gate(true); return; }
   const s=sheetEl("kcAccount",tr("Account"));
   q(".bd",s).innerHTML=`<p><b>${esc(A.name||A.email)}</b><br><span style="color:var(--muted)">${esc(A.email)}</span></p>
     <div class="row"><button class="btn ghost" data-a="pw">${tr("Change password")}</button><button class="btn ghost" data-a="out">${tr("Sign out")}</button><button class="btn ghost" data-a="del" style="color:#d33">${tr("Delete my account")}</button></div>
     <p style="font-size:12.5px;color:var(--muted)">${tr("Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.")}</p>`;
+  if(A.owner){ /* the menu shows only Chat things, so the owner's own screens open from here */
+    const own=document.createElement("div"); own.className="row"; own.id="kcOwner";
+    [[tr("Payments"),()=>openPayments("pending")],[tr("Customers"),openCustomers],[tr("App errors"),()=>openErrors("open")]].concat(window.kcEarn?[[tr("Earn (owner only)"),()=>kcEarn.open()]]:[])
+      .forEach(([t,f])=>{ const b=document.createElement("button"); b.type="button"; b.className="btn ghost"; b.textContent=t; b.onclick=()=>{ s.classList.remove("show"); f(); }; own.append(b); });
+    q(".bd",s).append(own);
+  }
   q(".bd",s).onclick=async e=>{
     const b=e.target.closest("[data-a]"); if(!b) return;
     if(b.dataset.a==="pw"){ const old=prompt(tr("Your current password")); if(old===null) return; const nw=prompt(tr("New password (8+ characters)")); if(!nw) return;
       try{ const j=await call("changePassword",{session:A.session,old:old,password:nw}); if(j.session){ A.session=j.session; save(A); } say(tr("Password changed. Your other devices are signed out.")); }catch(err){ say(err.message); } }
-    if(b.dataset.a==="out"){ save(null); A=null; s.classList.remove("show"); nav(); gate(); }
-    if(b.dataset.a==="del"){ if(!confirm(tr("Delete your KC account? This cannot be undone."))) return;
-      try{ await call("deleteAccount",{session:A.session}); save(null); A=null; s.classList.remove("show"); nav(); gate(); say(tr("Your account is deleted")); }catch(err){ say(err.message); } }
+    if(b.dataset.a==="out"){ save(null); A=null; left(); s.classList.remove("show"); nav(); gate(); }
+    if(b.dataset.a==="del"){ if(!confirm(tr("Delete your KC account? This cannot be undone.")+(document.documentElement.classList.contains("kc-store")?"\n\n"+tr("A subscription bought through Apple or Google keeps charging until you cancel it in your phone's subscription settings."):""))) return;
+      try{ await call("deleteAccount",{session:A.session}); save(null); A=null; left(); s.classList.remove("show"); nav(); gate(); say(tr("Your account is deleted")); }catch(err){ say(err.message); } }
   };
   s.classList.add("show");
 }
@@ -479,7 +492,7 @@ function navBtn(id,label,icon,fn){
 }
 function nav(){
   const acc=navBtn("accountNav",tr("Account"),'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',openAccount);
-  acc.hidden=!A;
+  acc.hidden=false; acc.lastChild.textContent=A?tr("Account"):tr("Sign in");
   const cus=navBtn("customersNav",tr("Customers"),'<path d="M16 19c0-2.2-1.8-4-4-4H6c-2.2 0-4 1.8-4 4M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 19c0-1.9-1.3-3.5-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',openCustomers);
   cus.hidden=!(A&&A.owner);
   const er=navBtn("errorsNav",tr("App errors"),'<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',()=>openErrors("open"));

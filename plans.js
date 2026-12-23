@@ -78,7 +78,9 @@ const q=(s,r)=>(r||document).querySelector(s);
 const FREE_LIMITS={chat:25,file:3,image:3};
 const GATED={studio:"Studio",earn:"Earn desk",sync:"Sync",resume:"This CV design"};
 function has(feature){ if(feature==="sync") return D.pro&&D.sync; return D.pro; }
+function boss(){ try{ const u=window.kcAccount&&kcAccount.user&&kcAccount.user(); return !!(u&&u.owner&&u.session); }catch(_){ return false; } }
 function need(feature){
+  if(boss()) return true;
   if(has(feature)) return true;
   say(tr("{1} is part of KC Pro.",tr(GATED[feature]||"This")));
   open(); return false;
@@ -179,6 +181,8 @@ const after=q("#earnNav")||q("#agentNav");
 if(after&&after.parentNode) after.parentNode.insertBefore(nav,after.nextSibling);
 nav.onclick=()=>{ open(); try{ if(typeof closeSide==="function") closeSide(); }catch(e){} };
 
+/* what a year saves against twelve months, in the money shown (it differs per currency) */
+function ANNUAL(){ const c=CURS[D.cur]||CURS.USD, p=id=>TIERS.find(t=>t.id===id).price[c.k]||0; return tr("Save {1}",c.sym+(p("pro")*12-p("proyear")).toLocaleString(c.loc)); }
 function money(t){ const c=CURS[D.cur]||CURS.USD; return c.sym+Number(t.price[c.k]||0).toLocaleString(c.loc); }
 function price(t){
   if(!t.price.usd) return "Free";
@@ -251,7 +255,7 @@ function renderApp(){
   q("#plansBody").innerHTML=h;
 }
 async function storeId(){ const a=accounts(); if(!a.me||!a.me.session) throw new Error(tr("Sign in so Pro turns on for your account")); const j=await srv("storeUser"); if(!j||!j.ok) throw new Error(j&&j.error||tr("Something went wrong. Please try again.")); return j.id; }
-async function storeOpen(){ if(!N) return; try{ const f=await N.call("features"); STORE=!!(f&&f.iap); }catch(_){ STORE=false; }
+async function storeOpen(){ if(!N) return; try{ const f=await N.call("features"); STORE=!!(f&&f.iap); }catch(_){ STORE=false; } document.documentElement.classList.toggle("kc-store",STORE);
   if(sheet.classList.contains("show")) renderApp();
   if(!STORE||OFFERS) return;
   try{ OFFERS=await N.call("offers",{user:await storeId()}); OFFERR=""; if(!OFFERS.month&&OFFERS.year) PICK="proyear"; }catch(e){ OFFERR=e.message; }
@@ -284,7 +288,7 @@ function render(){
   if(inTrial()||!D.pro||left<=5){ const tm=TIERS.find(x=>x.id==="pro"), ty=TIERS.find(x=>x.id==="proyear");
     h+=`<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
       <button data-pick="pro" role="radio" aria-checked="${PICK==="pro"}" class="${PICK==="pro"?"on":""}"><span>${tr("Monthly")}</span><b>${tm?money(tm):""}</b><small>/ ${tr("month")}</small></button>
-      <button data-pick="proyear" role="radio" aria-checked="${PICK==="proyear"}" class="lift ${PICK==="proyear"?"on":""}"><i>${tr("2 months free")}</i><span>${tr("Yearly")}</span><b>${ty?money(ty):""}</b><small>/ ${tr("year")}</small></button></div>`; }
+      <button data-pick="proyear" role="radio" aria-checked="${PICK==="proyear"}" class="lift ${PICK==="proyear"?"on":""}"><i>${ANNUAL()}</i><span>${tr("Yearly")}</span><b>${ty?money(ty):""}</b><small>/ ${tr("year")}</small></button></div>`; }
   h+=tableHtml();
   h+=`<div class="pw-ai"><b>${tr("Who pays for the AI?")}</b>
       <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free models")}</b>${tr("Work with no key and no payment. They have daily limits set by the provider.")}</div></div>
@@ -391,7 +395,9 @@ q("#plansBody").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id=
 document.addEventListener("click",e=>{
   const earn=e.target.closest("#earnNav");
   const studio=e.target.closest('a[href*="kc29-studio.html"]');
-  if((earn&&!has("earn"))||(studio&&!has("studio"))){ e.preventDefault(); e.stopImmediatePropagation(); need(earn?"earn":"studio"); }
+  if(boss()) return; /* the owner keeps both, trial or not */
+  if(earn){ e.preventDefault(); e.stopImmediatePropagation(); return; } /* the business desk is the owner's own; Pro doesn't include it */
+  if(studio&&!has("studio")){ e.preventDefault(); e.stopImmediatePropagation(); need("studio"); }
 },true);
 
 /* Studio sends unlicensed visitors here with #plans. */
@@ -401,5 +407,6 @@ window.addEventListener("hashchange",function(){ if(location.hash==="#plans") op
 /* The server took this code back (payment rejected or refunded): forget it on this phone too. */
 function drop(){ if(!D.lic) return; D.lic=""; D.licFor=""; D.licUntil=""; D.licYear=false; D.licExpired=false; D.sync=false; D.pro=inTrial(); save(); if(sheet.classList.contains("show")) render(); }
 
+if(N) setTimeout(storeOpen,1200); /* know early whether this app can sell Pro, so Settings and the daily limit say the right thing */
 window.kcPlan={ drop:drop, warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:()=>D.pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:inTrial, trialDaysLeft:trialDaysLeft, trialExpired:trialExpired };
 })();

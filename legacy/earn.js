@@ -54,10 +54,16 @@
   }
   const offer = (id) => D.offers.find((o) => o.id === id), lead = (id) => D.leads.find((l) => l.id === id);
   const today = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const owner = () => {
+    const u = window.kcAccount && window.kcAccount.user && window.kcAccount.user();
+    return !!(u && u.owner && u.session);
+  };
   const css = document.createElement("style");
   css.textContent = `
-#earn .ea-tabs{display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto}
-#earn .ea-tabs button{flex:1;min-width:76px;padding:9px 6px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font-size:14px;font-weight:600}
+#earn .ea-tabs{display:flex;flex-shrink:0;gap:6px;padding:0 16px 10px}
+#earn .hd{flex-shrink:0}
+#earn .bd{min-height:0;overscroll-behavior:contain}
+#earn .ea-tabs button{flex:1;min-width:0;min-height:44px;padding:6px 2px;line-height:1.15;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font-size:13px;font-weight:600}
 #earn .ea-tabs button.on{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
 #earn .bd{overflow-y:auto;padding:4px 16px 18px}
 .ea-card{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;background:var(--hover)}
@@ -66,12 +72,18 @@
 .ea-row .field{flex:1;min-width:110px}
 .ea-sec{font-size:12px;font-weight:700;color:var(--muted);margin:16px 0 8px}
 .ea-card textarea.field{min-height:64px;resize:vertical;font-family:inherit}
-.ea-tot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ea-tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ea-card{overflow-wrap:anywhere}.ea-card .field{box-sizing:border-box;max-width:100%}
 .ea-big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .ea-pill{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--muted)}
 .ea-pill.ok{color:var(--ok);border-color:var(--ok)}
 .ea-note{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.4}
 #earnInv{z-index:60}
+#eaPack summary{cursor:pointer;font-weight:650;padding:6px 0}
+#eaPack label{display:block;font-size:13px;font-weight:600;margin:14px 0 4px}
+#eaPack .field{display:block;width:100%;font-size:16px;margin-top:5px}
+#eaPack [role=status]{font-size:14px;line-height:1.45;margin-top:8px}
+#eaPack .ea-row .btn{min-height:44px}
+#eaPack iframe{width:100%;height:380px;border:0;border-radius:12px;margin-top:14px;background:white}
 #earnInv iframe{flex:1;width:100%;border:0;background:#fff;border-radius:12px}
 #earnInv .bd{display:flex;flex-direction:column;gap:10px;min-height:60vh}
 `;
@@ -80,7 +92,7 @@
   sheet.className = "sheet";
   sheet.id = "earn";
   sheet.innerHTML = `<div class="card">
-  <div class="hd"><div><b>Earn</b><small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Private on this device. You send everything yourself.</small></div><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="hd"><div><b>Earn</b><small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Saved here. AI drafts share lead details with your provider. You choose what to send.</small></div><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="ea-tabs" id="earnTabs" role="tablist"></div>
   <div class="bd" id="earnBody"></div>
 </div>`;
@@ -89,7 +101,7 @@
   inv.id = "earnInv";
   inv.innerHTML = `<div class="card">
   <div class="hd"><div><b id="earnInvTitle">Invoice</b></div><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="bd"><iframe id="earnInvFrame" title="Invoice preview"></iframe>
+  <div class="bd"><div class="ea-note" id="earnInvNotice" role="status"></div><iframe id="earnInvFrame" title="Invoice preview"></iframe>
     <div class="ea-row"><button class="btn" id="earnInvCopy">Copy text</button><button class="btn ghost" id="earnInvDl">Download</button><button class="btn ghost" id="earnInvPrint">Print or save PDF</button></div></div>
 </div>`;
   document.body.appendChild(sheet);
@@ -109,6 +121,7 @@
   const agentNav = q("#agentNav");
   if (agentNav && agentNav.parentNode) agentNav.parentNode.insertBefore(nav, agentNav.nextSibling);
   nav.onclick = () => {
+    if (!owner()) return;
     render();
     sheet.classList.add("show");
     try {
@@ -122,15 +135,77 @@
   function curOptions(sel) {
     return CURS.map((c) => `<option${c === sel ? " selected" : ""}>${c}</option>`).join("");
   }
+  const packTitle = "Property listing package";
+  function listingForm() {
+    return `<details class="ea-card" id="eaPack">
+    <summary>Create a property listing</summary>
+    <p class="ea-sub">Make a mobile page, printable property sheet and follow-up. Use only approved facts and a public contact number. This form clears when you change tabs.</p>
+    <button class="btn ghost" data-act="quotePack">Prepare a service quote</button>
+    <label>Property name<input class="field" id="eaTitle" maxlength="90" autocomplete="off"></label>
+    <label>Location<input class="field" id="eaPlace" maxlength="90"></label>
+    <label>Property price, if approved<input class="field" id="eaAsk" maxlength="60"></label>
+    <label>Verified details, one per line<textarea rows="4" class="field" id="eaFacts" maxlength="900"></textarea></label>
+    <label>Public contact name<input class="field" id="eaAgent" maxlength="80"></label>
+    <label>Public WhatsApp number with country code<input class="field" id="eaPhone" type="tel" maxlength="24" placeholder="+91 \u2026"></label>
+    <label>Follow-up language<select class="field" id="eaLang"><option value="en">English</option><option value="hi">\u0939\u093F\u0928\u094D\u0926\u0940</option><option value="pa">\u0A2A\u0A70\u0A1C\u0A3E\u0A2C\u0A40</option></select></label>
+    <p class="ea-note">The property page uses your text exactly as entered. Check all details and required disclosures before sharing.</p>
+    <div class="ea-row"><button class="btn" data-act="buildPack">Preview listing</button></div>
+    <div id="eaStatus" role="status"></div><div id="eaResult"></div></details>`;
+  }
+  function listingPage(x) {
+    const inquiry = "Hello, I would like to enquire about " + x.title + " in " + x.place + ". Is a viewing possible?";
+    const url = "https://wa.me/" + x.phone + "?text=" + encodeURIComponent(inquiry);
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(x.title)} \xB7 ${esc(x.place)}</title>
+  <style>*{box-sizing:border-box}body{margin:0;background:#f5f2eb;color:#123936;font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+  main{max-width:760px;margin:auto;padding:clamp(20px,6vw,64px)}header{border-top:4px solid #b28e51;padding:18px 0 26px;border-bottom:1px solid #bcb6a6}
+  small{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:650}h1{font:normal clamp(32px,7vw,62px)/1.06 Georgia,serif;letter-spacing:-.025em;margin:18px 0}p{margin:8px 0}
+  b{font-size:21px}ul{list-style:none;margin:20px 0 28px;padding:0}li{padding:10px 0;border-bottom:1px solid #d8d3c5;break-inside:avoid}footer{break-inside:avoid}a{display:inline-block;background:#103c35;color:white;border-radius:8px;padding:13px 18px;text-decoration:none;font-weight:600}
+  @media print{body{background:white}main{padding:0}a{display:none}}</style></head><body><main><header><small>${esc(x.place)}</small>
+  <h1 dir="auto">${esc(x.title)}</h1>${x.ask ? "<b>" + esc(x.ask) + "</b>" : ""}</header><ul>${x.facts.map((f) => '<li dir="auto">' + esc(f) + "</li>").join("")}</ul>
+  <footer><small>Viewings and enquiries</small><p>${esc(x.agent)} \xB7 +${x.phone}</p><a rel="noopener noreferrer" target="_blank" href="${esc(url)}">Ask on WhatsApp</a></footer></main></body></html>`;
+  }
+  function buildPack() {
+    const status = q("#eaStatus"), out = q("#eaResult");
+    out.textContent = "";
+    const x = {
+      title: val("eaTitle"),
+      place: val("eaPlace"),
+      ask: val("eaAsk"),
+      facts: val("eaFacts").split(/\n/).map((t) => t.trim()).filter(Boolean),
+      agent: val("eaAgent"),
+      phone: val("eaPhone").replace(/[ ()-]/g, "").replace(/^\+/, "")
+    };
+    if (!x.title || !x.place || !x.facts.length || !x.agent) {
+      status.textContent = "Add the property, location, at least one detail and a public contact name.";
+      return;
+    }
+    if (!/^[1-9]\d{7,14}$/.test(x.phone)) {
+      status.textContent = "Check the public number and include its country code.";
+      return;
+    }
+    const label = x.title + " \xB7 " + x.place + (x.ask ? " \xB7 " + x.ask : "");
+    const messages = {
+      en: "Hello, would you like to visit this property? " + label + ". What day and time would suit you?",
+      hi: "\u0928\u092E\u0938\u094D\u0924\u0947, \u0915\u094D\u092F\u093E \u0906\u092A \u092F\u0939 \u092A\u094D\u0930\u0949\u092A\u0930\u094D\u091F\u0940 \u0926\u0947\u0916\u0928\u093E \u091A\u093E\u0939\u0947\u0902\u0917\u0947? " + label + "\u0964 \u0906\u092A\u0915\u0947 \u0932\u093F\u090F \u0915\u094C\u0928 \u0938\u093E \u0926\u093F\u0928 \u0914\u0930 \u0938\u092E\u092F \u0920\u0940\u0915 \u0930\u0939\u0947\u0917\u093E?",
+      pa: "\u0A38\u0A24 \u0A38\u0A4D\u0A30\u0A40 \u0A05\u0A15\u0A3E\u0A32, \u0A15\u0A40 \u0A24\u0A41\u0A38\u0A40\u0A02 \u0A07\u0A39 \u0A2A\u0A4D\u0A30\u0A3E\u0A2A\u0A30\u0A1F\u0A40 \u0A26\u0A47\u0A16\u0A23\u0A3E \u0A1A\u0A3E\u0A39\u0A4B\u0A17\u0A47? " + label + "\u0964 \u0A24\u0A41\u0A39\u0A3E\u0A21\u0A47 \u0A32\u0A08 \u0A15\u0A3F\u0A39\u0A5C\u0A3E \u0A26\u0A3F\u0A28 \u0A24\u0A47 \u0A38\u0A2E\u0A3E\u0A02 \u0A20\u0A40\u0A15 \u0A30\u0A39\u0A47\u0A17\u0A3E?"
+    };
+    status.textContent = "Preview only. No message sent or page published.";
+    out.innerHTML = `<iframe title="Property page preview" sandbox="allow-same-origin allow-modals"></iframe>
+    <div class="ea-row"><button class="btn" data-act="downloadPack">Save HTML</button><button class="btn ghost" data-act="printPack">Print or save PDF</button></div>
+    <label>Follow-up draft<textarea class="field" id="eaFollow" rows="5"></textarea></label>
+    <button class="btn ghost" data-act="copyFollow">Copy follow-up</button>`;
+    q("iframe", out).srcdoc = listingPage(x);
+    q("#eaFollow").value = messages[val("eaLang")];
+  }
   function viewOffers() {
-    let h = "";
+    let h = listingForm();
     if (!D.offers.length) h += `<div class="ea-card"><b>No offers yet</b><p class="ea-sub">An offer is one thing you sell, with a price.</p><div class="ea-row"><button class="btn" data-act="starters">Add 3 starter offers</button></div><p class="ea-note">Starter prices are planning assumptions from your plan doc, not market data. Edit or delete them.</p></div>`;
     h += D.offers.map((o) => `<div class="ea-card"><b>${esc(o.name)}</b> <span class="ea-pill">${esc(money(o.price, o.cur))}</span><div class="ea-sub">${esc(o.desc)}</div><div class="ea-row"><button class="btn ghost" data-act="delOffer" data-id="${esc(o.id)}">Delete</button></div></div>`).join("");
     h += `<div class="ea-sec">Add an offer</div><div class="ea-card">
     <input class="field" id="eaOName" placeholder="Name, for example Launch check" maxlength="80">
     <div class="ea-row"><input class="field" id="eaOPrice" inputmode="decimal" placeholder="Price"><select class="field" id="eaOCur">${curOptions("USD")}</select></div>
     <input class="field" id="eaODesc" placeholder="One line on what the client gets" maxlength="160" style="margin-top:8px">
-    <div class="ea-row"><button class="btn" data-act="addOffer">Add offer</button></div></div>`;
+    <div class="ea-note" id="eaOfferStatus" role="status"></div><div class="ea-row"><button class="btn" data-act="addOffer">Add offer</button></div></div>`;
     return h;
   }
   function viewLeads() {
@@ -198,6 +273,7 @@
       return m;
     };
     const fmt = (m) => Object.keys(m).length ? Object.keys(m).map((c) => `<div class="ea-big">${esc(money(m[c], c))}</div>`).join("") : `<div class="ea-big">0</div>`;
+    const overdue = open.filter((i) => i.due && i.due < today()).sort((a, b) => a.due.localeCompare(b.due));
     const stageCount = STAGES.map((s) => `${s}: ${D.leads.filter((l) => l.stage === s).length}`).join(" \xB7 ");
     return `<div class="ea-tot">
     <div class="ea-card"><div class="ea-sub">Paid this month</div>${fmt(sum(paid.filter((i) => i.paid.slice(0, 7) === ym)))}</div>
@@ -205,6 +281,17 @@
     <div class="ea-card"><div class="ea-sub">Waiting to be paid</div>${fmt(sum(open))}</div>
     <div class="ea-card"><div class="ea-sub">Leads</div><div class="ea-big">${D.leads.length}</div></div></div>
     <p class="ea-note">${esc(stageCount)}</p>
+    <div class="ea-sec">Overdue invoices \xB7 ${overdue.length}</div>
+    ${overdue.length ? `<div class="ea-card">${fmt(sum(overdue))}<p class="ea-note">Included in the unpaid balance. Check your bank before following up.</p></div>` : '<p class="ea-note">No overdue invoices.</p>'}
+    ${overdue.map((i) => {
+      const l = lead(i.leadId);
+      const message = "Hello" + (l ? " " + l.name : "") + ", I\u2019m following up on invoice " + i.no + " for " + money(i.amount, i.cur) + ", due " + i.due + ". Could you confirm when payment is expected? If already paid, please send the payment reference. Thank you.";
+      return `<div class="ea-card"><b>${esc(i.no)}</b><p class="ea-sub">${esc(l ? l.name : "Deleted lead")} \xB7 ${esc(money(i.amount, i.cur))} \xB7 Due ${esc(i.due)}</p>
+        <details><summary style="padding:12px 0;cursor:pointer">Payment reminder</summary>
+        <textarea aria-label="Payment reminder" class="field" rows="5" style="width:100%">${esc(message)}</textarea>
+        <button class="btn ghost" data-act="copyReminder">Copy reminder</button></details>
+        <div class="ea-row"><button class="btn" data-act="viewInv" data-id="${esc(i.id)}">View invoice</button></div></div>`;
+    }).join("")}
     <p class="ea-note">Currencies are never added together, because rates change. Totals only count invoices you marked paid.</p>
     <div class="ea-sec">Backup</div><div class="ea-card"><div class="ea-row"><button class="btn ghost" data-act="export">Download backup</button><button class="btn ghost" data-act="import">Restore backup</button></div>
     <input type="file" id="eaImp" accept="application/json" hidden><p class="ea-note">Browser storage can be cleared. Download a backup now and then.</p></div>`;
@@ -214,6 +301,7 @@
   function render() {
     q("#earnTabs").innerHTML = Object.keys(VIEWS).map((k) => `<button type="button" role="tab" data-tab="${k}" class="${k === tab ? "on" : ""}" aria-selected="${k === tab}">${TABNAMES[k]}</button>`).join("");
     q("#earnBody").innerHTML = VIEWS[tab]();
+    q("#earnBody").scrollTop = 0;
     prefill = null;
   }
   function senderName() {
@@ -328,6 +416,8 @@ ${link(p.link)}</div>` : ""}${up ? `<div class="box"><b>UPI link</b>
     if (!i) return;
     curInv = i;
     q("#earnInvTitle").textContent = "Invoice " + i.no;
+    const pay = D.profile || {};
+    q("#earnInvNotice").textContent = pay.pay || pay.link || upiLink(i) ? "" : "No payment details on this invoice. Add them in Get paid before sharing.";
     q("#earnInvFrame").srcdoc = invHtml(i);
     inv.classList.add("show");
   }
@@ -364,6 +454,48 @@ ${link(p.link)}</div>` : ""}${up ? `<div class="box"><b>UPI link</b>
     return el ? el.value.trim() : "";
   }
   const click = {
+    quotePack() {
+      if (val("eaOName") || val("eaODesc") || val("eaOPrice")) {
+        q("#eaStatus").textContent = "Finish or clear your existing offer first.";
+        return;
+      }
+      q("#eaOName").value = packTitle;
+      q("#eaODesc").value = "One mobile property page with WhatsApp enquiries, a printable listing and a follow-up in your chosen language.";
+      q("#eaOCur").value = "INR";
+      q("#eaOPrice").placeholder = "Your fee in INR";
+      q("#eaOPrice").focus();
+    },
+    buildPack,
+    downloadPack() {
+      const file = new Blob([q("#eaResult iframe").srcdoc], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(file);
+      a.download = "property-listing.html";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 2e3);
+    },
+    printPack() {
+      try {
+        q("#eaResult iframe").contentWindow.print();
+      } catch (_) {
+        say("Open the saved HTML page in your browser to print.");
+      }
+    },
+    async copyFollow() {
+      const f = q("#eaFollow");
+      try {
+        await navigator.clipboard.writeText(f.value);
+        say("Follow-up copied");
+      } catch (_) {
+        f.focus();
+        f.select();
+        say("Select Copy to copy this follow-up");
+      }
+    },
     starters() {
       STARTERS.forEach((s) => D.offers.push(Object.assign({ id: uid() }, s)));
       save();
@@ -371,8 +503,11 @@ ${link(p.link)}</div>` : ""}${up ? `<div class="box"><b>UPI link</b>
     },
     addOffer() {
       const n = val("eaOName"), p = num(val("eaOPrice"));
-      if (!n) return say("Give the offer a name");
-      if (isNaN(p)) return say("Enter the price as a number");
+      if (!n || !val("eaOPrice") || isNaN(p)) {
+        q("#eaOfferStatus").textContent = !n ? "Give the offer a name." : "Enter a price, or 0 for a free offer.";
+        q(!n ? "#eaOName" : "#eaOPrice").focus();
+        return;
+      }
       D.offers.push({ id: uid(), name: n, price: p, cur: val("eaOCur") || "USD", desc: val("eaODesc") });
       save();
       render();
@@ -449,6 +584,7 @@ ${link(p.link)}</div>` : ""}${up ? `<div class="box"><b>UPI link</b>
       if (!l) return say("Pick a lead");
       if (isNaN(a) || a <= 0) return say("Enter the amount as a number above zero");
       if (!d) return say("Say what the invoice is for");
+      if (!/^\d{1,4}$/.test(val("eaIDue"))) return say("Enter the number of days until payment is due");
       const t = /* @__PURE__ */ new Date(), ym = t.toISOString().slice(0, 7).replace("-", "");
       D.seqs[ym] = (D.seqs[ym] || 0) + 1;
       const no = "KC-" + ym + "-" + String(D.seqs[ym]).padStart(3, "0");
@@ -458,7 +594,17 @@ ${link(p.link)}</div>` : ""}${up ? `<div class="box"><b>UPI link</b>
       save();
       render();
       showInvoice(rec.id);
-      if (!(D.profile && (D.profile.pay || D.profile.link || D.profile.upi))) say("No payout details saved yet. Add them under Get paid so clients know where to pay");
+    },
+    async copyReminder(b) {
+      const input = b.closest("details").querySelector("textarea");
+      try {
+        await navigator.clipboard.writeText(input.value);
+        say("Reminder copied");
+      } catch (_) {
+        input.focus();
+        input.select();
+        say("Select Copy to copy the reminder");
+      }
     },
     viewInv(b) {
       showInvoice(b.dataset.id);
@@ -468,7 +614,10 @@ ${link(p.link)}</div>` : ""}${up ? `<div class="box"><b>UPI link</b>
       if (!i) return;
       i.paid = i.paid ? "" : today();
       const l = lead(i.leadId);
-      if (l && i.paid) l.stage = "paid";
+      if (l) {
+        if (i.paid) l.stage = "paid";
+        else if (l.stage === "paid" && !D.invoices.some((x) => x.leadId === l.id && x.paid)) l.stage = "won";
+      }
       save();
       render();
     },
@@ -493,7 +642,7 @@ ${link(p.link)}</div>` : ""}${up ? `<div class="box"><b>UPI link</b>
     export() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 1)], { type: "application/json" }));
-      a.download = "keychat-earn-backup-" + today() + ".json";
+      a.download = "kc-earn-backup-" + today() + ".json";
       document.body.appendChild(a);
       a.click();
       setTimeout(() => {
@@ -511,10 +660,21 @@ ${link(p.link)}</div>` : ""}${up ? `<div class="box"><b>UPI link</b>
     const b = e.target.closest("[data-act]");
     if (!b || b.tagName === "SELECT" || b.tagName === "TEXTAREA" || b.tagName === "INPUT") return;
     const f = click[b.dataset.act];
-    if (f) f(b);
+    if (f && owner()) f(b);
   });
   body.addEventListener("change", (e) => {
     const t = e.target;
+    if (t.id === "eaLang") {
+      q("#eaResult").textContent = "";
+      q("#eaStatus").textContent = "";
+    }
+    if (t.id === "eaILead") {
+      const selected = lead(t.value), o = selected && offer(selected.offerId);
+      q("#eaIAmt").value = o ? o.price : "";
+      q("#eaIDesc").value = o ? o.name : "";
+      q("#eaICur").value = o ? o.cur : D.profile.cur || "USD";
+      return;
+    }
     if (t.id === "eaImp" && t.files && t.files[0]) {
       const r = new FileReader();
       r.onload = () => {
@@ -550,6 +710,10 @@ ${link(p.link)}</div>` : ""}${up ? `<div class="box"><b>UPI link</b>
   });
   body.addEventListener("input", (e) => {
     const t = e.target;
+    if (t.closest("#eaPack") && !t.closest("#eaResult")) {
+      q("#eaResult").textContent = "";
+      q("#eaStatus").textContent = "";
+    }
     if (t.dataset && t.dataset.act === "draftText") drafts[t.dataset.id] = t.value;
   });
   q("#earnTabs").addEventListener("click", (e) => {
@@ -559,7 +723,16 @@ ${link(p.link)}</div>` : ""}${up ? `<div class="box"><b>UPI link</b>
       render();
     }
   });
+  window.addEventListener("kc-signed-out", () => {
+    if (running_ctl) running_ctl.abort();
+    curInv = null;
+    Object.keys(drafts).forEach((k) => delete drafts[k]);
+    sheet.classList.remove("show");
+    inv.classList.remove("show");
+    q("#earnBody").textContent = "";
+    q("#earnInvFrame").srcdoc = "";
+  });
   window.kcEarn = { open() {
-    nav.click();
-  }, data: () => D };
+    if (owner()) nav.click();
+  }, data: () => owner() ? D : null };
 })();

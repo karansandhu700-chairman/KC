@@ -25,7 +25,11 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 WebBrowser.maybeCompleteAuthSession();
 
 type Msg = { id: number; type: string; args: Record<string, any> };
-const KC_HOST = new URL(KC_URL).host;
+const HOME = new URL(KC_URL);
+/* only KC's own pages may talk to the phone or open inside the app */
+function isKC(link: string) {
+  try { const u = new URL(link); return u.origin === HOME.origin && u.pathname.startsWith(HOME.pathname); } catch { return false; }
+}
 
 export default function App() {
   const web = useRef<WebViewHandle>(null);
@@ -53,7 +57,7 @@ export default function App() {
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener(r => {
       const url = (r.notification.request.content.data as any)?.url;
-      if (typeof url === "string" && url.startsWith(KC_URL)) web.current?.injectJavaScript(`location.href=${JSON.stringify(url)}; true;`);
+      if (typeof url === "string" && isKC(url)) web.current?.injectJavaScript(`location.href=${JSON.stringify(url)}; true;`);
     });
     return () => sub.remove();
   }, []);
@@ -70,6 +74,7 @@ export default function App() {
   }, [canBack, legal]);
 
   const onMessage = useCallback(async (ev: WebViewMessageEvent) => {
+    if (!isKC(ev.nativeEvent.url)) return;
     let m: Msg; try { m = JSON.parse(ev.nativeEvent.data); } catch { return; }
     if (!m || typeof m.id !== "number" || typeof m.type !== "string") return;
     const a = m.args || {};
@@ -141,6 +146,7 @@ export default function App() {
           injectedJavaScriptBeforeContentLoaded={BRIDGE}
           onMessage={onMessage}
           onLoadEnd={() => SplashScreen.hideAsync().catch(() => {})}
+          onHttpError={(e: { nativeEvent: { url: string; statusCode: number } }) => { if (e.nativeEvent.url === KC_URL && e.nativeEvent.statusCode >= 400) setFailed(true); }}
           onError={() => { setFailed(true); SplashScreen.hideAsync().catch(() => {}); }}
           /* the phone can stop a web page to free memory; load KC again instead of leaving a blank screen */
           onContentProcessDidTerminate={() => web.current?.reload()}
@@ -148,8 +154,8 @@ export default function App() {
           onNavigationStateChange={(n: { canGoBack: boolean }) => setCanBack(n.canGoBack)}
           onShouldStartLoadWithRequest={(r: { url: string; isTopFrame?: boolean }) => {
             /* KC's own pages stay in the app; every other site opens in the browser */
-            try { const u = new URL(r.url); if (u.host === KC_HOST || u.protocol === "about:" || u.protocol === "data:" || u.protocol === "blob:") return true; } catch { return true; }
-            if (r.isTopFrame !== false) { Linking.openURL(r.url).catch(() => {}); return false; }
+            if (isKC(r.url) || /^about:/.test(r.url)) return true;
+            if (r.isTopFrame !== false) { if (/^(https?|mailto|tel|sms|whatsapp):/i.test(r.url)) Linking.openURL(r.url).catch(() => {}); return false; }
             return true;
           }}
           originWhitelist={["https://*", "about:*", "data:*", "blob:*"]}

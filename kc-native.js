@@ -17,15 +17,19 @@ const ICON={
   bell:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
   chev:'<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>'};
 
+function given(){ try{ return localStorage.getItem("kc-ai-ok-v1")==="1"; }catch(_){ return false; } } /* the person said yes to AI companies */
+
 /* ---------- Settings: privacy, terms and (in the app) notifications ---------- */
 function legal(doc){ if(N) N.call("legal",{doc}).catch(()=>{}); else window.open(doc==="terms"?"terms.html":"privacy.html","_blank","noopener"); }
 function settingsRows(){
   const home=$('#settings .spage[data-page="home"]'); if(!home||$("#kcLegalGrp",home)) return;
   const row=(id,icon,c,label)=>`<button class="srow" id="${id}"><i class="sic" style="--c:${c}">${icon}</i><span>${tr(label)}</span><em></em>${ICON.chev}</button>`;
   const g=document.createElement("div"); g.className="sgrp"; g.id="kcLegalGrp";
-  g.innerHTML=(N?row("kcPushRow",ICON.bell,"#ff9f0a","Notifications"):"")+row("kcPrivRow",ICON.shield,"#30d158","Privacy Policy")+row("kcTermsRow",ICON.doc,"var(--text)","Terms of Service");
+  g.innerHTML=(N?row("kcPushRow",ICON.bell,"#ff9f0a","Notifications")+row("kcAiRow",ICON.shield,"#0a84ff","AI permission"):"")+row("kcPrivRow",ICON.shield,"#30d158","Privacy Policy")+row("kcTermsRow",ICON.doc,"var(--text)","Terms of Service");
   const foot=$("#kcVer",home); foot?home.insertBefore(g,foot):home.appendChild(g);
   $("#kcPrivRow",g).onclick=()=>legal("privacy"); $("#kcTermsRow",g).onclick=()=>legal("terms");
+  const ar=$("#kcAiRow",g); if(ar){ const show=()=>{ $("em",ar).textContent=tr(given()?"On":"Off"); }; show(); addEventListener("kc-ai-permission",show);
+    ar.onclick=()=>{ if(!given()) return aiOk(true); try{ localStorage.removeItem(AIK); }catch(_){} show(); say(tr("KC will ask you again before your next message goes to an AI company.")); }; }
   const pr=$("#kcPushRow",g); if(pr){
     const em=$("em",pr); try{ if(localStorage.getItem("kc-push-on")==="1") em.textContent=tr("On"); }catch(_){}
     pr.onclick=async()=>{ const a=acc(); if(!a||!a.session){ say(tr("Sign in first to turn on notifications.")); return; }
@@ -117,10 +121,10 @@ document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closes
    Apple 5.1.2(i): name the third-party AI and get permission before personal data goes to it. */
 const AIK="kc-ai-ok-v1"; let asking=null;
 const agreed=()=>{ try{ return localStorage.getItem(AIK)==="1"||localStorage.getItem("keychat.local-only.v1")==="1"; }catch(_){ return false; } };
-function aiOk(){
-  if(agreed()) return Promise.resolve(true);
+function aiOk(again){
+  if(!again&&agreed()) return Promise.resolve(true);
   return asking||(asking=ask(tr("Before KC answers"),`<p>${tr("To answer you, KC sends your message, and any photo or file you add, to an AI company: Cloudflare, Groq, OpenRouter, Google, Mistral, OVHcloud, Pollinations, LLM7, or one you add yourself. They use it to write the answer.")}</p><p>${tr("Your chats are kept on this phone.")} <a href="#" data-priv>${tr("Privacy Policy")}</a></p>`,tr("Agree and continue"),tr("Not now"))
-    .then(v=>{ asking=null; if(v) try{ localStorage.setItem(AIK,"1"); }catch(_){} return !!v; }));
+    .then(v=>{ asking=null; if(v) try{ localStorage.setItem(AIK,"1"); }catch(_){} dispatchEvent(new Event("kc-ai-permission")); return !!v; }));
 }
 document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-priv]")){ e.preventDefault(); legal("privacy"); } });
 ["routeChat","generateImage","transcribe"].forEach(k=>{ const f=window[k]; if(typeof f!=="function") return;
@@ -128,7 +132,8 @@ document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[d
 
 /* ---------- styles ---------- */
 const st=document.createElement("style");
-st.textContent=`.kc-nsign{display:grid;gap:10px;margin:4px 0 14px}
+st.textContent=`html.kc-native:not(.kc-store) #upgradeRow{display:none!important}
+.kc-nsign{display:grid;gap:10px;margin:4px 0 14px}
 .kc-nbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;border-radius:999px;font:600 16px/1 inherit;border:1px solid var(--line,#333);cursor:pointer}
 .kc-apple{background:#fff;color:#000;border-color:#fff}html[data-light] .kc-apple{background:#000;color:#fff;border-color:#000}
 .kc-google{background:var(--card,#16140f);color:var(--text,#ece6da)}.kc-nbtn:disabled{opacity:.6}

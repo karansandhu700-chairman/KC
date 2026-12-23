@@ -8,7 +8,7 @@
 </script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=2"></script>
-<script src="legacy/i18n.js?v=35"></script>
+<script src="legacy/i18n.js?v=36"></script>
 <script src="legacy/kc-config.js?v=3"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
@@ -7057,35 +7057,27 @@ async function send(override) {
     autosize();
     return window.kcDeepResearch(text.replace(/^\/research\s*/i, ""));
   }
-  const plan = window.kcPlan;
-  if (plan) {
-    if (!plan.useOrWall(imageOn && text ? "image" : "chat")) return;
-  }
-  const c = ensureChat(text || ((_a2 = pendingAtt[0]) == null ? void 0 : _a2.name));
-  if (editIdx != null && c.msgs[editIdx]) {
-    const old = c.msgs[editIdx];
-    c.msgs.splice(editIdx);
-    if (!pendingAtt.length && old.att) pendingAtt = old.att;
-  }
+  const cur = curChat(), old = editIdx != null && cur && cur.msgs[editIdx];
+  const att = pendingAtt.length ? pendingAtt : old && old.att || [];
+  const isImg = (a) => a.kind === "img" && a.data, imageNow = att.some(isImg);
+  const before = (cur ? cur.msgs.slice(0, old ? editIdx : cur.msgs.length) : []).filter((m) => m.role === "user").pop();
+  const hasImage = imageNow || !!(before && (before.att || []).some(isImg));
+  const want = compareMode ? { tool: "chat" } : imageOn && text ? { tool: "image", prompt: text } : window.KCTools ? KCTools.intent(text, { hasImage, imageNow }) : { tool: "chat" };
+  const kind = want.tool === "image" ? "image" : ["pdf", "docx", "xlsx", "csv", "zip", "pptx"].includes(want.tool) ? "file" : "chat";
+  if (window.kcPlan && !kcPlan.useOrWall(kind)) return;
+  const c = ensureChat(text || ((_a2 = att[0]) == null ? void 0 : _a2.name));
+  if (old) c.msgs.splice(editIdx);
   cancelEdit();
-  c.msgs.push({ role: "user", content: text, att: pendingAtt });
+  c.msgs.push({ role: "user", content: text, att });
   pendingAtt = [];
   renderPending();
   $("#input").value = "";
   autosize();
-  const last = c.msgs[c.msgs.length - 1];
-  const imageNow = (last.att || []).some((a) => a.kind === "img" && a.data);
-  const recent = c.msgs.filter((m) => m.role === "user").slice(-2);
-  const hasImage = recent.some((m) => (m.att || []).some((a) => a.kind === "img" && a.data));
   if (compareMode) {
     compareMode = false;
     await compareAnswer(c);
+    updateUsageHint();
     return;
-  }
-  const want = imageOn && text ? { tool: "image", prompt: text } : window.KCTools ? KCTools.intent(text, { hasImage, imageNow }) : { tool: "chat" };
-  if (plan && want && want.tool) {
-    const toolKind = want.tool === "image" ? imageOn ? null : "image" : ["pdf", "docx", "xlsx", "csv", "zip", "pptx"].includes(want.tool) ? "file" : null;
-    if (toolKind && !plan.useOrWall(toolKind)) return;
   }
   await answer(c, want);
   updateUsageHint();
@@ -12028,10 +12020,10 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/local-ai.js?v=2"></script>
 <script src="legacy/photo-edit.js?v=2"></script>
 <script src="legacy/centres.js?v=5"></script>
-<script src="legacy/earn.js?v=2"></script>
+<script src="legacy/earn.js?v=3"></script>
 <script src="legacy/resume.js?v=2"></script>
-<script src="legacy/plans.js?v=20"></script>
-<script src="legacy/two-sections.js?v=6"></script>
+<script src="legacy/plans.js?v=21"></script>
+<script src="legacy/two-sections.js?v=7"></script>
 <script src="legacy/phone-build.js?v=3"></script>
 <script src="legacy/kc-site-starter.js?v=5"></script>
 <script src="legacy/agents.js?v=5"></script>
@@ -12049,13 +12041,13 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-glass.js?v=16"></script>
 <script src="legacy/kc-files.js?v=1"></script>
 <script src="legacy/kc-search.js?v=5"></script>
-<script src="legacy/kc-native.js?v=3"></script>
+<script src="legacy/kc-native.js?v=4"></script>
 <script src="legacy/kc-cloud.js?v=5"></script>
 <script src="legacy/kc-puter.js?v=4"></script>
 <script src="legacy/kc-publish.js?v=2"></script>
 <script src="legacy/kc-apprun.js?v=1"></script>
 <script src="legacy/kc-tempchat.js?v=4"></script>
-<script src="legacy/account.js?v=16"></script>
+<script src="legacy/account.js?v=17"></script>
 <script src="legacy/kc-micro.js?v=1"></script>
 <script src="legacy/kc-polish.js?v=1"></script>
 <script src="legacy/kc-p0.js?v=1"></script>

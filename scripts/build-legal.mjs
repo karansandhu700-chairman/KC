@@ -35,4 +35,20 @@ main{max-width:720px;margin:0 auto;padding:48px 22px 80px}h1{font-size:30px;marg
 <h2>What is kept</h2><p>Records of payments you made, for as long as tax and accounting rules require. Chats live on your own device: they go when you delete the app or clear its data. A subscription bought through Apple or Google must be cancelled in your phone's subscription settings.</p>
 <p style="margin-top:32px"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p></main></body></html>
 `);
-console.log("legal pages: privacy.html, terms.html, delete-account.html");
+/* Apple asks for a support page with a way to reach a person. */
+writeFileSync(new URL("../support.html", import.meta.url), `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KC support</title><meta name="robots" content="index">
+<style>:root{color-scheme:dark light}body{margin:0;background:#0b0a09;color:#ece6da;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:48px 22px 80px}h1{font-size:30px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:17px;margin:28px 0 6px;color:#d6b46a}
+.d{color:#9c968b;font-size:14px;margin-bottom:22px}a{color:#d6b46a}p{margin:0 0 10px}
+@media (prefers-color-scheme:light){body{background:#faf8f4;color:#1b1813}.d{color:#6b655b}h2{color:#8a6a24}a{color:#8a6a24}}</style></head>
+<body><main><h1>KC support</h1><p>Write to ${esc(L.operator)} at <a href="mailto:${esc(L.contact)}?subject=KC%20support">${esc(L.contact)}</a>. Say which phone or computer you use and what went wrong. Never send a password, recovery code, API key or card number.</p>
+<h2>I can't sign in</h2><p>On the sign-in screen choose Forgot password and use the recovery code you saved when you made your account. If you lost it, write to us from the email address of the account.</p>
+<h2>I paid and Pro is not on</h2><p>Sign in with the same email you used to pay, then open Settings and Plans. If it is still off, write to us with the date and amount.</p>
+<h2>An answer is wrong or offensive</h2><p>Tap the flag under the answer and pick a reason. KC's owner reads these reports.</p>
+<h2>Stop sending messages to AI companies</h2><p>In the phone app, open Settings and tap AI permission.</p>
+<h2>Delete my account</h2><p>See <a href="delete-account.html">Delete your KC account</a>.</p>
+<p style="margin-top:32px"><a href="./">Open KC</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p></main></body></html>
+`);
+console.log("legal pages: privacy.html, terms.html, delete-account.html, support.html");

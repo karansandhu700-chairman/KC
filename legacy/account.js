@@ -50,6 +50,7 @@
       if (/sign in again/i.test(j.error || "")) {
         save(null);
         A = null;
+        left();
         gate();
       }
       throw new Error(j.error || tr("Something went wrong"));
@@ -380,7 +381,7 @@ async function create(idea) {
     addEventListener("resize", tick);
   }
   let gateEl = null;
-  function gate() {
+  function gate(explicit) {
     if (A && A.session) {
       if (gateEl) {
         gateEl.remove();
@@ -389,7 +390,7 @@ async function create(idea) {
       return;
     }
     try {
-      if (localStorage.getItem("kc-gate-skipped") === "1") return;
+      if (!explicit && localStorage.getItem("kc-gate-skipped") === "1") return;
     } catch (_) {
     }
     if (gateEl) return;
@@ -437,7 +438,10 @@ async function create(idea) {
     <p class="g-priv">${tr("KC keeps your email, name, country, language and plan so we can run your account and support you. Your password is stored only as a scrambled hash. Your chats are saved on your phone. Your messages go to an AI company so it can write the answer. You can delete your account any time in the menu, under Account.")}</p>
   </div>`;
     document.body.appendChild(gateEl);
-    intro(gateEl);
+    if (explicit) {
+      const g = q("#gIntro", gateEl);
+      if (g) g.remove();
+    } else intro(gateEl);
     hub(gateEl);
     let mode = "signup";
     const err = (t) => {
@@ -488,7 +492,7 @@ async function create(idea) {
         const j = mode === "signup" ? await call("signup", Object.assign(base, { name: q("#gName", gateEl).value.trim() })) : mode === "login" ? await call("login", base) : await call("resetPassword", Object.assign(base, { code: q("#gCode", gateEl).value }));
         q("#gPw", gateEl).value = "";
         if (j.recovery) {
-          q("#gForm", gateEl).hidden = q("#gSwap", gateEl).hidden = q("#gForgot", gateEl).hidden = true;
+          q("#gSkip", gateEl).hidden = q("#gForm", gateEl).hidden = q("#gSwap", gateEl).hidden = q("#gForgot", gateEl).hidden = true;
           q("#gRecCode", gateEl).textContent = j.recovery;
           q("#gRec", gateEl).hidden = false;
           q("#gRecOk", gateEl).onclick = () => done(j);
@@ -499,6 +503,7 @@ async function create(idea) {
         if (go) go.disabled = false;
       }
     });
+    if (explicit) show("login");
     googleButton();
   }
   function googleButton() {
@@ -530,6 +535,10 @@ async function create(idea) {
   }
   function done(j) {
     A = { session: j.session, email: j.email, name: j.name || "", owner: !!j.owner, ping: Date.now() };
+    try {
+      localStorage.removeItem("kc-gate-skipped");
+    } catch (_) {
+    }
     save(A);
     gate();
     nav();
@@ -549,11 +558,35 @@ async function create(idea) {
     document.body.appendChild(s);
     return s;
   }
+  function left() {
+    window.dispatchEvent(new Event("kc-signed-out"));
+  }
   function openAccount() {
+    if (!A || !A.session) {
+      gate(true);
+      return;
+    }
     const s = sheetEl("kcAccount", tr("Account"));
     q(".bd", s).innerHTML = `<p><b>${esc(A.name || A.email)}</b><br><span style="color:var(--muted)">${esc(A.email)}</span></p>
     <div class="row"><button class="btn ghost" data-a="pw">${tr("Change password")}</button><button class="btn ghost" data-a="out">${tr("Sign out")}</button><button class="btn ghost" data-a="del" style="color:#d33">${tr("Delete my account")}</button></div>
     <p style="font-size:12.5px;color:var(--muted)">${tr("Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.")}</p>`;
+    if (A.owner) {
+      const own = document.createElement("div");
+      own.className = "row";
+      own.id = "kcOwner";
+      [[tr("Payments"), () => openPayments("pending")], [tr("Customers"), openCustomers], [tr("App errors"), () => openErrors("open")]].concat(window.kcEarn ? [[tr("Earn (owner only)"), () => kcEarn.open()]] : []).forEach(([t, f]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn ghost";
+        b.textContent = t;
+        b.onclick = () => {
+          s.classList.remove("show");
+          f();
+        };
+        own.append(b);
+      });
+      q(".bd", s).append(own);
+    }
     q(".bd", s).onclick = async (e) => {
       const b = e.target.closest("[data-a]");
       if (!b) return;
@@ -576,16 +609,18 @@ async function create(idea) {
       if (b.dataset.a === "out") {
         save(null);
         A = null;
+        left();
         s.classList.remove("show");
         nav();
         gate();
       }
       if (b.dataset.a === "del") {
-        if (!confirm(tr("Delete your KC account? This cannot be undone."))) return;
+        if (!confirm(tr("Delete your KC account? This cannot be undone.") + (document.documentElement.classList.contains("kc-store") ? "\n\n" + tr("A subscription bought through Apple or Google keeps charging until you cancel it in your phone's subscription settings.") : ""))) return;
         try {
           await call("deleteAccount", { session: A.session });
           save(null);
           A = null;
+          left();
           s.classList.remove("show");
           nav();
           gate();
@@ -791,12 +826,12 @@ async function create(idea) {
     const tab = (k, l) => `<button class="btn ${status === k ? "" : "ghost"}" data-ptab="${k}">${l}${k === "pending" && j.pending ? " \xB7 " + j.pending : ""}</button>`;
     const month = (j.month || []).map((m) => money(m.total, m.currency)).join(" + ") || money(0, "usd");
     const card = (c) => {
-      const h = c.history || { claims: 1, rejected: 0 }, left = Math.ceil((c.provisional_until - Date.now()) / 864e5);
+      const h = c.history || { claims: 1, rejected: 0 }, left2 = Math.ceil((c.provisional_until - Date.now()) / 864e5);
       const warn = h.rejected ? `<div style="color:#e5a33a;font-size:12.5px;margin-top:4px">${tr("Rejected before: {1} time(s). Check carefully.", h.rejected)}</div>` : "";
       return `<div class="kc-pay" data-id="${c.id}" style="border:1px solid var(--line,#3333);border-radius:14px;padding:12px 14px;margin:8px 0">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:20px">${esc(money(c.amount, c.currency))}</b><span style="color:var(--muted);font-size:12.5px">${esc(agoTxt(c.created_at))}</span></div>
       <div style="margin-top:2px;word-break:break-all">${esc(c.email)}</div>
-      <div style="color:var(--muted);font-size:12.5px;margin-top:2px">${c.plan === "year" ? tr("Yearly") : tr("Monthly")} \xB7 ${h.claims} ${tr("payment(s) so far")}${status === "pending" ? " \xB7 " + (left > 0 ? tr("short Pro ends in {1} d", left) : tr("short Pro has ended")) : ""}</div>
+      <div style="color:var(--muted);font-size:12.5px;margin-top:2px">${c.plan === "year" ? tr("Yearly") : tr("Monthly")} \xB7 ${h.claims} ${tr("payment(s) so far")}${status === "pending" ? " \xB7 " + (left2 > 0 ? tr("short Pro ends in {1} d", left2) : tr("short Pro has ended")) : ""}</div>
       ${warn}
       ${status === "pending" ? `<div class="row" style="margin-top:10px;gap:8px"><button class="btn" data-pok="${c.id}">${tr("Received, confirm")}</button><button class="btn ghost" data-pno="${c.id}">${tr("Not received")}</button></div>` : ""}
     </div>`;
@@ -880,7 +915,8 @@ async function create(idea) {
   }
   function nav() {
     const acc = navBtn("accountNav", tr("Account"), '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', openAccount);
-    acc.hidden = !A;
+    acc.hidden = false;
+    acc.lastChild.textContent = A ? tr("Account") : tr("Sign in");
     const cus = navBtn("customersNav", tr("Customers"), '<path d="M16 19c0-2.2-1.8-4-4-4H6c-2.2 0-4 1.8-4 4M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 19c0-1.9-1.3-3.5-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>', openCustomers);
     cus.hidden = !(A && A.owner);
     const er = navBtn("errorsNav", tr("App errors"), '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', () => openErrors("open"));

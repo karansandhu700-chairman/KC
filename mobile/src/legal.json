@@ -16,7 +16,7 @@
       ],
       [
         "How answers are made",
-        "To answer you, the text of your message, and any photo or file you attach, is sent to the AI model that writes the answer. That is KC's own server (which uses Cloudflare Workers AI) or one of the AI providers KC uses, such as Groq, OpenRouter, Google Gemini, OVHcloud, Mistral, Pollinations and LLM7, or a provider you add with your own key. Puter is used only if you choose to sign in to Puter. Each provider handles that data under its own privacy policy. In the Private profile and local-only mode your messages stay on your device. The phone app asks for your permission before the first message is sent."
+        "To answer you, the text of your message, and any photo or file you attach, is sent to the AI model that writes the answer. That is KC's own server (which uses Cloudflare Workers AI) or one of the AI providers KC uses, such as Groq, OpenRouter, Google Gemini, OVHcloud, Mistral, Pollinations and LLM7, or a provider you add with your own key. Puter is used only if you choose to sign in to Puter. Each provider handles that data under its own privacy policy. In the Private profile and local-only mode your messages stay on your device. The phone app asks for your permission before the first message is sent. You can take it back any time in Settings, under AI permission."
       ],
       [
         "Web search",

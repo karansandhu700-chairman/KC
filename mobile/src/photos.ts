@@ -15,7 +15,7 @@ export async function pickPhoto(source: "camera" | "library", session?: string):
   const res = source === "camera" ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
   if (res.canceled || !res.assets?.[0]?.base64) return null;
   const a = res.assets[0];
-  const mime = a.mimeType && a.mimeType.startsWith("image/") ? a.mimeType : "image/jpeg";
+  const mime = "image/jpeg"; /* the picker always hands over JPEG data, also for an iPhone HEIC photo */
   const photo: Photo = { dataUrl: `data:${mime};base64,${a.base64}` };
   if (session) {
     try { photo.url = (await uploadPhoto(session, a.base64!, mime)).url; }

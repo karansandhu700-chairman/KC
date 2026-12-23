@@ -99,12 +99,13 @@ allows a public release. Line up the 12 people early.
 Everything is in `mobile/store/`:
 
 - `listing.json`: name, subtitle, promotional text, keywords, description, short description, review notes (all checked against the store limits)
-- `screenshots/iphone/` 6 × 1320×2868 (iPhone 6.9")
-- `screenshots/ipad/` 6 × 2064×2752 (iPad 13")
-- `screenshots/android/` 6 × 1080×1920 (phone)
+- `screenshots/iphone/` 5 × 1320×2868 (iPhone 6.9")
+- `screenshots/ipad/` 5 × 2064×2752 (iPad 13")
+- `screenshots/android/` 5 × 1080×1920 (phone)
 - `feature-graphic.png` 1024×500 (Google Play)
 - App icon: `mobile/assets/icon.png` (1024×1024, no transparency)
 
+- Support page: https://karansandhu700-chairman.github.io/KC/support.html
 - Privacy policy: https://karansandhu700-chairman.github.io/KC/privacy.html
 - Account deletion page (Google Play > App content > Data deletion): https://karansandhu700-chairman.github.io/KC/delete-account.html
 

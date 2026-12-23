@@ -112,7 +112,16 @@
     if (feature === "sync") return D.pro && D.sync;
     return D.pro;
   }
+  function boss() {
+    try {
+      const u = window.kcAccount && kcAccount.user && kcAccount.user();
+      return !!(u && u.owner && u.session);
+    } catch (_) {
+      return false;
+    }
+  }
   function need(feature) {
+    if (boss()) return true;
     if (has(feature)) return true;
     say(tr("{1} is part of KC Pro.", tr(GATED[feature] || "This")));
     open();
@@ -253,6 +262,10 @@
     } catch (e) {
     }
   };
+  function ANNUAL() {
+    const c = CURS[D.cur] || CURS.USD, p = (id) => TIERS.find((t) => t.id === id).price[c.k] || 0;
+    return tr("Save {1}", c.sym + (p("pro") * 12 - p("proyear")).toLocaleString(c.loc));
+  }
   function money(t) {
     const c = CURS[D.cur] || CURS.USD;
     return c.sym + Number(t.price[c.k] || 0).toLocaleString(c.loc);
@@ -377,6 +390,7 @@
     } catch (_) {
       STORE = false;
     }
+    document.documentElement.classList.toggle("kc-store", STORE);
     if (sheet.classList.contains("show")) renderApp();
     if (!STORE || OFFERS) return;
     try {
@@ -434,7 +448,7 @@
       const tm = TIERS.find((x) => x.id === "pro"), ty = TIERS.find((x) => x.id === "proyear");
       h += `<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
       <button data-pick="pro" role="radio" aria-checked="${PICK === "pro"}" class="${PICK === "pro" ? "on" : ""}"><span>${tr("Monthly")}</span><b>${tm ? money(tm) : ""}</b><small>/ ${tr("month")}</small></button>
-      <button data-pick="proyear" role="radio" aria-checked="${PICK === "proyear"}" class="lift ${PICK === "proyear" ? "on" : ""}"><i>${tr("2 months free")}</i><span>${tr("Yearly")}</span><b>${ty ? money(ty) : ""}</b><small>/ ${tr("year")}</small></button></div>`;
+      <button data-pick="proyear" role="radio" aria-checked="${PICK === "proyear"}" class="lift ${PICK === "proyear" ? "on" : ""}"><i>${ANNUAL()}</i><span>${tr("Yearly")}</span><b>${ty ? money(ty) : ""}</b><small>/ ${tr("year")}</small></button></div>`;
     }
     h += tableHtml();
     h += `<div class="pw-ai"><b>${tr("Who pays for the AI?")}</b>
@@ -699,10 +713,16 @@
   document.addEventListener("click", (e) => {
     const earn = e.target.closest("#earnNav");
     const studio = e.target.closest('a[href*="kc29-studio.html"]');
-    if (earn && !has("earn") || studio && !has("studio")) {
+    if (boss()) return;
+    if (earn) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      need(earn ? "earn" : "studio");
+      return;
+    }
+    if (studio && !has("studio")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      need("studio");
     }
   }, true);
   if (location.hash === "#plans") setTimeout(open, 0);
@@ -721,6 +741,7 @@
     save();
     if (sheet.classList.contains("show")) render();
   }
+  if (N) setTimeout(storeOpen, 1200);
   window.kcPlan = { drop, warm: () => {
     if (sheet.classList.contains("show")) return;
     cardCheck();
