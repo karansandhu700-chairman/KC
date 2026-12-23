@@ -88,7 +88,7 @@ ${CSS}</style></head><body><main>
 <a class="cta" href="${esc(app)}">${esc(p.cta)}</a>
 <ul class="b">${p.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
 ${p.shot?`<img class="shot" src="${esc(p.shot.src)}" alt="${esc(p.shot.alt)}" width="${p.shot.w}" height="${p.shot.h}" loading="lazy"><p class="note">${esc(p.shot.note)}</p>`:""}
-${p.more.map(m=>`<h2>${esc(m.h)}</h2>${(m.p||[]).map(x=>`<p>${esc(x)}</p>`).join("")}${m.table?table(m.table):""}${m.ol?`<ol>${m.ol.map(x=>`<li dir="auto">${esc(x)}</li>`).join("")}</ol>`:""}${m.note?`<p class="note">${esc(m.note)}</p>`:""}`).join("\n")}
+${p.more.map(m=>`<h2>${esc(m.h)}</h2>${(m.p||[]).map(x=>`<p>${esc(x)}</p>`).join("")}${m.table?table(m.table):""}${m.ol?`<ol>${m.ol.map(x=>`<li><div dir="auto">${esc(x)}</div></li>`).join("")}</ol>`:""}${m.note?`<p class="note">${esc(m.note)}</p>`:""}`).join("\n")}
 <p class="price">${esc(p.price)}</p>
 <h2>Questions</h2>
 ${p.faq.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("\n")}
