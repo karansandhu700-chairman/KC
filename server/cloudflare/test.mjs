@@ -60,6 +60,7 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code===null,'getLice
 db.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)").run('ann@x.com','KC-test.sig','month','cs_test',Date.now());
 r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'&&r.plan==='month','getLicence returns stored code after payment');
 
+{ const {versions}=await import('./version.mjs'), v=versions(), r=await (await W.fetch(new Request('https://w/'),env)).json(); ok(v.is===v.should&&r.version===v.should,'the server says which version it runs (after changing worker.js: node server/cloudflare/version.mjs)'); }
 // ---- KC backup AI (Workers AI) ----
 {
   const sse=(parts)=>new ReadableStream({start(c){const e=new TextEncoder();for(const p of parts)c.enqueue(e.encode(p));c.close();}});

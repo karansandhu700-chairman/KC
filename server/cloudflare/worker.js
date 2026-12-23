@@ -37,6 +37,8 @@ async function ipLimit(req, env) {
 }
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode"]);
 
+/* fingerprint of this file, set by version.mjs; shown at the server's address */
+const KC_VERSION = "4805805a9166";
 export default {
   async fetch(req, env) {
     const origin = req.headers.get("Origin") || "";
@@ -46,7 +48,7 @@ export default {
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/photo/")) return servePhoto(req, env, cors);
-    if (req.method === "GET") return out({ ok: true, service: "kc-accounts", backupAI: !!env.AI, images: !!env.AI, photos: !!env.PHOTOS });
+    if (req.method === "GET") return out({ ok: true, service: "kc-accounts", version: KC_VERSION, backupAI: !!env.AI, images: !!env.AI, photos: !!env.PHOTOS });
     /* Stripe webhook: raw body, not JSON, verified by signature */
     const url = new URL(req.url);
     if (req.method === "POST" && url.pathname === "/stripe-webhook") {
