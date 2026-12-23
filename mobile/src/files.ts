@@ -18,13 +18,13 @@ export async function saveFile(name: unknown, mime: unknown, base64: unknown): P
       category: "android.intent.category.OPENABLE", type, extra: { "android.intent.extra.TITLE": file },
     });
     if (r.resultCode !== IntentLauncher.ResultCode.Success || !r.data) return { saved: false };
-    new File(r.data).write(base64, { encoding: "base64" });
+    await new File(r.data).write(base64, { encoding: "base64" }); /* "saved" only after it is really written */
     return { saved: true };
   }
   const tmp = new File(Paths.cache, file);
   if (tmp.exists) tmp.delete();
   tmp.create();
-  tmp.write(base64, { encoding: "base64" });
+  await tmp.write(base64, { encoding: "base64" });
   await Sharing.shareAsync(tmp.uri, { mimeType: type });
   return { saved: true };
 }

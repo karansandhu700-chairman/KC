@@ -48,12 +48,12 @@ const report = () => { /* what the phone says about the app, so a failure explai
   const f = await page.evaluate(() => KCNative.call("features").then(x => ({ ...x, on: KCNative.platform })));
   ok(f.on === "android" && f.save === true && f.iap === false && f.apple === false, "the page and the phone understand each other; nothing is for sale", f);
 
-  const save = () => page.evaluate(() => { window.__r = null; KCNative.call("save", { name: "KC test.txt", mime: "text/plain", data: btoa("hello from KC") }).then(r => window.__r = r, e => window.__r = { error: e.message }); });
+  const save = () => page.evaluate(() => { window.__r = null; KCNative.call("save", { name: "KC test.txt", mime: "text/plain", data: btoa("hello from KC ".repeat(150000)) }).then(r => window.__r = r, e => window.__r = { error: e.message }); });
   const result = async () => { for (let i = 0; i < 40; i++) { const r = await page.evaluate(() => window.__r).catch(() => null); if (r) return r; await wait(500); } return null; };
   await save(); const tapped = await tap(/^save$/i); await wait(500); await shot("2-saved"); let r = await result();
   const found = adb("shell", "find /sdcard/Download /sdcard/Documents -name 'KC test*' 2>/dev/null; true").trim().split("\n").filter(Boolean);
-  const text = found[0] ? adb("shell", `cat '${found[0]}'`) : "";
-  ok(tapped && r && r.saved === true && text === "hello from KC", "a file is saved to the phone with the right content", { tapped, r, found, text });
+  const text = found[0] ? adb("shell", `cat '${found[0]}'`) : "", whole = text === "hello from KC ".repeat(150000); /* 2 MB, so a half-written file can't pass */
+  ok(tapped && r && r.saved === true && whole, "a 2 MB file is saved to the phone, complete", { tapped, r, found, bytes: text.length });
   await save(); await wait(3000); adb("shell", "input", "keyevent", "BACK"); await wait(1000); adb("shell", "input", "keyevent", "BACK"); r = await result();
   ok(r && r.saved === false, "closing the save screen saves nothing and breaks nothing", r);
 
