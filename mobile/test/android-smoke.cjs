@@ -9,7 +9,7 @@ let bad = 0; const ok = (c, m, why) => { console.log((c ? "PASS " : "FAIL ") + m
 const screen = () => { try { adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); return adb("shell", "cat", "/sdcard/ui.xml"); } catch (_) { return ""; } };
 async function tap(re, ms = 20000) { /* taps the first thing on the phone's screen whose text matches */
   for (const end = Date.now() + ms; Date.now() < end; await wait(700)) {
-    for (const n of screen().match(/<node [^>]*>/g) || []) { const t = (n.match(/ text="([^"]*)"/) || [])[1] || "", b = n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+    for (const n of screen().match(/<node [^>]*>/g) || []) { const t = (n.match(/ text="([^"]*)"/) || [])[1] || (n.match(/ content-desc="([^"]*)"/) || [])[1] || "", b = n.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
       if (re.test(t) && b) { adb("shell", "input", "tap", String((+b[1] + +b[3]) >> 1), String((+b[2] + +b[4]) >> 1)); return true; } } }
   return false;
 }
@@ -57,8 +57,13 @@ const report = () => { /* what the phone says about the app, so a failure explai
   await save(); await wait(3000); adb("shell", "input", "keyevent", "BACK"); await wait(1000); adb("shell", "input", "keyevent", "BACK"); r = await result();
   ok(r && r.saved === false, "closing the save screen saves nothing and breaks nothing", r);
 
+  adb("push", out + "/1-start.png", "/sdcard/Pictures/kc-photo.png"); adb("shell", "content call --uri content://media --method scan_volume --arg external_primary; true"); await wait(2000);
+  await page.evaluate(() => { window.__r = null; KCNative.call("photo", { source: "library" }).then(r => window.__r = r ? { is: String(r.dataUrl).slice(0, 23), size: String(r.dataUrl).length } : { none: true }, e => window.__r = { error: e.message }); });
+  await wait(2500); await shot("3-photos"); const picked = await tap(/^(photo|image) taken|^photo\b.*\d/i); r = await result();
+  ok(picked && r && r.is === "data:image/jpeg;base64," && r.size > 20000, "a photo chosen on the phone reaches KC", { picked, r });
+
   if (!await page.evaluate(() => true).catch(() => false)) ok(false, "the app is still open");
-  await page.evaluate(() => { KCNative.call("legal", { doc: "privacy" }); }); let shown = false; for (let i = 0; i < 6 && !shown; i++) { await wait(1500); shown = /Privacy Policy/.test(screen()); } await shot("3-privacy"); ok(shown, "the privacy policy opens inside the app"); adb("shell", "input", "keyevent", "BACK");
+  await page.evaluate(() => { KCNative.call("legal", { doc: "privacy" }); }); let shown = false; for (let i = 0; i < 6 && !shown; i++) { await wait(1500); shown = /Privacy Policy/.test(screen()); } await shot("4-privacy"); ok(shown, "the privacy policy opens inside the app"); adb("shell", "input", "keyevent", "BACK");
   const log = adb("logcat", "-d"); const crash = log.split("\n").filter(l => /FATAL EXCEPTION|Process: app\.kc\.chat/.test(l)); ok(!crash.length, "no crash", crash.slice(0, 3));
   if (bad) report(); end();
 })().catch(e => { ok(false, "the test ran to its end", e.message); try { report(); } catch (_) {} end(); });
