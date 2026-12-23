@@ -1,6 +1,6 @@
 name: Quick Android phone test
 
-# Temporary: runs the phone test on the app that run 51300615271 already built.
+# Temporary: finds an emulator setup that survives drawing KC. Uses the app that run 51300615271 already built.
 on:
   push:
     paths: [.github/workflows/android-launch-look.yml]
@@ -11,6 +11,15 @@ permissions:
 
 jobs:
   look:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: as-now, gpu: "swiftshader_indirect", image: "android-35" }
+          - { name: no-vulkan, gpu: "swiftshader_indirect -feature -Vulkan", image: "android-35" }
+          - { name: swangle, gpu: "swangle_indirect", image: "android-35" }
+          - { name: android-34, gpu: "swiftshader_indirect", image: "android-34" }
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -20,12 +29,20 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: KC-android-test-app, run-id: 51300615271, github-token: "${{ github.token }}", path: apk }
       - name: Start an Android phone
-        run: bash mobile/test/emulator.sh
+        run: |
+          sed -i 's/-gpu swiftshader_indirect/-gpu ${{ matrix.gpu }}/; s/android-35/${{ matrix.image }}/' mobile/test/emulator.sh
+          grep -n "emulator -avd\|^IMG" mobile/test/emulator.sh; bash mobile/test/emulator.sh
       - name: Open the app and use it
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           node mobile/test/android-smoke.cjs "$(find apk -name '*.apk' | head -1)" shots | tee phone.txt
           grep -qx "ALL PASS" phone.txt
+      - name: What the phone itself said
+        if: always()
+        run: |
+          echo "=== still running?"; pgrep -af qemu-system | cut -c1-160 || echo "the emulator is gone"
+          free -m; sudo dmesg | grep -iE "oom|killed|segfault|qemu" | tail -5 || true
+          echo "=== emulator log"; tail -40 "$RUNNER_TEMP/emulator.log"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: look, path: shots }
+        with: { name: "look-${{ matrix.name }}", path: shots }
