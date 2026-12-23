@@ -13,7 +13,21 @@ Keys and passwords go only into the Stripe, Cloudflare and store websites named 
 Card payment is the one to do first. A customer on Revolut has to leave KC, type the amount and a note, and pay again every month
 by hand. Every one of those steps loses people, and nobody renews by accident. With a card it is one tap and it renews by itself.
 
-## Switch on card payments
+## First: can you open a Stripe account? (checked 23 December 2026)
+
+| Where the business and its bank account are | Stripe |
+|---|---|
+| India, no registered business | **No.** Stripe India is by invite only and does not accept individuals: https://docs.stripe.com/india-accept-international-payments |
+| India, registered (sole proprietor, LLP or company) | Only by invite. Ask at https://stripe.com/in/contact/sales |
+| A country on https://stripe.com/global | Yes, follow the steps below |
+
+The alternative for an individual in India is Dodo Payments. It sells to the customer in its own name, handles sales tax and VAT, and
+accepts people without a registered business: https://docs.dodopayments.com/miscellaneous/faq
+It takes 4% + 40 cents, plus 0.5% for subscriptions and 1.5% for cards from outside the US, and $5 on a payout under $1,000
+(https://dodopayments.com/pricing). That is about $0.63 to $0.70 of a $5 month and $2.61 to $3.34 of a $49 year, so offer the year first.
+KC's server speaks only to Stripe today: Dodo needs its own connection written and tested before it can be switched on.
+
+## Switch on card payments with Stripe
 
 1. stripe.com: open an account and finish the business details, so Stripe can pay out to your bank. Stay in **test mode** for now.
 2. Stripe > Developers > API keys: copy the **secret key** (`sk_test_…`).
