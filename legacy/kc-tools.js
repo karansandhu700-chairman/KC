@@ -326,6 +326,116 @@ ${xref}
     return (c ^ 4294967295) >>> 0;
   }
   const utf8 = (s) => new TextEncoder().encode(s);
+  function inflateJS(d, max) {
+    const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LX = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+    const DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], DX = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+    const bad = () => new Error("not a valid file (damaged or not really this format)");
+    let out = new Uint8Array(Math.max(1024, d.length * 4)), n = 0, pos = 0, bit = 0, have = 0;
+    const room = (k) => {
+      if (n + k > max) throw new Error("This file is too big to open.");
+      if (n + k > out.length) {
+        const o = new Uint8Array(Math.max(n + k, out.length * 2));
+        o.set(out);
+        out = o;
+      }
+    };
+    const bits = (k) => {
+      while (have < k) {
+        if (pos >= d.length) throw bad();
+        bit |= d[pos++] << have;
+        have += 8;
+      }
+      const v = bit & (1 << k) - 1;
+      bit >>>= k;
+      have -= k;
+      return v;
+    };
+    const tree = (lens) => {
+      const count = new Uint16Array(16), offs = new Uint16Array(16), sym = new Uint16Array(lens.length);
+      lens.forEach((l) => count[l]++);
+      count[0] = 0;
+      for (let i = 1; i < 16; i++) offs[i] = offs[i - 1] + count[i - 1];
+      lens.forEach((l, i) => {
+        if (l) sym[offs[l]++] = i;
+      });
+      return { count, sym };
+    };
+    const read = (t) => {
+      let code = 0, first = 0, idx = 0;
+      for (let l = 1; l < 16; l++) {
+        code |= bits(1);
+        const c = t.count[l];
+        if (code - first < c) return t.sym[idx + code - first];
+        idx += c;
+        first = first + c << 1;
+        code <<= 1;
+      }
+      throw bad();
+    };
+    const fl = [], fd = new Array(30).fill(5);
+    for (let i = 0; i < 288; i++) fl.push(i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8);
+    const FL = tree(fl), FD = tree(fd), ORD = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+    for (let last = 0; !last; ) {
+      last = bits(1);
+      const type = bits(2);
+      if (type === 0) {
+        bit = have = 0;
+        const len = d[pos] | d[pos + 1] << 8, inv = d[pos + 2] | d[pos + 3] << 8;
+        pos += 4;
+        if ((len ^ inv) !== 65535 || pos + len > d.length) throw bad();
+        room(len);
+        out.set(d.subarray(pos, pos + len), n);
+        n += len;
+        pos += len;
+        continue;
+      }
+      if (type === 3) throw bad();
+      let lt = FL, dt = FD;
+      if (type === 2) {
+        const nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, cl = new Array(19).fill(0), lens = [];
+        for (let i = 0; i < nc; i++) cl[ORD[i]] = bits(3);
+        const ct = tree(cl);
+        while (lens.length < nl + nd) {
+          const s = read(ct);
+          if (s < 16) {
+            lens.push(s);
+            continue;
+          }
+          if (s === 16 && !lens.length) throw bad();
+          const v = s === 16 ? lens[lens.length - 1] : 0;
+          for (let r = s === 16 ? 3 + bits(2) : s === 17 ? 3 + bits(3) : 11 + bits(7); r > 0; r--) lens.push(v);
+        }
+        if (lens.length > nl + nd) throw bad();
+        lt = tree(lens.slice(0, nl));
+        dt = tree(lens.slice(nl));
+      }
+      for (let s; (s = read(lt)) !== 256; ) {
+        if (s < 256) {
+          room(1);
+          out[n++] = s;
+          continue;
+        }
+        s -= 257;
+        if (s > 28) throw bad();
+        const len = LB[s] + bits(LX[s]), q = read(dt);
+        if (q > 29) throw bad();
+        const back = DB[q] + bits(DX[q]);
+        if (back > n) throw bad();
+        room(len);
+        for (let i = 0; i < len; i++, n++) out[n] = out[n - back];
+      }
+    }
+    return out.subarray(0, n);
+  }
+  async function inflateRaw(d, max) {
+    let native = null;
+    try {
+      native = new DecompressionStream("deflate-raw");
+    } catch (_) {
+    }
+    if (native) return new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(native)).arrayBuffer());
+    return inflateJS(d, max || 2e8);
+  }
   function zip(files) {
     const list = (files || []).map((f) => ({
       name: String(f.name || "file").replace(/^\/+/, ""),
@@ -907,7 +1017,7 @@ ${xref}
     while (/.-(?:and|or|the|of|for|with|a|an|to|in|on|at|by|&)$/.test(n)) n = n.replace(/-[^-]+$/, "");
     return n || "document";
   }
-  const api = { fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, blocks, bodyBlocks, colWidths, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
+  const api = { fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, inflateJS, inflateRaw, blocks, bodyBlocks, colWidths, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.KCTools = api;
 })(typeof window !== "undefined" ? window : globalThis);

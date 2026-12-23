@@ -31,7 +31,7 @@
       if (want && !want(name)) continue;
       const ds = lho + 30 + u16(d, lho + 26) + u16(d, lho + 28), raw = d.subarray(ds, ds + csz);
       if (meth === 0) out[name] = td.decode(raw);
-      else if (meth === 8) out[name] = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+      else if (meth === 8) out[name] = td.decode(await KCTools.inflateRaw(raw));
     }
     return out;
   }

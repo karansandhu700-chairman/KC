@@ -1,6 +1,6 @@
 /* KC file reading: Excel (.xlsx), PowerPoint (.pptx) and voice recordings.
    Excel and PowerPoint files are zip archives of XML, so they are opened here on the phone
-   with the browser's own DecompressionStream: nothing is uploaded to read them.
+   by KCTools.inflateRaw: nothing is uploaded to read them.
    Voice recordings become text through a speech-to-text route the user has set up.
    Any other file that is not text is refused with a plain message, instead of
    sending unreadable bytes to the AI (which made it answer nonsense). */
@@ -25,7 +25,7 @@ async function unzip(buf, want){
     if(want && !want(name)) continue;
     const ds=lho+30+u16(d,lho+26)+u16(d,lho+28), raw=d.subarray(ds,ds+csz);
     if(meth===0) out[name]=td.decode(raw);
-    else if(meth===8) out[name]=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    else if(meth===8) out[name]=td.decode(await KCTools.inflateRaw(raw));
   }
   return out;
 }

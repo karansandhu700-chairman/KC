@@ -40,6 +40,14 @@ const server = http.createServer((req, res) => {
       const ur = await pdfAnyScript({ title: "کوٹیشن", text: "| چیز | قیمت |\n|---|---|\n| ویب | 450 |" });
       return { word: KCTools.docx({ title: "Quote", text: md }).length, pdf: KCTools.pdf({ title: "Quote", text: md }).length, urdu: ur.length, cv: !!document.querySelector("[data-act=pdf]") }; });
     ok(files.word > 1500 && files.pdf > 700 && files.urdu > 3000 && files.cv, "Word, PDF, an Urdu PDF and the CV builder work", files); await wait(500); await shot("cv");
+    /* a packed Excel file, the way Excel itself saves it */
+    const zlib = require("zlib"), le = (n, b) => { const x = Buffer.alloc(b); x.writeUIntLE(n, 0, b); return x; }, parts = { "xl/workbook.xml": '<workbook xmlns:r="r"><sheets><sheet name="Prices" sheetId="1" r:id="rId1"/></sheets></workbook>', "xl/_rels/workbook.xml.rels": '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>', "xl/worksheets/sheet1.xml": '<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Bread</t></is></c><c r="B1"><v>450</v></c></row></sheetData></worksheet>' };
+    let body = Buffer.alloc(0), dir = Buffer.alloc(0), count = 0;
+    for (const n of Object.keys(parts)) { const raw = Buffer.from(parts[n]), z = zlib.deflateRawSync(raw), nm = Buffer.from(n), same = Buffer.concat([le(20, 2), le(0, 2), le(8, 2), le(0, 4), le(0, 4), le(z.length, 4), le(raw.length, 4), le(nm.length, 2), le(0, 2)]);
+      dir = Buffer.concat([dir, le(0x02014b50, 4), le(20, 2), same, le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(body.length, 4), nm]); body = Buffer.concat([body, le(0x04034b50, 4), same, nm, z]); count++; }
+    const xlsx = Buffer.concat([body, dir, le(0x06054b50, 4), le(0, 4), le(count, 2), le(count, 2), le(dir.length, 4), le(body.length, 4), le(0, 2)]).toString("base64");
+    const opened = await p.evaluate(async b => { const f = new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))]); f.name = "prices.xlsx"; try { return String(await window.kcFiles.xlsxText(f)); } catch (e) { return "error: " + e.message; } }, xlsx);
+    ok(/Bread/.test(opened) && /450/.test(opened), "an Excel file can be opened", opened);
     ok(!errs.length, "no errors", errs);
   } catch (e) { ok(false, "the test ran to its end", String(e.message).split("\n")[0]); console.log("page errors: " + JSON.stringify(errs)); await shot("failed"); }
   await browser.close(); server.close(); console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0);

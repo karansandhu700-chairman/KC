@@ -189,6 +189,15 @@ ok(rparas[0].includes("<w:bidi/>") && rparas[0].includes("<w:rtl/>") && rparas[0
 ok(!rparas[2].includes("<w:bidi/>") && !rparas[2].includes("<w:rtl/>"), "rtl docx: English paragraph stays left to right");
 ok(rparas[3].includes('<w:ind w:right="360"/>'), "rtl docx: an Arabic list item indents from the right");
 ok(/<w:szCs w:val="\d+"\/><w:rtl\/><w:lang /.test(rd), "rtl docx: rtl and lang come after the sizes, as Word's schema requires");
+/* KC's own unpacker, for phones whose browser can't open packed files */
+{ const Z = require("zlib"), rnd = Buffer.from(Array.from({ length: 70000 }, (_, i) => (i * 7919 + (i >> 3) * 31) % 251)), text = Buffer.from("KC میں خوش آمدید, table | row 12.50\n".repeat(4000));
+  const cases = { empty: Buffer.alloc(0), "one letter": Buffer.from("a"), "long text": text, "mixed bytes": rnd, "own files": require("fs").readFileSync(__filename) };
+  let good = true; for (const k in cases) for (const o of [{ level: 9 }, { level: 1 }, { level: 0 }, { strategy: Z.constants.Z_FIXED }, { strategy: Z.constants.Z_HUFFMAN_ONLY }]) if (!Buffer.from(T.inflateJS(new Uint8Array(Z.deflateRawSync(cases[k], o)), 1e7)).equals(cases[k])) { good = false; console.log("  wrong:", k, o); }
+  ok(good, "unpacking gives back every byte (5 kinds of content, 5 kinds of packing)");
+  const fails = f => { try { f(); return false; } catch (e) { return !!e.message; } }, packed = new Uint8Array(Z.deflateRawSync(text));
+  ok(fails(() => T.inflateJS(packed, 1000)) && fails(() => T.inflateJS(packed.subarray(0, 60), 1e7)) && fails(() => T.inflateJS(new Uint8Array([7, 9, 9, 9]), 1e7)), "a too big, cut off or damaged file ends in an error");
+  let calm = true; for (let i = 0; i < 400; i++) { const x = packed.slice(); x[i % x.length] ^= 1 + i % 255; const t0 = Date.now(); try { T.inflateJS(x, 1e6); } catch (e) {} if (Date.now() - t0 > 1500) calm = false; } ok(calm, "400 damaged files: none freezes the app");
+}
 /* tables: real ones in Word and PDF, never a line of dashes; and the title only once */
 { const md = "# Quote\n\nIntro.\n\n| Item | Qty | Price |\n|---|:---:|---:|\n| Site \\| shop | 1 | $450 |\n| **Photos** | 12 |\n\nThanks.";
   const bl = T.blocks(md), tb = bl.find(b => b.t === "table");

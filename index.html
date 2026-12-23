@@ -3776,7 +3776,7 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
     let p=rd(d,e+16,4); const n=rd(d,e+10,2);
     for(let i=0;i<n;i++){ if(rd(d,p,4)!==0x02014b50) break; const meth=rd(d,p+10,2), cs=rd(d,p+20,4), nl=rd(d,p+28,2), el=rd(d,p+30,2), cl=rd(d,p+32,2), lo=rd(d,p+42,4), name=td.decode(d.subarray(p+46,p+46+nl)); p+=46+nl+el+cl;
       if(name.endsWith("/")||!/\.(md|yaml|yml|json|txt)$/i.test(name)||name.includes("..")) continue; const ds=lo+30+rd(d,lo+26,2)+rd(d,lo+28,2), raw=d.subarray(ds,ds+cs);
-      out[name]= meth===0? td.decode(raw) : meth===8? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text() : ""; }
+      out[name]= meth===0? td.decode(raw) : meth===8? td.decode(await KCTools.inflateRaw(raw)) : ""; }
     return out; }
   function memRender(){ const L=$("#memList"); if(!L) return; const m=S.memory||[];
     L.innerHTML=m.length?m.map((f,i)=>`<li><span>${esc(f)}</span><button data-md="${i}" aria-label="Remove fact: ${esc(f)}">Remove</button></li>`).join(""):`<li style="color:var(--muted)">No facts yet. Add one below and KC will use it in every chat.</li>`; }
@@ -4103,7 +4103,7 @@ var homeGoal=false;
 <script src="connected-apps.js?v=3"></script>
 <script src="liquid-metal.js?v=2"></script>
 <script src="kc-glass.js?v=16"></script>
-<script src="kc-files.js?v=1"></script>
+<script src="kc-files.js?v=2"></script>
 <script src="kc-search.js?v=5"></script>
 <script src="kc-native.js?v=4"></script>
 <script src="kc-cloud.js?v=5"></script>

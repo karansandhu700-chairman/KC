@@ -11132,7 +11132,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       p += 46 + nl + el + cl;
       if (name.endsWith("/") || !/\.(md|yaml|yml|json|txt)$/i.test(name) || name.includes("..")) continue;
       const ds = lo + 30 + rd(d, lo + 26, 2) + rd(d, lo + 28, 2), raw = d.subarray(ds, ds + cs);
-      out[name] = meth === 0 ? td.decode(raw) : meth === 8 ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text() : "";
+      out[name] = meth === 0 ? td.decode(raw) : meth === 8 ? td.decode(await KCTools.inflateRaw(raw)) : "";
     }
     return out;
   }
@@ -12099,7 +12099,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/connected-apps.js?v=3"></script>
 <script src="legacy/liquid-metal.js?v=2"></script>
 <script src="legacy/kc-glass.js?v=16"></script>
-<script src="legacy/kc-files.js?v=1"></script>
+<script src="legacy/kc-files.js?v=2"></script>
 <script src="legacy/kc-search.js?v=5"></script>
 <script src="legacy/kc-native.js?v=4"></script>
 <script src="legacy/kc-cloud.js?v=5"></script>
