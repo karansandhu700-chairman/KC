@@ -68,11 +68,8 @@ jobs:
         with: { name: android-screenshots, path: "${{ runner.temp }}/shots", if-no-files-found: ignore }
 
   iphone:
-    strategy:
-      fail-fast: false
-      matrix: { mac: [macos-latest, macos-26-intel] }
-    concurrency: { group: "iphone-${{ matrix.mac }}-${{ github.ref }}", cancel-in-progress: true }
-    runs-on: ${{ matrix.mac }}
+    concurrency: { group: "iphone-${{ github.ref }}", cancel-in-progress: true }
+    runs-on: macos-26-intel # macos-latest is often out of machines, and then GitHub drops the job
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -95,7 +92,7 @@ jobs:
           xcrun simctl spawn "$ID" launchctl list | grep -q app.kc.chat && echo "PASS the iPhone app is still running after 40 seconds"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "iphone-screenshots-${{ matrix.mac }}", path: "${{ runner.temp }}/shots", if-no-files-found: ignore }
+        with: { name: iphone-screenshots, path: "${{ runner.temp }}/shots", if-no-files-found: ignore }
 
   stores:
     needs: [android, android-phone, iphone]
