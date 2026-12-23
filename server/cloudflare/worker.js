@@ -787,14 +787,14 @@ function kcMsgs(body, keep, cap, sysCap) {
 }
 const kcHasImages = msgs => msgs.some(m => Array.isArray(m.content));
 const kcTextOnly = msgs => msgs.map(m => Array.isArray(m.content) ? { role: m.role, content: m.content.filter(x => x.type === "text").map(x => x.text).join("\n") + "\n\n[The user attached photos, but this answer could not read them. Say so briefly and ask them to try again.]" } : m);
-/* Read the start of an answer to see how fast it is written. slow = under 40 letters in the first 2 seconds, or
-   nothing at all after 3.5 seconds. Whatever was read is kept and comes out again first. */
-const KC_FIRST_MS = 3500, KC_PACE_MS = 2000, KC_PACE_LETTERS = 40, KC_SLOW_REST = 5 * 60000;
+/* Read the start of an answer to see how fast it is written. slow = under 30 pieces (about 15 words a
+   second) in the first 2 seconds, or nothing at all after 3.5 seconds. Whatever was read is kept and comes out again first. */
+const KC_FIRST_MS = 3500, KC_PACE_MS = 2000, KC_PACE_LETTERS = 120, KC_PACE_PIECES = 30, KC_SLOW_REST = 5 * 60000;
 async function paced(src) {
   if (!src || typeof src.getReader !== "function") throw new Error("no answer");
   const rd = src.getReader(), dec = new TextDecoder(), held = [], t0 = Date.now();
   let buf = "", letters = 0, lines = 0, first = 0, next = null, done = false;
-  while (letters < KC_PACE_LETTERS && lines < 12) {
+  while (letters < KC_PACE_LETTERS && lines < KC_PACE_PIECES) {
     next = next || rd.read();
     let timer; const left = first ? first + KC_PACE_MS - Date.now() : t0 + KC_FIRST_MS - Date.now();
     const r = await Promise.race([next, new Promise(ok => { timer = setTimeout(ok, Math.max(0, left)); })]); clearTimeout(timer);
@@ -810,7 +810,7 @@ async function paced(src) {
       const r = await (next || rd.read()); next = null; if (r.done) { done = true; c.close(); } else c.enqueue(r.value); },
     cancel(why) { return rd.cancel(why); }
   });
-  return { res, slow: !done && letters < KC_PACE_LETTERS && lines < 12 };
+  return { res, slow: !done && letters < KC_PACE_LETTERS && lines < KC_PACE_PIECES };
 }
 /* Run KC's main model. If it crawls or fails, the quick one takes over before the person sees anything, and goes first
    for the next five minutes. The small spare one answers only when both fail. */

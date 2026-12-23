@@ -83,14 +83,14 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
     r=await ai({session:own,provider:'kc',body:{messages:[{role:'user',content:'owner'}]}}); ok(r.status===200,'the owner has no daily limit'); }
   { /* the main model fails, or writes slower than people read */
     const keep=env.AI.run, ran=[]; let stopped=0; const say=t=>'data: '+JSON.stringify({choices:[{delta:{content:t}}]})+'\n\n', e=new TextEncoder();
-    const slow=ms=>{ let t; return new ReadableStream({start(c){ let n=0; t=setInterval(()=>{ c.enqueue(e.encode(say('s'+n+' '))); if(++n===14){ clearInterval(t); c.enqueue(e.encode('data: [DONE]\n\n')); c.close(); } },ms); },cancel(){ clearInterval(t); stopped++; }}); };
+    const slow=ms=>{ let t; return new ReadableStream({start(c){ let n=0; t=setInterval(()=>{ c.enqueue(e.encode(say('s'+n+' '))); if(++n===24){ clearInterval(t); c.enqueue(e.encode('data: [DONE]\n\n')); c.close(); } },ms); },cancel(){ clearInterval(t); stopped++; }}); };
     const words=t=>t.split('\n').filter(l=>l.startsWith('data: {')).map(l=>JSON.parse(l.slice(6)).choices[0].delta.content).join('');
     const ask=()=>{ db.prepare("DELETE FROM ai_usage").run(); return ai({provider:'kc',body:{messages:[{role:'user',content:'speed'}]}}); };
     env.AI.run=async(model,opts)=>{ ran.push(model); lastRun={model,opts}; if(/scout/.test(model)) throw new Error('capacity'); return sse([say('quick answer'),'data: [DONE]\n\n']); };
     r=await ask(); ok(/gemma-4/.test(lastRun.model)&&lastRun.opts.chat_template_kwargs.enable_thinking===false&&words(r.text)==='quick answer','when the main model fails, the quick one answers, without thinking out loud');
-    env.AI.run=async(model)=>{ ran.push(model); return slow(300); }; ran.length=0; const t0=Date.now(); r=await ask();
-    ok(words(r.text)===[...Array(14).keys()].map(n=>'s'+n+' ').join('')&&ran.length===2&&/scout/.test(ran[0])&&/gemma/.test(ran[1])&&stopped===1&&Date.now()-t0<8000,'both slow: the first answer goes on, complete and in order, and the other is stopped');
-    env.AI.run=async(model)=>{ ran.push(model); return /scout/.test(model)?slow(300):sse([say('quick answer '.repeat(5)),'data: [DONE]\n\n']); }; ran.length=0; r=await ask();
+    env.AI.run=async(model)=>{ ran.push(model); return slow(140); }; ran.length=0; const t0=Date.now(); r=await ask();
+    ok(words(r.text)===[...Array(24).keys()].map(n=>'s'+n+' ').join('')&&ran.length===2&&/scout/.test(ran[0])&&/gemma/.test(ran[1])&&stopped===1&&Date.now()-t0<8000,'both slow: the first answer goes on, complete and in order, and the other is stopped');
+    env.AI.run=async(model)=>{ ran.push(model); return /scout/.test(model)?slow(140):sse([say('quick answer '.repeat(5)),'data: [DONE]\n\n']); }; ran.length=0; r=await ask();
     ok(ran.length===1&&/gemma-4/.test(ran[0])&&/^quick answer/.test(words(r.text)),'after a slow answer the quick model goes first for a while');
     const now=Date.now; Date.now=()=>now()+6*60000; ran.length=0; await ask(); Date.now=()=>now()+20*60000; ok(/scout/.test(ran[0]),'after that the main model is tried again');
     await new Promise(k=>setTimeout(k,10)); Date.now=()=>now()+60*60000; env.AI.run=keep; await ask(); globalThis.__realNow=now;
