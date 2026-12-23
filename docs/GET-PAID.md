@@ -32,7 +32,8 @@ You don't create products in Stripe. The server sends the price: US$5 or US$49, 
 ## Better answers for people who pay (optional)
 
 Pro customers can get a stronger model than the free ones. In the same Cloudflare screen add `PRO_PROVIDER` (`openrouter`, `google`,
-`groq`, `mistral` or `cerebras`), `PRO_MODEL` (the model's name there), the provider's key as a secret, and `PRO_DAILY_LIMIT` (60 if
+`groq`, `mistral` or `cerebras`), `PRO_MODEL` (the model's name there), the provider's key as a secret
+(`OPENROUTER_KEY`, `GOOGLE_KEY`, `GROQ_KEY`, `MISTRAL_KEY` or `CEREBRAS_KEY`), and `PRO_DAILY_LIMIT` (60 if
 you leave it out). **This costs you money on every message.** Before switching it on, multiply the model's price by 60 messages a day
 by 30 days and make sure it is well under US$5.
 
