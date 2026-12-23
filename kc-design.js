@@ -117,7 +117,7 @@ function busy(){ return !!document.querySelector(".composer .box.busy"); }
 function live(){ if(!el||el.hidden) return; const b=busy(), o=$("canvas[data-orb]",el), s=$(".kd-live",el); if(o) o.dataset.orb=b?"solving":"breathing"; say(s,tr(b?"KC is answering":"KC is ready")); }
 function draw(){
   const d=days(14), w=week(), f=facts(), any=d.some(x=>x.n)||f.files.length||f.images||f.who.length, sec=f.mid?(f.mid/1000):0, tot=f.who.reduce((s,x)=>s+x[1],0);
-  $(".kd-body",el).innerHTML=`<section class="kd-plate"><canvas class="kd-metal" aria-hidden="true"></canvas><canvas data-orb="breathing" data-size="96" data-ink="1" width="96" height="96" aria-hidden="true"></canvas>
+  $(".kd-body",el).innerHTML=`<section class="kd-plate"><canvas class="kd-metal" aria-hidden="true"></canvas><canvas data-orb="${busy()?"solving":"breathing"}" data-size="96" data-ink="1" width="96" height="96" aria-hidden="true"></canvas>
     <div class="hello"><h2>${any?pop(num(w))+" "+E(tr("questions this week")):E(tr("Your work shows up here"))}</h2><p><span class="kd-live" role="status">${E(tr(busy()?"KC is answering":"KC is ready"))}</span></p></div></section>
    <div class="kd-in">`+(any?`
     <dl class="kd-stats"><div><dt>${E(tr("Files made"))}</dt><dd>${pop(num(f.files.length))}</dd></div><div><dt>${E(tr("Images made"))}</dt><dd>${pop(num(f.images))}</dd></div><div><dt>${E(tr("Typical answer time"))}</dt><dd>${sec?`<span class="kd-ltr">${pop(num(sec<10?Math.round(sec*10)/10:Math.round(sec)))}<small> s</small></span>`:"–"}</dd></div></dl>
