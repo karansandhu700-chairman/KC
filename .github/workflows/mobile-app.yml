@@ -49,8 +49,8 @@ jobs:
         timeout-minutes: 10
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y > /dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i playwright@1.51.1 > /dev/null
-          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node "$GITHUB_WORKSPACE/mobile/test/android-smoke.cjs" "$RUNNER_TEMP/KC-test.apk" "$RUNNER_TEMP/shots"
+          node mobile/test/android-smoke.cjs "$RUNNER_TEMP/KC-test.apk" "$RUNNER_TEMP/shots" | tee "$RUNNER_TEMP/phone.txt"
+          grep -qx "ALL PASS" "$RUNNER_TEMP/phone.txt" # a green tick only when every check really ran
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-screenshots, path: "${{ runner.temp }}/shots", if-no-files-found: ignore }

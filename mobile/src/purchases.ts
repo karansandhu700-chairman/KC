@@ -4,7 +4,8 @@ import { REVENUECAT } from "./config";
 
 /* KC Pro bought with Apple's or Google's own payment, through RevenueCat. Off until app.json has the public SDK key for
    this platform; until then the app sells nothing. KC's server hears about every purchase from RevenueCat's webhook and
-   is the only one that turns Pro on, so nothing here can fake it. */
+   is the only one that turns Pro on, so nothing here can fake it.
+   Keep react-native-purchases on version 11: from 12 it no longer installs through CocoaPods, which this iPhone app uses. */
 const KEY = Platform.OS === "ios" ? REVENUECAT.ios : REVENUECAT.android;
 export const iapReady = !!KEY;
 
