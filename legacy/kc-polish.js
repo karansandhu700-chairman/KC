@@ -123,12 +123,16 @@ h1,h2,h3,h4,.card .hd b,.card .hd h3,.pw-hero h2,figcaption,.wtitle{text-wrap:ba
     routing: () => typeof window.renderRouting === "function" && window.renderRouting(),
     kcResume: () => window.kcResume && window.kcResume.warm && window.kcResume.warm()
   };
-  const DEFAULT = ["plans", "routing", "kcResourceCentre", "kcResume"];
+  const DEFAULT = ["plans", "routing", "kcResume", "kcResourceCentre"];
   function topThree() {
     const c = counts();
-    return Object.keys(WARM).sort((a, b) => (c[b] || 0) - (c[a] || 0) || DEFAULT.indexOf(a) - DEFAULT.indexOf(b)).slice(0, 3);
+    return Object.keys(WARM).filter((k) => k !== "kcResourceCentre" || c[k]).sort((a, b) => (c[b] || 0) - (c[a] || 0) || DEFAULT.indexOf(a) - DEFAULT.indexOf(b)).slice(0, 3);
   }
   function prerender() {
+    if (document.getElementById("kcGate")) {
+      setTimeout(prerender, 3e3);
+      return;
+    }
     const ids = topThree();
     window.__kcPrerendered = ids;
     const idle = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 10 }), 600));
@@ -204,7 +208,7 @@ h1,h2,h3,h4,.card .hd b,.card .hd h3,.pw-hero h2,figcaption,.wtitle{text-wrap:ba
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
   function boot() {
     scanImgs();
-    hitAreas();
+    hitSoon();
     addEventListener("resize", () => {
       document.querySelectorAll("[data-kc-hit]").forEach((e) => {
         if (!e.classList.contains("kc-hit")) delete e.dataset.kcHit;

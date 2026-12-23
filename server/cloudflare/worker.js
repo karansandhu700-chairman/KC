@@ -38,7 +38,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "4805805a9166";
+const KC_VERSION = "2f7fb3ebdc23";
 export default {
   async fetch(req, env) {
     const origin = req.headers.get("Origin") || "";
@@ -767,12 +767,14 @@ const AI_PROVIDERS = {
 };
 const KC_BACKUP_LIMIT = 300; /* KC answers per signed-in user per day; the owner has no limit */
 const KC_ANON_LIMIT = 30;    /* answers per day per network for people not signed in yet */
-const KC_BACKUP_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
-const KC_QUICK_MODEL = "@cf/google/gemma-4-26b-a4b-it";        /* takes over when the main model crawls or fails; reads photos too, and costs about a third */
+/* Gemma answers first: it works with 4B of its 26B parameters at a time, so it writes fast, knows 35+ languages, reads photos and
+   costs about a third of Llama 4 Scout, which took 26 to 36 s for one paragraph on 23 December 2026. */
+const KC_MAIN_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+const KC_BACKUP_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"; /* takes over when the main model crawls or fails */
 const KC_SPARE_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";   /* answers when both of them fail */
 /* Seconds until the daily limits reset (midnight UTC), sent as Retry-After so the app stops asking until then. */
 const untilMidnight = () => { const n = new Date(); return Math.max(60, Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n) / 1000)); };
-/* The app's chat messages, made safe for Workers AI. Llama 4 Scout reads photos, so the latest message keeps up to
+/* The app's chat messages, made safe for Workers AI. Both models read photos, so the latest message keeps up to
    4 of its photos (data: images under 4 MB each); older turns are text only, which keeps the free allowance going. */
 function kcMsgs(body, keep, cap, sysCap) {
   const text = c => typeof c === "string" ? c : Array.isArray(c) ? c.filter(x => x && x.type === "text").map(x => x.text).join("\n") : "";
@@ -814,16 +816,16 @@ async function paced(src) {
   });
   return { res, slow: !done && letters < KC_PACE_LETTERS && lines < KC_PACE_PIECES };
 }
-/* Run KC's main model. If it crawls or fails, the quick one takes over before the person sees anything, and goes first
+/* Run KC's main model. If it crawls or fails, the backup takes over before the person sees anything, and goes first
    for the next five minutes. The small spare one answers only when both fail. */
 let kcSlowUntil = 0;
 async function runKC(env, msgs, max_tokens) {
-  const start = async model => ({ model, ...(await paced(await env.AI.run(model, { messages: msgs, stream: true, max_tokens, ...(model === KC_QUICK_MODEL ? { chat_template_kwargs: { enable_thinking: false } } : {}) }))) });
+  const start = async model => ({ model, ...(await paced(await env.AI.run(model, { messages: msgs, stream: true, max_tokens, ...(model === KC_MAIN_MODEL ? { chat_template_kwargs: { enable_thinking: false } } : {}) }))) });
   let kept = null;
-  for (const m of Date.now() < kcSlowUntil ? [KC_QUICK_MODEL, KC_BACKUP_MODEL] : [KC_BACKUP_MODEL, KC_QUICK_MODEL]) {
+  for (const m of Date.now() < kcSlowUntil ? [KC_BACKUP_MODEL, KC_MAIN_MODEL] : [KC_MAIN_MODEL, KC_BACKUP_MODEL]) {
     let a; try { a = await start(m); } catch (_) { continue; }
     if (!a.slow) { if (kept) kept.res.cancel().catch(() => {}); return a; }
-    if (m === KC_BACKUP_MODEL) kcSlowUntil = Date.now() + KC_SLOW_REST;
+    if (m === KC_MAIN_MODEL) kcSlowUntil = Date.now() + KC_SLOW_REST;
     if (kept) a.res.cancel().catch(() => {}); else kept = a;
   }
   if (kept) return kept;

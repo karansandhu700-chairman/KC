@@ -283,10 +283,12 @@ ok(skillReadme.includes("does not fetch third-party skill files") && skillReadme
   const okOffs = offs.every((o,i)=>s.slice(o).startsWith((i+1)+" 0 obj"));
   if (okHead && okCount && okXref && okOffs) pass++; else { fail++; console.log("FAIL  pdfImages", {okHead, okCount, okXref, okOffs}); }
 }
-{ // i18n.js: every screen language is complete for its key list, keeps {1}, and has no blanks
-  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "i18n.js"), "utf8");
-  const D = new Function(src.slice(src.indexOf("const D="), src.indexOf("/* Keys with")) + ";return D;")();
-  const bad = [];
+{ // lang/*.js: every screen language has its word file, keeps {1}, has no blanks, and works offline
+  const fs = require("fs"), root = require("path").join(__dirname, ".."), window = {}, sw = fs.readFileSync(root + "/sw.js", "utf8");
+  const wanted = Object.keys(new Function(/const LANGS=\{.*?\};/s.exec(fs.readFileSync(root + "/i18n.js", "utf8"))[0] + "return LANGS;")()).filter(l => l !== "en");
+  for (const l of wanted) new Function("window", "kcLang", fs.readFileSync(root + "/lang/" + l + ".js", "utf8"))(window, window.kcLang = window.kcLang || {});
+  const D = window.kcLang;
+  const bad = wanted.filter(l => !D[l] || !sw.includes('"lang/' + l + '.js"')).map(l => l + ": no word file, or missing in sw.js");
   for (const [l, d] of Object.entries(D)) for (const [k, v] of Object.entries(d)) {
     if (!v || !String(v).trim()) bad.push(l + ": empty " + k);
     if (k.includes("{1}") !== String(v).includes("{1}")) bad.push(l + ": {1} lost in " + k);

@@ -98,9 +98,12 @@ const WARM={
   routing:()=>typeof window.renderRouting==="function"&&window.renderRouting(),
   kcResume:()=>window.kcResume&&window.kcResume.warm&&window.kcResume.warm(),
 };
-const DEFAULT=["plans","routing","kcResourceCentre","kcResume"];
-function topThree(){ const c=counts(); return Object.keys(WARM).sort((a,b)=>(c[b]||0)-(c[a]||0)||DEFAULT.indexOf(a)-DEFAULT.indexOf(b)).slice(0,3); }
+const DEFAULT=["plans","routing","kcResume","kcResourceCentre"];
+/* The skills list is half a megabyte: made ready ahead of time only for people who open it */
+function topThree(){ const c=counts(); return Object.keys(WARM).filter(k=>k!=="kcResourceCentre"||c[k]).sort((a,b)=>(c[b]||0)-(c[a]||0)||DEFAULT.indexOf(a)-DEFAULT.indexOf(b)).slice(0,3); }
 function prerender(){
+  /* the sign-in screen is up: nobody needs these yet, and the phone is busy enough */
+  if(document.getElementById("kcGate")){ setTimeout(prerender,3000); return; }
   const ids=topThree(); window.__kcPrerendered=ids;
   const idle=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>10}),600));
   ids.forEach((id,i)=>idle(()=>{ const s=document.getElementById(id); if(s&&s.classList.contains("show")) return; try{ WARM[id](); }catch(e){ console.warn("prerender",id,e); } },{timeout:4000+i*800}));
@@ -145,6 +148,6 @@ new MutationObserver(list=>{
   }
 }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"],attributeOldValue:true});
 
-function boot(){ scanImgs(); hitAreas(); addEventListener("resize",()=>{ document.querySelectorAll("[data-kc-hit]").forEach(e=>{ if(!e.classList.contains("kc-hit")) delete e.dataset.kcHit; }); hitSoon(); }); setTimeout(prerender,1200); }
+function boot(){ scanImgs(); hitSoon(); addEventListener("resize",()=>{ document.querySelectorAll("[data-kc-hit]").forEach(e=>{ if(!e.classList.contains("kc-hit")) delete e.dataset.kcHit; }); hitSoon(); }); setTimeout(prerender,1200); }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot); else boot();
 })();

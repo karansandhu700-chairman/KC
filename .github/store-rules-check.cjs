@@ -224,10 +224,39 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     ok((await h.p.inputValue("#input")).length === 500 && !await h.p.evaluate(() => window.hacked), "a link can only put 500 characters of plain text in the box"); ok(await h.p.evaluate(() => memStrip("Bread is good. [[ ]]") === "Bread is good." && memStrip("Hi [[") === "Hi" && memStrip("Use `[[ ]]` in bash.") === "Use `[[ ]]` in bash."), "an empty [[ ]] left by a model is not shown; in the middle of a text it stays"); ok(!h.errs.length, "ask link: no page errors", h.errs); await h.ctx.close();
   }
   async function firstScreen() {
-    const pc = await visit("", true); await pc.p.waitForSelector("#kcGate .g-hint"); const t = await pc.p.innerText("#kcGate .g-hint"); ok(/Start free/.test(t), "computer: the first screen doesn't ask people to swipe", t); await pc.ctx.close();
-    const ph = await visit(""); await ph.p.waitForSelector("#kcGate .g-hint"); ok(/Swipe up/.test(await ph.p.innerText("#kcGate .g-hint")), "phone: the first screen says swipe up");
-    await ph.p.evaluate(() => { document.querySelector("#gIntro").remove(); document.querySelector("#gSkip").click(); }); await ph.p.waitForTimeout(400); ok(await ph.free(), "phone: Try without an account opens the chat"); await ph.ctx.close();
+    /* the form is there at once, whole, with nothing to swipe or wait for, on every size */
+    for (const [name, w, h, desktop] of [["small phone", 320, 568], ["phone", 390, 664], ["computer", 1366, 768, true]]) {
+      const v = await visit("", desktop); await v.p.setViewportSize({ width: w, height: h }); await v.p.waitForSelector("#gEmail"); await v.p.waitForTimeout(300);
+      const s = await v.p.evaluate(() => { const g = document.querySelector("#kcGate"), at = q => { const r = document.querySelector(q).getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight && !!e && !!e.closest(q); }; return { old: !!g.querySelector("#gIntro,canvas"), form: ["#gEmail", "#gPw", "#gGo", "#gSkip"].filter(q => !at(q)), wide: g.scrollWidth > innerWidth || document.documentElement.scrollWidth > innerWidth, x: !!g.querySelector("#gX") }; });
+      ok(!s.old && !s.form.length && !s.wide && !s.x, name + ": the first screen is the sign-up form, complete without scrolling", s);
+      if (name === "phone") {
+        await v.p.fill("#gPw", "Blue-river-77"); await v.p.click("#gEye"); ok(await v.p.evaluate(() => document.querySelector("#gPw").type) === "text", "Show makes the password readable"); await v.p.click("#gEye"); ok(await v.p.evaluate(() => document.querySelector("#gPw").type) === "password", "Hide hides it again");
+        await v.p.click("#gSwap"); await v.p.click("#gForgot"); ok(await v.p.evaluate(() => { const r = document.querySelector("#gCodeF").getBoundingClientRect(); return r.height > 0; }), "Forgot password asks for the recovery code");
+        await v.p.click("#gSkip"); await v.p.waitForTimeout(400); ok(await v.free(), "phone: Try without an account opens the chat");
+        await v.ready(); await v.p.click("#menu"); await v.p.waitForTimeout(500);
+        const row = await v.p.evaluate(() => ["b", "small"].map(t => { const e = document.querySelector("#side .kc-profile " + t), r = e.getBoundingClientRect(), c = getComputedStyle(e); return { cut: c.overflow !== "visible" || e.scrollHeight > r.height + 1 || e.scrollWidth > r.width + 1, h: r.height }; }));
+        ok(row.every(x => !x.cut && x.h >= 16), "the account row at the bottom of the menu is never cut", row);
+        await v.p.click("#accountNav"); await v.p.waitForSelector("#gX"); await v.p.click("#gX"); await v.p.waitForTimeout(300); ok(await v.free(), "Sign in from the menu can be closed");
+        ok(!v.errs.length, "sign-in screen: no page errors", v.errs);
+      }
+      await v.ctx.close();
+    }
     const old = await visit("legacy.html?lang=ur&open=cv"); await old.ready(); ok(await old.free() && await old.p.evaluate(() => document.documentElement.lang === "ur" && document.querySelectorAll(".sheet.show").length === 1), "old phones: links keep their language and open the right tool"); await old.ctx.close();
+  }
+  async function install() {
+    const v = await visit(""); await v.p.waitForSelector("#gSkip"); await v.p.click("#gSkip"); await v.ready();
+    const fire = () => v.p.evaluate(() => { const e = new Event("beforeinstallprompt", { cancelable: true }); window.__asked = 0; e.prompt = () => { __asked++; }; e.userChoice = Promise.resolve({ outcome: "accepted" }); dispatchEvent(e); });
+    await fire(); await v.p.click("#installGo"); ok(await v.p.evaluate(() => __asked === 1 && document.querySelector("#installBanner").classList.contains("hidden")), "Install in the banner opens the phone's own install window");
+    await fire(); await v.p.click("#menu"); await v.p.waitForTimeout(500); await v.p.click("#installNav"); ok(await v.p.evaluate(() => __asked === 1), "Install KC in the menu does the same");
+    const [w] = await Promise.all([v.ctx.waitForEvent("page"), v.p.evaluate(() => document.querySelector("#installNav").click())]); await w.waitForLoadState(); ok(/\/download(\.html)?$/.test(new URL(w.url()).pathname), "where the browser has no install window, the steps open", w.url());
+    await v.p.evaluate(() => dispatchEvent(new Event("appinstalled"))); ok(await v.p.evaluate(() => document.querySelector("#installNav").hidden), "Install KC disappears once it is installed"); ok(!v.errs.length, "install: no page errors", v.errs); await v.ctx.close();
+  }
+  async function languages() {
+    const v = await visit("?lang=ar"); await v.p.waitForSelector("#gTitle"); await v.p.waitForTimeout(600);
+    ok(await v.p.evaluate(() => document.documentElement.dir === "rtl" && /[\u0600-\u06ff]/.test(document.querySelector("#gTitle").textContent) && /[\u0600-\u06ff]/.test(document.querySelector("#gSkip").textContent)), "Arabic: the sign-in screen opens in Arabic, right to left");
+    await v.p.click("#gSkip"); await v.ready(); const files = () => v.p.evaluate(() => performance.getEntriesByType("resource").map(e => e.name).filter(n => /\/lang\//.test(n)).map(n => n.match(/lang\/(\w+)/)[1]));
+    ok([...new Set(await files())].join() === "ar", "only the language in use is downloaded", await files());
+    await v.p.evaluate(() => kcI18n.set("de")); await v.p.waitForTimeout(1200); ok(await v.p.evaluate(() => document.documentElement.lang === "de" && document.documentElement.dir !== "rtl" && kcI18n.t("Settings and AI providers") !== "Settings and AI providers"), "changing the language loads that language and applies it"); ok(!v.errs.length, "languages: no page errors", v.errs); await v.ctx.close();
   }
   async function searchPages() {
     const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), map = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8"), urls = [...map.matchAll(/<loc>([^<]+)/g)].map(m => m[1]);
@@ -236,7 +265,7 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     const v = await visit("old-iphone/"), wide = []; for (const f of ["old-iphone/", "free-cv-maker/", "urdu-arabic-word/", "pa/", "ar/"]) { await v.p.setViewportSize({ width: 320, height: 640 }); await v.p.goto(URL_ + f); const w = await v.p.evaluate(() => { const W = 320; return document.documentElement.scrollWidth <= W ? "" : document.documentElement.scrollWidth + " of " + innerWidth + ": " + [...document.querySelectorAll("main *")].filter(e => e.getBoundingClientRect().right > W + 1).slice(0, 3).map(e => e.tagName + " " + Math.round(e.getBoundingClientRect().right) + " " + e.textContent.slice(0, 40)).join(" | "); }); if (w) wide.push(f + " " + w); }
     ok(!wide.length, "search pages fit the smallest iPhone (320 px)", wide); await v.ctx.close();
   }
-  const jobs = [linkCv, linkAsk, firstScreen, searchPages, plain, appSettings, account, limits, appNoStore, appConsent, appFiles, appStore, report, trial, studio, web, plansWeb, licence, oldPhones];
+  const jobs = [linkCv, linkAsk, firstScreen, install, languages, searchPages, plain, appSettings, account, limits, appNoStore, appConsent, appFiles, appStore, report, trial, studio, web, plansWeb, licence, oldPhones];
   if (process.env.ONLY) jobs.splice(0, jobs.length, ...jobs.filter(j => process.env.ONLY.split(",").includes(j.name)));
   let i = 0; const run = async () => { while (i < jobs.length) { const j = jobs[i++]; try { await j(); } catch (e) { ok(false, j.name + " ran to the end", e.message.split("\n")[0]); } } };
   await Promise.all([run(), run(), run()]);

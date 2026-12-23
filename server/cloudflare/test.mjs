@@ -74,7 +74,7 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
   r=await ai({session:ann,provider:'kc',body:{messages:[{role:'system',content:'Be brief'},{role:'user',content:[{type:'text',text:'hello'},{type:'image_url',image_url:{url:'data:x'}}]}],stream:true}});
   const txt=r.text.split('\n').filter(l=>l.startsWith('data: {')).map(l=>JSON.parse(l.slice(6)).choices[0].delta.content).join('');
   ok(r.status===200&&/event-stream/.test(r.type)&&txt==='Namaste'&&r.text.includes('[DONE]'),'backup AI streams in OpenAI format, split chunks joined');
-  ok(lastRun.model.includes('llama-4-scout')&&lastRun.opts.messages[1].content==='hello'&&lastRun.opts.messages.length===2,'photos stripped, text kept, system kept');
+  ok(lastRun.model.includes('gemma-4')&&lastRun.opts.chat_template_kwargs.enable_thinking===false&&lastRun.opts.messages[1].content==='hello'&&lastRun.opts.messages.length===2,'photos stripped, text kept, system kept');
   ok(lastRun.opts.max_tokens===1200,'backup answer length stays 1200 when the app does not ask');
   await ai({session:ann,provider:'kc',body:{messages:[{role:'user',content:'build'}],max_tokens:3000}}); ok(lastRun.opts.max_tokens===3000,'Build mode can ask for a longer answer so a whole file fits');
   await ai({session:ann,provider:'kc',body:{messages:[{role:'user',content:'huge'}],max_tokens:99999}}); ok(lastRun.opts.max_tokens===3000,'a longer answer is capped at 3000');
@@ -87,13 +87,13 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
     const slow=ms=>{ let t; return new ReadableStream({start(c){ let n=0; t=setInterval(()=>{ c.enqueue(e.encode(say('s'+n+' '))); if(++n===24){ clearInterval(t); c.enqueue(e.encode('data: [DONE]\n\n')); c.close(); } },ms); },cancel(){ clearInterval(t); stopped++; }}); };
     const words=t=>t.split('\n').filter(l=>l.startsWith('data: {')).map(l=>JSON.parse(l.slice(6)).choices[0].delta.content).join('');
     const ask=()=>{ db.prepare("DELETE FROM ai_usage").run(); return ai({provider:'kc',body:{messages:[{role:'user',content:'speed'}]}}); };
-    env.AI.run=async(model,opts)=>{ ran.push(model); lastRun={model,opts}; if(/scout/.test(model)) throw new Error('capacity'); return sse([say('quick answer'),'data: [DONE]\n\n']); };
-    r=await ask(); ok(/gemma-4/.test(lastRun.model)&&lastRun.opts.chat_template_kwargs.enable_thinking===false&&words(r.text)==='quick answer','when the main model fails, the quick one answers, without thinking out loud');
+    env.AI.run=async(model,opts)=>{ ran.push(model); lastRun={model,opts}; if(/gemma/.test(model)) throw new Error('capacity'); return sse([say('quick answer'),'data: [DONE]\n\n']); };
+    r=await ask(); ok(/scout/.test(lastRun.model)&&!lastRun.opts.chat_template_kwargs&&words(r.text)==='quick answer','when the main model fails, the backup answers');
     env.AI.run=async(model)=>{ ran.push(model); return slow(140); }; ran.length=0; const t0=Date.now(); r=await ask();
-    ok(words(r.text)===[...Array(24).keys()].map(n=>'s'+n+' ').join('')&&ran.length===2&&/scout/.test(ran[0])&&/gemma/.test(ran[1])&&stopped===1&&Date.now()-t0<8000,'both slow: the first answer goes on, complete and in order, and the other is stopped');
-    env.AI.run=async(model)=>{ ran.push(model); return /scout/.test(model)?slow(140):sse([say('quick answer '.repeat(5)),'data: [DONE]\n\n']); }; ran.length=0; r=await ask();
-    ok(ran.length===1&&/gemma-4/.test(ran[0])&&/^quick answer/.test(words(r.text)),'after a slow answer the quick model goes first for a while');
-    const now=Date.now; Date.now=()=>now()+6*60000; ran.length=0; await ask(); Date.now=()=>now()+20*60000; ok(/scout/.test(ran[0]),'after that the main model is tried again');
+    ok(words(r.text)===[...Array(24).keys()].map(n=>'s'+n+' ').join('')&&ran.length===2&&/gemma/.test(ran[0])&&/scout/.test(ran[1])&&stopped===1&&Date.now()-t0<8000,'both slow: the first answer goes on, complete and in order, and the other is stopped');
+    env.AI.run=async(model)=>{ ran.push(model); return /gemma/.test(model)?slow(140):sse([say('quick answer '.repeat(5)),'data: [DONE]\n\n']); }; ran.length=0; r=await ask();
+    ok(ran.length===1&&/scout/.test(ran[0])&&/^quick answer/.test(words(r.text)),'after a slow answer the backup goes first for a while');
+    const now=Date.now; Date.now=()=>now()+6*60000; ran.length=0; await ask(); Date.now=()=>now()+20*60000; ok(/gemma/.test(ran[0]),'after that the main model is tried again');
     await new Promise(k=>setTimeout(k,10)); Date.now=()=>now()+60*60000; env.AI.run=keep; await ask(); globalThis.__realNow=now;
     }
   { const keep=env.AI.run; env.AI.run=async(model,opts)=>{ if(!/llama-3.1/.test(model)) throw new Error('capacity'); lastRun={model,opts}; return sse(['data: {"response":"ok"}\n\n','data: [DONE]\n\n']); };
@@ -107,7 +107,7 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
     db.prepare("DELETE FROM ai_usage").run();
     r=await ai({provider:'kc',body:{messages:[{role:'user',content:[{type:'text',text:'old'},img('old')]},{role:'assistant',content:'seen'},{role:'user',content:[{type:'text',text:'what does it say?'},img(1),img(2),img(3),img(4),img(5),bad]}]}});
     const m=lastRun.opts.messages, last=m.at(-1);
-    ok(r.status===200&&/scout/.test(lastRun.model)&&Array.isArray(last.content)&&last.content.filter(x=>x.type==='image_url').length===4&&last.content[0].text==='what does it say?','KC model gets the photos of the latest message (up to 4) and the question'); if(globalThis.__realNow) Date.now=globalThis.__realNow;
+    ok(r.status===200&&/gemma/.test(lastRun.model)&&Array.isArray(last.content)&&last.content.filter(x=>x.type==='image_url').length===4&&last.content[0].text==='what does it say?','KC model gets the photos of the latest message (up to 4) and the question'); if(globalThis.__realNow) Date.now=globalThis.__realNow;
     ok(typeof m[0].content==='string'&&m[0].content==='old'&&!JSON.stringify(m).includes('evil.example'),'older photos and web links are not sent'); }
   { db.prepare("DELETE FROM ai_usage").run();
     const sys='SKILL START '+'x'.repeat(30000)+' LANGUAGE RULE END';

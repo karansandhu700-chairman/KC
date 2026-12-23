@@ -132,7 +132,10 @@ class LM extends HTMLElement{
 
   connectedCallback(){
     this._alive=true;
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(this._alive)this._boot()}));
+    /* Four small GPU programs: start them once the page has settled, never while someone is waiting for it */
+    const go=()=>{if(this._alive&&!this._gl)this._boot()};
+    const soon=()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:2500}):setTimeout(go,500);
+    if(document.readyState==='complete')soon();else addEventListener('load',soon,{once:true});
   }
 
   disconnectedCallback(){
@@ -171,7 +174,8 @@ class LM extends HTMLElement{
 
     this._sample();
 
-    /* Any interaction wakes the animation; it stops again after 10 s of stillness so an idle page costs nothing */
+    /* The metal moves only under a finger or a mouse and settles in under a second. It used to run for 10 s after every
+       touch, on all four cards, which kept phones busy exactly while people were typing */
     const wake=()=>{this._idleAt=performance.now();if(!this._raf)this._tick(0)};
     ['pointerenter','pointermove','pointerdown'].forEach(ev=>this.addEventListener(ev,wake,{passive:true}));
     this.addEventListener('pointerenter',()=>this._ht=1);
@@ -283,7 +287,7 @@ class LM extends HTMLElement{
   _tick(t){
     if(!this._alive)return;
     if(!this._vis&&this._h<.01&&this._a<.01){this._raf=0;return}
-    if(!this._ht&&!this._at&&this._h<.01&&this._a<.01&&performance.now()-(this._idleAt||0)>10000){this._raf=0;return}
+    if(!this._ht&&!this._at&&this._h<.01&&this._a<.01&&performance.now()-(this._idleAt||0)>600){this._raf=0;return}
     this._raf=requestAnimationFrame(t=>this._tick(t));
 
     this._h+=(this._ht-this._h)*.1;

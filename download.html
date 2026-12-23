@@ -4,64 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="canonical" href="https://kc-app.pages.dev/download.html">
-<title>Get KC on Android, iPhone and the web</title>
-<meta name="description" content="Download KC for Android, add it to your iPhone home screen, or use it in any browser. One app: chat with AI, make PDF, Word and Excel files, build websites and code from your phone.">
+<title>Install KC free on Android, iPhone and computer</title>
+<meta name="description" content="Install KC free, straight from its own site. No app store and no card. Chat with AI, make PDF, Word and Excel files, and build websites from your phone.">
+<meta name="theme-color" content="#cda650">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
+@font-face{font-family:"Bricolage Grotesque";src:url("fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;color:#15121f;background:#faf9fe;-webkit-font-smoothing:antialiased}
-header{text-align:center;padding:56px 22px 34px;background:radial-gradient(120% 90% at 50% 0,#e9dcff 0,#faf9fe 72%)}
-header img{width:88px;height:88px;border-radius:22px;box-shadow:0 12px 36px rgba(110,60,220,.3)}
-h1{font-size:clamp(30px,7vw,44px);line-height:1.08;letter-spacing:-.03em;margin:18px 0 10px}
-.sub{color:#5d5870;font-size:17px;max-width:520px;margin:0 auto}
-main{max-width:640px;margin:0 auto;padding:6px 18px 60px}
-.card{background:#fff;border:1px solid #ebe6f6;border-radius:20px;padding:22px;margin:14px 0;box-shadow:0 2px 10px rgba(40,20,90,.04)}
-.card h2{font-size:21px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.card p,.card li{color:#4c475e}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;border-radius:999px;padding:14px 24px;margin-top:14px;background:#15121f;color:#fff}
-.btn.alt{background:#efeaff;color:#2a1a66}
-ol{padding-left:22px;margin-top:8px}
-li{margin:6px 0}
-.note{font-size:13px;color:#7a7590;margin-top:12px}
-code{font-size:11.5px;word-break:break-all;background:#f3f0fb;padding:2px 5px;border-radius:5px}
-.feat{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
-.feat span{background:#fff;border:1px solid #e4def4;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600}
+body{font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#f1ebdd;background:#0f1115}
+.top{background:#cda650;color:#14110a;padding:max(22px,env(safe-area-inset-top)) 22px 34px}
+.in{max-width:680px;margin:0 auto}
+.brand{display:flex;align-items:center;font:700 20px/1 "Bricolage Grotesque",system-ui,sans-serif;color:inherit;text-decoration:none}
+.brand i{width:36px;height:36px;margin-right:9px;background:#14110a;-webkit-mask:url(kc-mark-192.png) center/contain no-repeat;mask:url(kc-mark-192.png) center/contain no-repeat}
+h1{font:700 clamp(32px,7.4vw,54px)/1.05 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.03em;margin:34px 0 12px;text-wrap:balance}
+.top p{font-size:18px;max-width:34em}
+.btn{display:inline-block;font:inherit;font-weight:700;text-decoration:none;border:0;border-radius:8px;padding:14px 24px;margin-top:20px;background:#14110a;color:#f1ebdd;cursor:pointer}
+[hidden]{display:none!important}
+main{display:flex;flex-direction:column;max-width:680px;margin:0 auto;padding:10px 22px 60px}
+section{padding:28px 0;border-bottom:1px solid #2a2c32}
+main.ios #iphone,main.pc #web{order:-1}
+h2{font:700 24px/1.2 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.015em;margin-bottom:8px}
+main p,main li{color:#c9c2b1}
+ol{padding-left:24px;margin-top:10px}
+li{margin:7px 0;padding-left:4px}
+b{color:#f1ebdd}
+a{color:#e3c987}
+details{margin-top:18px}
+summary{cursor:pointer;color:#e3c987;padding:8px 0}
+details p{margin-top:8px;font-size:15.5px}
+code{font-size:12.5px;word-break:break-all}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.top :focus-visible{outline-color:#14110a}
 </style>
 </head>
 <body>
-<header>
-  <img src="icon-512.png" alt="KC">
-  <h1>Get KC everywhere</h1>
-  <p class="sub">The same KC on your Android phone, your iPhone and any computer. Chat with AI, make real files, build websites and write code from your phone.</p>
-  <div class="feat"><span>55 AI providers</span><span>PDF · Word · Excel</span><span>Resume builder</span><span>Code &amp; websites</span><span>14 languages</span><span>Works offline</span></div>
-</header>
-<main>
-  <section class="card" id="android">
-    <h2>🤖 Android</h2>
-    <p>Install the KC app directly. It opens KC in Chrome's app mode, so everything works exactly as on the website.</p>
-    <a class="btn" href="download/KC.apk" download>Download KC for Android</a>
-    <ol class="note">
-      <li>Open the downloaded file <b>KC.apk</b>.</li>
-      <li>If Android asks, allow installing apps from your browser (Settings → Install unknown apps), then tap <b>Install</b>.</li>
-    </ol>
-    <p class="note">Version 1.1 · 0.5 MB · Android 6 or newer, with Chrome installed. SHA-256: <code>de50c2479219bce02f5305482481609d35bad6b1a03c909bf59f577412602dbe</code></p>
-  </section>
-  <section class="card" id="iphone">
-    <h2>🍎 iPhone and iPad</h2>
-    <p>Add KC to your home screen. It opens full screen like an app, works offline, and keeps your chats on your phone.</p>
+<header class="top"><div class="in">
+  <a class="brand" href="./"><i aria-hidden="true"></i>KC</a>
+  <h1>Install KC free. No app store, no card.</h1>
+  <p>KC installs from its own site and opens full screen from its icon, like any other app. Your chats stay on your phone.</p>
+  <button class="btn" id="go" type="button" hidden>Install KC</button>
+  <p id="done" role="status" hidden><b style="color:inherit">KC is installed.</b> Look for its icon on your home screen.</p>
+</div></header>
+<main id="m">
+  <section id="android">
+    <h2>Android phone</h2>
     <ol>
-      <li>Open <b>kc-app.pages.dev</b> in <b>Safari</b>.</li>
-      <li>Tap the <b>Share</b> button (the square with an arrow).</li>
-      <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+      <li>Open <a href="./">KC</a> in <b>Chrome</b>.</li>
+      <li>Tap the <b>⋮</b> menu at the top right.</li>
+      <li>Tap <b>Add to Home screen</b>, then <b>Install</b>.</li>
     </ol>
-    <a class="btn alt" href="https://kc-app.pages.dev/?source=ios">Open KC in Safari</a>
+    <details><summary>Use the app file (APK)</summary>
+      <p><a href="download/KC.apk" download>Download KC.apk</a> (version 1.1, 0.5 MB, Android 6 or newer with Chrome). Android asks you to allow installs from your browser first.</p>
+      <p>Google now stops app files like this one on new installs in Brazil, Indonesia, Singapore and Thailand, and plans the same everywhere in 2027. The three steps above work in every country.</p>
+      <p>SHA-256: <code>de50c2479219bce02f5305482481609d35bad6b1a03c909bf59f577412602dbe</code></p>
+    </details>
   </section>
-  <section class="card" id="web">
-    <h2>💻 Any computer</h2>
-    <p>Open KC in Chrome, Edge, Safari or Firefox. Nothing to install. In Chrome or Edge you can also install it from the address bar.</p>
-    <a class="btn alt" href="https://kc-app.pages.dev/">Open KC</a>
+  <section id="iphone">
+    <h2>iPhone and iPad</h2>
+    <ol>
+      <li>Open <a href="./">KC</a> in <b>Safari</b>.</li>
+      <li>Tap <b>Share</b>, the square with an arrow. If you don't see it, open the menu beside the web address first.</li>
+      <li>Scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+    </ol>
+  </section>
+  <section id="web">
+    <h2>Computer</h2>
+    <p>Open <a href="./">KC</a> in any browser. In Chrome or Edge, the install button at the right end of the address bar puts KC on your desktop.</p>
   </section>
 </main>
+<script>
+(function(){
+  var ua=navigator.userAgent, m=document.getElementById("m"), go=document.getElementById("go"), evt=null;
+  if(/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1)) m.className="ios"; else if(!/Android/.test(ua)) m.className="pc";
+  window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); evt=e; go.hidden=false; });
+  window.addEventListener("appinstalled",function(){ go.hidden=true; document.getElementById("done").hidden=false; });
+  go.onclick=function(){ if(!evt) return; evt.prompt(); evt=null; go.hidden=true; };
+})();
+</script>
 </body>
 </html>

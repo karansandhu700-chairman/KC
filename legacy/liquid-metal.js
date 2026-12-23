@@ -128,9 +128,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;di
     }
     connectedCallback() {
       this._alive = true;
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (this._alive) this._boot();
-      }));
+      const go = () => {
+        if (this._alive && !this._gl) this._boot();
+      };
+      const soon = () => window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 500);
+      if (document.readyState === "complete") soon();
+      else addEventListener("load", soon, { once: true });
     }
     disconnectedCallback() {
       this._alive = false;
@@ -302,7 +305,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;di
         this._raf = 0;
         return;
       }
-      if (!this._ht && !this._at && this._h < 0.01 && this._a < 0.01 && performance.now() - (this._idleAt || 0) > 1e4) {
+      if (!this._ht && !this._at && this._h < 0.01 && this._a < 0.01 && performance.now() - (this._idleAt || 0) > 600) {
         this._raf = 0;
         return;
       }

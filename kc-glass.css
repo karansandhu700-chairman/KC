@@ -104,7 +104,8 @@ html:is([data-bg],:not([data-bg])) body .composer .box:focus-within{box-shadow:v
 .side .sfoot .newpill,.side .sfoot .avatar{display:none!important}
 .kc-profile{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:16px;border:1px solid var(--kc-edge);background:var(--kc-glass);text-align:left;color:var(--kc-ink)}
 .kc-profile .kc-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 var(--kc-display);color:#fff;background:linear-gradient(135deg,var(--kc-indigo),var(--kc-teal));flex:none}
-.kc-profile span{flex:1;min-width:0}.kc-profile b{display:block;font-size:14px}.kc-profile small{display:block;color:var(--kc-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-profile span{flex:1;min-width:0}.kc-profile b{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}/* no clipping here: an iPhone once drew only the top half of this line. A long email wraps instead */
+.kc-profile small{display:block;color:var(--kc-muted);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 .kc-profile svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;opacity:.7}
 .scrim{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 

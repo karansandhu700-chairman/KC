@@ -20,7 +20,7 @@ document.head.appendChild(css);
 function tidy(){
   const code=$("#agentBtn"), want=window.kcI18n?window.kcI18n.t("Code"):"Code"; if(code&&code.textContent!==want) code.textContent=want; /* in the screen language, or this and i18n.js fight forever */
   /* any section button a later script adds to the sidebar is hidden the same way */
-  document.querySelectorAll(".snav .navitem").forEach(b=>{ if(!["quickSettings","archiveView","accountNav"].includes(b.id)) b.style.display="none"; });
+  document.querySelectorAll(".snav .navitem").forEach(b=>{ if(!["quickSettings","archiveView","accountNav","installNav"].includes(b.id)) b.style.display="none"; });
 }
 
 /* Earn is the owner's own business desk, not a feature for people using KC.

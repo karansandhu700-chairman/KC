@@ -10,7 +10,7 @@
     }
   };
   const E = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const orb = (cls = "") => `<span class="kc-orb ${cls}" aria-hidden="true"><img src="kc-mark.png" alt="" width="64" height="64" draggable="false"></span>`;
+  const orb = (cls = "") => `<span class="kc-orb ${cls}" aria-hidden="true"><img src="kc-mark-192.png" alt="" width="64" height="64" draggable="false"></span>`;
   function account() {
     try {
       return JSON.parse(localStorage.getItem("kc-account-v1") || "null") || {};
@@ -131,12 +131,14 @@
       });
       top.insertBefore(b, top.firstChild);
     }
-    const foot = document.querySelector("#side .sfoot");
+    const foot = document.querySelector("#side .sfoot"), old = foot && foot.querySelector(".kc-profile"), a = account(), who = JSON.stringify([a.name, a.email]);
+    if (old && old.dataset.who !== who) old.remove();
     if (foot && !foot.querySelector(".kc-profile")) {
-      const a = account(), n = firstName() || tr("Your account"), ini = (n[0] || "K").toUpperCase();
+      const n = firstName() || tr("Your account"), ini = (n[0] || "K").toUpperCase();
       const b = document.createElement("button");
       b.type = "button";
       b.className = "kc-profile";
+      b.dataset.who = who;
       b.innerHTML = `<i class="kc-av" style="font-style:normal">${E(ini)}</i><span><b>${E(n)}</b><small>${E(a.email || tr("Settings and AI providers"))}</small></span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`;
       b.setAttribute("aria-label", tr("Settings and AI providers"));
       b.addEventListener("click", () => {
@@ -179,6 +181,7 @@
     }).observe(document.getElementById("thread") || document.body, { childList: true, subtree: true });
     const ch = document.getElementById("chats");
     if (ch) new MutationObserver(labels).observe(ch, { childList: true, subtree: true });
+    addEventListener("kc-account", pass);
     pass();
   }
   const tt = (x) => {
