@@ -416,6 +416,25 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Messages":"メッセージ",
 "Files":"ファイル",
 "Images":"画像",
-"Your Pro trial has ended. KC stays free, with daily limits.":"Pro のお試しは終了しました。KC は1日の上限付きで無料で使えます。"
+"Your Pro trial has ended. KC stays free, with daily limits.":"Pro のお試しは終了しました。KC は1日の上限付きで無料で使えます。",
+"Make a document":"書類を作る",
+"Quotation, invoice, CV or letter":"見積書、請求書、履歴書、手紙",
+"Make a PDF: ":"PDFを作って: ",
+"Activity":"アクティビティ",
+"Questions this week":"今週の質問",
+"questions this week":"今週の質問",
+"Your work shows up here":"作ったものがここに表示されます",
+"KC is ready":"KC は準備完了です",
+"KC is answering":"KC が回答中です",
+"Files made":"作成したファイル",
+"Images made":"作成した画像",
+"Typical answer time":"通常の回答時間",
+"Questions per day":"1日ごとの質問数",
+"Who answered":"回答したAI",
+"Latest files":"最近のファイル",
+"Ask KC something. Your questions, files and images are counted here.":"KC に何か聞いてみてください。質問、ファイル、画像がここで集計されます。",
+"Ask KC":"KC に聞く",
+"Counted on this device from your saved chats. The counts are not sent anywhere.":"この端末に保存されたチャットから集計しています。数字はどこにも送信されません。",
+"Still working on it":"まだ作業中です"
 };
 if(window.kcI18n)kcI18n.ready("ja");

@@ -416,6 +416,25 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Messages":"Mesajlar",
 "Files":"Dosyalar",
 "Images":"Görseller",
-"Your Pro trial has ended. KC stays free, with daily limits.":"Pro denemen bitti. KC günlük sınırlarla ücretsiz kalır."
+"Your Pro trial has ended. KC stays free, with daily limits.":"Pro denemen bitti. KC günlük sınırlarla ücretsiz kalır.",
+"Make a document":"Belge oluştur",
+"Quotation, invoice, CV or letter":"Teklif, fatura, CV veya mektup",
+"Make a PDF: ":"Bir PDF oluştur: ",
+"Activity":"Etkinlik",
+"Questions this week":"Bu haftaki sorular",
+"questions this week":"soru bu hafta",
+"Your work shows up here":"Çalışmalarınız burada görünür",
+"KC is ready":"KC hazır",
+"KC is answering":"KC yanıtlıyor",
+"Files made":"Oluşturulan dosyalar",
+"Images made":"Oluşturulan görseller",
+"Typical answer time":"Olağan yanıt süresi",
+"Questions per day":"Günlük sorular",
+"Who answered":"Kim yanıtladı",
+"Latest files":"Son dosyalar",
+"Ask KC something. Your questions, files and images are counted here.":"KC'ye bir şey sorun. Sorularınız, dosyalarınız ve görselleriniz burada sayılır.",
+"Ask KC":"KC'ye sor",
+"Counted on this device from your saved chats. The counts are not sent anywhere.":"Bu cihazdaki kayıtlı sohbetlerinizden sayıldı. Sayılar hiçbir yere gönderilmez.",
+"Still working on it":"Hâlâ üzerinde çalışıyor"
 };
 if(window.kcI18n)kcI18n.ready("tr");

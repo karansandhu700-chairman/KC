@@ -1,0 +1,252 @@
+/* KC design (Dec 2026): brass, graphite and paper. The sign-in screen's look, carried through the whole app.
+   Loaded last. Three rules: brass is a solid surface, never a glow; controls are flat with one hairline; the finished file is always shown as paper.
+   Tokens and reasons: docs/DESIGN.md. Remove the <link> to go back. */
+:root{
+  --kd-gold:#cda650; --kd-gold-press:#b98f38; --kd-ink:#14110a; --kd-ease:cubic-bezier(.22,1,.36,1);
+  /* paper-white theme ("Platinum Light" in Settings) */
+  --kd-ground:#f6f5f2; --kd-plate:#fff; --kd-raise:#fff; --kd-text:#17161a; --kd-soft:#65625a; --kd-line:#dfdcd4; --kd-rule:#c4c0b5; --kd-hover:#edebe5; --kd-mark:#80601a; --kd-bar:#a47a22;
+  --z-gold:var(--kd-gold); --z-gold-hi:#dab765; --z-gold-lo:var(--kd-mark);
+  --kc-mist:var(--kd-ground); --kc-ink:var(--kd-text); --kc-muted:var(--kd-soft);
+  --kc-glass:var(--kd-plate); --kc-glass-strong:var(--kd-raise); --kc-edge:var(--kd-line); --kc-edge-soft:var(--kd-line); --kc-shadow:none; --kc-aurora:none;
+  --kc-indigo:var(--kd-mark); --kc-teal:var(--kd-gold); --kc-saffron:var(--kd-gold);
+  --lx-r-sm:6px; --lx-r:10px; --lx-r-lg:14px; --lx-gold-grad:var(--kd-gold); --lx-glass:var(--kd-plate); --lx-glass-hi:var(--kd-hover); --lx-edge:var(--kd-line); --lx-edge-hi:var(--kd-rule); --lx-shadow:none;
+}
+html:not([data-light]){
+  --kd-ground:#0f1115; --kd-plate:#17191e; --kd-raise:#1c1f25; --kd-text:#f1ebdd; --kd-soft:#a9a392; --kd-line:#282b31; --kd-rule:#3b3d42; --kd-hover:#1f2228; --kd-mark:#e3c987; --kd-bar:#cda650;
+  --kc-mist:var(--kd-ground); --kc-ink:var(--kd-text); --kc-muted:var(--kd-soft);
+  --kc-glass:var(--kd-plate); --kc-glass-strong:var(--kd-raise); --kc-edge:var(--kd-line); --kc-edge-soft:var(--kd-line); --kc-shadow:none; --kc-indigo:var(--kd-mark); --kc-teal:var(--kd-gold); --kc-saffron:var(--kd-gold);
+  --lx-glass:var(--kd-plate); --lx-glass-hi:var(--kd-hover); --lx-edge:var(--kd-line); --lx-edge-hi:var(--kd-rule); --lx-shadow:none;
+  --bg:#0f1115; --bg2:#14161b; --panel:#17191e; --raise:#1c1f25; --raise2:#1f2228; --bubble:#1f2228; --text:#f1ebdd; --muted:#a9a392; --line:#282b31; --hover:#1f2228; --sidebg:#121418; --sheet:#121418;
+}
+html[data-light],html[data-light][data-bg="platinum"]{--bg:var(--kd-ground);--text:var(--kd-text);--muted:var(--kd-soft);--line:var(--kd-line);--hover:var(--kd-hover);--panel:#fff;--sidebg:#f0eee9;--sheet:var(--kd-ground);--accent:#17161a;--accentText:#fff}
+html:root body::before{display:none!important}
+
+/* ---------- header: plain icons, one sliding choice ---------- */
+html:root body .main > header{background:var(--kd-ground)!important;border:0!important;box-shadow:none!important;transition:background-color .2s ease}
+html:root body .main > header .gbtn,html:root body header .gbtn{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:8px!important;color:var(--kd-text)}
+@media (hover:hover){html:root body .main > header .gbtn:hover{background:var(--kd-hover)!important}}
+html:root body .main > header .gbtn:active{background:var(--kd-hover)!important}
+html:root body .seg2{background:var(--kd-plate)!important;border:1px solid var(--kd-line)!important;box-shadow:none!important;border-radius:9px!important;padding:3px!important}
+html:root body .seg2 button{border-radius:6px!important}
+html:root body .seg2#kcCodeSeg button#aTitleBtn{padding:7px 14px!important;font-size:14px!important;min-width:0;flex:none;display:block}#kcCodeSeg #aTitleBtn svg{display:none}
+html:root body .seg2 button.on{background:var(--kd-gold)!important;color:var(--kd-ink)!important;box-shadow:none!important;font-weight:650}
+html:root body .kc-orb{filter:none!important}
+#kcTempBtn.on{background:var(--kd-gold)!important;color:var(--kd-ink)!important}
+
+@media (max-width:374px){html:root body .main > header{grid-template-columns:auto minmax(0,1fr) auto!important}html:root body .main > header .kc-orb{display:none!important}} /* small phones: the mark made a fourth item and pushed the icons onto a second row */
+
+/* the start screen: the brass runs from the header into the greeting, one surface */
+html:root body.kc-home .main > header{background:var(--kd-gold)!important}
+html:root body.kc-home .main > header .gbtn{color:var(--kd-ink)!important}
+html:root body.kc-home .main > header .gbtn svg{stroke:var(--kd-ink)}
+@media (hover:hover){html:root body.kc-home .main > header .gbtn:hover{background:rgba(20,17,10,.1)!important}}
+html:root body.kc-home .main > header .gbtn:active{background:rgba(20,17,10,.14)!important}
+html:root body.kc-home .main > header .seg2{background:transparent!important;border-color:rgba(20,17,10,.38)!important}
+html:root body.kc-home .main > header .seg2 button{color:var(--kd-ink)!important}
+html:root body.kc-home .main > header .seg2 button.on{background:var(--kd-ink)!important;color:#f1ebdd!important}
+
+html:root body.kc-home .main > header .kc-orb{visibility:visible!important}
+html:root body.kc-home .main > header .kc-orb img{filter:brightness(0);opacity:.86} /* stamped in ink on the brass */
+@media (min-width:760px){html:root body .main > header{grid-template-columns:auto minmax(0,1fr) auto!important}html:root body .main > header .kc-orb{display:none!important}} /* the side menu already shows the mark */
+
+/* ---------- start screen ---------- */
+html:root body.kc-home #thread{padding-top:0!important}
+html:root body #thread .empty.kd-home{display:block!important;padding:0 0 20px!important;margin:0!important;max-width:none!important;width:100%!important;min-height:0!important;text-align:start}
+.kd-plate{position:relative;overflow:hidden;background:var(--kd-gold);color:var(--kd-ink);isolation:isolate}
+.kd-metal{position:absolute;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block;opacity:0;transition:opacity .5s ease}.kd-metal.on{opacity:1}
+.kd-home .kd-plate{padding:14px 20px 20px}
+.kd-home .kd-plate .hello,.kd-home .sugg,.kd-home .kd-week{max-width:760px;margin-inline:auto!important}
+.kd-mark{display:none;position:absolute;right:-14px;bottom:-26px;width:132px;height:132px;z-index:-1;filter:brightness(0);opacity:.1}
+html:root body .kd-home .hello{display:block!important;padding:0!important;text-align:start!important}
+html:root body .kd-home .hello h1{margin:0!important;max-width:14ch;color:var(--kd-ink)!important;font:600 clamp(32px,8.8vw,46px)/1.02 var(--kc-display)!important;letter-spacing:-.035em!important;text-align:start!important;overflow-wrap:anywhere}
+html:root body .kd-home .kc-sub{margin:8px 0 0!important;color:rgba(20,17,10,.82)!important;font-size:16px!important;text-align:start!important}
+html:root body .kd-home .sugg{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;width:auto!important;padding:12px 12px 0!important;margin-block:0!important;box-sizing:border-box}
+html:root body .kd-home .kd-tile{position:relative;display:flex!important;flex-direction:column;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;overflow:hidden;min-height:112px;padding:13px 14px!important;border:1px solid var(--kd-line)!important;border-radius:10px!important;background:var(--kd-plate)!important;color:var(--kd-text)!important;text-align:start;font:inherit;transform:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .16s ease,background-color .16s ease}
+.kd-tile > span{position:relative;z-index:1;display:block}
+.kd-tile b{display:block;font-size:15px;line-height:1.25;font-weight:650;letter-spacing:-.01em}
+.kd-tile small{display:block;margin-top:3px;font-size:13px;line-height:1.3;color:var(--kd-soft)}
+.kd-paper{position:absolute;right:12px;bottom:-24px;width:76px;font-style:normal;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35));transition:transform .32s var(--kd-ease)}
+.kd-paper svg{direction:ltr;display:block;width:100%!important;height:auto!important;stroke:none;color:inherit}
+html:root body .kd-tile .kd-paper svg{width:100%!important;height:auto!important;fill:none;stroke:none;stroke-width:1}
+html[data-light] .kd-paper{filter:drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 1px 5px rgba(60,45,10,.28))}
+html:root body .kd-home .kd-tile[data-kcq=file]{grid-column:1/-1;min-height:86px;padding-right:132px!important}
+.kd-tile b,.kd-tile small{overflow-wrap:break-word;hyphens:auto}
+.kd-tile[data-kcq=file] .kd-paper{width:104px;bottom:auto;top:14px;right:16px}
+.kd-tile[data-kcq=file] b{font-size:17px}
+@media (hover:hover){html:root body .kd-tile:hover{border-color:var(--kd-rule)!important;background:var(--kd-raise)!important}.kd-tile:hover .kd-paper{transform:translateY(-9px)}}
+html:root body .kd-tile:active{background:var(--kd-hover)!important;border-color:var(--kd-gold)!important}.kd-tile:active .kd-paper{transform:translateY(-9px)}
+.kd-week{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);min-height:48px;margin-top:8px!important;padding:8px 12px 8px 14px;box-sizing:border-box;border:0;border-radius:10px;background:transparent;color:var(--kd-text);font:inherit;font-size:14px;text-align:start;cursor:pointer}
+.kd-week b{font-variant-numeric:tabular-nums;font-size:16px}.kd-week > span:not(.kd-spark){flex:1;color:var(--kd-soft)}
+.kd-week svg{width:18px;height:18px;fill:none;stroke:var(--kd-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[dir=rtl] .kd-week svg{transform:scaleX(-1)}
+.kd-spark{display:flex;align-items:flex-end;gap:2px;height:22px}.kd-spark i{width:3px;border-radius:1px;background:var(--kd-bar)}.kd-spark i.z{background:var(--kd-rule)}
+@media (hover:hover){.kd-week:hover{background:var(--kd-plate)}}
+html:root body .kd-home .kc-langbar{margin:8px 12px 0!important;align-items:flex-start!important}
+html:root body .kd-home .kc-langbtn{border-radius:8px!important}
+@media (min-width:760px){
+  .kd-home .kd-plate{padding:34px 24px 38px}
+  .kd-mark{display:block;width:230px;height:230px;bottom:-52px;right:3%}
+  html:root body .kd-home .hello h1{max-width:20ch}
+  html:root body .kd-home .sugg{grid-template-columns:1.25fr 1fr 1fr;gap:10px!important;padding:18px 0 0!important}
+  html:root body .kd-home .kd-tile[data-kcq=file]{grid-column:1;grid-row:1/3;padding:18px!important}
+  .kd-tile[data-kcq=file] .kd-paper{top:auto;bottom:-16px;right:22px;width:152px}
+  html:root body .kd-home .kd-tile{min-height:136px}
+  .kd-paper{width:92px;bottom:-28px}
+  .kd-week{width:100%;margin-top:10px!important}
+  html:root body #thread .empty.kd-home{position:relative}
+  html:root body .kd-home .kc-langbar{position:absolute;z-index:2;top:36px;right:max(24px,calc((100% - 760px)/2));margin:0!important}
+  html[dir=rtl]:root body .kd-home .kc-langbar{right:auto;left:max(24px,calc((100% - 760px)/2))}
+  html:root body .kd-home .kc-langbtn{background:transparent!important;border-color:rgba(20,17,10,.4)!important;color:var(--kd-ink)!important}
+}
+html[dir=rtl] .kd-paper,html[dir=rtl] .kd-tile[data-kcq=file] .kd-paper{right:auto;left:14px}html[dir=rtl] .kd-mark{right:auto;left:-14px}
+@media (max-width:759px){html[dir=rtl]:root body .kd-home .kd-tile[data-kcq=file]{padding-right:14px!important;padding-left:132px!important}}
+@media (min-width:760px) and (max-width:840px){html:root body .kd-home .sugg,.kd-home .kd-week{margin-inline:20px!important;width:auto}}
+
+/* ---------- conversation ---------- */
+html:root body .msg.user .b{background:var(--kd-raise)!important;border:0!important;border-radius:12px 12px 3px 12px!important;box-shadow:none!important;color:var(--kd-text)!important}
+html[data-light]:root body .msg.user .b{background:#e9e6de!important}
+html:root body .msg.ai .b :is(h1,h2,h3){font-family:var(--kc-display);font-weight:600;letter-spacing:-.02em;line-height:1.2}
+html:root body .msg.ai .b table{border-collapse:collapse;border:0;font-variant-numeric:tabular-nums}
+html:root body .msg.ai .b th{padding:7px 12px 7px 0;border:0;border-bottom:1.5px solid var(--kd-text);background:none;text-align:start;font-weight:650}
+html:root body .msg.ai .b td{padding:8px 12px 8px 0;border:0;border-bottom:1px solid var(--kd-line);background:none}
+/* code always sits on graphite: its colours are made for a dark ground */
+html[data-light]:root body .b pre{background:#17191e;border-color:#17191e;color:#f1ebdd}html[data-light]:root body .b pre .ph{color:#a9a392;border-color:#2e3138;background:#1c1f25}html[data-light]:root body .b pre :is(.ph button,.cp){color:#f1ebdd}
+html:root body .msg .acts button{border-radius:7px!important}
+html:root body .msg .err{border-radius:10px!important;background:var(--kd-plate)!important;border:1px solid var(--kd-rule)!important}
+html:root body .msg .fixit{border-radius:10px!important}
+html:root body .msg .fixit .btn,html:root body .msg .aschat,html:root body .btn.filedl{border-radius:8px!important;background:var(--kd-raise)!important;color:var(--kd-text)!important;border:1px solid var(--kd-rule)!important;box-shadow:none!important}
+html:root body .msg .fixit .btn[data-regen],html:root body .msg .fixit .btn[data-kcsignup],html:root body .msg .fixit.kc-puter .btn[data-kcputer],html:root body .btn.filedl{background:var(--kd-gold)!important;color:var(--kd-ink)!important;border-color:transparent!important}
+
+/* thinking: the brass orb and one line of words (words swap after Transitions.dev) */
+html:root body .kd-think{display:inline-flex!important;align-items:center;gap:10px;color:var(--kd-soft);background:none!important;-webkit-text-fill-color:currentColor;animation:none!important}
+.kd-think::before,.kd-think::after{content:none!important}
+.kd-think canvas{flex:none}
+html[data-light] .kd-think canvas{filter:brightness(.62) saturate(1.2)}
+.kd-say,.kd-live{display:inline-block;transition:transform .15s ease-in-out,filter .15s ease-in-out,opacity .15s ease-in-out}
+.kd-say.is-exit,.kd-live.is-exit{transform:translateY(-4px);filter:blur(2px);opacity:0}
+.kd-say.is-enter,.kd-live.is-enter{transform:translateY(4px);filter:blur(2px);opacity:0;transition:none}
+
+/* ---------- message box ---------- */
+html:root body .composer{background:var(--kd-ground)!important}
+html:root body .composer .box{background:var(--kd-plate)!important;border:1px solid var(--kd-rule)!important;border-radius:14px!important;box-shadow:none!important}
+html:root body .composer .box:focus-within{border-color:var(--kd-gold)!important;box-shadow:none!important}
+html:root body .composer .box::after{display:none!important}
+html:root body .composer .box .round,html:root body .composer .box .iconbtn{border-radius:9px!important}
+html:root[data-bg] body #voiceBtn,html:root[data-bg] body #sendBtn:not([disabled]),html:root body #voiceBtn,html:root body #sendBtn:not([disabled]),html:root body #agent .asend:not([disabled]){background:var(--kd-gold)!important;color:var(--kd-ink)!important;border-radius:9px!important;box-shadow:none!important;animation:none!important}
+html:root body #voiceBtn::before,html:root body #sendBtn::before,html:root body #agent .asend::before{display:none!important}
+html:root body #voiceBtn:active,html:root body #sendBtn:not([disabled]):active,html:root body #agent .asend:active{background:var(--kd-gold-press)!important}
+/* while KC works, one light runs round the edge (idea: border-beam by Jakub Antalik, MIT; this is KC's own CSS) */
+@property --kd-a{syntax:"<angle>";initial-value:0deg;inherits:false}
+html:root body .composer .box.busy{position:relative;border-color:transparent!important}
+html:root body .composer .box.busy::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--kd-a),var(--kd-rule) 0 62%,var(--kd-gold) 84%,#f3dfae 92%,var(--kd-rule) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#cookieBanner{border-radius:10px!important;background:var(--kd-plate)!important;border-color:var(--kd-line)!important}
+
+/* ---------- menu ---------- */
+html:root body .side{background:var(--sidebg)!important;border-inline-end:1px solid var(--kd-line)!important;border-right-color:var(--kd-line)!important}
+html:root body .kc-sidenew{border-radius:9px;background:var(--kd-gold);border:0;color:var(--kd-ink);box-shadow:none;padding:12px 14px}
+html:root body .kc-sidenew .kc-orb{width:22px;height:22px}.kc-sidenew .kc-orb img{filter:brightness(0)}
+html:root body .side .snav .navitem{border-radius:8px!important}
+html:root body .side .snav .navitem svg{color:var(--kd-mark)}
+html:root body .kc-profile{border-radius:9px;background:transparent;border:1px solid var(--kd-line)}
+html:root body .kc-profile .kc-av,html:root body .lx-av{background:var(--kd-gold)!important;color:var(--kd-ink)!important;border-radius:8px;box-shadow:none;font-weight:600!important}
+.scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-light]:root .scrim,html[data-light]:root .sheet{background:rgba(20,17,10,.42)}
+
+/* ---------- pop-up menus (open and close after Transitions.dev, menu dropdown) ---------- */
+html:root body .popm{border-radius:12px!important;background:var(--kd-raise)!important;border:1px solid var(--kd-rule)!important;box-shadow:0 18px 44px -14px rgba(0,0,0,.6)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-light]:root body .popm{box-shadow:0 14px 34px -12px rgba(60,45,10,.35)!important}
+html:root body .popm button{border-radius:8px!important}
+html:root body .popm button.on{background:color-mix(in srgb,var(--kd-gold) 16%,transparent)!important}
+@media (prefers-reduced-motion:no-preference){
+  html:root body .popm{transform-origin:bottom;animation:kdMenu .25s var(--kd-ease)}
+  @keyframes kdMenu{from{opacity:0;transform:scale(.97)}}
+  html:root body .composer .box.busy::before{animation:kdBeam 2.4s linear infinite}
+  @keyframes kdBeam{to{--kd-a:360deg}}
+  .kd-num i{animation:kdPop .5s cubic-bezier(.34,1.45,.64,1) both}
+  @keyframes kdPop{from{transform:translateY(8px);filter:blur(2px);opacity:0}}
+  .kd-chart .grow{animation:kdGrow .55s var(--kd-ease) both}
+  @keyframes kdGrow{from{transform:scaleY(0)}}
+}
+
+/* ---------- settings, plans, help and every other sheet ---------- */
+html:root body .sheet .card,html:root body #settings.sheet .card,html:root body #agent.sheet .card,html:root body #agent #aHomeV{background:var(--sheet)!important;background-image:none!important}
+html:root body .sheet .sgrp,html:root body #settings .sgrp{background:var(--kd-plate)!important;border:1px solid var(--kd-line)!important;border-radius:10px!important;box-shadow:none!important}
+html:root body #settings .sgrp .srow .sic{width:24px;height:24px;background:none;border:0;border-radius:0;color:var(--kd-mark)}
+html:root body .sheet .seg{position:relative;border-radius:9px!important;padding:3px;background:var(--kd-ground)!important;border:1px solid var(--kd-line)!important}
+html:root body .sheet .seg button{position:relative;z-index:1;border-radius:6px!important}
+html:root body .sheet .seg button.on{background:var(--kd-raise)!important;color:var(--kd-text)!important;box-shadow:inset 0 0 0 1px var(--kd-rule)!important}
+html:root body .sheet .seg.kd-slide button.on,html:root body .seg2.kd-slide button.on{background:transparent!important;box-shadow:none!important}
+.kd-pill{position:absolute;z-index:0;top:0;left:0;border-radius:6px;pointer-events:none}
+.lx-hero::before,.lx-tile::after{display:none!important}
+html:root body .lx-tile > i{width:auto;height:auto;margin:0 0 6px;border:0;background:none;border-radius:0}
+.lx-tile > i svg{width:22px;height:22px;stroke:var(--kd-mark)}
+.lx-badge{border-radius:6px;letter-spacing:0}.lx-badge.pro{background:var(--kd-gold)}
+html:root body .btn:not(.ghost):not(.danger):not(.filedl){border-radius:8px}
+html:root body .btn.ghost{border-radius:8px}
+#plans .pw-plans button.lift,#plans .pw-plans button.lift:active{transform:none!important}
+#installBanner.lx-toast{border-radius:12px;background:var(--kd-raise);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 18px 44px -14px rgba(0,0,0,.6)}
+#installBanner .lx-ic{background:var(--kd-gold);border-radius:8px}
+
+/* ---------- Code ---------- */
+html:root body #agent .ahempty{text-align:start}
+#agent .ahempty .kc-starters>p{font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--kd-soft)!important}
+html:root body #agent .kc-starters button{box-shadow:none!important;border-radius:10px!important}
+html:root body #agent .apill{border-radius:14px!important;background:var(--kd-plate)!important;border:1px solid var(--kd-rule)!important;box-shadow:none!important}
+html:root body #agent .apill:focus-within{border-color:var(--kd-gold)!important;box-shadow:none!important}
+
+/* ---------- Projects, Scheduled tasks, Apps ---------- */
+:is(#kcTasks,#kcProj,#kcApps,#kcActivity){background:var(--kd-ground)!important;color:var(--kd-text)!important}
+:is(#kcTasks,#kcProj,#kcApps) .ph{border-bottom:1px solid var(--kd-line)!important}
+:is(#kcTasks,#kcProj,#kcApps) .ph b{font-family:var(--kc-display);font-weight:600;letter-spacing:-.02em}
+:is(#kcTasks,#kcProj,#kcApps) :is(.b2,.btn2){border-radius:8px!important;border-color:var(--kd-rule)!important;background:var(--kd-plate)!important;min-height:42px}
+:is(#kcTasks,#kcProj,#kcApps) :is(.b2,.btn2).main,#kcProj .new{background:var(--kd-gold)!important;color:var(--kd-ink)!important;border-color:transparent!important;font-weight:650}
+#kcProj .new{border-radius:8px!important;min-height:46px}
+:is(#kcTasks,#kcApps) .note{background:none!important;color:var(--kd-soft)!important;padding:0 0 4px!important;font-size:14px!important}
+#kcTasks .tk{border-radius:10px!important;background:var(--kd-plate)!important}
+
+/* ---------- Activity ---------- */
+#kcActivity:focus{outline:none}
+#kcActivity{position:fixed;inset:0;z-index:9998;display:flex;flex-direction:column}
+#kcActivity[hidden]{display:none}
+.kd-top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px 20px;background:var(--kd-gold);color:var(--kd-ink)}
+.kd-top b{flex:1;font:600 18px/1.2 var(--kc-display);letter-spacing:-.02em}
+.kd-x{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer}
+.kd-x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (hover:hover){.kd-x:hover{background:rgba(20,17,10,.1)}}
+.kd-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+#kcActivity .kd-plate{display:flex;align-items:center;gap:18px;padding:14px 20px 24px}
+#kcActivity .kd-plate canvas[data-orb]{flex:none;width:96px;height:96px}
+#kcActivity .kd-plate h2{margin:0;font:600 clamp(25px,7vw,40px)/1.05 var(--kc-display);letter-spacing:-.03em}
+#kcActivity .kd-plate p{margin:7px 0 0;font-size:15px;color:rgba(20,17,10,.82)}
+.kd-num,.kd-ltr{direction:ltr;unicode-bidi:isolate}.kd-ltr{display:inline-block}.kd-num{display:inline-flex;font-variant-numeric:tabular-nums}.kd-num i{font-style:normal;display:inline-block}
+.kd-in{max-width:760px;margin:0 auto;padding:0 20px;box-sizing:border-box}
+.kd-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:18px 0;border-bottom:1px solid var(--kd-line)}
+.kd-stats > div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:3px;padding-inline-end:10px}
+.kd-stats dt{font-size:13px;line-height:1.3;color:var(--kd-soft)}
+.kd-stats dd{margin:0;font:600 28px/1.1 var(--kc-display);letter-spacing:-.02em}.kd-stats dd small{font-size:15px;color:var(--kd-soft)}
+.kd-sec{padding:20px 0;border-bottom:1px solid var(--kd-line)}
+.kd-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.kd-sec h3{margin:0;font-size:16px;font-weight:650;letter-spacing:-.01em}
+.kd-read{margin:0;font-size:14px;color:var(--kd-soft)}.kd-read b{color:var(--kd-text);font-variant-numeric:tabular-nums}
+#kcActivity .kd-chart{display:block;width:100%;height:auto;overflow:visible;stroke:none;fill:none}#kcActivity .kd-chart :is(rect,text){stroke:none}
+.kd-chart .g{stroke:var(--kd-line);stroke-width:1;fill:none}.kd-chart .b{stroke:var(--kd-rule);stroke-width:1;fill:none}
+.kd-chart text{font-size:11px;fill:var(--kd-soft);font-variant-numeric:tabular-nums}
+.kd-chart .hit{fill:transparent}.kd-chart .d{cursor:default;outline:none!important}
+.kd-chart .body{fill:url(#kdHatch)}.kd-chart .cap{fill:var(--kd-bar)}
+.kd-chart .on .body{fill:var(--kd-bar)}.kd-chart .on .x{fill:var(--kd-text);font-weight:650}
+.kd-chart .d:focus-visible .hit{stroke:var(--kd-gold);stroke-width:1.5}
+.kd-who,.kd-files{list-style:none;margin:0;padding:0}
+.kd-who li{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:7px 0;font-size:15px}.kd-who li span{overflow-wrap:anywhere}
+.kd-who li b{font-variant-numeric:tabular-nums;font-weight:600}.kd-who li > i{grid-column:1/-1;height:5px;border-radius:2px;background:var(--kd-line)}.kd-who li > i > i{display:block;height:100%;border-radius:2px;background:var(--kd-bar)}
+.kd-files button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 0;border:0;background:none;color:var(--kd-text);font:inherit;font-size:15px;text-align:start;cursor:pointer}
+.kd-files li + li button{border-top:1px solid var(--kd-line)}
+.kd-files span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kd-files small{font-size:13px;color:var(--kd-soft)}
+@media (hover:hover){.kd-files button:hover span{text-decoration:underline;text-underline-offset:3px}}
+.kd-none{margin:24px 0 16px;font-size:16px;line-height:1.5;max-width:46ch}
+.kd-go{min-height:46px;padding:0 20px;border:0;border-radius:8px;background:var(--kd-gold);color:var(--kd-ink);font:inherit;font-weight:650;cursor:pointer}
+.kd-fine{margin:18px 0 0;font-size:13px;line-height:1.5;color:var(--kd-soft)}
+#kcActivity :focus-visible,.kd-tile:focus-visible,.kd-week:focus-visible{outline:2px solid var(--kd-mark);outline-offset:2px}
+.kd-top :focus-visible{outline-color:var(--kd-ink)!important}
+@media (min-width:760px){.kd-top{padding-inline:max(24px,calc((100vw - 760px)/2)) 20px}.kd-in{padding:0}#kcActivity .kd-plate{padding:26px max(24px,calc((100vw - 760px)/2)) 36px}}
+@media (min-width:760px) and (max-width:840px){.kd-in{padding:0 24px}}
+@media (prefers-reduced-motion:reduce){.kd-paper,.kd-say,.kd-live{transition:none}}

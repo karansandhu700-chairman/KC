@@ -192,7 +192,7 @@
     return `<p class="kc-anylang">${t("Type or speak in any language. KC answers in yours.")}</p><label class="kc-langbtn" data-noi18n>${GLOBE}<span>${LANGS[lang]}</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select aria-label="Language">${Object.keys(LANGS).map((k) => `<option value="${k}"${k === lang ? " selected" : ""}>${LANGS[k]}</option>`).join("")}</select></label>`;
   }
   function chips(redraw) {
-    for (const [sel, after] of [["#thread .empty", ".hello"], ["#welcome .wcard", ":scope > p:last-of-type"]]) {
+    for (const [sel, after] of [["#thread .empty", ":scope > :last-child"], ["#welcome .wcard", ":scope > p:last-of-type"]]) {
       const host = document.querySelector(sel);
       if (!host) continue;
       let bar = host.querySelector(":scope > .kc-langbar");

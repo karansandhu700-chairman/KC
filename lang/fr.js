@@ -416,6 +416,25 @@ window.kcLang=window.kcLang||{};kcLang.fr={
 "Messages":"Messages",
 "Files":"Fichiers",
 "Images":"Images",
-"Your Pro trial has ended. KC stays free, with daily limits.":"Votre essai Pro est terminé. KC reste gratuit, avec des limites par jour."
+"Your Pro trial has ended. KC stays free, with daily limits.":"Votre essai Pro est terminé. KC reste gratuit, avec des limites par jour.",
+"Make a document":"Créer un document",
+"Quotation, invoice, CV or letter":"Devis, facture, CV ou lettre",
+"Make a PDF: ":"Crée un PDF : ",
+"Activity":"Activité",
+"Questions this week":"Questions cette semaine",
+"questions this week":"questions cette semaine",
+"Your work shows up here":"Votre travail s'affiche ici",
+"KC is ready":"KC est prêt",
+"KC is answering":"KC répond",
+"Files made":"Fichiers créés",
+"Images made":"Images créées",
+"Typical answer time":"Temps de réponse habituel",
+"Questions per day":"Questions par jour",
+"Who answered":"Qui a répondu",
+"Latest files":"Derniers fichiers",
+"Ask KC something. Your questions, files and images are counted here.":"Posez une question à KC. Vos questions, fichiers et images sont comptés ici.",
+"Ask KC":"Demander à KC",
+"Counted on this device from your saved chats. The counts are not sent anywhere.":"Compté sur cet appareil à partir de vos discussions enregistrées. Ces chiffres ne sont envoyés nulle part.",
+"Still working on it":"Toujours en cours"
 };
 if(window.kcI18n)kcI18n.ready("fr");

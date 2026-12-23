@@ -8,6 +8,12 @@ const zlib = require("zlib");
 let pass = 0, fail = 0;
 const ok = (cond, label) => { if (cond) { pass++; } else { fail++; console.log("FAIL  " + label); } };
 
+/* ---------- the home screen's "Make a document" starter must be understood in every screen language ---------- */
+{ const fs = require("fs"), path = require("path"), dir = path.join(__dirname, "../lang"), g = { kcLang: {} };
+  for (const f of fs.readdirSync(dir)) { new Function("window", "kcLang", fs.readFileSync(path.join(dir, f), "utf8"))(g, g.kcLang);
+    const l = f.slice(0, 2), lead = g.kcLang[l]["Make a PDF: "]; ok(lead && T.intent(lead + "Noor Bakery, 20").tool === "pdf", "home starter in " + l + ": " + lead); }
+  ok(Object.keys(g.kcLang).length === 14, "all 14 languages read"); }
+
 /* ---------- intent ---------- */
 // [text, imageNow, hasImage(recent), expected]
 const CASES = [
@@ -26,7 +32,25 @@ const CASES = [
   ["crea un documento word sobre el proyecto", 0, 0, "docx"],
   ["dibuja una imagen de un gato", 0, 0, "image"],
   ["ارسم صورة قطة", 0, 0, "image"],
+  // German, Japanese, Punjabi (missing until the redesign: a request for a file only got a chat answer)
+  ["Erstelle ein PDF über unsere Preise", 0, 0, "pdf"],
+  ["mach mir eine Excel Tabelle mit Preisen", 0, 0, "xlsx"],
+  ["Erstelle ein Word-Dokument für den Antrag", 0, 0, "docx"],
+  ["erstelle ein Bild von einer Katze", 0, 0, "image"],
+  ["料金のPDFを作って", 0, 0, "pdf"],
+  ["顧客リストのエクセルを作成して", 0, 0, "xlsx"],
+  ["猫の画像を生成して", 0, 0, "image"],
+  ["ਕੀਮਤਾਂ ਦੀ PDF ਬਣਾਓ", 0, 0, "pdf"],
+  ["ਗਾਹਕਾਂ ਦੀ ਐਕਸਲ ਸ਼ੀਟ ਬਣਾ ਦਿਓ", 0, 0, "xlsx"],
+  ["ਬਿੱਲੀ ਦੀ ਤਸਵੀਰ ਬਣਾਓ", 0, 0, "image"],
   // ...but questions in those languages stay chat
+  ["Was ist ein PDF?", 0, 0, "chat"],
+  ["Mein PDF lässt sich nicht öffnen", 0, 0, "chat"],
+  ["ich möchte wissen was ein PDF ist", 0, 0, "chat"],
+  ["mach das kürzer", 0, 0, "chat"],
+  ["PDFの作り方を教えて", 0, 0, "chat"],
+  ["PDFって何ですか", 0, 0, "chat"],
+  ["PDF ਕੀ ਹੁੰਦੀ ਹੈ", 0, 0, "chat"],
   ["¿cómo hago un pdf?", 0, 0, "chat"],
   ["как сделать pdf?", 0, 0, "chat"],
   ["ما هو ملف بي دي إف", 0, 0, "chat"],

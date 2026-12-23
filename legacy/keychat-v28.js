@@ -9,6 +9,7 @@
     return el;
   };
   const logo = make("img", "kc-v28-locklogo");
+  logo.loading = "lazy";
   logo.src = "monogram-128.png";
   logo.alt = "KC";
   const lock = q("#lkTitle");

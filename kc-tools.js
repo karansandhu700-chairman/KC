@@ -382,6 +382,8 @@
   const ML_MAKE = new RegExp([
     // Spanish, Portuguese, French, Indonesian, Turkish (Latin script, whole words)
     W_("haz|hazme|házmelo|crea|créame|creame|genera|genérame|prepara|prepárame|dibuja|dibújame|quiero|necesito|faz|faça|faca|faz-me|crie|cria|gere|gera|prepare|desenhe|desenha|quero|preciso|fais|fais-moi|crée|crée-moi|cree|créer|génère|genere|prépare|prepare-moi|dessine|dessine-moi|je veux|buat|buatkan|bikin|bikinin|bikinkan|siapkan|gambarkan|tolong buat|saya mau|aku mau|yap|yapar mısın|oluştur|olustur|hazırla|hazirla|çiz|ciz|üret|uret|istiyorum"),
+    // German
+    W_("erstelle|erstell|mach|mache|generiere|zeichne|entwirf|gestalte|ich brauche|ich möchte|ich will|bitte erstellen"),
     // Russian
     "(?:сделай|сделайте|создай|создайте|подготовь|сгенерируй|нарисуй|сформируй|хочу|нужен|нужна|нужно)",
     // Arabic
@@ -390,18 +392,21 @@
     "(?:بناؤ|بنا دو|بنادو|بنائیں|بنا دیں|تیار کرو|تیار کریں|چاہیے|بنا کر دو)",
     // Bengali
     "(?:বানাও|বানিয়ে দাও|তৈরি করো|তৈরি কর|তৈরি করুন|বানান|আঁকো|চাই)",
+    // Japanese, Punjabi
+    "(?:作って|つくって|作成して|作成を|生成して|描いて)",
+    "(?:ਬਣਾਓ|ਬਣਾਉ|ਬਣਾ ਦਿਓ|ਬਣਾ ਦੋ|ਬਣਾ ਦੇ|ਤਿਆਰ ਕਰੋ|ਚਾਹੀਦ)",
     // Chinese
     "(?:做一个|做个|做一份|做成|帮我做|给我做|生成|制作|创建|画一张|画一幅|画个|我要|我想要)"
   ].join("|"), "i");
   const ML_NOUN = [
-    [/(?:v[ií]deo|vid[ée]o|видео|فيديو|ویڈیو|ভিডিও|视频|動画|ビデオ|\breel\b)/i, "video"],
-    [/(?:\bpptx?\b|diapositivas?|presentaci[oó]n|apresenta[cç][aã]o|slides|diapositives?|pr[ée]sentation|presentasi|salindia|sunum|slayt|презентаци[юяи]|слайд[ыов]*|عرض تقديمي|شرائح|پریزنٹیشن|سلائیڈ|প্রেজেন্টেশন|স্লাইড|幻灯片|演示文稿)/i, "pptx"],
-    [/(?:excel|xlsx|hoja de c[aá]lculo|planilha|tableur|feuille de calcul|lembar kerja|elektronik tablo|таблиц[уаы]?|эксель|экселе?|إكسل|اكسل|جدول بيانات|ایکسل|এক্সেল|স্প্রেডশিট|表格|电子表格)/i, "xlsx"],
+    [/(?:v[ií]deo|vid[ée]o|видео|فيديو|ویڈیو|ভিডিও|视频|動画|ビデオ|ਵੀਡੀਓ|\breel\b)/i, "video"],
+    [/(?:\bpptx?\b|diapositivas?|presentaci[oó]n|apresenta[cç][aã]o|slides|diapositives?|pr[ée]sentation|presentasi|salindia|sunum|slayt|презентаци[юяи]|слайд[ыов]*|عرض تقديمي|شرائح|پریزنٹیشن|سلائیڈ|প্রেজেন্টেশন|স্লাইড|幻灯片|演示文稿|präsentation|\bfolien\b|プレゼン|スライド|パワーポイント|ਸਲਾਈਡ|ਪ੍ਰੈਜ਼ੈਂਟੇਸ਼ਨ|ਪੇਸ਼ਕਾਰੀ)/i, "pptx"],
+    [/(?:excel|xlsx|hoja de c[aá]lculo|planilha|tableur|feuille de calcul|lembar kerja|elektronik tablo|таблиц[уаы]?|эксель|экселе?|إكسل|اكسل|جدول بيانات|ایکسل|এক্সেল|স্প্রেডশিট|表格|电子表格|tabellenkalkulation|エクセル|スプレッドシート|ਐਕਸਲ)/i, "xlsx"],
     [/(?:\bcsv\b|سي اس في)/i, "csv"],
-    [/(?:\bdocx\b|documento (?:de )?word|document word|dokumen word|word belgesi|ворд|документ word|ملف وورد|وورد|ورڈ|ওয়ার্ড|word文档|word 文档)/i, "docx"],
-    [/(?:\bpdf\b|пдф|بي دي إف|بي دي اف|پی ڈی ایف|পিডিএফ)/i, "pdf"],
+    [/(?:\bdocx\b|documento (?:de )?word|document word|dokumen word|word belgesi|ворд|документ word|ملف وورد|وورد|ورڈ|ওয়ার্ড|word文档|word 文档|word-?\s?(?:dokument|datei)|ワード(?:文書|ファイル)?|word\s?(?:文書|ファイル)|ਵਰਡ)/i, "docx"],
+    [/(?:\bpdf\b|пдф|بي دي إف|بي دي اف|پی ڈی ایف|পিডিএফ|ਪੀ\s?ਡੀ\s?ਐਫ਼?)/i, "pdf"],
     [/(?:\bzip\b|архив|ملف مضغوط|压缩包)/i, "zip"],
-    [/(?:imagen|imagem|image|dessin|gambar|foto|resim|görsel|gorsel|картинк[уа]|изображени[ея]|рисунок|صورة|صوره|رسمة|تصویر|ছবি|图片|图像|插画)/i, "image"]
+    [/(?:imagen|imagem|image|dessin|gambar|foto|resim|görsel|gorsel|картинк[уа]|изображени[ея]|рисунок|صورة|صوره|رسمة|تصویر|ছবি|图片|图像|插画|\bbild(?:er)?\b|\bzeichnung\b|画像|イラスト|写真|ਤਸਵੀਰ|(?:ਫ਼|ਫ)ੋਟੋ)/i, "image"]
   ];
 
   // A picture word inside a web-page instruction is CSS, not a photograph.
@@ -421,9 +426,9 @@
     if (HI_MAKE.test(hiLow)) for (const [re, tool] of HI_NOUN)
       if (re.test(hiLow)) return { tool, prompt: t };
     // "I want to know / understand…" is a question, not an order.
-    const ML_ASK = /(?:saber|entender|aprender|conocer|savoir|comprendre|apprendre|знать|понять|узнать|أعرف|اعرف|أفهم|افهم|知道|了解|明白|bilmek|öğrenmek|ogrenmek|anlamak|tahu|tau|mengerti|جاننا|سمجھنا|জানতে|বুঝতে)/i;
+    const ML_ASK = /(?:saber|entender|aprender|conocer|savoir|comprendre|apprendre|знать|понять|узнать|أعرف|اعرف|أفهم|افهم|知道|了解|明白|bilmek|öğrenmek|ogrenmek|anlamak|tahu|tau|mengerti|جاننا|سمجھنا|জানতে|বুঝতে|wissen|verstehen|lernen|erfahren|知りたい|教えて|ਜਾਣਨਾ|ਸਮਝਣਾ)/i;
     if (ML_MAKE.test(hiLow) && !ML_ASK.test(hiLow)) for (const [re, tool] of ML_NOUN)
-      if (re.test(hiLow) && !(tool === "image" && (o.imageNow || (o.hasImage && !/(?:dibuja|desenh|dessine|gambarkan|çiz|ciz|нарисуй|ارسم|আঁকো|画)/i.test(hiLow))))) return { tool, prompt: t };
+      if (re.test(hiLow) && !(tool === "image" && (o.imageNow || (o.hasImage && !/(?:dibuja|desenh|dessine|gambarkan|çiz|ciz|нарисуй|ارسم|আঁকো|画|zeichne|描いて)/i.test(hiLow))))) return { tool, prompt: t };
 
     const low = t.toLowerCase().replace(/^\s*(?:please|pls|hey|hi|ok|okay|now)[,\s]+/, "").replace(/^\s*(?:can|could|would)\s+you\s+(?:please\s+)?/, "");
     if (!t) return { tool: "chat" };

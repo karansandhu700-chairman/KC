@@ -416,6 +416,25 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Messages":"Сообщения",
 "Files":"Файлы",
 "Images":"Картинки",
-"Your Pro trial has ended. KC stays free, with daily limits.":"Пробный период Pro закончился. KC остаётся бесплатным, с дневными лимитами."
+"Your Pro trial has ended. KC stays free, with daily limits.":"Пробный период Pro закончился. KC остаётся бесплатным, с дневными лимитами.",
+"Make a document":"Создать документ",
+"Quotation, invoice, CV or letter":"Смета, счёт, резюме или письмо",
+"Make a PDF: ":"Сделай PDF: ",
+"Activity":"Активность",
+"Questions this week":"Вопросы за неделю",
+"questions this week":"вопросов за неделю",
+"Your work shows up here":"Здесь будет видна ваша работа",
+"KC is ready":"KC готов",
+"KC is answering":"KC отвечает",
+"Files made":"Создано файлов",
+"Images made":"Создано изображений",
+"Typical answer time":"Обычное время ответа",
+"Questions per day":"Вопросы по дням",
+"Who answered":"Кто отвечал",
+"Latest files":"Последние файлы",
+"Ask KC something. Your questions, files and images are counted here.":"Спросите KC о чём-нибудь. Здесь считаются ваши вопросы, файлы и изображения.",
+"Ask KC":"Спросить KC",
+"Counted on this device from your saved chats. The counts are not sent anywhere.":"Подсчитано на этом устройстве по сохранённым чатам. Эти числа никуда не отправляются.",
+"Still working on it":"Всё ещё работаю"
 };
 if(window.kcI18n)kcI18n.ready("ru");

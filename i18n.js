@@ -128,7 +128,7 @@ function chipHtml(){
     `<select aria-label="Language">${Object.keys(LANGS).map(k=>`<option value="${k}"${k===lang?" selected":""}>${LANGS[k]}</option>`).join("")}</select></label>`;
 }
 function chips(redraw){
-  for(const [sel,after] of [["#thread .empty",".hello"],["#welcome .wcard",":scope > p:last-of-type"]]){
+  for(const [sel,after] of [["#thread .empty",":scope > :last-child"],["#welcome .wcard",":scope > p:last-of-type"]]){
     const host=document.querySelector(sel); if(!host) continue;
     let bar=host.querySelector(":scope > .kc-langbar");
     if(bar&&!redraw) continue;

@@ -3,7 +3,7 @@
   "use strict";
   const q=(s,r=document)=>r.querySelector(s);
   const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
-  const logo=make("img","kc-v28-locklogo");logo.src="monogram-128.png";logo.alt="KC";
+  const logo=make("img","kc-v28-locklogo");logo.loading="lazy";logo.src="monogram-128.png";logo.alt="KC";
   const lock=q("#lkTitle");if(lock&&!q(".kc-v28-locklogo"))lock.before(logo);
   const directory=[
     ["writing","Writing assistant","Draft, revise and polish text.","Help the user draft and revise text. Match requested audience, tone and format. Preserve facts; mark missing details."],

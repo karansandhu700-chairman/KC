@@ -62,12 +62,6 @@ body:not(.kc-home)::before{opacity:.55}
 .empty .kc-langbar{order:5;margin-top:22px!important}
 .empty .kc-langbtn{background:var(--kc-glass)!important;border:1px solid var(--kc-edge)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);font-size:14px!important;padding:6px 12px!important}
 .empty .sugg{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;width:100%;max-width:420px}
-.empty .sugg liquid-metal-card{--lm-radius:22px;--lm-padding:14px;--lm-direction:column;--lm-min-height:92px;--lm-font-size:15px;--lm-font-weight:600;--lm-color:var(--kc-ink,#fff);
-  box-shadow:var(--kc-shadow);transition:transform .18s ease,box-shadow .18s ease}
-.empty .sugg liquid-metal-card::part(content){align-items:flex-start;gap:10px;text-align:left}
-.empty .sugg liquid-metal-card:active{transform:scale(.97)}
-.empty .sugg liquid-metal-card svg{width:26px!important;height:26px!important;padding:6px;border-radius:10px;box-sizing:content-box;background:color-mix(in srgb,var(--kc-tint,var(--kc-indigo)) 16%,transparent);color:var(--kc-tint,var(--kc-indigo))!important;stroke:currentColor}
-.empty .sugg liquid-metal-card small{display:block;font-weight:400;font-size:12.5px;color:rgba(255,255,255,.6);margin-top:2px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 
 /* ---------- conversation ---------- */
 .msg.user .b{background:var(--kc-glass-strong)!important;border:1px solid var(--kc-edge)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);box-shadow:0 2px 10px rgba(36,44,92,.08);border-radius:22px 22px 6px 22px!important}
@@ -198,5 +192,220 @@ html body .msg .btn.kc-puter-edit[data-kcputer=image]{background:var(--kc-glass)
 /* Small always-visible controls and list rows: no backdrop blur (same reason as --kc-blur above). Sheets and menus keep theirs. */
 .gbtn,.avatar,.task{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
-/* Light theme: the home tiles are light metal, so their subtitles need dark text (the white default vanished on them) */
-html[data-light] .empty .sugg liquid-metal-card small{color:rgba(28,30,38,.74);text-shadow:0 1px 1px rgba(255,255,255,.45)}
+/* ====== KC Luxe and KC P0 (were kc-luxe.css and kc-p0.css): kept in this order in one file, so a phone asks for two files fewer before it can draw ====== */
+/* KC Luxe — graphite and zari gold (Dec 2026).
+   One quiet palette built from KC's own gold monogram, in place of the indigo/teal/saffron light.
+   Zari is the gold thread of Indian embroidery: here a fine gold line runs along the message box.
+   Dark (Graphite) is the default; "Platinum Light" in Settings gives the Porcelain version.
+   Loaded after kc-glass.css and only changes colours, light and a few edges. Remove the <link> to go back. */
+:root{
+  --z-gold:#c9a35c; --z-gold-hi:#ead4a2; --z-gold-lo:#8a6a30;
+  /* Porcelain (light) */
+  --kc-mist:#f4f3f0; --kc-ink:#16171b; --kc-muted:#6b6a66;
+  --kc-glass:rgba(255,255,255,.72); --kc-glass-strong:rgba(255,255,255,.9);
+  --kc-edge:rgba(255,255,255,.95); --kc-edge-soft:rgba(22,23,27,.07);
+  --kc-shadow:0 1px 1px rgba(30,24,12,.04),0 10px 30px -12px rgba(30,24,12,.16);
+  /* the old accent names now all mean gold, so every glass rule follows */
+  --kc-indigo:var(--z-gold-lo); --kc-teal:var(--z-gold); --kc-saffron:var(--z-gold-hi);
+  --accent:#16171b;
+}
+html:not([data-light]){
+  color-scheme:dark;
+  /* Graphite (dark) */
+  --kc-mist:#0f1115; --kc-ink:#efeae0; --kc-muted:#9a968d;
+  --kc-glass:rgba(32,35,42,.62); --kc-glass-strong:rgba(38,41,49,.9);
+  --kc-edge:rgba(236,226,205,.10); --kc-edge-soft:rgba(236,226,205,.06);
+  --kc-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 18px 40px -18px rgba(0,0,0,.7);
+  --kc-indigo:var(--z-gold); --kc-teal:var(--z-gold); --kc-saffron:var(--z-gold-hi);
+  --bg:#0f1115; --bg2:#14161b; --panel:#181b21; --raise:#181b21; --raise2:#1f232a; --bubble:#1f232a;
+  --text:#efeae0; --muted:#9a968d; --line:rgba(236,226,205,.09); --hover:rgba(236,226,205,.05);
+  --accent:#efeae0; --accentText:#0f1115; --code:#14161b; --sidebg:#121418; --sheet:#16181d;
+}
+
+/* ---------- light: one warm glow, no coloured blobs ---------- */
+html body::before{inset:0!important;filter:none!important;animation:none!important;opacity:1!important;
+  background:
+    radial-gradient(70% 42% at 50% -6%,color-mix(in srgb,var(--z-gold) 16%,transparent),transparent 70%),
+    radial-gradient(90% 50% at 50% 110%,color-mix(in srgb,var(--z-gold) 6%,transparent),transparent 70%)!important}
+html:not([data-light]) body::before{
+  background:
+    radial-gradient(60% 38% at 50% -4%,color-mix(in srgb,var(--z-gold) 13%,transparent),transparent 70%),
+    radial-gradient(80% 40% at 50% 112%,rgba(236,226,205,.04),transparent 70%)!important}
+body:not(.kc-home)::before{opacity:.6!important}
+/* sheets used the coloured light as their background */
+:root{--kc-aurora:radial-gradient(70% 40% at 50% -6%,color-mix(in srgb,var(--z-gold) 12%,transparent),transparent 70%)}
+
+/* ---------- type ---------- */
+.empty .hello h1{font-weight:600!important;letter-spacing:-.04em!important}
+.empty .kc-sub{letter-spacing:.005em}
+
+
+/* ---------- message box: the zari thread ---------- */
+html:is([data-bg],:not([data-bg])) body .composer .box{position:relative}
+html:is([data-bg],:not([data-bg])) body .composer .box::after{content:"";position:absolute;left:24%;right:24%;top:-1px;height:1px;pointer-events:none;border-radius:1px;
+  background:linear-gradient(90deg,transparent,var(--z-gold) 35%,var(--z-gold-hi) 50%,var(--z-gold) 65%,transparent);
+  background-size:200% 100%;opacity:.75}
+html:is([data-bg],:not([data-bg])) body .composer .box:focus-within{box-shadow:var(--kc-shadow),0 0 0 3px color-mix(in srgb,var(--z-gold) 22%,transparent)!important}
+@media (prefers-reduced-motion:no-preference){
+  html:is([data-bg],:not([data-bg])) body .composer .box:focus-within::after{opacity:1;animation:zariRun 3.2s linear infinite}
+}
+@keyframes zariRun{from{background-position:100% 0}to{background-position:-100% 0}}
+
+/* ---------- voice and send: a solid gold light that breathes ---------- */
+html[data-bg] body #voiceBtn,html[data-bg] body #sendBtn:not([disabled]),#voiceBtn,#sendBtn:not([disabled]){animation:none!important;color:#17120a!important;
+  background:radial-gradient(120% 120% at 30% 20%,var(--z-gold-hi),var(--z-gold) 45%,var(--z-gold-lo))!important;
+  box-shadow:0 0 0 1px rgba(255,240,210,.45) inset,0 6px 20px -4px color-mix(in srgb,var(--z-gold) 60%,transparent)!important}
+#voiceBtn::before,#sendBtn:not([disabled])::before{background:radial-gradient(90% 70% at 35% 15%,rgba(255,255,255,.5),transparent 60%)!important}
+#voiceBtn svg,#sendBtn svg{filter:none!important;stroke:#17120a!important}
+@media (prefers-reduced-motion:no-preference){ #voiceBtn{animation:zariBreathe 4.8s ease-in-out infinite!important} }
+@keyframes zariBreathe{0%,100%{box-shadow:0 0 0 1px rgba(255,240,210,.45) inset,0 6px 18px -6px color-mix(in srgb,var(--z-gold) 55%,transparent)}
+  50%{box-shadow:0 0 0 1px rgba(255,240,210,.55) inset,0 8px 30px -4px color-mix(in srgb,var(--z-gold) 85%,transparent)}}
+#agent .asend:not([disabled]){animation:none!important;background:radial-gradient(120% 120% at 30% 20%,var(--z-gold-hi),var(--z-gold) 45%,var(--z-gold-lo))!important;color:#17120a!important}
+
+/* ---------- profile, publish, links ---------- */
+.kc-profile .kc-av{background:radial-gradient(120% 120% at 30% 20%,var(--z-gold-hi),var(--z-gold) 50%,var(--z-gold-lo))!important;color:#17120a!important}
+#aLive .lh .kc-pub,#preview .preview-controls .kc-pub{background:var(--z-gold)!important;color:#17120a!important;box-shadow:0 4px 14px -4px color-mix(in srgb,var(--z-gold) 60%,transparent)!important}
+.msg.ai .b a{color:var(--z-gold-lo)}
+html:not([data-light]) .msg.ai .b a{color:var(--z-gold-hi)}
+::selection{background:color-mix(in srgb,var(--z-gold) 35%,transparent)}
+
+/* ---------- porcelain: the old Platinum blue accent becomes ink ---------- */
+html[data-light][data-bg="platinum"]{--accent:#16171b;--accentText:#fff;--bg:#f4f3f0;--sidebg:#efede8}
+html[data-bg="platinum"] .composer .box{border-color:rgba(22,23,27,.08)!important}
+.composer .fine a,.empty a{color:inherit}
+
+/* ---------- graphite: surfaces that were hard-coded light ---------- */
+html:not([data-light]) body .main > header{background:linear-gradient(to bottom,rgba(15,17,21,.85),rgba(15,17,21,.2))!important}
+html:not([data-light]) .msg.user .b{background:var(--kc-glass-strong)!important;color:var(--kc-ink)!important;box-shadow:none!important}
+html:not([data-light]) .side{background:#121418!important;border-right:1px solid var(--kc-edge-soft)!important}
+html:not([data-light]) .kc-orb{filter:drop-shadow(0 4px 14px rgba(201,163,92,.25))}
+html:not([data-light]) body #agent #aLive{background:rgba(15,17,21,.8)!important}
+
+:focus-visible{outline:2px solid var(--z-gold);outline-offset:2px}
+
+/* ---------- graphite: menus and settings groups ---------- */
+html:not([data-light]) body .popm{background:#181b21!important;background-image:none!important;-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--kc-edge)!important;box-shadow:0 24px 60px -20px rgba(0,0,0,.8)!important}
+html:not([data-light]) body #settings .sgrp,html:not([data-light]) body .sheet .sgrp{background:rgba(255,255,255,.03)!important;border:1px solid var(--kc-edge)!important;box-shadow:none!important}
+.wlogo{background:none!important;object-fit:contain}
+
+/* KC P0 luxe (Dec 2026): one set of design tokens, and the first surfaces moved onto them:
+   Settings, Code empty state, Plans, help sheet, install toast, Platinum.
+   Loaded last, so new work uses these tokens instead of adding another layer of colours.
+   Remove the <link> to go back. */
+:root{
+  --lx-r-sm:12px; --lx-r:20px; --lx-r-lg:28px;
+  --lx-gap:10px; --lx-pad:16px;
+  --lx-gold:var(--z-gold,#c9a35c); --lx-gold-hi:var(--z-gold-hi,#ead4a2); --lx-gold-lo:var(--z-gold-lo,#8a6a30);
+  --lx-gold-grad:linear-gradient(135deg,var(--lx-gold-hi),var(--lx-gold) 55%,var(--lx-gold-lo));
+  --lx-glass:rgba(255,255,255,.66); --lx-glass-hi:rgba(255,255,255,.86);
+  --lx-edge:rgba(22,23,27,.08); --lx-edge-hi:rgba(22,23,27,.14);
+  --lx-shadow:0 1px 1px rgba(30,24,12,.04),0 14px 34px -16px rgba(30,24,12,.22);
+  --lx-ease:cubic-bezier(.2,.8,.2,1); --lx-dur:.26s;
+}
+html:not([data-light]){
+  --lx-glass:rgba(255,255,255,.035); --lx-glass-hi:rgba(255,255,255,.07);
+  --lx-edge:rgba(236,226,205,.09); --lx-edge-hi:rgba(236,226,205,.18);
+  --lx-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -20px rgba(0,0,0,.75);
+}
+
+/* ---------- shared: bento grid of glass tiles ---------- */
+.lx-bento{display:grid;grid-template-columns:1fr 1fr;gap:var(--lx-gap)}
+.lx-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;
+  min-height:118px;padding:14px;border-radius:var(--lx-r);background:var(--lx-glass);border:1px solid var(--lx-edge);
+  box-shadow:var(--lx-shadow);color:var(--text);font:inherit;overflow:hidden;
+  transition:transform var(--lx-dur) var(--lx-ease),border-color var(--lx-dur) var(--lx-ease),background var(--lx-dur) var(--lx-ease)}
+.lx-tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 70% at 0% 0%,color-mix(in srgb,var(--lx-gold) 10%,transparent),transparent 60%)}
+.lx-tile>i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;margin-bottom:8px;
+  background:color-mix(in srgb,var(--lx-gold) 14%,transparent);border:1px solid color-mix(in srgb,var(--lx-gold) 26%,transparent)}
+.lx-tile>i svg{width:18px;height:18px;fill:none;stroke:var(--lx-gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lx-tile>b{font-size:15px;font-weight:650;letter-spacing:-.01em;line-height:1.25}
+.lx-tile>span{font-size:13px;line-height:1.4;color:var(--muted)}
+button.lx-tile{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.lx-tile:active{transform:scale(.97)}
+@media (hover:hover){button.lx-tile:hover{border-color:var(--lx-edge-hi);background:var(--lx-glass-hi)}}
+button.lx-tile:focus-visible{outline:2px solid var(--lx-gold);outline-offset:2px}
+
+/* ---------- Code: empty state becomes a "start from" bento ---------- */
+html body #agent .ahempty{margin:7vh auto 0;max-width:520px;padding:0 4px;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}
+#agent .ahempty .kc-starters{display:grid;grid-template-columns:1fr 1fr;gap:var(--lx-gap);margin:18px 0 8px;max-width:none}
+#agent .ahempty .kc-starters>p{grid-column:1/-1;margin:0 0 2px;text-align:start;font-size:11.5px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--lx-gold)}
+#agent .ahempty .kc-starters>button.lx-tile{border-radius:var(--lx-r);padding:14px;white-space:normal;background:var(--lx-glass);border:1px solid var(--lx-edge);min-height:132px}
+#agent .ahempty .kc-starters>button.lx-tile:nth-of-type(1){grid-column:1/-1;min-height:112px}
+#agent .ahempty .kc-starters>button.lx-tile:nth-of-type(1)>span{max-width:34ch}
+
+/* ---------- Settings: profile card + rounded glass groups ---------- */
+html body #settings .sgrp{border-radius:var(--lx-r)!important;overflow:hidden;margin:0 0 14px!important;
+  background:var(--lx-glass)!important;border:1px solid var(--lx-edge)!important;box-shadow:var(--lx-shadow)!important}
+html body #settings .sgrp .srow .sic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;flex:none;
+  background:color-mix(in srgb,var(--lx-gold) 11%,transparent);border:1px solid color-mix(in srgb,var(--lx-gold) 18%,transparent)}
+html body #settings .sgrp .srow .sic svg{width:17px;height:17px}
+.lx-hero{display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 16px;padding:14px;border-radius:var(--lx-r);
+  background:var(--lx-glass);border:1px solid var(--lx-edge);box-shadow:var(--lx-shadow);color:var(--text);font:inherit;text-align:start;cursor:pointer;
+  position:relative;overflow:hidden;transition:transform var(--lx-dur) var(--lx-ease)}
+.lx-hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--lx-gold) 16%,transparent),transparent 60%)}
+.lx-hero:active{transform:scale(.985)}
+.lx-hero:focus-visible{outline:2px solid var(--lx-gold);outline-offset:2px}
+.lx-av{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:var(--lx-gold-grad);color:#1a1408;font-size:20px;font-weight:700;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--lx-gold) 22%,transparent)}
+.lx-who{display:flex;flex-direction:column;min-width:0;flex:1}
+.lx-who b{font-size:17px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lx-who small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lx-badge{flex:none;font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.04em;padding:4px 9px;border-radius:999px;border:1px solid var(--lx-edge-hi);color:var(--muted)}
+.lx-badge.pro{background:var(--lx-gold-grad);border-color:transparent;color:#1a1408}
+.lx-hero>svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[dir=rtl] .lx-hero>svg{transform:scaleX(-1)}
+
+/* ---------- Platinum: no empty status card ---------- */
+#platinumStatus:empty{display:none!important}
+
+/* ---------- Plans: glass plan cards, yearly lifted ---------- */
+#plans .pw-status{border:1px solid var(--lx-edge-hi)!important;border-radius:var(--lx-r)!important;background:var(--lx-glass);box-shadow:var(--lx-shadow);padding:14px 16px}
+#plans .pw-status:not(.warn){border-color:color-mix(in srgb,var(--lx-gold) 40%,transparent)!important}
+#plans .pw-status.warn{border-color:color-mix(in srgb,#e5a50a 60%,transparent)!important}
+#plans .pw-plans{display:grid;grid-template-columns:1fr 1fr;gap:var(--lx-gap);background:none!important;padding:12px 0 0!important;border-radius:0!important;margin:0 0 16px}
+#plans .pw-plans button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px 14px 14px;border-radius:var(--lx-r)!important;
+  background:var(--lx-glass)!important;border:1px solid var(--lx-edge)!important;color:var(--text)!important;box-shadow:var(--lx-shadow)!important;text-align:start;
+  transition:transform var(--lx-dur) var(--lx-ease),border-color var(--lx-dur) var(--lx-ease)}
+#plans .pw-plans button span{font-size:13px;font-weight:600;color:var(--muted)}
+#plans .pw-plans button b{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:2px}
+#plans .pw-plans button small{font-size:12.5px;color:var(--muted);font-weight:500}
+#plans .pw-plans button.lift{transform:translateY(-6px)}
+#plans .pw-plans button i{position:absolute;top:-10px;inset-inline-end:12px;font-style:normal;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--lx-gold-grad);color:#1a1408}
+#plans .pw-plans button.on{border-color:var(--lx-gold)!important;box-shadow:0 0 0 1px var(--lx-gold) inset,var(--lx-shadow)!important}
+#plans .pw-plans button.on::after{content:"";position:absolute;top:14px;inset-inline-end:14px;width:18px;height:18px;border-radius:50%;
+  background:var(--lx-gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1408' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5 10 16l8-8'/%3E%3C/svg%3E") center/12px no-repeat}
+#plans .pw-plans button:active{transform:scale(.97)}
+#plans .pw-plans button.lift:active{transform:translateY(-6px) scale(.97)}
+#plans .pw-plans button:focus-visible{outline:2px solid var(--lx-gold);outline-offset:2px}
+#plans .pw-table{background:var(--lx-glass);border-color:var(--lx-edge)!important;border-radius:var(--lx-r)!important}
+
+/* ---------- Help sheet: header + bento ---------- */
+#helpSheet .card{display:flex;flex-direction:column;max-height:88vh}
+#helpSheet .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 10px}
+#helpSheet .hd b{font-size:20px;font-weight:700;letter-spacing:-.01em}
+#helpSheet .bd{padding:6px 16px calc(18px + env(safe-area-inset-bottom));overflow-y:auto}
+#helpSheet .lx-tile{min-height:124px}
+
+/* ---------- Install: a floating glass toast, never pushes the page ---------- */
+#installBanner.lx-toast{position:fixed;z-index:60;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 64px);margin:0 auto;max-width:460px;
+  display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:var(--lx-r);
+  background:color-mix(in srgb,var(--bg,#0f1115) 72%,transparent);border:1px solid var(--lx-edge-hi);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 20px 44px -18px rgba(0,0,0,.6);
+  animation:lxToast .42s var(--lx-ease) both}
+#installBanner.lx-toast.hidden{display:none}
+#installBanner .lx-ic{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:var(--lx-gold-grad)}
+#installBanner .lx-ic svg{width:18px;height:18px;fill:none;stroke:#1a1408;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#installBanner>span{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.3}
+#installBanner>span b{font-size:14.5px;font-weight:650}
+#installBanner>span small{font-size:12.5px;color:var(--muted)}
+#installBanner #installGo{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--z-gold,#c9a35c);color:#14110a;font:inherit;font-size:14.5px;font-weight:700}
+#installBanner #installGo[hidden]{display:none}
+#installBanner #dismissInstall{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--lx-glass-hi);color:var(--muted)}
+#installBanner #dismissInstall svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@keyframes lxToast{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .lx-tile,.lx-hero,#plans .pw-plans button{transition:none}
+  #installBanner.lx-toast{animation:none}
+}

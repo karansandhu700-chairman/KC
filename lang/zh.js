@@ -416,6 +416,25 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Messages":"消息",
 "Files":"文件",
 "Images":"图片",
-"Your Pro trial has ended. KC stays free, with daily limits.":"你的 Pro 试用已结束。KC 仍然免费，但有每日限制。"
+"Your Pro trial has ended. KC stays free, with daily limits.":"你的 Pro 试用已结束。KC 仍然免费，但有每日限制。",
+"Make a document":"制作文档",
+"Quotation, invoice, CV or letter":"报价单、发票、简历或信件",
+"Make a PDF: ":"制作一个PDF：",
+"Activity":"使用情况",
+"Questions this week":"本周提问",
+"questions this week":"个本周提问",
+"Your work shows up here":"你的成果会显示在这里",
+"KC is ready":"KC 已就绪",
+"KC is answering":"KC 正在回答",
+"Files made":"已生成文件",
+"Images made":"已生成图片",
+"Typical answer time":"通常回答用时",
+"Questions per day":"每日提问",
+"Who answered":"由谁回答",
+"Latest files":"最近的文件",
+"Ask KC something. Your questions, files and images are counted here.":"向 KC 提个问题。你的提问、文件和图片会在这里统计。",
+"Ask KC":"向 KC 提问",
+"Counted on this device from your saved chats. The counts are not sent anywhere.":"根据保存在本设备上的聊天统计。这些数字不会发送到任何地方。",
+"Still working on it":"仍在处理中"
 };
 if(window.kcI18n)kcI18n.ready("zh");

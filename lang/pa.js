@@ -390,6 +390,25 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Messages":"ਸੁਨੇਹੇ",
 "Files":"ਫ਼ਾਈਲਾਂ",
 "Images":"ਤਸਵੀਰਾਂ",
-"Your Pro trial has ended. KC stays free, with daily limits.":"ਤੁਹਾਡਾ Pro ਟ੍ਰਾਇਲ ਖ਼ਤਮ ਹੋ ਗਿਆ। KC ਰੋਜ਼ ਦੀ ਹੱਦ ਨਾਲ ਮੁਫ਼ਤ ਰਹੇਗਾ।"
+"Your Pro trial has ended. KC stays free, with daily limits.":"ਤੁਹਾਡਾ Pro ਟ੍ਰਾਇਲ ਖ਼ਤਮ ਹੋ ਗਿਆ। KC ਰੋਜ਼ ਦੀ ਹੱਦ ਨਾਲ ਮੁਫ਼ਤ ਰਹੇਗਾ।",
+"Make a document":"ਦਸਤਾਵੇਜ਼ ਬਣਾਓ",
+"Quotation, invoice, CV or letter":"ਕੋਟੇਸ਼ਨ, ਇਨਵੌਇਸ, CV ਜਾਂ ਚਿੱਠੀ",
+"Make a PDF: ":"ਇੱਕ PDF ਬਣਾਓ: ",
+"Activity":"ਗਤੀਵਿਧੀ",
+"Questions this week":"ਇਸ ਹਫ਼ਤੇ ਦੇ ਸਵਾਲ",
+"questions this week":"ਇਸ ਹਫ਼ਤੇ ਦੇ ਸਵਾਲ",
+"Your work shows up here":"ਤੁਹਾਡਾ ਕੰਮ ਇੱਥੇ ਦਿਸੇਗਾ",
+"KC is ready":"KC ਤਿਆਰ ਹੈ",
+"KC is answering":"KC ਜਵਾਬ ਦੇ ਰਿਹਾ ਹੈ",
+"Files made":"ਬਣਾਈਆਂ ਫ਼ਾਈਲਾਂ",
+"Images made":"ਬਣਾਈਆਂ ਤਸਵੀਰਾਂ",
+"Typical answer time":"ਜਵਾਬ ਦਾ ਆਮ ਸਮਾਂ",
+"Questions per day":"ਰੋਜ਼ ਦੇ ਸਵਾਲ",
+"Who answered":"ਕਿਸ ਨੇ ਜਵਾਬ ਦਿੱਤਾ",
+"Latest files":"ਨਵੀਆਂ ਫ਼ਾਈਲਾਂ",
+"Ask KC something. Your questions, files and images are counted here.":"KC ਤੋਂ ਕੁਝ ਪੁੱਛੋ। ਤੁਹਾਡੇ ਸਵਾਲ, ਫ਼ਾਈਲਾਂ ਅਤੇ ਤਸਵੀਰਾਂ ਇੱਥੇ ਗਿਣੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।",
+"Ask KC":"KC ਤੋਂ ਪੁੱਛੋ",
+"Counted on this device from your saved chats. The counts are not sent anywhere.":"ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਤੁਹਾਡੀਆਂ ਸੇਵ ਕੀਤੀਆਂ ਚੈਟਾਂ ਤੋਂ ਗਿਣਿਆ ਗਿਆ। ਇਹ ਗਿਣਤੀ ਕਿਤੇ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ।",
+"Still working on it":"ਹਾਲੇ ਕੰਮ ਚੱਲ ਰਿਹਾ ਹੈ"
 };
 if(window.kcI18n)kcI18n.ready("pa");

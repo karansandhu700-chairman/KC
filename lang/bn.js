@@ -416,6 +416,25 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "Messages":"মেসেজ",
 "Files":"ফাইল",
 "Images":"ছবি",
-"Your Pro trial has ended. KC stays free, with daily limits.":"আপনার Pro ট্রায়াল শেষ। KC দৈনিক সীমাসহ ফ্রি থাকবে।"
+"Your Pro trial has ended. KC stays free, with daily limits.":"আপনার Pro ট্রায়াল শেষ। KC দৈনিক সীমাসহ ফ্রি থাকবে।",
+"Make a document":"নথি তৈরি করুন",
+"Quotation, invoice, CV or letter":"কোটেশন, ইনভয়েস, সিভি বা চিঠি",
+"Make a PDF: ":"একটি PDF তৈরি করো: ",
+"Activity":"কার্যকলাপ",
+"Questions this week":"এই সপ্তাহের প্রশ্ন",
+"questions this week":"এই সপ্তাহের প্রশ্ন",
+"Your work shows up here":"আপনার কাজ এখানে দেখা যাবে",
+"KC is ready":"KC প্রস্তুত",
+"KC is answering":"KC উত্তর দিচ্ছে",
+"Files made":"তৈরি ফাইল",
+"Images made":"তৈরি ছবি",
+"Typical answer time":"সাধারণত উত্তরের সময়",
+"Questions per day":"দিনে প্রশ্ন",
+"Who answered":"কে উত্তর দিয়েছে",
+"Latest files":"সর্বশেষ ফাইল",
+"Ask KC something. Your questions, files and images are counted here.":"KC-কে কিছু জিজ্ঞাসা করুন। আপনার প্রশ্ন, ফাইল ও ছবি এখানে গোনা হয়।",
+"Ask KC":"KC-কে জিজ্ঞাসা করুন",
+"Counted on this device from your saved chats. The counts are not sent anywhere.":"এই ডিভাইসে আপনার সংরক্ষিত চ্যাট থেকে গোনা। সংখ্যাগুলো কোথাও পাঠানো হয় না।",
+"Still working on it":"এখনও কাজ চলছে"
 };
 if(window.kcI18n)kcI18n.ready("bn");

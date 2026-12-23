@@ -91,7 +91,7 @@ This chat is inside the user's project "` + p.name + '".';
 #kcProj .hint{color:var(--muted,#777);font-size:13px;margin:6px 0 0}
 #kcProj .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #kcProj .btn2{border:1px solid var(--line,#ddd);border-radius:999px;padding:10px 16px;font:inherit;background:var(--panel,#fff);color:inherit}
-#kcProj .btn2.main{background:#2f5bd3!important;color:#fff!important;border-color:transparent!important;font-weight:600}
+#kcProj .btn2.main{background:var(--z-gold,#cda650)!important;color:#14110a!important;border-color:transparent!important;font-weight:600}
 #kcProj .btn2.danger{color:var(--danger,#d93025)}
 #kcProj .fl,#kcProj .cl{list-style:none;padding:0;margin:8px 0 0}
 #kcProj .fl li,#kcProj .cl li{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line,#e5e5e5);border-radius:12px;margin-bottom:6px}

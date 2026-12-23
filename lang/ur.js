@@ -416,6 +416,25 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "Messages":"پیغامات",
 "Files":"فائلیں",
 "Images":"تصویریں",
-"Your Pro trial has ended. KC stays free, with daily limits.":"آپ کا Pro ٹرائل ختم ہو گیا۔ KC روزانہ کی حد کے ساتھ مفت رہے گا۔"
+"Your Pro trial has ended. KC stays free, with daily limits.":"آپ کا Pro ٹرائل ختم ہو گیا۔ KC روزانہ کی حد کے ساتھ مفت رہے گا۔",
+"Make a document":"دستاویز بنائیں",
+"Quotation, invoice, CV or letter":"کوٹیشن، انوائس، سی وی یا خط",
+"Make a PDF: ":"ایک PDF بناؤ: ",
+"Activity":"سرگرمی",
+"Questions this week":"اس ہفتے کے سوال",
+"questions this week":"اس ہفتے کے سوال",
+"Your work shows up here":"آپ کا کام یہاں نظر آئے گا",
+"KC is ready":"KC تیار ہے",
+"KC is answering":"KC جواب دے رہا ہے",
+"Files made":"بنائی گئی فائلیں",
+"Images made":"بنائی گئی تصویریں",
+"Typical answer time":"جواب کا عام وقت",
+"Questions per day":"روزانہ کے سوال",
+"Who answered":"کس نے جواب دیا",
+"Latest files":"تازہ ترین فائلیں",
+"Ask KC something. Your questions, files and images are counted here.":"KC سے کچھ پوچھیں۔ آپ کے سوال، فائلیں اور تصویریں یہاں گنی جاتی ہیں۔",
+"Ask KC":"KC سے پوچھیں",
+"Counted on this device from your saved chats. The counts are not sent anywhere.":"اس ڈیوائس پر آپ کی محفوظ چیٹس سے گنا گیا۔ یہ گنتی کہیں نہیں بھیجی جاتی۔",
+"Still working on it":"ابھی کام جاری ہے"
 };
 if(window.kcI18n)kcI18n.ready("ur");

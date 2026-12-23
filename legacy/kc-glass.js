@@ -28,18 +28,6 @@
     const g = h < 5 ? tr("Up late") : h < 12 ? tr("Good morning") : h < 17 ? tr("Good afternoon") : tr("Good evening");
     return n ? g + ", " + n : g;
   }
-  const ICON = {
-    image: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>',
-    site: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 14l-2 2 2 2M15 14l2 2-2 2"/></svg>',
-    research: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8v6M8 11h6"/></svg>',
-    study: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>'
-  };
-  const QUICK = [
-    { k: "image", t: "Create an image", s: "Posters, logos, photos", tint: "#c2417a" },
-    { k: "site", t: "Build a website", s: "See it live as it's made", tint: "#3d4fd6" },
-    { k: "research", t: "Research a topic", s: "A report with sources", tint: "#1f8f84" },
-    { k: "study", t: "Learn something", s: "Step by step, with quizzes", tint: "#c7861c" }
-  ];
   function startQuick(k) {
     const inp = document.getElementById("input");
     if (k === "site") {
@@ -47,7 +35,7 @@
       if (b) b.click();
       return;
     }
-    const pre = { image: tr("Create an image of "), research: "/research ", study: "/study " }[k];
+    const pre = { file: tr("Make a PDF: "), image: tr("Create an image of "), research: "/research ", study: "/study " }[k];
     if (inp) {
       inp.value = pre;
       inp.dispatchEvent(new Event("input", { bubbles: true }));
@@ -67,24 +55,15 @@
       return;
     }
     e.dataset.kcGlass = "1";
-    const h = e.querySelector(".hello");
-    if (h) {
-      h.insertAdjacentHTML("beforebegin", orb("kc-home-orb"));
-      const h1 = h.querySelector("h1");
-      if (h1) h1.textContent = greeting();
-      h.insertAdjacentHTML("afterend", `<p class="kc-sub">${E(tr("What are we making today?"))}</p>`);
-    }
+    if (window.kcDesign) kcDesign.home(e, greeting());
     const sg = e.querySelector(".sugg");
-    if (sg) {
-      sg.innerHTML = QUICK.map((q) => `<liquid-metal-card data-kcq="${q.k}" style="--kc-tint:${q.tint}">${ICON[q.k]}<span>${E(tr(q.t))}<small>${E(tr(q.s))}</small></span></liquid-metal-card>`).join("");
-      sg.addEventListener("click", (ev) => {
-        const b = ev.target.closest("[data-kcq]");
-        if (!b) return;
-        ev.preventDefault();
-        ev.stopPropagation();
-        startQuick(b.dataset.kcq);
-      }, true);
-    }
+    if (sg) sg.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-kcq]");
+      if (!b) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      startQuick(b.dataset.kcq);
+    }, true);
   }
   const INFO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
   function infoButtons() {

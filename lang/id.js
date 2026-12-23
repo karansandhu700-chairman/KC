@@ -416,6 +416,25 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Messages":"Pesan",
 "Files":"File",
 "Images":"Gambar",
-"Your Pro trial has ended. KC stays free, with daily limits.":"Uji coba Pro Anda sudah berakhir. KC tetap gratis dengan batas harian."
+"Your Pro trial has ended. KC stays free, with daily limits.":"Uji coba Pro Anda sudah berakhir. KC tetap gratis dengan batas harian.",
+"Make a document":"Buat dokumen",
+"Quotation, invoice, CV or letter":"Penawaran, faktur, CV, atau surat",
+"Make a PDF: ":"Buat PDF: ",
+"Activity":"Aktivitas",
+"Questions this week":"Pertanyaan minggu ini",
+"questions this week":"pertanyaan minggu ini",
+"Your work shows up here":"Hasil kerja Anda tampil di sini",
+"KC is ready":"KC siap",
+"KC is answering":"KC sedang menjawab",
+"Files made":"File dibuat",
+"Images made":"Gambar dibuat",
+"Typical answer time":"Waktu jawab biasanya",
+"Questions per day":"Pertanyaan per hari",
+"Who answered":"Siapa yang menjawab",
+"Latest files":"File terbaru",
+"Ask KC something. Your questions, files and images are counted here.":"Tanyakan sesuatu ke KC. Pertanyaan, file, dan gambar Anda dihitung di sini.",
+"Ask KC":"Tanya KC",
+"Counted on this device from your saved chats. The counts are not sent anywhere.":"Dihitung di perangkat ini dari chat yang tersimpan. Angkanya tidak dikirim ke mana pun.",
+"Still working on it":"Masih dikerjakan"
 };
 if(window.kcI18n)kcI18n.ready("id");

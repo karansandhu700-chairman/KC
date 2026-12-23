@@ -3,7 +3,7 @@
 <head><script>try{new Function("var a;a?.b;a??=1")}catch(e){if(!/[?&]full=1/.test(location.search)&&location.pathname.indexOf("legacy")<0)location.replace("legacy.html"+location.search+location.hash)}</script>
 <script src="local-only.js?v=1"></script>
 <script src="phone-model.js?v=2"></script>
-<script src="i18n.js?v=38"></script>
+<script src="i18n.js?v=39"></script>
 <script src="kc-config.js?v=4"></script>
 <script src="kc-errors.js?v=1" data-build="95"></script>
 <script src="kc-provider-failover.js?v=1"></script>
@@ -461,9 +461,9 @@ html[data-light] .composer .box{box-shadow:0 8px 26px rgba(40,50,80,.14)}
 .empty h1{font-size:27px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
 .empty .sub{color:var(--muted);font-size:15px;margin:0 0 18px}
 .sugg{display:flex;flex-direction:column;gap:2px;width:min(100%,420px)}
-.sugg button,.sugg liquid-metal-card{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;text-align:start;font-size:15px;color:var(--text);transition:background .15s var(--eMove),transform .15s var(--eMove)}
-.sugg button svg,.sugg liquid-metal-card svg{width:20px;height:20px;color:var(--muted);flex:none}
-.sugg button:hover{background:var(--hover)}.sugg button:active,.sugg liquid-metal-card:active{background:var(--hover);transform:scale(.985)}
+.sugg button{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;text-align:start;font-size:15px;color:var(--text);transition:background .15s var(--eMove),transform .15s var(--eMove)}
+.sugg button svg{width:20px;height:20px;color:var(--muted);flex:none}
+.sugg button:hover{background:var(--hover)}.sugg button:active{background:var(--hover);transform:scale(.985)}
 .status-note{font-size:12.5px;max-width:420px;margin-top:16px}
 /* messages */
 .msg.user .b{border:0;border-radius:22px}
@@ -549,8 +549,8 @@ html[data-light] .composer .box.busy{background:linear-gradient(#fff,#fff) paddi
 .empty .hello{flex:1;display:flex;align-items:center;justify-content:center;text-align:center}
 .empty h1{font-size:26px;font-weight:600;margin:0;color:var(--text);opacity:.92}
 .sugg{width:100%;max-width:560px;margin:0 auto;gap:0}
-.sugg button,.sugg liquid-metal-card{padding:14px 6px;font-size:16.5px;gap:16px}
-.sugg button svg,.sugg liquid-metal-card svg{width:24px;height:24px;color:var(--accent)}
+.sugg button{padding:14px 6px;font-size:16.5px;gap:16px}
+.sugg button svg{width:24px;height:24px;color:var(--accent)}
 .status-note{text-align:center;margin:10px auto 0}
 /* messages */
 .msg.user .b{background:var(--bubble);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);border-radius:24px}
@@ -983,9 +983,8 @@ html[data-light] #kcCreateHub .kc-create-shell {
 </style>
 <link rel="stylesheet" href="keychat-v28.css?v=1">
 <link rel="stylesheet" href="native.css?v=37">
-<link rel="stylesheet" href="kc-glass.css?v=28">
-<link rel="stylesheet" href="kc-luxe.css?v=1">
-<link rel="stylesheet" href="kc-p0.css?v=2">
+<link rel="stylesheet" href="kc-glass.css?v=29">
+<link rel="stylesheet" href="kc-design.css?v=1">
 <style>
 /* Focused shell: Chat is the product; secondary work lives behind Workspace. */
 .kc-premium-tools{display:none!important}
@@ -1014,7 +1013,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
     </nav>
     <div class="sdiv"></div>
     <div class="chats" id="chats"></div>
-    <div class="sfoot"><button class="newpill" id="newChat2"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Chat</button><button class="avatar keychat-avatar" id="openSettings" aria-label="KC settings and AI providers"><img src="monogram-128.png" alt="KC logo"></button></div>
+    <div class="sfoot"><button class="newpill" id="newChat2"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Chat</button><button class="avatar keychat-avatar" id="openSettings" aria-label="KC settings and AI providers"><img loading="lazy" src="monogram-128.png" alt="KC logo"></button></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main class="main">
@@ -1291,11 +1290,10 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="account.js?v=20"></script>
+<script src="account.js?v=21"></script>
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
-<script src="vendor/highlight.min.js" defer></script>
-<script src="kc-tools.js?v=11"></script>
+<script src="kc-tools.js?v=12"></script>
 <script src="kc-brain.js?v=1"></script>
 <script src="credential-vault.js?v=1"></script>
 <script>
@@ -1586,9 +1584,11 @@ function md(text){
   }
   return "<p>"+esc(text).replace(/\n/g,"<br>")+"</p>";
 }
-let katexReady=null;
+let katexReady=null, hljsReady=null;
 async function enhance(el){
-  if(window.hljs) el.querySelectorAll("pre code").forEach(c=>{ try{ hljs.highlightElement(c); }catch{} });
+  /* the code colouring library (40 KB) is fetched with the first piece of code, not at opening */
+  const code=[...el.querySelectorAll("pre code")]; if(code.length){ const paint=()=>code.forEach(c=>{ try{ if(c.isConnected!==false) hljs.highlightElement(c); }catch{} });
+    if(window.hljs) paint(); else (hljsReady=hljsReady||loadScript("vendor/highlight.min.js").catch(()=>{ hljsReady=null; })).then(()=>{ if(window.hljs) paint(); }); }
   if(/\$\$|\\\(|\\\[|(^|[^\\$])\$[^\s$][^$\n]*\$/.test(el.textContent)){
     try{
       katexReady ||= (loadCss("vendor/katex.min.css"),
@@ -2163,7 +2163,7 @@ async function send(override){
   const c=ensureChat(text||att[0]?.name);
   if(old) c.msgs.splice(editIdx);
   cancelEdit();
-  c.msgs.push({role:"user",content:text,att}); pendingAtt=[]; renderPending();
+  c.msgs.push({role:"user",content:text,att,t:Date.now()}); pendingAtt=[]; renderPending();
   $("#input").value=""; autosize();
   if(compareMode){ compareMode=false; await compareAnswer(c); } else await answer(c, want);
   const got=c.msgs[c.msgs.length-1]; if((!got||got.role!=="assistant"||got.error) && window.kcPlan) kcPlan.giveBack(kind); /* no answer, no charge */
@@ -2374,10 +2374,10 @@ async function answer(c, want){
   const imagePrompt = W.tool === "image" ? (W.prompt || "") : "";
   const LABELS = {image:"Creating image…", video:"Making your video…", pptx:"Writing the slides…", pdf:"Writing the document…", docx:"Writing the document…",
                   xlsx:"Working out the rows…", csv:"Working out the rows…", zip:"Writing the files…"};
-  const ai={role:"assistant",content:"",tool:W.tool,toolPrompt:W.prompt||""}; c.msgs.push(ai); c.updated=Date.now(); renderAll();
-  const node=thread.querySelector(".msg.ai:last-child"); const THINK='<span class="thinking" role="status">Thinking</span>';
-  const stage = t => { const e=node.querySelector(".b"); if(e) e.innerHTML=`<span style="color:var(--muted)">${esc(t)}</span>`; };
-  node.innerHTML=`<div class="b">${LABELS[W.tool]?`<span style="color:var(--muted)">${LABELS[W.tool]}</span>`:THINK}</div>`;
+  const ai={role:"assistant",content:"",tool:W.tool,toolPrompt:W.prompt||"",t:Date.now()}; c.msgs.push(ai); c.updated=Date.now(); renderAll();
+  const node=thread.querySelector(".msg.ai:last-child"); const KD=window.kcDesign, wait=t=>KD?KD.thinking(t,W.tool):`<span class="thinking" role="status">${esc(t||"Thinking")}</span>`, THINK=wait(LABELS[W.tool]);
+  const stage = t => { const e=node.querySelector(".b"), s=e&&e.querySelector(".kd-say"); if(s) KD.say(s,t); else if(e) e.innerHTML=wait(t); };
+  node.innerHTML=`<div class="b">${THINK}</div>`;
   const bEl=node.querySelector(".b"); const ctl=new AbortController(); setBusy(ctl); let raf=0;
   try{
     if(W.tool === "video"){
@@ -4111,30 +4111,30 @@ var homeGoal=false;
  });
 })();
 </script>
-<script src="premium-features.js?v=37"></script><script src="keychat-v28.js?v=2"></script>
+<script src="premium-features.js?v=37"></script><script src="keychat-v28.js?v=3"></script>
 <script src="native.js?v=40"></script>
 <script src="local-ai.js?v=2"></script>
 <script src="photo-edit.js?v=2"></script>
 <script src="centres.js?v=5"></script>
-<script src="earn.js?v=3"></script>
+<script>/* the owner's own desk: other people never download it */try{ if(localStorage.getItem("kc-owner")==="1"||location.hash==="#owner") document.write('<script src="earn.js?v=3"><\/script>'); }catch(e){}</script>
 <script src="resume.js?v=2"></script>
 <script src="plans.js?v=23"></script>
-<script src="two-sections.js?v=8"></script>
+<script src="two-sections.js?v=9"></script>
 <script src="phone-build.js?v=3"></script>
 <script src="kc-site-starter.js?v=5"></script>
 <script src="agents.js?v=5"></script>
 <script src="live-preview.js?v=4"></script>
 <script src="kc-browser.js?v=7"></script>
 <script src="open-routes.js?v=1"></script>
-<script src="projects.js?v=6"></script>
+<script src="projects.js?v=7"></script>
 <script src="deep-research.js?v=4"></script>
 <script src="charts.js?v=4"></script>
 <script src="study.js?v=1"></script>
-<script src="tasks.js?v=4"></script>
+<script src="tasks.js?v=5"></script>
 <script src="live-video.js?v=2"></script>
-<script src="connected-apps.js?v=3"></script>
-<script src="liquid-metal.js?v=3"></script>
-<script src="kc-glass.js?v=17"></script>
+<script src="connected-apps.js?v=4"></script>
+<script src="kc-design.js?v=1"></script>
+<script src="kc-glass.js?v=18"></script>
 <script src="kc-files.js?v=2"></script>
 <script src="kc-search.js?v=5"></script>
 <script src="kc-native.js?v=4"></script>
@@ -4145,7 +4145,7 @@ var homeGoal=false;
 <script src="kc-tempchat.js?v=4"></script>
 <script src="kc-micro.js?v=1"></script>
 <script src="kc-polish.js?v=2"></script>
-<script src="kc-p0.js?v=1"></script>
+<script src="kc-p0.js?v=2"></script>
 <script src="setup.js?v=1"></script>
 </body>
 </html>

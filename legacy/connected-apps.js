@@ -240,7 +240,7 @@
 #kcApps .tl{margin:8px 0 0;padding-left:18px;font-size:13px;max-height:160px;overflow:auto}
 #kcApps .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 #kcApps .b2{border:1px solid var(--line,#ddd);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;background:var(--panel,#fff);color:inherit}
-#kcApps .b2.main{background:#2f5bd3!important;color:#fff!important;border-color:transparent!important;font-weight:600}
+#kcApps .b2.main{background:var(--z-gold,#cda650)!important;color:#14110a!important;border-color:transparent!important;font-weight:600}
 #kcApps .b2.danger{color:var(--danger,#d93025)}
 #kcApps label{display:block;font-weight:600;margin:14px 0 6px}
 #kcApps input[type=text],#kcApps input[type=password],#kcApps input[type=url]{width:100%;box-sizing:border-box;border:1px solid var(--line,#ddd);border-radius:12px;padding:11px;font:inherit;background:var(--bg2,#fafafa);color:inherit}

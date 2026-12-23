@@ -1,6 +1,6 @@
 /* KC P0 luxe: the profile card at the top of Settings.
    Shows who is signed in and their plan; tapping it opens the Account sheet.
-   Styles live in kc-p0.css. */
+   Styles live at the end of kc-glass.css. */
 (function(){
 "use strict";
 if(window.__kcP0) return; window.__kcP0=true;

@@ -18,7 +18,7 @@ const vendorLocal = [...html.matchAll(/<script src="(vendor\/[^"?]+\.js)(\?[^"]*
 for (const s of srcs) { const code = fs.readFileSync(path.join(root, s), "utf8"); hash.update(code); fs.writeFileSync(path.join(out, s), lowerJs(code, s)); }
 /* libraries the page loads at start: marked's own build uses syntax Safari 12 can't read, which left answers without any formatting */
 fs.mkdirSync(path.join(out, "vendor"));
-const vendorLater = ["vendor/pdf.min.js", "vendor/pdf.worker.min.js"]; /* loaded when someone opens a PDF */
+const vendorLater = ["vendor/pdf.min.js", "vendor/pdf.worker.min.js", "vendor/highlight.min.js"]; /* loaded when someone opens a PDF, or with the first piece of code */
 for (const s of vendorLocal.concat(vendorLater)) fs.writeFileSync(path.join(out, s), esbuild.transformSync(fs.readFileSync(path.join(root, s), "utf8"), { ...T, loader: "js", minify: true, legalComments: "inline" }).code);
 html = html.replace(/<script src="(vendor\/[^"?]+\.js)/g, '<script src="legacy/$1');
 html = html.replace(/<script src="([^"?]+\.js)(\?[^"]*)?"/g, (m, s, q) => srcs.includes(s) ? `<script src="legacy/${s}${q || ""}"` : m);

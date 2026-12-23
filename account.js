@@ -50,10 +50,9 @@ css.textContent=`
 #kcGate{--ink:#14110a;--gold:#cda650;--ground:#0f1115;--ivory:#f1ebdd;--soft:#a9a392;--rule:#3b3d42;position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;color-scheme:dark;background:var(--ground);color:var(--ivory);
   overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;text-align:start}
 #kcGate [hidden]{display:none!important}
-body:has(#kcGate) liquid-metal-card{display:none} /* the screen covers the home tiles: stop their WebGL until it closes */
 #kcGate .g-side{background:var(--gold);color:var(--ink);padding:max(18px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 20px max(22px,env(safe-area-inset-left))}
 #kcGate .g-brand{display:flex;align-items:center;font:700 19px/1 var(--kc-display,system-ui)}
-#kcGate .g-brand i{width:34px;height:34px;margin-inline-end:9px;background:var(--ink);-webkit-mask:url(kc-mark-192.png) center/contain no-repeat;mask:url(kc-mark-192.png) center/contain no-repeat}
+#kcGate .g-brand i{width:34px;height:34px;margin-inline-end:9px;background:url(kc-mark-192.png) center/contain no-repeat;filter:brightness(0)}
 #kcGate .g-line{font:700 25px/1.14 var(--kc-display,system-ui);letter-spacing:-.015em;margin:14px 0 0;max-width:15em;text-wrap:balance}
 #kcGate .g-more,#kcGate .g-ex{display:none}
 #kcGate .g-x{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border:0;background:none;color:var(--ink);padding:11px;cursor:pointer}
@@ -264,6 +263,8 @@ function sheetEl(id,title){
 }
 /* lets other screens (the owner's business desk) close and forget what they show */
 function left(){ window.dispatchEvent(new Event("kc-signed-out")); }
+/* The Earn desk is downloaded only on the owner's phone, when it is first opened (the old-phone copy keeps its own file) */
+function openEarn(){ const old=document.querySelector('script[src^="legacy/"]')?"legacy/":""; (window.kcEarn?Promise.resolve():loadScript(old+"earn.js?v=3")).then(()=>kcEarn.open()).catch(e=>{ try{ toast(e.message); }catch(_){} }); }
 function openAccount(){
   if(!A||!A.session){ gate(true); return; }
   const s=sheetEl("kcAccount",tr("Account"));
@@ -272,7 +273,7 @@ function openAccount(){
     <p style="font-size:12.5px;color:var(--muted)">${tr("Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.")}</p>`;
   if(A.owner){ /* the menu shows only Chat things, so the owner's own screens open from here */
     const own=document.createElement("div"); own.className="row"; own.id="kcOwner";
-    [[tr("Payments"),()=>openPayments("pending")],[tr("Customers"),openCustomers],[tr("App errors"),()=>openErrors("open")]].concat(window.kcEarn?[[tr("Earn (owner only)"),()=>kcEarn.open()]]:[])
+    [[tr("Payments"),()=>openPayments("pending")],[tr("Customers"),openCustomers],[tr("App errors"),()=>openErrors("open")]].concat([[tr("Earn (owner only)"),openEarn]])
       .forEach(([t,f])=>{ const b=document.createElement("button"); b.type="button"; b.className="btn ghost"; b.textContent=t; b.onclick=()=>{ s.classList.remove("show"); f(); }; own.append(b); });
     q(".bd",s).append(own);
   }
