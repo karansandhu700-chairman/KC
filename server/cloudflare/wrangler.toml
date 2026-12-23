@@ -1,5 +1,6 @@
 # Lets Cloudflare deploy this server by itself whenever main changes (Workers Builds),
-# with no API token stored in GitHub. NOT connected as of 23 December 2026: no commit has a Cloudflare check. Mirrors deploy.sh. Set up once in the Cloudflare
+# with no API token stored in GitHub.
+# It builds only when a pushed commit changes this folder and has no "[skip ci]" in its message (5 to 10 minutes). Mirrors deploy.sh. Set up once in the Cloudflare
 # dashboard: Workers & Pages > kc-accounts > Settings > Builds > Connect, pick this repo,
 # root directory "server/cloudflare", deploy command:
 #   npx wrangler d1 execute DB --remote --file=schema.sql -y && npx wrangler deploy
