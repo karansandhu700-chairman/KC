@@ -195,9 +195,14 @@ const assert = require("node:assert/strict");
     await page.evaluate(async()=>{await navigator.serviceWorker.ready});
     await page.goto("http://127.0.0.1:8765/",{waitUntil:"domcontentloaded"});
     assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller),"service worker never took control");
+    // Code colouring loads with the first piece of code and is saved then: let that finish before cutting the network.
+    const coloured=()=>page.waitForFunction(()=>typeof window.hljs!=="undefined",null,{timeout:15000}).catch(()=>{});
+    await coloured();
+    await page.waitForFunction(async()=>!!(await caches.match("vendor/highlight.min.js")),null,{timeout:15000}).catch(()=>{});
     await page.context().setOffline(true);
     try{
       await page.reload({waitUntil:"domcontentloaded",timeout:20000});
+      await coloured();
       const o=await page.evaluate(()=>({booted:!!document.querySelector("#menu"),
         marked:typeof window.marked!=="undefined",hljs:typeof window.hljs!=="undefined"}));
       assert.ok(o.booted,"app did not boot with the network off");
