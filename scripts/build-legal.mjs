@@ -7,7 +7,7 @@ for (const [file, doc] of [["privacy.html", L.privacy], ["terms.html", L.terms]]
   const who = [L.operator && `KC is run by ${esc(L.operator)}.`, L.contact && `Contact: <a href="mailto:${esc(L.contact)}">${esc(L.contact)}</a>`].filter(Boolean).join(" ") || "Contact details will be added here before KC opens in the App Store and Google Play.";
   const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KC · ${esc(doc.title)}</title><meta name="robots" content="index">
+<link rel="canonical" href="https://kc-app.pages.dev/${file}"><title>KC · ${esc(doc.title)}</title><meta name="robots" content="index">
 <style>:root{color-scheme:dark light}body{margin:0;background:#0b0a09;color:#ece6da;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:48px 22px 80px}h1{font-size:30px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:17px;margin:28px 0 6px;color:#d6b46a}
 .d{color:#9c968b;font-size:14px;margin-bottom:22px}a{color:#d6b46a}p{margin:0 0 10px}
@@ -23,7 +23,7 @@ ${who ? `<h2>Contact</h2><p>${who}</p>` : ""}
 const mail = `mailto:${esc(L.contact)}?subject=${encodeURIComponent("Delete my KC account")}`;
 writeFileSync(new URL("../delete-account.html", import.meta.url), `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Delete your KC account</title><meta name="robots" content="index">
+<link rel="canonical" href="https://kc-app.pages.dev/delete-account.html"><title>Delete your KC account</title><meta name="robots" content="index">
 <style>:root{color-scheme:dark light}body{margin:0;background:#0b0a09;color:#ece6da;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:48px 22px 80px}h1{font-size:30px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:17px;margin:28px 0 6px;color:#d6b46a}
 .d{color:#9c968b;font-size:14px;margin-bottom:22px}a{color:#d6b46a}p{margin:0 0 10px}
@@ -38,7 +38,7 @@ main{max-width:720px;margin:0 auto;padding:48px 22px 80px}h1{font-size:30px;marg
 /* Apple asks for a support page with a way to reach a person. */
 writeFileSync(new URL("../support.html", import.meta.url), `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KC support</title><meta name="robots" content="index">
+<link rel="canonical" href="https://kc-app.pages.dev/support.html"><title>KC support</title><meta name="robots" content="index">
 <style>:root{color-scheme:dark light}body{margin:0;background:#0b0a09;color:#ece6da;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:48px 22px 80px}h1{font-size:30px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:17px;margin:28px 0 6px;color:#d6b46a}
 .d{color:#9c968b;font-size:14px;margin-bottom:22px}a{color:#d6b46a}p{margin:0 0 10px}

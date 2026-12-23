@@ -3,7 +3,7 @@
 <head><script src="legacy/polyfills.js"></script><script>try {
   new Function("var a;a?.b;a??=1");
 } catch (e) {
-  if (!/[?&]full=1/.test(location.search) && location.pathname.indexOf("legacy") < 0) location.replace("legacy.html" + location.hash);
+  if (!/[?&]full=1/.test(location.search) && location.pathname.indexOf("legacy") < 0) location.replace("legacy.html" + location.search + location.hash);
 }
 </script>
 <script src="legacy/local-only.js?v=1"></script>
@@ -5659,7 +5659,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="legacy/vendor/marked.min.js"></script>
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/vendor/highlight.min.js" defer></script>
-<script src="legacy/kc-tools.js?v=10"></script>
+<script src="legacy/kc-tools.js?v=11"></script>
 <script src="legacy/kc-brain.js?v=1"></script>
 <script src="legacy/credential-vault.js?v=1"></script>
 <script>"use strict";
@@ -7228,6 +7228,63 @@ async function pdfAnyScript({ title, subtitle, text }) {
       g.fillText(ln, rtl ? W - M - ind : M + ind, y - lead * 0.28);
     }
   }
+  async function table(b) {
+    if (!started) fresh();
+    const size = 9.5 * SC, lead = size * 1.5, pad = 6 * SC, rtl = KCTools.isRtl(b.s), face = (h) => `${h && b.head ? "700" : "400"} ${size}px ${FONT}`;
+    const w = KCTools.colWidths(b.rows, maxW, (t, h) => {
+      g.font = face(h);
+      return g.measureText(t).width;
+    }, pad);
+    const lay = b.rows.map((r, i) => {
+      g.font = face(i === 0);
+      return r.map((c, k) => wrapLine(c, w[k] - pad * 2));
+    }), high = (r) => Math.max(...r.map((c) => c.length)) * lead + 8 * SC;
+    if (lay.some((r) => high(r) > (H - M * 2) / 2)) {
+      for (const l of b.s.split("\n")) await put(l, 10.5, false, 4, 0);
+      return;
+    }
+    const line = () => {
+      g.fillStyle = "#d1d1d1";
+      g.fillRect(M, y, maxW, SC * 0.6);
+      g.fillStyle = "#111";
+    };
+    const row = (i) => {
+      const h = high(lay[i]), head = i === 0 && b.head;
+      if (head) {
+        g.fillStyle = "#f0f0f0";
+        g.fillRect(M, y, maxW, h);
+        g.fillStyle = "#111";
+      }
+      g.font = face(i === 0);
+      let x = rtl ? W - M : M;
+      lay[i].forEach((c, k) => {
+        const r = KCTools.isRtl(b.rows[i][k]) || rtl && !/[A-Za-z]/.test(b.rows[i][k]), a = b.align[k] === "center" ? "center" : r || b.align[k] === "right" && !rtl ? "right" : "left", l = rtl ? x - w[k] : x;
+        g.direction = r ? "rtl" : "ltr";
+        g.textAlign = a;
+        c.forEach((s, n) => g.fillText(s, a === "center" ? l + w[k] / 2 : a === "right" ? l + w[k] - pad : l + pad, y + 4 * SC + lead * (n + 1) - lead * 0.28));
+        x += rtl ? -w[k] : w[k];
+      });
+      y += h;
+      line();
+    };
+    if (y > M) y += 8 * SC;
+    if (y + high(lay[0]) + (lay[1] ? high(lay[1]) : 0) > H - M) {
+      await flush2();
+      fresh();
+    }
+    line();
+    for (let i = 0; i < lay.length; i++) {
+      if (y + high(lay[i]) > H - M) {
+        await flush2();
+        fresh();
+        line();
+        if (b.head) row(0);
+      }
+      row(i);
+    }
+    y += 8 * SC;
+  }
+  title = KCTools.blocks("# " + title)[0].s;
   await put(title, 20, true, 0, 0);
   y += 6 * SC;
   if (subtitle) {
@@ -7236,9 +7293,13 @@ async function pdfAnyScript({ title, subtitle, text }) {
     g.fillStyle = "#111";
   }
   y += 10 * SC;
-  for (const b of KCTools.blocks(text || "")) {
+  for (const b of KCTools.bodyBlocks(title, text)) {
     if (b.t === "gap") {
       y += 5 * SC;
+      continue;
+    }
+    if (b.t === "table") {
+      await table(b);
       continue;
     }
     if (b.t === "h1") await put(b.s, 17, true, 14, 0);
@@ -7261,10 +7322,10 @@ async function makeFile(kind, userText, c, signal, onStage) {
   const ASKS = {
     pdf: `Write the full contents of a document about: ${topic}
 
-Use markdown: one # title, ## sections, short paragraphs, - bullets where they fit. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
+Use markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
     docx: `Write the full contents of a document about: ${topic}
 
-Use markdown: one # title, ## sections, short paragraphs, - bullets where they fit. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
+Use markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
     xlsx: `Produce a table of: ${topic}
 
 Reply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no currency symbols, commas or units, so they stay numeric in a spreadsheet; put the unit in the column header instead.`,
@@ -8067,7 +8128,7 @@ a {
   color: #3b82f6;
 }
 </style></head>
-<body><h1>${title}</h1>${msgs}<div class="foot">Shared from <a href="https://karansandhu700-chairman.github.io/KC/">KC</a></div></body></html>`;
+<body><h1>${title}</h1>${msgs}<div class="foot">Shared from <a href="https://kc-app.pages.dev/">KC</a></div></body></html>`;
   const blob = new Blob([html], { type: "text/html" });
   const f = new File([blob], (c.title || "chat").replace(/[^a-z0-9]+/gi, "-").slice(0, 60) + ".html", { type: "text/html" });
   if ((_a2 = navigator.canShare) == null ? void 0 : _a2.call(navigator, { files: [f] })) {
@@ -8421,7 +8482,7 @@ $("#openSettings").onclick = () => {
   closeSide();
 };
 $("#shareKC").onclick = async () => {
-  const shareData = { title: "KC \u2014 Free AI Assistant", text: "Free AI assistant with 40+ models, 15 agents, and file creation, for chat and code on any phone.", url: "https://karansandhu700-chairman.github.io/KC/" };
+  const shareData = { title: "KC \u2014 Free AI Assistant", text: "Free AI assistant with 40+ models, 15 agents, and file creation, for chat and code on any phone.", url: "https://kc-app.pages.dev/" };
   try {
     if (navigator.share) await navigator.share(shareData);
     else {
@@ -12046,7 +12107,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-publish.js?v=2"></script>
 <script src="legacy/kc-apprun.js?v=1"></script>
 <script src="legacy/kc-tempchat.js?v=4"></script>
-<script src="legacy/account.js?v=17"></script>
+<script src="legacy/account.js?v=18"></script>
 <script src="legacy/kc-micro.js?v=1"></script>
 <script src="legacy/kc-polish.js?v=1"></script>
 <script src="legacy/kc-p0.js?v=1"></script>

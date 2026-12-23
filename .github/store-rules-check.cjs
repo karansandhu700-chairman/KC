@@ -201,7 +201,42 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     const { p, ctx, errs } = await open({ path: "legacy.html" });
     ok(await p.evaluate(() => /<strong>hi<\/strong>/.test(marked.parse("**hi**")) && [...document.scripts].filter(s => /vendor/.test(s.src)).every(s => /legacy\/vendor/.test(s.src))), "old phones: answers are formatted (own copy of the libraries)"); ok(!errs.length, "old phones: no page errors", errs); await ctx.close();
   }
-  const jobs = [plain, appSettings, account, limits, appNoStore, appConsent, appFiles, appStore, report, trial, studio, web, plansWeb, licence, oldPhones];
+  /* the pages people find in search, and the links from them into the app; nobody is signed in here */
+  async function visit(path, pc) {
+    const ctx = await browser.newContext(pc ? { viewport: { width: 1366, height: 768 }, serviceWorkers: "block" } : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true, serviceWorkers: "block" });
+    const sent = [], errs = []; await ctx.route(u => u.hostname !== "127.0.0.1", r => { sent.push(decodeURIComponent(r.request().url() + " " + (r.request().postData() || ""))); return r.abort(); });
+    const p = await ctx.newPage(); p.on("pageerror", e => { if (!TOOL.test(e.message)) errs.push(e.message); });
+    await p.goto(URL_ + path, { waitUntil: "load" });
+    return { p, ctx, sent, errs, ready: async () => { await p.waitForFunction(() => window.__keychat && window.__keychat.ready && window.kcAccount && window.kcResume, null, { timeout: 20000 }); await p.waitForTimeout(700); },
+      free: () => p.evaluate(() => !document.querySelector("#kcGate") && !document.querySelector("#welcome").classList.contains("show")) };
+  }
+  async function linkCv() {
+    const v = await visit("free-cv-maker/"); await v.p.click("a.cta"); await v.p.waitForURL(u => !/free-cv/.test(u.pathname)); await v.ready();
+    ok(await v.free() && !/open=/.test(v.p.url()), "CV page: the button goes past the sign-up screen", v.p.url());
+    await v.p.evaluate(() => { Object.assign(kcResume.data().r, { name: "Test Person", title: "Cook", summary: "I cook." }); kcResume.open("preview"); }); await v.p.waitForTimeout(500);
+    for (const a of ["pdf", "docx"]) { const w = v.p.waitForEvent("download", { timeout: 15000 }); await v.p.click(`[data-act=${a}]`); const d = await w; ok(new RegExp("\\." + a + "$").test(d.suggestedFilename()), "CV page's promise: " + a + " downloads free, with no account", d.suggestedFilename()); }
+    ok(!v.errs.length, "CV link: no page errors", v.errs); await v.ctx.close();
+  }
+  async function linkAsk() {
+    const v = await visit("urdu-arabic-word/"); await v.p.click("a.cta"); await v.p.waitForURL(u => !/urdu-arabic/.test(u.pathname)); await v.ready();
+    ok(/letter in Urdu/.test(await v.p.inputValue("#input")) && await v.free(), "Word page: the sample request is in the message box"); ok(!v.sent.some(x => /letter in Urdu/.test(x)), "Word page: a link never sends anything", v.sent.find(x => /letter in Urdu/.test(x))); await v.ctx.close();
+    const h = await visit("?ask=" + encodeURIComponent("<img src=x onerror=window.hacked=1>" + "a".repeat(900))); await h.ready();
+    ok((await h.p.inputValue("#input")).length === 500 && !await h.p.evaluate(() => window.hacked), "a link can only put 500 characters of plain text in the box"); ok(!h.errs.length, "ask link: no page errors", h.errs); await h.ctx.close();
+  }
+  async function firstScreen() {
+    const pc = await visit("", true); await pc.p.waitForSelector("#kcGate .g-hint"); const t = await pc.p.innerText("#kcGate .g-hint"); ok(/Start free/.test(t), "computer: the first screen doesn't ask people to swipe", t); await pc.ctx.close();
+    const ph = await visit(""); await ph.p.waitForSelector("#kcGate .g-hint"); ok(/Swipe up/.test(await ph.p.innerText("#kcGate .g-hint")), "phone: the first screen says swipe up");
+    await ph.p.evaluate(() => { document.querySelector("#gIntro").remove(); document.querySelector("#gSkip").click(); }); await ph.p.waitForTimeout(400); ok(await ph.free(), "phone: Try without an account opens the chat"); await ph.ctx.close();
+    const old = await visit("legacy.html?lang=ur&open=cv"); await old.ready(); ok(await old.free() && await old.p.evaluate(() => document.documentElement.lang === "ur" && document.querySelectorAll(".sheet.show").length === 1), "old phones: links keep their language and open the right tool"); await old.ctx.close();
+  }
+  async function searchPages() {
+    const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), map = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8"), urls = [...map.matchAll(/<loc>([^<]+)/g)].map(m => m[1]);
+    const wrong = urls.filter(u => { const rel = u.replace("https://kc-app.pages.dev/", ""); if (/^https/.test(rel)) return true; const f = path.join(root, rel.endsWith("/") || !rel ? rel + "index.html" : rel); return !fs.existsSync(f) || !fs.readFileSync(f, "utf8").includes(`rel="canonical" href="${u}"`); });
+    ok(urls.length >= 23 && !wrong.length, "search engines get one address for every page (sitemap and page agree)", wrong);
+    const v = await visit("old-iphone/"), wide = []; for (const f of ["old-iphone/", "free-cv-maker/", "urdu-arabic-word/", "pa/", "ar/"]) { await v.p.setViewportSize({ width: 320, height: 640 }); await v.p.goto(URL_ + f); if (await v.p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wide.push(f); }
+    ok(!wide.length, "search pages fit the smallest iPhone (320 px)", wide); await v.ctx.close();
+  }
+  const jobs = [linkCv, linkAsk, firstScreen, searchPages, plain, appSettings, account, limits, appNoStore, appConsent, appFiles, appStore, report, trial, studio, web, plansWeb, licence, oldPhones];
   if (process.env.ONLY) jobs.splice(0, jobs.length, ...jobs.filter(j => process.env.ONLY.split(",").includes(j.name)));
   let i = 0; const run = async () => { while (i < jobs.length) { const j = jobs[i++]; try { await j(); } catch (e) { ok(false, j.name + " ran to the end", e.message.split("\n")[0]); } } };
   await Promise.all([run(), run(), run()]);

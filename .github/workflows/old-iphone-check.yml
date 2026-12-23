@@ -1,0 +1,42 @@
+name: Old iPhone check
+
+# Opens KC in Safari engines from the years of old iPhones. The page /old-iphone/ promises that KC works there.
+# iOS 16: iPhone 8 and X. iOS 15: iPhone 6s and 7. iOS 13 is the oldest engine that can still be downloaded;
+# it stands in for iOS 12 (iPhone 5s and 6), which gets the same light version.
+on:
+  push:
+    paths: ["*.js", "index.html", legacy.html, legacy/**, old-iphone/**, .github/old-iphone-check.cjs, .github/workflows/old-iphone-check.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: old-iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  old:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ios: "16", image: "v1.33.0-focal", package: "playwright@1.33.0", module: playwright, light: "no" }
+          - { ios: "15", image: "v1.20.0-focal", package: "playwright@1.20.0", module: playwright, light: "no" }
+          - { ios: "13", image: "v1.12.0-bionic", package: "playwright-webkit@1.0.2", module: playwright-webkit, light: "yes" }
+    name: iOS ${{ matrix.ios }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: KC in the engine of iOS ${{ matrix.ios }}
+        run: |
+          mkdir -p /tmp/pw
+          docker run --rm --ipc=host -v "$PWD:/kc" -v /tmp/pw:/pw -w /pw -e PW=/pw/node_modules/${{ matrix.module }} -e LIGHT=${{ matrix.light }} \
+            mcr.microsoft.com/playwright:${{ matrix.image }} bash -c '
+              if [ "${{ matrix.ios }}" = 13 ]; then unset PLAYWRIGHT_BROWSERS_PATH; export PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.playwright.dev; else export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1; fi
+              npm init -y > /dev/null && npm install ${{ matrix.package }} 2>&1 | tail -5; cp -r /kc /tmp/kc; cd /pw && node /tmp/kc/.github/old-iphone-check.cjs' | tee /tmp/out.txt
+          grep -qx "ALL PASS" /tmp/out.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "old-iphone-ios-${{ matrix.ios }}", path: "/tmp/pw/*.png" }

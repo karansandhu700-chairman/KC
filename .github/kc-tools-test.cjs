@@ -189,6 +189,22 @@ ok(rparas[0].includes("<w:bidi/>") && rparas[0].includes("<w:rtl/>") && rparas[0
 ok(!rparas[2].includes("<w:bidi/>") && !rparas[2].includes("<w:rtl/>"), "rtl docx: English paragraph stays left to right");
 ok(rparas[3].includes('<w:ind w:right="360"/>'), "rtl docx: an Arabic list item indents from the right");
 ok(/<w:szCs w:val="\d+"\/><w:rtl\/><w:lang /.test(rd), "rtl docx: rtl and lang come after the sizes, as Word's schema requires");
+/* tables: real ones in Word and PDF, never a line of dashes; and the title only once */
+{ const md = "# Quote\n\nIntro.\n\n| Item | Qty | Price |\n|---|:---:|---:|\n| Site \\| shop | 1 | $450 |\n| **Photos** | 12 |\n\nThanks.";
+  const bl = T.blocks(md), tb = bl.find(b => b.t === "table");
+  ok(tb && tb.head && tb.rows.length === 3 && tb.rows[1][0] === "Site | shop" && tb.rows[2][0] === "Photos" && tb.rows[2][2] === "" && tb.align.join() === ",center,right", "table: rows, header, alignment, escaped | and a short row");
+  const text = u => Buffer.from(u).toString("utf8"), d = text(T.docx({ title: "Quote", text: md }));
+  ok((d.match(/<w:tbl>/g) || []).length === 1 && (d.match(/<w:tr>/g) || []).length === 3 && d.includes("<w:tblHeader/>") && !d.includes("bidiVisual") && !d.includes("---"), "docx: a real table with a header row");
+  ok(d.split(">Quote<").length === 2, "docx: the title is printed once");
+  const pd = Buffer.from(T.pdf({ title: "Quote", text: md })).toString("latin1");
+  ok(!pd.includes("---") && / re f/.test(pd) && pd.split("(Quote) Tj").length === 2 && pd.includes("($450) Tj"), "pdf: the table is drawn, the title is printed once");
+  const ar = text(T.docx({ title: "عرض", text: "| الصنف | السعر |\n|---|---|\n| موقع | 450 |" }));
+  ok(ar.includes("<w:tblPr><w:bidiVisual/><w:tblW"), "docx: an Arabic table starts from the right");
+  let long = "| No | Name |\n|---|---|\n"; for (let i = 0; i < 90; i++) long += `| ${i} | Row ${i} |\n`;
+  const lp = Buffer.from(T.pdf({ title: "Long", text: long })).toString("latin1"), pages = (lp.match(/\/Type \/Page /g) || []).length;
+  ok(pages >= 3 && (lp.match(/\(Name\) Tj/g) || []).length === pages && lp.includes("(Row 89) Tj"), "pdf: a long table repeats its header on every page and loses no row");
+  ok(T.blocks("| only one line |").every(b => b.t === "p") && T.slidesFrom("# D\n\n## S\n\n| a | b |\n|---|---|\n| 1 | 2 |").slides[0].bullets.join() === "a · b,1 · 2", "one | line stays text; slides turn a table into bullets");
+}
 ok(T.isRtl("مرحبا") && !T.isRtl("Hello") && !T.isRtl("Hello world, this is a long line مرحبا"), "isRtl follows the main script of the text");
 // every XML part must at least be balanced enough to parse as well-formed
 for (const [name, buf] of Object.entries({ ...xe, ...de })) {

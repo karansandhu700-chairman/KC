@@ -58,9 +58,33 @@
   }
   function blocks(md) {
     const out = [];
-    let inCode = false, code = [];
+    let inCode = false, code = [], tbl = [];
+    const endTable = () => {
+      if (!tbl.length) return;
+      const cells = tbl.map((l) => l.trim().slice(1, -1).replace(/\\\|/g, "").split("|").map((c) => c.trim()));
+      tbl = [];
+      const isSep = (r) => r.every((c) => /^:?-+:?$/.test(c));
+      const sep = cells.findIndex(isSep), align = sep >= 0 ? cells[sep].map((c) => /^:-+:$/.test(c) ? "center" : /-:$/.test(c) ? "right" : "") : [];
+      const rows = cells.filter((r) => !isSep(r)).map((r) => r.map((c) => strip(c.replace(/\u0001/g, "|").replace(/<br\s*\/?>/gi, " "))));
+      if (!rows.length) return;
+      const n = Math.max(...rows.map((r) => r.length));
+      rows.forEach((r) => {
+        while (r.length < n) r.push("");
+      });
+      const s = rows.map((r) => r.filter(Boolean).join("  ")).join("\n");
+      if (rows.length < 2 || n < 2) {
+        for (const l of s.split("\n")) if (l) out.push({ t: "p", s: l });
+        return;
+      }
+      out.push({ t: "table", s, rows, head: sep === 1, align });
+    };
     for (const raw of String(md).replace(/\r/g, "").split("\n")) {
       const line = raw.replace(/\t/g, "    ");
+      if (!inCode && /^\s*\|.*\|\s*$/.test(line)) {
+        tbl.push(line);
+        continue;
+      }
+      endTable();
       if (/^\s*```/.test(line)) {
         if (inCode) {
           out.push({ t: "code", s: code.join("\n") });
@@ -88,23 +112,41 @@
         out.push({ t: "li", s: strip(n[2]), n: n[1] });
         continue;
       }
-      if (/^\s*\|.*\|\s*$/.test(line)) {
-        out.push({ t: "p", s: strip(line.replace(/\|/g, "  ").trim()) });
-        continue;
-      }
       if (!line.trim()) {
         out.push({ t: "gap" });
         continue;
       }
       out.push({ t: "p", s: strip(line) });
     }
+    endTable();
     if (inCode && code.length) out.push({ t: "code", s: code.join("\n") });
     return out;
+  }
+  function bodyBlocks(title, text) {
+    const bl = blocks(text || ""), i = bl.findIndex((b) => b.t !== "gap");
+    if (title && i >= 0 && bl[i].t === "h1" && bl[i].s === strip(title)) return bl.slice(i + 1);
+    return bl;
+  }
+  function colWidths(rows, maxW, measure, pad) {
+    const n = rows[0].length, min = [], nat = [];
+    for (let c = 0; c < n; c++) {
+      min[c] = nat[c] = 12;
+      rows.forEach((r, i) => {
+        nat[c] = Math.max(nat[c], measure(r[c], i === 0));
+        for (const w of r[c].split(/\s+/)) min[c] = Math.max(min[c], measure(w, i === 0));
+      });
+      min[c] += pad * 2;
+      nat[c] += pad * 2;
+    }
+    const sum = (a) => a.reduce((x, y) => x + y, 0), sn = sum(nat), sm = sum(min);
+    if (sn <= maxW) return nat.map((w) => w * maxW / sn);
+    if (sm >= maxW) return min.map((w) => w * maxW / sm);
+    return min.map((w, c) => w + (nat[c] - w) * (maxW - sm) / (sn - sm));
   }
   const strip = (s) => String(s).replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/__([^_]+)__/g, "$1").replace(/(^|\W)\*([^*]+)\*/g, "$1$2").replace(/`([^`]+)`/g, "$1").trim();
   function pdf(opts) {
     const o = opts || {};
-    const title = o.title || "Document";
+    const title = strip(o.title || "Document");
     const PW = 595.28, PH = 841.89, M = 56;
     const maxW = PW - M * 2;
     const pages = [];
@@ -126,13 +168,54 @@
         if (ln) cur.push({ x: M + (indent || 0), y, s: ln, size, bold, mono: !!mono });
       }
     }
+    function table(b) {
+      const size = 9.5, lead = 13.5, pad = 6, w = colWidths(b.rows, maxW, (t, h) => widthOf(t, size, h && b.head), pad);
+      const lay = b.rows.map((r, i) => r.map((c, k) => wrap(c, size, i === 0 && b.head, w[k] - pad * 2)));
+      const high = (r) => Math.max(...r.map((c) => c.length)) * lead + 8;
+      if (lay.some((r) => high(r) > (PH - M * 2) / 2)) {
+        for (const l of b.s.split("\n")) put(l, 10.5, false, 4, 0);
+        return;
+      }
+      const line = (at) => cur.push({ g: `0.82 G 0.6 w ${M} ${at.toFixed(2)} m ${(PW - M).toFixed(2)} ${at.toFixed(2)} l S` });
+      const row = (i) => {
+        const h = high(lay[i]), bold = i === 0 && b.head;
+        let x2 = M;
+        if (bold) cur.push({ g: `0.94 g ${M} ${(y - h).toFixed(2)} ${maxW.toFixed(2)} ${h.toFixed(2)} re f 0 g` });
+        lay[i].forEach((c, k) => {
+          c.forEach((s, l) => {
+            if (!s) return;
+            const free = w[k] - pad * 2 - widthOf(s, size, bold), a = b.align[k];
+            cur.push({ x: x2 + pad + (a === "right" ? free : a === "center" ? free / 2 : 0), y: y - 4 - lead * (l + 1) + 3.6, s, size, bold, mono: false });
+          });
+          x2 += w[k];
+        });
+        y -= h;
+        line(y);
+      };
+      if (y < PH - M) y -= 8;
+      if (y - high(lay[0]) - (lay[1] ? high(lay[1]) : 0) < M) newPage();
+      line(y);
+      lay.forEach((r, i) => {
+        if (y - high(r) < M) {
+          newPage();
+          line(y);
+          if (b.head) row(0);
+        }
+        row(i);
+      });
+      y -= 8;
+    }
     put(title, 20, true, 0, 0);
     y -= 6;
     if (o.subtitle) put(o.subtitle, 10, false, 2, 0);
     y -= 10;
-    for (const b of blocks(o.text || "")) {
+    for (const b of bodyBlocks(title, o.text)) {
       if (b.t === "gap") {
         y -= 5;
+        continue;
+      }
+      if (b.t === "table") {
+        table(b);
         continue;
       }
       if (b.t === "h1") put(b.s, 17, true, 14, 0);
@@ -157,9 +240,10 @@
     pages.forEach((items, i) => {
       const pid = firstPage + i * 2, cid = pid + 1;
       objs[pid] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}] /Resources << /Font << /F1 ${FONT} 0 R /F2 ${FONTB} 0 R /F3 ${FONTM} 0 R >> >> /Contents ${cid} 0 R >>`;
-      let s = "BT\n";
+      let s = items.filter((it) => it.g).map((it) => it.g + "\n").join("") + "BT\n";
       let lastFont = "", lastSize = 0;
       for (const it of items) {
+        if (it.g) continue;
         const f = it.mono ? "/F3" : it.bold ? "/F2" : "/F1";
         if (f !== lastFont || it.size !== lastSize) {
           s += `${f} ${it.size} Tf
@@ -520,11 +604,24 @@ ${xref}
       const r = !mono && isRtl(t);
       return `<w:p><w:pPr>${r ? "<w:bidi/>" : ""}<w:spacing w:after="120"/>${indent ? `<w:ind w:${r ? "right" : "left"}="${indent}"/>` : ""}</w:pPr>${t ? run(t, sz, bold, mono) : ""}</w:p>`;
     };
+    const table = (b) => {
+      const r = isRtl(b.s), n = b.rows[0].length, W2 = 9638, w = colWidths(b.rows, W2, (t) => widthOf(t, 11, true) * 20, 100).map(Math.round);
+      const edge = ["top", "left", "bottom", "right", "insideH", "insideV"].map((k) => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>`).join("");
+      const cell = (t, k, head) => {
+        const rt = isRtl(t), a = b.align[k], jc = a === "center" ? "center" : a === "right" && !r ? "right" : "";
+        return `<w:tc><w:tcPr><w:tcW w:w="${w[k]}" w:type="dxa"/>${head ? `<w:shd w:val="clear" w:color="auto" w:fill="F0F0F0"/>` : ""}</w:tcPr><w:p><w:pPr>${rt || r && !/[A-Za-z]/.test(t) ? "<w:bidi/>" : ""}<w:spacing w:before="40" w:after="40"/>${jc ? `<w:jc w:val="${jc}"/>` : ""}</w:pPr>${t ? run(t, 21, head) : ""}</w:p></w:tc>`;
+      };
+      return `<w:tbl><w:tblPr>${r ? "<w:bidiVisual/>" : ""}<w:tblW w:w="${W2}" w:type="dxa"/><w:tblBorders>${edge}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${w.map((x) => `<w:gridCol w:w="${x}"/>`).join("")}</w:tblGrid>` + b.rows.map((row, i) => {
+        const head = i === 0 && b.head;
+        return `<w:tr><w:trPr><w:cantSplit/>${head ? "<w:tblHeader/>" : ""}</w:trPr>${row.map((t, k) => cell(t, k, head)).join("")}</w:tr>`;
+      }).join("") + `</w:tbl><w:p><w:pPr><w:spacing w:after="60"/></w:pPr></w:p>`;
+    };
     let body = "";
-    if (o.title) body += para(o.title, 40, true);
+    if (o.title) body += para(strip(o.title), 40, true);
     if (o.subtitle) body += para(o.subtitle, 18, false);
-    for (const b of blocks(o.text || "")) {
+    for (const b of bodyBlocks(o.title, o.text)) {
       if (b.t === "gap") continue;
+      else if (b.t === "table") body += table(b);
       else if (b.t === "h1") body += para(b.s, 34, true);
       else if (b.t === "h2") body += para(b.s, 28, true);
       else if (b.t === "h3") body += para(b.s, 25, true);
@@ -559,6 +656,14 @@ ${xref}
       if (b.t === "h2" || b.t === "h3") {
         cur = { title: b.s.replace(/^(?:slide\s*\d+\s*[:.\-–]\s*)/i, ""), bullets: [] };
         deck.slides.push(cur);
+        continue;
+      }
+      if (b.t === "table") {
+        if (!cur) {
+          cur = { title: deck.title || "Overview", bullets: [] };
+          deck.slides.push(cur);
+        }
+        cur.bullets.push(...b.rows.map((r) => r.filter(Boolean).join(" \xB7 ")));
         continue;
       }
       const s = String(b.s).replace(/^\s*(?:notes?|speaker notes?)\s*:.*$/i, "").trim();
@@ -802,7 +907,7 @@ ${xref}
     while (/.-(?:and|or|the|of|for|with|a|an|to|in|on|at|by|&)$/.test(n)) n = n.replace(/-[^-]+$/, "");
     return n || "document";
   }
-  const api = { fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, blocks, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
+  const api = { fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, blocks, bodyBlocks, colWidths, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.KCTools = api;
 })(typeof window !== "undefined" ? window : globalThis);

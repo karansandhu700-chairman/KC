@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script>try{new Function("var a;a?.b;a??=1")}catch(e){if(!/[?&]full=1/.test(location.search)&&location.pathname.indexOf("legacy")<0)location.replace("legacy.html"+location.hash)}</script>
+<head><script>try{new Function("var a;a?.b;a??=1")}catch(e){if(!/[?&]full=1/.test(location.search)&&location.pathname.indexOf("legacy")<0)location.replace("legacy.html"+location.search+location.hash)}</script>
 <script src="local-only.js?v=1"></script>
 <script src="phone-model.js?v=2"></script>
 <script src="i18n.js?v=36"></script>
@@ -1293,7 +1293,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
 <script src="vendor/highlight.min.js" defer></script>
-<script src="kc-tools.js?v=10"></script>
+<script src="kc-tools.js?v=11"></script>
 <script src="kc-brain.js?v=1"></script>
 <script src="credential-vault.js?v=1"></script>
 <script>
@@ -2226,11 +2226,30 @@ async function pdfAnyScript({title, subtitle, text}){
       y+=lead; g.fillText(ln, rtl?W-M-ind:M+ind, y-lead*.28);
     }
   }
+  /* right to left tables start from the right; the header row repeats on every page */
+  async function table(b){
+    if(!started) fresh();
+    const size=9.5*SC, lead=size*1.5, pad=6*SC, rtl=KCTools.isRtl(b.s), face=h=>`${h&&b.head?"700":"400"} ${size}px ${FONT}`;
+    const w=KCTools.colWidths(b.rows,maxW,(t,h)=>{ g.font=face(h); return g.measureText(t).width; },pad);
+    const lay=b.rows.map((r,i)=>{ g.font=face(i===0); return r.map((c,k)=>wrapLine(c,w[k]-pad*2)); }), high=r=>Math.max(...r.map(c=>c.length))*lead+8*SC;
+    if(lay.some(r=>high(r)>(H-M*2)/2)){ for(const l of b.s.split("\n")) await put(l,10.5,false,4,0); return; }
+    const line=()=>{ g.fillStyle="#d1d1d1"; g.fillRect(M,y,maxW,SC*.6); g.fillStyle="#111"; };
+    const row=i=>{ const h=high(lay[i]), head=i===0&&b.head; if(head){ g.fillStyle="#f0f0f0"; g.fillRect(M,y,maxW,h); g.fillStyle="#111"; }
+      g.font=face(i===0); let x=rtl?W-M:M;
+      lay[i].forEach((c,k)=>{ const r=KCTools.isRtl(b.rows[i][k])||(rtl&&!/[A-Za-z]/.test(b.rows[i][k])), a=b.align[k]==="center"?"center":(r||(b.align[k]==="right"&&!rtl))?"right":"left", l=rtl?x-w[k]:x;
+        g.direction=r?"rtl":"ltr"; g.textAlign=a; c.forEach((s,n)=>g.fillText(s,a==="center"?l+w[k]/2:a==="right"?l+w[k]-pad:l+pad,y+4*SC+lead*(n+1)-lead*.28)); x+=rtl?-w[k]:w[k]; });
+      y+=h; line(); };
+    if(y>M) y+=8*SC; if(y+high(lay[0])+(lay[1]?high(lay[1]):0)>H-M){ await flush(); fresh(); }
+    line(); for(let i=0;i<lay.length;i++){ if(y+high(lay[i])>H-M){ await flush(); fresh(); line(); if(b.head) row(0); } row(i); }
+    y+=8*SC;
+  }
+  title=KCTools.blocks("# "+title)[0].s; /* no ** or ` marks */
   await put(title,20,true,0,0); y+=6*SC;
   if(subtitle){ g.fillStyle="#666"; await put(subtitle,10,false,2,0); g.fillStyle="#111"; }
   y+=10*SC;
-  for(const b of KCTools.blocks(text||"")){
+  for(const b of KCTools.bodyBlocks(title,text)){
     if(b.t==="gap"){ y+=5*SC; continue; }
+    if(b.t==="table"){ await table(b); continue; }
     if(b.t==="h1") await put(b.s,17,true,14,0);
     else if(b.t==="h2") await put(b.s,14,true,12,0);
     else if(b.t==="h3") await put(b.s,12,true,10,0);
@@ -2246,8 +2265,8 @@ async function makeFile(kind, userText, c, signal, onStage){
   const topic = KCTools.topicOf(userText);
   const fromChat = !String(userText || "").trim();   /* bare "/pdf": no subject given */
   const ASKS = {
-    pdf:  `Write the full contents of a document about: ${topic}\n\nUse markdown: one # title, ## sections, short paragraphs, - bullets where they fit. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
-    docx: `Write the full contents of a document about: ${topic}\n\nUse markdown: one # title, ## sections, short paragraphs, - bullets where they fit. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
+    pdf:  `Write the full contents of a document about: ${topic}\n\nUse markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
+    docx: `Write the full contents of a document about: ${topic}\n\nUse markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
     xlsx: `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no currency symbols, commas or units, so they stay numeric in a spreadsheet; put the unit in the column header instead.`,
     csv:  `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no symbols or thousands separators.`,
     pptx: `Write a slide deck about: ${topic}\n\nUse markdown: one # title for the deck, then one short line under it as the subtitle; then each slide as ## Slide title followed by 3-5 short - bullets (under 12 words each, no full stops). Make the number of slides the user asked for, otherwise 6 to 8. End with a slide that sums up or gives next steps. Write in the language the request is written in. Write the deck itself and nothing else: no preamble, no notes, no "Slide 1:" labels.`,
@@ -2638,7 +2657,7 @@ h1{font-size:20px;margin-bottom:16px;color:#fff}.user{background:#1a2332;border-
 .ai{background:#1a1a1a;border-radius:14px;padding:12px 16px;margin:8px 0;border-left:3px solid #8b5cf6}
 pre{background:#111;padding:10px;border-radius:8px;overflow-x:auto;font-size:13px}code{font-size:13px}
 img{margin:8px 0}.foot{text-align:center;margin-top:24px;color:#666;font-size:12px}a{color:#3b82f6}</style></head>
-<body><h1>${title}</h1>${msgs}<div class="foot">Shared from <a href="https://karansandhu700-chairman.github.io/KC/">KC</a></div></body></html>`;
+<body><h1>${title}</h1>${msgs}<div class="foot">Shared from <a href="https://kc-app.pages.dev/">KC</a></div></body></html>`;
   const blob=new Blob([html],{type:"text/html"});
   const f=new File([blob],(c.title||"chat").replace(/[^a-z0-9]+/gi,"-").slice(0,60)+".html",{type:"text/html"});
   if(navigator.canShare?.({files:[f]})){ navigator.share({files:[f],title:title}); }
@@ -2812,7 +2831,7 @@ document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{ i
 document.addEventListener("keydown",e=>{ if(e.key!=="Escape"||document.querySelector(".popm")) return; const s=[...document.querySelectorAll(".sheet.show")].filter(x=>!["lock","recov","approve"].includes(x.id)).pop(); if(!s) return; (s.querySelector("[data-close]")||s).click(); e.stopImmediatePropagation(); });
 $("#openSettings").onclick=()=>{ renderSettings(); openSheet("#settings"); closeSide(); };
 $("#shareKC").onclick=async()=>{
-  const shareData={title:"KC — Free AI Assistant",text:"Free AI assistant with 40+ models, 15 agents, and file creation, for chat and code on any phone.",url:"https://karansandhu700-chairman.github.io/KC/"};
+  const shareData={title:"KC — Free AI Assistant",text:"Free AI assistant with 40+ models, 15 agents, and file creation, for chat and code on any phone.",url:"https://kc-app.pages.dev/"};
   try{ if(navigator.share) await navigator.share(shareData); else{ await navigator.clipboard.writeText("KC — Free AI assistant: "+shareData.url); toast("Link copied"); } }
   catch(e){ if(e&&e.name==="AbortError") return; try{ await navigator.clipboard.writeText("KC — Free AI assistant: "+shareData.url); toast("Link copied"); }catch(_){ toast(shareData.url); } }
 };
@@ -4092,7 +4111,7 @@ var homeGoal=false;
 <script src="kc-publish.js?v=2"></script>
 <script src="kc-apprun.js?v=1"></script>
 <script src="kc-tempchat.js?v=4"></script>
-<script src="account.js?v=17"></script>
+<script src="account.js?v=18"></script>
 <script src="kc-micro.js?v=1"></script>
 <script src="kc-polish.js?v=1"></script>
 <script src="kc-p0.js?v=1"></script>

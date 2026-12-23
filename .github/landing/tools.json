@@ -1,0 +1,184 @@
+{
+ "old-iphone": {
+  "link": "AI chat for older iPhones",
+  "open": "open=chat",
+  "title": "AI chat for older iPhones: iPhone X, 8, 7, 6s and 6 | KC",
+  "desc": "ChatGPT, Gemini and Claude now need iOS 18. KC is an AI chat that opens in Safari on older iPhones. No app to install, free to start.",
+  "h1": "AI chat for the iPhone you already have",
+  "lead": "The big AI apps now ask for iOS 18, and an iPhone X or older can't get it. KC opens in Safari, so there is nothing to install and nothing to update.",
+  "cta": "Open KC free",
+  "b": [
+   "Opens in Safari: no App Store, no update, no new phone",
+   "A lighter version for the iPhone 6 and 5s, which stop at iOS 12",
+   "Chat, write emails and letters, and make PDF, Word and Excel files",
+   "Free to start, no account needed"
+  ],
+  "more": [
+   {
+    "h": "Which iPhones are left out?",
+    "p": [
+     "This is the newest iOS each iPhone can run, compared with what the AI apps ask for in the App Store."
+    ],
+    "table": {
+     "head": [
+      "iPhone",
+      "Newest iOS",
+      "ChatGPT, Gemini and Claude apps",
+      "KC in Safari"
+     ],
+     "rows": [
+      [
+       "XR, XS and newer",
+       "18 or later",
+       "Yes",
+       "Yes"
+      ],
+      [
+       "8, 8 Plus, X",
+       "16",
+       "No",
+       "Yes"
+      ],
+      [
+       "6s, 7, SE (2016)",
+       "15",
+       "No",
+       "Yes"
+      ],
+      [
+       "5s, 6, 6 Plus",
+       "12",
+       "No",
+       "Yes, lighter version"
+      ]
+     ]
+    },
+    "note": "App Store listings checked on 23 December 2026: ChatGPT and Claude need iOS 18.0, Google Gemini needs iOS 18.2."
+   },
+   {
+    "h": "Put KC on your home screen",
+    "ol": [
+     "Open KC in Safari",
+     "Tap the Share button",
+     "Tap Add to Home Screen. It then opens like an app"
+    ]
+   }
+  ],
+  "price": "Free plan: 25 chats a day. Pro is $5 a month or $49 a year.",
+  "faq": [
+   [
+    "Is this ChatGPT?",
+    "No. KC is a separate app by Karandeep Singh Sandhu. It answers with other AI models, and you can add your own OpenAI, Anthropic or Google key if you have one."
+   ],
+   [
+    "Is my old iPhone safe to use?",
+    "An iPhone that no longer gets iOS updates misses security fixes. Update to the newest iOS it can run, and don't type passwords or bank details into any chat."
+   ],
+   [
+    "Is everything the same on an iPhone 6?",
+    "Chat, files and the CV builder are there. Heavy extras, such as running an AI model on the phone itself, need a newer phone."
+   ]
+  ]
+ },
+ "free-cv-maker": {
+  "link": "Free CV maker",
+  "open": "open=cv",
+  "title": "Free CV maker: download as PDF and Word, no sign-up | KC",
+  "desc": "Make a CV on your phone and download it as PDF and Word for free. No account, no card, no charge at the download button.",
+  "h1": "Make your CV and download it, free",
+  "lead": "Many CV sites let you type everything in and then ask for money at the download button. KC doesn't: the Classic design downloads as PDF and Word for free, with no account and no card.",
+  "cta": "Make my CV",
+  "b": [
+   "Download as PDF and Word, free",
+   "No account, no card, no trial that renews",
+   "Paste your old CV and AI fills in the form for you",
+   "Real text in one column, which job-site software can read",
+   "Your CV stays on your phone"
+  ],
+  "shot": {
+   "src": "example.png",
+   "alt": "Example CV made with KC in the Classic design",
+   "w": 910,
+   "h": 891,
+   "note": "A CV made with KC in the free Classic design. The person is made up."
+  },
+  "more": [
+   {
+    "h": "How it works",
+    "ol": [
+     "Fill in the form, or paste your old CV and let AI fill it in",
+     "Check every line. AI can make mistakes, and it's your name on the CV",
+     "Tap Download PDF or Download Word"
+    ]
+   },
+   {
+    "h": "What costs money",
+    "p": [
+     "Four more designs (Modern, Executive, Compact and Bold) and rewriting your CV for one particular job are part of KC Pro. The free design has no watermark and no time limit."
+    ]
+   }
+  ],
+  "price": "The Classic design is free. Pro is $5 a month or $49 a year, and you never need it to download your CV.",
+  "faq": [
+   [
+    "Is the download really free?",
+    "Yes. The Classic design downloads as PDF and Word with no account and no payment."
+   ],
+   [
+    "Where is my CV stored?",
+    "On your own device. If you let AI fill in the form, the text you paste is sent to an AI model to do that."
+   ],
+   [
+    "Can I write it in my own language?",
+    "Yes. In alphabets other than Latin, the PDF pages are pictures so that every letter shows correctly. Send the Word file when a site needs real text."
+   ]
+  ]
+ },
+ "urdu-arabic-word": {
+  "link": "Urdu and Arabic Word files",
+  "open": "ask=Write%20a%20formal%20letter%20in%20Urdu%20asking%20for%20two%20days%20of%20leave%2C%20as%20a%20Word%20file",
+  "title": "Make Urdu and Arabic Word files with AI, right to left | KC",
+  "desc": "Ask for a letter, application or report in Urdu, Arabic, Persian or Hebrew and get a Word file that reads from right to left. Free to start.",
+  "h1": "Urdu and Arabic Word files that read the right way",
+  "lead": "Text copied from an AI chat into Word often lands on the wrong side, with the full stops and numbers out of place. KC makes the Word file itself, set from right to left.",
+  "cta": "Try it with a sample letter",
+  "b": [
+   "Urdu, Arabic, Persian and Hebrew",
+   "Headings, lists and tables run from right to left",
+   "English words and numbers keep their own direction",
+   "PDF and Excel files too",
+   "Free to start, no account needed"
+  ],
+  "more": [
+   {
+    "h": "What to type",
+    "ol": [
+     "Write a formal letter in Urdu asking for two days of leave, as a Word file",
+     "اكتب خطابًا رسميًا لطلب إجازة ليومين في ملف Word",
+     "Turn this text into a Word file in Arabic with a table of prices"
+    ]
+   },
+   {
+    "h": "Why other files break",
+    "p": [
+     "Word needs every paragraph marked as right to left. Copied text, and many files made by AI tools, leave that out, so Word treats the text like English."
+    ]
+   }
+  ],
+  "price": "Free plan: 25 chats and 3 files a day. Pro is $5 a month or $49 a year.",
+  "faq": [
+   [
+    "Do I need Microsoft Word?",
+    "No. The file also opens in Google Docs, WPS Office and Pages."
+   ],
+   [
+    "Will the button send anything?",
+    "No. It only puts a sample request in the message box. You can change it first, and you press send."
+   ],
+   [
+    "Can the app itself be in Urdu or Arabic?",
+    "Yes. The app screens come in 15 languages, including Urdu and Arabic."
+   ]
+  ]
+ }
+}

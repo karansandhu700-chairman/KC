@@ -128,6 +128,7 @@ body:has(#kcGate) liquid-metal-card{display:none}
   box-shadow:0 12px 30px -10px rgba(214,180,106,.55);cursor:pointer;transition:transform .15s,box-shadow .2s,opacity .2s}
 #kcGate button.g-btn:active{transform:scale(.98)}
 #kcGate button.g-btn:disabled{opacity:.6}
+#kcGate #gSkip{width:100%;margin-top:10px;border:1px solid rgba(214,180,106,.45);border-radius:20px;font-size:16px;font-weight:600;min-height:52px}
 #kcGate button.g-link{background:none;border:0;color:#e2c98c;font-size:14px;margin-top:6px;min-height:44px;padding:10px 12px;cursor:pointer}
 #kcGate .g-err{color:#ff9aa0;font-size:14px;line-height:1.45;margin:10px 0 0}
 #kcGate .g-err:empty{display:none}
@@ -225,19 +226,40 @@ function hub(root){
   place(); root.addEventListener("scroll",tick,{passive:true}); addEventListener("resize",tick);
 }
 let gateEl=null;
+function skipGate(){
+  try{localStorage.setItem("kc-gate-skipped","1");localStorage.setItem("kc-welcomed","1")}catch(_){}
+  if(gateEl){ gateEl.remove(); gateEl=null; }
+  const w=document.getElementById("welcome"); if(w) w.classList.remove("show");
+}
+/* Links from KC's own pages. ?open=cv opens the CV builder, ?ask=... puts words in the message box and never sends them.
+   Someone who follows such a link came for one thing, so they go straight to it, like "Try without an account". */
+function fromLink(){
+  let p; try{ p=new URLSearchParams(location.search); }catch(_){ return; }
+  const to=p.get("open"), ask=(p.get("ask")||"").slice(0,500);
+  if(to!=="cv"&&to!=="chat"&&!ask) return;
+  skipGate();
+  p.delete("open"); p.delete("ask"); const rest=p.toString();
+  try{ history.replaceState(null,"",location.pathname+(rest?"?"+rest:"")+location.hash); }catch(_){}
+  setTimeout(()=>{
+    if(to==="cv"&&window.kcResume) kcResume.open();
+    const box=document.getElementById("input");
+    if(ask&&box&&!box.value){ box.value=ask; box.dispatchEvent(new Event("input",{bubbles:true})); }
+  },0);
+}
 /* explicit: the person tapped Sign in, so show it even if they chose "Try without an account" before */
 function gate(explicit){
   if(A&&A.session){ if(gateEl){ gateEl.remove(); gateEl=null; } return; }
   try{if(!explicit&&localStorage.getItem("kc-gate-skipped")==="1") return;}catch(_){}
   if(gateEl) return;
+  const mouse=!!(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches), hint=tr(mouse?"Start free":"Swipe up to get started"); /* nobody swipes with a mouse */
   gateEl=document.createElement("div"); gateEl.id="kcGate";
   gateEl.innerHTML=`<div class="g-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><pre class="g-code">${esc(CODE+"\n\n"+CODE)}</pre></div>
-  <div class="g-intro" id="gIntro" role="button" tabindex="0" aria-label="${esc(tr("Swipe up to get started"))}">
+  <div class="g-intro" id="gIntro" role="button" tabindex="0" aria-label="${esc(hint)}">
     <pre class="g-code" aria-hidden="true">${esc(CODE+"\n\n"+CODE)}</pre>
     <div class="g-wm" aria-hidden="true">KC</div>
     <div class="g-glow"><img src="kc-mark.png" alt="KC" width="300" height="300" decoding="async"></div>
     <p class="g-line">${tr("Your AI for chat, code and websites.")}</p>
-    <div class="g-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span>${tr("Swipe up to get started")}</span><i class="g-bar" aria-hidden="true"></i></div>
+    <div class="g-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span>${hint}</span><i class="g-bar" aria-hidden="true"></i></div>
   </div>
   <div class="g-card">
     <section class="g-hub" id="gVal">
@@ -265,7 +287,7 @@ function gate(explicit){
     </form>
     <button class="g-link" id="gSwap">${tr("Already have an account? Sign in")}</button><br>
     <button class="g-link" id="gForgot" hidden>${tr("Forgot password?")}</button>
-    <button class="g-link" id="gSkip" style="opacity:.7">${tr("Try without an account")}</button>
+    <button class="g-link" id="gSkip">${tr("Try without an account")}</button>
     <div id="gRec" hidden><p><b>${tr("Save your recovery code")}</b></p><p class="g-sub" style="margin-bottom:10px">${tr("If you forget your password, this code lets you set a new one. It is shown only once. Write it down or screenshot it.")}</p>
       <div id="gRecCode" style="font:700 20px/1.6 ui-monospace,Menlo,monospace;letter-spacing:1px;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px;user-select:all;-webkit-user-select:all"></div>
       <button class="g-btn" id="gRecOk">${tr("I've saved it")}</button></div>
@@ -286,7 +308,7 @@ function gate(explicit){
     q("#gNameF",gateEl).hidden=q("#gVal",gateEl).hidden=m!=="signup"; q("#gCodeF",gateEl).hidden=m!=="reset"; q("#gForgot",gateEl).hidden=m!=="login"; gateEl.dispatchEvent(new Event("scroll")); };
   q("#gSwap",gateEl).onclick=()=>show(mode==="signup"?"login":mode==="login"?"signup":"login");
   q("#gForgot",gateEl).onclick=()=>show("reset");
-  q("#gSkip",gateEl).onclick=()=>{ try{localStorage.setItem("kc-gate-skipped","1");localStorage.setItem("kc-welcomed","1")}catch(_){} gateEl.remove(); gateEl=null; const w=document.getElementById("welcome"); if(w) w.classList.remove("show"); say(tr("Using KC without an account. Sign in any time in the menu.")); };
+  q("#gSkip",gateEl).onclick=()=>{ skipGate(); say(tr("Using KC without an account. Sign in any time in the menu.")); };
   q("#gForm",gateEl).addEventListener("submit",async()=>{
     const email=q("#gEmail",gateEl).value.trim(), pw=q("#gPw",gateEl).value; err("");
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err(tr("Type a valid email."));
@@ -505,7 +527,7 @@ let payTimer=0, payLast=0;
 
 /* ---------- start ---------- */
 function start(){
-  nav(); gate();
+  fromLink(); nav(); gate();
   if(A&&A.session&&Date.now()-(A.ping||0)>6*36e5){
     call("ping",Object.assign({session:A.session},context())).then(j=>{ A.owner=!!j.owner; A.ping=Date.now(); save(A); nav(); if(j.revoked&&window.kcPlan&&kcPlan.drop) kcPlan.drop(); }).catch(()=>{});
   }
