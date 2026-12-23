@@ -19,11 +19,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - name: Install Safari's engine
-        run: npm install --no-save playwright@1.56.1 && npx playwright install --with-deps webkit
+      # Playwright's own ready-made image: installing WebKit's system packages here once hung for 15 minutes
+      - name: Get Safari's engine
+        run: docker pull -q mcr.microsoft.com/playwright:v1.56.1-noble
       - name: Plans, limits, sign-in and store rules in Safari's engine
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
-          sleep 1; BROWSER=webkit LIBGL_ALWAYS_SOFTWARE=1 node .github/store-rules-check.cjs
+          sleep 1
+          docker run --rm --ipc=host --network=host -v "$PWD:/kc:ro" -e BROWSER=webkit -e LIBGL_ALWAYS_SOFTWARE=1 -e NODE_PATH=/pw/node_modules -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+            mcr.microsoft.com/playwright:v1.56.1-noble bash -c 'mkdir -p /pw && cd /pw && npm init -y > /dev/null && npm install --no-audit --no-fund playwright@1.56.1 | tail -1 && cd /kc && node .github/store-rules-check.cjs'
