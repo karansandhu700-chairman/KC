@@ -1,0 +1,31 @@
+name: Quick Android phone test
+
+# Temporary: runs the phone test on the app that run 51300615271 already built.
+on:
+  push:
+    paths: [.github/workflows/android-launch-look.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: KC-android-test-app, run-id: 51300615271, github-token: "${{ github.token }}", path: apk }
+      - name: Start an Android phone
+        run: bash mobile/test/emulator.sh
+      - name: Open the app and use it
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          node mobile/test/android-smoke.cjs "$(find apk -name '*.apk' | head -1)" shots | tee phone.txt
+          grep -qx "ALL PASS" phone.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: look, path: shots }
