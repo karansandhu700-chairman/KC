@@ -16,6 +16,7 @@ async function tap(re, ms = 20000) { /* taps the first thing on the phone's scre
 }
 let finished = false; process.on("exit", () => { if (!finished) { console.log("FAIL the test stopped before its end"); process.exitCode = 1; } }); /* silence must never look like success */
 const end = () => { finished = true; console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0); };
+const front = () => new RegExp("topResumedActivity=.*" + PKG.replace(/\./g, "\\.") + "/").test(adb("shell", "dumpsys activity activities | grep topResumedActivity; true"));
 const pid = () => { try { return adb("shell", "pidof", PKG).trim(); } catch (_) { return ""; } };
 async function openPage() { /* connects to the web page inside the app and waits until KC is ready */
   let seen = false, why = "the app never started";
@@ -55,7 +56,7 @@ const report = () => { /* what the phone says about the app, so a failure explai
   const found = adb("shell", "find /sdcard/Download /sdcard/Documents -name 'KC test*' 2>/dev/null; true").trim().split("\n").filter(Boolean);
   const text = found[0] ? adb("shell", `cat '${found[0]}'`) : "", whole = text === "hello from KC ".repeat(150000); /* 2 MB, so a half-written file can't pass */
   ok(tapped && r && r.saved === true && whole, "a 2 MB file is saved to the phone, complete", { tapped, r, found, bytes: text.length });
-  await save(); await wait(3000); adb("shell", "input", "keyevent", "BACK"); await wait(1000); adb("shell", "input", "keyevent", "BACK"); r = await result();
+  await save(); await wait(3000); for (let i = 0; i < 3 && !front(); i++) { adb("shell", "input", "keyevent", "BACK"); await wait(1500); } r = await result(); /* once more than needed would leave KC itself */
   ok(r && r.saved === false, "closing the save screen saves nothing and breaks nothing", r);
 
   adb("push", out + "/1-start.png", "/sdcard/Pictures/kc-photo.png"); adb("shell", "content call --uri content://media --method scan_volume --arg external_primary; true"); await wait(2000);

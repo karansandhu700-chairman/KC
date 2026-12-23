@@ -13,7 +13,8 @@ mkdir -p "$ANDROID_AVD_HOME"
 echo no | avdmanager create avd -n kc -k "$IMG" -d pixel_6 --force
 emulator -list-avds | grep -qw kc
 LOG="$RUNNER_TEMP/emulator.log"
-nohup emulator -avd kc -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$LOG" 2>&1 &
+# swangle: with the usual swiftshader the emulator itself crashes while it draws KC
+nohup emulator -avd kc -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 4096 > "$LOG" 2>&1 &
 PID=$!; SECONDS=0
 until timeout 8 adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do
   if ! kill -0 "$PID" 2>/dev/null || [ "$SECONDS" -gt 300 ]; then echo "The phone did not start:"; tail -40 "$LOG"; exit 1; fi

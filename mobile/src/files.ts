@@ -1,8 +1,10 @@
+import { requireOptionalNativeModule } from "expo";
 import { File, Paths } from "expo-file-system";
-import * as IntentLauncher from "expo-intent-launcher";
 import * as Sharing from "expo-sharing";
 import { Platform } from "react-native";
 
+/* modules/kc-save: Android only */
+const KcSave = requireOptionalNativeModule<{ save(name: string, mime: string, base64: string): Promise<boolean> }>("KcSave");
 const MAX_BASE64 = 40 * 1024 * 1024; /* about 30 MB */
 const cleanName = (n: string) => n.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/^\.+/, "").trim().slice(0, 80) || "KC file";
 
@@ -14,12 +16,8 @@ export async function saveFile(name: unknown, mime: unknown, base64: unknown): P
   const file = cleanName(String(name || ""));
   const type = /^[\w.+-]+\/[\w.+-]+$/.test(String(mime)) ? String(mime) : "application/octet-stream";
   if (Platform.OS === "android") {
-    const r = await IntentLauncher.startActivityAsync("android.intent.action.CREATE_DOCUMENT", {
-      category: "android.intent.category.OPENABLE", type, extra: { "android.intent.extra.TITLE": file },
-    });
-    if (r.resultCode !== IntentLauncher.ResultCode.Success || !r.data) return { saved: false };
-    await new File(r.data).write(base64, { encoding: "base64" }); /* "saved" only after it is really written */
-    return { saved: true };
+    if (!KcSave) throw new Error("This needs a newer version of the KC app.");
+    return { saved: await KcSave.save(file, type, base64) };
   }
   const tmp = new File(Paths.cache, file);
   if (tmp.exists) tmp.delete();
