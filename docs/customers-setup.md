@@ -1,5 +1,8 @@
 # KC customers: one-time setup (about 10 minutes)
 
+> **Old.** This describes the first version, on Google Sheets. KC now runs on its own Cloudflare server and doesn't need any of this.
+> To take payments, see [GET-PAID.md](GET-PAID.md).
+
 Everything runs in your own Google account: your Google Sheet is the customer list, and Apps Script is the server. No other company, no cost.
 
 ## 1. The sheet and the server

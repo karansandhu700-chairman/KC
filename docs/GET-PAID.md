@@ -1,0 +1,42 @@
+# Getting paid for KC Pro
+
+Keys and passwords go only into the Stripe, Cloudflare and store websites named here, never into chat or into this repository.
+
+## Where it stands
+
+| Way to pay | State |
+|---|---|
+| Revolut link, on the website | On. The customer types the amount, gets 7 days of Pro at once, and you confirm the money in KC > Account > Payments |
+| Card, Apple Pay, Google Pay, on the website (Stripe) | Written and tested with a stand-in for Stripe. **Off until you add two secrets** (below, about 15 minutes) |
+| App Store and Google Play subscriptions, in the phone apps | Written and tested with a stand-in. Off until your store accounts exist: `mobile/LAUNCH.md`, step 8 |
+
+Card payment is the one to do first. A customer on Revolut has to leave KC, type the amount and a note, and pay again every month
+by hand. Every one of those steps loses people, and nobody renews by accident. With a card it is one tap and it renews by itself.
+
+## Switch on card payments
+
+1. stripe.com: open an account and finish the business details, so Stripe can pay out to your bank. Stay in **test mode** for now.
+2. Stripe > Developers > API keys: copy the **secret key** (`sk_test_…`).
+   In Cloudflare > Workers & Pages > kc-accounts > Settings > Variables and Secrets, add it as a **secret** named `STRIPE_SECRET`.
+3. Stripe > Developers > Webhooks > Add endpoint:
+   - address: `https://kc-accounts.kc-84c38e03.workers.dev/stripe-webhook`
+   - events: `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`, `customer.subscription.deleted`
+4. Copy the endpoint's **signing secret** (`whsec_…`) and add it in Cloudflare as the secret `STRIPE_WEBHOOK`.
+5. Stripe > Settings > Billing > Customer portal: switch it on, so customers can cancel and change their card.
+6. Open KC, sign in with a second email, choose Plans > Upgrade > Card and pay with Stripe's test card `4242 4242 4242 4242`.
+   Check that Pro turns on. Then refund it in Stripe and check that Pro turns off.
+7. Switch Stripe to live mode, repeat steps 2 to 4 with the live key and a live endpoint, and make one real payment yourself.
+
+You don't create products in Stripe. The server sends the price: US$5 or US$49, ₹299 or ₹2,999, €5 or €49, £4 or £39, AED 19 or AED 179.
+
+## Better answers for people who pay (optional)
+
+Pro customers can get a stronger model than the free ones. In the same Cloudflare screen add `PRO_PROVIDER` (`openrouter`, `google`,
+`groq`, `mistral` or `cerebras`), `PRO_MODEL` (the model's name there), the provider's key as a secret, and `PRO_DAILY_LIMIT` (60 if
+you leave it out). **This costs you money on every message.** Before switching it on, multiply the model's price by 60 messages a day
+by 30 days and make sure it is well under US$5.
+
+## Hosting
+
+GitHub Pages does not allow running a paid online service from it. The same site is already on Cloudflare Pages
+(`kc-app.pages.dev`), so send customers there, or to your own domain connected to it, before you advertise.
