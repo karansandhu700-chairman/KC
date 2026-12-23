@@ -2,7 +2,7 @@
 import { DatabaseSync } from 'node:sqlite'; import fs from 'fs';
 const W=(await import(new URL('./worker.js',import.meta.url))).default;
 const db=new DatabaseSync(':memory:'); db.exec(fs.readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
-const stmt=(sql)=>({_a:[],bind(...a){this._a=a;return this;},first(){return db.prepare(sql).get(...this._a)||null;},run(){db.prepare(sql).run(...this._a);return {success:true};},all(){return {results:db.prepare(sql).all(...this._a)};}});
+const stmt=(sql)=>({_a:[],bind(...a){this._a=a;return this;},first(){return db.prepare(sql).get(...this._a)||null;},run(){return {success:true,results:db.prepare(sql).all(...this._a)};},all(){return {results:db.prepare(sql).all(...this._a)};}});
 const runs=[]; const env={DB:{prepare:stmt},SECRET:'s',ORIGINS:'https://karansandhu700-chairman.github.io',AI:{run:async(m,i)=>{runs.push([m,i]);return {image:'QUJD'};}}};
 const O='https://karansandhu700-chairman.github.io';
 const call=async(b,origin=O,ip='1.2.3.4')=>{const r=await W.fetch(new Request('https://w/image',{method:'POST',headers:{Origin:origin,'CF-Connecting-IP':ip},body:JSON.stringify(b)}),env);return {s:r.status,...(await r.json())};};

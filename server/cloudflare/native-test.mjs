@@ -3,7 +3,7 @@
 import { DatabaseSync } from 'node:sqlite'; import fs from 'fs';
 const W=(await import(new URL('./worker.js',import.meta.url))).default;
 const db=new DatabaseSync(':memory:'); db.exec(fs.readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
-const stmt=(sql)=>({_a:[],bind(...a){this._a=a;return this;},first(){return db.prepare(sql).get(...this._a)||null;},run(){db.prepare(sql).run(...this._a);return {success:true};},all(){return {results:db.prepare(sql).all(...this._a)};}});
+const stmt=(sql)=>({_a:[],bind(...a){this._a=a;return this;},first(){return db.prepare(sql).get(...this._a)||null;},run(){return {success:true,results:db.prepare(sql).all(...this._a)};},all(){return {results:db.prepare(sql).all(...this._a)};}});
 const store=new Map();
 const PHOTOS={put:async(k,v,o)=>store.set(k,{v,o}),get:async k=>store.has(k)?{body:store.get(k).v,httpMetadata:store.get(k).o.httpMetadata}:null,
   list:async({prefix})=>({objects:[...store.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key})),truncated:false}),delete:async ks=>[].concat(ks).forEach(k=>store.delete(k))};

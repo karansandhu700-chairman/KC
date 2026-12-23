@@ -3,7 +3,7 @@
 import { DatabaseSync } from 'node:sqlite'; import fs from 'fs'; import crypto from 'node:crypto';
 const W=(await import(new URL('./worker.js',import.meta.url))).default;
 const db=new DatabaseSync(':memory:'); db.exec(fs.readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
-const stmt=sql=>({_a:[],bind(...a){this._a=a;return this;},async first(){return db.prepare(sql).get(...this._a)||null;},async run(){db.prepare(sql).run(...this._a);return {success:true};},async all(){return {results:db.prepare(sql).all(...this._a)};}});
+const stmt=sql=>({_a:[],bind(...a){this._a=a;return this;},async first(){return db.prepare(sql).get(...this._a)||null;},async run(){return {success:true,results:db.prepare(sql).all(...this._a)};},async all(){return {results:db.prepare(sql).all(...this._a)};}});
 const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
 const env={DB:{prepare:stmt,batch:async s=>Promise.all(s.map(x=>x.run()))},SECRET:'s3cret',OWNER_EMAIL:'owner@example.com',GOOGLE_CLIENT_ID:'cid',ORIGINS:'https://karansandhu700-chairman.github.io',
   LIC_PRIVATE_KEY:JSON.stringify(await crypto.subtle.exportKey('jwk',k.privateKey)),STRIPE_SECRET:'sk_test_x',STRIPE_WEBHOOK:'whsec_x'};

@@ -1,8 +1,12 @@
 window.KC_CONFIG = {
   accountsUrl: "https://kc-accounts.kc-84c38e03.workers.dev",
   /* KC accounts server (Cloudflare Worker), e.g. https://kc-accounts.<name>.workers.dev */
-  googleClientId: ""
-  /* optional: Google OAuth web client ID for a "Continue with Google" button */
+  /* Sign-in buttons. Each one shows by itself once its ID is here (they are public, not secret; steps in docs/SIGN-IN-BUTTONS.md).
+     The same ID must be in server/cloudflare/wrangler.toml: GOOGLE_CLIENT_ID and APPLE_AUDIENCES. */
+  googleClientId: "",
+  /* Google Cloud web client ID, ends in .apps.googleusercontent.com (free) */
+  appleServicesId: ""
+  /* Apple Services ID (needs the paid Apple Developer account) */
 };
 window.kcIdem = /* @__PURE__ */ (function() {
   var seen = {};

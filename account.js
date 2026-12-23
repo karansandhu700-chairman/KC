@@ -9,7 +9,7 @@
 if(window.__kcAccount) return; window.__kcAccount=true;
 
 const C=window.KC_CONFIG||{};
-const CFG={ url:C.accountsUrl||"", clientId:C.googleClientId||"" };
+const CFG={ url:C.accountsUrl||"", clientId:C.googleClientId||"", appleId:C.appleServicesId||"" };
 if(!CFG.url) { window.kcAccount={on:false}; return; }
 
 const KEY="kc-account-v1";
@@ -63,7 +63,10 @@ body:has(#kcGate) liquid-metal-card{display:none} /* the screen covers the home 
 #kcGate .g-form-wrap,#kcGate .g-priv{width:100%;max-width:400px;margin-left:auto;margin-right:auto}
 #kcGate h1{font:700 22px/1.2 var(--kc-display,system-ui);letter-spacing:-.01em;margin:0 0 4px}
 #kcGate .g-sub{color:var(--soft);margin:0 0 16px;font-size:15px;line-height:1.45}
-#kcGate .g-google{display:flex;min-height:44px;margin-bottom:14px}
+#kcGate .g-google{display:flex;min-height:44px;margin-bottom:12px;color-scheme:light}
+#kcGate .g-apple{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:400px;min-height:44px;margin:0 0 12px;border:0;border-radius:4px;background:#fff;color:#000;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+#kcGate .g-apple[hidden]{display:none}
+#kcGate .g-apple svg{width:20px;height:20px;margin-top:-2px;fill:currentColor;stroke:none}
 #kcGate .g-google:empty{display:none}
 #kcGate .g-or{color:var(--soft);font-size:14px;margin:0 0 12px}
 #kcGate .g-f{margin-bottom:12px}
@@ -172,6 +175,7 @@ function gate(explicit){
     <h1 id="gTitle"></h1>
     <p class="g-sub" id="gSub"></p>
     <div class="g-google" id="gGoogle"></div>
+    <button type="button" class="g-apple" id="gApple" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.3-.1 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1-2.8-3.9zM13.9 5.1c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>${tr("Continue with Apple")}</button>
     <div class="g-or" id="gOr" hidden>${tr("or")}</div>
     <form id="gForm" onsubmit="return false" novalidate>
       <div class="g-f"><label for="gEmail">${tr("Your email")}</label><input id="gEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" required></div>
@@ -221,19 +225,28 @@ function gate(explicit){
   });
   show(explicit?"login":"signup");
   try{ if(matchMedia("(hover:hover) and (pointer:fine)").matches) q("#gEmail",gateEl).focus({preventScroll:true}); }catch(_){} /* a computer can type at once; a phone would throw its keyboard up */
-  googleButton();
+  socialButtons();
 }
-function googleButton(){
-  if(!CFG.clientId) return;
-  const draw=()=>{ try{
-    google.accounts.id.initialize({client_id:CFG.clientId,callback:async r=>{
-      try{ const j=await call("google",Object.assign({idToken:r.credential},context())); done(j); }
-      catch(e){ const el=gateEl&&q("#gErr",gateEl); if(el) el.textContent=e.message; }
-    }});
-    const box=gateEl&&q("#gGoogle",gateEl); if(box) google.accounts.id.renderButton(box,{theme:"filled_black",size:"large",shape:"pill",text:"continue_with",width:300}); const or=gateEl&&q("#gOr",gateEl); if(or) or.hidden=false;
-  }catch(e){} };
-  if(window.google&&google.accounts) return draw();
-  const s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client"; s.async=true; s.onload=draw; document.head.appendChild(s);
+/* Google and Apple. Each button shows only when its ID is in kc-config.js, so nobody ever taps a dead button. Not inside the
+   phone app (it has its own) and Google not inside Instagram, Facebook or TikTok, where Google refuses to sign anyone in. */
+function socialButtons(){
+  if(window.KCNative) return;
+  const shown=()=>{ const or=gateEl&&q("#gOr",gateEl); if(or) or.hidden=false; };
+  const run=async (kind,data)=>{ const el=gateEl&&q("#gErr",gateEl); if(el) el.textContent="";
+    try{ done(await call(kind,Object.assign(data,context()))); }catch(e){ if(el) el.textContent=e.message; } };
+  const load=(src,then)=>{ const s=document.createElement("script"); s.src=src; s.async=true; s.onload=()=>{ try{ if(gateEl) then(); }catch(_){} }; document.head.appendChild(s); };
+  if(CFG.clientId&&!/FBAN|FBAV|Instagram|BytedanceWebview|musical_ly|TikTok|Snapchat|Line\/|; wv\)/i.test(navigator.userAgent)){
+    const draw=()=>{ const box=q("#gGoogle",gateEl);
+      google.accounts.id.initialize({client_id:CFG.clientId,callback:r=>run("google",{idToken:r.credential})});
+      google.accounts.id.renderButton(box,{theme:"outline",size:"large",shape:"rectangular",text:"continue_with",logo_alignment:"center",width:Math.min(400,Math.round(box.parentNode.getBoundingClientRect().width)),locale:document.documentElement.lang||"en"}); shown(); };
+    if(window.google&&google.accounts) draw(); else load("https://accounts.google.com/gsi/client",draw);
+  }
+  if(CFG.appleId) load("https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js",()=>{
+    AppleID.auth.init({clientId:CFG.appleId,scope:"name email",redirectURI:location.origin+location.pathname.replace(/[^/]*$/,""),usePopup:true});
+    const b=q("#gApple",gateEl); b.hidden=false; shown();
+    b.onclick=async()=>{ let r; try{ r=await AppleID.auth.signIn(); }catch(_){ return; } /* closed the window */
+      const n=r.user&&r.user.name; run("apple",{idToken:r.authorization.id_token,name:n?[n.firstName,n.lastName].filter(Boolean).join(" "):""}); };
+  });
 }
 function done(j){
   A={session:j.session,email:j.email,name:j.name||"",owner:!!j.owner,ping:Date.now()};

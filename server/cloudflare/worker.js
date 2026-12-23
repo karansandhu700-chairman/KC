@@ -38,13 +38,13 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "2f7fb3ebdc23";
+const KC_VERSION = "62fdb46f7de4";
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
     const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
     const cors = { "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : (allowed[0] || "*"), "Vary": "Origin",
-      "Access-Control-Allow-Methods": "POST, GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Idempotency-Key" };
+      "Access-Control-Allow-Methods": "POST, GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Idempotency-Key", "Access-Control-Max-Age": "86400" };
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/photo/")) return servePhoto(req, env, cors);
@@ -83,7 +83,7 @@ export default {
     }
     /* AI proxy: Pro users send AI requests through KC, we inject our API keys */
     if (req.method === "POST" && url.pathname === "/ai") {
-      try { return await aiProxy(req, env, cors); }
+      try { return await aiProxy(req, env, cors, ctx); }
       catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 400); }
     }
     if (req.method !== "POST") return out({ ok: false, error: "Use POST" }, 405);
@@ -513,22 +513,28 @@ async function makeSession(env, id, email) {
   const body = b64url(enc.encode(JSON.stringify({ i: id, e: email, x: Date.now() + SESSION_DAYS * 864e5 })));
   return body + "." + await hmac(env.SECRET, body);
 }
-async function session(env, tok) {
+/* Signature and date only, no database */
+async function readSession(env, tok) {
   const [body, sig] = String(tok || "").split(".");
   if (!body || !sig || sig !== await hmac(env.SECRET, body)) throw new Error("Please sign in again.");
   const p = JSON.parse(new TextDecoder().decode(unb64url(body)));
   if (!p.e || p.x < Date.now()) throw new Error("Please sign in again.");
+  return { id: p.i, email: p.e, made: p.x - SESSION_DAYS * 864e5 };
+}
+async function session(env, tok) {
+  const p = await readSession(env, tok);
   await secTable(env);
-  const cut = await env.DB.prepare("SELECT sessions_from FROM account_sec WHERE user_id=?").bind(p.i).first();
-  if (cut && p.x - SESSION_DAYS * 864e5 < cut.sessions_from) throw new Error("Please sign in again.");
-  return { id: p.i, email: p.e };
+  const cut = await env.DB.prepare("SELECT sessions_from FROM account_sec WHERE user_id=?").bind(p.id).first();
+  if (cut && p.made < cut.sessions_from) throw new Error("Please sign in again.");
+  return { id: p.id, email: p.email };
 }
 /* Per account: when its email was proved to belong to them, and the moment before which every sign-in is void
    (password changed or reset, account deleted). Keyed by the account's hashed id, never by email. */
+const SEC_TABLE = "CREATE TABLE IF NOT EXISTS account_sec (user_id TEXT PRIMARY KEY, verified_at INTEGER, sessions_from INTEGER NOT NULL DEFAULT 0)";
 let secTableReady = false;
 async function secTable(env) {
   if (secTableReady) return;
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS account_sec (user_id TEXT PRIMARY KEY, verified_at INTEGER, sessions_from INTEGER NOT NULL DEFAULT 0)").run();
+  await env.DB.prepare(SEC_TABLE).run();
   secTableReady = true;
 }
 async function endSessions(env, userId, forget) {
@@ -792,14 +798,14 @@ function kcMsgs(body, keep, cap, sysCap) {
 const kcHasImages = msgs => msgs.some(m => Array.isArray(m.content));
 const kcTextOnly = msgs => msgs.map(m => Array.isArray(m.content) ? { role: m.role, content: m.content.filter(x => x.type === "text").map(x => x.text).join("\n") + "\n\n[The user attached photos, but this answer could not read them. Say so briefly and ask them to try again.]" } : m);
 /* Read the start of an answer to see how fast it is written. slow = under 30 pieces (about 15 words a
-   second) in the first 2 seconds, or nothing at all after 3.5 seconds. Whatever was read is kept and comes out again first. */
-const KC_FIRST_MS = 3500, KC_PACE_MS = 2000, KC_PACE_LETTERS = 120, KC_PACE_PIECES = 30, KC_SLOW_REST = 5 * 60000;
-async function paced(src) {
-  if (!src || typeof src.getReader !== "function") throw new Error("no answer");
-  const rd = src.getReader(), dec = new TextDecoder(), held = [], t0 = Date.now();
-  let buf = "", letters = 0, lines = 0, first = 0, next = null, done = false;
-  while (letters < KC_PACE_LETTERS && lines < KC_PACE_PIECES) {
-    next = next || rd.read();
+   second) in the first 2 seconds, or nothing at all after 3.5 seconds. Whatever was read is kept and comes out again first.
+   A model that is clearly quick (5 pieces at 25 a second or more) is let through at once, so its first words don't wait for the full check. */
+const KC_FIRST_MS = 3500, KC_PACE_MS = 2000, KC_PACE_LETTERS = 120, KC_PACE_PIECES = 30, KC_QUICK_PIECES = 5, KC_QUICK_RATE = 25, KC_SLOW_REST = 5 * 60000;
+async function paced(rd, onText) {
+  const dec = new TextDecoder(), held = [], t0 = Date.now();
+  let buf = "", letters = 0, lines = 0, first = 0, next = null, done = false, quick = false;
+  while (!quick && letters < KC_PACE_LETTERS && lines < KC_PACE_PIECES) {
+    if (!next) { next = rd.read(); next.catch(() => {}); }
     let timer; const left = first ? first + KC_PACE_MS - Date.now() : t0 + KC_FIRST_MS - Date.now();
     const r = await Promise.race([next, new Promise(ok => { timer = setTimeout(ok, Math.max(0, left)); })]); clearTimeout(timer);
     if (!r) break;
@@ -807,29 +813,71 @@ async function paced(src) {
     held.push(r.value); buf += dec.decode(r.value, { stream: true });
     const ls = buf.split("\n"); buf = ls.pop();
     for (const l of ls) { if (!l.startsWith("data: {")) continue;
-      try { const j = JSON.parse(l.slice(6)), t = j.choices?.[0]?.delta?.content || j.response; if (t) { lines++; letters += t.length; first = first || Date.now(); } } catch (_) {} }
+      try { const j = JSON.parse(l.slice(6)), t = j.choices?.[0]?.delta?.content || j.response; if (t) { lines++; letters += t.length; if (!first) { first = Date.now(); onText(); } } } catch (_) {} }
+    quick = lines >= KC_QUICK_PIECES && (lines - 1) * 1000 >= KC_QUICK_RATE * (Date.now() - first);
   }
   const res = new ReadableStream({
     async pull(c) { if (held.length) return c.enqueue(held.shift()); if (done) return c.close();
       const r = await (next || rd.read()); next = null; if (r.done) { done = true; c.close(); } else c.enqueue(r.value); },
     cancel(why) { return rd.cancel(why); }
   });
-  return { res, slow: !done && letters < KC_PACE_LETTERS && lines < KC_PACE_PIECES };
+  return { res, slow: !done && !quick && letters < KC_PACE_LETTERS && lines < KC_PACE_PIECES };
 }
-/* Run KC's main model. If it crawls or fails, the backup takes over before the person sees anything, and goes first
-   for the next five minutes. The small spare one answers only when both fail. */
+/* Start one model. settled comes true once its pace is known (out) or it failed (err); text says whether words have come. */
+function launch(env, model, msgs, max_tokens) {
+  const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens, ...(model === KC_MAIN_MODEL ? { chat_template_kwargs: { enable_thinking: false } } : {}) })).getReader())();
+  src.catch(() => {});
+  const run = { model, text: false, out: null, err: null, cancel: () => { src.then(r => r.cancel()).catch(() => {}); } };
+  run.settled = paced({ read: async () => (await src).read(), cancel: async why => (await src).cancel(why) }, () => { run.text = true; }).then(o => { run.out = o; }, e => { run.err = e || true; });
+  return run;
+}
+/* KC's main model answers. If it has no words after 2 seconds, crawls or fails, the backup starts beside it and the first
+   good one wins; the other is stopped. After a crawl the backup goes first for five minutes. The small spare one answers
+   only when both fail. */
+const KC_HEDGE_MS = 2000, KC_STALL_MS = 12000;
 let kcSlowUntil = 0;
 async function runKC(env, msgs, max_tokens) {
-  const start = async model => ({ model, ...(await paced(await env.AI.run(model, { messages: msgs, stream: true, max_tokens, ...(model === KC_MAIN_MODEL ? { chat_template_kwargs: { enable_thinking: false } } : {}) }))) });
-  let kept = null;
-  for (const m of Date.now() < kcSlowUntil ? [KC_BACKUP_MODEL, KC_MAIN_MODEL] : [KC_MAIN_MODEL, KC_BACKUP_MODEL]) {
-    let a; try { a = await start(m); } catch (_) { continue; }
-    if (!a.slow) { if (kept) kept.res.cancel().catch(() => {}); return a; }
-    if (m === KC_MAIN_MODEL) kcSlowUntil = Date.now() + KC_SLOW_REST;
-    if (kept) a.res.cancel().catch(() => {}); else kept = a;
-  }
-  if (kept) return kept;
-  return { res: await env.AI.run(KC_SPARE_MODEL, { messages: kcHasImages(msgs) ? kcTextOnly(msgs) : msgs, stream: true, max_tokens }), model: KC_SPARE_MODEL };
+  const good = r => r.out && !r.out.slow, [one, two] = Date.now() < kcSlowUntil ? [KC_BACKUP_MODEL, KC_MAIN_MODEL] : [KC_MAIN_MODEL, KC_BACKUP_MODEL];
+  const runs = [launch(env, one, msgs, max_tokens)];
+  await Promise.race([runs[0].settled, wait(KC_HEDGE_MS)]);
+  if (runs[0].text) await runs[0].settled;
+  if (!good(runs[0])) runs.push(launch(env, two, msgs, max_tokens));
+  let win = await new Promise(ok => { let left = runs.length; for (const r of runs) r.settled.then(() => { if (good(r)) ok(r); else if (!--left) ok(null); }); });
+  const main = runs.find(r => r.model === KC_MAIN_MODEL);
+  if (main && !main.err && !good(main)) kcSlowUntil = Date.now() + KC_SLOW_REST;
+  win = win || runs.find(r => r.out && r.text) || runs.find(r => r.out);
+  for (const r of runs) if (r !== win) r.cancel();
+  if (!win) { win = launch(env, KC_SPARE_MODEL, kcHasImages(msgs) ? kcTextOnly(msgs) : msgs, max_tokens); await win.settled; if (!win.out) throw win.err instanceof Error ? win.err : new Error("no answer"); }
+  return { res: steady(env, msgs, max_tokens, win), model: win.model };
+}
+/* An answer that stops halfway (the model died, or went silent for 12 seconds) is finished by the other model, once.
+   If that fails too, the stream breaks, so the app knows the answer is not complete. */
+const KC_RESUME = "A fault cut your last message off. Continue it from the exact point where it stopped. Do not repeat any of it, do not start again and do not mention this.";
+function steady(env, msgs, max_tokens, run) {
+  let rd = run.out.res.getReader(), dec = new TextDecoder(), buf = "", text = "", whole = false, rescued = false;
+  const see = chunk => { buf += dec.decode(chunk, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
+    for (const l of ls) { const d = l.replace(/^data:/, "").trim(); if (d === "[DONE]") whole = true; if (d[0] !== "{") continue;
+      try { const j = JSON.parse(d), c = j.choices?.[0]; text += c?.delta?.content || (typeof j.response === "string" ? j.response : "") || ""; if (c?.finish_reason) whole = true; } catch (_) {} } };
+  return new ReadableStream({
+    async pull(c) {
+      for (;;) {
+        let r = null, timer;
+        try { r = await Promise.race([rd.read(), new Promise(ok => { timer = setTimeout(ok, KC_STALL_MS); })]); } catch (_) {} finally { clearTimeout(timer); }
+        if (r && !r.done) { see(r.value); return c.enqueue(r.value); }
+        rd.cancel().catch(() => {});
+        if (whole) return c.close();
+        if (rescued) return c.error(new Error("The answer was cut off."));
+        rescued = true;
+        const model = !text.trim() || run.model === KC_SPARE_MODEL ? KC_SPARE_MODEL : run.model === KC_MAIN_MODEL ? KC_BACKUP_MODEL : KC_MAIN_MODEL;
+        const past = model === KC_SPARE_MODEL && kcHasImages(msgs) ? kcTextOnly(msgs) : msgs;
+        const more = launch(env, model, text.trim() ? [...past, { role: "assistant", content: text }, { role: "user", content: KC_RESUME }] : past, max_tokens); await more.settled;
+        if (!more.out) return c.error(new Error("The answer was cut off."));
+        rd = more.out.res.getReader(); dec = new TextDecoder(); buf = "";
+        c.enqueue(enc.encode("\n")); /* ends a half-sent line, if there is one */
+      }
+    },
+    cancel(why) { return rd.cancel(why); }
+  });
 }
 
 /* Workers AI streams {"response":"..."} lines; KC's app reads the OpenAI chat format. Convert, and pass through
@@ -1022,37 +1070,47 @@ async function servePhoto(req, env, corsHeaders) {
 /* Answer length for KC's backup AI: what the app asked for, between 256 and the cap; the default when it didn't ask. */
 function backupTokens(q, dflt, cap) { const n = Math.floor(Number(q.body?.max_tokens)); return n > 0 ? Math.min(Math.max(n, 256), cap) : dflt; }
 
-async function kcBackupAnon(q, env, day, req, out, corsHeaders) {
+/* Counts this answer and reads what must be known first, in one trip to the database: how many answers this person has had
+   today and, when signed in, whether that sign-in was ended. Four separate trips used to run before the AI even started. */
+const KC_COUNT = "INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'kc',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1 RETURNING requests";
+async function kcCount(env, who, day, p) {
+  const count = env.DB.prepare(KC_COUNT).bind(who, day);
+  if (!p) return (await count.first())?.requests || 1;
+  const make = secTableReady ? [] : [env.DB.prepare(SEC_TABLE)];
+  const res = await env.DB.batch([...make, env.DB.prepare("SELECT sessions_from FROM account_sec WHERE user_id=?").bind(p.id), count]); secTableReady = true;
+  const cut = res[make.length].results?.[0];
+  if (cut && p.made < cut.sessions_from) return 0;
+  return res[make.length + 1].results?.[0]?.requests || 1;
+}
+/* an answer that never came is not counted */
+const kcUncount = (env, who, day, ctx) => { const p = env.DB.prepare("UPDATE ai_usage SET requests=MAX(0,requests-1) WHERE email=? AND day=? AND provider='kc'").bind(who, day).run(); if (ctx?.waitUntil) ctx.waitUntil(p); return p; };
+async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
   const ip = req.headers.get("CF-Connecting-IP") || "unknown";
   const ipKey = "anon:" + ip;
-  const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='kc'").bind(ipKey, day).first())?.requests || 0;
-  if (used >= KC_ANON_LIMIT) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
   const msgs = kcMsgs(q.body, 6, 4000, 8000);
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
+  if (await kcCount(env, ipKey, day) > KC_ANON_LIMIT) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
   let res;
   /* Code's Build mode asks for longer answers so a whole file fits; capped to keep the free allowance going. */
   try { res = await runKC(env, msgs, backupTokens(q, 800, 1500)); }
-  catch (e) { return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
-  await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'kc',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(ipKey, day).run();
+  catch (e) { await kcUncount(env, ipKey, day, ctx); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
 
-async function kcBackup(q, env, u, day, out, corsHeaders) {
+async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
-  const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='kc'").bind(u.email, day).first())?.requests || 0;
-  if (used >= KC_BACKUP_LIMIT && !isOwner(env, u.email)) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's " + KC_BACKUP_LIMIT + " free KC answers. They come back at midnight UTC." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
+  if (used > KC_BACKUP_LIMIT && !isOwner(env, email)) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's " + KC_BACKUP_LIMIT + " free KC answers. They come back at midnight UTC." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
   /* last 12 turns, capped size, photos on the latest message only: keeps the shared free allowance going further */
   const msgs = kcMsgs(q.body, 12, 12000, 16000);
-  if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
+  if (!msgs.length) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "Nothing to answer." }, 400); }
   let res;
   try { res = await runKC(env, msgs, backupTokens(q, 1200, 3000)); }
-  catch (e) { return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
-  await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'kc',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(u.email, day).run();
+  catch (e) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
 
-async function aiProxy(req, env, corsHeaders) {
+async function aiProxy(req, env, corsHeaders, ctx) {
   const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   let q;
   try { q = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "Bad request" }, 400); }
@@ -1061,17 +1119,15 @@ async function aiProxy(req, env, corsHeaders) {
 
   /* Anonymous KC backup: let new users chat without signing in (IP-limited). A session that has run out is treated
      the same, so an old sign-in never stops the free answers. */
-  if (q.session && (q.provider === "kc" || q.provider === "cf")) { try { await session(env, q.session); } catch { q.session = ""; } }
-  if (!q.session && (q.provider === "kc" || q.provider === "cf"))
-    return await kcBackupAnon(q, env, day, req, out, corsHeaders);
+  if (q.provider === "kc" || q.provider === "cf") {
+    let p = null; if (q.session) { try { p = await readSession(env, q.session); } catch (_) {} }
+    const used = p ? await kcCount(env, p.email, day, p) : 0; /* 0: that sign-in was ended */
+    return used ? await kcBackup(q, env, used, p.email, day, out, corsHeaders, ctx) : await kcBackupAnon(q, env, day, req, out, corsHeaders, ctx);
+  }
 
   /* Auth: signed-in callers */
   if (!q.session) return out({ ok: false, error: "Sign in to use KC AI" }, 401);
   const u = await session(env, q.session);
-
-  /* KC's own backup AI (Cloudflare Workers AI, free daily allowance): any signed-in user, small daily cap,
-     used by the app only after every free shared model has failed. No outside key is involved. */
-  if (q.provider === "kc" || q.provider === "cf") return await kcBackup(q, env, u, day, out, corsHeaders);
 
   if (q.provider !== "pro") return out({ ok: false, error: "KC Pro needed. Upgrade in Plans to use KC AI models.", fix: "pro" }, 403);
   const row = await env.DB.prepare("SELECT plan, pro_until FROM users WHERE email=?").bind(u.email).first();

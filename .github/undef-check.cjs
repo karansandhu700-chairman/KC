@@ -26,8 +26,8 @@ for (const m of all.matchAll(/\b(?:window|globalThis|self|root)\.([A-Za-z_$][\w$
 for (const m of all.matchAll(/\b(?:window|globalThis)\[\s*["']([A-Za-z_$][\w$]*)["']\s*\]\s*=(?!=)/g)) own[m[1]] = "writable";
 /* libraries loaded from vendor/ or a CDN */
 /* module: the CommonJS guard in kc-tools.js. CENTRES: centres.js, loaded on demand (checked with typeof).
-   renderMathInElement: KaTeX auto-render. google: Google sign-in script. */
-const libs = ["module", "CENTRES", "renderMathInElement", "google", "pdfjsLib", "mammoth", "XLSX", "JSZip", "puter", "marked", "DOMPurify", "hljs", "katex", "Tesseract", "QRCode"];
+   renderMathInElement: KaTeX auto-render. google, AppleID: the sign-in scripts of Google and Apple. */
+const libs = ["module", "CENTRES", "renderMathInElement", "google", "AppleID", "pdfjsLib", "mammoth", "XLSX", "JSZip", "puter", "marked", "DOMPurify", "hljs", "katex", "Tesseract", "QRCode"];
 for (const l of libs) own[l] = "readonly";
 const linter = new Linter({ configType: "flat" });
 const msgs = linter.verify(all, [{

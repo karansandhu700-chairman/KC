@@ -202,8 +202,8 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     ok(await p.evaluate(() => /<strong>hi<\/strong>/.test(marked.parse("**hi**")) && [...document.scripts].filter(s => /vendor/.test(s.src)).every(s => /legacy\/vendor/.test(s.src))), "old phones: answers are formatted (own copy of the libraries)"); ok(!errs.length, "old phones: no page errors", errs); await ctx.close();
   }
   /* the pages people find in search, and the links from them into the app; nobody is signed in here */
-  async function visit(path, pc) {
-    const ctx = await browser.newContext(pc ? { viewport: { width: 1366, height: 768 }, serviceWorkers: "block" } : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true, serviceWorkers: "block" });
+  async function visit(path, pc, userAgent) {
+    const ctx = await browser.newContext({ ...(pc ? { viewport: { width: 1366, height: 768 } } : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true }), serviceWorkers: "block", ...(userAgent ? { userAgent } : {}) });
     const sent = [], errs = []; await ctx.route(u => u.hostname !== "127.0.0.1", r => { sent.push(decodeURIComponent(r.request().url() + " " + (r.request().postData() || ""))); return r.abort(); });
     const p = await ctx.newPage(); p.on("pageerror", e => { if (!TOOL.test(e.message)) errs.push(e.message); });
     await p.goto(URL_ + path, { waitUntil: "load" });
@@ -243,6 +243,35 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     }
     const old = await visit("legacy.html?lang=ur&open=cv"); await old.ready(); ok(await old.free() && await old.p.evaluate(() => document.documentElement.lang === "ur" && document.querySelectorAll(".sheet.show").length === 1), "old phones: links keep their language and open the right tool"); await old.ctx.close();
   }
+  /* Google's and Apple's own scripts are replaced by stand-ins that behave like them, so our side is tested without real accounts */
+  async function socialSignIn() {
+    const set = (p, g, a) => p.route("**/kc-config.js*", async r => { const x = await r.fetch(); r.fulfill({ response: x, body: (await x.text()).replace(/googleClientId:"[^"]*"/, `googleClientId:"${g}"`).replace(/appleServicesId:"[^"]*"/, `appleServicesId:"${a}"`) }); });
+    const js = (p, url, body) => p.route(url, r => r.fulfill({ status: 200, contentType: "text/javascript", body }));
+    const go = async (g, a, ua) => { const v = await visit("", false, ua); const sent = []; await set(v.p, g, a);
+      await js(v.p, "https://accounts.google.com/gsi/client", `window.google={accounts:{id:{initialize(o){window.__g=o},renderButton(b,o){window.__o=o;const x=document.createElement("button");x.type="button";x.textContent="Google";x.style.height="40px";x.onclick=()=>__g.callback({credential:"tok-g"});b.appendChild(x)}}}}`);
+      await js(v.p, "https://appleid.cdn-apple.com/**", `window.AppleID={auth:{init(o){window.__a=o},signIn:async()=>({authorization:{id_token:"tok-a"},user:{name:{firstName:"Zoe",lastName:"Lee"}}})}}`);
+      await v.p.route(/workers\.dev\/$/, r => { const q = JSON.parse(r.request().postData() || "{}"); if (/^(google|apple)$/.test(q.action)) sent.push(q); r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ ok: true, session: "s", email: "zoe@kc.test", name: "Zoe" }) }); });
+      await v.p.goto(URL_, { waitUntil: "load" }); await v.p.waitForSelector("#gEmail"); await v.p.waitForTimeout(700); return { ...v, sent }; };
+    const seen = p => p.evaluate(() => ({ g: !!document.querySelector("#gGoogle button"), a: !document.querySelector("#gApple").hidden, or: !document.querySelector("#gOr").hidden }));
+    let v = await go("", ""), s = await seen(v.p); ok(!s.g && !s.a && !s.or, "no Google or Apple ID set: no dead buttons", s); await v.ctx.close();
+    v = await go("web.apps.googleusercontent.com", ""); s = await seen(v.p); ok(s.g && !s.a && s.or, "with a Google ID the Google button shows", s); await v.p.click("#gGoogle button"); await v.p.waitForTimeout(500);
+    ok(v.sent[0]?.idToken === "tok-g" && await v.p.evaluate(() => !document.querySelector("#kcGate") && JSON.parse(localStorage.getItem("kc-account-v1")).email === "zoe@kc.test"), "Google signs the person in", v.sent); ok(!v.errs.length, "Google button: no page errors", v.errs); await v.ctx.close();
+    v = await go("web.apps.googleusercontent.com", "app.kc.chat.web"); s = await seen(v.p); ok(s.g && s.a, "with both IDs both buttons show", s); if (process.env.SHOT) await v.p.screenshot({ path: process.env.SHOT }); await v.p.click("#gApple"); await v.p.waitForTimeout(500);
+    ok(v.sent[0]?.action === "apple" && v.sent[0].idToken === "tok-a" && v.sent[0].name === "Zoe Lee", "Apple signs the person in, with their name", v.sent); await v.ctx.close();
+    v = await go("web.apps.googleusercontent.com", "", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 300.0"); s = await seen(v.p); ok(!s.g, "inside Instagram the Google button is left out, because Google blocks it there", s); await v.ctx.close();
+  }
+  async function cutOff() {
+    const v = await visit(""); await v.p.waitForSelector("#gSkip"); await v.p.click("#gSkip"); await v.ready();
+    const r = await v.p.evaluate(async () => {
+      const real = window.fetch, calls = [], enc = new TextEncoder(), say = t => "data: " + JSON.stringify({ choices: [{ delta: { content: t } }] }) + "\n\n";
+      const body = (parts, bad) => new Response(new ReadableStream({ async start(c) { for (const x of parts) c.enqueue(enc.encode(x)); await new Promise(k => setTimeout(k, 50)); bad ? c.error(new TypeError("Load failed")) : c.close(); } }), { status: 200, headers: { "content-type": "text/event-stream" } });
+      let n = 0; window.fetch = (u, o) => { if (!/\/ai$/.test(String(u))) return real(u, o); calls.push({ type: o.headers["Content-Type"], q: JSON.parse(o.body) }); return Promise.resolve(++n === 1 ? body([say("Honey never spoils "), say("because it holds")], true) : body([say(" because it holds very little water."), "data: [DONE]\n\n"])); };
+      let shown = ""; const a = await routeChat([{ role: "user", content: "honey" }], { vision: false }, t => { shown = t; }, new AbortController().signal); window.fetch = real;
+      return { text: a.text, shown, type: calls[0].type, n: calls.length, last: calls[1] && calls[1].q.body.messages.slice(-2) }; });
+    ok(r.text === "Honey never spoils because it holds very little water." && r.shown === r.text && r.n === 2 && r.last[0].content === "Honey never spoils because it holds", "an answer cut off by a lost signal goes on from the same place, with nothing said twice", r);
+    ok(/^text\/plain/.test(r.type), "questions leave without a permission round trip first", r.type);
+    await v.ctx.close();
+  }
   async function install() {
     const v = await visit(""); await v.p.waitForSelector("#gSkip"); await v.p.click("#gSkip"); await v.ready();
     const fire = () => v.p.evaluate(() => { const e = new Event("beforeinstallprompt", { cancelable: true }); window.__asked = 0; e.prompt = () => { __asked++; }; e.userChoice = Promise.resolve({ outcome: "accepted" }); dispatchEvent(e); });
@@ -265,7 +294,7 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     const v = await visit("old-iphone/"), wide = []; for (const f of ["old-iphone/", "free-cv-maker/", "urdu-arabic-word/", "pa/", "ar/"]) { await v.p.setViewportSize({ width: 320, height: 640 }); await v.p.goto(URL_ + f); const w = await v.p.evaluate(() => { const W = 320; return document.documentElement.scrollWidth <= W ? "" : document.documentElement.scrollWidth + " of " + innerWidth + ": " + [...document.querySelectorAll("main *")].filter(e => e.getBoundingClientRect().right > W + 1).slice(0, 3).map(e => e.tagName + " " + Math.round(e.getBoundingClientRect().right) + " " + e.textContent.slice(0, 40)).join(" | "); }); if (w) wide.push(f + " " + w); }
     ok(!wide.length, "search pages fit the smallest iPhone (320 px)", wide); await v.ctx.close();
   }
-  const jobs = [linkCv, linkAsk, firstScreen, install, languages, searchPages, plain, appSettings, account, limits, appNoStore, appConsent, appFiles, appStore, report, trial, studio, web, plansWeb, licence, oldPhones];
+  const jobs = [linkCv, linkAsk, firstScreen, socialSignIn, cutOff, install, languages, searchPages, plain, appSettings, account, limits, appNoStore, appConsent, appFiles, appStore, report, trial, studio, web, plansWeb, licence, oldPhones];
   if (process.env.ONLY) jobs.splice(0, jobs.length, ...jobs.filter(j => process.env.ONLY.split(",").includes(j.name)));
   let i = 0; const run = async () => { while (i < jobs.length) { const j = jobs[i++]; try { await j(); } catch (e) { ok(false, j.name + " ran to the end", e.message.split("\n")[0]); } } };
   await Promise.all([run(), run(), run()]);

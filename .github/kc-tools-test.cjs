@@ -333,5 +333,12 @@ ok(skillReadme.includes("does not fetch third-party skill files") && skillReadme
   const b = T.pptx({ text: md });
   ok(b[0] === 0x50 && b[1] === 0x4b && b.length > 3000, "pptx is a zip of real size");
 }
+/* ---------- sign-in buttons: the app and the server must know the same IDs, or the button shows and then refuses everyone ---------- */
+{
+  const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), cfg = fs.readFileSync(path.join(root, "kc-config.js"), "utf8"), toml = fs.readFileSync(path.join(root, "server/cloudflare/wrangler.toml"), "utf8");
+  const app = k => (new RegExp(k + ':"([^"]*)"').exec(cfg) || [])[1], srv = k => ((new RegExp("^" + k + ' = "([^"]*)"', "m").exec(toml) || [])[1] || "").split(",").map(x => x.trim());
+  ok(app("googleClientId") !== undefined && (!app("googleClientId") || srv("GOOGLE_CLIENT_ID").includes(app("googleClientId"))), "the Google ID in the app is also on the server");
+  ok(app("appleServicesId") !== undefined && (!app("appleServicesId") || srv("APPLE_AUDIENCES").includes(app("appleServicesId"))), "the Apple ID in the app is also on the server");
+}
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -3,8 +3,8 @@
 <head><script>try{new Function("var a;a?.b;a??=1")}catch(e){if(!/[?&]full=1/.test(location.search)&&location.pathname.indexOf("legacy")<0)location.replace("legacy.html"+location.search+location.hash)}</script>
 <script src="local-only.js?v=1"></script>
 <script src="phone-model.js?v=2"></script>
-<script src="i18n.js?v=37"></script>
-<script src="kc-config.js?v=3"></script>
+<script src="i18n.js?v=38"></script>
+<script src="kc-config.js?v=4"></script>
 <script src="kc-errors.js?v=1" data-build="95"></script>
 <script src="kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
@@ -1291,7 +1291,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="account.js?v=19"></script>
+<script src="account.js?v=20"></script>
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
 <script src="vendor/highlight.min.js" defer></script>
@@ -1567,7 +1567,7 @@ function endpoint(p, path){
   return base+path;
 }
 function authHeaders(p, json=true){
-  const h={}; if(json) h["Content-Type"]="application/json";
+  const h={}; if(json) h["Content-Type"]=p==="kc"||p==="kcpro"?"text/plain;charset=UTF-8":"application/json";   /* plain text: the browser then sends the question to KC's own server at once, without asking for permission first */
   const k=S.keys[p]?.key; if(k) h.Authorization="Bearer "+k;
   if(PROVIDERS[p].relay && S.relay.token) h["X-Relay-Token"]=S.relay.token;
   return h;
@@ -1736,6 +1736,19 @@ function renderBrain(){
     +(!configured("openrouter")?`<div class="hint">Add a free OpenRouter key in Settings and KC will add the best new free models to your chain by itself.</div>`:"")
     +(b.err?`<div class="hint">Last check failed: ${esc(b.err)}</div>`:"");
 }
+/* Someone started typing: open the line to KC's server now, so the question leaves at once when it is sent.
+   Nothing they typed goes with it, and nothing happens in private or local-only mode. */
+let warmAt=0;
+function warmUp(){ if(Date.now()-warmAt<60_000||window.KeyChatLocalOnly?.enabled||S.platinum?.profile==="private"||!PROVIDERS.kc?.base) return; warmAt=Date.now(); fetch(PROVIDERS.kc.base+"/").catch(()=>{}); }
+/* The phone lost its signal in the middle of an answer: wait for it (up to 20 s) and carry on from the same place, once. */
+const RESUME="A fault cut your last message off. Continue it from the exact point where it stopped. Do not repeat any of it, do not start again and do not mention this.";
+function joinCut(a,b){ for(let k=Math.min(200,a.length,b.length);k>=8;k--) if(a.endsWith(b.slice(0,k))) return a+b.slice(k); return a+b; }
+const backOnline=signal=>navigator.onLine!==false?Promise.resolve():new Promise(ok=>{ const end=()=>{ clearTimeout(t); removeEventListener("online",end); signal.removeEventListener("abort",end); ok(); }, t=setTimeout(end,20_000); addEventListener("online",end); signal.addEventListener("abort",end); });
+async function carryOn(messages,opts,got,onToken,signal,e){
+  await new Promise(r=>setTimeout(r,400)); await backOnline(signal); if(signal.aborted) return null;
+  st(e.p,e.m).cool=0; delete S.pcool[e.p];   /* the line failed, not the model: it may answer again at once */
+  try{ const r=await routeChat([...messages,{role:"assistant",content:got},{role:"user",content:RESUME}],{...opts,resumed:true,noWait:true},t=>{ if(t&&!/^_.*_$/.test(t)) onToken(joinCut(got,t)); },signal); return r?.text?{...r,text:joinCut(got,r.text)}:null; }catch(_){ return null; }
+}
 /* The signed-in KC account's session (account.js keeps it), so the server knows who is asking. */
 function kcSession(){ try{ return window.kcAccount?.user?.()?.session||""; }catch(_){ return ""; } }
 async function routeChat(messages, opts, onToken, signal){
@@ -1811,11 +1824,11 @@ async function routeChat(messages, opts, onToken, signal){
             else { const i=d.indexOf("<think>"); if(i<0){ shown+=d; d=""; break; } shown+=d.slice(0,i); inThink=true; thinkBuf=""; d=d.slice(i+7); }
           }
           d=shown;
-          if(d){ got+=d; if(got.trim()) onToken(got.replace(/^\s+/,"")); }
+          if(d){ got+=d; if(got.trim()) onToken(opts.resumed?got:got.replace(/^\s+/,"")); }
         }
       }
       clearTimeout(to); signal.removeEventListener("abort",onAbort);
-      got=got.trim(); if(!got){ s.cool=Date.now()+COOLDOWN_MS; throw new Error("empty answer"); }
+      got=opts.resumed?got.trimEnd():got.trim(); if(!got){ s.cool=Date.now()+COOLDOWN_MS; throw new Error("empty answer"); }
       if(thinkBuf){ const tb=thinkBuf.trim(); if(tb) got='<details class="thinking-block"><summary>Thinking</summary>'+tb.replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</details>\n'+got; }
       const ms=Math.round(performance.now()-tStart); s.ok++; s.lat=s.lat?Math.round(s.lat*.7+ms*.3):ms; s.last="ok";
       trail.push({p:e.p,m:e.m,ok:true,ms});
@@ -1831,6 +1844,8 @@ async function routeChat(messages, opts, onToken, signal){
         const isTimeout=/timed out/i.test(why); S.pcool[e.p]=Date.now()+(isTimeout&&pfail[e.p]>=3?120_000:30_000);
       }
       trail.push({p:e.p,m:e.m,ok:false,why});
+      if(got&&!opts.resumed){ const r=await carryOn(messages,opts,got,onToken,signal,e); if(r) return r;
+        if(signal.aborted) return {text:got,meta:{p:e.p,provider:PROVIDERS[e.p].name,model,ms:Math.round(performance.now()-t0),failovers:trail.length,trail,stopped:true}}; }
       if(got) return {text:got+"\n\n_(answer was cut off by the provider)_",meta:{p:e.p,provider:PROVIDERS[e.p].name,model,ms:Math.round(performance.now()-t0),failovers:trail.length-1,trail,partial:true}};
       onToken("");
     }
@@ -2787,6 +2802,7 @@ function fillModelOptions(){ const p=$("#addProv").value; const ms=S.keys[p]?.mo
 
 /* ============ Events ============ */
 const input=$("#input");
+input.addEventListener("input",warmUp,{passive:true});
 function autosize(){ input.style.height="auto"; input.style.height=Math.min(input.scrollHeight,200)+"px"; }
 input.addEventListener("input",()=>{ autosize(); updateSend(); });
 input.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!/iPhone|iPad|Android/i.test(navigator.userAgent)){ e.preventDefault(); send(); } });

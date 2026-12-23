@@ -2,13 +2,13 @@
 import { DatabaseSync } from 'node:sqlite'; import fs from 'fs';
 const W=(await import(new URL('./worker.js',import.meta.url))).default;
 const db=new DatabaseSync(':memory:'); db.exec(fs.readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
-const stmt=(sql)=>({_a:[],bind(...a){this._a=a;return this;},first(){return db.prepare(sql).get(...this._a)||null;},run(){db.prepare(sql).run(...this._a);return {success:true};},all(){return {results:db.prepare(sql).all(...this._a)};}});
+const stmt=(sql)=>({_a:[],bind(...a){this._a=a;return this;},first(){return db.prepare(sql).get(...this._a)||null;},run(){return {success:true,results:db.prepare(sql).all(...this._a)};},all(){return {results:db.prepare(sql).all(...this._a)};}});
 const sent=[];
 const env={DB:{prepare:stmt,batch:async(s)=>s.map(x=>x.run())},SECRET:'s3cret',OWNER_EMAIL:'owner@example.com',GOOGLE_CLIENT_ID:'cid.apps.googleusercontent.com',ORIGINS:'https://karansandhu700-chairman.github.io',
   EMAIL:{send:async m=>sent.push(m)},MAIL_FROM:'kc@example.org'};
 globalThis.fetch=async(u)=>{const t=decodeURIComponent(u.split('id_token=')[1]); const [email,aud]=t.split('|'); return {ok:true,json:async()=>({email,aud,email_verified:'true',name:'Test '+email,exp:String(Math.floor(Date.now()/1000)+600)})};};
 const call=async(o,origin='https://karansandhu700-chairman.github.io')=>{const r=await W.fetch(new Request('https://w/',{method:'POST',headers:{Origin:origin},body:JSON.stringify(o)}),env);return {cors:r.headers.get('access-control-allow-origin'),...(await r.json())};};
-const ok=(c,l)=>{console.log((c?'PASS ':'FAIL ')+l); if(!c) process.exitCode=1;};
+const ok=(c,l,w)=>{console.log((c?'PASS ':'FAIL ')+l+(c||w===undefined?'':' ('+w+')')); if(!c) process.exitCode=1;};
 let r=await call({action:'google',idToken:'Ann@X.com|cid.apps.googleusercontent.com',country:'United Kingdom',lang:'en',tz:'Europe/London'}); ok(r.ok&&r.session&&r.email==='ann@x.com'&&!r.owner&&r.cors==='https://karansandhu700-chairman.github.io','google sign-in customer');
 const ann=r.session;
 r=await call({action:'google',idToken:'a@x.com|wrong'}); ok(!r.ok&&/not set up/.test(r.error),'rejects wrong client id');
@@ -94,7 +94,21 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
     env.AI.run=async(model)=>{ ran.push(model); return /gemma/.test(model)?slow(140):sse([say('quick answer '.repeat(5)),'data: [DONE]\n\n']); }; ran.length=0; r=await ask();
     ok(ran.length===1&&/scout/.test(ran[0])&&/^quick answer/.test(words(r.text)),'after a slow answer the backup goes first for a while');
     const now=Date.now; Date.now=()=>now()+6*60000; ran.length=0; await ask(); Date.now=()=>now()+20*60000; ok(/gemma/.test(ran[0]),'after that the main model is tried again');
-    await new Promise(k=>setTimeout(k,10)); Date.now=()=>now()+60*60000; env.AI.run=keep; await ask(); globalThis.__realNow=now;
+    await new Promise(k=>setTimeout(k,10)); Date.now=()=>now()+60*60000;
+    /* a model that hangs, dies halfway or goes silent */
+    const dies=(parts,how)=>new ReadableStream({async start(c){ for(const x of parts) c.enqueue(e.encode(x)); await new Promise(k=>setTimeout(k,30)); if(how==='break') c.error(new Error('lost')); else c.close(); }});
+    const long='The first half of the answer, which is long enough to count as fast. '.repeat(3);
+    env.AI.run=async(model)=>{ ran.push(model); return /gemma/.test(model)?new Promise(()=>{}):sse([say('quick answer '.repeat(12)),'data: [DONE]\n\n']); }; ran.length=0; let t1=performance.now(); r=await ask();
+    ok(/^quick answer/.test(words(r.text))&&ran.length===2&&performance.now()-t1<2600,'when the main model gives no sign of life, the backup answers after 2 seconds',performance.now()-t1);
+    Date.now=()=>now()+90*60000; let last;
+    for(const how of ['break','close']){ env.AI.run=async(model,opts)=>{ ran.push(model); last=opts.messages; return /gemma/.test(model)?dies([say(long),'data: {"choices":[{"del'],how):sse([say('and the second half.'),'data: [DONE]\n\n']); }; ran.length=0; r=await ask();
+      ok(words(r.text)===long+'and the second half.'&&ran.length===2&&last.at(-2).role==='assistant'&&last.at(-2).content===long&&/exact point/.test(last.at(-1).content)&&/\[DONE\]/.test(r.text),'an answer that '+(how==='break'?'breaks':'stops')+' halfway is finished by the other model'); }
+    env.AI.run=async(model)=>{ ran.push(model); return dies([say(long)],'break'); }; ran.length=0; let broke=false; try{ await ask(); }catch(_){ broke=true; } ok(broke&&ran.length===2,'if that one dies too the stream breaks, so the app knows the answer is not whole');
+    env.AI.run=async()=>{ throw new Error('down'); }; r=await ask(); const n=db.prepare("SELECT requests n FROM ai_usage WHERE provider='kc'").get(); ok(r.status===503&&(!n||n.n===0),'an answer that never came is not counted');
+    { let trips=0; const f=env.DB.prepare, b=env.DB.batch; env.DB.prepare=q=>{ const x=f(q); for(const k of ['first','run','all']){ const o=x[k]; x[k]=function(){ if(!inBatch) trips++; return o.call(x); }; } return x; }; let inBatch=false; env.DB.batch=async l=>{ trips++; inBatch=true; const o=await b(l); inBatch=false; return o; };
+      env.AI.run=async()=>sse([say('fine'),'data: [DONE]\n\n']); await ai({session:ann,provider:'kc',body:{messages:[{role:'user',content:'one trip'}]}}); ok(trips===1,'a signed-in question needs one trip to the database',trips); trips=0; await ai({provider:'kc',body:{messages:[{role:'user',content:'one trip'}]}}); ok(trips===1,'so does one without an account',trips); env.DB.prepare=f; env.DB.batch=b; }
+    { const o=await W.fetch(new Request('https://w/ai',{method:'OPTIONS',headers:{Origin:'https://karansandhu700-chairman.github.io'}}),env); ok(+o.headers.get('Access-Control-Max-Age')>=3600,'the browser may remember the server\'s permission'); }
+    env.AI.run=keep; await ask(); globalThis.__realNow=now;
     }
   { const keep=env.AI.run; env.AI.run=async(model,opts)=>{ if(!/llama-3.1/.test(model)) throw new Error('capacity'); lastRun={model,opts}; return sse(['data: {"response":"ok"}\n\n','data: [DONE]\n\n']); };
     db.prepare("DELETE FROM ai_usage").run(); r=await ai({provider:'kc',body:{messages:[{role:'user',content:'spare'}]}});

@@ -8,8 +8,8 @@
 </script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=2"></script>
-<script src="legacy/i18n.js?v=37"></script>
-<script src="legacy/kc-config.js?v=3"></script>
+<script src="legacy/i18n.js?v=38"></script>
+<script src="legacy/kc-config.js?v=4"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
@@ -5657,7 +5657,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="legacy/account.js?v=19"></script>
+<script src="legacy/account.js?v=20"></script>
 <script src="legacy/vendor/marked.min.js"></script>
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/vendor/highlight.min.js" defer></script>
@@ -6109,7 +6109,7 @@ function endpoint(p, path) {
 function authHeaders(p, json = true) {
   var _a2;
   const h = {};
-  if (json) h["Content-Type"] = "application/json";
+  if (json) h["Content-Type"] = p === "kc" || p === "kcpro" ? "text/plain;charset=UTF-8" : "application/json";
   const k = (_a2 = S.keys[p]) == null ? void 0 : _a2.key;
   if (k) h.Authorization = "Bearer " + k;
   if (PROVIDERS[p].relay && S.relay.token) h["X-Relay-Token"] = S.relay.token;
@@ -6388,6 +6388,44 @@ function renderBrain() {
   const log = (b.log || []).slice(0, 3).map((l) => `<div><b>${esc(new Date(l.at).toLocaleDateString())}</b> <span>${[...l.add.map((m) => "+ " + m.split("/").pop()), ...l.off.map((m) => "\u2212 " + m.split("/").pop())].map(esc).join(", ")}</span></div>`).join("");
   el.innerHTML = `<div class="routeSummary">${h}</div>` + (rows ? `<div class="sec">Best models KC has learned</div><div class="hint">${rows}</div>` : `<div class="hint">Tap thumbs up or down under an answer. KC learns which model is best for code, maths, writing and other languages.</div>`) + (top ? `<div class="sec">Top free models today</div><div class="hint">${top}</div>` : "") + (log ? `<div class="sec">Recent upgrades</div><div class="hint">${log}</div>` : "") + (!configured("openrouter") ? `<div class="hint">Add a free OpenRouter key in Settings and KC will add the best new free models to your chain by itself.</div>` : "") + (b.err ? `<div class="hint">Last check failed: ${esc(b.err)}</div>` : "");
 }
+let warmAt = 0;
+function warmUp() {
+  var _a2, _b, _c;
+  if (Date.now() - warmAt < 6e4 || ((_a2 = window.KeyChatLocalOnly) == null ? void 0 : _a2.enabled) || ((_b = S.platinum) == null ? void 0 : _b.profile) === "private" || !((_c = PROVIDERS.kc) == null ? void 0 : _c.base)) return;
+  warmAt = Date.now();
+  fetch(PROVIDERS.kc.base + "/").catch(() => {
+  });
+}
+const RESUME = "A fault cut your last message off. Continue it from the exact point where it stopped. Do not repeat any of it, do not start again and do not mention this.";
+function joinCut(a, b) {
+  for (let k = Math.min(200, a.length, b.length); k >= 8; k--) if (a.endsWith(b.slice(0, k))) return a + b.slice(k);
+  return a + b;
+}
+const backOnline = (signal) => navigator.onLine !== false ? Promise.resolve() : new Promise((ok) => {
+  const end = () => {
+    clearTimeout(t);
+    removeEventListener("online", end);
+    signal.removeEventListener("abort", end);
+    ok();
+  }, t = setTimeout(end, 2e4);
+  addEventListener("online", end);
+  signal.addEventListener("abort", end);
+});
+async function carryOn(messages, opts, got, onToken, signal, e) {
+  await new Promise((r) => setTimeout(r, 400));
+  await backOnline(signal);
+  if (signal.aborted) return null;
+  st(e.p, e.m).cool = 0;
+  delete S.pcool[e.p];
+  try {
+    const r = await routeChat([...messages, { role: "assistant", content: got }, { role: "user", content: RESUME }], { ...opts, resumed: true, noWait: true }, (t) => {
+      if (t && !/^_.*_$/.test(t)) onToken(joinCut(got, t));
+    }, signal);
+    return (r == null ? void 0 : r.text) ? { ...r, text: joinCut(got, r.text) } : null;
+  } catch (_) {
+    return null;
+  }
+}
 function kcSession() {
   var _a2, _b, _c;
   try {
@@ -6518,13 +6556,13 @@ async function routeChat(messages, opts, onToken, signal) {
             d = shown;
             if (d) {
               got += d;
-              if (got.trim()) onToken(got.replace(/^\s+/, ""));
+              if (got.trim()) onToken(opts.resumed ? got : got.replace(/^\s+/, ""));
             }
           }
         }
         clearTimeout(to);
         signal.removeEventListener("abort", onAbort);
-        got = got.trim();
+        got = opts.resumed ? got.trimEnd() : got.trim();
         if (!got) {
           s.cool = Date.now() + COOLDOWN_MS;
           throw new Error("empty answer");
@@ -6557,6 +6595,11 @@ async function routeChat(messages, opts, onToken, signal) {
           S.pcool[e.p] = Date.now() + (isTimeout && pfail[e.p] >= 3 ? 12e4 : 3e4);
         }
         trail.push({ p: e.p, m: e.m, ok: false, why });
+        if (got && !opts.resumed) {
+          const r = await carryOn(messages, opts, got, onToken, signal, e);
+          if (r) return r;
+          if (signal.aborted) return { text: got, meta: { p: e.p, provider: PROVIDERS[e.p].name, model, ms: Math.round(performance.now() - t0), failovers: trail.length, trail, stopped: true } };
+        }
         if (got) return { text: got + "\n\n_(answer was cut off by the provider)_", meta: { p: e.p, provider: PROVIDERS[e.p].name, model, ms: Math.round(performance.now() - t0), failovers: trail.length - 1, trail, partial: true } };
         onToken("");
       }
@@ -8357,6 +8400,7 @@ function fillModelOptions() {
   $("#modelOptions").innerHTML = ms.slice(0, 500).map((m) => `<option value="${esc(m)}">`).join("");
 }
 const input = $("#input");
+input.addEventListener("input", warmUp, { passive: true });
 function autosize() {
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight, 200) + "px";
