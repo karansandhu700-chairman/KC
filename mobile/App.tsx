@@ -167,7 +167,7 @@ export default function App() {
           mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"
           pullToRefreshEnabled={false}
           setSupportMultipleWindows={false}
-          decelerationRate="normal"
+          {...(Platform.OS === "ios" ? { decelerationRate: "normal" } : null)} /* iPhone only: on Android a word here closes the app as it opens */
           startInLoadingState
           renderLoading={() => <Skeleton />}
           webviewDebuggingEnabled={process.env.EXPO_PUBLIC_KC_TEST === "1"} /* only the automatic test build */

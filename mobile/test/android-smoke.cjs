@@ -13,13 +13,18 @@ async function tap(re, ms = 20000) { /* taps the first thing on the phone's scre
       if (re.test(t) && b) { adb("shell", "input", "tap", String((+b[1] + +b[3]) >> 1), String((+b[2] + +b[4]) >> 1)); return true; } } }
   return false;
 }
+const report = () => { /* what the phone says about the app, so a failure explains itself */
+  const log = adb("logcat", "-d"); fs.writeFileSync(out + "/log.txt", log);
+  console.log(adb("shell", "dumpsys activity activities | grep -m2 ResumedActivity; echo pid $(pidof " + PKG + ")"));
+  console.log(log.split("\n").filter(l => /FATAL|AndroidRuntime|ReactNativeJS|app\.kc\.chat|has died|Force finishing/.test(l)).slice(-120).map(l => l.slice(0, 300)).join("\n"));
+};
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   adb("install", "-r", "-g", apk); adb("logcat", "-c"); adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivity");
   const [device] = await _android.devices(); device.setDefaultTimeout(150000);
   const shot = async n => fs.writeFileSync(out + "/" + n + ".png", await device.screenshot());
   let page; try { page = await (await device.webView({ pkg: PKG }, { timeout: 150000 })).page(); await page.waitForLoadState("load"); await page.waitForFunction(() => window.__keychat && window.__keychat.ready, null, { timeout: 120000 }); }
-  catch (e) { ok(false, "KC opens inside the app", e.message); await shot("failed"); console.log(adb("logcat", "-d", "-t", "200")); process.exit(1); }
+  catch (e) { ok(false, "KC opens inside the app", e.message); await shot("failed"); report(); process.exit(1); }
   await wait(2500); await shot("1-start"); ok(true, "KC opens inside the app");
   const f = await page.evaluate(() => KCNative.call("features").then(x => ({ ...x, on: KCNative.platform })));
   ok(f.on === "android" && f.save === true && f.iap === false && f.apple === false, "the page and the phone understand each other; nothing is for sale", f);
