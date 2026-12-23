@@ -2148,8 +2148,8 @@ async function send(override){
   cancelEdit();
   c.msgs.push({role:"user",content:text,att}); pendingAtt=[]; renderPending();
   $("#input").value=""; autosize();
-  if(compareMode){ compareMode=false; await compareAnswer(c); updateUsageHint(); return; }
-  await answer(c, want);
+  if(compareMode){ compareMode=false; await compareAnswer(c); } else await answer(c, want);
+  const got=c.msgs[c.msgs.length-1]; if((!got||got.role!=="assistant"||got.error) && window.kcPlan) kcPlan.giveBack(kind); /* no answer, no charge */
   updateUsageHint();
 }
 function updateUsageHint(){
@@ -4067,7 +4067,7 @@ var homeGoal=false;
 <script src="centres.js?v=5"></script>
 <script src="earn.js?v=3"></script>
 <script src="resume.js?v=2"></script>
-<script src="plans.js?v=21"></script>
+<script src="plans.js?v=22"></script>
 <script src="two-sections.js?v=7"></script>
 <script src="phone-build.js?v=3"></script>
 <script src="kc-site-starter.js?v=5"></script>

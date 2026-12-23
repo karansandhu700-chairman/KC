@@ -86,6 +86,8 @@ function need(feature){
   open(); return false;
 }
 function bump(kind){ const d=today(); if(D.used.d!==d) D.used={d:d}; D.used[kind]=(D.used[kind]||0)+1; save(); return D.used[kind]; }
+/* the AI did not answer, so today's count goes back */
+function giveBack(kind){ if(D.used.d===today()&&D.used[kind]>0){ D.used[kind]--; save(); } }
 function usedToday(kind){ return D.used.d===today()?(D.used[kind]||0):0; }
 function limitLeft(kind){ if(D.pro) return Infinity; const cap=FREE_LIMITS[kind]; if(!cap) return Infinity; return Math.max(0,cap-usedToday(kind)); }
 function useOrWall(kind){
@@ -408,5 +410,5 @@ window.addEventListener("hashchange",function(){ if(location.hash==="#plans") op
 function drop(){ if(!D.lic) return; D.lic=""; D.licFor=""; D.licUntil=""; D.licYear=false; D.licExpired=false; D.sync=false; D.pro=inTrial(); save(); if(sheet.classList.contains("show")) render(); }
 
 if(N) setTimeout(storeOpen,1200); /* know early whether this app can sell Pro, so Settings and the daily limit say the right thing */
-window.kcPlan={ drop:drop, warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:()=>D.pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:inTrial, trialDaysLeft:trialDaysLeft, trialExpired:trialExpired };
+window.kcPlan={ drop:drop, warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:()=>D.pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, giveBack:giveBack, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:inTrial, trialDaysLeft:trialDaysLeft, trialExpired:trialExpired };
 })();

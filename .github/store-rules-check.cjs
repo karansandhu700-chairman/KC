@@ -1,14 +1,14 @@
 /* What the App Store and Google Play require of the phone app, and the screens people pay on.
    The phone app is played by a stand-in for window.KCNative; no AI company, store or payment page is contacted.
    Run: python3 -m http.server 8765 --bind 127.0.0.1   then   node .github/store-rules-check.cjs */
-const { chromium } = require("playwright");
+const engine = require("playwright")[process.env.BROWSER || "chromium"]; /* BROWSER=webkit: the engine of Safari and of the iPhone app */
 const URL_ = "http://127.0.0.1:8765/";
 let bad = 0; const ok = (c, m, why) => { console.log((c ? "PASS " : "FAIL ") + m + (c || why === undefined ? "" : "  → " + String(typeof why === "string" ? why : JSON.stringify(why)).slice(0, 300))); if (!c) bad++; };
 const DAY = 864e5;
 const JSONH = { status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" } };
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await engine.launch({ headless: true });
   async function open({ native, iap, w = 390, h = 844, lang = "en", store = {}, server = {}, path = "", consent }) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 800, hasTouch: w < 800, serviceWorkers: "block" });
     const sent = [], errs = [];
@@ -96,12 +96,14 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
   }
   /* one message costs one allowance, and nothing the person wrote is lost at the limit */
   async function limits() {
-    const run = async (used, text, edit) => { const { p, ctx } = await open({ store: { "kc-plan-v1": JSON.stringify({ trialStart: "2026-01-01", used: { d: today, ...used }, cur: "USD", curSet: true }) } });
-      const r = await p.evaluate(async ({ text, edit }) => { window.answer = async () => {}; try { answer = async () => {}; } catch (_) {}
+    const run = async (used, text, edit, end) => { const { p, ctx } = await open({ store: { "kc-plan-v1": JSON.stringify({ trialStart: "2026-01-01", used: { d: today, ...used }, cur: "USD", curSet: true }) } });
+      const r = await p.evaluate(async ({ text, edit, end }) => { answer = async c => { if (end !== "stopped") c.msgs.push({ role: "assistant", content: end ? "" : "ok", error: end }); };
         if (edit) { const S = __keychat.S; S.chats = [{ id: "e1", title: "T", msgs: [{ role: "user", content: "first" }, { role: "assistant", content: "one" }], updated: Date.now() }]; S.cur = "e1"; renderAll(); editIdx = 0; }
-        document.querySelector("#input").value = text; await send(); const c = __keychat.S.chats.find(x => x.id === __keychat.S.cur); return { used: JSON.parse(localStorage.getItem("kc-plan-v1")).used, box: document.querySelector("#input").value, msgs: c ? c.msgs.map(m => m.content) : [] }; }, { text, edit }); await ctx.close(); return r; };
+        document.querySelector("#input").value = text; await send(); const c = __keychat.S.chats.find(x => x.id === __keychat.S.cur); return { used: JSON.parse(localStorage.getItem("kc-plan-v1")).used, box: document.querySelector("#input").value, msgs: c ? c.msgs.map(m => m.content) : [] }; }, { text, edit, end }); await ctx.close(); return r; };
+    const [okd, failed, stopped] = await Promise.all([run({}, "hello there"), run({}, "hello there", false, "Every model is busy"), run({}, "hello there", false, "stopped")]);
+    ok(okd.used.chat === 1 && !failed.used.chat && !stopped.used.chat, "limits: an answer costs one message; a failed or stopped one costs nothing", [okd.used, failed.used, stopped.used]);
     const [pdf, full, edited] = await Promise.all([run({}, "Make a PDF about solar power"), run({ file: 3 }, "Make a PDF about solar power"), run({ chat: 25 }, "changed question", true)]);
-    ok(pdf.used.file === 1 && !pdf.used.chat && pdf.msgs.length === 1, "limits: a file request uses one file and no message", pdf);
+    ok(pdf.used.file === 1 && !pdf.used.chat && pdf.msgs.length === 2, "limits: a file request uses one file and no message", pdf);
     ok(full.box === "Make a PDF about solar power" && !full.msgs.length && full.used.file === 3, "limits: at the file limit the text stays in the box", full);
     ok(edited.box === "changed question" && edited.msgs.join() === "first,one", "limits: editing at the limit deletes nothing", edited);
   }

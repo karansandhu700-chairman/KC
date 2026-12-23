@@ -134,6 +134,12 @@
     save();
     return D.used[kind];
   }
+  function giveBack(kind) {
+    if (D.used.d === today() && D.used[kind] > 0) {
+      D.used[kind]--;
+      save();
+    }
+  }
   function usedToday(kind) {
     return D.used.d === today() ? D.used[kind] || 0 : 0;
   }
@@ -746,5 +752,5 @@
     if (sheet.classList.contains("show")) return;
     cardCheck();
     render();
-  }, pro: () => D.pro, sync: () => D.pro && D.sync, has, need, use: bump, usedToday, open, testMode: () => false, verify, useOrWall, limitLeft, FREE_LIMITS, inTrial, trialDaysLeft, trialExpired };
+  }, pro: () => D.pro, sync: () => D.pro && D.sync, has, need, use: bump, usedToday, open, testMode: () => false, verify, useOrWall, giveBack, limitLeft, FREE_LIMITS, inTrial, trialDaysLeft, trialExpired };
 })();

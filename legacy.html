@@ -7076,10 +7076,9 @@ async function send(override) {
   if (compareMode) {
     compareMode = false;
     await compareAnswer(c);
-    updateUsageHint();
-    return;
-  }
-  await answer(c, want);
+  } else await answer(c, want);
+  const got = c.msgs[c.msgs.length - 1];
+  if ((!got || got.role !== "assistant" || got.error) && window.kcPlan) kcPlan.giveBack(kind);
   updateUsageHint();
 }
 function updateUsageHint() {
@@ -12022,7 +12021,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/centres.js?v=5"></script>
 <script src="legacy/earn.js?v=3"></script>
 <script src="legacy/resume.js?v=2"></script>
-<script src="legacy/plans.js?v=21"></script>
+<script src="legacy/plans.js?v=22"></script>
 <script src="legacy/two-sections.js?v=7"></script>
 <script src="legacy/phone-build.js?v=3"></script>
 <script src="legacy/kc-site-starter.js?v=5"></script>
