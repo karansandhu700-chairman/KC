@@ -1,12 +1,14 @@
-# Lets Cloudflare deploy this server by itself whenever main changes (Workers Builds),
-# with no API token stored in GitHub.
-# It builds only when a pushed commit changes this folder and has no "[skip ci]" in its message (5 to 10 minutes). Mirrors deploy.sh. Set up once in the Cloudflare
-# dashboard: Workers & Pages > kc-accounts > Settings > Builds > Connect, pick this repo,
-# root directory "server/cloudflare", deploy command:
-#   npx wrangler d1 execute DB --remote --file=schema.sql -y && npx wrangler deploy
-# (schema.sql only creates tables that are missing, so it is safe on every deploy).
-# Add SECRET (any long random text) and OWNER_EMAIL once under Settings > Variables and
-# Secrets, plus the optional Stripe ones; secrets are never stored in this file.
+# How this server really goes live (checked on Cloudflare, 23 December 2026):
+# - A push to main does NOT publish it by itself. Something signed in with the owner's own Cloudflare login uploads
+#   the code from this repo at about 4 minutes past the hour, a few times a day, and it can be hours behind.
+# - To publish now, from a Claude session whose environment has the saved api.cloudflare.com secret (the network adds the
+#   real key, so the value below is only a placeholder), run the server tests, then in this folder on the code of main:
+#   CLOUDFLARE_ACCOUNT_ID=e753ad62fe5d3cc739f72a71e5e71e6d CLOUDFLARE_API_TOKEN=proxy-injected npx wrangler deploy
+#   If schema.sql changed, first run: npx wrangler d1 execute DB --remote --file=schema.sql -y
+#   (it only creates tables that are missing, so it is safe to run again).
+# - Then compare "version" at https://kc-accounts.kc-84c38e03.workers.dev/ with: node version.mjs
+# Secrets (SECRET, OWNER_EMAIL, LIC_PRIVATE_KEY and the optional Stripe ones) stay in Cloudflare and are kept on every deploy.
+# They are never stored in this file.
 name = "kc-accounts"
 main = "worker.js"
 compatibility_date = "2026-11-01"
