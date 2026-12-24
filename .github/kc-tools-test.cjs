@@ -12,11 +12,33 @@ const ok = (cond, label) => { if (cond) { pass++; } else { fail++; console.log("
 { const fs = require("fs"), path = require("path"), dir = path.join(__dirname, "../lang"), g = { kcLang: {} };
   for (const f of fs.readdirSync(dir)) { new Function("window", "kcLang", fs.readFileSync(path.join(dir, f), "utf8"))(g, g.kcLang);
     const l = f.slice(0, 2), lead = g.kcLang[l]["Make a PDF: "]; ok(lead && T.intent(lead + "Noor Bakery, 20").tool === "pdf", "home starter in " + l + ": " + lead); }
-  ok(Object.keys(g.kcLang).length === 14, "all 14 languages read"); }
+  ok(Object.keys(g.kcLang).length === 14, "all 14 languages read");
+  /* every ready-made agent is translated, and its goals do the same thing in each language as in English */
+  const src = fs.readFileSync(path.join(__dirname, "../agents.js"), "utf8"), words = [], goals = [];
+  for (const m of src.matchAll(/\{n:"([^"]+)",r:"([^"]+)"/g)) words.push([m[1], 40], [m[2], 80]);
+  for (const m of src.matchAll(/\n\s*s:\[((?:"(?:[^"\\]|\\.)*",?\s*)+)\]/g)) for (const q of m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)) goals.push(q[1]);
+  ok(words.length === 34 && goals.length >= 60, "agents read: " + words.length + " names and jobs, " + goals.length + " goals");
+  for (const w of goals.filter(x => /\b(?:PDF|Excel|Word)\b/.test(x))) ok(T.intent(w, {}).tool !== "chat", "this goal promises a file, so it must make one: " + w);
+  for (const l in g.kcLang) { const D = g.kcLang[l];
+    const bad = words.filter(([w, max]) => !D[w] || D[w].length > max).map(x => x[0]).concat(goals.filter(w => !D[w] || T.intent(D[w], {}).tool !== T.intent(w, {}).tool));
+    ok(!bad.length, "ready-made agents in " + l + ": " + bad.slice(0, 4).join(" | ")); } }
 
 /* ---------- intent ---------- */
 // [text, imageNow, hasImage(recent), expected]
 const CASES = [
+  // the thing first, its format after it
+  ["make a monthly budget in Excel: I earn 1200", 0, 0, "xlsx"],
+  ["draft a refund policy as a PDF", 0, 0, "pdf"],
+  ["draft a contract as a word document", 0, 0, "docx"],
+  ["create a meal plan as a powerpoint", 0, 0, "pptx"],
+  ["build a python script that saves data in excel", 0, 0, "chat"],
+  ["create a page that exports as a pdf", 0, 0, "chat"],
+  ["write a macro in excel", 0, 0, "chat"],
+  ["how do I make a budget in excel", 0, 0, "chat"],
+  ["haz mi CV en un archivo de Word", 0, 0, "docx"],
+  ["把我的简历做成 Word 文件", 0, 0, "docx"],
+  ["écris une lettre de motivation pour un poste de vendeur", 0, 0, "docx"],
+  ["¿qué es una carta de presentación?", 0, 0, "chat"],
   // ten more languages: a make-verb plus a format noun builds the file
   ["hazme un pdf sobre nuestros precios", 0, 0, "pdf"],
   ["faça uma planilha excel dos preços", 0, 0, "xlsx"],

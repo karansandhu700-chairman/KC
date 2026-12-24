@@ -403,11 +403,19 @@
     [/(?:\bpptx?\b|diapositivas?|presentaci[oó]n|apresenta[cç][aã]o|slides|diapositives?|pr[ée]sentation|presentasi|salindia|sunum|slayt|презентаци[юяи]|слайд[ыов]*|عرض تقديمي|شرائح|پریزنٹیشن|سلائیڈ|প্রেজেন্টেশন|স্লাইড|幻灯片|演示文稿|präsentation|\bfolien\b|プレゼン|スライド|パワーポイント|ਸਲਾਈਡ|ਪ੍ਰੈਜ਼ੈਂਟੇਸ਼ਨ|ਪੇਸ਼ਕਾਰੀ)/i, "pptx"],
     [/(?:excel|xlsx|hoja de c[aá]lculo|planilha|tableur|feuille de calcul|lembar kerja|elektronik tablo|таблиц[уаы]?|эксель|экселе?|إكسل|اكسل|جدول بيانات|ایکسل|এক্সেল|স্প্রেডশিট|表格|电子表格|tabellenkalkulation|エクセル|スプレッドシート|ਐਕਸਲ)/i, "xlsx"],
     [/(?:\bcsv\b|سي اس في)/i, "csv"],
-    [/(?:\bdocx\b|documento (?:de )?word|document word|dokumen word|word belgesi|ворд|документ word|ملف وورد|وورد|ورڈ|ওয়ার্ড|word文档|word 文档|word-?\s?(?:dokument|datei)|ワード(?:文書|ファイル)?|word\s?(?:文書|ファイル)|ਵਰਡ)/i, "docx"],
+    [/(?:\bdocx\b|documento (?:de )?word|document word|dokumen word|word belgesi|ворд|документ word|ملف وورد|وورد|ورڈ|ওয়ার্ড|word\s?(?:文档|文件|dosyası|ফাইল|ਫ਼ਾਈਲ|ਫਾਈਲ|ਫ਼ਾਈਲ|فائل)|(?:archivo|arquivo|ficheiro|fichier|file|файле?|كملف|ملف)\s(?:de\s)?word\b|word-?\s?(?:dokument|datei)|ワード(?:文書|ファイル)?|word\s?(?:文書|ファイル)|ਵਰਡ)/i, "docx"],
     [/(?:\bpdf\b|пдф|بي دي إف|بي دي اف|پی ڈی ایف|পিডিএফ|ਪੀ\s?ਡੀ\s?ਐਫ਼?)/i, "pdf"],
     [/(?:\bzip\b|архив|ملف مضغوط|压缩包)/i, "zip"],
     [/(?:imagen|imagem|image|dessin|gambar|foto|resim|görsel|gorsel|картинк[уа]|изображени[ея]|рисунок|صورة|صوره|رسمة|تصویر|ছবি|图片|图像|插画|\bbild(?:er)?\b|\bzeichnung\b|画像|イラスト|写真|ਤਸਵੀਰ|(?:ਫ਼|ਫ)ੋਟੋ)/i, "image"]
   ];
+
+  // A letter for a job is a document in every language, as "write a cover letter" is in English.
+  const ML_LETTER = /(?:carta de presentaci[oó]n|carta de apresenta[cç][aã]o|lettre de motivation|\banschreiben\b|surat lamaran|ön yazı|сопроводительное письмо|رسالة تقديم|कवर लेटर|ਕਵਰ ਲੈਟਰ|کور لیٹر|কভার লেটার|求职信|送付状)/i;
+  const ML_WRITE = /(?:^|\s)(?:escribe|escríbeme|redacta|haz|escreva|escreve|faça|[ée]cris|r[ée]dige|fais|schreib|schreibe|erstelle|tulis|tuliskan|buat|yaz|hazırla|напиши|составь|сделай|اكتب|أنشئ)(?=\s)|(?:लिखो|लिखें|बनाओ|ਲਿਖੋ|ਬਣਾਓ|لکھو|لکھیں|بناؤ|লেখো|লিখুন|বানাও|写一封|写封|写份|書いて|作って)|\s(?:yaz|hazırla)\s*[.!]?$/i;
+
+  // "Make a monthly budget in Excel", "draft a refund policy as a PDF": the thing first, its format after it.
+  const AS_FILE = /^\s*(?:make|create|generate|produce|build|write|draft|prepare|design)\b[^.?!:\n]{2,90}?\s(?:as|in|into)\s+(?:an?\s+)?(pdf|excel|csv|power ?point|word\s+(?:file|doc|document))\b(?:\s+(?:file|sheet|document|format|workbook))?(?=\s*(?:$|[.,;:!?]|for\b|with\b|please\b))/;
+  const NOT_FILE = /\b(?:formulas?|macros?|functions?|vba|scripts?|code|python|app|program|pivot|charts?|graphs?|query|steps|tutorial|how to)\b/;
 
   // A picture word inside a web-page instruction is CSS, not a photograph.
   const CODE_CTX = /\b(?:html|css|js|javascript|react|vue|svelte|button|header|footer|navbar|div|span|class|classname|style|stylesheet|selector|tailwind|bootstrap|component|element|page|website|site|landing|hero|section)\b/;
@@ -430,6 +438,8 @@
     if (ML_MAKE.test(hiLow) && !ML_ASK.test(hiLow)) for (const [re, tool] of ML_NOUN)
       if (re.test(hiLow) && !(tool === "image" && (o.imageNow || (o.hasImage && !/(?:dibuja|desenh|dessine|gambarkan|çiz|ciz|нарисуй|ارسم|আঁকো|画|zeichne|描いて)/i.test(hiLow))))) return { tool, prompt: t };
 
+    if (ML_LETTER.test(hiLow) && ML_WRITE.test(hiLow) && !ML_ASK.test(hiLow)) return { tool: /pdf/.test(hiLow) ? "pdf" : "docx", prompt: t, doc: "cv" };
+
     const low = t.toLowerCase().replace(/^\s*(?:please|pls|hey|hi|ok|okay|now)[,\s]+/, "").replace(/^\s*(?:can|could|would)\s+you\s+(?:please\s+)?/, "");
     if (!t) return { tool: "chat" };
 
@@ -446,6 +456,8 @@
     if (/^\s*(?:how|what|why|when|where|which|who|explain|describe|tell me about|is|are|does|do|should|can you tell)\b/.test(low) &&
         !new RegExp(`\\b${MAKE}\\b`).test(low))
       return { tool: "chat" };
+    // "how do I make a budget in Excel" wants the steps; "write a macro in Excel" wants the code.
+    if (/^\s*how\s+(?:do|does|can|could|would|should|to)\b/.test(low) || /\b(?:macros?|formulas?|vba)\b.{0,30}\b(?:in|for)\s+excel\b/.test(low)) return { tool: "chat" };
     if (REF.test(low) && USES_EXISTING.test(low) && !objectOf(low, "(?:pdf|xlsx|csv|docx|word\\s+(?:document|doc|file)|excel|spread ?sheet|pptx|power ?point|slides?|presentation)"))
       return { tool: "chat" };
 
@@ -459,6 +471,8 @@
     if (objectOf(low, "(?:\\.?pptx|power ?point|ppt|slides?|slide ?deck|deck|presentation)")) return { tool: "pptx", prompt: t };
     if (objectOf(low, "(?:\\.?docx|word\\s+(?:document|doc|file))")) return { tool: "docx", prompt: t };
     if (objectOf(low, "(?:\\.?pdf)")) return { tool: "pdf", prompt: t };
+    const as = !CODE_CTX.test(low) && !NOT_FILE.test(low) && AS_FILE.exec(low);
+    if (as) return { tool: { pdf: "pdf", excel: "xlsx", csv: "csv" }[as[1]] || (/^word/.test(as[1]) ? "docx" : "pptx"), prompt: t };
     if (objectOf(low, "(?:\\.?zip|zip file|zip archive|archive)") || (/^\s*zip\b/.test(low) && !/\bzip\s*code/.test(low)))
       return { tool: "zip", prompt: t };
     // With a photo attached, a plain command about what is IN it is an edit too:
