@@ -810,6 +810,11 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Blue":"أزرق",
 "Purple":"بنفسجي",
 "Magenta":"أرجواني",
-"Black":"أسود"
+"Black":"أسود",
+"Build mode":"وضع البناء",
+"Plan mode":"وضع التخطيط",
+"Spec mode":"وضع المواصفات",
+"Auto model":"نموذج تلقائي",
+"Goal":"الهدف"
 };
 if(window.kcI18n)kcI18n.ready("ar");

@@ -21,6 +21,7 @@ css.textContent=`
 #aLive button{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;background:var(--panel,#fff);color:var(--text)}
 #aLive iframe{display:block;width:100%;height:36vh;border:0;background:#fff}
 #aLive.min iframe{display:none}
+@media (max-width:420px){#aLive .lh{gap:6px;padding:6px 10px}html:root body #aLive .lh button,html:root body #aLive .lh .kc-pub.kc-pub.kc-pub{padding:0 11px!important}}
 #aLive iframe{transition:opacity .2s}`;
 document.head.appendChild(css);
 
@@ -47,7 +48,7 @@ function dock(){
     });
   }
   el.hidden=false;
-  const lb=el.querySelector(".lh b"); if(lb) lb.textContent=building?tr("Building…"):tr("Live preview"); el.classList.toggle("building",building);
+  const lb=el.querySelector(".lh b"); if(lb){ lb.textContent=building?tr("Building…"):tr("Live preview"); lb.style.visibility=""; if(lb.scrollWidth>lb.clientWidth+1) lb.style.visibility="hidden"; } /* no room for the word: the dot says it */ el.classList.toggle("building",building);
   const id=a.id||"";
   if(page!==lastPage||id!==lastChat){
     el.querySelector("iframe").srcdoc=page;

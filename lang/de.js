@@ -633,7 +633,7 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "Working on your website…":"Ihre Website ist in Arbeit…",
 "The model could not make this change. Your files are as they were. Say it in other words, or choose another model.":"Das Modell konnte diese Änderung nicht machen. Ihre Dateien sind unverändert. Sagen Sie es mit anderen Worten oder wählen Sie ein anderes Modell.",
 "Files changed: {1}":"Geänderte Dateien: {1}",
-"Live preview":"Live-Vorschau",
+"Live preview":"Live",
 "Preview":"Vorschau",
 "Browser preview":"Browser-Vorschau",
 "Page":"Seite",
@@ -689,6 +689,13 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "Blue":"Blau",
 "Purple":"Lila",
 "Magenta":"Magenta",
-"Black":"Schwarz"
+"Black":"Schwarz",
+"Design":"Design",
+"Follow up":"Weiter schreiben",
+"Build mode":"Baumodus",
+"Plan mode":"Planmodus",
+"Spec mode":"Spezifikationsmodus",
+"Auto model":"Modell automatisch",
+"Goal":"Ziel"
 };
 if(window.kcI18n)kcI18n.ready("de");

@@ -633,7 +633,7 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Working on your website…":"Mengerjakan situs web Anda…",
 "The model could not make this change. Your files are as they were. Say it in other words, or choose another model.":"Model tidak bisa membuat perubahan ini. File Anda tetap seperti semula. Sampaikan dengan kata lain atau pilih model lain.",
 "Files changed: {1}":"File yang diubah: {1}",
-"Live preview":"Pratinjau langsung",
+"Live preview":"Langsung",
 "Preview":"Pratinjau",
 "Browser preview":"Pratinjau browser",
 "Page":"Halaman",
@@ -689,6 +689,13 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Blue":"Biru",
 "Purple":"Ungu",
 "Magenta":"Magenta",
-"Black":"Hitam"
+"Black":"Hitam",
+"Design":"Desain",
+"Follow up":"Lanjutkan",
+"Build mode":"Mode buat",
+"Plan mode":"Mode rencana",
+"Spec mode":"Mode spesifikasi",
+"Auto model":"Model otomatis",
+"Goal":"Tujuan"
 };
 if(window.kcI18n)kcI18n.ready("id");

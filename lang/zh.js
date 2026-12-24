@@ -633,7 +633,7 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Working on your website…":"正在处理你的网站…",
 "The model could not make this change. Your files are as they were. Say it in other words, or choose another model.":"模型没能完成这个修改。你的文件保持原样。换个说法，或选择其他模型。",
 "Files changed: {1}":"已更改的文件：{1}",
-"Live preview":"实时预览",
+"Live preview":"实时",
 "Preview":"预览",
 "Browser preview":"浏览器预览",
 "Page":"页面",
@@ -689,6 +689,13 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Blue":"蓝色",
 "Purple":"紫色",
 "Magenta":"品红色",
-"Black":"黑色"
+"Black":"黑色",
+"Design":"设计",
+"Follow up":"继续说",
+"Build mode":"制作模式",
+"Plan mode":"计划模式",
+"Spec mode":"规格模式",
+"Auto model":"自动选择模型",
+"Goal":"目标"
 };
 if(window.kcI18n)kcI18n.ready("zh");

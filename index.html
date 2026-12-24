@@ -4026,7 +4026,7 @@ var homeGoal=false;
     a.msgs.forEach((m,i)=>{ const d=kids[i]; if(d&&m.role==="user"&&m.tool){ d.classList.add("steps"); d.innerHTML=stepsHtml(m,i); } });
     (a.queue||[]).forEach(q=>{ const x=document.createElement("div"); x.className="aqueue"; x.textContent="Waiting to send: "+q; log.appendChild(x); });
     log.scrollTop=log.scrollHeight;
-    $("#aCSub").textContent=`${MODE[a.mode]||"Plan"} mode${a.goalNext?" · Goal":""} · ${a.model?short(a.model.m):"Auto model"}`; };
+    $("#aCSub").textContent=`${T2((MODE[a.mode]||"Plan")+" mode")}${a.goalNext?" · "+T2("Goal"):""} · ${a.model?short(a.model.m):T2("Auto model")}`; };
   $("#aLog").addEventListener("click",e=>{ const b=e.target.closest("[data-undo]"); if(!b) return; const [i,k]=b.dataset.undo.split(":").map(Number), a=A(), c=a.msgs[i]?.changes?.[k]; if(!c||c.undone) return;
     if(c.before==null) delete a.files[c.p]; else a.files[c.p]=c.before; c.undone=true; save(); renderAgent(); toast("Undid the change to "+c.p); });
   $("#aIn").addEventListener("input",()=>{ const a=A(); if(BUSY[a.id]) $("#aGo").innerHTML=$("#aIn").value.trim()?'<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>':'<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>'; });

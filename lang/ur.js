@@ -633,7 +633,7 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "Working on your website…":"آپ کی ویب سائٹ پر کام ہو رہا ہے…",
 "The model could not make this change. Your files are as they were. Say it in other words, or choose another model.":"ماڈل یہ تبدیلی نہیں کر سکا۔ آپ کی فائلیں جیسی تھیں ویسی ہی ہیں۔ دوسرے الفاظ میں کہیں یا کوئی اور ماڈل چنیں۔",
 "Files changed: {1}":"بدلی گئی فائلیں: {1}",
-"Live preview":"لائیو پریویو",
+"Live preview":"لائیو",
 "Preview":"پریویو",
 "Browser preview":"براؤزر پریویو",
 "Page":"صفحہ",
@@ -689,6 +689,13 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "Blue":"نیلا",
 "Purple":"جامنی",
 "Magenta":"گہرا گلابی",
-"Black":"سیاہ"
+"Black":"سیاہ",
+"Design":"ڈیزائن",
+"Follow up":"مزید بتائیں",
+"Build mode":"بنانے کا موڈ",
+"Plan mode":"منصوبہ موڈ",
+"Spec mode":"تفصیل موڈ",
+"Auto model":"خودکار ماڈل",
+"Goal":"مقصد"
 };
 if(window.kcI18n)kcI18n.ready("ur");

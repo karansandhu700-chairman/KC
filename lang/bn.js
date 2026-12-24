@@ -633,7 +633,7 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "Working on your website…":"আপনার ওয়েবসাইটের কাজ চলছে…",
 "The model could not make this change. Your files are as they were. Say it in other words, or choose another model.":"মডেলটি এই পরিবর্তন করতে পারেনি। আপনার ফাইল আগের মতোই আছে। অন্যভাবে বলুন বা অন্য মডেল বেছে নিন।",
 "Files changed: {1}":"বদলানো ফাইল: {1}",
-"Live preview":"লাইভ প্রিভিউ",
+"Live preview":"লাইভ",
 "Preview":"প্রিভিউ",
 "Browser preview":"ব্রাউজার প্রিভিউ",
 "Page":"পেজ",
@@ -689,6 +689,13 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "Blue":"নীল",
 "Purple":"বেগুনি",
 "Magenta":"গাঢ় গোলাপি",
-"Black":"কালো"
+"Black":"কালো",
+"Design":"ডিজাইন",
+"Follow up":"আরও কিছু বলুন",
+"Build mode":"তৈরির মোড",
+"Plan mode":"পরিকল্পনা মোড",
+"Spec mode":"বিবরণ মোড",
+"Auto model":"স্বয়ংক্রিয় মডেল",
+"Goal":"লক্ষ্য"
 };
 if(window.kcI18n)kcI18n.ready("bn");

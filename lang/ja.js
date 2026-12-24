@@ -633,7 +633,7 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Working on your website…":"ウェブサイトを作業中…",
 "The model could not make this change. Your files are as they were. Say it in other words, or choose another model.":"モデルはこの変更をできませんでした。ファイルはそのままです。別の言い方にするか、別のモデルを選んでください。",
 "Files changed: {1}":"変更したファイル: {1}",
-"Live preview":"ライブプレビュー",
+"Live preview":"ライブ",
 "Preview":"プレビュー",
 "Browser preview":"ブラウザプレビュー",
 "Page":"ページ",
@@ -689,6 +689,13 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Blue":"青",
 "Purple":"紫",
 "Magenta":"マゼンタ",
-"Black":"黒"
+"Black":"黒",
+"Design":"デザイン",
+"Follow up":"続けて依頼",
+"Build mode":"作成モード",
+"Plan mode":"計画モード",
+"Spec mode":"仕様モード",
+"Auto model":"自動モデル",
+"Goal":"目標"
 };
 if(window.kcI18n)kcI18n.ready("ja");

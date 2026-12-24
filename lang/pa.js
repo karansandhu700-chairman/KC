@@ -607,7 +607,7 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Working on your website…":"ਤੁਹਾਡੀ ਵੈੱਬਸਾਈਟ 'ਤੇ ਕੰਮ ਹੋ ਰਿਹਾ ਹੈ…",
 "The model could not make this change. Your files are as they were. Say it in other words, or choose another model.":"ਮਾਡਲ ਇਹ ਤਬਦੀਲੀ ਨਹੀਂ ਕਰ ਸਕਿਆ। ਤੁਹਾਡੀਆਂ ਫਾਈਲਾਂ ਜਿਵੇਂ ਸਨ ਉਵੇਂ ਹੀ ਹਨ। ਹੋਰ ਸ਼ਬਦਾਂ ਵਿੱਚ ਕਹੋ ਜਾਂ ਕੋਈ ਹੋਰ ਮਾਡਲ ਚੁਣੋ।",
 "Files changed: {1}":"ਬਦਲੀਆਂ ਫਾਈਲਾਂ: {1}",
-"Live preview":"ਲਾਈਵ ਪ੍ਰੀਵਿਊ",
+"Live preview":"ਲਾਈਵ",
 "Preview":"ਪ੍ਰੀਵਿਊ",
 "Browser preview":"ਬ੍ਰਾਊਜ਼ਰ ਪ੍ਰੀਵਿਊ",
 "Page":"ਪੇਜ",
@@ -663,6 +663,13 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Blue":"ਨੀਲਾ",
 "Purple":"ਜਾਮਣੀ",
 "Magenta":"ਗੂੜ੍ਹਾ ਗੁਲਾਬੀ",
-"Black":"ਕਾਲਾ"
+"Black":"ਕਾਲਾ",
+"Design":"ਡਿਜ਼ਾਈਨ",
+"Follow up":"ਹੋਰ ਦੱਸੋ",
+"Build mode":"ਬਣਾਉਣ ਦਾ ਮੋਡ",
+"Plan mode":"ਯੋਜਨਾ ਮੋਡ",
+"Spec mode":"ਵੇਰਵਾ ਮੋਡ",
+"Auto model":"ਆਪਣੇ-ਆਪ ਮਾਡਲ",
+"Goal":"ਟੀਚਾ"
 };
 if(window.kcI18n)kcI18n.ready("pa");

@@ -81,6 +81,7 @@ function plan(a,text){
   const n=number(text); if(n){ const L=others(a); if(a.site&&L[n-1]) return {kind:"redesign",look:L[n-1]}; if(!a.site) return redo({look:offered(a,n)}); }
   if(YES_RE.test(text)){ const last=[...a.msgs].reverse().find(m=>m.role==="assistant"), before=a.msgs.filter(m=>m.role==="user"&&!m.tool).slice(-5).map(m=>m.content).join("\n");
     if(!a.site&&(NEW_RE.test(before)||pending.length||/\b(design|redesign|style|layout)\b/i.test(last&&last.content||""))) return redo({}); return a.site&&!/[?？؟]\s*$/.test(String(last&&last.content||"").trim())?{kind:"ready"}:ask(a); }
+  const nm=named(text); if(nm&&a.site){ if(nm===a.site.look) return {kind:"tone"}; if(allowed(a,nm)) return redo({look:nm}); }
   const hue=colourIn(text), look=lookIn(text), short=count(text)<=14, words=WORDS_RE.test(text), mode=LIGHT_RE.test(text)?"light":DARK_RE.test(text)?"dark":"";
   if(NEW_RE.test(text)&&!KEEP_RE.test(text)){ if(MORE_RE.test(text)&&a.site) return ask(a,true); return redo({look,hue,mode}); }
   if(short&&!words&&!TECH_RE.test(text)&&!KEEP_RE.test(text)){
@@ -88,6 +89,8 @@ function plan(a,text){
     if(look&&/\b(make|more|look|style|design|theme|want|prefer|like|use|try|give|something)\b/i.test(text)) return redo({look}); }
   return ask(a);
 }
+/* "mosaic", "the Market one please": one of KC's own designs by its name. */
+function named(t){ const m=/^\W*(?:(?:the|a|an|to|in|with|use|try|show me|choose|pick|take|give me|make it|i (?:want|like|love|prefer|choose)|change|switch|go for|please|design|style|theme|look)\W+)*(heritage|market|journal|mosaic|pulse|cinema)(?:\W+(?:one|design|style|theme|look|please|now|version))*\W*$/i.exec(t); if(m) return m[1].toLowerCase(); return count(t)<=4&&/dise[ñn]o|design|डिज|ਡਿਜ਼|ڈیزائن|تصميم|дизайн|tasar[ıi]m|desain|ডিজাইন|デザイン|设计|設計/i.test(t)?ALL.find(l=>new RegExp("(^|[^\\p{L}])"+NAME[l]+"([^\\p{L}]|$)","u").test(t))||"":""; }
 /* A change of words, prices, photos or contacts. When the page's own code was changed by hand, only the code agent may touch it. */
 function ask(a,design){ if(a.site?handEdited(a):edited(a)) return null; return {kind:"edit",design:!!design}; }
 /* "1" after a list of styles KC once wrote in the chat: find that line and take the closest design. */
@@ -248,6 +251,8 @@ async function build(a,job,x){
   if(old&&a.files["index.html"]!=null){ const now=a.site; a.site=old; snapshot(a); a.site=now; s.hist=old.hist; }
   s.look=job.look&&allowed(a,job.look)?job.look:old&&old.look?(s.seen=uniq([...s.seen,old.look]),s.look=old.look,nextLook(a)):firstLook(a);
   let v=render(a), made=0;
+  /* The chat takes the business's name; one the person typed stays. */
+  const first=(a.msgs.find(m=>m.role==="user"&&!m.tool)||{}).content||""; if(c.brand&&(!a.title||a.title===a.kcTitle||a.title===first.replace(/\s+/g," ").slice(0,60))) a.title=a.kcTitle=String(c.brand).slice(0,60);
   /* Mood photos from KC's own server only when there is no real photo, and never on a portfolio, where they would pass for the person's own work. */
   const ph=c.photos||{}; a.sitePhotoIdeas=ph;
   if(!own&&v.layout!=="portfolio"&&!job.again){ const ideas=[ph.hero,v.layout==="shop"?"":ph.story||(Array.isArray(ph.gallery)&&ph.gallery[0])].filter(t=>typeof t==="string"&&t.trim().length>8);

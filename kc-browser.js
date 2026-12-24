@@ -47,6 +47,9 @@ css.textContent=`
 #kcB .pill:hover{color:var(--tx)}
 #kcB .pill.bad{border-color:#ff8a7a55;color:var(--bad)}
 #kcB .pill.good{color:#9fd3a8}
+#kcB .pill[data-b="errs"]{flex:0 1 auto;min-width:0;overflow:hidden}
+#kcB .pill .dot{flex:none}
+#kcB .pill .w{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #kcB .pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
 #kcB .stage{flex:1;min-height:0;position:relative;overflow:hidden;
  background:radial-gradient(120% 70% at 50% -10%,#c8a15a1f,transparent 60%),radial-gradient(60% 40% at 50% 105%,#ffffff0a,transparent 70%),var(--ink)}
@@ -102,7 +105,7 @@ css.textContent=`
 #kcB .tips li{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 #kcB .tips li::before{content:"";flex:none;width:6px;height:6px;margin-top:6px;border-radius:50%;background:var(--gold)}
 #kcB .tips li.ok::before{background:#7fc28b}
-@media (max-width:560px){#kcB .seg button span,#kcB .pill.ic span{display:none}#kcB .seg button{padding:7px 9px}#kcB .pill.ic{padding:7px 8px}#kcB .tools{gap:5px;padding:0 8px 10px}}
+@media (max-width:560px){#kcB .seg button span,#kcB .pill.ic span{display:none}#kcB .seg button{padding:7px 9px}#kcB .pill.ic{padding:7px 8px}#kcB .tools{gap:4px;padding:0 6px 10px}}
 @media (prefers-reduced-motion:reduce){#kcB .rig,#kcB .kcb-sheet{transition:none;animation:none}}
 `;
 document.head.appendChild(css);
@@ -178,8 +181,10 @@ function ui(){
 }
 function paintErrs(){
   const b=el.querySelector('[data-b="errs"]'), box=el.querySelector(".errs");
-  b.className="pill "+(errs.length?"bad":"good"); b.innerHTML=`<span class="dot"></span>`+(errs.length?`${errs.length} ${tr(errs.length===1?"error":"errors")}`:tr("No errors"));
+  b.className="pill "+(errs.length?"bad":"good"); b.innerHTML=`<span class="dot"></span><span class="w">`+(errs.length?`${errs.length} ${tr(errs.length===1?"error":"errors")}`:tr("No errors"))+"</span>";
   box.querySelector(".et").textContent=errs.join("\n"); if(!errs.length) box.hidden=true;
+  /* too narrow for the words: a tick, or the number alone */
+  const w=b.querySelector(".w"); b.setAttribute("aria-label",w.textContent); if(w.scrollWidth>w.clientWidth) w.textContent=errs.length?String(errs.length):"\u2713";
 }
 /* Build the device(s) for the current mode. Each screen keeps its real CSS width. */
 function devHtml(kind){

@@ -633,7 +633,7 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Working on your website…":"Web siteniz üzerinde çalışılıyor…",
 "The model could not make this change. Your files are as they were. Say it in other words, or choose another model.":"Model bu değişikliği yapamadı. Dosyalarınız olduğu gibi duruyor. Başka sözlerle söyleyin veya başka bir model seçin.",
 "Files changed: {1}":"Değişen dosyalar: {1}",
-"Live preview":"Canlı önizleme",
+"Live preview":"Canlı",
 "Preview":"Önizleme",
 "Browser preview":"Tarayıcı önizlemesi",
 "Page":"Sayfa",
@@ -689,6 +689,13 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Blue":"Mavi",
 "Purple":"Mor",
 "Magenta":"Macenta",
-"Black":"Siyah"
+"Black":"Siyah",
+"Design":"Tasarım",
+"Follow up":"Devam edin",
+"Build mode":"Yapım modu",
+"Plan mode":"Plan modu",
+"Spec mode":"Tanım modu",
+"Auto model":"Otomatik model",
+"Goal":"Hedef"
 };
 if(window.kcI18n)kcI18n.ready("tr");

@@ -122,6 +122,11 @@
       if (!a.site && (NEW_RE.test(before2) || pending.length || /\b(design|redesign|style|layout)\b/i.test(last && last.content || ""))) return redo({});
       return a.site && !/[?？؟]\s*$/.test(String(last && last.content || "").trim()) ? { kind: "ready" } : ask(a);
     }
+    const nm = named(text);
+    if (nm && a.site) {
+      if (nm === a.site.look) return { kind: "tone" };
+      if (allowed(a, nm)) return redo({ look: nm });
+    }
     const hue = colourIn(text), look = lookIn(text), short = count(text) <= 14, words2 = WORDS_RE.test(text), mode = LIGHT_RE.test(text) ? "light" : DARK_RE.test(text) ? "dark" : "";
     if (NEW_RE.test(text) && !KEEP_RE.test(text)) {
       if (MORE_RE.test(text) && a.site) return ask(a, true);
@@ -132,6 +137,11 @@
       if (look && /\b(make|more|look|style|design|theme|want|prefer|like|use|try|give|something)\b/i.test(text)) return redo({ look });
     }
     return ask(a);
+  }
+  function named(t) {
+    const m = /^\W*(?:(?:the|a|an|to|in|with|use|try|show me|choose|pick|take|give me|make it|i (?:want|like|love|prefer|choose)|change|switch|go for|please|design|style|theme|look)\W+)*(heritage|market|journal|mosaic|pulse|cinema)(?:\W+(?:one|design|style|theme|look|please|now|version))*\W*$/i.exec(t);
+    if (m) return m[1].toLowerCase();
+    return count(t) <= 4 && /dise[ñn]o|design|डिज|ਡਿਜ਼|ڈیزائن|تصميم|дизайн|tasar[ıi]m|desain|ডিজাইন|デザイン|设计|設計/i.test(t) ? ALL.find((l) => new RegExp("(^|[^\\p{L}])" + NAME[l] + "([^\\p{L}]|$)", "u").test(t)) || "" : "";
   }
   function ask(a, design) {
     if (a.site ? handEdited(a) : edited(a)) return null;
@@ -409,7 +419,7 @@ ${names ? "Names on its photos: " + names + "\n" : ""}`, left = Math.max(900, ro
   }
   function gather(p, signal) {
     if (!p || !(p.photos || []).length && !p.share) return Promise.resolve({ list: [], logo: null });
-    const list = p.photos.slice(), named = list.filter(label), rest = list.filter((x) => !label(x)), pick = uniq([...named.slice(0, 13), ...rest.slice(0, 4), ...named.slice(13)]).slice(0, 16);
+    const list = p.photos.slice(), named2 = list.filter(label), rest = list.filter((x) => !label(x)), pick = uniq([...named2.slice(0, 13), ...rest.slice(0, 4), ...named2.slice(13)]).slice(0, 16);
     if (p.share && !pick.some((x) => x.src === p.share)) pick.unshift({ src: p.share, alt: "", share: true });
     return Promise.all([pool(pick, 5, (x) => fetchPhoto(x, signal)), p.logo ? fetchPhoto({ src: p.logo, alt: "logo" }, signal) : null]).then(([l, logo]) => ({ list: l, logo }));
   }
@@ -615,6 +625,8 @@ ${names ? "Names on its photos: " + names + "\n" : ""}`, left = Math.max(900, ro
     }
     s.look = job.look && allowed(a, job.look) ? job.look : old && old.look ? (s.seen = uniq([...s.seen, old.look]), s.look = old.look, nextLook(a)) : firstLook(a);
     let v = render(a), made = 0;
+    const first = (a.msgs.find((m) => m.role === "user" && !m.tool) || {}).content || "";
+    if (c.brand && (!a.title || a.title === a.kcTitle || a.title === first.replace(/\s+/g, " ").slice(0, 60))) a.title = a.kcTitle = String(c.brand).slice(0, 60);
     const ph = c.photos || {};
     a.sitePhotoIdeas = ph;
     if (!own && v.layout !== "portfolio" && !job.again) {

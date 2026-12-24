@@ -11967,7 +11967,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       log.appendChild(x);
     });
     log.scrollTop = log.scrollHeight;
-    $("#aCSub").textContent = `${MODE[a.mode] || "Plan"} mode${a.goalNext ? " \xB7 Goal" : ""} \xB7 ${a.model ? short(a.model.m) : "Auto model"}`;
+    $("#aCSub").textContent = `${T2((MODE[a.mode] || "Plan") + " mode")}${a.goalNext ? " \xB7 " + T2("Goal") : ""} \xB7 ${a.model ? short(a.model.m) : T2("Auto model")}`;
   };
   $("#aLog").addEventListener("click", (e) => {
     var _a, _b;

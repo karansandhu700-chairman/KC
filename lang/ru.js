@@ -633,7 +633,7 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Working on your website…":"Работаю над вашим сайтом…",
 "The model could not make this change. Your files are as they were. Say it in other words, or choose another model.":"Модель не смогла внести это изменение. Ваши файлы остались прежними. Скажите другими словами или выберите другую модель.",
 "Files changed: {1}":"Изменено файлов: {1}",
-"Live preview":"Живой предпросмотр",
+"Live preview":"Живой вид",
 "Preview":"Предпросмотр",
 "Browser preview":"Предпросмотр в браузере",
 "Page":"Страница",
@@ -689,6 +689,13 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Blue":"Синий",
 "Purple":"Фиолетовый",
 "Magenta":"Пурпурный",
-"Black":"Чёрный"
+"Black":"Чёрный",
+"Design":"Дизайн",
+"Follow up":"Продолжить",
+"Build mode":"Режим сборки",
+"Plan mode":"Режим плана",
+"Spec mode":"Режим описания",
+"Auto model":"Модель автоматически",
+"Goal":"Цель"
 };
 if(window.kcI18n)kcI18n.ready("ru");
