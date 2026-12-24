@@ -37,11 +37,14 @@
     b.click();
     return true;
   };
-  const clickNav = (id) => {
-    const b = document.getElementById(id);
-    if (b) {
-      b.click();
-      return true;
+  const clickNav = async (id) => {
+    for (let i = 0; i < 40; i++) {
+      const b = document.getElementById(id);
+      if (b) {
+        b.click();
+        return true;
+      }
+      await new Promise((r) => setTimeout(r, 100));
     }
     return false;
   };

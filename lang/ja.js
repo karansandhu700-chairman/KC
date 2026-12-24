@@ -584,6 +584,7 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Find 10 serious buyers for my AI consulting service":"AI コンサルティングの本気の買い手を 10 人探して",
 "Research who's buying [competitor]'s product":"[competitor] の商品を誰が買っているか調べて",
 "Find Instagram business owners in [city] who need marketing help":"[city] でマーケティングの手助けが必要な Instagram の事業者を探して",
-"Build me a prospect list with personalised DMs for each":"見込み客リストを作って、一人ひとりへのメッセージも付けて"
+"Build me a prospect list with personalised DMs for each":"見込み客リストを作って、一人ひとりへのメッセージも付けて",
+"KC saves your sign-in and settings on this device. No tracking, no ads.":"KC はログイン情報と設定をこの端末に保存します。追跡も広告もありません。"
 };
 if(window.kcI18n)kcI18n.ready("ja");

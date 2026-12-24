@@ -558,6 +558,7 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Find 10 serious buyers for my AI consulting service":"ਮੇਰੀ AI ਸਲਾਹ ਸੇਵਾ ਲਈ 10 ਗੰਭੀਰ ਖਰੀਦਦਾਰ ਲੱਭੋ",
 "Research who's buying [competitor]'s product":"ਪਤਾ ਕਰੋ ਕਿ [competitor] ਦਾ ਪ੍ਰੋਡਕਟ ਕੌਣ ਖਰੀਦ ਰਿਹਾ ਹੈ",
 "Find Instagram business owners in [city] who need marketing help":"[city] ਵਿੱਚ Instagram ਵਾਲੇ ਅਜਿਹੇ ਕਾਰੋਬਾਰੀ ਲੱਭੋ ਜਿਨ੍ਹਾਂ ਨੂੰ ਮਾਰਕੀਟਿੰਗ ਵਿੱਚ ਮਦਦ ਚਾਹੀਦੀ ਹੈ",
-"Build me a prospect list with personalised DMs for each":"ਮੇਰੇ ਲਈ ਸੰਭਾਵੀ ਗਾਹਕਾਂ ਦੀ ਸੂਚੀ ਬਣਾਓ, ਹਰ ਇੱਕ ਲਈ ਨਿੱਜੀ ਸੁਨੇਹੇ ਨਾਲ"
+"Build me a prospect list with personalised DMs for each":"ਮੇਰੇ ਲਈ ਸੰਭਾਵੀ ਗਾਹਕਾਂ ਦੀ ਸੂਚੀ ਬਣਾਓ, ਹਰ ਇੱਕ ਲਈ ਨਿੱਜੀ ਸੁਨੇਹੇ ਨਾਲ",
+"KC saves your sign-in and settings on this device. No tracking, no ads.":"KC ਤੁਹਾਡਾ ਸਾਈਨ-ਇਨ ਅਤੇ ਸੈਟਿੰਗਾਂ ਇਸੇ ਡਿਵਾਈਸ 'ਤੇ ਰੱਖਦਾ ਹੈ। ਕੋਈ ਟ੍ਰੈਕਿੰਗ ਨਹੀਂ, ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ।"
 };
 if(window.kcI18n)kcI18n.ready("pa");

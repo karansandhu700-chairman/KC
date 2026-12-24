@@ -584,6 +584,7 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Find 10 serious buyers for my AI consulting service":"Cari 10 pembeli serius untuk layanan konsultasi AI-ku",
 "Research who's buying [competitor]'s product":"Cari tahu siapa yang membeli produk [competitor]",
 "Find Instagram business owners in [city] who need marketing help":"Cari pemilik bisnis Instagram di [city] yang butuh bantuan pemasaran",
-"Build me a prospect list with personalised DMs for each":"Buatkan daftar calon pembeli dengan pesan pribadi untuk masing-masing"
+"Build me a prospect list with personalised DMs for each":"Buatkan daftar calon pembeli dengan pesan pribadi untuk masing-masing",
+"KC saves your sign-in and settings on this device. No tracking, no ads.":"KC menyimpan info masuk dan pengaturanmu di perangkat ini. Tanpa pelacakan, tanpa iklan."
 };
 if(window.kcI18n)kcI18n.ready("id");

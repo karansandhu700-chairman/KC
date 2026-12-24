@@ -584,6 +584,7 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Find 10 serious buyers for my AI consulting service":"Найди 10 серьёзных покупателей на мои консультации по ИИ",
 "Research who's buying [competitor]'s product":"Узнай, кто покупает продукт [competitor]",
 "Find Instagram business owners in [city] who need marketing help":"Найди в Instagram владельцев бизнеса в городе [city], которым нужна помощь с маркетингом",
-"Build me a prospect list with personalised DMs for each":"Составь список потенциальных клиентов с личным сообщением для каждого"
+"Build me a prospect list with personalised DMs for each":"Составь список потенциальных клиентов с личным сообщением для каждого",
+"KC saves your sign-in and settings on this device. No tracking, no ads.":"KC хранит вход и настройки на этом устройстве. Без слежки и без рекламы."
 };
 if(window.kcI18n)kcI18n.ready("ru");

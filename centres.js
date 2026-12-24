@@ -14,7 +14,8 @@
     which would make the tile a silent dead end. Require a visible target. */
  const openKcTab=tab=>{closeSidebar();const b=document.querySelector('[data-open-kc="'+tab+'"]');
   if(!b||!b.offsetParent)return false;b.click();return true};
- const clickNav=id=>{const b=document.getElementById(id);if(b){b.click();return true}return false};
+ /* Some menu buttons arrive a moment after KC opens (later on a slow phone): wait up to 4 seconds for one before saying it is not there. */
+ const clickNav=async id=>{for(let i=0;i<40;i++){const b=document.getElementById(id);if(b){b.click();return true}await new Promise(r=>setTimeout(r,100))}return false};
 
  /* Some surfaces mount a moment after the page loads. Tapping before one is ready
     must not leave the person staring at a button that did nothing, so wait for it

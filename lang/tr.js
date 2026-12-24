@@ -584,6 +584,7 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Find 10 serious buyers for my AI consulting service":"Yapay zekâ danışmanlığım için 10 ciddi alıcı bul",
 "Research who's buying [competitor]'s product":"[competitor] ürününü kimlerin aldığını araştır",
 "Find Instagram business owners in [city] who need marketing help":"[city] şehrinde pazarlama yardımına ihtiyacı olan Instagram işletme sahiplerini bul",
-"Build me a prospect list with personalised DMs for each":"Bana her biri için kişisel mesaj içeren bir müşteri adayı listesi hazırla"
+"Build me a prospect list with personalised DMs for each":"Bana her biri için kişisel mesaj içeren bir müşteri adayı listesi hazırla",
+"KC saves your sign-in and settings on this device. No tracking, no ads.":"KC girişini ve ayarlarını bu cihazda saklar. Takip yok, reklam yok."
 };
 if(window.kcI18n)kcI18n.ready("tr");

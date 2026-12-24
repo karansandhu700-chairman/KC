@@ -584,6 +584,7 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Find 10 serious buyers for my AI consulting service":"为我的 AI 咨询服务找 10 位认真的买家",
 "Research who's buying [competitor]'s product":"研究谁在买 [competitor] 的产品",
 "Find Instagram business owners in [city] who need marketing help":"找出 [city] 需要营销帮助的 Instagram 商家",
-"Build me a prospect list with personalised DMs for each":"给我做一份潜在客户名单，每人配一条专属私信"
+"Build me a prospect list with personalised DMs for each":"给我做一份潜在客户名单，每人配一条专属私信",
+"KC saves your sign-in and settings on this device. No tracking, no ads.":"KC 把你的登录和设置保存在这台设备上。不跟踪，没有广告。"
 };
 if(window.kcI18n)kcI18n.ready("zh");

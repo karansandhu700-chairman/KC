@@ -584,6 +584,7 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "Find 10 serious buyers for my AI consulting service":"Encontre 10 compradores sérios para o meu serviço de consultoria em IA",
 "Research who's buying [competitor]'s product":"Pesquise quem compra o produto de [competitor]",
 "Find Instagram business owners in [city] who need marketing help":"Encontre donos de negócios no Instagram em [city] que precisam de ajuda com marketing",
-"Build me a prospect list with personalised DMs for each":"Faça uma lista de possíveis clientes com uma mensagem pessoal para cada um"
+"Build me a prospect list with personalised DMs for each":"Faça uma lista de possíveis clientes com uma mensagem pessoal para cada um",
+"KC saves your sign-in and settings on this device. No tracking, no ads.":"O KC guarda seu login e suas configurações neste aparelho. Sem rastreamento, sem anúncios."
 };
 if(window.kcI18n)kcI18n.ready("pt");
