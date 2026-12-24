@@ -38,7 +38,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "1622c9e7931a";
+const KC_VERSION = "8bc5662a7119";
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
@@ -922,7 +922,7 @@ function toOpenAIStream(src, model) {
 }
 /* ---- /read: fetch one public web page and return plain text (no outside service involved) ---- */
 const PROVISIONAL_DAYS = 7;
-const READ_DAILY_LIMIT = 40, READ_MAX_BYTES = 1500000, READ_MAX_CHARS = 14000;
+const READ_PIC_LIMIT = 150, READ_PIC_BYTES = 4e6, READ_DAILY_LIMIT = 40, READ_MAX_BYTES = 1500000, READ_MAX_CHARS = 14000;
 function readTargetOk(u) {
   if (!/^https?:$/.test(u.protocol)) return "Only http and https pages can be read.";
   if (u.username || u.password) return "That address has a login in it, so it was not opened.";
@@ -936,16 +936,50 @@ function readTargetOk(u) {
   if (h.includes(":") || h.startsWith("[")) return "Use the site's name, not a numeric address.";
   return "";
 }
-const decodeEnt = s => s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (m, n) => { try { return String.fromCodePoint(+n); } catch { return " "; } });
+const NAMED = { rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—", hellip: "…", bull: "•", middot: "·", copy: "©", reg: "®", trade: "™", times: "×", eacute: "é", deg: "°", pound: "£", euro: "€", rupee: "₹" };
+const decodeEnt = s => s.replace(/&([a-z]+);/gi, (m, n) => NAMED[n] || m).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (m, n) => { try { return String.fromCodePoint(+n); } catch { return " "; } });
 function pageToText(html) {
   const title = ((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || "").replace(/\s+/g, " ").trim().slice(0, 200);
   const desc = ((/<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)["']/i.exec(html) || [])[1] || "").trim().slice(0, 400);
   let t = html.replace(/<(script|style|noscript|svg|template|iframe)[\s\S]*?<\/\1>/gi, " ").replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<\/(p|div|li|tr|h[1-6]|section|article|header|footer|br)>|<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ");
-  t = t.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-    .replace(/&#(\d+);/g, (m, n) => { try { return String.fromCodePoint(+n); } catch { return " "; } });
+  t = decodeEnt(t);
   t = t.split("\n").map(l => l.replace(/[ \t\u00a0]+/g, " ").trim()).filter(Boolean).join("\n").replace(/\n{3,}/g, "\n\n");
   return { title: decodeEnt(title), desc: decodeEnt(desc), text: t.slice(0, READ_MAX_CHARS) };
+}
+/* What a website builder needs from someone's own page besides its text: the logo, the photos, the real phone, WhatsApp
+   and email links, and the site's other pages. Only addresses are returned; a photo is fetched one at a time with {photo}. */
+const PIC_SKIP = /icon|sprite|badge|pattern|effect|arrow|payment|app-?store|play-?store|google-?play|download|avatar|flag|pixel|placeholder|loader|spinner|divider|shape|\.svg(\?|$)|\.gif(\?|$)/i;
+function pageExtras(html, base) {
+  const abs = h => { try { const u = new URL(decodeEnt(String(h || "").trim()), base); return /^https?:$/.test(u.protocol) ? u.href : ""; } catch { return ""; } };
+  const attr = (tag, n) => { const m = new RegExp("\\s" + n + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')", "i").exec(tag); return m ? decodeEnt(m[1] || m[2] || "").trim() : ""; };
+  const body = html.replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, " ");
+  const photos = [], seen = new Set(); let logo = "";
+  const add = (src, alt, tag = "") => {
+    const u = abs(src); if (!u || seen.has(u)) return; seen.add(u);
+    const name = u.split("/").pop() || "";
+    if (/logo|brand-?mark/i.test(name + " " + alt + " " + attr(tag, "class")) && !/\.gif/i.test(name)) { if (!logo) logo = u; return; }
+    const w = parseInt(attr(tag, "width"), 10), h = parseInt(attr(tag, "height"), 10);
+    if (PIC_SKIP.test(name) || (w && w < 140) || (h && h < 100)) return;
+    if (photos.length < 40) photos.push({ src: u, alt: String(alt || "").replace(/\s+/g, " ").slice(0, 120) });
+  };
+  for (const [tag] of body.matchAll(/<img\b[^>]*>/gi)) {
+    const set = attr(tag, "data-srcset") || attr(tag, "srcset"), big = set ? set.split(/,\s+/).map(x => x.trim().split(/\s+/)).sort((a, b) => (parseFloat(b[1]) || 0) - (parseFloat(a[1]) || 0))[0][0] : "";
+    const src = [big, attr(tag, "data-src"), attr(tag, "data-lazy-src"), attr(tag, "src")].find(x => x && !/^data:/i.test(x)); if (src) add(src, attr(tag, "alt"), tag);
+  }
+  for (const m of body.matchAll(/background(?:-image)?\s*:\s*url\((?:&quot;|["'])?([^"')&]+)/gi)) add(m[1], "");
+  const meta = n => { for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) if ((attr(tag, "property") || attr(tag, "name")).toLowerCase() === n) return attr(tag, "content"); return ""; };
+  const share = abs(meta("og:image")), host = new URL(base).hostname.replace(/^www\./, "");
+  const links = [], went = new Set(); let phone = "", whatsapp = "", email = "";
+  for (const m of body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const href = attr(" " + m[1], "href"), text = decodeEnt(m[2].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 60);
+    if (/^tel:/i.test(href)) { phone = phone || href.slice(4).replace(/[^\d+]/g, "").slice(0, 20); continue; }
+    if (/^mailto:/i.test(href)) { email = email || href.slice(7).split("?")[0].slice(0, 120); continue; }
+    const wa = /(?:wa\.me\/|whatsapp\.com\/send\/?\?(?:[^"]*&)?phone=)\+?(\d{7,15})/i.exec(href); if (wa) { whatsapp = whatsapp || wa[1]; continue; }
+    const u = abs(href).replace(/#.*$/, ""); if (!u || went.has(u) || links.length >= 60) continue; went.add(u);
+    links.push({ text, href: u, same: new URL(u).hostname.replace(/^www\./, "") === host });
+  }
+  return { photos, logo, share: PIC_SKIP.test(share) ? "" : share, links, contact: { phone, whatsapp, email }, colour: (/^#[0-9a-f]{6}$/i.exec(meta("theme-color")) || [""])[0] };
 }
 /* ---------- app error reports ---------- */
 const ERR_DAILY_LIMIT = 60;
@@ -992,14 +1026,17 @@ async function readUpTo(res, max) {
 async function readPage(req, env, corsHeaders) {
   const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   let q; try { q = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "Bad request" }, 400); }
-  let u; try { u = new URL(String(q.url || "").trim()); } catch { return out({ ok: false, error: "That is not a web address." }, 400); }
+  const pic = !!q.photo;
+  /* photos: only KC's own app may ask, so this never becomes a picture service for other sites */
+  if (pic) { const origin = req.headers.get("Origin") || "", allowed = String(env.ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean); if (allowed.length && !allowed.includes(origin)) return out({ ok: false, error: "Not allowed" }, 403); }
+  let u; try { u = new URL(String(q.photo || q.url || "").trim()); } catch { return out({ ok: false, error: "That is not a web address." }, 400); }
   let bad = readTargetOk(u); if (bad) return out({ ok: false, error: bad }, 400);
   const day = new Date().toISOString().slice(0, 10), ipKey = "anon:" + (req.headers.get("CF-Connecting-IP") || "unknown");
-  if (await bump(env, ipKey, day, "read") > READ_DAILY_LIMIT) return out({ ok: false, error: "Page reading limit reached for today. It resets at midnight UTC." }, 429);
+  if (await bump(env, ipKey, day, pic ? "readpic" : "read") > (pic ? READ_PIC_LIMIT : READ_DAILY_LIMIT)) return out({ ok: false, error: "Page reading limit reached for today. It resets at midnight UTC." }, 429);
   let res, cur = u;
   for (let hop = 0; hop < 4; hop++) {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
-    try { res = await fetch(cur.href, { redirect: "manual", signal: ctl.signal, headers: { "User-Agent": "KC-reader/1.0 (+https://karansandhu700-chairman.github.io/KC/)", "Accept": "text/html,text/plain;q=0.9" } }); }
+    try { res = await fetch(cur.href, { redirect: "manual", signal: ctl.signal, headers: { "User-Agent": "KC-reader/1.0 (+https://karansandhu700-chairman.github.io/KC/)", "Accept": pic ? "image/webp,image/jpeg,image/png" : "text/html,text/plain;q=0.9" } }); }
     catch (e) { return out({ ok: false, error: "That page did not answer in time." }, 504); }
     finally { clearTimeout(to); }
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
@@ -1011,12 +1048,19 @@ async function readPage(req, env, corsHeaders) {
   }
   if (!res || res.status >= 300) return out({ ok: false, error: "That page answered with " + (res ? res.status : "no reply") + "." }, 502);
   const type = res.headers.get("content-type") || "";
+  if (pic) {
+    const kind = (/^image\/(jpeg|png|webp)\b/i.exec(type) || [])[1]; if (!kind) return out({ ok: false, error: "That is not a photo KC can use." }, 415);
+    const raw = await readUpTo(res, READ_PIC_BYTES + 1); if (!raw.length || raw.length > READ_PIC_BYTES) return out({ ok: false, error: "That photo is too big." }, 413);
+    let bin = ""; for (let i = 0; i < raw.length; i += 32768) bin += String.fromCharCode.apply(null, raw.subarray(i, i + 32768));
+    return out({ ok: true, image: "data:image/" + kind.toLowerCase() + ";base64," + btoa(bin) });
+  }
   if (!/text\/(html|plain)|application\/xhtml/i.test(type)) return out({ ok: false, error: "KC can read web pages and plain text here, not " + (type.split(";")[0] || "that file type") + "." }, 415);
   const buf = await readUpTo(res, READ_MAX_BYTES);
   const html = new TextDecoder("utf-8", { fatal: false }).decode(buf);
   const p = /html/i.test(type) ? pageToText(html) : { title: "", desc: "", text: html.slice(0, READ_MAX_CHARS) };
   if (!p.text.trim()) return out({ ok: false, error: "The page has no readable text (it may load its content with scripts)." }, 422);
-  return out({ ok: true, url: cur.href, title: p.title, description: p.desc, text: p.text, at: new Date().toISOString() });
+  let more = {}; if (/html/i.test(type)) try { more = pageExtras(html, cur.href); } catch (_) {}
+  return out({ ok: true, url: cur.href, title: p.title, description: p.desc, text: p.text, ...more, at: new Date().toISOString() });
 }
 
 /* Photos for websites made in Code. FLUX.1 schnell on Workers AI returns a base64 JPEG; daily caps per

@@ -80,6 +80,7 @@ css.textContent=`
 #kcB .dev.laptop .base{height:26px;margin:0 -90px;border-radius:2px 2px 20px 20px;background:linear-gradient(#c9ccd3,#9a9ea8 45%,#6d717a);box-shadow:0 30px 50px -10px #000c}
 #kcB .dev.laptop .base::before{content:"";display:block;width:200px;height:9px;margin:0 auto;border-radius:0 0 12px 12px;background:#878b94}
 #kcB .rig.both .dev.phone{margin-left:-150px;margin-right:-158px;margin-bottom:-10px;transform:scale(.62);transform-origin:left bottom;z-index:3}
+#kcB .rig.both.stack{display:block}#kcB .rig.both.stack .dev.phone{position:absolute;margin:0;transform-origin:left top}
 #kcB .errs{max-height:30vh;overflow:auto;background:#1a1212;border-bottom:1px solid #ff8a7a33;color:#ffc2b8;font:12px/1.55 ui-monospace,Menlo,monospace;padding:10px 14px;white-space:pre-wrap}
 #kcB .errs[hidden]{display:none}
 #kcB .fixb{margin-top:10px;border:0;border-radius:12px;padding:8px 14px;background:var(--gold);color:#17130b;font:600 14px/1 -apple-system,system-ui,sans-serif}
@@ -119,14 +120,16 @@ function files(){ return (A().files)||{}; }
 function pages(){ return Object.keys(files()).filter(n=>/\.html?$/i.test(n)).sort((a,b)=>a==="index.html"?-1:b==="index.html"?1:a.localeCompare(b)); }
 function resolve(from,href){ try{ const u=new URL(href,"https://site.local/"+from); return decodeURIComponent(u.pathname.replace(/^\//,""))||"index.html"; }catch(_){ return null; } }
 
-/* Build one page with its local CSS/JS inlined, plus a small probe for errors and in-site links. */
+/* The same page the small preview shows (buildPage puts its styles, scripts and photos inside), plus a small probe for
+   errors and for links between the site's own pages. */
 function build(name){
-  const F=files(); let h=F[name]; if(h==null) return null;
-  h=h.replace(/<link[^>]*>/g,m=>{ const p=(m.match(/href=["']([^"']+)["']/)||[])[1]; const f=p&&resolve(name,p); return f&&F[f]!=null&&/stylesheet/.test(m)?`<style>${F[f]}</style>`:m; });
-  h=h.replace(/<script([^>]*)><\/script>/g,(m,at)=>{ const p=(at.match(/src=["']([^"']+)["']/)||[])[1]; const f=p&&resolve(name,p); return f&&F[f]!=null?`<script${at.replace(/src=["'][^"']+["']/,"")}>${F[f].replace(/<\/script/gi,"<\\/script")}<\/script>`:m; });
+  const F=files(); if(F[name]==null) return null;
+  let h=(window.buildPageClean||buildPage)(A(),name); if(h==null) return null;
   nonce=Math.random().toString(36).slice(2);
   const probe=`<script>(function(){var N=${JSON.stringify(nonce)};function s(t,d){try{parent.postMessage({kcB:N,t:t,d:d},"*")}catch(e){}}
-window.addEventListener("error",function(e){s("err",(e.message||"A file failed to load")+(e.lineno?" (line "+e.lineno+")":""))},true);
+window.addEventListener("error",function(e){var t=e.target,u=t&&t.tagName&&(t.src||t.href||"");
+if(!e.message&&t&&t.tagName==="LINK"&&/^(https?:)?\\/\\//.test(u))return; /* a web font that did not load on this connection is no mistake in the site */
+s("err",(e.message||"A file failed to load"+(u?": "+String(u).slice(0,120):""))+(e.lineno?" (line "+e.lineno+")":""))},true);
 window.addEventListener("unhandledrejection",function(e){s("err","Promise: "+((e.reason&&e.reason.message)||e.reason))});
 var ce=console.error;console.error=function(){s("err",[].map.call(arguments,String).join(" "));ce.apply(console,arguments)};
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";
@@ -199,7 +202,12 @@ function paint(){
 }
 function fit(){
   const stage=el.querySelector(".stage"), rig=el.querySelector(".rig");
-  rig.style.transform="none";
+  rig.style.transform="none"; rig.style.height="";
+  /* On an upright phone the two devices stand one above the other, each as large as the screen allows. */
+  const two=size==="both"&&stage.clientHeight>stage.clientWidth*1.1; rig.classList.toggle("stack",two);
+  if(two){ const [L,P]=rig.children, sL=(stage.clientWidth-24)/L.offsetWidth, gap=16/sL, sP=Math.min(1,(stage.clientWidth-40)/P.offsetWidth,(stage.clientHeight-44-L.offsetHeight*sL)/P.offsetHeight), k=sP/sL;
+    P.style.transform=`scale(${k})`; P.style.top=L.offsetHeight+gap+"px"; P.style.left=(L.offsetWidth-P.offsetWidth*k)/2+"px"; rig.style.height=L.offsetHeight+gap+P.offsetHeight*k+"px"; rig.style.transform=`translate(-50%,-50%) scale(${sL})`; return; }
+  const ph=rig.querySelector(".dev.phone"); if(ph) ph.style.cssText="";
   const W=rig.offsetWidth, H=rig.offsetHeight, pad=size==="phone"&&!land?28:40;
   const sc=Math.min(1,(stage.clientWidth-pad)/W,(stage.clientHeight-pad)/H);
   rig.style.transform=`translate(-50%,-50%) scale(${sc})`;

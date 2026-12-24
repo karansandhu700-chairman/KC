@@ -37,7 +37,7 @@ function dock(){
   if(!el){
     el=document.createElement("div"); el.id="aLive";
     el.innerHTML=`<div class="lh"><span class="dot" aria-hidden="true"></span><b>${tr("Live preview")}</b>`+
-      `<button type="button" data-l="min">${tr("Hide")}</button><button type="button" data-l="full">${tr("Open browser")}</button></div>`+
+      `<button type="button" data-l="min">${tr("Hide")}</button><button type="button" data-l="full">${tr("Preview")}</button></div>`+
       `<iframe title="${tr("Live preview")}" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads"></iframe>`;
     pane.insertBefore(el,pane.querySelector(".acomp"));
     el.addEventListener("click",e=>{
