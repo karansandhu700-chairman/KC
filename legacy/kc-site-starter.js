@@ -116,6 +116,9 @@ img,video{max-width:100%;display:block}
 /* Spaced capitals suit Latin letters only: spacing breaks joined scripts such as Hindi or Arabic. */
 html:not([lang|="en"]) *{letter-spacing:normal!important}
 html:not([lang|="en"]) .eyebrow{line-height:1.4}
+/* words over a photo: a full, deeper veil, and the small line in the text colour */
+.hero.has-img::after{height:100%;background:linear-gradient(transparent -45%,var(--bg) 88%)}
+.hero.has-img .eyebrow{line-height:1.6;color:var(--ink)}.hero.has-img .lead{color:var(--ink)}
 .display{font:400 clamp(44px,8.4vw,112px)/.98 var(--display);letter-spacing:-.03em;margin:0 0 22px;text-wrap:balance}
 .display.sm{font-size:clamp(36px,5.6vw,72px)}
 .title{font:400 clamp(32px,4.4vw,56px)/1.05 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
