@@ -50,7 +50,7 @@
     if (!rec) return null;
     if (!(crypto == null ? void 0 : crypto.subtle)) throw Error("Web Crypto is unavailable; use HTTPS or localhost");
     for (let n = 0; n < 3; n++) {
-      const pass = prompt("KEY CHAT credential vault is locked. Enter your vault password.");
+      const pass = prompt("KC credential vault is locked. Enter your vault password.");
       if (pass === null) {
         blocked = true;
         return null;
@@ -70,7 +70,7 @@
   }
   async function setup(initial) {
     if (!(crypto == null ? void 0 : crypto.subtle)) throw Error("Web Crypto is unavailable; use HTTPS or localhost");
-    const pass = prompt("Create a password for your encrypted KEY CHAT credential vault. Use a strong password and keep it safe; it cannot be recovered.");
+    const pass = prompt("Create a password for your encrypted KC credential vault. Use a strong password and keep it safe; it cannot be recovered.");
     if (pass === null) {
       blocked = true;
       return false;

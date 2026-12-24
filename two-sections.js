@@ -48,7 +48,7 @@ const ROWS=[
  ["What KC can do",()=>$("#kcCentresNav")?.click()]];
 
 /* plain words on screen; the internal names above stay the same */
-const SHOW={"Models":"AI models","Model & speed":"Model and speed","KC model":"AI on this phone (offline)","Skill catalogue":"Skill library"};
+const SHOW={"Models":"AI models","Model & speed":"Model and speed","KC model":"AI on this phone (offline)","Skill catalogue":"Skill library","Research":"How KC answers"};
 const say=l=>{ const t=SHOW[l]||l; try{ return window.kcI18n?window.kcI18n.t(t):t; }catch(_){ return t; } };
 function addSettingsRows(){
   if($("#kcMore")) return;

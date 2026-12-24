@@ -100,9 +100,9 @@
   const css0 = document.createElement("style");
   css0.textContent = `.kc-ask{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.55)}
 @media(min-width:640px){.kc-ask{align-items:center}}
-.kc-ask>div{width:100%;max-width:420px;max-height:100%;overflow:auto;box-sizing:border-box;padding:22px;border-radius:24px;background:var(--panel,#16140f);color:var(--text,#ece6da);border:1px solid var(--line,#333)}
-.kc-ask h3{margin:0 0 8px;font-size:19px}.kc-ask p{margin:0 0 14px;font-size:14.5px;line-height:1.5;color:var(--muted,#9c968b)}.kc-ask p a{color:var(--text,#ece6da);text-decoration:underline}
-.kc-ask label{display:flex;align-items:center;gap:12px;min-height:46px;font-size:15.5px}.kc-ask input{width:20px;height:20px;accent-color:var(--accent,#d6b46a)}
+.kc-ask>div{width:100%;max-width:420px;max-height:100%;overflow:auto;box-sizing:border-box;padding:22px;border-radius:20px;background:var(--panel,#16140f);color:var(--text,#ece6da);border:1px solid var(--line,#333)}
+.kc-ask h3{margin:0 0 8px;font-size:18px}.kc-ask p{margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--muted,#9c968b)}.kc-ask p a{color:var(--text,#ece6da);text-decoration:underline}
+.kc-ask label{display:flex;align-items:center;gap:12px;min-height:46px;font-size:16px}.kc-ask input{width:20px;height:20px;accent-color:var(--accent,#d6b46a)}
 .kc-ask button{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:999px;font-size:16px;font-weight:600}
 .kc-ask .y{background:var(--accent,#d6b46a);color:var(--accentText,#1b1813)}.kc-ask .n{color:var(--muted,#9c968b)}`;
   document.head.appendChild(css0);
@@ -284,7 +284,7 @@
 .kc-nbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;border-radius:999px;font:600 16px/1 inherit;border:1px solid var(--line,#333);cursor:pointer}
 .kc-apple{background:#fff;color:#000;border-color:#fff}html[data-light] .kc-apple{background:#000;color:#fff;border-color:#000}
 .kc-google{background:var(--card,#16140f);color:var(--text,#ece6da)}.kc-nbtn:disabled{opacity:.6}
-.kc-nor{display:flex;align-items:center;gap:10px;color:var(--muted,#9c968b);font-size:13px;margin-top:4px}.kc-nor:before,.kc-nor:after{content:"";flex:1;height:1px;background:var(--line,#333)}`;
+.kc-nor{display:flex;align-items:center;gap:10px;color:var(--muted,#9c968b);font-size:14px;margin-top:4px}.kc-nor:before,.kc-nor:after{content:"";flex:1;height:1px;background:var(--line,#333)}`;
   document.head.appendChild(st);
   const mo = new MutationObserver(() => {
     gateButtons();

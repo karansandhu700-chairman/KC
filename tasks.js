@@ -62,12 +62,9 @@ async function tick(){
 const css=document.createElement("style");
 css.textContent=`#kcTasks{position:fixed;inset:0;z-index:9998;background:var(--bg,#fff);color:var(--text,#111);display:flex;flex-direction:column}
 #kcTasks[hidden],#kcTasks [hidden]{display:none!important}
-#kcTasks .ph{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;border-bottom:1px solid var(--line,#e5e5e5)}
-#kcTasks .ph b{flex:1;font-size:18px;text-align:center}
-#kcTasks .ib{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:none;border:0;color:inherit;font-size:22px}
-#kcTasks .pb{flex:1;overflow:auto;padding:16px}
+#kcTasks .pb{flex:1;overflow:auto}
 #kcTasks .note{color:var(--muted,#65625a);font-size:14px;line-height:1.45;margin-bottom:12px}
-#kcTasks .tk{border:1px solid var(--line,#e5e5e5);border-radius:16px;padding:12px 14px;margin-bottom:10px;background:var(--panel,#fff)}
+#kcTasks .tk{border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--panel,#fff)}
 #kcTasks .tk b{display:block}#kcTasks .tk small{color:var(--muted,#777);display:block;margin-top:2px}
 #kcTasks .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 #kcTasks .b2{border:1px solid var(--line,#ddd);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;background:var(--panel,#fff);color:inherit}
@@ -85,27 +82,29 @@ document.head.appendChild(css);
 function ui(){
   if(el) return;
   el=document.createElement("div"); el.id="kcTasks"; el.hidden=true; el.setAttribute("role","dialog");
-  el.innerHTML=`<div class="ph"><button class="ib" data-a="back" aria-label="${tr("Back")}">‹</button><b>${tr("Scheduled tasks")}</b><button class="ib" data-a="close" aria-label="${tr("Close")}">×</button></div><div class="pb"></div>`;
+  el.innerHTML=`<div class="ph"><button class="ib" data-a="back" aria-label="${tr("Back")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>${tr("Scheduled tasks")}</b><button class="ib" data-a="close" aria-label="${tr("Close")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="pb"></div>`;
   document.body.appendChild(el);
   el.addEventListener("click",onClick);
   el.addEventListener("change",e=>{ if(e.target.id==="tkFreq") freqVis(); });
 }
+/* Back shows only where there is somewhere to go back to */
+function back(on){ el.querySelector('[data-a="back"]').hidden=!on; }
 function home(){
-  el.querySelector('[data-a="back"]').style.visibility="hidden";
+  back(false);
   const T=list();
-  el.querySelector(".pb").innerHTML=`<div class="note">${tr("Tasks run while KC is open, or the next time you open it. Running while your phone is locked needs a server, which isn't set up yet.")}</div>
-   <button class="b2 main" data-a="new" style="width:100%">+ ${tr("New scheduled task")}</button><div style="height:12px"></div>`+
+  el.querySelector(".pb").innerHTML=`<div class="note">${tr("Tasks run while KC is open, or the next time you open it.")}</div>
+   <button class="b2 main" data-a="new">+ ${tr("New scheduled task")}</button><div style="height:16px"></div>`+
    (T.length?T.map(t=>`<div class="tk"><b>${E(t.title)}</b><small>${E(when(t))}${t.search?" · "+tr("web search"):""}${t.on?"":" · "+tr("paused")}</small>
      <small>${t.next&&t.on?tr("Next: ")+new Date(t.next).toLocaleString():""}${t.last?` · ${tr("Last run")}: <span class="${t.lastOk?"ok":"bad"}">${new Date(t.last).toLocaleString()}${t.lastOk?"":" ("+tr("failed")+")"}</span>`:""}</small>
      <div class="row"><button class="b2" data-run="${t.id}">${tr("Run now")}</button>${t.lastChat?`<button class="b2" data-see="${t.lastChat}">${tr("See result")}</button>`:""}<button class="b2" data-tog="${t.id}">${t.on?tr("Pause"):tr("Resume")}</button><button class="b2 danger" data-del="${t.id}">${tr("Delete")}</button></div></div>`).join("")
-    :`<p style="color:var(--muted);text-align:center;margin:24px 8px;line-height:1.5">${tr("Example: every morning at 8, give me 3 Instagram post ideas for my shop.")}</p>`);
+    :`<p style="color:var(--muted);margin:0;line-height:1.5">${tr("For example: every morning at 8, give me 3 Instagram post ideas for my shop.")}</p>`);
 }
 function form(){
-  el.querySelector('[data-a="back"]').style.visibility="visible";
+  back(true);
   const today=new Date().toISOString().slice(0,10);
   el.querySelector(".pb").innerHTML=`
    <label for="tkTitle">${tr("Name")}</label><input type="text" id="tkTitle" maxlength="60" placeholder="${E(tr("Morning post ideas"))}">
-   <label for="tkPrompt">${tr("What should KC do?")}</label><textarea id="tkPrompt" placeholder="${E(tr("Give me 3 Instagram post ideas for my sweet shop in Mohali, with captions in Hinglish."))}"></textarea>
+   <label for="tkPrompt">${tr("What should KC do?")}</label><textarea id="tkPrompt" placeholder="${E(tr("Give me 3 Instagram post ideas for my bakery, with captions."))}"></textarea>
    <label for="tkFreq">${tr("How often")}</label><select id="tkFreq"><option value="daily">${tr("Every day")}</option><option value="weekly">${tr("Every week")}</option><option value="once">${tr("Once")}</option></select>
    <div id="tkDayBox" hidden><label for="tkDay">${tr("Day")}</label><select id="tkDay">${DAYS.map((d,i)=>`<option value="${i}">${tr(d)}</option>`).join("")}</select></div>
    <div id="tkDateBox" hidden><label for="tkDate">${tr("Date")}</label><input type="date" id="tkDate" value="${today}"></div>

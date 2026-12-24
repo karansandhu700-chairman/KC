@@ -217,7 +217,7 @@ function section(){
 }
 
 const css=document.createElement("style");
-css.textContent=`.kc-phone{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}
+css.textContent=`.kc-phone{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px}
 .kc-phone h3{margin:0 0 6px;font-size:16px;font-weight:600}.kc-phone p{margin:0 0 8px;font-size:14px;line-height:1.45}
 .kc-phone-row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.kc-phone-row .btn{width:auto;margin:0}
 .kc-phone-bar{height:6px;border-radius:3px;background:var(--hover);overflow:hidden;margin:0 0 8px}.kc-phone-bar i{display:block;height:100%;background:var(--accent)}

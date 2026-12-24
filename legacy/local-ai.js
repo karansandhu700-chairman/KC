@@ -113,9 +113,10 @@
     sheet.setAttribute("role", "dialog");
     sheet.setAttribute("aria-modal", "true");
     sheet.setAttribute("aria-labelledby", "kcLocalAITitle");
-    const card = make("div", "card kc-localai-card"), head = make("div", "hd"), h = make("h2", "", "Local AI");
+    const card = make("div", "card kc-localai-card"), head = make("div", "hd"), h = make("h2", "", "AI on this phone");
     h.id = "kcLocalAITitle";
-    const x = make("button", "iconbtn", "\xD7");
+    const x = make("button", "iconbtn");
+    x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
     x.type = "button";
     x.setAttribute("aria-label", "Close Local AI");
     x.addEventListener("click", () => sheet.classList.remove("show"));

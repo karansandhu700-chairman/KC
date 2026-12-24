@@ -8,16 +8,16 @@
   css.textContent = `
 #kcSym{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;border-top:1px solid var(--line);background:var(--panel);scrollbar-width:none;flex:none}
 #kcSym::-webkit-scrollbar{display:none}
-#kcSym button{flex:none;min-width:38px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:600 15px ui-monospace,Menlo,Consolas,monospace}
+#kcSym button{flex:none;min-width:38px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:600 16px ui-monospace,Menlo,Consolas,monospace}
 #kcSym button:active{transform:scale(.94)}
 #kcSym .run{background:#1f9d55;border-color:#1f9d55;color:#fff;font-family:inherit;font-size:14px}
-#kcRunOut{display:none;margin:0 12px 10px;max-height:34vh;overflow:auto;border-radius:10px;background:#0f1117;color:#d7f7d0;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;white-space:pre-wrap;flex:none}
+#kcRunOut{display:none;margin:0 12px 10px;max-height:34vh;overflow:auto;border-radius:12px;background:#0f1117;color:#d7f7d0;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;white-space:pre-wrap;flex:none}
 #kcRunOut.show{display:block}
 #kcRunOut .e{color:#ff8f8f}
-.kc-share-site{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important;font-weight:700}
+.kc-share-site{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important;font-weight:600}
 .kc-starters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px auto 0;max-width:520px}
 .kc-starters button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:9px 14px;font-size:14px}
-.kc-starters p{width:100%;text-align:center;color:var(--muted);font-size:13px;margin:0 0 2px}`;
+.kc-starters p{width:100%;text-align:center;color:var(--muted);font-size:14px;margin:0 0 2px}`;
   document.head.appendChild(css);
   const SYMS = ["Tab", "{", "}", "(", ")", "[", "]", "<", ">", "/", "=", '"', "'", ";", ":", ".", ",", "+", "-", "*", "!", "&", "|", "$", "#", "_", "`"];
   function insert(ed, txt) {

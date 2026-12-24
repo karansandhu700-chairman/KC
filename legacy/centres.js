@@ -56,12 +56,11 @@
   });
   const CENTRES = [
     {
-      n: "01",
-      name: "AI Model Centre",
-      status: "ready",
-      what: "KC's own model runs on this phone: download it once and it answers offline, with no provider and nothing sent anywhere. Cloud providers stay available: 54 of them, with failover.",
-      note: "Three sizes, all Apache-2.0: Light (Qwen3.5 0.8B), Coder (MiniCPM5 2B, the strongest small coder) and Max (Qwen3.5 4B, may be too big for iPhone Safari). Turn on local-only mode to use nothing else.",
-      action: "KC model",
+      n: "model",
+      name: "AI on this phone",
+      what: "Download KC's own model once and it answers offline. Nothing leaves this phone.",
+      note: "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.",
+      action: "Choose a model",
       run: async () => {
         closeSidebar();
         const api = await waitFor(() => {
@@ -71,17 +70,17 @@
         if (!api) return false;
         return api();
       },
-      extra: { label: "Cloud providers", run: () => openSettings("providers") }
+      extra: { label: "AI providers", run: () => openSettings("providers") }
     },
     {
-      n: "02",
-      name: "Agent Centre",
-      status: "ready",
-      what: "Autonomous agents that break goals into steps and execute them with KC's tools. Business templates included: Marketing, Sales, Content, HR and more.",
-      note: "15 agent templates. Each agent runs autonomously or chats interactively. Create your own in seconds.",
+      n: "agents",
+      name: "Agents",
+      what: "Give an agent a goal and it works through the steps until it is done.",
+      note: "Ready-made agents for marketing, sales, content, hiring and more, or make your own.",
       action: "Open agents",
       run: () => {
         if (window.KCAgents) {
+          closeSidebar();
           KCAgents.open();
           return true;
         }
@@ -89,34 +88,11 @@
       }
     },
     {
-      n: "03",
-      name: "Skills & Resources Centre",
-      status: "ready",
-      what: "567 skills and tools \u2014 the public skills.sh listing plus curated entries from FMHY and project repositories.",
-      note: "The whole catalogue ships inside the app, so searching it sends nothing anywhere. With 3 or more imported skills on, KC picks up to 2 that fit each message, on this phone, plus any you set to Always. Saving stores a bookmark in this browser. It never downloads or runs third-party code.",
-      action: "Open",
-      run: () => clickNav("kcSkillsNav")
-    },
-    {
-      n: "04",
-      name: "Developer Studio",
-      status: "partial",
-      what: "A code workspace with per-file diffs and a live preview.",
-      note: "There is no terminal and no test runner. A browser page cannot start a shell, so building and running code needs a real machine.",
-      action: "Open Studio",
-      run: () => {
-        if (window.kcPlan && !kcPlan.need("studio")) return;
-        closeSidebar();
-        location.assign("kc29-studio.html");
-      }
-    },
-    {
-      n: "05",
-      name: "File & Document Studio",
-      status: "ready",
-      what: "Real PDF, DOCX, XLSX, PPTX, CSV and ZIP files, written byte by byte in your browser.",
-      note: "No server and no library downloaded. Non-Latin scripts cannot go in a PDF, so those build a DOCX instead and tell you why. There is no OCR yet.",
-      action: "Open file studio",
+      n: "files",
+      name: "Files",
+      what: "Real PDF, Word, Excel, PowerPoint, CSV and ZIP files, made on your device.",
+      note: "You can also just ask for a file in the chat.",
+      action: "Make a file",
       run: async () => {
         closeSidebar();
         const open = await waitFor(() => {
@@ -132,62 +108,73 @@
       }
     },
     {
-      n: "06",
-      name: "Media Studio",
-      status: "partial",
-      what: "Image generation, camera capture, microphone input and voice output.",
-      note: "Camera, microphone and voice output are in the composer, and typing \u201Ccreate an image of\u2026\u201D generates one. It cannot edit a photo you send it: no provider reachable from a browser offers image editing on a free tier. Video and audio processing are not built.",
-      action: null,
-      whereLabel: "Already in the composer"
+      n: "code",
+      name: "Websites and code",
+      what: "Build a website or a small app and see it live as you go.",
+      note: "It can't run programs that need a computer's terminal.",
+      action: "Open the studio",
+      run: () => {
+        if (window.kcPlan && !kcPlan.need("studio")) return;
+        closeSidebar();
+        location.assign("kc29-studio.html");
+      }
     },
     {
-      n: "07",
-      name: "Research Centre",
-      status: "blocked",
-      what: "Web search with sources you can check.",
-      note: "Not built. A browser page cannot fetch most sites directly \u2014 they refuse cross-origin requests \u2014 so this needs a search API key, and that key would be yours.",
-      action: null
+      n: "research",
+      name: "Research",
+      what: "KC reads several websites and writes a report with its sources.",
+      note: "Needs KC Pro or a free Groq key for web search.",
+      action: "Research a topic",
+      run: () => {
+        closeSidebar();
+        const i = document.getElementById("input");
+        if (!i) return false;
+        i.value = "/research ";
+        i.dispatchEvent(new Event("input", { bubbles: true }));
+        setTimeout(() => i.focus(), 60);
+        return true;
+      }
     },
     {
-      n: "08",
-      name: "Security Centre",
-      status: "partial",
-      what: "Keys held in a local vault, and a written permission policy for anything the Skills Centre lists.",
-      note: "Your keys stay in this browser and go straight to the provider. There is no audit log and no dependency scanning yet.",
-      action: "Open providers",
+      n: "tasks",
+      name: "Scheduled tasks",
+      what: "Ask once, and KC does it every day or every week.",
+      note: "A task runs while KC is open, or the next time you open it.",
+      action: "Open scheduled tasks",
+      run: () => {
+        closeSidebar();
+        return clickNav("tasksNav");
+      }
+    },
+    {
+      n: "skills",
+      name: "Skills",
+      what: "Instructions that make KC better at one kind of work, such as contracts or adverts.",
+      note: "Searching the list sends nothing anywhere, and nothing is run on your device.",
+      action: "Browse skills",
+      run: () => clickNav("kcSkillsNav")
+    },
+    {
+      n: "keys",
+      name: "Your keys and privacy",
+      what: "Your API keys stay on this device and go straight to the provider you chose.",
+      note: "They go only to that provider, or through your own relay if you set one up.",
+      action: "Open AI providers",
       run: () => openSettings("providers")
-    },
-    {
-      n: "09",
-      name: "Automation Centre",
-      status: "blocked",
-      what: "Scheduled tasks that run on their own.",
-      note: "Not possible here, and saying otherwise would be a lie. A browser page cannot reliably run while it is closed. This needs a server or a native app.",
-      action: null
-    },
-    {
-      n: "10",
-      name: "Learning Centre",
-      status: "blocked",
-      what: "Courses, references and roadmaps.",
-      note: "Not built. The Skills & Resources catalogue already links the directories this would draw from.",
-      action: null
     }
   ];
-  const LABEL = { ready: "Ready", partial: "Partly built", blocked: "Not built" };
   const sheet = make("section", "sheet");
   sheet.id = "kcCentres";
   sheet.setAttribute("role", "dialog");
   sheet.setAttribute("aria-modal", "true");
   sheet.setAttribute("aria-labelledby", "kcCentresTitle");
-  const card = make("div", "card kc-centres-card"), header = make("div", "hd"), heading = make("h2", "", "Centres");
+  const card = make("div", "card kc-centres-card"), header = make("div", "hd"), heading = make("h2", "", "What KC can do");
   heading.id = "kcCentresTitle";
-  const close = button("\xD7", "iconbtn", () => sheet.classList.remove("show"));
-  close.setAttribute("aria-label", "Close Centres");
+  const close = button("", "iconbtn", () => sheet.classList.remove("show"));
+  close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  close.setAttribute("aria-label", "Close");
   header.append(heading, close);
   const body = make("div", "bd");
-  const intro = make("p", "hint", "Every part of KC, and the honest state of each. Where something is not built, the reason is stated instead of a release date.");
-  const summary = make("p", "hint kc-centres-summary", "");
   const list = make("div", "kc-centres-list");
   const lo = make("div", "kc-localonly");
   const loLabel = make("label", "kc-localonly-row");
@@ -196,9 +183,9 @@
   loBox.id = "kcLocalOnly";
   const loText = make("span", "");
   loText.append(make("b", "", "Local-only mode"));
-  const loWhy = make("small", "", "Refuse every request that leaves this device. Cloud providers stop working while it is on.");
+  const loWhy = make("small", "", "Nothing leaves this device. Online models stop working while it is on.");
   loText.append(loWhy);
-  loLabel.append(loBox, loText);
+  loLabel.append(loText, loBox);
   const loState = make("p", "hint kc-localonly-state", "");
   function paintLocalOnly() {
     const api = window.KeyChatLocalOnly;
@@ -209,7 +196,7 @@
     }
     loBox.checked = api.enabled;
     const n = api.blocked.length;
-    loState.textContent = api.enabled ? "On. Nothing may leave this device" + (n ? " \u2014 " + n + " request" + (n === 1 ? "" : "s") + " refused so far." : ".") : "Off. Providers you have configured can be reached.";
+    loState.textContent = api.enabled ? "On. Nothing may leave this device" + (n ? " \u2014 " + n + " request" + (n === 1 ? "" : "s") + " refused so far." : ".") : "";
   }
   loBox.addEventListener("change", () => {
     var _a;
@@ -218,22 +205,14 @@
   });
   window.addEventListener("keychat-local-only", paintLocalOnly);
   lo.append(loLabel, loState);
-  let ready = 0, partial = 0, blocked = 0;
   for (const c of CENTRES) {
-    if (c.status === "ready") ready++;
-    else if (c.status === "partial") partial++;
-    else blocked++;
-    const item = make("article", "kc-centre kc-centre-" + c.status);
+    const item = make("article", "kc-centre");
     item.setAttribute("data-centre", c.n);
-    const top = make("div", "kc-centre-top");
-    const num = make("span", "kc-centre-num", c.n);
     const name = make("b", "", c.name);
-    const tag = make("span", "kc-centre-tag", LABEL[c.status]);
-    top.append(num, name, tag);
     const what = make("p", "kc-centre-what", c.what);
     const note = make("p", "kc-centre-note", c.note);
     const actions = make("div", "kc-centre-actions");
-    if (c.action) {
+    {
       const go = button(c.action, "kc-centre-go", async () => {
         go.disabled = true;
         try {
@@ -260,15 +239,11 @@
         });
         actions.append(second);
       }
-    } else {
-      const why = make("span", "kc-centre-blocked", c.whereLabel || "Nothing to open yet");
-      actions.append(why);
     }
-    item.append(top, what, note, actions);
+    item.append(name, what, note, actions);
     list.append(item);
   }
-  summary.textContent = ready + " ready \xB7 " + partial + " partly built \xB7 " + blocked + " not built";
-  body.append(intro, lo, summary, list);
+  body.append(list, lo);
   card.append(header, body);
   sheet.append(card);
   document.body.append(sheet);

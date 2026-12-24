@@ -50,19 +50,14 @@ const css=document.createElement("style");
 css.textContent=`
 #kcProj{position:fixed;inset:0;z-index:9998;background:var(--bg,#fff);color:var(--text,#111);display:flex;flex-direction:column}
 #kcProj[hidden],#kcProj [hidden]{display:none!important}
-#kcProj .ph{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;border-bottom:1px solid var(--line,#e5e5e5)}
-#kcProj .ph b{flex:1;font-size:18px;text-align:center}
-#kcProj .ib{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:none;border:0;color:inherit}
-#kcProj .ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#kcProj .pb{flex:1;overflow:auto;padding:16px;-webkit-overflow-scrolling:touch}
-#kcProj .new{width:100%;padding:14px;border-radius:14px;border:1px dashed var(--line,#ccc);background:none;font:inherit;font-weight:600;color:inherit;margin-bottom:14px}
-#kcProj .pcard{display:block;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line,#e5e5e5);border-radius:16px;background:var(--panel,#fff);margin-bottom:10px;font:inherit;color:inherit}
+#kcProj .pb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+#kcProj .pcard{display:block;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line,#e5e5e5);border-radius:12px;background:var(--panel,#fff);margin-bottom:10px;font:inherit;color:inherit}
 #kcProj .pcard b{display:block;font-size:16px}#kcProj .pcard small{color:var(--muted,#777)}
-#kcProj .empty{color:var(--muted,#777);text-align:center;margin:30px 10px;line-height:1.5}
 #kcProj label{display:block;font-weight:600;margin:16px 0 6px}
 #kcProj input[type=text],#kcProj textarea{width:100%;box-sizing:border-box;border:1px solid var(--line,#ddd);border-radius:12px;padding:12px;font:inherit;background:var(--bg2,#fafafa);color:inherit}
 #kcProj textarea{min-height:120px;resize:vertical}
-#kcProj .hint{color:var(--muted,#777);font-size:13px;margin:6px 0 0}
+#kcProj .hint{color:var(--muted,#777);font-size:14px;margin:6px 0 0}
+#kcProj .note{color:var(--muted,#777);font-size:14px;line-height:1.45;margin:0 0 16px}
 #kcProj .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #kcProj .btn2{border:1px solid var(--line,#ddd);border-radius:999px;padding:10px 16px;font:inherit;background:var(--panel,#fff);color:inherit}
 #kcProj .btn2.main{background:var(--z-gold,#cda650)!important;color:#14110a!important;border-color:transparent!important;font-weight:600}
@@ -71,7 +66,7 @@ css.textContent=`
 #kcProj .fl li,#kcProj .cl li{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line,#e5e5e5);border-radius:12px;margin-bottom:6px}
 #kcProj .fl li span,#kcProj .cl li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #kcProj .cl li{cursor:pointer}
-#kcPjChip{display:flex;align-items:center;gap:6px;margin:0 auto 6px;padding:4px 12px;border-radius:999px;background:var(--hover,#eee);font-size:13px;width:max-content;max-width:90%;cursor:pointer}
+#kcPjChip{display:flex;align-items:center;gap:6px;margin:0 auto 6px;padding:4px 12px;border-radius:999px;background:var(--hover,#eee);font-size:14px;width:max-content;max-width:90%;cursor:pointer}
 #kcPjChip[hidden]{display:none}
 #projNav{display:flex!important}`;
 document.head.appendChild(css);
@@ -90,28 +85,30 @@ function ui(){
     if(e.target.id==="pjInst"){ p.instructions=e.target.value.slice(0,6000); persist(); } });
 }
 function chatsOf(p){ return (st().chats||[]).filter(c=>c.projectId===p.id&&!c.archived).sort((a,b)=>(b.updated||0)-(a.updated||0)); }
+/* Back shows only where there is somewhere to go back to */
+function back(on){ el.querySelector('[data-a="back"]').hidden=!on; }
 function home(){
-  openId=null; el.querySelector(".ph b").textContent=tr("Projects"); el.querySelector('[data-a="back"]').style.visibility="hidden";
+  openId=null; el.querySelector(".ph b").textContent=tr("Projects"); back(false);
   const P=list();
   el.querySelector(".pb").innerHTML=`<button class="new" data-a="new">+ ${tr("New project")}</button>`+
     (P.length?P.map(p=>`<button class="pcard" data-open="${p.id}"><b>${E(p.name)}</b><small>${chatsOf(p).length} ${tr("chats")} · ${(p.files||[]).length} ${tr("files")}${(p.instructions||"").trim()?" · "+tr("instructions set"):""}</small></button>`).join("")
-     :`<p class="empty">${tr("A project keeps instructions and files together. Every chat in it already knows them, so you never repeat yourself.")}</p>`);
+     :`<p class="note">${tr("A project keeps instructions and files together. Every chat in it already knows them, so you never repeat yourself.")}</p>`);
 }
 function detail(id){
   const p=byId(id); if(!p) return home(); openId=id;
-  el.querySelector(".ph b").textContent=p.name; el.querySelector('[data-a="back"]').style.visibility="visible";
+  el.querySelector(".ph b").textContent=p.name; back(true);
   const cs=chatsOf(p);
   el.querySelector(".pb").innerHTML=`
-    <button class="btn2 main" data-a="chat" style="width:100%">+ ${tr("New chat in this project")}</button>
+    <button class="btn2 main" data-a="chat">+ ${tr("New chat in this project")}</button>
     <label for="pjName">${tr("Name")}</label><input type="text" id="pjName" value="${E(p.name)}" maxlength="60">
-    <label for="pjInst">${tr("Instructions")}</label><textarea id="pjInst" placeholder="${E(tr("e.g. I run a sweet shop in Mohali. Answer in Hinglish, keep prices in rupees, always suggest a WhatsApp order button."))}">${E(p.instructions||"")}</textarea>
+    <label for="pjInst">${tr("Instructions")}</label><textarea id="pjInst" placeholder="${E(tr("I run a bakery. Keep answers short and prices in euros."))}">${E(p.instructions||"")}</textarea>
     <p class="hint">${tr("Every chat in this project follows these. Saved as you type.")}</p>
     <label>${tr("Files")} <small style="font-weight:400;color:var(--muted)">(${(p.files||[]).length}/${MAX_FILES})</small></label>
-    <ul class="fl">${(p.files||[]).map((f,i)=>`<li><span>📄 ${E(f.name)}</span><small>${Math.max(1,Math.round((f.text||"").length/1000))}k</small><button class="btn2" data-rmf="${i}" aria-label="${tr("Remove")} ${E(f.name)}">${tr("Remove")}</button></li>`).join("")}</ul>
+    <ul class="fl">${(p.files||[]).map((f,i)=>`<li><span>${E(f.name)}</span><small>${Math.max(1,Math.round((f.text||"").length/1000))}k</small><button class="btn2" data-rmf="${i}" aria-label="${tr("Remove")} ${E(f.name)}">${tr("Remove")}</button></li>`).join("")}</ul>
     <div class="row"><button class="btn2" data-a="add">+ ${tr("Add files")}</button></div>
     <p class="hint">${tr("Text, Markdown, CSV, PDF or Word. Chats in this project read them.")}</p>
     <label>${tr("Chats")}</label>
-    <ul class="cl">${cs.length?cs.map(c=>`<li data-chat="${c.id}"><span>💬 ${E(c.title||tr("Chat"))}</span></li>`).join(""):`<li style="cursor:default"><span style="color:var(--muted)">${tr("No chats yet")}</span></li>`}</ul>
+    <ul class="cl">${cs.length?cs.map(c=>`<li data-chat="${c.id}"><span>${E(c.title||tr("Chat"))}</span></li>`).join(""):`<li style="cursor:default"><span style="color:var(--muted)">${tr("No chats yet")}</span></li>`}</ul>
     <div class="row" style="margin-top:24px"><button class="btn2 danger" data-a="del">${tr("Delete project")}</button></div>
     <p class="hint">${tr("Deleting a project keeps its chats; they move to Unfiled.")}</p>`;
 }

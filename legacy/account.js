@@ -85,86 +85,62 @@
   }
   const css = document.createElement("style");
   css.textContent = `
-/* The sign-in screen. One flat gold field with KC's promise, one plain form. Phone: gold on top, form right below, nothing to
-   swipe. Computer: side by side, with an example of what KC makes. No animation: it must open at once on an old phone. */
+/* The sign-in screen: KC's mark, one title, one column, the same on a phone and a computer. Brass is only on the button to press.
+   No animation and nothing to download: it must open at once on an old phone. */
 #kcGate{--ink:#14110a;--gold:#cda650;--ground:#0f1115;--ivory:#f1ebdd;--soft:#a9a392;--rule:#3b3d42;position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;color-scheme:dark;background:var(--ground);color:var(--ivory);
-  overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;text-align:start}
+  display:flex;flex-direction:column;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;text-align:start}
 #kcGate [hidden]{display:none!important}
-#kcGate .g-side{background:var(--gold);color:var(--ink);padding:max(18px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 20px max(22px,env(safe-area-inset-left))}
-#kcGate .g-brand{display:flex;align-items:center;font:700 19px/1 var(--kc-display,system-ui)}
-#kcGate .g-brand i{width:34px;height:34px;margin-inline-end:9px;background:url(kc-mark-192.png) center/contain no-repeat;filter:brightness(0)}
-#kcGate .g-line{font:700 25px/1.14 var(--kc-display,system-ui);letter-spacing:-.015em;margin:14px 0 0;max-width:15em;text-wrap:balance}
-#kcGate .g-more,#kcGate .g-ex{display:none}
-#kcGate .g-x{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border:0;background:none;color:var(--ink);padding:11px;cursor:pointer}
-[dir=rtl] #kcGate .g-x{right:auto;left:14px}
-#kcGate .g-x svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-#kcGate .g-main{padding:22px max(22px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
-#kcGate .g-form-wrap,#kcGate .g-priv{width:100%;max-width:400px;margin-left:auto;margin-right:auto}
-#kcGate h1{font:700 22px/1.2 var(--kc-display,system-ui);letter-spacing:-.01em;margin:0 0 4px}
-#kcGate .g-sub{color:var(--soft);margin:0 0 16px;font-size:15px;line-height:1.45}
-#kcGate .g-google{display:flex;min-height:44px;margin-bottom:12px;color-scheme:light}
-#kcGate .g-apple{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:400px;min-height:44px;margin:0 0 12px;border:0;border-radius:4px;background:#fff;color:#000;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-#kcGate .g-apple[hidden]{display:none}
+#kcGate .g-main{flex:none;box-sizing:border-box;width:100%;max-width:440px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+#kcGate .g-brand{display:block;width:48px;height:48px;margin:0 auto 14px;background:url(kc-mark-192.png) center/contain no-repeat}
+#kcGate .g-x{position:absolute;top:max(8px,env(safe-area-inset-top));right:8px;width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--ivory);padding:11px;cursor:pointer}
+[dir=rtl] #kcGate .g-x{right:auto;left:8px}
+#kcGate .g-x svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#kcGate h1{font:500 24px/1.2 var(--kc-display,system-ui);letter-spacing:-.015em;margin:0;text-align:center;text-wrap:balance}
+#kcGate .g-sub{color:var(--soft);margin:6px 0 20px;font-size:16px;line-height:1.45;text-align:center;text-wrap:balance}
+#kcGate .g-google{display:flex;justify-content:center;min-height:44px;margin-bottom:12px;color-scheme:light}
+#kcGate .g-apple{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:0 0 12px;border:0;border-radius:999px;background:#fff;color:#000;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 #kcGate .g-apple svg{width:20px;height:20px;margin-top:-2px;fill:currentColor;stroke:none}
 #kcGate .g-google:empty{display:none}
-#kcGate .g-or{color:var(--soft);font-size:14px;margin:0 0 12px}
+#kcGate .g-or{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:14px;margin:4px 0 12px}
+#kcGate .g-or::before,#kcGate .g-or::after{content:"";flex:1;height:1px;background:#282b31}
 #kcGate .g-f{margin-bottom:12px}
-#kcGate .g-f label{display:block;font-size:14px;font-weight:600;line-height:1.35;margin:0 0 6px}
+#kcGate .g-f label{display:block;font-size:14px;font-weight:500;line-height:1.35;margin:0 0 6px}
 #kcGate .g-in{position:relative}
-#kcGate input{display:block;width:100%;box-sizing:border-box;height:50px;font:inherit;font-size:16px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:#17191e;color:inherit;-webkit-appearance:none;appearance:none}
+#kcGate input{display:block;width:100%;box-sizing:border-box;height:48px;font:inherit;font-size:16px;padding:0 16px;border:1px solid var(--rule);border-radius:12px;background:#17191e;color:inherit;-webkit-appearance:none;appearance:none}
 #kcGate input::placeholder{color:#8b8778}
-#kcGate input:focus{outline:2px solid var(--gold);outline-offset:-1px;border-color:var(--gold)}
+#kcGate input:focus{outline:2px solid var(--ivory);outline-offset:-1px;border-color:var(--ivory)}
 #kcGate .g-in input{padding-inline-end:92px}
-#kcGate .g-eye{position:absolute;top:3px;bottom:3px;right:3px;min-width:64px;border:0;background:none;color:var(--soft);font:600 14px/1 inherit;font-family:inherit;padding:0 12px;cursor:pointer}
-[dir=rtl] #kcGate .g-eye{right:auto;left:3px}
-#kcGate .g-btn,#kcGate #gSkip{display:block;width:100%;min-height:52px;border-radius:8px;font:inherit;font-size:16px;font-weight:700;padding:0 16px;cursor:pointer}
+#kcGate .g-eye{position:absolute;top:2px;bottom:2px;right:4px;min-width:64px;border:0;border-radius:12px;background:none;color:var(--soft);font-family:inherit;font-size:14px;font-weight:600;padding:0 12px;cursor:pointer}
+[dir=rtl] #kcGate .g-eye{right:auto;left:4px}
+#kcGate .g-btn,#kcGate #gSkip{display:block;width:100%;min-height:48px;border-radius:999px;font:inherit;font-size:16px;font-weight:600;padding:0 16px;cursor:pointer}
 #kcGate .g-btn{border:0;background:var(--gold);color:var(--ink);margin-top:16px}
-#kcGate #gSkip{border:1px solid #5a5c62;background:none;color:var(--ivory);font-weight:600;margin-top:10px}
+#kcGate #gSkip{border:1px solid var(--rule);background:none;color:var(--ivory);margin-top:10px}
 #kcGate .g-btn:active,#kcGate #gSkip:active{opacity:.8}
 #kcGate .g-btn:disabled{opacity:.55;cursor:default}
-#kcGate .g-link{display:block;background:none;border:0;color:#e3c987;font:inherit;font-size:15px;min-height:44px;padding:0;margin-top:6px;cursor:pointer;text-align:start}
-#kcGate button:focus-visible,#kcGate a:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#kcGate .g-side button:focus-visible{outline-color:var(--ink);outline-offset:-3px}
-#kcGate .g-err{color:#ffa6a3;font-size:15px;line-height:1.45;margin:12px 0 0}
+#kcGate .g-link{display:block;width:100%;background:none;border:0;color:var(--ivory);font:inherit;font-size:14px;min-height:44px;padding:0;margin-top:4px;cursor:pointer;text-align:center;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px}
+#kcGate .g-link + .g-link{margin-top:-4px}
+#kcGate button:focus-visible,#kcGate a:focus-visible,#kcGate summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#kcGate .g-err{color:#ffa6a3;font-size:14px;line-height:1.45;margin:12px 0 0}
 #kcGate .g-err:empty{display:none}
-#kcGate #gRecCode{font:700 20px/1.6 ui-monospace,Menlo,monospace;letter-spacing:1px;border:1px solid var(--rule);border-radius:8px;padding:12px;margin-bottom:6px;user-select:all;-webkit-user-select:all}
-#kcGate .g-priv{font-size:13px;color:var(--soft);line-height:1.5;margin-top:16px;padding-top:14px;border-top:1px solid #26282d}
+#kcGate #gRecCode{font:600 18px/1.6 ui-monospace,Menlo,monospace;letter-spacing:1px;border:1px solid var(--rule);border-radius:12px;padding:12px;margin-bottom:6px;text-align:center;user-select:all;-webkit-user-select:all}
+#kcGate .g-priv{font-size:12px;color:var(--soft);line-height:1.5;margin-top:8px;text-align:center}
+#kcGate .g-priv p{margin:0;text-wrap:balance}
 #kcGate .g-priv a{color:inherit}
+#kcGate .g-priv summary{display:inline-block;padding:8px 0;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:3px}
+#kcGate .g-priv summary::-webkit-details-marker{display:none}
+#kcGate .g-priv details p{text-align:start}
 /* Japanese and Chinese: break the headline after the full stop, not inside a word */
 #kcGate:lang(ja),#kcGate:lang(zh){word-break:keep-all;overflow-wrap:anywhere}
-@media (hover:hover){#kcGate .g-btn:hover:not(:disabled){background:#dab765}#kcGate #gSkip:hover{border-color:var(--ivory)}#kcGate .g-link:hover,#kcGate .g-eye:hover{color:var(--ivory)}}
-@media (min-width:900px){
-  #kcGate{display:flex}
-  #kcGate .g-side{position:relative;flex:1.15;min-height:100%;box-sizing:border-box;padding:40px 56px 0;overflow:hidden;display:flex;flex-direction:column}
-  #kcGate .g-brand{font-size:23px}#kcGate .g-brand i{width:42px;height:42px}
-  #kcGate .g-line{font-size:clamp(38px,3.9vw,58px);line-height:1.04;letter-spacing:-.03em;margin-top:clamp(28px,6vh,64px);max-width:11em}
-  #kcGate .g-more{display:block;font-size:18px;line-height:1.5;margin:18px 0 0;max-width:33em}
-  #kcGate .g-main{flex:1;box-sizing:border-box;padding:32px 40px;display:flex;flex-direction:column;overflow:auto}
-  #kcGate .g-form-wrap{margin-top:auto}#kcGate .g-priv{margin-bottom:auto}
-  #kcGate .g-x{color:var(--ivory);top:18px;right:18px}[dir=rtl] #kcGate .g-x{right:auto;left:18px}
-  #kcGate h1{font-size:28px}
-}
-/* What someone types and the paper KC hands back: a real quotation, cut by the edge of the screen like a sheet on a desk. */
-@media (min-width:900px) and (min-height:620px){
-  #kcGate .g-ex{display:block;margin-top:auto;padding-top:28px;max-width:600px;width:100%}
-  #kcGate .g-ask{background:var(--ink);color:var(--ivory);border-radius:18px 18px 18px 4px;padding:13px 18px;font-size:16px;line-height:1.45;max-width:30em;width:-webkit-fit-content;width:fit-content;margin:0 0 14px}
-  #kcGate .g-doc{background:#fff;color:#1c1a16;padding:26px 32px 22px;font-size:14.5px;line-height:1.45;border-radius:3px 3px 0 0}
-  #kcGate .g-doc b{font-size:22px;letter-spacing:-.01em}
-  #kcGate .g-doc p{margin:2px 0 14px;color:#5e5a50}
-  #kcGate .g-doc table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-  #kcGate .g-doc th{text-align:left;font-weight:600;border-bottom:1.5px solid #1c1a16;padding:6px 0}
-  #kcGate .g-doc td{border-bottom:1px solid #dedbd2;padding:8px 0}
-  #kcGate .g-doc :is(th,td):not(:first-child){text-align:right}
-  #kcGate .g-doc tr:last-child td{border:0;font-weight:700}
-}
+@media (hover:hover){#kcGate .g-btn:hover:not(:disabled){background:#dab765}#kcGate #gSkip:hover{border-color:var(--ivory)}#kcGate .g-link:hover{text-decoration-color:currentColor}#kcGate .g-eye:hover{color:var(--ivory)}}
+@media (min-height:760px){#kcGate .g-brand{width:56px;height:56px;margin-bottom:18px}#kcGate .g-sub{margin-bottom:28px}}
 .kc-acc .bd{overflow:auto;padding:8px 16px 20px}
-.kc-acc table{border-collapse:collapse;font-size:12.5px;width:100%}
+.kc-acc table{border-collapse:collapse;font-size:14px;width:100%}
 .kc-acc th,.kc-acc td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;white-space:nowrap}
 .kc-acc th{position:sticky;top:0;background:var(--panel,var(--bg))}
 .kc-acc .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-.kc-acc .stat{font-size:28px;font-weight:800;margin:0 0 2px}
+.kc-acc .stat{font-size:24px;font-weight:600;margin:0 0 2px}
 .kc-sk{display:grid;gap:10px;padding:6px 0}
-.kc-sk div{height:34px;border-radius:10px;background:linear-gradient(90deg,var(--raise2,rgba(127,127,127,.12)) 25%,rgba(127,127,127,.22) 50%,var(--raise2,rgba(127,127,127,.12)) 75%);background-size:300% 100%;animation:kcSk 1.3s ease-in-out infinite}
+.kc-sk div{height:34px;border-radius:12px;background:linear-gradient(90deg,var(--raise2,rgba(127,127,127,.12)) 25%,rgba(127,127,127,.22) 50%,var(--raise2,rgba(127,127,127,.12)) 75%);background-size:300% 100%;animation:kcSk 1.3s ease-in-out infinite}
 .kc-sk div:first-child{width:45%;height:26px}
 @keyframes kcSk{from{background-position:100% 0}to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.kc-sk div{animation:none}}
@@ -229,16 +205,9 @@
     gateEl.setAttribute("role", "dialog");
     gateEl.setAttribute("aria-modal", "true");
     gateEl.setAttribute("aria-labelledby", "gTitle");
-    gateEl.innerHTML = `<div class="g-side">
-    <div class="g-brand" data-noi18n><i aria-hidden="true"></i>KC</div>
-    <p class="g-line">${tr("Ask in any language. Get the finished file.")}</p>
-    <p class="g-more">${tr("KC writes your PDF, Word and Excel files, builds websites and makes images, all from one chat.")}</p>
-    <div class="g-ex" aria-hidden="true" data-noi18n dir="ltr"><div class="g-ask">Quotation for Noor Bakery: 40 cupcake boxes at \xA312, delivery \xA335, 20% deposit.</div>
-      <div class="g-doc"><b>Quotation</b><p>Prepared for Noor Bakery</p><table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr><tr><td>Cupcake box</td><td>40</td><td>\xA312.00</td><td>\xA3480.00</td></tr><tr><td>Delivery</td><td>1</td><td>\xA335.00</td><td>\xA335.00</td></tr><tr><td>Total, with \xA3103.00 deposit</td><td></td><td></td><td>\xA3515.00</td></tr></table></div></div>
-  </div>
-  <div class="g-main">
-    ${explicit ? `<button type="button" class="g-x" id="gX" aria-label="${esc(tr("Close"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>` : ""}
-    <div class="g-form-wrap">
+    gateEl.innerHTML = `<div class="g-main">
+    ${explicit ? `<button type="button" class="g-x" id="gX" aria-label="${esc(tr("Close"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : ""}
+    <i class="g-brand" role="img" aria-label="KC"></i>
     <h1 id="gTitle"></h1>
     <p class="g-sub" id="gSub"></p>
     <div class="g-google" id="gGoogle"></div>
@@ -257,8 +226,8 @@
     <div id="gRec" hidden><p class="g-sub">${tr("If you forget your password, this code lets you set a new one. It is shown only once. Write it down or screenshot it.")}</p>
       <div id="gRecCode"></div>
       <button type="button" class="g-btn" id="gRecOk">${tr("I've saved it")}</button></div>
-    </div>
-    <p class="g-priv">${tr("KC keeps your email, name, country, language and plan so we can run your account and support you. Your password is stored only as a scrambled hash. Your chats are saved on your phone. Your messages go to an AI company so it can write the answer. You can delete your account any time in the menu, under Account.")} <a href="privacy.html" target="_blank" rel="noopener">${tr("Privacy Policy")}</a></p>
+    <div class="g-priv"><p>${tr("Your messages go to an AI company so it can write the answer.")}</p>
+      <details><summary>${tr("What KC keeps about you")}</summary><p>${tr("KC keeps your email, name, country, language and plan so we can run your account and support you. Your password is stored only as a scrambled hash. Your chats are saved on your phone. Your messages go to an AI company so it can write the answer. You can delete your account any time in the menu, under Account.")} <a href="privacy.html" target="_blank" rel="noopener">${tr("Privacy Policy")}</a></p></details></div>
   </div>`;
     document.body.appendChild(gateEl);
     let mode = "signup";
@@ -274,7 +243,7 @@
         reset: ["Set a new password", "Type your email, the recovery code you saved, and a new password.", "Save new password", "Back to sign in", "New password (8+ characters)"]
       }[m];
       q("#gTitle", gateEl).textContent = tr(T[0]);
-      q("#gSub", gateEl).textContent = tr(T[1]);
+      q("#gSub", gateEl).textContent = (m === "signup" ? tr("Ask in any language. Get the finished file.") + " " : "") + tr(T[1]);
       q("#gGo", gateEl).textContent = tr(T[2]);
       q("#gSwap", gateEl).textContent = tr(T[3]);
       q("#gPwL", gateEl).textContent = tr(T[4]);
@@ -425,8 +394,8 @@
     }
     const s = sheetEl("kcAccount", tr("Account"));
     q(".bd", s).innerHTML = `<p><b>${esc(A.name || A.email)}</b><br><span style="color:var(--muted)">${esc(A.email)}</span></p>
-    <div class="row"><button class="btn ghost" data-a="pw">${tr("Change password")}</button><button class="btn ghost" data-a="out">${tr("Sign out")}</button><button class="btn ghost" data-a="del" style="color:#d33">${tr("Delete my account")}</button></div>
-    <p style="font-size:12.5px;color:var(--muted)">${tr("Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.")}</p>`;
+    <div class="row"><button class="btn ghost" data-a="pw">${tr("Change password")}</button><button class="btn ghost" data-a="out">${tr("Sign out")}</button><button class="btn danger" data-a="del">${tr("Delete my account")}</button></div>
+    <p style="font-size:14px;color:var(--muted)">${tr("Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.")}</p>`;
     if (A.owner) {
       const own = document.createElement("div");
       own.className = "row";
@@ -573,12 +542,12 @@
     };
     const tab = (k, l) => `<button class="btn ${status === k ? "" : "ghost"}" data-tab="${k}">${l}</button>`;
     bd.innerHTML = `<div class="row">${tab("open", tr("Open"))}${tab("fixed", tr("Fixed"))}</div>
-      <p style="color:var(--muted);font-size:13px">${status === "open" ? j.rows.length ? tr("Errors customers hit, newest first. Nobody had to report them.") : tr("No open errors. KC is clean right now.") : tr("Marked fixed. If one comes back it moves to Open again.")}</p>
+      <p style="color:var(--muted);font-size:14px">${status === "open" ? j.rows.length ? tr("Errors customers hit, newest first. Nobody had to report them.") : tr("No open errors. KC is clean right now.") : tr("Marked fixed. If one comes back it moves to Open again.")}</p>
       ${j.rows.map((r) => `<div class="kc-err" style="border:1px solid var(--line,#3333);border-radius:12px;padding:10px 12px;margin:8px 0">
         <b style="word-break:break-word">${esc(r.message)}</b>
-        <div style="font-size:12.5px;color:var(--muted);margin-top:4px">${r.count} ${tr("times")} \xB7 ${r.users} ${tr("phones")} \xB7 ${tr("last")} ${ago(r.last_at)} \xB7 ${esc(r.page || "")} \xB7 v${esc(r.app_ver || "?")}</div>
-        ${r.steps ? `<div style="font-size:12.5px;margin-top:4px">${tr("Steps")}: ${esc(r.steps)}</div>` : ""}
-        <details style="font-size:12px;margin-top:4px"><summary>${tr("Details")}</summary><div style="word-break:break-all">${esc(r.source || "")}<br>${esc(r.ua || "")}</div><pre style="white-space:pre-wrap;font-size:11px">${esc(r.stack || "")}</pre></details>
+        <div style="font-size:14px;color:var(--muted);margin-top:4px">${r.count} ${tr("times")} \xB7 ${r.users} ${tr("phones")} \xB7 ${tr("last")} ${ago(r.last_at)} \xB7 ${esc(r.page || "")} \xB7 v${esc(r.app_ver || "?")}</div>
+        ${r.steps ? `<div style="font-size:14px;margin-top:4px">${tr("Steps")}: ${esc(r.steps)}</div>` : ""}
+        <details style="font-size:12px;margin-top:4px"><summary>${tr("Details")}</summary><div style="word-break:break-all">${esc(r.source || "")}<br>${esc(r.ua || "")}</div><pre style="white-space:pre-wrap;font-size:12px">${esc(r.stack || "")}</pre></details>
         ${status === "open" ? `<button class="btn ghost" data-fix="${esc(r.fp)}" style="margin-top:6px">${tr("Mark fixed")}</button>` : ""}
       </div>`).join("")}`;
     bd.onclick = async (e) => {
@@ -684,18 +653,18 @@
     const month = (j.month || []).map((m) => money(m.total, m.currency)).join(" + ") || money(0, "usd");
     const card = (c) => {
       const h = c.history || { claims: 1, rejected: 0 }, left2 = Math.ceil((c.provisional_until - Date.now()) / 864e5);
-      const warn = h.rejected ? `<div style="color:#e5a33a;font-size:12.5px;margin-top:4px">${tr("Rejected before: {1} time(s). Check carefully.", h.rejected)}</div>` : "";
-      return `<div class="kc-pay" data-id="${c.id}" style="border:1px solid var(--line,#3333);border-radius:14px;padding:12px 14px;margin:8px 0">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:20px">${esc(money(c.amount, c.currency))}</b><span style="color:var(--muted);font-size:12.5px">${esc(agoTxt(c.created_at))}</span></div>
+      const warn = h.rejected ? `<div style="color:#e5a33a;font-size:14px;margin-top:4px">${tr("Rejected before: {1} time(s). Check carefully.", h.rejected)}</div>` : "";
+      return `<div class="kc-pay" data-id="${c.id}" style="border:1px solid var(--line,#3333);border-radius:12px;padding:12px 14px;margin:8px 0">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:18px">${esc(money(c.amount, c.currency))}</b><span style="color:var(--muted);font-size:14px">${esc(agoTxt(c.created_at))}</span></div>
       <div style="margin-top:2px;word-break:break-all">${esc(c.email)}</div>
-      <div style="color:var(--muted);font-size:12.5px;margin-top:2px">${c.plan === "year" ? tr("Yearly") : tr("Monthly")} \xB7 ${h.claims} ${tr("payment(s) so far")}${status === "pending" ? " \xB7 " + (left2 > 0 ? tr("short Pro ends in {1} d", left2) : tr("short Pro has ended")) : ""}</div>
+      <div style="color:var(--muted);font-size:14px;margin-top:2px">${c.plan === "year" ? tr("Yearly") : tr("Monthly")} \xB7 ${h.claims} ${tr("payment(s) so far")}${status === "pending" ? " \xB7 " + (left2 > 0 ? tr("short Pro ends in {1} d", left2) : tr("short Pro has ended")) : ""}</div>
       ${warn}
       ${status === "pending" ? `<div class="row" style="margin-top:10px;gap:8px"><button class="btn" data-pok="${c.id}">${tr("Received, confirm")}</button><button class="btn ghost" data-pno="${c.id}">${tr("Not received")}</button></div>` : ""}
     </div>`;
     };
-    bd.innerHTML = `<div class="row" style="gap:24px;margin-bottom:6px"><div><div class="stat">${j.pending || 0}</div>${tr("to confirm")}</div><div><div class="stat" style="font-size:20px">${esc(month)}</div>${tr("confirmed this month")}</div></div>
+    bd.innerHTML = `<div class="row" style="gap:24px;margin-bottom:6px"><div><div class="stat">${j.pending || 0}</div>${tr("to confirm")}</div><div><div class="stat" style="font-size:18px">${esc(month)}</div>${tr("confirmed this month")}</div></div>
     <div class="row">${tab("pending", tr("To confirm"))}${tab("approved", tr("Confirmed"))}${tab("rejected", tr("Rejected"))}</div>
-    <p style="color:var(--muted);font-size:13px">${status === "pending" ? j.claims.length ? tr("Open Revolut, find a payment of this amount, then confirm it here. The customer already has Pro for 7 days; confirming gives the full month or year.") : tr("Nothing to confirm. New payments show here and KC tells you.") : ""}</p>
+    <p style="color:var(--muted);font-size:14px">${status === "pending" ? j.claims.length ? tr("Open Revolut, find a payment of this amount, then confirm it here. The customer already has Pro for 7 days; confirming gives the full month or year.") : tr("Nothing to confirm. New payments show here and KC tells you.") : ""}</p>
     ${j.claims.map(card).join("")}`;
     bd.onclick = async (e) => {
       const t = e.target.closest("[data-ptab]");

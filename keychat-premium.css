@@ -15,4 +15,4 @@ html:not([data-light]) .msg.user .b { border:1px solid rgba(86,163,191,.28); bac
 html:not([data-light]) .send { background:#b9e7e0; color:#05211d; }
 .premium-logo { width:48px; height:48px; object-fit:cover; border-radius:12px; flex:none; }
 html[data-light] .premium-logo { border:1px solid rgba(40,55,100,.16); }
-@media(max-width:480px) { .premium-logo { width:38px; height:38px; border-radius:10px; } }
+@media(max-width:480px) { .premium-logo { width:38px; height:38px; border-radius:12px; } }

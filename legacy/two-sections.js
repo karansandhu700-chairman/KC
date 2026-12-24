@@ -101,7 +101,7 @@
       return (_a = $("#kcCentresNav")) == null ? void 0 : _a.click();
     }]
   ];
-  const SHOW = { "Models": "AI models", "Model & speed": "Model and speed", "KC model": "AI on this phone (offline)", "Skill catalogue": "Skill library" };
+  const SHOW = { "Models": "AI models", "Model & speed": "Model and speed", "KC model": "AI on this phone (offline)", "Skill catalogue": "Skill library", "Research": "How KC answers" };
   const say = (l) => {
     const t = SHOW[l] || l;
     try {

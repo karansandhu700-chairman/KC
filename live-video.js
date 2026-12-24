@@ -12,7 +12,7 @@ const tr=s=>{ try{ return window.kcI18n?window.kcI18n.t(s):s; }catch(_){ return 
 let cam=null, facing="environment", video=null, box=null, frames=0;
 
 const css=document.createElement("style");
-css.textContent=`#kcCamBox{position:fixed;z-index:10001;right:12px;top:calc(env(safe-area-inset-top,0px) + 70px);width:120px;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px #0005;background:#000}
+css.textContent=`#kcCamBox{position:fixed;z-index:10001;right:12px;top:calc(env(safe-area-inset-top,0px) + 70px);width:120px;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px #0005;background:#000}
 #kcCamBox[hidden]{display:none!important}
 #kcCamBox video{display:block;width:100%;height:160px;object-fit:cover}
 #kcCamBox .cb{display:flex}#kcCamBox .cb button{flex:1;border:0;padding:6px 0;background:#111;color:#fff;font:inherit;font-size:12px}
@@ -24,6 +24,7 @@ css.textContent=`#kcCamBox{position:fixed;z-index:10001;right:12px;top:calc(env(
 .kcCamBtn.on{background:#e8f0ff;color:#1d3fa8;border-color:#1d3fa8}`;
 document.head.appendChild(css);
 
+const CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function ui(){
   if(box) return;
   box=document.createElement("div"); box.id="kcCamBox"; box.hidden=true;
@@ -32,13 +33,13 @@ function ui(){
   box.addEventListener("click",e=>{ const b=e.target.closest("[data-k]"); if(!b) return; if(b.dataset.k==="flip"){ facing=facing==="environment"?"user":"environment"; start(); } else stop(); });
   for(const host of [document.getElementById("vbar"),document.getElementById("vfull")]){
     if(!host) continue;
-    const b=document.createElement("button"); b.type="button"; b.className="kcCamBtn"; b.textContent="📷 "+tr("Camera");
+    const b=document.createElement("button"); b.type="button"; b.className="kcCamBtn"; b.innerHTML=CAM+"<span>"+tr("Camera")+"</span>";
     b.addEventListener("click",e=>{ e.stopPropagation(); cam?stop():start(); });
     const end=host.querySelector("#vend,#vfullEnd"); host.insertBefore(b,end||null);
   }
 }
 function paint(){
-  document.querySelectorAll(".kcCamBtn").forEach(b=>{ b.classList.toggle("on",!!cam); b.textContent="📷 "+tr(cam?"Camera on":"Camera"); });
+  document.querySelectorAll(".kcCamBtn").forEach(b=>{ b.classList.toggle("on",!!cam); b.innerHTML=CAM+"<span>"+tr(cam?"Camera on":"Camera")+"</span>"; });
   const full=document.getElementById("vfull"), big=!!(cam&&full&&full.classList.contains("show"));
   if(full) full.classList.toggle("kc-cam",big);
   if(box){ box.hidden=!cam; box.classList.toggle("big",big); }

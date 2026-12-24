@@ -229,15 +229,12 @@
   const css = document.createElement("style");
   css.textContent = `#kcApps{position:fixed;inset:0;z-index:9998;background:var(--bg,#fff);color:var(--text,#111);display:flex;flex-direction:column}
 #kcApps[hidden],#kcApps [hidden]{display:none!important}
-#kcApps .ph{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;border-bottom:1px solid var(--line,#e5e5e5)}
-#kcApps .ph b{flex:1;font-size:18px;text-align:center}
-#kcApps .ib{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:none;border:0;color:inherit;font-size:22px}
-#kcApps .pb{flex:1;overflow:auto;padding:16px}
-#kcApps .note{background:var(--bg2,#f4f4f4);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin-bottom:12px;color:var(--muted,#555)}
-#kcApps .ap{border:1px solid var(--line,#e5e5e5);border-radius:16px;padding:12px 14px;margin-bottom:10px;background:var(--panel,#fff)}
+#kcApps .pb{flex:1;overflow:auto}
+#kcApps .note{background:var(--bg2,#f4f4f4);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;margin-bottom:12px;color:var(--muted,#555)}
+#kcApps .ap{border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--panel,#fff)}
 #kcApps .ap b{display:block}#kcApps .ap small{display:block;color:var(--muted,#777);margin-top:2px;word-break:break-all}
 #kcApps .ok{color:var(--ok,#1a7f37)}#kcApps .bad{color:var(--danger,#d93025)}
-#kcApps .tl{margin:8px 0 0;padding-left:18px;font-size:13px;max-height:160px;overflow:auto}
+#kcApps .tl{margin:8px 0 0;padding-left:18px;font-size:14px;max-height:160px;overflow:auto}
 #kcApps .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 #kcApps .b2{border:1px solid var(--line,#ddd);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;background:var(--panel,#fff);color:inherit}
 #kcApps .b2.main{background:var(--z-gold,#cda650)!important;color:#14110a!important;border-color:transparent!important;font-weight:600}
@@ -247,7 +244,7 @@
 #kcApps .chk{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:12px}
 #kcApps .err{color:var(--danger,#d93025);font-size:14px;min-height:18px;margin-top:8px}
 #kcApps .presets{display:flex;flex-wrap:wrap;gap:6px}
-#kcApps .presets button{border:1px solid var(--line,#ddd);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;background:var(--bg,#fafafa);color:inherit}
+#kcApps .presets button{border:1px solid var(--line,#ddd);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;background:var(--bg,#fafafa);color:inherit}
 #appsNav{display:flex!important}`;
   document.head.appendChild(css);
   const GUIDES = [["Zapier MCP", "https://mcp.zapier.com/", "9,000+ apps. Get your server address at mcp.zapier.com."], ["Composio", "https://", "1,000+ toolkits. Copy your MCP URL from the Composio dashboard."], ["Pipedream", "https://", "3,000+ apps. Copy your MCP URL from Pipedream."], ["My own server", "https://", "Any MCP server that speaks Streamable HTTP."]];
@@ -257,21 +254,24 @@
     el.id = "kcApps";
     el.hidden = true;
     el.setAttribute("role", "dialog");
-    el.innerHTML = `<div class="ph"><button class="ib" data-a="back" aria-label="${tr("Back")}">\u2039</button><b>${tr("Connected apps")}</b><button class="ib" data-a="close" aria-label="${tr("Close")}">\xD7</button></div><div class="pb"></div>`;
+    el.innerHTML = `<div class="ph"><button class="ib" data-a="back" aria-label="${tr("Back")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>${tr("Connected apps")}</b><button class="ib" data-a="close" aria-label="${tr("Close")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="pb"></div>`;
     document.body.appendChild(el);
     el.addEventListener("click", onClick);
   }
+  function back(on) {
+    el.querySelector('[data-a="back"]').hidden = !on;
+  }
   function home() {
-    el.querySelector('[data-a="back"]').style.visibility = "hidden";
+    back(false);
     const A = list();
-    el.querySelector(".pb").innerHTML = `<div class="note">${tr("Connect KC to your apps through MCP, the standard used by Zapier (9,000+ apps), Pipedream and Composio. Chat can then use them; anything that changes data asks you first.")}</div>
-    <button class="b2 main" data-a="new" style="width:100%">+ ${tr("Connect an app")}</button><div style="height:12px"></div>` + (A.length ? A.map((a) => `<div class="ap"><b>${E(a.name)}</b><small>${E(a.url)}${a.relay ? " \xB7 " + tr("through my relay") : ""}</small>
+    el.querySelector(".pb").innerHTML = `<div class="note">${tr("Connect an app and KC can use it in your chats. Anything that changes your data asks you first.")}</div>
+    <button class="b2 main" data-a="new">+ ${tr("Connect an app")}</button><div style="height:16px"></div>` + (A.length ? A.map((a) => `<div class="ap"><b>${E(a.name)}</b><small>${E(a.url)}${a.relay ? " \xB7 " + tr("through my relay") : ""}</small>
       <small class="${a.ok ? "ok" : "bad"}">${a.ok ? "\u2713 " + tr("Connected") + " \xB7 " + (a.tools || []).length + " " + tr("tools") : a.err ? "\u2717 " + E(a.err) : tr("Not connected yet")}</small>
       ${a.ok && (a.tools || []).length ? `<ul class="tl">${a.tools.slice(0, 30).map((t) => `<li><b style="display:inline">${E(t.name)}</b>${t.ro ? " \xB7 " + tr("read-only") : ""} \u2014 ${E(t.description.slice(0, 90))}</li>`).join("")}</ul>` : ""}
-      <div class="row"><button class="b2" data-test="${a.id}">${a.ok ? tr("Refresh") : tr("Connect")}</button><button class="b2" data-tog="${a.id}">${a.on === false ? tr("Turn on in chat") : tr("Turn off in chat")}</button><button class="b2 danger" data-del="${a.id}">${tr("Remove")}</button></div></div>`).join("") : `<p style="color:var(--muted);text-align:center;margin:24px 8px;line-height:1.5">${tr('Example: connect Zapier MCP, then ask "add a row to my Google Sheet" or "find my last email from Ravi".')}</p>`);
+      <div class="row"><button class="b2" data-test="${a.id}">${a.ok ? tr("Refresh") : tr("Connect")}</button><button class="b2" data-tog="${a.id}">${a.on === false ? tr("Turn on in chat") : tr("Turn off in chat")}</button><button class="b2 danger" data-del="${a.id}">${tr("Remove")}</button></div></div>`).join("") : `<p style="color:var(--muted);margin:0;line-height:1.5">${tr("For example, connect Zapier and ask KC to add a row to your Google Sheet.")}</p>`);
   }
   function form() {
-    el.querySelector('[data-a="back"]').style.visibility = "visible";
+    back(true);
     el.querySelector(".pb").innerHTML = `<div class="presets">${GUIDES.map(([n, u, h], i) => `<button type="button" data-g="${i}">${E(n)}</button>`).join("")}</div><p class="note" id="apHint" style="margin-top:10px">${tr("Pick one above, or paste any MCP server address.")}</p>
     <label for="apName">${tr("Name")}</label><input type="text" id="apName" maxlength="40" placeholder="Zapier">
     <label for="apUrl">${tr("MCP server address")}</label><input type="url" id="apUrl" placeholder="https://\u2026/mcp" autocapitalize="off" spellcheck="false">

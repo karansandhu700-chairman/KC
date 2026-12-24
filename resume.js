@@ -219,27 +219,27 @@ async function aiTailor(R,jd){
 /* ---------- UI ---------- */
 const css=document.createElement("style");
 css.textContent=`
-#kcResume .bd{overflow-y:auto;padding:0 14px 28px}
-.rs-tabs{display:flex;gap:6px;position:sticky;top:0;z-index:2;background:var(--bg,#fff);padding:8px 0 10px}
-.rs-tabs button{flex:1;border:1px solid var(--line,#e3e3e8);background:transparent;color:inherit;border-radius:999px;padding:9px 4px;font-family:inherit;font-weight:600;font-size:13px;line-height:1;white-space:nowrap}
-.rs-tabs button.on{background:var(--ink,#111);color:var(--bg,#fff);border-color:transparent}
-.rs-card{border:1px solid var(--line,#e3e3e8);border-radius:14px;padding:12px;margin:10px 0}
-.rs-card h4{margin:0 0 8px;font-size:14px}
-.rs-f{width:100%;box-sizing:border-box;border:1px solid var(--line,#ddd);border-radius:10px;padding:9px 10px;margin:4px 0;font-family:inherit;font-size:15px;line-height:1.35;background:transparent;color:inherit}
+#kcResume .bd{overflow-y:auto}
+.rs-tabs{display:flex;gap:4px;position:sticky;top:-8px;z-index:2;margin:0 0 12px;padding:8px 0;background:var(--sheet,var(--bg,#fff))}
+.rs-tabs button{flex:1 1 auto;min-width:0;min-height:44px;border:0;background:transparent;color:var(--muted,#666);border-radius:999px;padding:0 8px;font-family:inherit;font-weight:500;font-size:14px;line-height:1.2}
+.rs-tabs button.on{background:var(--hover,#eee);color:var(--text,#111);font-weight:600}
+.rs-card{border:1px solid var(--line,#e3e3e8);border-radius:12px;padding:16px;margin:0 0 12px;background:var(--panel,transparent)}
+.rs-card h4{margin:0 0 8px;font-size:16px;font-weight:600}
+.rs-f{width:100%;box-sizing:border-box;border:1px solid var(--line,#ddd);border-radius:12px;min-height:44px;padding:9px 12px;margin:4px 0;font-family:inherit;font-size:16px;line-height:1.35;background:transparent;color:inherit}
 textarea.rs-f{min-height:70px;resize:vertical}
 .rs-2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .rs-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
-.rs-chip{border:1px solid var(--line,#ddd);background:transparent;color:inherit;border-radius:999px;padding:7px 12px;font-family:inherit;font-weight:600;font-size:13px}
+.rs-chip{min-height:44px;border:1px solid var(--line,#ddd);background:transparent;color:inherit;border-radius:999px;padding:0 16px;font-family:inherit;font-weight:600;font-size:14px}
 .rs-chip.on{border-color:var(--accent,#2b59c3);box-shadow:0 0 0 1.5px var(--accent,#2b59c3) inset}
 .rs-sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent}
-.rs-sw.on{border-color:var(--ink,#111)}
-.rs-pages img{width:100%;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.14);margin:10px 0;display:block;background:#fff}
-.rs-note{font-size:12px;opacity:.7;margin:6px 0}
-.rs-score{font-family:inherit;font-weight:800;font-size:40px;line-height:1}
+.rs-sw.on{border-color:var(--text,#111)}
+.rs-pages img{width:100%;border-radius:8px;box-shadow:0 2px 14px rgba(0,0,0,.14);margin:10px 0;display:block;background:#fff}
+.rs-note{font-size:14px;line-height:1.45;color:var(--muted,#666);margin:4px 0 8px}
+.rs-score{font-family:inherit;font-weight:600;font-size:40px;line-height:1}
 .rs-k{display:inline-block;border-radius:999px;padding:4px 9px;margin:3px;font-size:12px;background:rgba(16,163,74,.12)}
 .rs-k.miss{background:rgba(220,38,38,.1)}
 .rs-job{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.rs-x{border:0;background:transparent;color:inherit;opacity:.6;font-size:18px}`;
+.rs-x{width:44px;height:44px;border:0;background:transparent;color:inherit;opacity:.7;font-size:18px}`;
 document.head.appendChild(css);
 
 const sheet=document.createElement("div"); sheet.className="sheet"; sheet.id="kcResume"; sheet.setAttribute("data-size","full");
@@ -251,7 +251,7 @@ const bd=q(".bd",sheet);
 const F=(k,ph,o={})=>o.area?`<textarea class="rs-f" data-k="${k}" placeholder="${esc(tr(ph))}">${esc(o.v!==undefined?o.v:D.r[k])}</textarea>`:`<input class="rs-f" data-k="${k}" placeholder="${esc(tr(ph))}" value="${esc(o.v!==undefined?o.v:D.r[k])}"${o.type?` type="${o.type}"`:""}>`;
 function viewEdit(){
   const R=D.r;
-  return `<div class="rs-card"><h4>✨ ${tr("Start from your old CV")}</h4><p class="rs-note">${tr("Paste your old CV, LinkedIn About and jobs, or just write about yourself in any language. KC fills everything in.")}</p>
+  return `<div class="rs-card"><h4>${tr("Start from your old CV")}</h4><p class="rs-note">${tr("Paste your old CV, LinkedIn About and jobs, or just write about yourself in any language. KC fills everything in.")}</p>
     <textarea class="rs-f" id="rsSrc" placeholder="${esc(tr("Paste here"))}"></textarea><div class="rs-row"><button class="btn" data-act="fill">${busy?tr("Working…"):tr("Fill my resume")}</button></div></div>
   <div class="rs-card"><h4>${tr("About you")}</h4>${F("name","Full name")}${F("title","Job title, for example Sales Manager")}<div class="rs-2">${F("email","Email",{type:"email"})}${F("phone","Phone",{type:"tel"})}</div>${F("location","City, country")}${F("links","Links, one per line (LinkedIn, portfolio)",{area:1})}</div>
   <div class="rs-card"><h4>${tr("Summary")}</h4>${F("summary","2–3 sentences: who you are and what you're best at",{area:1})}</div>
@@ -274,7 +274,7 @@ function viewEdit(){
 }
 function viewPreview(){
   const pro=isPro();
-  return `<div class="rs-card"><h4>${tr("Design")}</h4><div class="rs-row">${TPLS.map(t=>`<button class="rs-chip${D.tpl===t.id?" on":""}" data-tpl="${t.id}">${tr(t.name)}${!t.free&&!pro?" 🔒":""}</button>`).join("")}</div>
+  return `<div class="rs-card"><h4>${tr("Design")}</h4><div class="rs-row">${TPLS.map(t=>`<button class="rs-chip${D.tpl===t.id?" on":""}" data-tpl="${t.id}">${tr(t.name)}${!t.free&&!pro?" (Pro)":""}</button>`).join("")}</div>
     <div class="rs-row">${ACCENTS.map(a=>`<button class="rs-sw${D.accent===a?" on":""}" data-accent="${a}" style="background:${a}" aria-label="Colour"></button>`).join("")}</div>
     ${!pro?`<p class="rs-note">${tr("Classic is free. Modern, Executive, Compact and Bold come with Pro.")}</p>`:""}</div>
   <div class="rs-row"><button class="btn" data-act="pdf">${tr("Download PDF")}</button><button class="btn ghost" data-act="docx">${tr("Download Word")}</button></div>
@@ -288,7 +288,7 @@ function viewMatch(){
   ${m?`<div class="rs-card"><div class="rs-score">${m.score}%</div><p class="rs-note">${tr("of the job ad's key words are in your resume")}</p>
     ${m.hit.length?`<div><b>${tr("Already there")}</b><br>${m.hit.map(k=>`<span class="rs-k">${esc(k)}</span>`).join("")}</div>`:""}
     ${m.miss.length?`<div style="margin-top:8px"><b>${tr("Missing")}</b><br>${m.miss.map(k=>`<span class="rs-k miss">${esc(k)}</span>`).join("")}</div><p class="rs-note">${tr("Add only the ones that are true for you.")}</p>`:""}
-    <div class="rs-row"><button class="btn" data-act="tailor">${busy?tr("Working…"):tr("Tailor my resume to this job")}${isPro()?"":" 🔒"}</button></div>
+    <div class="rs-row"><button class="btn" data-act="tailor">${busy?tr("Working…"):tr("Tailor my resume to this job")}${isPro()?"":" (Pro)"}</button></div>
     <p class="rs-note">${tr("Tailoring rewrites your title, summary and bullets in the job's words. It never adds jobs, dates or skills you don't have.")}</p></div>`:""}`;
 }
 function viewJobs(){

@@ -183,8 +183,8 @@ const css=document.createElement("style");
 css.textContent=`html[dir=rtl] .srow>svg:last-child,html[dir=rtl] .srow>svg:last-of-type{transform:scaleX(-1)}
 html[dir=rtl] #thread .msg .b{unicode-bidi:plaintext;text-align:start}
 .kc-langbar{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px auto 14px}
-.kc-anylang{margin:0;font-size:13.5px;color:var(--muted,#777);text-align:center;line-height:1.4}
-.kc-langbtn{position:relative;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line,#ddd);border-radius:999px;font-size:13.5px;cursor:pointer;color:inherit;background:var(--bg,transparent)}
+.kc-anylang{margin:0;font-size:14px;color:var(--muted,#777);text-align:center;line-height:1.4}
+.kc-langbtn{position:relative;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line,#ddd);border-radius:999px;font-size:14px;cursor:pointer;color:inherit;background:var(--bg,transparent)}
 .kc-langbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .kc-langbtn:focus-within{outline:2px solid var(--accent,#2563eb);outline-offset:2px}`;
 document.head.appendChild(css);

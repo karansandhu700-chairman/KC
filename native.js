@@ -30,9 +30,9 @@ const apps=[
 ];
 const panel=mk("div","sheet");panel.id="kcNativeDiscover";
 const card=mk("div","card"),head=mk("div","hd"),title=mk("b","","Discover");
-const x=btn("×",()=>panel.classList.remove("show"));x.className="iconbtn";x.setAttribute("aria-label","Close discovery");
+const x=btn("×",()=>panel.classList.remove("show"));x.className="iconbtn";x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';x.setAttribute("aria-label","Close discovery");
 head.append(title,x);const body=mk("div","bd"), search=mk("input");search.type="search";search.placeholder="Search skills and connections";search.setAttribute("aria-label","Search skills and connections");
-const tabs=mk("div","seg"),rows=mk("div","kc-native-directory"),note=mk("p","hint","Skills enhance instructions; they do not grant access to external services. Connections require separate configuration.");
+const tabs=mk("div","seg"),rows=mk("div","kc-native-directory"),note=mk("p","hint","A skill is a set of instructions. It does not connect KC to another service.");
 const importBtn=btn("Manage imported skills",()=>{panel.classList.remove("show");openSettingsPage("plugins")});importBtn.className="kc-native-action";
 let tab="Featured";
 function row(icon,name,desc,action,fn){
@@ -79,7 +79,7 @@ if(attach)attach.onclick=()=>popMenu([
 const camera=mk("input");camera.type="file";camera.accept="image/*";camera.setAttribute("capture","environment");camera.hidden=true;document.body.append(camera);camera.onchange=()=>{addFiles([...camera.files]);camera.value=""};
 // Test up to three configured chat-capable models, using the same provider functions and stats as chat.
 const section=mk("section");section.id="kcNativeHealth";
-section.append(mk("b","","Measured model health"),mk("p","","Run a short live request for up to 3 configured chat models. Tests may consume API credits. Counts above show configuration, not live availability."));
+section.append(mk("b","","Test your models"),mk("p","","Sends one short question to up to 3 of your models. With your own key this can use a little credit."));
 const actions=mk("div","kc-health-actions"),out=mk("output");out.setAttribute("aria-live","polite");
 let controller=null;
 const test=btn("Test 3 models",async()=>{
@@ -117,9 +117,9 @@ q("#routeSummary")?.after(section);
 const security=q('#settings [data-page="security"]');
 if(security){
  const wrap=mk("section","kc-v28-section"), label=mk("label"), check=mk("input");check.type="checkbox";check.id="kcSessionCredentials";
- label.append(check,document.createTextNode(" Keep chat credentials only for this session"));
- const detail=mk("p","","When enabled, chat provider keys, relay tokens and Workspace GitHub tokens are omitted from future saves. You must re-enter them after reloading. This does not encrypt existing data or change connector storage.");
- check.onchange=async()=>{if(check.checked&&!confirm("Stop saving chat provider, relay and Workspace GitHub credentials? You will need to enter them again after reloading.")){check.checked=false;return}S.sessionCredentials=check.checked;await flush();};
+ label.className="srow";{const n=mk("span");n.append(document.createTextNode("Don't save my keys"));label.append(n,check);}
+ const detail=mk("p","","AI keys, relay tokens and GitHub tokens are kept only until you close KC, and you type them again next time. Keys saved in connected apps stay as they are.");
+ check.onchange=async()=>{if(check.checked&&!confirm("Stop saving your AI keys, relay tokens and GitHub tokens? You will type them again each time you open KC.")){check.checked=false;return}S.sessionCredentials=check.checked;await flush();};
  const refresh=()=>{check.checked=!!S.sessionCredentials};new MutationObserver(refresh).observe(q("#settings"),{attributes:true,attributeFilter:["data-page","class"]});
  wrap.append(label,detail);security.append(wrap);
 }
@@ -135,9 +135,9 @@ theme();new MutationObserver(theme).observe(document.documentElement,{attributes
  const button=(text,cls,fn)=>{const b=make("button",cls,text);b.type="button";b.addEventListener("click",fn);return b};
  const sheet=make("section","sheet");sheet.id="kcResourceCentre";sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");sheet.setAttribute("aria-labelledby","kcResourceTitle");
  const card=make("div","card kc-resource-card"),header=make("div","hd"),heading=make("h2","", "Skills & Resources");
- heading.id="kcResourceTitle";const close=button("×","iconbtn",()=>sheet.classList.remove("show"));close.setAttribute("aria-label","Close Skills & Resources");
+ heading.id="kcResourceTitle";const close=button("","iconbtn",()=>sheet.classList.remove("show"));close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';close.setAttribute("aria-label","Close Skills & Resources");
  header.append(heading,close);
- const body=make("div","bd"),intro=make("p","hint","Every skill, tool and link KC holds: its own skill library, the skills.sh listing and the lists you chose. Add to KC puts a skill\u2019s instructions into your chats (text only, nothing is run), and the licence is shown first. Install counts are popularity, not safety; \u201cno audit result\u201d means nobody has checked.");
+ const body=make("div","bd"),intro=make("p","hint","Add a skill and KC follows its instructions in your chats. It is text only, nothing is run. Install counts show popularity, not safety. \u201cNo audit result\u201d means nobody has checked that skill.");
  const search=make("input","field");search.type="search";search.placeholder="Search skills, tools and resources";search.setAttribute("aria-label","Search skills and resources");
  const controls=make("div","kc-resource-controls"),category=make("select","field");category.setAttribute("aria-label","Filter by category");
  const order=make("select","field");order.setAttribute("aria-label","Order results");
@@ -236,7 +236,7 @@ theme();new MutationObserver(theme).observe(document.documentElement,{attributes
    return (b.installs||0)-(a.installs||0);
   });
   const CAP=60,shown=filtered.slice(0,CAP);
-  status.textContent=(filtered.length>CAP?"Showing "+CAP+" of "+filtered.length:filtered.length+" resources")+" · local catalogue · no automatic downloads";
+  status.textContent=(filtered.length>CAP?"Showing "+CAP+" of "+filtered.length:filtered.length+" skills and links");
   if(!filtered.length){list.append(make("p","hint","No matching resources."));return}
   for(const item of shown){
    const article=make("article","kc-resource-item"),top=make("div","kc-resource-top"),name=make("b","",item.name),tag=make("span","kc-resource-tag",item.kind==="skill"?"Skill":item.kind==="directory"?"Directory":"Software");
@@ -304,7 +304,7 @@ theme();new MutationObserver(theme).observe(document.documentElement,{attributes
  category.addEventListener("change",render);order.addEventListener("change",render);search.addEventListener("input",render);
  /* Paste any GitHub link: every SKILL.md in it is added to KC (licence shown first). A list with no
     skills (an "awesome" list) has the links in its README added to Links instead, kept on this phone. */
- const ghRow=make("div","kc-gh-row"),ghIn=make("input","field");ghIn.type="url";ghIn.placeholder="Paste a GitHub link to add everything in it";ghIn.setAttribute("aria-label","GitHub link to add");
+ const ghRow=make("div","kc-gh-row"),ghIn=make("input","field");ghIn.type="url";ghIn.placeholder="Paste a GitHub link";ghIn.setAttribute("aria-label","GitHub link to add");
  const USERLISTS="keychat.user-lists.v1";
  const readLists=()=>{try{return JSON.parse(localStorage.getItem(USERLISTS)||"[]")}catch(_){return []}};
  function addListItems(arr){const have=new Set(items.map(x=>x.id));for(const it of arr)if(!have.has(it.id)&&safeUrl(it.repository)){items.push(it);have.add(it.id)}}

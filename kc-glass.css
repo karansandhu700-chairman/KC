@@ -1,8 +1,7 @@
 /* KC Glass — KC's own visual language (Dec 2026).
    A slow, living light (indigo, teal, saffron) moves behind translucent "glass" controls.
    This file only changes how KC looks; remove its <link> to go back to the previous design. */
-@font-face{font-family:"Bricolage Grotesque";src:url("fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"Bricolage Grotesque";src:url("fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url("fonts/bricolage-grotesque-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
 :root{
   --kc-mist:#eef1f6; --kc-ink:#151823; --kc-muted:#5e6472;
   --kc-indigo:#3d4fd6; --kc-teal:#22a699; --kc-saffron:#f2a93b;
@@ -56,7 +55,7 @@ body:not(.kc-home)::before{opacity:.55}
 .empty .kc-home-orb{width:108px;height:108px;margin-bottom:14px}
 @media (prefers-reduced-motion:no-preference){ .empty .kc-home-orb{animation:kcBreathe 5.5s ease-in-out infinite} }
 @keyframes kcBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-.empty .hello h1{font:700 clamp(30px,8.6vw,44px)/1.04 var(--kc-display)!important;letter-spacing:-.035em!important;text-align:center;margin:0 0 6px!important;color:var(--kc-ink)}
+.empty .hello h1{font:500 clamp(30px,8.6vw,44px)/1.04 var(--kc-display)!important;letter-spacing:-.035em!important;text-align:center;margin:0 0 6px!important;color:var(--kc-ink)}
 .empty .kc-sub{color:var(--kc-muted);font-size:16px;margin:0 0 26px;text-align:center}
 .empty .kc-anylang,.empty .status-note,.empty .kc-agent-entry{display:none!important}
 .empty .kc-langbar{order:5;margin-top:22px!important}
@@ -64,16 +63,15 @@ body:not(.kc-home)::before{opacity:.55}
 .empty .sugg{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;width:100%;max-width:420px}
 
 /* ---------- conversation ---------- */
-.msg.user .b{background:var(--kc-glass-strong)!important;border:1px solid var(--kc-edge)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);box-shadow:0 2px 10px rgba(36,44,92,.08);border-radius:22px 22px 6px 22px!important}
+.msg.user .b{background:var(--kc-glass-strong)!important;border:1px solid var(--kc-edge)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);box-shadow:0 2px 10px rgba(36,44,92,.08);border-radius:20px 20px 8px 20px!important}
 .msg.ai .meta{display:none!important}
 .msg.ai.kc-showmeta .meta{display:flex!important}
-.msg .acts button{border-radius:10px!important}
 .msg .acts button[data-kcinfo][aria-pressed="true"]{background:var(--kc-glass-strong)!important}
 
 /* ---------- message box: floating glass capsule ---------- */
 html:is([data-bg],:not([data-bg])) body .composer{background:transparent!important}
 html:is([data-bg],:not([data-bg])) body .composer .box{background:var(--kc-glass)!important;border:1px solid var(--kc-edge)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);
-  box-shadow:var(--kc-shadow),0 1px 0 var(--kc-edge) inset!important;border-radius:28px!important;transition:box-shadow .25s ease}
+  box-shadow:var(--kc-shadow),0 1px 0 var(--kc-edge) inset!important;border-radius:20px!important;transition:box-shadow .25s ease}
 html:is([data-bg],:not([data-bg])) body .composer .box:focus-within{box-shadow:var(--kc-shadow),0 0 0 3px color-mix(in srgb,var(--kc-indigo) 22%,transparent)!important}
 .composer .round{background:transparent!important}
 #voiceBtn,#sendBtn:not([disabled]){position:relative;overflow:hidden;border:0!important;color:#fff!important;
@@ -84,22 +82,22 @@ html:is([data-bg],:not([data-bg])) body .composer .box:focus-within{box-shadow:v
 @property --kc-a{syntax:"<angle>";initial-value:210deg;inherits:false}
 @media (prefers-reduced-motion:no-preference){ #voiceBtn,#sendBtn:not([disabled]){animation:kcSpin 9s linear infinite} }
 @keyframes kcSpin{to{--kc-a:570deg}}
-.composer .fine{font-size:11px!important;opacity:.7}
+.composer .fine{font-size:12px!important;opacity:.7}
 
 /* ---------- sidebar ---------- */
 .side{background:var(--kc-glass-strong)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);border-right:1px solid var(--kc-edge)!important}
 .side .top .brand,.side .top .sidetitle{display:none!important}
 .side .top{gap:8px}
-.kc-sidenew{flex:1;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;border:1px solid var(--kc-edge);background:var(--kc-glass);font:600 15px/1 inherit;color:var(--kc-ink);box-shadow:var(--kc-shadow)}
+.kc-sidenew{flex:1;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;border:1px solid var(--kc-edge);background:var(--kc-glass);font:600 16px/1 inherit;color:var(--kc-ink);box-shadow:var(--kc-shadow)}
 .kc-sidenew .kc-orb{width:30px;height:30px}
 .side .snav .navitem{border-radius:12px!important}
 #quickSettings{display:none!important}
-#archiveView{font-size:13px!important;color:var(--kc-muted)!important;padding:6px 12px!important}
+#archiveView{font-size:14px!important;color:var(--kc-muted)!important;padding:6px 12px!important}
 .side .sfoot .newpill,.side .sfoot .avatar{display:none!important}
-.kc-profile{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:16px;border:1px solid var(--kc-edge);background:var(--kc-glass);text-align:left;color:var(--kc-ink)}
-.kc-profile .kc-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 var(--kc-display);color:#fff;background:linear-gradient(135deg,var(--kc-indigo),var(--kc-teal));flex:none}
-.kc-profile span{flex:1;min-width:0}.kc-profile b{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}/* no clipping here: an iPhone once drew only the top half of this line. A long email wraps instead */
-.kc-profile small{display:block;color:var(--kc-muted);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.kc-profile{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:12px;border:1px solid var(--kc-edge);background:var(--kc-glass);text-align:left;color:var(--kc-ink)}
+.kc-profile .kc-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600;line-height:1;color:#fff;background:linear-gradient(135deg,var(--kc-indigo),var(--kc-teal));flex:none}
+.kc-profile span{flex:1;min-width:0}.kc-profile b{display:block;font-size:16px;line-height:1.35;overflow-wrap:anywhere}/* no clipping here: an iPhone once drew only the top half of this line. A long email wraps instead */
+.kc-profile small{display:block;color:var(--kc-muted);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .kc-profile svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;opacity:.7}
 .scrim{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 
@@ -133,7 +131,7 @@ html:is([data-bg],:not([data-bg])) body #agent #aHomeV{background-color:var(--kc
 html:is([data-bg],:not([data-bg])) body #agent .ahempty,html:is([data-bg],:not([data-bg])) body #agent .acomp{background:transparent!important}
 html:is([data-bg],:not([data-bg])) body #agent .apill{background:var(--kc-glass)!important;border:1px solid var(--kc-edge)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);box-shadow:var(--kc-shadow)!important}
 html:is([data-bg],:not([data-bg])) body #agent .apill:focus-within{box-shadow:var(--kc-shadow),0 0 0 3px color-mix(in srgb,var(--kc-indigo) 22%,transparent)!important}
-html:is([data-bg],:not([data-bg])) body #agent .kc-starters button{background:var(--kc-glass)!important;border:1px solid var(--kc-edge)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 4px 14px rgba(36,44,92,.07);border-radius:18px!important;color:var(--kc-ink)!important}
+html:is([data-bg],:not([data-bg])) body #agent .kc-starters button{background:var(--kc-glass)!important;border:1px solid var(--kc-edge)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 4px 14px rgba(36,44,92,.07);border-radius:20px!important;color:var(--kc-ink)!important}
 html:is([data-bg],:not([data-bg])) body #agent .kc-starters button:active{transform:scale(.98)}
 #agent .asend:not([disabled]){position:relative;overflow:hidden;border:0!important;color:#fff!important;
   background:conic-gradient(from var(--kc-a,210deg),var(--kc-indigo),var(--kc-teal),var(--kc-saffron),var(--kc-indigo))!important;
@@ -144,24 +142,24 @@ html:is([data-bg],:not([data-bg])) body #agent .kc-starters button:active{transf
 html:is([data-bg],:not([data-bg])) body #agent #aLive{background:color-mix(in srgb,#fff 50%,transparent)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);border-top:1px solid var(--kc-edge)!important}
 
 /* ---------- + menu, errors and the busy card in glass ---------- */
-html body .popm{background:var(--kc-glass-strong)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);border:1px solid var(--kc-edge)!important;box-shadow:0 18px 50px rgba(36,44,92,.18),0 1px 0 rgba(255,255,255,.8) inset!important;border-radius:22px!important;padding:6px!important;color:var(--kc-ink)}
-html body .popm button{border-radius:16px!important;color:var(--kc-ink)!important}
+html body .popm{background:var(--kc-glass-strong)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);border:1px solid var(--kc-edge)!important;box-shadow:0 18px 50px rgba(36,44,92,.18),0 1px 0 rgba(255,255,255,.8) inset!important;border-radius:20px!important;padding:6px!important;color:var(--kc-ink)}
+html body .popm button{border-radius:12px!important;color:var(--kc-ink)!important}
 html body .popm button b{font-weight:600}
 html body .popm button small{color:var(--kc-muted)!important}
 html body .popm button:active{background:color-mix(in srgb,var(--kc-indigo) 9%,transparent)!important}
 html body .popm button.on{background:color-mix(in srgb,var(--kc-indigo) 10%,transparent)!important}
-html body .popm button.on b::after{content:"  On"!important;font-size:11.5px;font-weight:600;color:var(--kc-indigo);padding-left:6px}
-html body .msg .err.kc-err,html body .msg .err{color:var(--kc-ink)!important;border:1px solid color-mix(in srgb,var(--kc-saffron) 45%,transparent)!important;background:color-mix(in srgb,var(--kc-saffron) 12%,var(--kc-glass-strong))!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);border-radius:18px!important;padding:12px 14px!important;font-size:15px!important;line-height:1.5}
-.kc-errd{margin-top:6px;font-size:12.5px;color:var(--kc-muted);word-break:break-word}
-.kc-errd summary{cursor:pointer;color:var(--kc-muted);font-size:12.5px;list-style:none}
+html body .popm button.on b::after{content:""!important;display:inline-block;width:6px;height:11px;margin-inline-start:10px;border:solid var(--kd-mark);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+html body .msg .err.kc-err,html body .msg .err{color:var(--kc-ink)!important;border:1px solid color-mix(in srgb,var(--kc-saffron) 45%,transparent)!important;background:color-mix(in srgb,var(--kc-saffron) 12%,var(--kc-glass-strong))!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);border-radius:20px!important;padding:12px 14px!important;font-size:16px!important;line-height:1.5}
+.kc-errd{margin-top:6px;font-size:14px;color:var(--kc-muted);word-break:break-word}
+.kc-errd summary{cursor:pointer;color:var(--kc-muted);font-size:14px;list-style:none}
 .kc-errd summary::-webkit-details-marker{display:none}
 .kc-errd summary::after{content:" ›"}
 .kc-errd[open] summary{margin-bottom:4px}
-html body .msg .fixit{background:var(--kc-glass)!important;border:1px solid var(--kc-edge)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);border-radius:18px!important;padding:12px 14px!important;display:flex;flex-wrap:wrap;gap:8px}
-html body .msg .fixit p{width:100%;margin:0 0 2px!important;color:var(--kc-ink)!important;font-size:14.5px!important}
+html body .msg .fixit{background:var(--kc-glass)!important;border:1px solid var(--kc-edge)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);border-radius:20px!important;padding:12px 14px!important;display:flex;flex-wrap:wrap;gap:8px}
+html body .msg .fixit p{width:100%;margin:0 0 2px!important;color:var(--kc-ink)!important;font-size:14px!important}
 html body .msg .fixit .btn{border-radius:999px!important;margin:0!important;background:rgba(255,255,255,.7)!important;color:var(--kc-ink)!important;border:1px solid var(--kc-edge)!important;padding:9px 15px!important;font-size:14px!important}
 html body .msg .fixit .btn[data-regen]{order:-1;background:var(--kc-indigo)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 6px 16px color-mix(in srgb,var(--kc-indigo) 35%,transparent)!important}
-html body .msg .fixit .btn[data-kcsignup]{order:-1;background:linear-gradient(100deg,#b8913f,#d6b46a 50%,#f0d48f)!important;color:#1a1408!important;font-weight:700!important;border-color:transparent!important;box-shadow:0 8px 22px -8px rgba(214,180,106,.6)!important;padding:10px 18px!important}
+html body .msg .fixit .btn[data-kcsignup]{order:-1;background:linear-gradient(100deg,#b8913f,#d6b46a 50%,#f0d48f)!important;color:#1a1408!important;font-weight:600!important;border-color:transparent!important;box-shadow:0 8px 22px -8px rgba(214,180,106,.6)!important;padding:10px 18px!important}
 html body .msg .aschat{display:inline-flex;align-items:center;margin:10px 0 2px;padding:8px 14px;border-radius:999px;background:var(--kc-glass);border:1px solid var(--kc-edge);-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);color:var(--kc-ink);font-size:14px;text-decoration:none}
 html body .msg .trail summary{color:var(--kc-muted)}
 html body .msg .fixit.kc-puter .btn[data-kcputer],html body .msg .btn.kc-puter-edit{background:var(--kc-indigo)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 6px 16px color-mix(in srgb,var(--kc-indigo) 35%,transparent)!important;border-radius:999px!important;padding:10px 18px!important}
@@ -170,13 +168,13 @@ html body .msg .btn.kc-puter-edit{margin:10px 0 2px;display:inline-flex}
 #aLive .lh .kc-pub,#preview .preview-controls .kc-pub{background:var(--kc-indigo)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:7px 14px!important;font-weight:600;box-shadow:0 4px 12px color-mix(in srgb,var(--kc-indigo) 30%,transparent)}
 .kc-pub-out{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:color-mix(in srgb,var(--kc-teal) 12%,rgba(255,255,255,.7));border-top:1px solid var(--kc-edge);font-size:14px;color:var(--kc-ink)}
 .kc-pub-out a{color:var(--kc-indigo);font-weight:600;word-break:break-all}
-.kc-pub-out button{border:1px solid var(--kc-edge);background:rgba(255,255,255,.8);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--kc-ink)}
+.kc-pub-out button{border:1px solid var(--kc-edge);background:rgba(255,255,255,.8);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--kc-ink)}
 /* Code chat: changes fold to one line; the code is one tap away */
 html body #aLog .adiff{background:var(--kc-glass)!important;border:1px solid var(--kc-edge)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur)}
 html body #aLog .adiff pre{display:none}
 html body #aLog .adiff.kc-open pre{display:block;background:var(--code,#f6f8fa)}
 html body #aLog .adiff .adh{cursor:pointer}
-html body #aLog .adiff .adh::after{content:"Show code \203A";margin-left:auto;font-size:12.5px;color:var(--kc-indigo);font-weight:600;white-space:nowrap;padding-left:8px}
+html body #aLog .adiff .adh::after{content:"Show code \203A";margin-left:auto;font-size:14px;color:var(--kc-indigo);font-weight:600;white-space:nowrap;padding-left:8px}
 html body #aLog .adiff.kc-open .adh::after{content:"Hide code"}
 html body #aLog .astep.kc-dup{display:none}
 html body #aLog .adiff .adh .ad,html body #aLog .adiff .adh .dl{display:none}
@@ -184,10 +182,10 @@ html body .msg .btn.kc-puter-edit[data-kcputer=image]{background:var(--kc-glass)
 /* Temporary chat */
 #kcTempBtn svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #kcTempBtn.on{background:var(--kc-ink)!important;color:#fff!important}
-#kcTempNote{margin:8px auto 0;max-width:min(92%,560px);text-align:center;font-size:13px;color:var(--kc-muted);background:var(--kc-glass);border:1px dashed color-mix(in srgb,var(--kc-ink) 30%,transparent);border-radius:999px;padding:7px 14px;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur)}
+#kcTempNote{margin:8px auto 0;max-width:min(92%,560px);text-align:center;font-size:14px;color:var(--kc-muted);background:var(--kc-glass);border:1px dashed color-mix(in srgb,var(--kc-ink) 30%,transparent);border-radius:999px;padding:7px 14px;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur)}
 
 .main>header .kc-hright{display:flex;align-items:center;gap:8px;justify-self:end}
-.msg .genvid{display:block;width:100%;max-width:420px;border-radius:18px;background:#000;margin:4px 0 8px;box-shadow:0 10px 30px rgba(20,24,40,.18)}
+.msg .genvid{display:block;width:100%;max-width:420px;border-radius:20px;background:#000;margin:4px 0 8px;box-shadow:0 10px 30px rgba(20,24,40,.18)}
 
 /* Small always-visible controls and list rows: no backdrop blur (same reason as --kc-blur above). Sheets and menus keep theirs. */
 .gbtn,.avatar,.task{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -316,11 +314,11 @@ html:not([data-light]){
   transition:transform var(--lx-dur) var(--lx-ease),border-color var(--lx-dur) var(--lx-ease),background var(--lx-dur) var(--lx-ease)}
 .lx-tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:radial-gradient(120% 70% at 0% 0%,color-mix(in srgb,var(--lx-gold) 10%,transparent),transparent 60%)}
-.lx-tile>i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;margin-bottom:8px;
+.lx-tile>i{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;margin-bottom:8px;
   background:color-mix(in srgb,var(--lx-gold) 14%,transparent);border:1px solid color-mix(in srgb,var(--lx-gold) 26%,transparent)}
 .lx-tile>i svg{width:18px;height:18px;fill:none;stroke:var(--lx-gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.lx-tile>b{font-size:15px;font-weight:650;letter-spacing:-.01em;line-height:1.25}
-.lx-tile>span{font-size:13px;line-height:1.4;color:var(--muted)}
+.lx-tile>b{font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+.lx-tile>span{font-size:14px;line-height:1.4;color:var(--muted)}
 button.lx-tile{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.lx-tile:active{transform:scale(.97)}
 @media (hover:hover){button.lx-tile:hover{border-color:var(--lx-edge-hi);background:var(--lx-glass-hi)}}
@@ -329,7 +327,7 @@ button.lx-tile:focus-visible{outline:2px solid var(--lx-gold);outline-offset:2px
 /* ---------- Code: empty state becomes a "start from" bento ---------- */
 html body #agent .ahempty{margin:7vh auto 0;max-width:520px;padding:0 4px;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}
 #agent .ahempty .kc-starters{display:grid;grid-template-columns:1fr 1fr;gap:var(--lx-gap);margin:18px 0 8px;max-width:none}
-#agent .ahempty .kc-starters>p{grid-column:1/-1;margin:0 0 2px;text-align:start;font-size:11.5px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--lx-gold)}
+#agent .ahempty .kc-starters>p{grid-column:1/-1;margin:0 0 2px;text-align:start;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--lx-gold)}
 #agent .ahempty .kc-starters>button.lx-tile{border-radius:var(--lx-r);padding:14px;white-space:normal;background:var(--lx-glass);border:1px solid var(--lx-edge);min-height:132px}
 #agent .ahempty .kc-starters>button.lx-tile:nth-of-type(1){grid-column:1/-1;min-height:112px}
 #agent .ahempty .kc-starters>button.lx-tile:nth-of-type(1)>span{max-width:34ch}
@@ -337,7 +335,7 @@ html body #agent .ahempty{margin:7vh auto 0;max-width:520px;padding:0 4px;font-s
 /* ---------- Settings: profile card + rounded glass groups ---------- */
 html body #settings .sgrp{border-radius:var(--lx-r)!important;overflow:hidden;margin:0 0 14px!important;
   background:var(--lx-glass)!important;border:1px solid var(--lx-edge)!important;box-shadow:var(--lx-shadow)!important}
-html body #settings .sgrp .srow .sic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;flex:none;
+html body #settings .sgrp .srow .sic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;flex:none;
   background:color-mix(in srgb,var(--lx-gold) 11%,transparent);border:1px solid color-mix(in srgb,var(--lx-gold) 18%,transparent)}
 html body #settings .sgrp .srow .sic svg{width:17px;height:17px}
 .lx-hero{display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 16px;padding:14px;border-radius:var(--lx-r);
@@ -346,12 +344,12 @@ html body #settings .sgrp .srow .sic svg{width:17px;height:17px}
 .lx-hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--lx-gold) 16%,transparent),transparent 60%)}
 .lx-hero:active{transform:scale(.985)}
 .lx-hero:focus-visible{outline:2px solid var(--lx-gold);outline-offset:2px}
-.lx-av{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:var(--lx-gold-grad);color:#1a1408;font-size:20px;font-weight:700;
+.lx-av{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:var(--lx-gold-grad);color:#1a1408;font-size:18px;font-weight:600;
   box-shadow:0 0 0 3px color-mix(in srgb,var(--lx-gold) 22%,transparent)}
 .lx-who{display:flex;flex-direction:column;min-width:0;flex:1}
-.lx-who b{font-size:17px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lx-who small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lx-badge{flex:none;font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.04em;padding:4px 9px;border-radius:999px;border:1px solid var(--lx-edge-hi);color:var(--muted)}
+.lx-who b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lx-who small{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lx-badge{flex:none;font-style:normal;font-size:12px;font-weight:600;letter-spacing:.04em;padding:4px 9px;border-radius:999px;border:1px solid var(--lx-edge-hi);color:var(--muted)}
 .lx-badge.pro{background:var(--lx-gold-grad);border-color:transparent;color:#1a1408}
 .lx-hero>svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html[dir=rtl] .lx-hero>svg{transform:scaleX(-1)}
@@ -367,11 +365,11 @@ html[dir=rtl] .lx-hero>svg{transform:scaleX(-1)}
 #plans .pw-plans button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px 14px 14px;border-radius:var(--lx-r)!important;
   background:var(--lx-glass)!important;border:1px solid var(--lx-edge)!important;color:var(--text)!important;box-shadow:var(--lx-shadow)!important;text-align:start;
   transition:transform var(--lx-dur) var(--lx-ease),border-color var(--lx-dur) var(--lx-ease)}
-#plans .pw-plans button span{font-size:13px;font-weight:600;color:var(--muted)}
-#plans .pw-plans button b{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:2px}
-#plans .pw-plans button small{font-size:12.5px;color:var(--muted);font-weight:500}
+#plans .pw-plans button span{font-size:14px;font-weight:600;color:var(--muted)}
+#plans .pw-plans button b{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:2px}
+#plans .pw-plans button small{font-size:14px;color:var(--muted);font-weight:500}
 #plans .pw-plans button.lift{transform:translateY(-6px)}
-#plans .pw-plans button i{position:absolute;top:-10px;inset-inline-end:12px;font-style:normal;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--lx-gold-grad);color:#1a1408}
+#plans .pw-plans button i{position:absolute;top:-10px;inset-inline-end:12px;font-style:normal;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--lx-gold-grad);color:#1a1408}
 #plans .pw-plans button.on{border-color:var(--lx-gold)!important;box-shadow:0 0 0 1px var(--lx-gold) inset,var(--lx-shadow)!important}
 #plans .pw-plans button.on::after{content:"";position:absolute;top:14px;inset-inline-end:14px;width:18px;height:18px;border-radius:50%;
   background:var(--lx-gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1408' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5 10 16l8-8'/%3E%3C/svg%3E") center/12px no-repeat}
@@ -383,7 +381,7 @@ html[dir=rtl] .lx-hero>svg{transform:scaleX(-1)}
 /* ---------- Help sheet: header + bento ---------- */
 #helpSheet .card{display:flex;flex-direction:column;max-height:88vh}
 #helpSheet .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 10px}
-#helpSheet .hd b{font-size:20px;font-weight:700;letter-spacing:-.01em}
+#helpSheet .hd b{font-size:18px;font-weight:600;letter-spacing:-.01em}
 #helpSheet .bd{padding:6px 16px calc(18px + env(safe-area-inset-bottom));overflow-y:auto}
 #helpSheet .lx-tile{min-height:124px}
 
@@ -394,12 +392,12 @@ html[dir=rtl] .lx-hero>svg{transform:scaleX(-1)}
   -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 20px 44px -18px rgba(0,0,0,.6);
   animation:lxToast .42s var(--lx-ease) both}
 #installBanner.lx-toast.hidden{display:none}
-#installBanner .lx-ic{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:var(--lx-gold-grad)}
+#installBanner .lx-ic{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:var(--lx-gold-grad)}
 #installBanner .lx-ic svg{width:18px;height:18px;fill:none;stroke:#1a1408;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #installBanner>span{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.3}
-#installBanner>span b{font-size:14.5px;font-weight:650}
-#installBanner>span small{font-size:12.5px;color:var(--muted)}
-#installBanner #installGo{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--z-gold,#c9a35c);color:#14110a;font:inherit;font-size:14.5px;font-weight:700}
+#installBanner>span b{font-size:14px;font-weight:600}
+#installBanner>span small{font-size:14px;color:var(--muted)}
+#installBanner #installGo{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--z-gold,#c9a35c);color:#14110a;font:inherit;font-size:14px;font-weight:600}
 #installBanner #installGo[hidden]{display:none}
 #installBanner #dismissInstall{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--lx-glass-hi);color:var(--muted)}
 #installBanner #dismissInstall svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}

@@ -12,7 +12,7 @@
   };
   let cam = null, facing = "environment", video = null, box = null, frames = 0;
   const css = document.createElement("style");
-  css.textContent = `#kcCamBox{position:fixed;z-index:10001;right:12px;top:calc(env(safe-area-inset-top,0px) + 70px);width:120px;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px #0005;background:#000}
+  css.textContent = `#kcCamBox{position:fixed;z-index:10001;right:12px;top:calc(env(safe-area-inset-top,0px) + 70px);width:120px;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px #0005;background:#000}
 #kcCamBox[hidden]{display:none!important}
 #kcCamBox video{display:block;width:100%;height:160px;object-fit:cover}
 #kcCamBox .cb{display:flex}#kcCamBox .cb button{flex:1;border:0;padding:6px 0;background:#111;color:#fff;font:inherit;font-size:12px}
@@ -23,6 +23,7 @@
 .kcCamBtn{border:1px solid currentColor;border-radius:999px;padding:6px 12px;background:none;color:inherit;font:inherit;font-size:14px;margin-left:6px}
 .kcCamBtn.on{background:#e8f0ff;color:#1d3fa8;border-color:#1d3fa8}`;
   document.head.appendChild(css);
+  const CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   function ui() {
     if (box) return;
     box = document.createElement("div");
@@ -44,7 +45,7 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = "kcCamBtn";
-      b.textContent = "\u{1F4F7} " + tr("Camera");
+      b.innerHTML = CAM + "<span>" + tr("Camera") + "</span>";
       b.addEventListener("click", (e) => {
         e.stopPropagation();
         cam ? stop() : start();
@@ -56,7 +57,7 @@
   function paint() {
     document.querySelectorAll(".kcCamBtn").forEach((b) => {
       b.classList.toggle("on", !!cam);
-      b.textContent = "\u{1F4F7} " + tr(cam ? "Camera on" : "Camera");
+      b.innerHTML = CAM + "<span>" + tr(cam ? "Camera on" : "Camera") + "</span>";
     });
     const full = document.getElementById("vfull"), big = !!(cam && full && full.classList.contains("show"));
     if (full) full.classList.toggle("kc-cam", big);

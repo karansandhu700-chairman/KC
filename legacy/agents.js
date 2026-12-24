@@ -304,36 +304,36 @@ After the last step:
 #kcAgents .bd{display:flex;flex-direction:column;gap:12px;overflow:auto}
 .kca-intro{color:var(--muted);font-size:14px;line-height:1.45;margin:0}
 .kca-list{display:flex;flex-direction:column;gap:8px}
-.kca-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);position:relative}
-.kca-av{flex:none;width:42px;height:42px;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
-.kca-tx{flex:1;min-width:0}.kca-tx b{display:block;font-size:15px}.kca-tx small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kca-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);position:relative}
+.kca-av{flex:none;width:42px;height:42px;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px}
+.kca-tx{flex:1;min-width:0}.kca-tx b{display:block;font-size:16px}.kca-tx small{display:block;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kca-acts{display:flex;gap:6px;flex:none;flex-wrap:wrap}
-.kca-acts button,.kca-btn{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:8px 11px;font-size:13px;font-weight:600}
+.kca-acts button,.kca-btn{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:8px 11px;font-size:14px;font-weight:600}
 .kca-acts .go,.kca-btn.pri{background:var(--accent,#3558d4);border-color:var(--accent,#3558d4);color:var(--accentText,#fff)}
 .kca-acts .auto{background:#6b2fe0;border-color:#6b2fe0;color:#fff}
-.kca-h{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 2px}
+.kca-h{font-size:14px;font-weight:600;color:var(--muted);margin:10px 0 2px}
 .kca-cats{display:flex;gap:6px;margin:0 0 4px}
-.kca-cats button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600}
+.kca-cats button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:20px;padding:6px 14px;font-size:14px;font-weight:600}
 .kca-cats button.on{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
 .kca-tpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .kca-tpl button{text-align:start;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 12px}
 .kca-tpl b{display:block;font-size:14px}.kca-tpl small{color:var(--muted);font-size:12px}
 .kca-form{display:flex;flex-direction:column;gap:8px}
-.kca-form label{font-size:13px;font-weight:600}
-.kca-form input,.kca-form textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:10px 12px;font:inherit;font-size:16px}
+.kca-form label{font-size:14px;font-weight:600}
+.kca-form input,.kca-form textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);padding:10px 12px;font:inherit;font-size:16px}
 .kca-form textarea{min-height:120px;resize:vertical}
 .kca-row{display:flex;gap:8px;flex-wrap:wrap}
 .kca-run-input{display:flex;gap:8px;margin-top:4px}
-.kca-run-input input{flex:1;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:10px 12px;font:inherit;font-size:16px}
+.kca-run-input input{flex:1;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);padding:10px 12px;font:inherit;font-size:16px}
 .kca-run-input button{flex:none}
-.kca-task{margin:4px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-size:13px;background:var(--panel)}
+.kca-task{margin:4px 0;padding:8px 12px;border-radius:12px;border:1px solid var(--line);font-size:14px;background:var(--panel)}
 .kca-task b{font-weight:600}.kca-task .done{color:var(--ok)}.kca-task .running{color:#6b2fe0}.kca-task .pending{color:var(--muted)}
-.kca-badge{position:absolute;top:-4px;right:-4px;background:#6b2fe0;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
-.kc-agent-entry{display:flex;align-items:center;gap:10px;margin:14px auto 0;padding:10px 14px;border:1px dashed var(--line);border-radius:14px;background:transparent;color:var(--text);font-size:14px;font-weight:600}
+.kca-badge{position:absolute;top:-4px;right:-4px;background:#6b2fe0;color:#fff;font-size:12px;font-weight:600;min-width:18px;height:18px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.kc-agent-entry{display:flex;align-items:center;gap:10px;margin:14px auto 0;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--text);font-size:14px;font-weight:600}
 .kc-agent-entry i{width:28px;height:28px;border-radius:8px;background:#6b2fe0;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal}
-#kcAgentTag{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px auto 2px;font-size:13px;color:var(--muted)}
-#kcAgentTag .kca-av{width:22px;height:22px;border-radius:6px;font-size:12px}
-.kca-status{font-size:12px;padding:2px 8px;border-radius:6px;font-weight:600;display:inline-block;margin-top:2px}
+#kcAgentTag{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px auto 2px;font-size:14px;color:var(--muted)}
+#kcAgentTag .kca-av{width:22px;height:22px;border-radius:8px;font-size:12px}
+.kca-status{font-size:12px;padding:2px 8px;border-radius:8px;font-weight:600;display:inline-block;margin-top:2px}
 .kca-status.idle{background:var(--hover);color:var(--muted)}
 .kca-status.working{background:#6b2fe020;color:#6b2fe0}
 .kca-status.done{background:var(--ok);color:#fff}`;
@@ -456,7 +456,7 @@ After the last step:
     const row = mk("div", "kca-run-input");
     const inp = mk("input");
     inp.placeholder = t("e.g. Write 7 days of posts for my bakery");
-    const go = mk("button", "kca-btn auto", "\u25B6 " + t("Go"));
+    const go = mk("button", "kca-btn auto", t("Go"));
     go.type = "button";
     go.onclick = () => {
       const goal = inp.value.trim();
@@ -677,16 +677,14 @@ Stay in this role for the whole chat. You can make real PDF, Word and Excel file
       (_a = empty.querySelector(".hello")) == null ? void 0 : _a.after(p);
       if (c && c.autoRun) {
         const auto = mk("div", "status-note");
-        auto.style.color = "#6b2fe0";
-        auto.textContent = "\u25B6 " + t("Auto-run mode: this agent will execute every step automatically");
+        auto.textContent = t("Auto-run mode: this agent will execute every step automatically");
         (_b = empty.querySelector(".hello")) == null ? void 0 : _b.after(auto);
       }
     }
     if (empty && !a && !empty.querySelector(".kc-agent-entry")) {
       const b = mk("button", "kc-agent-entry");
       b.type = "button";
-      const i = mk("i", null, "\u2726");
-      b.append(i, document.createTextNode(t("Make your own AI agent")));
+      b.append(document.createTextNode(t("Make your own AI agent")));
       b.onclick = open;
       (empty.querySelector(".sugg") || empty).after(b);
     }
@@ -740,24 +738,5 @@ Stay in this role for the whole chat. You can make real PDF, Word and Excel file
     if (sub && a && a.role && sub.textContent !== a.role) sub.textContent = a.role;
   }
   new MutationObserver(subtitle).observe(document.body, { childList: true, subtree: true });
-  function patchCentres() {
-    var _a;
-    if (typeof CENTRES === "undefined") return;
-    const c = (_a = CENTRES == null ? void 0 : CENTRES.find) == null ? void 0 : _a.call(CENTRES, (x) => x.n === "02");
-    if (c) {
-      c.status = "ready";
-      c.what = "Autonomous agents that break goals into steps and execute them with KC's tools. Business templates included: Marketing, Sales, Content, HR and more.";
-      c.note = "15 agent templates. Each agent runs autonomously or chats interactively. Create your own in seconds.";
-      c.action = "Open agents";
-      c.run = () => {
-        open();
-        return true;
-      };
-    }
-  }
-  try {
-    patchCentres();
-  } catch (_) {
-  }
   window.KCAgents = { open, chatWith, share, linkFor, runAgent, templates: TEMPLATES, agentOf, taskOf };
 })();

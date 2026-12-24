@@ -60,13 +60,14 @@
   const card = mk("div", "card"), head = mk("div", "hd"), title = mk("b", "", "Discover");
   const x = btn("\xD7", () => panel.classList.remove("show"));
   x.className = "iconbtn";
+  x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   x.setAttribute("aria-label", "Close discovery");
   head.append(title, x);
   const body = mk("div", "bd"), search = mk("input");
   search.type = "search";
   search.placeholder = "Search skills and connections";
   search.setAttribute("aria-label", "Search skills and connections");
-  const tabs = mk("div", "seg"), rows = mk("div", "kc-native-directory"), note = mk("p", "hint", "Skills enhance instructions; they do not grant access to external services. Connections require separate configuration.");
+  const tabs = mk("div", "seg"), rows = mk("div", "kc-native-directory"), note = mk("p", "hint", "A skill is a set of instructions. It does not connect KC to another service.");
   const importBtn = btn("Manage imported skills", () => {
     panel.classList.remove("show");
     openSettingsPage("plugins");
@@ -167,7 +168,7 @@
   };
   const section = mk("section");
   section.id = "kcNativeHealth";
-  section.append(mk("b", "", "Measured model health"), mk("p", "", "Run a short live request for up to 3 configured chat models. Tests may consume API credits. Counts above show configuration, not live availability."));
+  section.append(mk("b", "", "Test your models"), mk("p", "", "Sends one short question to up to 3 of your models. With your own key this can use a little credit."));
   const actions = mk("div", "kc-health-actions"), out = mk("output");
   out.setAttribute("aria-live", "polite");
   let controller = null;
@@ -243,10 +244,15 @@
     const wrap = mk("section", "kc-v28-section"), label = mk("label"), check = mk("input");
     check.type = "checkbox";
     check.id = "kcSessionCredentials";
-    label.append(check, document.createTextNode(" Keep chat credentials only for this session"));
-    const detail = mk("p", "", "When enabled, chat provider keys, relay tokens and Workspace GitHub tokens are omitted from future saves. You must re-enter them after reloading. This does not encrypt existing data or change connector storage.");
+    label.className = "srow";
+    {
+      const n = mk("span");
+      n.append(document.createTextNode("Don't save my keys"));
+      label.append(n, check);
+    }
+    const detail = mk("p", "", "AI keys, relay tokens and GitHub tokens are kept only until you close KC, and you type them again next time. Keys saved in connected apps stay as they are.");
     check.onchange = async () => {
-      if (check.checked && !confirm("Stop saving chat provider, relay and Workspace GitHub credentials? You will need to enter them again after reloading.")) {
+      if (check.checked && !confirm("Stop saving your AI keys, relay tokens and GitHub tokens? You will type them again each time you open KC.")) {
         check.checked = false;
         return;
       }
@@ -292,10 +298,11 @@
   sheet.setAttribute("aria-labelledby", "kcResourceTitle");
   const card = make("div", "card kc-resource-card"), header = make("div", "hd"), heading = make("h2", "", "Skills & Resources");
   heading.id = "kcResourceTitle";
-  const close = button("\xD7", "iconbtn", () => sheet.classList.remove("show"));
+  const close = button("", "iconbtn", () => sheet.classList.remove("show"));
+  close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   close.setAttribute("aria-label", "Close Skills & Resources");
   header.append(heading, close);
-  const body = make("div", "bd"), intro = make("p", "hint", "Every skill, tool and link KC holds: its own skill library, the skills.sh listing and the lists you chose. Add to KC puts a skill\u2019s instructions into your chats (text only, nothing is run), and the licence is shown first. Install counts are popularity, not safety; \u201Cno audit result\u201D means nobody has checked.");
+  const body = make("div", "bd"), intro = make("p", "hint", "Add a skill and KC follows its instructions in your chats. It is text only, nothing is run. Install counts show popularity, not safety. \u201CNo audit result\u201D means nobody has checked that skill.");
   const search = make("input", "field");
   search.type = "search";
   search.placeholder = "Search skills, tools and resources";
@@ -503,7 +510,7 @@
       return (b.installs || 0) - (a.installs || 0);
     });
     const CAP = 60, shown = filtered.slice(0, CAP);
-    status.textContent = (filtered.length > CAP ? "Showing " + CAP + " of " + filtered.length : filtered.length + " resources") + " \xB7 local catalogue \xB7 no automatic downloads";
+    status.textContent = filtered.length > CAP ? "Showing " + CAP + " of " + filtered.length : filtered.length + " skills and links";
     if (!filtered.length) {
       list.append(make("p", "hint", "No matching resources."));
       return;
@@ -628,7 +635,7 @@
   search.addEventListener("input", render);
   const ghRow = make("div", "kc-gh-row"), ghIn = make("input", "field");
   ghIn.type = "url";
-  ghIn.placeholder = "Paste a GitHub link to add everything in it";
+  ghIn.placeholder = "Paste a GitHub link";
   ghIn.setAttribute("aria-label", "GitHub link to add");
   const USERLISTS = "keychat.user-lists.v1";
   const readLists = () => {

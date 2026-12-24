@@ -22,7 +22,7 @@
 /* blur-up pictures */
 .msg img.genimg,.msg .atts img{transition:filter .5s ease,transform .5s ease,opacity .5s ease}
 .msg img.kc-blur{filter:blur(18px) saturate(1.25);transform:scale(1.02);opacity:.9}
-.msg img.genimg.kc-blur{min-height:240px;width:100%;max-width:440px;aspect-ratio:1;border-radius:16px;
+.msg img.genimg.kc-blur{min-height:240px;width:100%;max-width:440px;aspect-ratio:1;border-radius:12px;
   background:radial-gradient(60% 60% at 30% 30%,color-mix(in srgb,var(--kc-gold,#d6b46a) 55%,transparent),transparent 70%),
              radial-gradient(60% 60% at 75% 70%,color-mix(in srgb,var(--accent,#7aa2ff) 45%,transparent),transparent 70%),var(--raise2,#222)}
 /* a sheet that is closing stays drawn while it animates, and lets touches through */
@@ -47,7 +47,7 @@ h1,h2,h3,h4,.card .hd b,.card .hd h3,.pw-hero h2,figcaption,.wtitle{text-wrap:ba
 /* landscape iPhones and Android: keep content clear of the notch and the rounded sides */
 .app,.sheet{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 /* continuous corners */
-@supports (corner-shape:squircle){.sheet>.card,.btn,.msg .b,.msg img.genimg,.composer,.kc-sk div,#kcUndo,#kcCmd .kcm-box{corner-shape:squircle}}
+@supports (corner-shape:squircle){.sheet>.card,.msg img.genimg,.composer,.kc-sk div,#kcUndo,#kcCmd .kcm-box{corner-shape:squircle}}
 @media (prefers-reduced-motion:reduce){.kc-sk div{animation:none}.msg img.genimg,.msg .atts img{transition:none}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 `;

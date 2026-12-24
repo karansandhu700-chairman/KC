@@ -109,59 +109,59 @@ const css=document.createElement("style");
 css.textContent=`
 #plans .bd{overflow-y:auto;padding:4px max(16px,calc((100% - 680px)/2)) 20px}
 .pw-hero{text-align:center;margin:6px 0 16px}
-.pw-logo{display:block;width:64px;height:64px;margin:0 auto 12px;border-radius:16px}
-.pw-hero h2{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}
-.pw-hero p{margin:0;color:var(--muted);font-size:15px}
-.pw-status{border:1px solid var(--accent);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:13px;line-height:1.5}
+.pw-logo{display:block;width:64px;height:64px;margin:0 auto 12px;border-radius:12px}
+.pw-hero h2{font:500 24px/1.2 var(--kc-display,inherit);margin:0 0 6px;letter-spacing:-.015em}
+.pw-hero p{margin:0;color:var(--muted);font-size:16px}
+.pw-status{border:1px solid var(--accent);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;line-height:1.5}
 .pw-status.warn{border-color:#e5a50a}
 .pw-status b{display:block}
 .pw-seg{display:flex;background:var(--hover);border-radius:999px;padding:4px;margin:0 0 14px}
 .pw-seg button{flex:1;border:0;background:none;border-radius:999px;padding:10px 6px;font-size:14px;font-weight:600;color:var(--muted)}
 .pw-seg button.on{background:var(--bg,#fff);color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.pw-seg i{font-style:normal;font-size:11px;color:var(--accent);font-weight:700}
-.pw-table{border:1px solid var(--line);border-radius:18px;padding:6px 16px;margin:0 0 14px}
-.pw-row{display:grid;grid-template-columns:1fr 70px 80px;column-gap:6px;align-items:center;min-height:46px;font-size:14.5px;line-height:1.35}
+.pw-seg i{font-style:normal;font-size:12px;color:var(--accent);font-weight:600}
+.pw-table{border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin:0 0 14px}
+.pw-row{display:grid;grid-template-columns:1fr 70px 80px;column-gap:6px;align-items:center;min-height:46px;font-size:14px;line-height:1.35}
 .pw-row .c{display:flex;justify-content:center;text-align:center;color:var(--muted)}
 .pw-row .c.pro{color:var(--accent)}
 .pw-head{color:var(--muted);font-weight:600}
-.pw-head span:not(:first-child){text-align:center;font-size:12.5px}
+.pw-head span:not(:first-child){text-align:center;font-size:14px}
 .pw-head .pro{color:var(--accent)}
-.pw-ai{border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin:0 0 16px;font-size:13px;line-height:1.5}
-.pw-ai>b{display:block;font-size:15px;margin-bottom:6px}
+.pw-ai{border:1px solid var(--line);border-radius:20px;padding:12px 16px;margin:0 0 16px;font-size:14px;line-height:1.5}
+.pw-ai>b{display:block;font-size:16px;margin-bottom:6px}
 .pw-ai-row{display:flex;gap:10px;margin:8px 0}
 .pw-ai-row b{display:block}
 .pw-ai .dot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:6px}
 .dot.g{background:#2ea043}.dot.y{background:#e5a50a}
 .pw-ai p{margin:8px 0 0;color:var(--muted)}
-.pw-cta{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:999px;padding:16px;font-size:17px;font-weight:700;background:var(--text,#111);color:var(--bg,#fff);text-decoration:none}
-.pw-fine{text-align:center;font-size:12.5px;color:var(--muted);margin:10px 0 12px}
+.pw-cta{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:999px;padding:16px;font-size:16px;font-weight:600;background:var(--text,#111);color:var(--bg,#fff);text-decoration:none}
+.pw-fine{text-align:center;font-size:14px;color:var(--muted);margin:10px 0 12px}
 .pw-pay .pl-steps{margin-bottom:12px}
 .pw-foot{margin-top:18px}
 .pl-note{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 0}
-.pl-why{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:13px;line-height:1.55}
+.pl-why{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.55}
 .pl-why b{display:block;margin-bottom:4px}
 .pl-seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;max-width:320px;margin:0 0 14px}
-.pl-seg button{flex:1;padding:7px 4px;border:0;background:none;color:var(--muted);font-size:13px;font-weight:600}
+.pl-seg button{flex:1;padding:7px 4px;border:0;background:none;color:var(--muted);font-size:14px;font-weight:600}
 .pl-seg button.on{background:var(--accent);color:var(--accentText)}
-.pl-card{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 10px;background:var(--hover)}
+.pl-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 10px;background:var(--hover)}
 .pl-card.now{border-color:var(--accent)}
 .pl-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.pl-name{font-size:17px;font-weight:700}
-.pl-price{margin-inline-start:auto;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.pl-name{font-size:16px;font-weight:600}
+.pl-price{margin-inline-start:auto;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
 .pl-per{font-size:12px;color:var(--muted);font-weight:400}
-.pl-line{color:var(--muted);font-size:13px;margin:5px 0 10px;line-height:1.45}
+.pl-line{color:var(--muted);font-size:14px;margin:5px 0 10px;line-height:1.45}
 .pl-has{list-style:none;padding:0;margin:0 0 12px}
-.pl-has li{font-size:13.5px;line-height:1.5;padding-inline-start:20px;position:relative}
+.pl-has li{font-size:14px;line-height:1.5;padding-inline-start:20px;position:relative}
 .pl-has li:before{content:"";position:absolute;inset-inline-start:4px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .pl-has li.no{color:var(--muted)}
 .pl-has li.no:before{background:none;border:1px solid var(--muted);width:6px;height:6px}
-.pl-tag{font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:1px 8px}
-.pl-test{border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.pl-tag{font-size:12px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:1px 8px}
+.pl-test{border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:0 0 14px;font-size:14px;color:var(--muted);line-height:1.5}
 .pl-use{display:flex;gap:10px;margin:0 0 14px}
 .pl-use div{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px}
 .pl-use b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
-.pl-use span{font-size:11.5px;color:var(--muted)}
-.pl-steps{margin:0 0 12px;padding-inline-start:20px;font-size:13.5px;line-height:1.55}
+.pl-use span{font-size:12px;color:var(--muted)}
+.pl-steps{margin:0 0 12px;padding-inline-start:20px;font-size:14px;line-height:1.55}
 .pl-code{display:flex;gap:8px;margin-top:10px}
 .pl-code input{flex:1;min-width:0;font:16px ui-monospace,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg,transparent);color:inherit}
 `;
@@ -239,7 +239,7 @@ function renderApp(){
   const lic=D.pro&&D.lic, store=!!OFFERS;
   let h=`<div class="pw-hero"><img class="pw-logo" src="icon-192.png" alt="" width="64" height="64"><h2>${lic?tr("You have KC Pro"):STORE?tr("Get KC Pro"):tr("Your plan")}</h2></div>`;
   if(lic) h+=`<div class="pw-status"><b>${tr("You have Pro")}</b><span>${tr("Licensed to {1}. Thank you.",esc(D.licFor||""))}${D.licUntil?" "+tr("Pro until {1}.",esc(D.licUntil)):""}</span></div>`;
-  else if(inTrial()) h+=`<div class="pw-status"><b>${tr("Free Pro trial — {1} day(s) left",trialDaysLeft())}</b><span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}</span></div>`;
+  else if(inTrial()) h+=`<div class="pw-status"><b>${tr("Free Pro trial, days left: {1}",trialDaysLeft())}</b><span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}</span></div>`;
   if(!D.pro) h+=`<p class="pl-note" style="margin:0 0 8px">${tr("Used today")}</p>`+useHtml();
   if(STORE){
     h+=tableHtml();
@@ -276,7 +276,7 @@ function render(){
   let h=`<div class="pw-hero"><img class="pw-logo" src="icon-192.png" alt="" width="64" height="64"><h2>${D.pro&&left>5?tr("You have KC Pro"):tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>`;
   if(inTrial()){
     const tl=trialDaysLeft();
-    h+=`<div class="pw-status${tl<=1?" warn":""}"><b>${tr("Free Pro trial — {1} day(s) left",tl)}</b>
+    h+=`<div class="pw-status${tl<=1?" warn":""}"><b>${tr("Free Pro trial, days left: {1}",tl)}</b>
       <span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}</span></div>`;
   } else if(D.pro&&D.lic){
     h+=`<div class="pw-status${left<=5?" warn":""}"><b>${left<=5?tr("Pro ends on {1}.",esc(D.licUntil)):tr("You have Pro")}</b>
@@ -385,7 +385,7 @@ async function renewReminder(){
   if(last===today) return;
   try{ const a=accounts(); if(a.url&&a.me&&a.me.session){ const j=await srv("subscription"); if(j&&j.sub&&/active|trialing/.test(j.sub.status||"")) return; } }catch(_){}
   try{ localStorage.setItem("kc-renew-said",today); }catch(_){}
-  say(d<=0?tr("Your Pro ends today. Open Plans to renew."):tr("Your Pro ends in {1} day(s). Open Plans to renew.",d)); }
+  say(d<=0?tr("Your Pro ends today. Open Plans to renew."):tr("Your Pro ends soon, days left: {1}. Open Plans to renew.",d)); }
 setTimeout(cardFollowUp,2500); setTimeout(renewReminder,9000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) cardFollowUp(); });
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) autoClaim(); });

@@ -64,7 +64,7 @@ const assert = require("node:assert/strict");
   await page.evaluate(()=>document.getElementById("kcSkillsNav").click()); // opened from Settings now
   await page.waitForFunction(()=>document.querySelectorAll("#kcResourceCentre .kc-resource-item").length>=20,{timeout:10000});
   assert.ok(await page.getByRole("heading",{name:"Skills & Resources"}).isVisible());
-  assert.ok(await page.getByText("Add to KC puts a skill",{exact:false}).isVisible());
+  assert.ok(await page.getByText("KC follows its instructions in your chats",{exact:false}).isVisible());
   await page.locator("#kcResourceCentre input[type=search]").fill("llama.cpp");
   assert.equal(await page.locator("#kcResourceCentre .kc-resource-item").count(),1);
   await page.locator("#kcResourceCentre input[type=search]").fill("");
@@ -334,8 +334,8 @@ const assert = require("node:assert/strict");
     }
   }
 
-  // Centres hub: every tile must state a real status, and every action must open
-  // a surface that exists. A tile that only renders proves nothing (PR #9 lesson).
+  // "What KC can do": every tile must open something that works today. A tile that
+  // only renders proves nothing (PR #9 lesson).
   // Reload first: the previous block leaves the sidebar scrim over #menu. A fresh
   // load shows the welcome overlay again, which swallows clicks until dismissed.
   await page.goto("http://127.0.0.1:8765/",{waitUntil:"domcontentloaded"});
@@ -344,34 +344,27 @@ const assert = require("node:assert/strict");
   if(viewport.width<820) await page.locator("#menu").click();
   assert.equal(await page.locator("#kcCentresNav").count(),1);
   await page.evaluate(()=>document.getElementById("kcCentresNav").click()); // opened from Settings now
-  assert.ok(await page.getByRole("heading",{name:"Centres"}).isVisible());
+  assert.ok(await page.getByRole("heading",{name:"What KC can do",exact:true}).isVisible());
   const tiles = page.locator("#kcCentres .kc-centre");
-  assert.equal(await tiles.count(),10,"expected ten Centres");
-  // Every tile carries a status word and a non-empty explanation.
+  assert.equal(await tiles.count(),8,"expected eight tiles");
   const states = await page.evaluate(()=>[...document.querySelectorAll("#kcCentres .kc-centre")].map(el=>({
     n: el.getAttribute("data-centre"),
-    tag: el.querySelector(".kc-centre-tag").textContent.trim(),
     what: el.querySelector(".kc-centre-what").textContent.trim().length,
     note: el.querySelector(".kc-centre-note").textContent.trim().length,
     opens: !!el.querySelector("[data-centre-open]")
   })));
   for(const st of states){
-    assert.ok(["Ready","Partly built","Not built"].includes(st.tag),"bad status on "+st.n+": "+st.tag);
     assert.ok(st.what>20,"empty description on "+st.n);
     assert.ok(st.note>20,"empty explanation on "+st.n);
-    // A tile either opens something, or explains in full where the feature is or
-    // why it does not exist. No silent dead ends, no bare "coming soon".
-    assert.ok(st.opens || st.note>80,"tile "+st.n+" has no action and no real explanation");
+    assert.ok(st.opens,"tile "+st.n+" opens nothing"); // nothing is listed that a person cannot use
   }
-  assert.ok(states.filter(x=>x.opens).length>=5,"too few Centres actually open something");
   // No placeholder language anywhere in the hub.
   const hubText = await page.locator("#kcCentres").innerText();
-  assert.ok(!/coming soon|TBD|placeholder|lorem/i.test(hubText),"placeholder text in Centres hub");
+  assert.ok(!/coming soon|TBD|placeholder|lorem|not built|partly built/i.test(hubText),"placeholder text in Centres hub");
 
   // Tap each openable tile and assert a real surface appears. Reload between
   // tiles: an open sheet leaves a scrim that swallows the next click.
   const opens = states.filter(x=>x.opens).map(x=>x.n);
-  assert.ok(opens.length>=5,"too few Centres actually open something");
   for(const n of opens){
     await page.goto("http://127.0.0.1:8765/",{waitUntil:"domcontentloaded"});
     await page.waitForFunction(()=>window.__keychat?.ready&&document.querySelector("[data-open-kc=artifacts]"),{timeout:20000});
@@ -388,10 +381,10 @@ const assert = require("node:assert/strict");
     const opened = await page.evaluate(()=>{
       const hub=document.querySelector("#kcCentres");
       const hubOpen = !!hub && hub.classList.contains("show");
-      const anyOpen = ["#settings","#kcResourceCentre","#kcCreateHub","#kcLocalAI","#plans","#kcAgents"].some(sel=>{
+      const anyOpen = ["#settings","#kcResourceCentre","#kcCreateHub","#kcLocalAI","#plans","#kcAgents","#kcTasks"].some(sel=>{
         const el=document.querySelector(sel);
         return !!el && (el.classList.contains("show")||getComputedStyle(el).display!=="none");
-      });
+      }) || document.querySelector("#input")?.value==="/research ";
       return {hubOpen, anyOpen, url: location.pathname};
     });
     assert.equal(opened.hubOpen,false,"Centre "+n+" left the hub open");

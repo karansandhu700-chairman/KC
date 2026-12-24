@@ -9,7 +9,7 @@ const btn=q("#addProvBtn"), form=q("#addProvForm"); if(!btn||!form) return;
 
 const css=document.createElement("style");
 css.textContent=`.addprov{margin:6px 0 12px}.addprov #addProvBtn{width:100%}
-#addProvForm{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#addProvForm{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 #addProvPresets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 #addProvPresets button{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;background:var(--bg)}
 #addProvPresets button.on{border-color:var(--accent);font-weight:600}`;

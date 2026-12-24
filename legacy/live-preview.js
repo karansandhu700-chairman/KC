@@ -12,7 +12,7 @@
 #aLive.flash .dot{animation:kcLive .5s ease-in-out 3}
 @keyframes kcLive{50%{transform:scale(1.9);opacity:.6}}
 #aLive.building .dot{background:#d6a84a;animation:kcLive 1.2s ease-in-out infinite}
-#aLive button{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;background:var(--panel,#fff);color:var(--text)}
+#aLive button{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;background:var(--panel,#fff);color:var(--text)}
 #aLive iframe{display:block;width:100%;height:36vh;border:0;background:#fff}
 #aLive.min iframe{display:none}
 #aLive iframe{transition:opacity .2s}`;

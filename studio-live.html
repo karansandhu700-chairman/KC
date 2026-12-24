@@ -22,7 +22,7 @@
           if (!doc || doc.querySelector('[data-studio-polish="loaded"]')) return;
           const css = doc.createElement("link");
           css.rel = "stylesheet";
-          css.href = "./studio-polish.css";
+          css.href = "./studio-polish.css?v=2";
           doc.head.appendChild(css);
           const script = doc.createElement("script");
           script.src = "./studio-polish.js";

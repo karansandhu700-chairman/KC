@@ -18,7 +18,7 @@
 - Keep each reply short. Use the learner's language (Hindi, Hinglish, Punjabi or English as they write).`;
   (window.kcExtraRules = window.kcExtraRules || []).push((c) => c && c.study ? RULE : "");
   const css = document.createElement("style");
-  css.textContent = `#kcStudyChip{display:flex;align-items:center;gap:8px;margin:0 auto 6px;padding:4px 6px 4px 12px;border-radius:999px;background:#e9f3ec;color:#14532d;font-size:13px;width:max-content;max-width:92%}
+  css.textContent = `#kcStudyChip{display:flex;align-items:center;gap:8px;margin:0 auto 6px;padding:4px 6px 4px 12px;border-radius:999px;background:#e9f3ec;color:#14532d;font-size:14px;width:max-content;max-width:92%}
 #kcStudyChip[hidden]{display:none}#kcStudyChip button{border:0;border-radius:999px;padding:3px 10px;background:#fff;color:#14532d;font:inherit;font-size:12px}`;
   document.head.appendChild(css);
   function chip() {

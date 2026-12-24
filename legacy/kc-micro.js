@@ -19,14 +19,14 @@
   css.textContent = `
 h1,h2,h3,.card .hd h3,#kcGate h1{text-wrap:balance}
 .kc-acc table,#aUsage,#aStats,#aUseTxt,.kc-num{font-variant-numeric:tabular-nums}
-@supports (corner-shape:squircle){.card,.box,#kcGate input,#kcCmd .kcm-box,#kcUndo{corner-shape:squircle}}
+@supports (corner-shape:squircle){.card,.box,#kcCmd .kcm-box,#kcUndo{corner-shape:squircle}}
 /* undo toast */
 #kcUndo{position:fixed;left:50%;bottom:calc(var(--safeB,0px) + 168px);transform:translate(-50%,16px);z-index:100001;display:flex;align-items:center;gap:6px;
-  max-width:calc(100vw - 32px);padding:6px 6px 6px 16px;border-radius:16px;background:var(--raise2,#222);color:var(--text,#fff);border:1px solid var(--line,#333);
-  box-shadow:0 12px 32px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1);font-size:14.5px}
+  max-width:calc(100vw - 32px);padding:6px 6px 6px 16px;border-radius:12px;background:var(--raise2,#222);color:var(--text,#fff);border:1px solid var(--line,#333);
+  box-shadow:0 12px 32px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1);font-size:14px}
 #kcUndo.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #kcUndo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#kcUndo button{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--accent,#7aa2ff);font:inherit;font-weight:700}
+#kcUndo button{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--accent,#7aa2ff);font:inherit;font-weight:600}
 #kcUndo button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 #kcUndo i{position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:currentColor;opacity:.25;transform-origin:left}
 #kcUndo.show i{animation:kcUndoBar var(--kcUndoMs,5000ms) linear forwards}
@@ -35,15 +35,15 @@ h1,h2,h3,.card .hd h3,#kcGate h1{text-wrap:balance}
 #kcCmd{position:fixed;inset:0;z-index:100002;display:none;align-items:flex-start;justify-content:center;padding:12vh 12px 12px;background:rgba(0,0,0,.45)}
 #kcCmd.show{display:flex}
 #kcCmd .kcm-box{width:100%;max-width:560px;max-height:70vh;display:flex;flex-direction:column;background:var(--panel,#1a1a1a);color:var(--text,#fff);
-  border:1px solid var(--line,#333);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden;animation:kcCmdIn .16s cubic-bezier(.2,.8,.2,1)}
+  border:1px solid var(--line,#333);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden;animation:kcCmdIn .16s cubic-bezier(.2,.8,.2,1)}
 @keyframes kcCmdIn{from{opacity:0;transform:translateY(-6px) scale(.98)}}
 #kcCmd input{border:0;border-bottom:1px solid var(--line,#333);background:transparent;color:inherit;font-size:16px;padding:16px 18px;outline:none}
 #kcCmd ul{list-style:none;margin:0;padding:6px;overflow:auto}
 #kcCmd li.h{font-size:12px;color:var(--muted,#999);padding:10px 12px 4px;text-transform:uppercase;letter-spacing:.04em}
-#kcCmd li[role=option]{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;cursor:pointer}
+#kcCmd li[role=option]{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;cursor:pointer}
 #kcCmd li[role=option] span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #kcCmd li[aria-selected=true]{background:var(--raise2,rgba(255,255,255,.08))}
-#kcCmd kbd,.kc-kbd{font:600 11.5px/1 ui-sans-serif,system-ui;padding:4px 6px;border-radius:6px;border:1px solid var(--line,#444);color:var(--muted,#999);background:transparent;white-space:nowrap}
+#kcCmd kbd,.kc-kbd{font:600 12px/1 ui-sans-serif,system-ui;padding:4px 6px;border-radius:8px;border:1px solid var(--line,#444);color:var(--muted,#999);background:transparent;white-space:nowrap}
 #kcCmd .none{padding:18px;color:var(--muted,#999);text-align:center}
 #kcCmd .foot{display:flex;gap:14px;justify-content:flex-end;padding:8px 14px;border-top:1px solid var(--line,#333);font-size:12px;color:var(--muted,#999)}
 @media (max-width:820px){#kcCmd{padding-top:8vh}#kcCmd .foot{display:none}}

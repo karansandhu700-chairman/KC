@@ -47,94 +47,6 @@
     document.head.appendChild(s);
   }
   addEventListener("load", () => setTimeout(wakeOrbs, 4e3));
-  const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-  const FS = "precision mediump float;uniform vec2 R;uniform float L;float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}void main(){vec2 u=gl_FragCoord.xy/R;float b=n(vec2(u.x*5.,gl_FragCoord.y*.55))*.6+n(vec2(u.x*17.+40.,gl_FragCoord.y*1.1))*.4;float a=u.x*.85+(1.-u.y)*.4;float l=exp(-pow((a-L)*2.7,2.))+.45*exp(-pow((a-L+.58)*5.,2.));vec3 g=vec3(.804,.651,.314),i=vec3(.945,.855,.620),d=vec3(.690,.535,.225);vec3 c=mix(g,d,clamp((1.-l)*.42*u.x+(.5-b)*.22,0.,1.));c=mix(c,i,clamp(l*.62+(b-.5)*.2*l,0.,1.));gl_FragColor=vec4(mix(c,g,smoothstep(.6,1.,u.y)),1.);}";
-  const free = (f) => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 400);
-  function metal(cv) {
-    if (cv) free(() => {
-      if (cv.isConnected) light(cv);
-    });
-  }
-  function light(cv) {
-    if (cv.__kd) return;
-    cv.__kd = true;
-    let gl = null;
-    try {
-      gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
-    } catch (_) {
-    }
-    if (!gl) {
-      cv.remove();
-      return;
-    }
-    const sh = (t, s) => {
-      const o = gl.createShader(t);
-      gl.shaderSource(o, s);
-      gl.compileShader(o);
-      return o;
-    };
-    const pr = gl.createProgram();
-    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS));
-    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
-    gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) {
-      cv.remove();
-      return;
-    }
-    gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const at = gl.getAttribLocation(pr, "p");
-    gl.enableVertexAttribArray(at);
-    gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-    const uR = gl.getUniformLocation(pr, "R"), uL = gl.getUniformLocation(pr, "L"), REST = 0.72;
-    let at0 = still() ? REST : -0.35, want = REST, raf = 0, last = 0;
-    const paint = () => {
-      const w = Math.min(1100, Math.round(cv.clientWidth)), h = Math.round(cv.clientHeight * w / Math.max(1, cv.clientWidth));
-      if (!w || !h) return;
-      if (cv.width !== w || cv.height !== h) {
-        cv.width = w;
-        cv.height = h;
-      }
-      gl.viewport(0, 0, w, h);
-      gl.uniform2f(uR, w, h);
-      gl.uniform1f(uL, at0);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-    const step = (now) => {
-      raf = 0;
-      if (!cv.isConnected) {
-        const x = gl.getExtension("WEBGL_lose_context");
-        if (x) x.loseContext();
-        return;
-      }
-      if (now - last > 30) {
-        last = now;
-        at0 += (want - at0) * 0.045;
-        paint();
-      }
-      if (Math.abs(want - at0) > 4e-3) raf = requestAnimationFrame(step);
-    };
-    const go = (x) => {
-      want = x;
-      if (!raf && !still()) raf = requestAnimationFrame(step);
-    };
-    paint();
-    cv.classList.add("on");
-    (function wait() {
-      if (document.getElementById("kcGate")) return setTimeout(wait, 600);
-      go(REST);
-    })();
-    cv.parentNode.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse") return;
-      const r = cv.getBoundingClientRect();
-      go(0.15 + 0.95 * (e.clientX - r.left) / Math.max(1, r.width));
-    });
-    cv.parentNode.addEventListener("pointerleave", () => go(REST));
-    if (window.ResizeObserver) new ResizeObserver(() => {
-      if (cv.isConnected) paint();
-    }).observe(cv);
-  }
   const L = (x, y, w, c) => `<rect x="${x}" y="${y}" width="${w}" height="3" rx="1.5" fill="${c || "#cfc6b2"}"/>`;
   const P = (w, h, b) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" rx="3" fill="#faf6ec"/>${b}</svg>`;
   const ART = {
@@ -151,14 +63,13 @@
     e.classList.add("kd-home");
     const plate = document.createElement("section");
     plate.className = "kd-plate";
-    plate.innerHTML = '<canvas class="kd-metal" aria-hidden="true"></canvas><img class="kd-mark" src="kc-mark-192.png" alt="" draggable="false">';
+    plate.innerHTML = '<img class="kd-mark" src="kc-mark-192.png" alt="" draggable="false">';
     e.insertBefore(plate, h);
     plate.appendChild(h);
     h.innerHTML = `<h1>${E(hi)}</h1><p class="kc-sub">${E(tr("What are we making today?"))}</p>`;
     sg.innerHTML = TILES.map(([k, t, s]) => `<button type="button" class="kd-tile" data-kcq="${k}"><span><b>${E(tr(t))}</b><small>${E(tr(s))}</small></span><i class="kd-paper">${ART[k]}</i></button>`).join("");
     const d = days(14), w = week();
     if (w) sg.insertAdjacentHTML("afterend", `<button type="button" class="kd-week" data-kdopen><span class="kd-spark" aria-hidden="true">${d.map((x) => `<i style="height:${Math.max(8, Math.round(100 * x.n / Math.max(1, ...d.map((y) => y.n))))}%"${x.n ? "" : ' class="z"'}></i>`).join("")}</span><b>${num(w)}</b><span>${E(tr("Questions this week"))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`);
-    metal($(".kd-metal", plate));
   }
   const DOING = { image: "shaping", video: "shaping", search: "searching", pdf: "composing", docx: "composing", pptx: "composing", xlsx: "solving", csv: "solving", zip: "weaving" };
   const thinking = (label, tool) => {
@@ -285,8 +196,8 @@
   }
   function draw() {
     const d = days(14), w = week(), f = facts(), any = d.some((x) => x.n) || f.files.length || f.images || f.who.length, sec = f.mid ? f.mid / 1e3 : 0, tot = f.who.reduce((s, x) => s + x[1], 0);
-    $(".kd-body", el).innerHTML = `<section class="kd-plate"><canvas class="kd-metal" aria-hidden="true"></canvas><canvas data-orb="${busy() ? "solving" : "breathing"}" data-size="96" data-ink="1" width="96" height="96" aria-hidden="true"></canvas>
-    <div class="hello"><h2>${any ? pop(num(w)) + " " + E(tr("questions this week")) : E(tr("Your work shows up here"))}</h2><p><span class="kd-live" role="status">${E(tr(busy() ? "KC is answering" : "KC is ready"))}</span></p></div></section>
+    $(".kd-body", el).innerHTML = `<section class="kd-plate"><canvas data-orb="${busy() ? "solving" : "breathing"}" data-size="72" width="72" height="72" aria-hidden="true"></canvas>
+    <div class="hello"><h2>${any ? pop(num(w)) + " " + E(tr(w === 1 ? "question this week" : "questions this week")) : E(tr("Your work shows up here"))}</h2><p><span class="kd-live" role="status">${E(tr(busy() ? "KC is answering" : "KC is ready"))}</span></p></div></section>
    <div class="kd-in">` + (any ? `
     <dl class="kd-stats"><div><dt>${E(tr("Files made"))}</dt><dd>${pop(num(f.files.length))}</dd></div><div><dt>${E(tr("Images made"))}</dt><dd>${pop(num(f.images))}</dd></div><div><dt>${E(tr("Typical answer time"))}</dt><dd>${sec ? `<span class="kd-ltr">${pop(num(sec < 10 ? Math.round(sec * 10) / 10 : Math.round(sec)))}<small> s</small></span>` : "\u2013"}</dd></div></dl>
     <section class="kd-sec"><div class="kd-h"><h3>${E(tr("Questions per day"))}</h3><p class="kd-read" aria-live="polite"></p></div>${chart(d)}</section>` + (f.who.length ? `<section class="kd-sec"><div class="kd-h"><h3>${E(tr("Who answered"))}</h3></div><ul class="kd-who">${f.who.slice(0, 5).map(([k, n]) => `<li><span>${E(k)}</span><b>${num(n)}</b><i><i style="width:${Math.max(2, Math.round(100 * n / tot))}%"></i></i></li>`).join("")}</ul></section>` : "") + (f.files.length ? `<section class="kd-sec"><div class="kd-h"><h3>${E(tr("Latest files"))}</h3></div><ul class="kd-files">${f.files.slice(0, 5).map((x) => `<li><button type="button" data-chat="${E(x.c)}"><span>${E(x.name)}</span><small>${E(dname(x.t, { day: "numeric", month: "short" }))}</small></button></li>`).join("")}</ul></section>` : "") : `<p class="kd-none">${E(tr("Ask KC something. Your questions, files and images are counted here."))}</p><button type="button" class="kd-go" data-x>${E(tr("Ask KC"))}</button>`) + `<p class="kd-fine">${E(tr("Counted on this device from your saved chats. The counts are not sent anywhere."))}</p></div>`;
@@ -308,7 +219,6 @@
       c.addEventListener("focusin", on);
       c.addEventListener("pointerleave", () => read(d.length - 1));
     }
-    metal($(".kd-metal", el));
     wakeOrbs();
   }
   function open() {
