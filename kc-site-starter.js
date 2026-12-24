@@ -110,9 +110,9 @@ const html=`<!doctype html>
 
 const css=`/* KC Motion: themes are plain colour tokens, so one line changes the whole mood. */
 :root{--r:22px;--ease:cubic-bezier(.2,.7,.1,1);--display:"Fraunces",Georgia,serif;--body:"Inter",system-ui,-apple-system,sans-serif;--accent-font:"Poppins",system-ui,sans-serif}
-[data-theme="noir"]{--bg:#0d0e11;--bg2:#15171c;--ink:#f1ece2;--mute:#a39d92;--line:rgba(255,255,255,.10);--accent:#c9a35c;--accent2:#ead4a2;--glass:rgba(255,255,255,.06);--a1:#c9a35c;--a2:#5b4a8a;--a3:#1f5d63}
-[data-theme="ivory"]{--bg:#f6f3ec;--bg2:#ece7dc;--ink:#18181b;--mute:#6b665d;--line:rgba(0,0,0,.10);--accent:#18181b;--accent2:#8a6a30;--glass:rgba(255,255,255,.55);--a1:#e8c98f;--a2:#c7b8e8;--a3:#a9d6cf}
-[data-theme="ocean"]{--bg:#06141c;--bg2:#0b1f2a;--ink:#e8f4f6;--mute:#93aab3;--line:rgba(255,255,255,.10);--accent:#5fd4c4;--accent2:#b8f2ea;--glass:rgba(255,255,255,.06);--a1:#1e8a8a;--a2:#2b4fa8;--a3:#5fd4c4}
+[data-theme="noir"]{color-scheme:dark;--bg:#0d0e11;--bg2:#15171c;--ink:#f1ece2;--mute:#a39d92;--line:rgba(255,255,255,.10);--accent:#c9a35c;--accent2:#ead4a2;--glass:rgba(255,255,255,.06);--a1:#c9a35c;--a2:#5b4a8a;--a3:#1f5d63}
+[data-theme="ivory"]{color-scheme:light;--bg:#f6f3ec;--bg2:#ece7dc;--ink:#18181b;--mute:#6b665d;--line:rgba(0,0,0,.10);--accent:#18181b;--accent2:#8a6a30;--glass:rgba(255,255,255,.55);--a1:#e8c98f;--a2:#c7b8e8;--a3:#a9d6cf}
+[data-theme="ocean"]{color-scheme:dark;--bg:#06141c;--bg2:#0b1f2a;--ink:#e8f4f6;--mute:#93aab3;--line:rgba(255,255,255,.10);--accent:#5fd4c4;--accent2:#b8f2ea;--glass:rgba(255,255,255,.06);--a1:#1e8a8a;--a2:#2b4fa8;--a3:#5fd4c4}
 [data-theme="dark"]{--bg:#0a0a0a;--bg2:#151515;--ink:#f5f5f5;--mute:#9a9a9a;--line:rgba(255,255,255,.08);--accent:#00d9ff;--accent2:#00f4ff;--glass:rgba(255,255,255,.04);--a1:#00d9ff;--a2:#8b5cf6;--a3:#ec4899}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -427,6 +427,8 @@ function spots(t,n){ const out=[]; let i=-1; while((i=t.indexOf(n,i+1))>=0){ con
 const hasNumber=(t,n)=>spots(String(t||""),n).length>0;
 /* A price counts when its number stands beside a currency, or close to the name of what it is for. "9" from "9 AM" is no price. */
 const MONEY=/[$€£¥₹₩₺₽₦₴₫฿]|\b(rs|inr|usd|eur|gbp|aed|sar|pkr|bdt|huf|ft|kr|pln|zł|chf|cad|aud|brl|try|tl|rub|idr|rp|ngn|zar|jpy|cny|rmb)\b|रु|ਰੁ|روپے|টাকা|درهم|ريال|руб|円|元/i;
+/* A price in the person's own writing: a model answers "900" or "₹900/kg" when they wrote "₹900 per kg" */
+function asWritten(p,t){ const n=(/\d+(?:[.,]\d+)*/.exec(p)||[])[0]; if(!n) return p; const near=spots(t,n).map(i=>{ const b=/(?:[$€£¥₹₩₺₽₦₴₫฿]|\b(?:rs\.?|inr|usd|eur|gbp|aed|sar|pkr))\s?$/i.exec(t.slice(Math.max(0,i-6),i)), a=/^\s?(?:[$€£¥₹₩₺₽₦₴₫฿]|(?:rs|inr|usd|eur|gbp|aed|sar|pkr|huf|ft|kr|zł|руб|円|元)(?![a-z]))?(?:\s?(?:\/|per |a |each)\s?(?:[a-z]{1,8})?)?/i.exec(t.slice(i+n.length,i+n.length+24)); const x=((b?b[0]:"")+n+(a?a[0]:"")).trim(); return MONEY.test(x)?x:""; }).filter(Boolean); return near.length?near[near.length-1]:p; }
 function priced(t,title,p){ const low=t.toLowerCase(), w=String(title||"").toLowerCase().split(/\s+/).filter(x=>x.length>2)[0]||String(title||"").toLowerCase(); return (p.match(/\d+(?:[.,]\d+)*/g)||[]).every(n=>spots(t,n).some(i=>MONEY.test(t.slice(Math.max(0,i-5),i))||MONEY.test(t.slice(i+n.length,i+n.length+6))||(w&&low.slice(Math.max(0,i-90),i).includes(w)&&!/^\s*(am|pm|:|o'?clock|years?|st|nd|rd|th)\b/i.test(t.slice(i+n.length,i+n.length+8))))); }
 /* Everything a look needs, checked against what was really said: names, prices, contacts and claims. */
 function clean(c,said,own){
@@ -539,7 +541,7 @@ function mend(F){ let j=F&&F["app.js"], h=F&&F["index.html"], done=false; if(typ
     if(own||end<g) j=j.replace(/document\.querySelectorAll\("\.card"\)\.forEach\(function\(card,i\)\{\s*gsap\.from\(card,\{[\s\S]*?\}\);\s*\}\);/,""); else j=j.slice(0,g).trimEnd()+"\n"+j.slice(end);
     done=true; if(typeof h==="string"&&!/gsap/.test(j)&&!/gsap\./.test(h.replace(/<script src="[^"]*"><\/script>/g,""))) h=h.replace(/<script src="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/gsap\/[^"]*"><\/script>\n?/g,""); }
   if(done){ F["app.js"]=j; if(typeof h==="string") F["index.html"]=h; } return done; }
-window.kcSiteStarter={esc:esc,clean:clean,honest:honest,hasNumber:hasNumber,priced:priced,mend:mend,words:words,LBL:LBL,labels:labels,langOf:langOf,files:function(){ return {"index.html":html,"style.css":css,"app.js":js}; },brief:brief,ask:ASK,check:CHECK,review:check,parse:parse,build:build,fallback:fallback,place:place,layoutFor:layoutFor,isMotion:function(F){ return /^\/\* KC Motion/.test((F&&F["style.css"])||""); },json:json,
+window.kcSiteStarter={esc:esc,clean:clean,honest:honest,hasNumber:hasNumber,priced:priced,asWritten:asWritten,mend:mend,words:words,LBL:LBL,labels:labels,langOf:langOf,files:function(){ return {"index.html":html,"style.css":css,"app.js":js}; },brief:brief,ask:ASK,check:CHECK,review:check,parse:parse,build:build,fallback:fallback,place:place,layoutFor:layoutFor,isMotion:function(F){ return /^\/\* KC Motion/.test((F&&F["style.css"])||""); },json:json,
   /* A website request: the words people use when they want a site, page or shop online. */
   wants:function(t){ return (/\b(web ?site|site|landing|home ?page|web ?page|portfolio|online (shop|store)|page for my|business page|restaurant|cafe|salon|shop|redesign|rebuild my|sitio web|página web|site web|webseite|situs)\b/i.test(t||"")||/(сайт|вебсайт|वेबसाइट|ویب ?سائٹ|ਵੈੱਬਸਾਈਟ|ওয়েবসাইট|موقع|网站|網站|ウェブサイト|ホームページ)/.test(t||""))&&!/\b(game|quiz|to-?do|calculator|app that)\b/i.test(t||""); }};
 })();

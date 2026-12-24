@@ -13,8 +13,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"><\/script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"><\/script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -27,11 +25,8 @@
     <a href="#contact">Contact</a>
   </nav>
   <div class="nav-actions">
-    <button class="theme-toggle" type="button" aria-label="Toggle dark mode" data-theme-toggle>
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <circle class="sun" cx="10" cy="10" r="4" opacity="1" style="transition: opacity .3s"/>
-        <path class="moon" d="M12 2a8 8 0 1 0 8 8 8 8 0 0 1-8-8z" opacity="0" style="transition: opacity .3s"/>
-      </svg>
+    <button class="theme-toggle" type="button" aria-label="Day or night colours" data-theme-toggle>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></g><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" style="display:none"/></svg>
     </button>
     <a class="btn btn-glass nav-cta" href="#contact">Get in touch</a>
   </div>
@@ -108,9 +103,9 @@
 `;
   const css = `/* KC Motion: themes are plain colour tokens, so one line changes the whole mood. */
 :root{--r:22px;--ease:cubic-bezier(.2,.7,.1,1);--display:"Fraunces",Georgia,serif;--body:"Inter",system-ui,-apple-system,sans-serif;--accent-font:"Poppins",system-ui,sans-serif}
-[data-theme="noir"]{--bg:#0d0e11;--bg2:#15171c;--ink:#f1ece2;--mute:#a39d92;--line:rgba(255,255,255,.10);--accent:#c9a35c;--accent2:#ead4a2;--glass:rgba(255,255,255,.06);--a1:#c9a35c;--a2:#5b4a8a;--a3:#1f5d63}
-[data-theme="ivory"]{--bg:#f6f3ec;--bg2:#ece7dc;--ink:#18181b;--mute:#6b665d;--line:rgba(0,0,0,.10);--accent:#18181b;--accent2:#8a6a30;--glass:rgba(255,255,255,.55);--a1:#e8c98f;--a2:#c7b8e8;--a3:#a9d6cf}
-[data-theme="ocean"]{--bg:#06141c;--bg2:#0b1f2a;--ink:#e8f4f6;--mute:#93aab3;--line:rgba(255,255,255,.10);--accent:#5fd4c4;--accent2:#b8f2ea;--glass:rgba(255,255,255,.06);--a1:#1e8a8a;--a2:#2b4fa8;--a3:#5fd4c4}
+[data-theme="noir"]{color-scheme:dark;--bg:#0d0e11;--bg2:#15171c;--ink:#f1ece2;--mute:#a39d92;--line:rgba(255,255,255,.10);--accent:#c9a35c;--accent2:#ead4a2;--glass:rgba(255,255,255,.06);--a1:#c9a35c;--a2:#5b4a8a;--a3:#1f5d63}
+[data-theme="ivory"]{color-scheme:light;--bg:#f6f3ec;--bg2:#ece7dc;--ink:#18181b;--mute:#6b665d;--line:rgba(0,0,0,.10);--accent:#18181b;--accent2:#8a6a30;--glass:rgba(255,255,255,.55);--a1:#e8c98f;--a2:#c7b8e8;--a3:#a9d6cf}
+[data-theme="ocean"]{color-scheme:dark;--bg:#06141c;--bg2:#0b1f2a;--ink:#e8f4f6;--mute:#93aab3;--line:rgba(255,255,255,.10);--accent:#5fd4c4;--accent2:#b8f2ea;--glass:rgba(255,255,255,.06);--a1:#1e8a8a;--a2:#2b4fa8;--a3:#5fd4c4}
 [data-theme="dark"]{--bg:#0a0a0a;--bg2:#151515;--ink:#f5f5f5;--mute:#9a9a9a;--line:rgba(255,255,255,.08);--accent:#00d9ff;--accent2:#00f4ff;--glass:rgba(255,255,255,.04);--a1:#00d9ff;--a2:#8b5cf6;--a3:#ec4899}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -138,22 +133,23 @@ html:not([lang|="en"]) .eyebrow{line-height:1.4}
 .theme-toggle:hover{background:var(--glass);border-color:var(--accent)}
 .theme-toggle svg{width:18px;height:18px}
 
-.burger{display:none;width:42px;height:42px;border:0;border-radius:50%;background:var(--glass);color:var(--ink);position:relative}
+.burger{display:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--glass);color:var(--ink);position:relative}
 .burger span{position:absolute;left:12px;right:12px;height:1.5px;background:currentColor;transition:transform .35s var(--ease)}
 .burger span:first-child{top:17px}.burger span:last-child{top:24px}
 .menu-open .burger span:first-child{transform:translateY(3.5px) rotate(45deg)}
 .menu-open .burger span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
 
-/* Buttons with smooth GSAP interactions */
+/* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 26px;border-radius:999px;font:600 15px/1 var(--accent-font);transition:transform .35s var(--ease),box-shadow .35s,background .3s;will-change:transform;position:relative;overflow:hidden;cursor:pointer}
 .btn::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.1);transform:translateX(-100%);transition:transform .4s var(--ease)}
 .btn:hover::before{transform:translateX(0)}
+@media (hover:hover){.btn:hover{transform:scale(1.03)}}
 .btn:active{transform:scale(.96)}
 .btn-solid{background:var(--accent);color:var(--bg);box-shadow:0 10px 40px -10px var(--accent);font-weight:700}
 .btn-solid:hover{box-shadow:0 16px 50px -8px var(--accent);background:var(--accent2)}
 .btn-glass{border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .btn-glass:hover{border-color:var(--accent);background:color-mix(in srgb,var(--glass) 60%,var(--accent))}
-.nav-cta{height:42px;padding:0 18px;font-size:14px}
+.nav-cta{height:44px;padding:0 18px;font-size:14px}
 
 /* Hero: drifting colour light, fine grain, words rising one by one. */
 .hero{position:relative;min-height:100svh;display:grid;place-items:end start;padding:140px 6vw 12vh;overflow:hidden;isolation:isolate}
@@ -211,7 +207,7 @@ html:not([lang|="en"]) .eyebrow{line-height:1.4}
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:30px 6vw 40px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 
 /* Layouts */
-.btn-sm{height:42px;padding:0 18px;font-size:14px}
+.btn-sm{height:44px;padding:0 18px;font-size:14px}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:6px 64px}
 .mrow{display:flex;align-items:baseline;gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
 .mrow h3{font:400 24px/1.2 var(--display);margin:0}.mrow p{margin:6px 0 0;color:var(--mute);font-size:15px}
@@ -239,29 +235,6 @@ html:not([lang|="en"]) .eyebrow{line-height:1.4}
 .reveal{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
 .reveal.in{opacity:1;transform:none}
 
-/* Phase 2: Kinetic typography */
-.kinetic{display:inline-block;overflow:hidden;line-height:1.1}
-.kinetic span{display:block;opacity:0;transform:translateY(100%);transition:opacity .6s cubic-bezier(.34,1.56,.64,1),transform .6s cubic-bezier(.34,1.56,.64,1)}
-.kinetic.active span{opacity:1;transform:translateY(0)}
-
-/* Staggered reveal for lists and grids */
-.stagger-reveal{opacity:0;transform:translateY(32px)}
-.stagger-reveal.in{opacity:1;transform:translateY(0);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-
-/* Phase 3: SVG morphing shapes */
-.morph{position:relative;width:100%;max-width:280px;margin:0 auto}
-.morph svg{width:100%;height:auto;display:block}
-.morph-path{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dasharray 2s var(--ease),stroke 1s;stroke-dasharray:1000;stroke-dashoffset:1000}
-.morph.active .morph-path{stroke-dashoffset:0;stroke:var(--accent2)}
-
-/* Gesture swipe hint */
-.swipe-hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font:12px var(--body);color:var(--mute);opacity:.6;animation:float 2s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)},50%{transform:translateX(-50%) translateY(-8px)}}
-
-/* Touch interaction feedback */
-.touch-target{cursor:grab;user-select:none;transition:opacity .3s}
-.touch-target:active{opacity:.8;cursor:grabbing}
-
 @media (max-width:820px){
   .links,.nav-cta{display:none}.burger{display:block}
   .menu-open .links{display:flex;position:fixed;top:76px;left:14px;right:14px;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:24px;background:var(--bg2);font-size:20px}
@@ -278,32 +251,18 @@ html:not([lang|="en"]) .eyebrow{line-height:1.4}
   .reveal,.split .w>span{opacity:1;transform:none}
 }
 `;
-  const js = `/* KC Motion: smooth animations with GSAP, dark mode toggle, respects reduce motion. */
+  const js = `/* KC Motion: soft reveals, day and night, respects reduce motion. */
 (function(){
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.querySelectorAll("[data-year]").forEach(function(e){ e.textContent=new Date().getFullYear(); });
 
-/* Dark mode toggle */
-var themeToggle=document.querySelector("[data-theme-toggle]");
+/* Day and night: the page always opens in its own design. The button switches to the other one, and only a tap is remembered. */
+var themeToggle=document.querySelector("[data-theme-toggle]"), root=document.documentElement, own=root.getAttribute("data-theme")||"noir", other=own==="ivory"?"noir":"ivory";
+function kept(v){ try{ if(v===undefined) return localStorage.getItem("kcDayNight"); localStorage.setItem("kcDayNight",v); }catch(e){} return null; }
+function theme(t){ root.setAttribute("data-theme",t); if(!themeToggle) return; var sun=themeToggle.querySelector(".sun"), moon=themeToggle.querySelector(".moon"); if(sun) sun.style.display=t==="ivory"?"none":""; if(moon) moon.style.display=t==="ivory"?"":"none"; }
 if(themeToggle){
-  var saved=localStorage.getItem("kcTheme")||"noir";
-  var themes=["noir","ivory","ocean","dark"];
-  var current=themes.indexOf(saved)>=0?saved:"noir";
-  document.documentElement.setAttribute("data-theme",current);
-
-  var updateTheme=function(){
-    var idx=(themes.indexOf(current)+1)%themes.length;
-    current=themes[idx];
-    document.documentElement.setAttribute("data-theme",current);
-    localStorage.setItem("kcTheme",current);
-    var sun=themeToggle.querySelector(".sun");
-    var moon=themeToggle.querySelector(".moon");
-    if(sun) sun.style.opacity=current==="dark"?0:1;
-    if(moon) moon.style.opacity=current==="dark"?1:0;
-  };
-
-  updateTheme();
-  themeToggle.addEventListener("click",updateTheme);
+  theme(kept()==="other"?other:own);
+  themeToggle.addEventListener("click",function(){ var t=root.getAttribute("data-theme")===own?other:own; theme(t); kept(t===own?"own":"other"); });
 }
 
 /* Headline words rise one after another. */
@@ -342,119 +301,9 @@ if(burger){
 document.querySelectorAll(".glow").forEach(function(c){
   c.addEventListener("pointermove",function(e){ var r=c.getBoundingClientRect(); c.style.setProperty("--mx",(e.clientX-r.left)+"px"); c.style.setProperty("--my",(e.clientY-r.top)+"px"); });
 });
-
-/* GSAP smooth button interactions if library is loaded */
-if(typeof gsap!=="undefined"&&!reduce){
-  document.querySelectorAll(".btn").forEach(function(btn){
-    btn.addEventListener("mouseenter",function(){
-      gsap.to(btn,{duration:.3,scale:1.05,ease:"power2.out"});
-    });
-    btn.addEventListener("mouseleave",function(){
-      gsap.to(btn,{duration:.3,scale:1,ease:"power2.out"});
-    });
-  });
-
-  /* Phase 2: Scroll-triggered animations with spring physics */
-  if(typeof ScrollTrigger!=="undefined"){
-    gsap.registerPlugin(ScrollTrigger);
-    document.querySelectorAll(".card").forEach(function(card,i){
-      gsap.from(card,{
-        scrollTrigger:{trigger:card,start:"top 85%",toggleActions:"play none none none"},
-        y:60,opacity:0,duration:1.2,delay:i*0.08,ease:"back.out"
-      });
-    });
-
-    /* Staggered list reveals */
-    document.querySelectorAll(".stagger-reveal").forEach(function(el,i){
-      gsap.from(el,{
-        scrollTrigger:{trigger:el.parentElement,start:"top 80%"},
-        y:40,opacity:0,duration:.8,delay:i*0.1,ease:"power2.out"
-      });
-    });
-  }
-
-  /* Phase 2: Kinetic typography - word by word reveal */
-  document.querySelectorAll(".kinetic").forEach(function(el){
-    var words=el.textContent.trim().split(/s+/);
-    el.innerHTML=words.map(function(w){return '<span>'+w.replace(/</g,"&lt;")+'</span>';}).join(" ");
-
-    setTimeout(function(){
-      el.classList.add("active");
-      var spans=el.querySelectorAll("span");
-      spans.forEach(function(sp,i){
-        sp.style.transitionDelay=(i*80)+"ms";
-      });
-    },100);
-  });
-
-  /* Phase 3: SVG morphing shapes on scroll */
-  if(typeof ScrollTrigger!=="undefined"){
-    document.querySelectorAll(".morph").forEach(function(morph){
-      gsap.to(morph,{
-        scrollTrigger:{trigger:morph,start:"top 70%",toggleActions:"play none none none"},
-        duration:1.5,onStart:function(){
-          morph.classList.add("active");
-        }
-      });
-    });
-  }
-
-  /* Phase 3: Gesture interactions (swipe, drag) */
-  document.querySelectorAll(".touch-target").forEach(function(el){
-    var startX=0,startY=0;
-
-    el.addEventListener("touchstart",function(e){
-      startX=e.touches[0].clientX;
-      startY=e.touches[0].clientY;
-    });
-
-    el.addEventListener("touchmove",function(e){
-      var deltaX=e.touches[0].clientX-startX;
-      var deltaY=e.touches[0].clientY-startY;
-
-      if(Math.abs(deltaX)>Math.abs(deltaY)&&Math.abs(deltaX)>50){
-        el.style.opacity=.7;
-        if(typeof gsap!=="undefined"){
-          gsap.to(el,{x:deltaX*0.1,duration:.2,overwrite:"auto"});
-        }
-      }
-    });
-
-    el.addEventListener("touchend",function(){
-      el.style.opacity=1;
-      if(typeof gsap!=="undefined"){
-        gsap.to(el,{x:0,duration:.4,ease:"back.out"});
-      }
-    });
-  });
-
-  /* Phase 3: Illustration reveal (SVG path animation) */
-  document.querySelectorAll("svg.illustration").forEach(function(svg){
-    var paths=svg.querySelectorAll("path");
-    paths.forEach(function(p,i){
-      var len=p.getTotalLength();
-      p.style.strokeDasharray=len;
-      p.style.strokeDashoffset=len;
-
-      if(typeof gsap!=="undefined"&&typeof ScrollTrigger!=="undefined"){
-        gsap.to(p,{
-          strokeDashoffset:0,
-          duration:2,
-          delay:i*0.1,
-          scrollTrigger:{trigger:svg,start:"top 70%"},
-          ease:"power2.inOut"
-        });
-      }
-    });
-  });
-}
 })();
 `;
-  const brief = `PHASE 3 FEATURES (now live): SVG morphing shapes, gesture swipe/drag interactions, illustration reveals, touch feedback.
-PHASE 2 FEATURES: Spring physics on scroll reveals, kinetic typography (word-by-word reveals), staggered sequences.
-PHASE 1 FEATURES: Dark mode, variable fonts, GSAP smooth buttons, ScrollTrigger, theme persistence.
-
-WEBSITE QUALITY BAR (every website you build must meet it):
+  const brief = `WEBSITE QUALITY BAR (every website you build must meet it):
 - New websites start from the KC Motion starter already in the project: index.html, style.css and app.js. Keep style.css and app.js (they hold the look and the motion). Rewrite index.html with the user's real content using the same classes: .nav, .hero with .display.split headline, .marquee, .section, .cards/.card.glow, .split-row, .gallery, .band, .foot, and .reveal on blocks that should fade in. Add or remove sections to fit the business. Only edit style.css to change the theme tokens or add a few rules; never replace it with a plain stylesheet.
 - Pick the theme on <html data-theme="...">: "noir" (dark, gold; luxury, restaurants, salons, events), "ivory" (light, calm; clinics, studios, portfolios, shops), "ocean" (dark, teal; tech, travel, fitness). To use brand colours, change --accent, --a1, --a2 and --a3 in that theme.
 - Copy: short, specific and human. A headline of 4 to 9 words. No lorem ipsum, no "Welcome to our website", no invented reviews, ratings, awards or numbers. Write "Price on request" if you do not know a price, and say so in your summary.
@@ -462,8 +311,8 @@ WEBSITE QUALITY BAR (every website you build must meet it):
 - Contact: real links only. WhatsApp as https://wa.me/<number with country code>, phone as tel:, email as mailto:. Ask for details you do not have instead of inventing them.
 - It must work on a phone first: test the menu, nothing wider than the screen, buttons at least 44px tall.`;
   const ASK = `You write the content for a small business website. Reply with ONLY one JSON object, no other text:
-{"theme":"noir|ivory|ocean","brand":"the business name exactly as the user wrote it, or empty","eyebrow":"short line, e.g. Specialty coffee \xB7 Leeds","headline":"4 to 9 words, specific and vivid, never 'Welcome to'","lead":"one or two sentences: what, who for, why different","cta":"main button text, 1 to 3 words","offerTitle":"section title","offers":[{"title":"a product or service the user named, in their words","text":"one honest line","price":"only a price the user wrote, otherwise exactly 'Price on request'"}],"storyTitle":"","story":"two or three sentences","reasons":["","",""],"marquee":["4 to 6 short words or phrases"],"photos":{"hero":"precise photo description","story":"","gallery":["","","",""]},"contactTitle":"","contactText":"","whatsapp":"digits with country code or empty","phone":"","email":"","address":"","hours":"","seoDescription":"under 155 characters","ui":{"price":"'Price on request' in the user's language","whatsapp":"'Message on WhatsApp' in the user's language","call":"'Call' in the user's language","email":"'Send an email' in the user's language","story":"'Our story' in the user's language","contact":"'Contact' in the user's language"}}
-Rules: offers are the products or services the user named, one per item ("weddings and portraits" means two offers; up to 6); if they named none, return []. Always write a story and three reasons from what the user said. Never make up products, sales, prices or a business name, and never claim anything the user did not say (delivery, online booking, years in business, awards, who it is for). Use only facts the user gave; leave unknown contact fields empty and never invent reviews, ratings, awards or numbers. Theme: noir for food, luxury, salons, events; ivory for clinics, studios, portfolios, shops; ocean for tech, travel, fitness. Photo descriptions: subject, setting, light, mood, "editorial photograph". Write in the user's language.`;
+{"lang":"two-letter code of the user's language","kind":"kind of business, 1 to 4 words","theme":"noir|ivory|ocean","brand":"the business name exactly as written, or empty","eyebrow":"short line, e.g. Specialty coffee, Leeds","headline":"4 to 9 words, specific and vivid, never 'Welcome to'","lead":"one or two sentences: what, who for, why different","cta":"main button text, 1 to 3 words","offerTitle":"section title","offers":[{"title":"a product or service that is named, in their words","text":"one honest line","price":"only a price that is written, otherwise empty"}],"storyTitle":"","story":"two or three sentences","reasons":["","",""],"marquee":["4 to 6 short words or phrases"],"photos":{"hero":"precise photo description","story":"","gallery":["",""]},"contactTitle":"","contactText":"","whatsapp":"digits with country code or empty","phone":"","email":"","address":"main address or empty","hours":"opening hours or empty","since":"founding year if written, or empty","places":[{"name":"branch name","address":"","hours":""}],"seoDescription":"under 155 characters","ui":{"price":"'Price on request' in the user's language","whatsapp":"'Message on WhatsApp' in the user's language","call":"'Call' in the user's language","email":"'Send an email' in the user's language","story":"'Our story' in the user's language","contact":"'Contact' in the user's language","places":"'Where to find us' in the user's language","map":"'Open in Maps' in the user's language"}}
+Rules: if a page was read, this website is for THAT business: take its name, products, history, branches and hours from the page text, never from imagination. offers are products or services that are named, one per item ("weddings and portraits" means two offers; up to 8); on a shop's page pick its best-known products, not menu categories; if none are named, return []. places only when branches are written, otherwise []. Always write a story and three short reasons from what is said. Never make up products, sales, prices or a business name, and never claim anything that is not written (delivery, online booking, years in business, awards, who it is for). Leave unknown fields empty. Never invent reviews, ratings, awards or numbers. Plain, warm, concrete words; no "elevate", "curated", "experience the", "journey". Theme: noir for food, luxury, salons, events; ivory for clinics, studios, portfolios, shops; ocean for tech, travel, fitness. Photo descriptions: subject, setting, light, mood, "editorial photograph". Write in the user's language.`;
   const CHECK = `Read a request for a website. Reply with ONLY one JSON object, no other text:
 {"kind":"the kind of business or website the user said (e.g. barber shop, cafe, wedding photographer), or empty","brand":"the name exactly as the user wrote it, or empty","offers":["each product or service the user named, in their words"],"contact":"phone, WhatsApp or email the user gave, or empty","city":"town or area the user gave, or empty","intro":"one short friendly line in the user's language saying you have a few questions before you design it","outro":"one short line in the user's language: answer in one message, or tell you to build it now with what they gave","questions":["short friendly questions, in the user's language, ONLY for what is missing: what kind of business it is, its name, what it sells or offers (with prices if they want prices shown), how customers should contact them, and where it is"]}
 Never guess or fill in anything the user did not write.`;
@@ -496,19 +345,53 @@ Never guess or fill in anything the user did not write.`;
     };
   }
   const esc = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  function parse(text) {
-    let t = String(text || "");
-    t = t.replace(/^```(?:json)?\s*\n?/i, "").replace(/\n?```\s*$/, "");
-    const i = t.indexOf("{"), j = t.lastIndexOf("}");
-    if (i < 0 || j <= i) return null;
-    let raw = t.slice(i, j + 1);
-    raw = raw.replace(/,\s*([}\]])/g, "$1");
-    try {
-      const o = JSON.parse(raw);
-      return o && typeof o === "object" && (o.headline || o.brand || o.offers) ? o : null;
-    } catch (e) {
-      return null;
+  function json(text) {
+    const t = String(text || ""), i = t.indexOf("{");
+    if (i < 0) return null;
+    const ok = (x) => {
+      try {
+        const o = JSON.parse(x.replace(/,\s*([}\]])/g, "$1"));
+        return o && typeof o === "object" ? o : null;
+      } catch (e) {
+        return null;
+      }
+    };
+    const j = t.lastIndexOf("}");
+    const whole = j > i && ok(t.slice(i, j + 1));
+    if (whole) return whole;
+    const cuts = [];
+    let inS = false, skip = false;
+    const open = [];
+    for (let k = i; k < t.length; k++) {
+      const ch = t[k];
+      if (skip) {
+        skip = false;
+        continue;
+      }
+      if (ch === "\\" && inS) {
+        skip = true;
+        continue;
+      }
+      if (ch === '"') {
+        inS = !inS;
+        continue;
+      }
+      if (inS) continue;
+      if (ch === "{" || ch === "[") open.push(ch === "{" ? "}" : "]");
+      else if (ch === "}" || ch === "]") {
+        open.pop();
+        cuts.push([k + 1, open.slice().reverse().join("")]);
+      } else if (ch === ",") cuts.push([k, open.slice().reverse().join("")]);
     }
+    for (let k = cuts.length - 1, n = 0; k >= 0 && n < 40; k--, n++) {
+      const o = ok(t.slice(i, cuts[k][0]) + cuts[k][1]);
+      if (o) return o;
+    }
+    return null;
+  }
+  function parse(text) {
+    const o = json(text);
+    return o && (o.headline || o.brand || o.offers) ? o : null;
   }
   function fallback(review, said) {
     said = String(said || "");
@@ -528,18 +411,20 @@ Never guess or fill in anything the user did not write.`;
     const th = /caf|coffee|restaurant|bakery|food|sweet|bar\b|pub\b|grill|kitchen|dhaba|pizza/i.test(kind + " " + said) ? "noir" : /salon|spa|clinic|dentist|beauty|nail|parlou?r/i.test(kind + " " + said) ? "ivory" : "noir";
     return { theme: th, brand: brand || (kind ? kind.replace(/^./, function(x) {
       return x.toUpperCase();
-    }) : ""), eyebrow: "", headline: brand || kind ? "Welcome to " + (brand || kind) : "Your business", lead: "", cta: "Get in touch", offerTitle: "", offers, storyTitle: "", story: "", reasons: [], marquee: brand ? [brand] : kind ? [kind] : [], photos: {}, contactTitle: "", contactText: "", whatsapp: String(review.contact || "").replace(/\D/g, "").length >= 7 ? String(review.contact || "").replace(/\D/g, "") : "", phone: "", email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(review.contact || "") ? review.contact : "", address: review.city || "", hours: "", seoDescription: "", ui: {}, kind, named: review.offers || [] };
+    }) : ""), eyebrow: "", headline: brand || (kind ? kind.replace(/^./, function(x) {
+      return x.toUpperCase();
+    }) : "Your business"), lead: String(review.about || "").slice(0, 240), cta: "Get in touch", offerTitle: "", offers, storyTitle: "", story: "", reasons: [], marquee: brand ? [brand] : kind ? [kind] : [], photos: {}, contactTitle: "", contactText: "", whatsapp: String(review.contact || "").replace(/\D/g, "").length >= 7 ? String(review.contact || "").replace(/\D/g, "") : "", phone: "", email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(review.contact || "") ? review.contact : "", address: review.city || "", hours: "", seoDescription: "", ui: {}, kind, named: review.offers || [] };
   }
   const LBL = {
-    en: { price: "Price on request", whatsapp: "Message on WhatsApp", call: "Call", email: "Send an email", story: "Our story", contact: "Contact", gallery: "Gallery", book: "Book", order: "Order", menu: "Menu", services: "Services and prices", products: "Products", work: "Work", look: "A closer look" },
-    hi: { price: "\u0915\u0940\u092E\u0924 \u092A\u0942\u091B\u0947\u0902", whatsapp: "WhatsApp \u092A\u0930 \u0938\u0902\u0926\u0947\u0936 \u092D\u0947\u091C\u0947\u0902", call: "\u0915\u0949\u0932 \u0915\u0930\u0947\u0902", email: "\u0908\u092E\u0947\u0932 \u092D\u0947\u091C\u0947\u0902", story: "\u0939\u092E\u093E\u0930\u0940 \u0915\u0939\u093E\u0928\u0940", contact: "\u0938\u0902\u092A\u0930\u094D\u0915", gallery: "\u0917\u0948\u0932\u0930\u0940", book: "\u092C\u0941\u0915 \u0915\u0930\u0947\u0902", order: "\u0911\u0930\u094D\u0921\u0930 \u0915\u0930\u0947\u0902", menu: "\u092E\u0947\u0928\u094D\u092F\u0942", services: "\u0938\u0947\u0935\u093E\u090F\u0901 \u0914\u0930 \u0926\u093E\u092E", products: "\u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F", work: "\u0915\u093E\u092E", look: "\u0915\u0930\u0940\u092C \u0938\u0947 \u0926\u0947\u0916\u0947\u0902" },
-    ur: { price: "\u0642\u06CC\u0645\u062A \u06A9\u06D2 \u0644\u06CC\u06D2 \u0631\u0627\u0628\u0637\u06C1 \u06A9\u0631\u06CC\u06BA", whatsapp: "WhatsApp \u067E\u0631 \u067E\u06CC\u063A\u0627\u0645 \u0628\u06BE\u06CC\u062C\u06CC\u06BA", call: "\u06A9\u0627\u0644 \u06A9\u0631\u06CC\u06BA", email: "\u0627\u06CC \u0645\u06CC\u0644 \u0628\u06BE\u06CC\u062C\u06CC\u06BA", story: "\u06C1\u0645\u0627\u0631\u06CC \u06A9\u06C1\u0627\u0646\u06CC", contact: "\u0631\u0627\u0628\u0637\u06C1", gallery: "\u06AF\u06CC\u0644\u0631\u06CC", book: "\u0628\u06A9 \u06A9\u0631\u06CC\u06BA", order: "\u0622\u0631\u0688\u0631 \u06A9\u0631\u06CC\u06BA", menu: "\u0645\u06CC\u0646\u0648", services: "\u0633\u0631\u0648\u0633\u0632 \u0627\u0648\u0631 \u0642\u06CC\u0645\u062A\u06CC\u06BA", products: "\u067E\u0631\u0648\u0688\u06A9\u0679\u0633", work: "\u06A9\u0627\u0645", look: "\u0642\u0631\u06CC\u0628 \u0633\u06D2 \u062F\u06CC\u06A9\u06BE\u06CC\u06BA" },
-    ar: { price: "\u0627\u0644\u0633\u0639\u0631 \u0639\u0646\u062F \u0627\u0644\u0637\u0644\u0628", whatsapp: "\u0631\u0627\u0633\u0644\u0646\u0627 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628", call: "\u0627\u062A\u0635\u0644", email: "\u0623\u0631\u0633\u0644 \u0628\u0631\u064A\u062F\u064B\u0627", story: "\u0642\u0635\u062A\u0646\u0627", contact: "\u062A\u0648\u0627\u0635\u0644", gallery: "\u0627\u0644\u0645\u0639\u0631\u0636", book: "\u0627\u062D\u062C\u0632", order: "\u0627\u0637\u0644\u0628", menu: "\u0627\u0644\u0642\u0627\u0626\u0645\u0629", services: "\u0627\u0644\u062E\u062F\u0645\u0627\u062A \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631", products: "\u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A", work: "\u0623\u0639\u0645\u0627\u0644\u0646\u0627", look: "\u0646\u0638\u0631\u0629 \u0623\u0642\u0631\u0628" },
-    pa: { price: "\u0A15\u0A40\u0A2E\u0A24 \u0A2A\u0A41\u0A71\u0A1B\u0A4B", whatsapp: "WhatsApp '\u0A24\u0A47 \u0A38\u0A41\u0A28\u0A47\u0A39\u0A3E \u0A2D\u0A47\u0A1C\u0A4B", call: "\u0A15\u0A3E\u0A32 \u0A15\u0A30\u0A4B", email: "\u0A08\u0A2E\u0A47\u0A32 \u0A2D\u0A47\u0A1C\u0A4B", story: "\u0A38\u0A3E\u0A21\u0A40 \u0A15\u0A39\u0A3E\u0A23\u0A40", contact: "\u0A38\u0A70\u0A2A\u0A30\u0A15", gallery: "\u0A17\u0A48\u0A32\u0A30\u0A40", book: "\u0A2C\u0A41\u0A71\u0A15 \u0A15\u0A30\u0A4B", order: "\u0A06\u0A30\u0A21\u0A30 \u0A15\u0A30\u0A4B", menu: "\u0A2E\u0A40\u0A28\u0A42", services: "\u0A38\u0A47\u0A35\u0A3E\u0A35\u0A3E\u0A02 \u0A05\u0A24\u0A47 \u0A15\u0A40\u0A2E\u0A24\u0A3E\u0A02", products: "\u0A09\u0A24\u0A2A\u0A3E\u0A26", work: "\u0A15\u0A70\u0A2E", look: "\u0A28\u0A47\u0A5C\u0A3F\u0A13\u0A02 \u0A26\u0A47\u0A16\u0A4B" },
-    bn: { price: "\u09A6\u09BE\u09AE \u099C\u09BE\u09A8\u09A4\u09C7 \u09AF\u09CB\u0997\u09BE\u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8", whatsapp: "WhatsApp-\u098F \u09AE\u09C7\u09B8\u09C7\u099C \u0995\u09B0\u09C1\u09A8", call: "\u0995\u09B2 \u0995\u09B0\u09C1\u09A8", email: "\u0987\u09AE\u09C7\u09B2 \u09AA\u09BE\u09A0\u09BE\u09A8", story: "\u0986\u09AE\u09BE\u09A6\u09C7\u09B0 \u0997\u09B2\u09CD\u09AA", contact: "\u09AF\u09CB\u0997\u09BE\u09AF\u09CB\u0997", gallery: "\u0997\u09CD\u09AF\u09BE\u09B2\u09BE\u09B0\u09BF", book: "\u09AC\u09C1\u0995 \u0995\u09B0\u09C1\u09A8", order: "\u0985\u09B0\u09CD\u09A1\u09BE\u09B0 \u0995\u09B0\u09C1\u09A8", menu: "\u09AE\u09C7\u09A8\u09C1", services: "\u09B8\u09C7\u09AC\u09BE \u0993 \u09A6\u09BE\u09AE", products: "\u09AA\u09A3\u09CD\u09AF", work: "\u0995\u09BE\u099C", look: "\u0995\u09BE\u099B \u09A5\u09C7\u0995\u09C7 \u09A6\u09C7\u0996\u09C1\u09A8" },
-    ja: { price: "\u4FA1\u683C\u306F\u304A\u554F\u3044\u5408\u308F\u305B\u304F\u3060\u3055\u3044", whatsapp: "WhatsApp\u3067\u30E1\u30C3\u30BB\u30FC\u30B8", call: "\u96FB\u8A71\u3059\u308B", email: "\u30E1\u30FC\u30EB\u3092\u9001\u308B", story: "\u79C1\u305F\u3061\u306E\u30B9\u30C8\u30FC\u30EA\u30FC", contact: "\u304A\u554F\u3044\u5408\u308F\u305B", gallery: "\u30AE\u30E3\u30E9\u30EA\u30FC", book: "\u4E88\u7D04\u3059\u308B", order: "\u6CE8\u6587\u3059\u308B", menu: "\u30E1\u30CB\u30E5\u30FC", services: "\u30B5\u30FC\u30D3\u30B9\u3068\u6599\u91D1", products: "\u5546\u54C1", work: "\u4F5C\u54C1", look: "\u30AE\u30E3\u30E9\u30EA\u30FC" },
-    zh: { price: "\u4EF7\u683C\u8BF7\u54A8\u8BE2", whatsapp: "WhatsApp \u7559\u8A00", call: "\u81F4\u7535", email: "\u53D1\u9001\u90AE\u4EF6", story: "\u6211\u4EEC\u7684\u6545\u4E8B", contact: "\u8054\u7CFB", gallery: "\u56FE\u5E93", book: "\u9884\u7EA6", order: "\u4E0B\u5355", menu: "\u83DC\u5355", services: "\u670D\u52A1\u4E0E\u4EF7\u683C", products: "\u5546\u54C1", work: "\u4F5C\u54C1", look: "\u7EC6\u8282\u4E00\u89C8" },
-    ru: { price: "\u0426\u0435\u043D\u0430 \u043F\u043E \u0437\u0430\u043F\u0440\u043E\u0441\u0443", whatsapp: "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0432 WhatsApp", call: "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C", email: "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u043D\u0430 email", story: "\u041D\u0430\u0448\u0430 \u0438\u0441\u0442\u043E\u0440\u0438\u044F", contact: "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", gallery: "\u0413\u0430\u043B\u0435\u0440\u0435\u044F", book: "\u0417\u0430\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F", order: "\u0417\u0430\u043A\u0430\u0437\u0430\u0442\u044C", menu: "\u041C\u0435\u043D\u044E", services: "\u0423\u0441\u043B\u0443\u0433\u0438 \u0438 \u0446\u0435\u043D\u044B", products: "\u0422\u043E\u0432\u0430\u0440\u044B", work: "\u0420\u0430\u0431\u043E\u0442\u044B", look: "\u041F\u043E\u0434\u0440\u043E\u0431\u043D\u0435\u0435" }
+    en: { places: "Where to find us", map: "Open in Maps", price: "Price on request", whatsapp: "Message on WhatsApp", call: "Call", email: "Send an email", story: "Our story", contact: "Contact", gallery: "Gallery", book: "Book", order: "Order", menu: "Menu", services: "Services and prices", products: "Products", work: "Work", look: "A closer look" },
+    hi: { places: "\u0939\u092E\u093E\u0930\u0940 \u0926\u0941\u0915\u093E\u0928\u0947\u0902", map: "\u092E\u0948\u092A \u092E\u0947\u0902 \u0916\u094B\u0932\u0947\u0902", price: "\u0915\u0940\u092E\u0924 \u092A\u0942\u091B\u0947\u0902", whatsapp: "WhatsApp \u092A\u0930 \u0938\u0902\u0926\u0947\u0936 \u092D\u0947\u091C\u0947\u0902", call: "\u0915\u0949\u0932 \u0915\u0930\u0947\u0902", email: "\u0908\u092E\u0947\u0932 \u092D\u0947\u091C\u0947\u0902", story: "\u0939\u092E\u093E\u0930\u0940 \u0915\u0939\u093E\u0928\u0940", contact: "\u0938\u0902\u092A\u0930\u094D\u0915", gallery: "\u0917\u0948\u0932\u0930\u0940", book: "\u092C\u0941\u0915 \u0915\u0930\u0947\u0902", order: "\u0911\u0930\u094D\u0921\u0930 \u0915\u0930\u0947\u0902", menu: "\u092E\u0947\u0928\u094D\u092F\u0942", services: "\u0938\u0947\u0935\u093E\u090F\u0901 \u0914\u0930 \u0926\u093E\u092E", products: "\u092A\u094D\u0930\u094B\u0921\u0915\u094D\u091F", work: "\u0915\u093E\u092E", look: "\u0915\u0930\u0940\u092C \u0938\u0947 \u0926\u0947\u0916\u0947\u0902" },
+    ur: { places: "\u06C1\u0645\u0627\u0631\u06CC \u062F\u06A9\u0627\u0646\u06CC\u06BA", map: "\u0646\u0642\u0634\u06D2 \u0645\u06CC\u06BA \u06A9\u06BE\u0648\u0644\u06CC\u06BA", price: "\u0642\u06CC\u0645\u062A \u06A9\u06D2 \u0644\u06CC\u06D2 \u0631\u0627\u0628\u0637\u06C1 \u06A9\u0631\u06CC\u06BA", whatsapp: "WhatsApp \u067E\u0631 \u067E\u06CC\u063A\u0627\u0645 \u0628\u06BE\u06CC\u062C\u06CC\u06BA", call: "\u06A9\u0627\u0644 \u06A9\u0631\u06CC\u06BA", email: "\u0627\u06CC \u0645\u06CC\u0644 \u0628\u06BE\u06CC\u062C\u06CC\u06BA", story: "\u06C1\u0645\u0627\u0631\u06CC \u06A9\u06C1\u0627\u0646\u06CC", contact: "\u0631\u0627\u0628\u0637\u06C1", gallery: "\u06AF\u06CC\u0644\u0631\u06CC", book: "\u0628\u06A9 \u06A9\u0631\u06CC\u06BA", order: "\u0622\u0631\u0688\u0631 \u06A9\u0631\u06CC\u06BA", menu: "\u0645\u06CC\u0646\u0648", services: "\u0633\u0631\u0648\u0633\u0632 \u0627\u0648\u0631 \u0642\u06CC\u0645\u062A\u06CC\u06BA", products: "\u067E\u0631\u0648\u0688\u06A9\u0679\u0633", work: "\u06A9\u0627\u0645", look: "\u0642\u0631\u06CC\u0628 \u0633\u06D2 \u062F\u06CC\u06A9\u06BE\u06CC\u06BA" },
+    ar: { places: "\u0623\u064A\u0646 \u062A\u062C\u062F\u0646\u0627", map: "\u0627\u0641\u062A\u062D \u0641\u064A \u0627\u0644\u062E\u0631\u0627\u0626\u0637", price: "\u0627\u0644\u0633\u0639\u0631 \u0639\u0646\u062F \u0627\u0644\u0637\u0644\u0628", whatsapp: "\u0631\u0627\u0633\u0644\u0646\u0627 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628", call: "\u0627\u062A\u0635\u0644", email: "\u0623\u0631\u0633\u0644 \u0628\u0631\u064A\u062F\u064B\u0627", story: "\u0642\u0635\u062A\u0646\u0627", contact: "\u062A\u0648\u0627\u0635\u0644", gallery: "\u0627\u0644\u0645\u0639\u0631\u0636", book: "\u0627\u062D\u062C\u0632", order: "\u0627\u0637\u0644\u0628", menu: "\u0627\u0644\u0642\u0627\u0626\u0645\u0629", services: "\u0627\u0644\u062E\u062F\u0645\u0627\u062A \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631", products: "\u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A", work: "\u0623\u0639\u0645\u0627\u0644\u0646\u0627", look: "\u0646\u0638\u0631\u0629 \u0623\u0642\u0631\u0628" },
+    pa: { places: "\u0A38\u0A3E\u0A21\u0A40\u0A06\u0A02 \u0A26\u0A41\u0A15\u0A3E\u0A28\u0A3E\u0A02", map: "\u0A28\u0A15\u0A38\u0A3C\u0A47 \u0A35\u0A3F\u0A71\u0A1A \u0A16\u0A4B\u0A32\u0A4D\u0A39\u0A4B", price: "\u0A15\u0A40\u0A2E\u0A24 \u0A2A\u0A41\u0A71\u0A1B\u0A4B", whatsapp: "WhatsApp '\u0A24\u0A47 \u0A38\u0A41\u0A28\u0A47\u0A39\u0A3E \u0A2D\u0A47\u0A1C\u0A4B", call: "\u0A15\u0A3E\u0A32 \u0A15\u0A30\u0A4B", email: "\u0A08\u0A2E\u0A47\u0A32 \u0A2D\u0A47\u0A1C\u0A4B", story: "\u0A38\u0A3E\u0A21\u0A40 \u0A15\u0A39\u0A3E\u0A23\u0A40", contact: "\u0A38\u0A70\u0A2A\u0A30\u0A15", gallery: "\u0A17\u0A48\u0A32\u0A30\u0A40", book: "\u0A2C\u0A41\u0A71\u0A15 \u0A15\u0A30\u0A4B", order: "\u0A06\u0A30\u0A21\u0A30 \u0A15\u0A30\u0A4B", menu: "\u0A2E\u0A40\u0A28\u0A42", services: "\u0A38\u0A47\u0A35\u0A3E\u0A35\u0A3E\u0A02 \u0A05\u0A24\u0A47 \u0A15\u0A40\u0A2E\u0A24\u0A3E\u0A02", products: "\u0A09\u0A24\u0A2A\u0A3E\u0A26", work: "\u0A15\u0A70\u0A2E", look: "\u0A28\u0A47\u0A5C\u0A3F\u0A13\u0A02 \u0A26\u0A47\u0A16\u0A4B" },
+    bn: { places: "\u0986\u09AE\u09BE\u09A6\u09C7\u09B0 \u09A0\u09BF\u0995\u09BE\u09A8\u09BE", map: "\u09AE\u09CD\u09AF\u09BE\u09AA\u09C7 \u0996\u09C1\u09B2\u09C1\u09A8", price: "\u09A6\u09BE\u09AE \u099C\u09BE\u09A8\u09A4\u09C7 \u09AF\u09CB\u0997\u09BE\u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8", whatsapp: "WhatsApp-\u098F \u09AE\u09C7\u09B8\u09C7\u099C \u0995\u09B0\u09C1\u09A8", call: "\u0995\u09B2 \u0995\u09B0\u09C1\u09A8", email: "\u0987\u09AE\u09C7\u09B2 \u09AA\u09BE\u09A0\u09BE\u09A8", story: "\u0986\u09AE\u09BE\u09A6\u09C7\u09B0 \u0997\u09B2\u09CD\u09AA", contact: "\u09AF\u09CB\u0997\u09BE\u09AF\u09CB\u0997", gallery: "\u0997\u09CD\u09AF\u09BE\u09B2\u09BE\u09B0\u09BF", book: "\u09AC\u09C1\u0995 \u0995\u09B0\u09C1\u09A8", order: "\u0985\u09B0\u09CD\u09A1\u09BE\u09B0 \u0995\u09B0\u09C1\u09A8", menu: "\u09AE\u09C7\u09A8\u09C1", services: "\u09B8\u09C7\u09AC\u09BE \u0993 \u09A6\u09BE\u09AE", products: "\u09AA\u09A3\u09CD\u09AF", work: "\u0995\u09BE\u099C", look: "\u0995\u09BE\u099B \u09A5\u09C7\u0995\u09C7 \u09A6\u09C7\u0996\u09C1\u09A8" },
+    ja: { places: "\u5E97\u8217\u306E\u3054\u6848\u5185", map: "\u5730\u56F3\u3067\u898B\u308B", price: "\u4FA1\u683C\u306F\u304A\u554F\u3044\u5408\u308F\u305B\u304F\u3060\u3055\u3044", whatsapp: "WhatsApp\u3067\u30E1\u30C3\u30BB\u30FC\u30B8", call: "\u96FB\u8A71\u3059\u308B", email: "\u30E1\u30FC\u30EB\u3092\u9001\u308B", story: "\u79C1\u305F\u3061\u306E\u30B9\u30C8\u30FC\u30EA\u30FC", contact: "\u304A\u554F\u3044\u5408\u308F\u305B", gallery: "\u30AE\u30E3\u30E9\u30EA\u30FC", book: "\u4E88\u7D04\u3059\u308B", order: "\u6CE8\u6587\u3059\u308B", menu: "\u30E1\u30CB\u30E5\u30FC", services: "\u30B5\u30FC\u30D3\u30B9\u3068\u6599\u91D1", products: "\u5546\u54C1", work: "\u4F5C\u54C1", look: "\u30AE\u30E3\u30E9\u30EA\u30FC" },
+    zh: { places: "\u95E8\u5E97\u5730\u5740", map: "\u5728\u5730\u56FE\u4E2D\u6253\u5F00", price: "\u4EF7\u683C\u8BF7\u54A8\u8BE2", whatsapp: "WhatsApp \u7559\u8A00", call: "\u81F4\u7535", email: "\u53D1\u9001\u90AE\u4EF6", story: "\u6211\u4EEC\u7684\u6545\u4E8B", contact: "\u8054\u7CFB", gallery: "\u56FE\u5E93", book: "\u9884\u7EA6", order: "\u4E0B\u5355", menu: "\u83DC\u5355", services: "\u670D\u52A1\u4E0E\u4EF7\u683C", products: "\u5546\u54C1", work: "\u4F5C\u54C1", look: "\u7EC6\u8282\u4E00\u89C8" },
+    ru: { places: "\u0413\u0434\u0435 \u043D\u0430\u0441 \u043D\u0430\u0439\u0442\u0438", map: "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043D\u0430 \u043A\u0430\u0440\u0442\u0435", price: "\u0426\u0435\u043D\u0430 \u043F\u043E \u0437\u0430\u043F\u0440\u043E\u0441\u0443", whatsapp: "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0432 WhatsApp", call: "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C", email: "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u043D\u0430 email", story: "\u041D\u0430\u0448\u0430 \u0438\u0441\u0442\u043E\u0440\u0438\u044F", contact: "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", gallery: "\u0413\u0430\u043B\u0435\u0440\u0435\u044F", book: "\u0417\u0430\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F", order: "\u0417\u0430\u043A\u0430\u0437\u0430\u0442\u044C", menu: "\u041C\u0435\u043D\u044E", services: "\u0423\u0441\u043B\u0443\u0433\u0438 \u0438 \u0446\u0435\u043D\u044B", products: "\u0422\u043E\u0432\u0430\u0440\u044B", work: "\u0420\u0430\u0431\u043E\u0442\u044B", look: "\u041F\u043E\u0434\u0440\u043E\u0431\u043D\u0435\u0435" }
   };
   function labels(lang, ui) {
     const own = LBL[lang] && lang !== "en";
@@ -548,52 +433,147 @@ Never guess or fill in anything the user did not write.`;
   }
   function langOf(t) {
     t = String(t || "");
-    return /[\u0600-\u06FF]/.test(t) ? /[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06D2]/.test(t) ? "ur" : "ar" : /[\u0900-\u097F]/.test(t) ? "hi" : /[\u0A00-\u0A7F]/.test(t) ? "pa" : /[\u0980-\u09FF]/.test(t) ? "bn" : /[\u3040-\u30FF]/.test(t) ? "ja" : /[\u4E00-\u9FFF]/.test(t) ? "zh" : /[\u0400-\u04FF]/.test(t) ? "ru" : "en";
+    const all = (t.match(/\p{L}/gu) || []).length || 1, has = (re) => (t.match(re) || []).length / all > 0.2;
+    if (has(/[\u0600-\u06FF]/g)) return /[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06D2]/.test(t) ? "ur" : "ar";
+    if (has(/[\u0900-\u097F]/g)) return "hi";
+    if (has(/[\u0A00-\u0A7F]/g)) return "pa";
+    if (has(/[\u0980-\u09FF]/g)) return "bn";
+    if (has(/[\u3040-\u30FF]/g)) return "ja";
+    if (has(/[\u4E00-\u9FFF]/g)) return /[\u3040-\u30FF]/.test(t) ? "ja" : "zh";
+    if (has(/[\u0400-\u04FF]/g)) return "ru";
+    return "en";
   }
   function layoutFor(kind, said) {
-    const t = (String(kind || "") + " " + String(said || "")).toLowerCase();
+    const k = layoutOf(kind);
+    return k === "classic" ? layoutOf(said) : k;
+  }
+  function layoutOf(said) {
+    const t = String(said || "").toLowerCase();
     if (/barber|salon|spa\b|clinic|dentist|dental|gym|fitness|yoga|pilates|tutor|tuition|coach|repair|plumb|electrician|cleaning|nail|beauty|massage|physio|therap|lawyer|solicitor|accountant|mechanic|garage|tattoo|groom|parlou?r|सैलून|पार्लर|ਸੈਲੂਨ|سیلون|پارلر|صالون/.test(t)) return "services";
-    if (/caf[eé]|coffee|restaurant|bakery|bakehouse|\bbar\b|\bpub\b|food|kitchen|dhaba|pizza|sweets?\b|bistro|\btea\b|juice|burger|grill|catering|diner|eatery|बेकरी|ढाबा|रेस्टोरेंट|रेस्तरां|कैफ़े|कैफे|मिठाई|کیفے|ریسٹورنٹ|بیکری|ڈھابہ|مٹھائی|ਬੇਕਰੀ|ਢਾਬਾ|ਰੈਸਟੋਰੈਂਟ|ਮਿਠਾਈ|مطعم|مقهى|ресторан|кафе|пекарн|餐|咖啡|面包|カフェ|レストラン|パン/.test(t)) return "menu";
+    if (/caf[eé]|coffee|restaurant|bakery|bakehouse|mithai|halwai|confection|dessert|ice cream|chocolat|\bbar\b|\bpub\b|food|kitchen|dhaba|pizza|sweets?\b|bistro|\btea\b|juice|burger|grill|catering|diner|eatery|बेकरी|ढाबा|रेस्टोरेंट|रेस्तरां|कैफ़े|कैफे|मिठाई|کیفے|ریسٹورنٹ|بیکری|ڈھابہ|مٹھائی|ਬੇਕਰੀ|ਢਾਬਾ|ਰੈਸਟੋਰੈਂਟ|ਮਿਠਾਈ|مطعم|مقهى|ресторан|кафе|пекарн|餐|咖啡|面包|カフェ|レストラン|パン/.test(t)) return "menu";
     if (/portfolio|photograph|artist|designer|illustrat|architect|wedding|film ?maker|videograph|musician|creative|freelanc|फ़ोटोग्राफ|फोटोग्राफ|فوٹوگراف|ਫੋਟੋਗ੍ਰਾਫ/.test(t)) return "portfolio";
     if (/shop|store|boutique|cloth|fashion|jewel|product|\bsell|market|दुकान|बुटीक|دکان|بوتیک|ਦੁਕਾਨ|ਬੁਟੀਕ|متجر|магазин|店/.test(t)) return "shop";
     return "classic";
   }
-  function build(c, said) {
+  const CLAIMS = [/deliver(y|ed|s|ing)?\b/i, /\b(since|est\.?|established)\s*(19|20)\d\d/i, /award/i, /certified/i, /\borganic\b/i, /\bhalal\b/i, /guarantee/i, /24\/7|24 hours/i, /#1|number one|no\. ?1|\bbest in\b/i, /free (shipping|consultation|quote|trial)/i, /\b\d+\+? (years|customers|clients|reviews)/i, /five[- ]star|5[- ]star/i];
+  const honest = (v, said) => CLAIMS.every((re) => !re.test(v) || re.test(said));
+  const lines = (v) => String(v || "").replace(/([.!?।])\s+/g, "$1\n").split("\n");
+  function spots(t, n) {
+    const out = [];
+    let i = -1;
+    while ((i = t.indexOf(n, i + 1)) >= 0) {
+      const b = t[i - 1] || "", a = t[i + n.length] || "";
+      if (!/\d/.test(b) && !/\d/.test(a) && !(/[.,]/.test(b) && /\d/.test(t[i - 2] || "")) && !(/[.,]/.test(a) && /\d/.test(t[i + n.length + 1] || ""))) out.push(i);
+    }
+    return out;
+  }
+  const hasNumber = (t, n) => spots(String(t || ""), n).length > 0;
+  const MONEY = /[$€£¥₹₩₺₽₦₴₫฿]|\b(rs|inr|usd|eur|gbp|aed|sar|pkr|bdt|huf|ft|kr|pln|zł|chf|cad|aud|brl|try|tl|rub|idr|rp|ngn|zar|jpy|cny|rmb)\b|रु|ਰੁ|روپے|টাকা|درهم|ريال|руб|円|元/i;
+  function asWritten(p, t) {
+    const n = (/\d+(?:[.,]\d+)*/.exec(p) || [])[0];
+    if (!n) return p;
+    const near = spots(t, n).map((i) => {
+      const b = /(?:[$€£¥₹₩₺₽₦₴₫฿]|\b(?:rs\.?|inr|usd|eur|gbp|aed|sar|pkr))\s?$/i.exec(t.slice(Math.max(0, i - 6), i)), a = /^\s?(?:[$€£¥₹₩₺₽₦₴₫฿]|(?:rs|inr|usd|eur|gbp|aed|sar|pkr|huf|ft|kr|zł|руб|円|元)(?![a-z]))?(?:\s?(?:\/|per |a |each)\s?(?:[a-z]{1,8})?)?/i.exec(t.slice(i + n.length, i + n.length + 24));
+      const x = ((b ? b[0] : "") + n + (a ? a[0] : "")).trim();
+      return MONEY.test(x) ? x : "";
+    }).filter(Boolean);
+    return near.length ? near[near.length - 1] : p;
+  }
+  function priced(t, title, p) {
+    const low = t.toLowerCase(), w = String(title || "").toLowerCase().split(/\s+/).filter((x) => x.length > 2)[0] || String(title || "").toLowerCase();
+    return (p.match(/\d+(?:[.,]\d+)*/g) || []).every((n) => spots(t, n).some((i) => MONEY.test(t.slice(Math.max(0, i - 5), i)) || MONEY.test(t.slice(i + n.length, i + n.length + 6)) || w && low.slice(Math.max(0, i - 90), i).includes(w) && !/^\s*(am|pm|:|o'?clock|years?|st|nd|rd|th)\b/i.test(t.slice(i + n.length, i + n.length + 8))));
+  }
+  function clean(c, said, own) {
+    c = Object.assign({}, c);
     said = String(said || "");
-    const th = ["noir", "ivory", "ocean"].includes(c.theme) ? c.theme : "noir";
-    const lang = langOf(said), layout = layoutFor(c.kind, said);
+    const low = said.toLowerCase(), about = String(own == null ? said : own);
+    const byScript = langOf(said), lang = c.forceLang ? c.forceLang : byScript !== "en" ? byScript : /^[a-z]{2}$/.test(c.lang || "") && !LBL[c.lang] ? c.lang : "en";
     if (lang === "ur" || lang === "ar") {
-      const M = { "\u093E": "\u0627", "\u0A3E": "\u0627", "\u09BE": "\u0627", "\u0928": "\u0646", "\u0A28": "\u0646", "\u09A8": "\u09A8", "\u092E": "\u0645", "\u0A2E": "\u0645", "\u0930": "\u0631", "\u0A30": "\u0631", "\u0932": "\u0644", "\u0A32": "\u0644" };
-      M["\u09A8"] = "\u0646";
-      const fix = (v) => typeof v === "string" ? v.replace(/[\u0900-\u0DFF]/g, (ch) => M[ch] || "") : Array.isArray(v) ? v.map(fix) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fix(x)])) : v;
+      const M2 = { "\u093E": "\u0627", "\u0A3E": "\u0627", "\u09BE": "\u0627", "\u0928": "\u0646", "\u0A28": "\u0646", "\u09A8": "\u0646", "\u092E": "\u0645", "\u0A2E": "\u0645", "\u0930": "\u0631", "\u0A30": "\u0631", "\u0932": "\u0644", "\u0A32": "\u0644" };
+      const fix = (v) => typeof v === "string" ? v.replace(/[\u0900-\u0DFF]/g, (ch) => M2[ch] || "") : Array.isArray(v) ? v.map(fix) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fix(x)])) : v;
       c = fix(c);
     }
-    const U = labels(lang, c.ui);
-    let offers = (Array.isArray(c.offers) ? c.offers : []).filter((o) => o && grounded(o.title, said)).slice(0, 6);
-    if (!offers.length && Array.isArray(c.named)) offers = c.named.slice(0, 6).map((n) => ({ title: String(n).replace(/^./, (x) => x.toUpperCase()), text: "", price: "" }));
-    if (!c.brand || !said.toLowerCase().includes(String(c.brand).toLowerCase())) c.brand = c.kind ? String(c.kind).replace(/^./, (x) => x.toUpperCase()) : "Your business";
-    const reasons = (Array.isArray(c.reasons) ? c.reasons : []).filter(Boolean).slice(0, 4);
-    const words2 = (Array.isArray(c.marquee) && c.marquee.length ? c.marquee : [c.brand]).slice(0, 6).map(esc);
-    const ph = c.photos || {};
-    const wa = String(c.whatsapp || "").replace(/\D/g, ""), tel = String(c.phone || "").replace(/[^\d+]/g, ""), mail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email || "") ? c.email : "";
-    const links = [
-      wa && `<a class="btn btn-solid" href="https://wa.me/${wa}" target="_blank" rel="noopener">${esc(U.whatsapp)}</a>`,
-      tel && `<a class="btn ${wa ? "btn-glass" : "btn-solid"}" href="tel:${tel}">${esc(U.call)} ${esc(c.phone)}</a>`,
-      mail && `<a class="btn ${wa || tel ? "btn-glass" : "btn-solid"}" href="mailto:${esc(mail)}">${esc(U.email)}</a>`
-    ].filter(Boolean);
-    const main = links.length ? wa ? `https://wa.me/${wa}` : tel ? `tel:${tel}` : `mailto:${mail}` : "#contact";
-    let h = html.replace('<html lang="en" data-theme="noir">', `<html lang="${lang}"${lang === "ar" || lang === "ur" ? ' dir="rtl"' : ""} data-theme="${th}">`).replace(/<title>[^<]*<\/title>/, `<title>${esc(c.brand)}${c.eyebrow ? " \xB7 " + esc(c.eyebrow) : ""}</title>`).replace(/(name="description" content=")[^"]*/, "$1" + esc(c.seoDescription || c.lead)).replace(/(property="og:title" content=")[^"]*/, "$1" + esc(c.brand)).replace(/(property="og:description" content=")[^"]*/, "$1" + esc(c.seoDescription || c.lead)).replace('<a class="brand" href="#top">Your Brand</a>', `<a class="brand" href="#top">${esc(c.brand)}</a>`).replace('<a href="#story">Our story</a>', `<a href="#story">${esc(U.story)}</a>`).replace('<a href="#contact">Contact</a>', `<a href="#contact">${esc(U.contact)}</a>`).replace('<a class="btn btn-glass nav-cta" href="#contact">Get in touch</a>', `<a class="btn btn-glass nav-cta" href="#contact">${esc(c.cta || "Get in touch")}</a>`).replace("Est. 2026 \xB7 Your city", esc(c.eyebrow || "")).replace("Crafted for people who notice the details", esc(c.headline)).replace("One or two sentences that say what you offer, who it is for, and why it feels different.", esc(c.lead)).replace('<a class="btn btn-solid" href="#contact">Book now</a>', `<a class="btn btn-solid" href="${main}"${wa ? ' target="_blank" rel="noopener"' : ""}>${esc(c.cta || "Get in touch")}</a>`).replace('<a class="btn btn-glass" href="#offer">See what we do</a>', `<a class="btn btn-glass" href="#offer">${esc(c.offerTitle || { menu: U.menu, services: U.services, shop: U.products, portfolio: U.work }[layout] || "See more")}</a>`);
-    h = h.replace(/<div class="track">[\s\S]*?<\/div><\/div>/, `<div class="track">
+    const str = (v, n) => typeof v === "string" || typeof v === "number" ? String(v).replace(/\s+/g, " ").trim().slice(0, n || 400) : "";
+    const layout = layoutFor(c.kind, about), U = labels(lang, c.ui), true_ = (v, n) => lines(str(v, n)).filter((x) => honest(x, said)).join(" ");
+    let offers = (Array.isArray(c.offers) ? c.offers : []).filter((o) => o && (grounded(o.title, said) || c.forceLang)).slice(0, 24);
+    if (!offers.length && Array.isArray(c.named)) offers = c.named.slice(0, 8).map((n) => ({ title: String(n), text: "", price: "" }));
+    offers = offers.filter((o) => !/^(an? |the |our )?(menu|products?|services?|items?|prices?|shop|store|gallery)$/i.test(str(o.title)));
+    const okPrice = (p, title2) => {
+      p = str(p, 60);
+      return p && (/\d/.test(p) ? priced(said, title2, p) : grounded(p, said) && !/request/i.test(p)) ? p : "";
+    };
+    const seen = /* @__PURE__ */ new Set();
+    offers = offers.map((o) => ({ title: str(o.title, 80).replace(/^./, (x) => x.toUpperCase()), text: true_(o.text, 220), price: okPrice(o.price, o.title) })).filter((o) => {
+      const k = o.title.toLowerCase();
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    let brand = str(c.brand, 60);
+    if (!brand || !low.includes(brand.toLowerCase())) brand = c.kind ? str(c.kind, 40).replace(/^./, (x) => x.toUpperCase()) : "Your business";
+    const wa = str(c.whatsapp).replace(/\D/g, ""), phone = str(c.phone, 24), tel = phone.replace(/[^\d+]/g, ""), mail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email || "") ? str(c.email, 120) : "";
+    const digits = said.replace(/\D/g, ""), real = (n) => {
+      n = String(n).replace(/\D/g, "");
+      return n.length >= 7 && (digits.includes(n) || digits.includes(n.slice(-10)));
+    };
+    const W = real(wa) ? wa : "", P = real(tel) ? tel : "", M = mail && low.includes(mail.toLowerCase()) ? mail : "", order = /^https:\/\/[^\s"'<>]+$/.test(c.order || "") ? c.order : "";
+    const links = [order && { href: order, text: str(c.orderText, 30) || U.order }, W && { href: "https://wa.me/" + W, text: U.whatsapp }, P && { href: "tel:" + P, text: U.call + " " + phone }, M && { href: "mailto:" + M, text: U.email }].filter(Boolean);
+    const cta = str(c.cta, 28), title = str(c.offerTitle, 60), word = { menu: U.menu, services: U.services, shop: U.products, portfolio: U.work }[layout] || title || "What we do";
+    const places = (Array.isArray(c.places) ? c.places : []).filter((p) => p && (grounded(p.name || p.address, said) || c.forceLang)).slice(0, 9).map((p) => ({ name: str(p.name, 60) || brand, address: grounded(p.address, said) ? str(p.address, 140) : "", hours: grounded(p.hours, said) || /\d/.test(p.hours || "") && (String(p.hours).match(/\d+/g) || []).every((n) => said.includes(n)) ? str(p.hours, 60) : "" }));
+    const sure = (v) => {
+      v = str(v, 120);
+      return v && (v.match(/\d+/g) || []).every((n) => said.includes(n)) && (/\d/.test(v) || grounded(v, said)) ? v : "";
+    };
+    const headline = [str(c.headline, 90), title, brand].find((x) => x && honest(x, said)) || brand;
+    return {
+      lang,
+      layout,
+      U,
+      brand,
+      kind: str(c.kind, 40),
+      headline,
+      eyebrow: honest(str(c.eyebrow), said) ? str(c.eyebrow, 60) : "",
+      lead: true_(c.lead, 320),
+      offers,
+      offerTitle: title || word,
+      offerWord: word,
+      storyTitle: str(c.storyTitle, 70) || U.story,
+      story: true_(c.story, 700),
+      reasons: (Array.isArray(c.reasons) ? c.reasons : []).map((r) => str(r, 120)).filter((r) => r && honest(r, said)).slice(0, 4),
+      marquee: (Array.isArray(c.marquee) && c.marquee.length ? c.marquee : [brand]).map((x) => str(x, 40)).filter((x) => x && honest(x, said)).slice(0, 6),
+      contactTitle: str(c.contactTitle, 60),
+      contactText: true_(c.contactText, 240),
+      wa: W,
+      tel: P,
+      phone,
+      mail: M,
+      order,
+      links,
+      priced: offers.some((o) => o.price),
+      main: { href: links.length ? links[0].href : "#contact", text: cta || (order || W ? U.order : U.contact) },
+      address: sure(c.address),
+      hours: sure(c.hours),
+      since: /^(1[6-9]|20)\d\d$/.test(str(c.since)) && said.includes(str(c.since)) ? str(c.since) : "",
+      places,
+      seo: true_(c.seoDescription, 155) || true_(c.lead, 155) || brand,
+      theme: ["noir", "ivory", "ocean"].includes(c.theme) ? c.theme : "noir",
+      photos: c.photos && typeof c.photos === "object" ? c.photos : {}
+    };
+  }
+  function build(raw, said, own) {
+    const c = raw.U ? raw : clean(raw, said, own), th = c.theme, lang = c.lang, layout = c.layout, U = c.U, offers = c.offers, reasons = c.reasons, links = c.links.map((l, i) => `<a class="btn ${i ? "btn-glass" : "btn-solid"}" href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(l.text)}</a>`);
+    const words2 = (c.marquee.length ? c.marquee : [c.brand]).map(esc), ph = c.photos, main = c.main.href, tgt0 = /^https?:/.test(main) ? ' target="_blank" rel="noopener"' : "";
+    let h = html.replace('<html lang="en" data-theme="noir">', () => `<html lang="${lang}"${lang === "ar" || lang === "ur" ? ' dir="rtl"' : ""} data-theme="${th}">`).replace(/<title>[^<]*<\/title>/, () => `<title>${esc(c.brand)}${c.eyebrow ? " \xB7 " + esc(c.eyebrow) : ""}</title>`).replace(/(name="description" content=")[^"]*/, (m, a) => a + esc(c.seo)).replace(/(property="og:title" content=")[^"]*/, (m, a) => a + esc(c.brand)).replace(/(property="og:description" content=")[^"]*/, (m, a) => a + esc(c.seo)).replace('<a class="brand" href="#top">Your Brand</a>', () => `<a class="brand" href="#top">${esc(c.brand)}</a>`).replace('<a href="#story">Our story</a>', () => `<a href="#story">${esc(U.story)}</a>`).replace('<a href="#contact">Contact</a>', () => `<a href="#contact">${esc(U.contact)}</a>`).replace('<a class="btn btn-glass nav-cta" href="#contact">Get in touch</a>', () => `<a class="btn btn-glass nav-cta" href="${esc(main)}"${tgt0}>${esc(c.main.text)}</a>`).replace("Est. 2026 \xB7 Your city", () => esc(c.eyebrow || "")).replace("Crafted for people who notice the details", () => esc(c.headline)).replace("One or two sentences that say what you offer, who it is for, and why it feels different.", () => esc(c.lead)).replace('<a class="btn btn-solid" href="#contact">Book now</a>', () => `<a class="btn btn-solid" href="${esc(main)}"${tgt0}>${esc(c.main.text)}</a>`).replace('<a class="btn btn-glass" href="#offer">See what we do</a>', () => `<a class="btn btn-glass" href="#offer">${esc(c.offerWord)}</a>`);
+    h = h.replace(/<div class="track">[\s\S]*?<\/div><\/div>/, () => `<div class="track">
     ${[...words2, ...words2].map((w) => `<span>${w}</span>`).join("")}
   </div></div>`);
-    const okPrice = (o) => o.price && (/\d/.test(o.price) ? (o.price.match(/\d+(?:[.,]\d+)?/g) || []).every((n) => said.includes(n)) : grounded(o.price, said)) ? o.price : "";
-    const ask = (verb, o) => wa ? `https://wa.me/${wa}?text=${encodeURIComponent(verb + ": " + o.title)}` : tel ? `tel:${tel}` : mail ? `mailto:${mail}?subject=${encodeURIComponent(verb + ": " + o.title)}` : "#contact";
-    const tgt = wa ? ' target="_blank" rel="noopener"' : "";
-    const title = c.offerTitle || { menu: U.menu, services: U.services, shop: U.products, portfolio: U.work }[layout] || "What we do";
+    const okPrice = (o) => o.price, ask4 = (o) => o.price || c.priced ? `<b class="price">${esc(o.price || U.price)}</b>` : "", wa = c.wa, tel = c.tel, mail = c.mail;
+    const ask = (verb, o) => c.order ? c.order : wa ? `https://wa.me/${wa}?text=${encodeURIComponent(verb + ": " + o.title)}` : tel ? `tel:${tel}` : mail ? `mailto:${mail}?subject=${encodeURIComponent(verb + ": " + o.title)}` : "#contact";
+    const tgt = c.order || wa ? ' target="_blank" rel="noopener"' : "", title = c.offerWord;
     const n2 = (i) => String(i + 1).padStart(2, "0");
     const body = {
       classic: () => `<div class="cards">
-${offers.map((o, i) => `      <article class="card glow reveal"><span class="num">${n2(i)}</span><h3>${esc(o.title)}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ""}<b class="price">${esc(okPrice(o) || U.price)}</b></article>`).join("\n")}
+${offers.map((o, i) => `      <article class="card glow reveal"><span class="num">${n2(i)}</span><h3>${esc(o.title)}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ""}${ask4(o)}</article>`).join("\n")}
     </div>`,
       menu: () => `<div class="menu">
 ${offers.map((o) => {
@@ -602,10 +582,10 @@ ${offers.map((o) => {
       }).join("\n")}
     </div>`,
       services: () => `<div class="plist">
-${offers.map((o) => `      <div class="prow glow reveal"><div class="pname"><h3>${esc(o.title)}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ""}</div><div class="pend"><b class="price">${esc(okPrice(o) || U.price)}</b><a class="btn btn-glass btn-sm" href="${esc(ask(U.book, o))}"${tgt}>${esc(U.book)}</a></div></div>`).join("\n")}
+${offers.map((o) => `      <div class="prow glow reveal"><div class="pname"><h3>${esc(o.title)}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ""}</div><div class="pend">${ask4(o)}<a class="btn btn-glass btn-sm" href="${esc(ask(U.book, o))}"${tgt}>${esc(U.book)}</a></div></div>`).join("\n")}
     </div>`,
       shop: () => `<div class="prods">
-${offers.map((o) => `      <article class="prod glow reveal"><div class="ph prod-ph" role="img" aria-label="${esc(o.title)}"></div><div class="pinfo"><h3>${esc(o.title)}</h3><b class="price">${esc(okPrice(o) || U.price)}</b></div>${o.text ? `<p>${esc(o.text)}</p>` : ""}<a class="btn btn-solid btn-sm" href="${esc(ask(U.order, o))}"${tgt}>${esc(U.order)}</a></article>`).join("\n")}
+${offers.map((o) => `      <article class="prod glow reveal"><div class="ph prod-ph" role="img" aria-label="${esc(o.title)}"></div><div class="pinfo"><h3>${esc(o.title)}</h3>${ask4(o)}</div>${o.text ? `<p>${esc(o.text)}</p>` : ""}<a class="btn btn-solid btn-sm" href="${esc(ask(U.order, o))}"${tgt}>${esc(U.order)}</a></article>`).join("\n")}
     </div>`,
       portfolio: () => `<ol class="index">
 ${offers.map((o, i) => {
@@ -614,24 +594,33 @@ ${offers.map((o, i) => {
       }).join("\n")}
     </ol>`
     }[layout]();
-    h = h.replace(
-      /<div class="head reveal">\s*<p class="eyebrow">What we do<\/p>\s*<h2 class="title">[^<]*<\/h2>\s*<\/div>\s*<div class="cards">[\s\S]*?<\/div>\s*<\/section>/,
-      `<div class="head reveal">
+    h = h.replace(/<div class="head reveal">\s*<p class="eyebrow">What we do<\/p>\s*<h2 class="title">[^<]*<\/h2>\s*<\/div>\s*<div class="cards">[\s\S]*?<\/div>\s*<\/section>/, () => `<div class="head reveal">
       <p class="eyebrow">${esc(c.brand || title)}</p>
-      <h2 class="title">${esc(c.offerTitle && c.storyTitle !== c.offerTitle ? c.offerTitle : title)}</h2>
+      <h2 class="title">${esc(c.storyTitle !== c.offerTitle ? c.offerTitle : title)}</h2>
     </div>
     ${body}
-  </section>`
-    ).replace('<section id="offer" class="section">', `<section id="offer" class="section" data-layout="${layout}">`).replace('<a href="#offer">What we do</a>', `<a href="#offer">${esc(title)}</a>`);
+  </section>`).replace('<section id="offer" class="section">', () => `<section id="offer" class="section" data-layout="${layout}">`).replace('<a href="#offer">What we do</a>', () => `<a href="#offer">${esc(title)}</a>`);
     if (!offers.length) h = h.replace(/\s*<section id="offer"[\s\S]*?<\/section>/, "").replace(/\s*<a href="#offer">[^<]*<\/a>/, "").replace(/\s*<a class="btn btn-glass" href="#offer">[^<]*<\/a>/, "").replace('href="#offer" aria-label="Scroll down"', 'href="#story" aria-label="Scroll down"');
-    h = h.replace('<figure class="media reveal"><div class="ph" role="img" aria-label="Photo"></div></figure>', `<figure class="media reveal"><div class="ph" role="img" aria-label="${esc(ph.story || c.brand)}"></div></figure>`).replace('<p class="eyebrow">Our story</p>\n      <h2 class="title">Why we started</h2>\n      <p>Tell the real story in two or three short sentences. People buy from people.</p>', `<p class="eyebrow">${esc(U.story)}</p>
-      <h2 class="title">${esc(c.storyTitle || U.story)}</h2>${c.story ? `
-      <p>${esc(c.story)}</p>` : ""}`).replace(/<ul class="ticks">[\s\S]*?<\/ul>/, reasons.length ? `<ul class="ticks">${reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : "");
+    h = h.replace('<figure class="media reveal"><div class="ph" role="img" aria-label="Photo"></div></figure>', () => `<figure class="media reveal"><div class="ph" role="img" aria-label="${esc(ph.story || c.brand)}"></div></figure>`).replace('<p class="eyebrow">Our story</p>\n      <h2 class="title">Why we started</h2>\n      <p>Tell the real story in two or three short sentences. People buy from people.</p>', () => `<p class="eyebrow">${esc(U.story)}</p>
+      <h2 class="title">${esc(c.storyTitle)}</h2>${c.story ? `
+      <p>${esc(c.story)}</p>` : ""}`).replace(/<ul class="ticks">[\s\S]*?<\/ul>/, () => reasons.length ? `<ul class="ticks">${reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : "");
     h = h.replace(/\s*<section id="gallery"[\s\S]*?<\/section>/, "").replace(/\s*<a href="#gallery">Gallery<\/a>/, "");
-    h = h.replace('<h2 class="display sm">Ready when you are</h2>\n    <p class="lead">Message us and we usually reply the same day.</p>', `<h2 class="display sm">${esc(c.contactTitle || "Get in touch")}</h2>
-    <p class="lead">${esc(c.contactText || "")}</p>`).replace(/<div class="cta">\s*<a class="btn btn-solid" href="https:\/\/wa\.me\/"[\s\S]*?<\/div>/, links.length ? `<div class="cta">
+    h = h.replace('<h2 class="display sm">Ready when you are</h2>\n    <p class="lead">Message us and we usually reply the same day.</p>', () => `<h2 class="display sm">${esc(c.contactTitle || U.contact)}</h2>
+    <p class="lead">${esc(c.contactText || [c.hours, c.address].filter(Boolean).join(" \xB7 "))}</p>`).replace(/<div class="cta">\s*<a class="btn btn-solid" href="https:\/\/wa\.me\/"[\s\S]*?<\/div>/, () => links.length ? `<div class="cta">
       ${links.join("\n      ")}
-    </div>` : "").replace("<span>Your address \xB7 Opening hours</span>", `<span>${[c.address, c.hours].filter(Boolean).map(esc).join(" \xB7 ")}</span>`).replace("<span data-year></span> Your Brand</span>", `<span data-year></span> ${esc(c.brand)}</span>`);
+    </div>` : "").replace("<span>Your address \xB7 Opening hours</span>", () => `<span>${[c.address, c.hours].filter(Boolean).map(esc).join(" \xB7 ")}</span>`).replace("<span data-year></span> Your Brand</span>", () => `<span data-year></span> ${esc(c.brand)}</span>`);
+    if (c.places.length) {
+      const sec = `<section id="places" class="section">
+    <div class="head reveal"><h2 class="title">${esc(U.places)}</h2></div>
+    <div class="cards">
+${c.places.map((p) => `      <article class="card glow reveal"><h3>${esc(p.name)}</h3>${p.address ? `<p>${esc(p.address)}</p>` : ""}${p.hours ? `<b class="price">${esc(p.hours)}</b>` : ""}</article>`).join("\n")}
+    </div>
+  </section>
+
+  `;
+      h = h.replace('<section id="contact"', () => sec + '<section id="contact"').replace('    <a href="#contact">', () => `    <a href="#places">${esc(U.places)}</a>
+    <a href="#contact">`);
+    }
     return { "index.html": h, "style.css": css, "app.js": js };
   }
   function place(h, paths) {
@@ -666,7 +655,44 @@ ${tiles}
     }
     return { html: h, used };
   }
+  function mend(F) {
+    let j = F && F["app.js"], h = F && F["index.html"], done = false;
+    if (typeof j !== "string" || !/^\/\* KC Motion/.test(j)) return false;
+    if (/var themes=\["noir","ivory","ocean","dark"\]/.test(j)) {
+      const a = j.indexOf("/* Dark mode toggle */"), b = j.indexOf("/* Headline words");
+      if (a >= 0 && b > a) {
+        j = j.slice(0, a) + js.slice(js.indexOf("/* Day and night:"), js.indexOf("/* Headline words")) + j.slice(b);
+        done = true;
+        const icon = /<svg width="20" height="20" viewBox="0 0 20 20"[\s\S]*?<\/svg>/, now = /<svg width="20" height="20" viewBox="0 0 24 24"[\s\S]*?<\/svg>/.exec(html);
+        if (typeof h === "string" && now) h = h.replace(icon, () => now[0]);
+      }
+    }
+    const g = j.indexOf("/* GSAP smooth button interactions");
+    if (g >= 0 && /gsap\.from\(card,/.test(j)) {
+      const own = /kinetic|stagger-reveal|morph|touch-target|illustration/.test(h || ""), end = j.lastIndexOf("})();");
+      if (own || end < g) j = j.replace(/document\.querySelectorAll\("\.card"\)\.forEach\(function\(card,i\)\{\s*gsap\.from\(card,\{[\s\S]*?\}\);\s*\}\);/, "");
+      else j = j.slice(0, g).trimEnd() + "\n" + j.slice(end);
+      done = true;
+      if (typeof h === "string" && !/gsap/.test(j) && !/gsap\./.test(h.replace(/<script src="[^"]*"><\/script>/g, ""))) h = h.replace(/<script src="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/gsap\/[^"]*"><\/script>\n?/g, "");
+    }
+    if (done) {
+      F["app.js"] = j;
+      if (typeof h === "string") F["index.html"] = h;
+    }
+    return done;
+  }
   window.kcSiteStarter = {
+    esc,
+    clean,
+    honest,
+    hasNumber,
+    priced,
+    asWritten,
+    mend,
+    words,
+    LBL,
+    labels,
+    langOf,
     files: function() {
       return { "index.html": html, "style.css": css, "app.js": js };
     },
@@ -682,17 +708,7 @@ ${tiles}
     isMotion: function(F) {
       return /^\/\* KC Motion/.test(F && F["style.css"] || "");
     },
-    json: function(t) {
-      t = String(t || "");
-      let i = t.indexOf("{"), j = t.lastIndexOf("}");
-      if (i < 0 || j <= i) return null;
-      let raw = t.slice(i, j + 1).replace(/,\s*([}\]])/g, "$1");
-      try {
-        return JSON.parse(raw);
-      } catch (e) {
-        return null;
-      }
-    },
+    json,
     /* A website request: the words people use when they want a site, page or shop online. */
     wants: function(t) {
       return (/\b(web ?site|site|landing|home ?page|web ?page|portfolio|online (shop|store)|page for my|business page|restaurant|cafe|salon|shop|redesign|rebuild my|sitio web|página web|site web|webseite|situs)\b/i.test(t || "") || /(сайт|вебсайт|वेबसाइट|ویب ?سائٹ|ਵੈੱਬਸਾਈਟ|ওয়েবসাইট|موقع|网站|網站|ウェブサイト|ホームページ)/.test(t || "")) && !/\b(game|quiz|to-?do|calculator|app that)\b/i.test(t || "");

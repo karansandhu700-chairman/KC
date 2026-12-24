@@ -8,7 +8,7 @@
 </script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=3"></script>
-<script src="legacy/i18n.js?v=41"></script>
+<script src="legacy/i18n.js?v=42"></script>
 <script src="legacy/kc-config.js?v=4"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
@@ -6200,7 +6200,10 @@ async function* sse(resp) {
       buf = buf.slice(i + 1);
       if (!line.startsWith("data:")) continue;
       const data = line.slice(5).trim();
-      if (data === "[DONE]") return;
+      if (data === "[DONE]") {
+        resp.kcDone = true;
+        return;
+      }
       try {
         yield JSON.parse(data);
       } catch (e) {
@@ -6389,7 +6392,7 @@ function kcSession() {
   }
 }
 async function routeChat(messages, opts, onToken, signal) {
-  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n;
+  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p;
   const cl = candidates(opts), privateMode = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private", pinAllowed = opts.pin && configured(opts.pin.p) && (!privateMode || ((_b = PROVIDERS[opts.pin.p]) == null ? void 0 : _b.tier) === "local"), list = pinAllowed ? [opts.pin, ...cl.filter((e) => !(e.p === opts.pin.p && e.m === opts.pin.m))] : cl, trail = [], t0 = performance.now();
   if (!list.length) throw Object.assign(new Error(((_c = S.platinum) == null ? void 0 : _c.profile) === "private" ? "Private profile needs an active local provider. Open Settings, then AI models." : opts.search ? "Search needs a free Groq key. Add one in Settings." : opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." : ((_d = window.KeyChatLocalOnly) == null ? void 0 : _d.enabled) ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Centres \u2192 AI Model Centre \u2192 KC model to download it." : "No model is free to take this right now. The no-key models are shared by everyone, so they run out."), { trail, fix: ((_e = window.KeyChatLocalOnly) == null ? void 0 : _e.enabled) ? void 0 : "key" });
   if (!pinAllowed && !privateMode && S.kcPro !== false && ((_g = (_f = window.kcPlan) == null ? void 0 : _f.pro) == null ? void 0 : _g.call(_f)) && !((_i = (_h = window.kcPlan) == null ? void 0 : _h.inTrial) == null ? void 0 : _i.call(_h)) && kcSession() && !opts.search) list.unshift({ p: "kcpro", m: "kc-pro", on: true });
@@ -6465,7 +6468,7 @@ async function routeChat(messages, opts, onToken, signal) {
           }
           throw err;
         }
-        let first = true, inThink = false, thinkBuf = "";
+        let first = true, inThink = false, thinkBuf = "", fin = "";
         if (e.tools) {
           const j = await resp.json();
           const msg = ((_k = (_j = j.choices) == null ? void 0 : _j[0]) == null ? void 0 : _k.message) || {};
@@ -6478,7 +6481,8 @@ async function routeChat(messages, opts, onToken, signal) {
           to = setTimeout(() => ctl.abort("timeout"), sp.timeout);
           if (ch.model) model = ch.model;
           if (ch.error) throw new Error(ch.error.message || "stream error");
-          let d = (_n = (_m = (_l = ch.choices) == null ? void 0 : _l[0]) == null ? void 0 : _m.delta) == null ? void 0 : _n.content;
+          fin = ((_m = (_l = ch.choices) == null ? void 0 : _l[0]) == null ? void 0 : _m.finish_reason) || fin;
+          let d = (_p = (_o = (_n = ch.choices) == null ? void 0 : _n[0]) == null ? void 0 : _o.delta) == null ? void 0 : _p.content;
           if (d) {
             let shown = "", thinkText = "";
             while (d) {
@@ -6510,13 +6514,15 @@ async function routeChat(messages, opts, onToken, signal) {
             d = shown;
             if (d) {
               got += d;
-              if (got.trim()) onToken(opts.resumed ? got : got.replace(/^\s+/, ""));
+              if (got.trim()) onToken(opts.resumed ? got : toolText(got, true).replace(/^\s+/, ""));
             }
           }
         }
         clearTimeout(to);
         signal.removeEventListener("abort", onAbort);
-        got = opts.resumed ? got.trimEnd() : got.trim();
+        const raw = got;
+        got = opts.resumed ? got.trimEnd() : toolText(got).trim();
+        if (!got && opts.whole && RAW_TOOL.test(raw)) got = "[[format]]";
         if (!got) {
           s.cool = Date.now() + COOLDOWN_MS;
           throw new Error("empty answer");
@@ -6530,8 +6536,13 @@ async function routeChat(messages, opts, onToken, signal) {
         s.lat = s.lat ? Math.round(s.lat * 0.7 + ms * 0.3) : ms;
         s.last = "ok";
         trail.push({ p: e.p, m: e.m, ok: true, ms });
+        const cut = fin === "length" || !e.tools && !fin && !resp.kcDone && !/[.!?…:;)\]}>"'`*_|।。！？؟]\s*$/.test(got);
+        if (cut && opts.whole && !opts.resumed && !signal.aborted) {
+          const r = await carryOn(messages, opts, got, onToken, signal, e);
+          if (r) return { ...r, text: toolText(r.text) };
+        }
         const fallback = S.mode === "fixed" && S.fixed && !(e.p === S.fixed.p && e.m === S.fixed.m) && !pinAllowed ? S.fixed.m : null;
-        return { text: got, meta: { p: e.p, provider: PROVIDERS[e.p].name, model, ms: Math.round(performance.now() - t0), failovers: trail.length - 1, trail, fallback } };
+        return { text: got, meta: { p: e.p, provider: PROVIDERS[e.p].name, model, ms: Math.round(performance.now() - t0), failovers: trail.length - 1, trail, fallback, ...cut ? { cut: true } : {} } };
       } catch (err) {
         clearTimeout(to);
         signal.removeEventListener("abort", onAbort);
@@ -7750,7 +7761,10 @@ async function shrinkDataUrl(src, max = 1280, q = 0.82) {
   const sc = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement("canvas");
   cv.width = Math.round(img.width * sc);
   cv.height = Math.round(img.height * sc);
-  cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+  const g = cv.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, cv.width, cv.height);
+  g.drawImage(img, 0, 0, cv.width, cv.height);
   return cv.toDataURL("image/jpeg", q);
 }
 async function shrink(file) {
@@ -9349,8 +9363,8 @@ Web tools \u2014 use [[do: tool | args]] on its own line to search the web, rese
   [[do: youtube-search | query]]  [[do: youtube-channel | name]]  [[do: youtube-video | URL]]
   [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
 Use web tools to get REAL data before writing content. Research first, then create files with real facts.
-Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. Write style.css FIRST, then index.html with <link rel="stylesheet" href="style.css">, then script.js if needed: one file per reply, so no reply gets cut off and the page never shows unstyled. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
-Files now: ${Object.keys(F).join(", ") || "(empty)"}${rules}${window.kcSiteStarter && /^\/\* KC Motion/.test(F["style.css"] || "") ? "\n\n" + window.kcSiteStarter.brief + "\nIMPORTANT: style.css and app.js already contain the KC Motion design. NEVER overwrite them. Only edit index.html using the existing CSS classes. Use <edit> to change specific text in index.html, not <write> to rewrite it." : ""}`;
+Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. Write style.css FIRST, then index.html with <link rel="stylesheet" href="style.css">, then script.js if needed: one file per reply, so no reply gets cut off and the page never shows unstyled. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When the user asks for a change, make it in this reply with the tags above: never answer with a plan, a wireframe, a list of styles to choose from, marketing text, or advice to use Shopify, Wix, Squarespace or any other builder. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
+Files now: ${Object.keys(F).join(", ") || "(empty)"}${rules}${window.kcSiteStarter && !(a.site && a.site.look !== "cinema") && /^\/\* KC Motion/.test(F["style.css"] || "") ? "\n\n" + window.kcSiteStarter.brief + "\nIMPORTANT: style.css and app.js already contain the KC Motion design. NEVER overwrite them. Only edit index.html using the existing CSS classes. Use <edit> to change specific text in index.html, not <write> to rewrite it." : ""}${a.site && window.kcSiteWork ? "\n\n" + window.kcSiteWork.codeBrief(a) : ""}`;
 }
 function clean(c) {
   c = c.replace(/^\n/, "");
@@ -9376,22 +9390,44 @@ function runJS(code) {
     setTimeout(() => done({ out: "", err: "timed out after 5s" }), 5e3);
   });
 }
-function buildPage(a = A()) {
+const PAGE = {};
+function pathFrom(name, href) {
+  try {
+    return decodeURIComponent(new URL(href, "https://site.local/" + name).pathname.slice(1));
+  } catch (_) {
+    return "";
+  }
+}
+function buildPage(a, name) {
+  a = a || A();
+  name = name || "index.html";
   const F = a.files;
-  let h = F["index.html"];
-  if (h == null) return null;
+  if (F[name] == null || isPhoto(F[name])) return null;
+  if (window.kcSiteStarter && kcSiteStarter.mend) kcSiteStarter.mend(F);
+  const ks = Object.keys(F);
+  if (PAGE.name === name && PAGE.ks.length === ks.length && ks.every((k, i) => PAGE.ks[i] === k && PAGE.vs[i] === F[k])) return PAGE.html;
+  const file = (p) => {
+    if (!p || /^(https?:|data:|\/\/)/i.test(p)) return null;
+    const f = pathFrom(name, p);
+    return F[f] != null ? F[f] : null;
+  };
+  let h = F[name];
   h = h.replace(/<link[^>]*>/g, (m) => {
-    const p = (m.match(/href=["']([^"']+)["']/) || [])[1];
-    return p && F[p] != null && /stylesheet/.test(m) ? `<style>$ {
-  F[p];
+    const f = file((m.match(/href=["']([^"']+)["']/) || [])[1]);
+    return f != null && /stylesheet/.test(m) ? `<style>$ {
+  f;
 }
 </style>` : m;
   });
   h = h.replace(/<script([^>]*)><\/script>/g, (m, at) => {
-    const p = (at.match(/src=["']([^"']+)["']/) || [])[1];
-    return p && F[p] != null ? `<script${at.replace(/src=["'][^"']+["']/, "")}>${F[p].replace(/<\/script/g, "<\\/script")}<\/script>` : m;
+    const f = file((at.match(/src=["']([^"']+)["']/) || [])[1]);
+    return f != null ? `<script${at.replace(/src=["'][^"']+["']/, "")}>${f.replace(/<\/script/gi, "<\\/script")}<\/script>` : m;
   });
-  for (const k in F) if (isPhoto(F[k])) h = h.split(k).join(F[k]);
+  for (const k of ks) if (isPhoto(F[k]) && h.includes(k)) h = h.split("./" + k).join(k).split("../" + k).join(k).split(k).join(F[k]);
+  PAGE.name = name;
+  PAGE.ks = ks;
+  PAGE.vs = ks.map((k) => F[k]);
+  PAGE.html = h;
   return h;
 }
 function isPhoto(v) {
@@ -9414,8 +9450,9 @@ function nextPhoto(F) {
   while (F["photos/kc-" + i + ".jpg"] != null) i++;
   return "photos/kc-" + i + ".jpg";
 }
-function placePhotos(a, paths) {
+function placePhotos(a, paths, names) {
   const SST = window.kcSiteStarter;
+  if (paths.length && a.site && window.kcSiteWork) return kcSiteWork.addPhotos(a, paths, names);
   if (!paths.length || !SST || !SST.place || !SST.isMotion(a.files) || !a.files["index.html"]) return null;
   const r = SST.place(a.files["index.html"], paths);
   a.files["index.html"] = r.html;
@@ -9428,7 +9465,8 @@ async function addPhotos(files, a = A()) {
     return 0;
   }
   if (list.length > 8) toast(T("Up to 8 photos at a time. Adding the first 8."));
-  const before = snapFiles(a.files), paths = [];
+  await siteWork();
+  const before = snapFiles(a.files), paths = [], names = [];
   for (const f of list.slice(0, 8)) {
     const u = URL.createObjectURL(f);
     try {
@@ -9436,6 +9474,7 @@ async function addPhotos(files, a = A()) {
       const p = nextPhoto(a.files);
       a.files[p] = d;
       paths.push(p);
+      names.push(f.name);
     } catch (_) {
       toast(f.name + ": " + T("could not read this photo"));
     } finally {
@@ -9443,12 +9482,19 @@ async function addPhotos(files, a = A()) {
     }
   }
   if (!paths.length) return 0;
-  const used = placePhotos(a, paths), ch = fileChanges(before, a.files);
+  const used = placePhotos(a, paths, names), ch = fileChanges(before, a.files);
   a.msgs.push({ role: "user", tool: true, content: "Tool results:\nThe user added photos: " + paths.join(", ") + (used ? ". KC placed them on the page." : "."), changes: ch.length ? ch : void 0 });
   a.msgs.push({ role: "assistant", content: paths.length === 1 ? used ? T("Added your photo to the website. Tap Preview to see it.") : T("Added your photo to the project as {1}. Tell me where to put it.", paths[0]) : used ? T("Added {1} photos to your website. Tap Preview to see them.", paths.length) : T("Added {1} photos to the project. Tell me where to put them.", paths.length), t: Date.now() });
   save();
   renderAgent();
   return paths.length;
+}
+let siteReady = null;
+function siteWork() {
+  return siteReady || (siteReady = loadScript("legacy/kc-site-looks.js?v=1").then(() => loadScript("legacy/kc-site-work.js?v=1")).then(() => window.kcSiteWork).catch(() => {
+    siteReady = null;
+    return null;
+  }));
 }
 async function aiPhotos(a, ideas, onStep) {
   if (!ideas.length || !await kcImages()) return { paths: [], error: "" };
@@ -9483,6 +9529,67 @@ function openPreview() {
   openSheet("#preview");
   return true;
 }
+const RAW_TOOL = /<\|?tool_call|<\|?tool_code|<function=|\[TOOL_CALLS\]|<\|python_tag\|>|<\|"\|>/;
+function toolTag(name, args) {
+  const n = String(name || "").toLowerCase().replace(/^.*[.:]/, "").replace(/_/g, "-"), v = (k) => {
+    for (const x of k) if (args[x] != null) return String(args[x]);
+    return "";
+  }, all = Object.values(args).map((x) => typeof x === "string" ? x : JSON.stringify(x)).join(" | ");
+  const path = v(["path", "file", "filename", "file_path", "filePath"]).replace(/"/g, "");
+  if (/^(write|write-file|create-file|create|save-file)$/.test(n) && path) return `<write path="${path}">${v(["content", "contents", "text", "code"])}</write>`;
+  if (/^(edit|edit-file|str-replace|str-replace-editor|replace|update-file)$/.test(n) && path) return `<edit path="${path}"><find>${v(["find", "old_str", "old_string", "old", "search"])}</find><replace>${v(["replace", "new_str", "new_string", "new"])}</replace></edit>`;
+  if (/^(read|read-file|open-file|cat)$/.test(n) && path) return `<read path="${path}"/>`;
+  if (/^(ls|list|list-files)$/.test(n)) return "<ls/>";
+  if (n === "preview") return "<preview/>";
+  if (n === "run") return `<run>${v(["code", "script"]) || all}</run>`;
+  const web = { search: "web-search", "google-search": "web-search", google: "web-search", browse: "web-read", "open-url": "web-read", fetch: "web-read", "web-fetch": "web-read", "read-url": "web-read", "read-page": "web-read", scrape: "web-scrape" }[n] || n;
+  return /^(web|instagram|youtube)-[a-z]+$|^(compare|analy[sz]e)$/.test(web) && all ? `[[do: ${web} | ${all.replace(/\]\]/g, "]")}]]` : "";
+}
+function toolText(t, live) {
+  t = String(t || "");
+  if (!RAW_TOOL.test(t)) return t;
+  const obj = (x) => {
+    try {
+      return JSON.parse(x);
+    } catch (_) {
+      return null;
+    }
+  }, loose = (x) => {
+    const o = {}, re = /([\w][\w \-]*?)\s*[:=]\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[^,}{]+)/g;
+    let m;
+    while (m = re.exec(x)) o[m[1].trim()] = m[2].trim().replace(/^["']|["']$/g, "").replace(/\\n/g, "\n").replace(/\\"/g, '"');
+    return o;
+  };
+  const call = (b) => {
+    b = b.replace(/<\|"\|>/g, '"').trim();
+    const f = /<function=([\w.:-]+)>([\s\S]*?)(?:<\/function>|$)/.exec(b);
+    if (f) {
+      const o = {};
+      let m;
+      const re = /<parameter=([\w-]+)>\n?([\s\S]*?)\n?<\/parameter>/g;
+      while (m = re.exec(f[2])) o[m[1]] = m[2];
+      return toolTag(f[1], Object.keys(o).length ? o : obj(f[2]) || {});
+    }
+    const j = obj(b);
+    if (j) return (Array.isArray(j) ? j : [j]).map((x) => toolTag(x.name || x.function && x.function.name, x.arguments || x.parameters || x.function && obj(x.function.arguments) || {})).join("\n");
+    const g = /^(?:call:)?\s*([\w.-]+)\s*[({]([\s\S]*)[)}]?$/.exec(b);
+    return g ? toolTag(g[1], obj("{" + g[2]) || loose(g[2])) : "";
+  };
+  t = t.replace(/<\|?tool_call\|?>([\s\S]*?)<(?:\/tool_call|\|?tool_call\|)>/g, (m, b) => call(b)).replace(/<function=[\s\S]*?<\/function>/g, (m) => call(m)).replace(/\[TOOL_CALLS\]\s*(\[[\s\S]*?\}\s*\])/g, (m, b) => call(b));
+  t = live ? t.replace(/<\|?tool_call[\s\S]*$|<function=[\s\S]*$|\[TOOL_CALLS\][\s\S]*$|<\|python_tag\|>[\s\S]*$/, "") : t.replace(/(?:<\|?tool_call\|?>|\[TOOL_CALLS\]|<\|python_tag\|>)([\s\S]*)$/, (m, b) => call(b));
+  return t.replace(/<\|?\/?[a-z_]+(?:\|[a-z_"]*)?>/gi, (m) => /\||tool_/.test(m) ? "" : m).replace(/\n{3,}/g, "\n\n").trim();
+}
+function nearText(file, want) {
+  const lines = want.split("\n").map((l) => l.trim()).filter((l) => l.length > 5), words = want.replace(/<[^>]*>/g, "\n").split("\n").map((l) => l.trim()).filter((l) => l.length > 3);
+  let at = -1;
+  for (const l of lines.concat(words)) {
+    at = file.indexOf(l);
+    if (at >= 0) break;
+  }
+  const from = at < 0 ? Math.max(0, file.search(/<body|^/i)) : Math.max(0, file.lastIndexOf("\n", Math.max(0, at - 500)) + 1);
+  return `This is what the file really has there; copy <find> from it exactly:
+${file.slice(from, from + 1600)}`;
+}
 async function execTools(text, a = A(), signal) {
   var _a, _b, _c;
   const F = a.files, out = [], re = /<(write|edit|read|delete|ls|search|run|todo|preview)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g;
@@ -9516,6 +9623,10 @@ ${F[p].slice(0, 12e3)}${F[p].length > 12e3 ? "\n[truncated]" : ""}` : `read ${p}
         out.push(`write ${p}: refused \u2014 this file contains the KC Motion design system. Use <edit> to change specific parts instead of rewriting it.`);
         continue;
       }
+      if (a.site && p === "index.html" && F[p] != null) {
+        out.push('write index.html: refused, KC designed this page. Use <edit path="index.html"> to add or change one part of it.');
+        continue;
+      }
       F[p] = clean(body || "");
       a.sel = p;
       out.push(`wrote ${p} (${F[p].length} chars)`);
@@ -9525,7 +9636,7 @@ ${F[p].slice(0, 12e3)}${F[p].length > 12e3 ? "\n[truncated]" : ""}` : `read ${p}
       else if (fd == null || rp == null) out.push(`edit ${p}: need <find> and <replace>`);
       else {
         const c = F[p].split(fd).length - 1;
-        if (c !== 1) out.push(`edit ${p}: find text matched ${c} times, must be exactly 1; read the file and use more exact text`);
+        if (c !== 1) out.push(`edit ${p}: find text matched ${c} times, must be exactly 1${c ? "; use a longer piece of text" : ""}. ${nearText(F[p], fd)}`);
         else {
           F[p] = F[p].replace(fd, () => rp);
           out.push(`edited ${p}`);
@@ -9878,11 +9989,11 @@ function finishPage(a) {
 }
 window.kcBaseCss = KC_BASE_CSS;
 window.kcHasCss = hasCss;
-async function agentSend() {
+async function agentSend(txt, proj) {
   var _a;
-  const a = A();
+  const a = proj || A();
   a.id || (a.id = uid());
-  const inp = $("#aIn"), text = inp.value.trim();
+  const inp = $("#aIn"), given = typeof txt === "string", text = (given ? txt : inp.value).trim();
   if (BUSY[a.id]) {
     if (text) {
       inp.value = "";
@@ -9897,24 +10008,25 @@ async function agentSend() {
     toast("3 Code tasks are already running. Wait for one to finish.");
     return;
   }
-  inp.value = "";
+  if (!given) inp.value = "";
+  await siteWork();
+  if (BUSY[a.id]) {
+    (a.queue || (a.queue = [])).push(text);
+    renderAgent();
+    return;
+  }
   a.msgs.push({ role: "user", content: text });
   const goal = !!a.goalNext;
   a.goalNext = false;
-  const T = window.kcI18n && window.kcI18n.t || ((x) => x);
-  const SST = window.kcSiteStarter, empty = !Object.keys(a.files).length, answering = !!(SST && empty && a.siteAsk && a.mode !== "spec");
-  const hasUrl = /https?:\/\/[^\s<>"')\]]+/i.test(text);
-  const firstSite = !!(SST && a.mode !== "spec" && (empty && (answering || SST.wants(text)) || hasUrl && /\b(site|website|web ?page|landing|build|make|create|design|copy|clone|redo|rebuild|redesign|analy[sz]e?)\b/i.test(text)));
-  let brief = answering ? a.siteAsk.text + "\n" + text : text;
-  if (answering) delete a.siteAsk;
-  if (firstSite && a.mode === "plan") a.mode = "build";
+  const T = window.kcI18n && window.kcI18n.t || ((x) => x), SW = window.kcSiteWork, job = goal || !SW ? null : SW.plan(a, text);
+  if (job && job.kind === "build" && a.mode === "plan") a.mode = "build";
   const task = { id: uid(), title: text.slice(0, 80), status: "running", at: Date.now(), goal };
   (a.tasks || (a.tasks = [])).push(task);
   if (a.tasks.length > 30) a.tasks.splice(0, a.tasks.length - 30);
   const ctl = new AbortController();
   BUSY[a.id] = ctl;
   renderAgent();
-  let rejected = false, changed = false, checked = false, live = null;
+  let rejected = false, changed = false, checked = false, pushed = false, wrongTags = 0, live = null;
   let maxSteps = goal ? S.goalSteps || 30 : 8;
   try {
     let codeLib = null;
@@ -9926,127 +10038,25 @@ async function agentSend() {
     }
     if (/^\/\* KC Motion/.test(a.files["style.css"] || "")) codeLib = null;
     if (codeLib && codeLib.text && codeLib.text.length > 3e3) codeLib = { ...codeLib, text: codeLib.text.slice(0, 3e3) };
-    let review = null;
-    if (firstSite) {
-      const ai = { role: "assistant", content: T(answering ? "Writing your website\u2026" : "Reading your request\u2026"), t: Date.now() };
+    if (job) {
+      const ai = { role: "assistant", content: T("Working on your website\u2026"), t: Date.now(), work: true };
       a.msgs.push(ai);
       renderAgent();
-      const urls = (text.match(/https?:\/\/[^\s<>"')\]]+/gi) || []).slice(0, 2);
-      let pageTitle = "";
-      if (urls.length) {
-        ai.content = T("Reading the page you gave\u2026");
+      live = ai;
+      const before = snapFiles(a.files), r = await SW.run(a, job, { text, signal: ctl.signal, say: (t) => {
+        ai.content = t;
         renderAgent();
-      }
-      for (const u of urls) {
-        try {
-          const rr = await fetch(window.KC_CONFIG.accountsUrl + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: u }), signal: ctl.signal });
-          const j = await rr.json();
-          if (j && j.ok && j.text && !pageTitle) pageTitle = String(j.title || "");
-          if (j && j.ok && j.text) brief += `
-
-PAGE READ FROM ${u}
-Title: ${j.title || ""}
-Description: ${j.description || ""}
-Text:
-${String(j.text).slice(0, 6e3)}`;
-          else brief += `
-
-COULD NOT READ ${u}: ${j && j.error || "no readable text on that page"}. Build from the rest of the request only and do not invent its content.`;
-        } catch (e) {
-          if (ctl.signal.aborted) throw e;
-          brief += `
-
-COULD NOT READ ${u}: the read service did not answer. Build from the rest of the request only and do not invent its content.`;
-        }
-      }
-      ai.content = T("Checking what the page says\u2026");
-      renderAgent();
-      for (let tries = 0; tries < 2 && !review && !ctl.signal.aborted; tries++) {
-        try {
-          const opts = { vision: false, search: false, timeout: 12e4 };
-          if (a.model) opts.pin = a.model;
-          const r = await routeChat([{ role: "system", content: SST.check }, { role: "user", content: brief }], opts, () => {
-          }, ctl.signal);
-          const o = SST.json(r.text);
-          if (o) review = SST.review(o, brief);
-        } catch (e) {
-          if (ctl.signal.aborted) throw e;
-        }
-      }
-      if (!review) review = SST.review(null, brief);
-      if (!review.brand && pageTitle) {
-        const pb = pageTitle.split(/\s[-|–—·:]\s|\s\|\s/)[0].replace(/\s+/g, " ").trim().slice(0, 60);
-        if (pb) review.brand = pb;
-      }
-      {
-        ai.content = T("Writing your website\u2026 this usually takes under a minute.");
-        renderAgent();
-        let built = null, askErr = null;
-        for (let tries = 0; tries < 2 && !built && !ctl.signal.aborted; tries++) {
-          const opts = { vision: false, search: false, timeout: 12e4 };
-          if (a.model) opts.pin = a.model;
-          try {
-            const r = await routeChat([{ role: "system", content: SST.ask }, { role: "user", content: brief }], opts, () => {
-            }, ctl.signal);
-            const c = SST.parse(r.text);
-            if (c) {
-              c.kind = review.kind;
-              c.named = review.offers;
-              c.brand = review.brand || "";
-              built = { c, files: SST.build(c, brief), model: r.meta && r.meta.model };
-            }
-          } catch (e) {
-            if (ctl.signal.aborted) throw e;
-            askErr = e;
-          }
-        }
-        if (!built && SST.fallback) {
-          const fb = SST.fallback(review, brief);
-          if (fb.brand || fb.offers.length) built = { c: fb, files: SST.build(fb, brief), model: "fallback" };
-        }
-        if (built) {
-          const before = snapFiles(a.files);
-          Object.assign(a.files, built.files);
-          const ch = fileChanges(before, a.files);
-          changed = true;
-          const place = !/portfolio|photograph|freelanc|personal|blog|online|consult|artist|design|develop|writer|coach|tutor|agency|event|wedding/i.test(review.kind + " " + brief);
-          const c = built.c, nOff = /<section id="offer"/.test(built.files["index.html"]) ? 1 : 0, missing = [!review.brand && "The business name", !nOff && "What you sell or offer", !c.whatsapp && !c.phone && !c.email && "A phone, WhatsApp or email", ...place ? [!c.address && "Your address", !c.hours && "Opening hours"] : [], "Photos you want on it"].filter(Boolean);
-          a.sitePhotoIdeas = c.photos || {};
-          const ph = c.photos || {}, shop = /data-layout="shop"/.test(built.files["index.html"]), ideas = /data-layout="portfolio"/.test(built.files["index.html"]) ? [] : [ph.hero, shop ? "" : ph.story || Array.isArray(ph.gallery) && ph.gallery[0]].filter((x) => typeof x === "string" && x.trim().length > 8);
-          let made = 0;
-          if (ideas.length && await kcImages()) {
-            ai.content = T("Your website is ready. Making photos for it\u2026");
-            renderAgent();
-            const pb = snapFiles(a.files), r = await aiPhotos(a, ideas);
-            made = r.paths.length;
-            if (made) {
-              placePhotos(a, r.paths);
-              fileChanges(pb, a.files).forEach((x) => {
-                const i = ch.findIndex((y) => y.p === x.p);
-                if (i >= 0 && !x.photo) ch[i] = { ...ch[i], after: x.after, big: x.big };
-                else if (i < 0) ch.push(x);
-              });
-            }
-          }
-          const photoLine = made === 1 ? T("I added a photo made by AI to start. Swap in your own: tap + then Add photos.") : made ? T("I added {1} photos made by AI to start. Swap in your own: tap + then Add photos.", made) : T("Your photos: tap + then Add photos and I'll put them on the page");
-          ai.content = T("Your website for {1} is ready. Tap Preview to see it on a phone and a laptop.", c.brand) + `
-
-${T("To finish it, send me:")}
-${missing.filter((m) => m !== "Photos you want on it").map((m) => "- " + T(m)).join("\n")}${missing.length > 1 ? "\n" : ""}- ${photoLine}
-
-` + T('Ask for any change, for example "make it lighter" or "add a menu with prices".');
-          ai.model = built.model;
-          a.msgs.push({ role: "user", tool: true, content: "Tool results:\nKC built index.html from the page you gave and your request." + (made ? " KC's server made " + made + " photos for it." : ""), changes: ch.length ? ch : void 0 });
-          maxSteps = 0;
-        } else if (askErr) {
-          ai.error = T("KC couldn't reach a model to write the site just now. Send the request again in a minute.");
-          ai.trail = askErr.trail;
-          ai.fix = "";
-          maxSteps = 0;
-        } else {
-          ai.content = T("I couldn't build the website from this request. Send the business name, what you sell and how customers reach you, and I'll build it right away.");
-          maxSteps = 0;
-        }
+      }, draw: renderAgent });
+      if (ctl.signal.aborted) throw Object.assign(new Error("Stopped."), { stopped: true });
+      live = null;
+      delete ai.work;
+      if (r.next === "code") a.msgs.splice(a.msgs.indexOf(ai), 1);
+      else {
+        maxSteps = 0;
+        ai.content = r.say;
+        if (r.model) ai.model = r.model;
+        const ch = fileChanges(before, a.files);
+        if (ch.length) a.msgs.push({ role: "user", tool: true, content: "Tool results:\n" + (r.note || "KC changed the website."), site: ch.map((c) => c.p) });
         renderAgent();
       }
     }
@@ -10056,7 +10066,7 @@ ${missing.filter((m) => m !== "Photos you want on it").map((m) => "- " + T(m)).j
       a.msgs.push(ai);
       renderAgent();
       const api = [{ role: "system", content: agentSystem(a) + (goal ? GOAL_RULES : "") + "\n" + (S.system || "") + (codeLib ? "\n\nSKILL FROM KC'S LIBRARY (" + codeLib.name + "). Follow it where it fits:\n" + codeLib.text : "") }, ...agentHistory(a.msgs.slice(0, -1))];
-      const opts = { vision: false, search: false, maxTokens: 3e3 };
+      const opts = { vision: false, search: false, noAuto: true, maxTokens: 3e3, whole: true };
       if (a.model) opts.pin = a.model;
       let raf = 0, r = null;
       live = ai;
@@ -10080,6 +10090,15 @@ ${missing.filter((m) => m !== "Photos you want on it").map((m) => "- " + T(m)).j
           if (ctl.signal.aborted) throw Object.assign(new Error("Stopped."), { stopped: true });
           ai.content = "";
         }
+      }
+      if (r.text === "[[format]]") {
+        cancelAnimationFrame(raf);
+        live = null;
+        a.msgs.splice(a.msgs.indexOf(ai), 1);
+        if (++wrongTags > 2) throw new Error(T("The model could not make this change. Your files are as they were. Say it in other words, or choose another model."));
+        a.msgs.push({ role: "user", tool: true, content: 'Tool results:\nNothing was done: that tool format does not exist here. Write the change as plain text tags: <edit path="index.html"><find>exact text from the file</find><replace>new text</replace></edit>' });
+        renderAgent();
+        continue;
       }
       cancelAnimationFrame(raf);
       live = null;
@@ -10112,6 +10131,13 @@ ${missing.filter((m) => m !== "Photos you want on it").map((m) => "- " + T(m)).j
       }
       const ch = fileChanges(before, a.files);
       if (ch.length) changed = true;
+      if (!res.n && !changed && !pushed && a.mode === "build" && Object.keys(a.files).length && r.text.length > 280 && /\b(make|change|add|remove|delete|put|move|replace|fix|update|redesign|build|create|insert|set|use|turn|give)\b/i.test(text) && !/^\s*(how|what|why|when|where|which|who|is|are|does|do|should)\b/i.test(text)) {
+        pushed = true;
+        ai.content = ai.content.slice(0, 240).replace(/\s+\S*$/, "") + "\u2026";
+        a.msgs.push({ role: "user", tool: true, content: "Tool results:\nNo file was changed: the answer only described the change. Make it now with <edit> or <write>, then say in one sentence what changed." });
+        renderAgent();
+        continue;
+      }
       if (!res.n) {
         if (!checked && changed && a.mode !== "plan" && S.aCheck !== false && buildPage(a) != null && step < maxSteps - 1) {
           checked = true;
@@ -10145,7 +10171,7 @@ ${missing.filter((m) => m !== "Photos you want on it").map((m) => "- " + T(m)).j
     task.status = ctl.signal.aborted || e.stopped ? "stopped" : "failed";
     if (live) {
       const i = a.msgs.indexOf(live);
-      if (i >= 0 && (!live.content || /Trying again in|_Every free model/.test(live.content))) a.msgs.splice(i, 1);
+      if (i >= 0 && (live.work || !live.content || /Trying again in|_Every free model/.test(live.content))) a.msgs.splice(i, 1);
     }
     if (!e.stopped && !ctl.signal.aborted) {
       if (changed) {
@@ -10160,6 +10186,9 @@ ${missing.filter((m) => m !== "Photos you want on it").map((m) => "- " + T(m)).j
   delete BUSY[a.id];
   save();
   renderAgent();
+  if (a.queue && a.queue.length && !ctl.signal.aborted && task.status !== "failed") setTimeout(() => {
+    if (!BUSY[a.id] && a.queue && a.queue.length) agentSend(a.queue.shift(), a);
+  }, 60);
   if (A() !== a) toast(`Code finished: ${(a.title || task.title).slice(0, 40)}`);
 }
 async function gh(path, opt, tok) {
@@ -11836,6 +11865,9 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
     renderAgent();
   };
   window.openAgent = function() {
+    siteWork().then(() => {
+      if (A().site) renderAgent();
+    });
     document.getElementById("app").classList.remove("open");
     meta(A());
     aTab("chat");
@@ -11852,6 +11884,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script>var homeGoal = false;
 (function() {
   const MODE = { plan: "Plan", build: "Build", spec: "Spec" }, CODE_RE = /deepseek-v4-pro|glm-5\.[23]|kimi-k3|qwen3\.8|coder/i;
+  const T2 = (k, ...v) => window.kcI18n && kcI18n.t ? kcI18n.t(k, ...v) : v.reduce((s, x, i) => s.replace("{" + (i + 1) + "}", x), k);
   const short = (m) => (m || "").split("/").pop().replace(/:free$/, "").slice(0, 28);
   function lineDiff(a, b) {
     const A2 = (a || "").split("\n"), B = (b || "").split("\n"), n = A2.length, m = B.length;
@@ -11900,6 +11933,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
   }
   const ICON = { wrote: "\u270E", edited: "\u270E", deleted: "\u{1F5D1}", read: "\u{1F4C4}", "---": "\u{1F4C4}", files: "\u{1F4C1}", run: "\u25B6", preview: "\u{1F441}", todo: "\u2611", search: "\u{1F50D}" };
   function stepsHtml(m, i) {
+    if (m.site) return `<details class="astep"><summary><b>${T2("Files changed: {1}", m.site.length)}</b></summary><pre data-noi18n>${esc(m.site.join("\n"))}</pre></details>`;
     const body = m.content.replace(/^Tool results:\n/, "");
     let h = "";
     if (m.check) h += `<details class="astep chk" open><summary>\u26A0<b>Page check found problems</b></summary><pre>${esc(body.replace(/^Automatic page check found problems:\n/, "").replace(/\nFix them.*$/s, ""))}</pre></details>`;
@@ -12148,10 +12182,10 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/plans.js?v=24"></script>
 <script src="legacy/two-sections.js?v=10"></script>
 <script src="legacy/phone-build.js?v=4"></script>
-<script src="legacy/kc-site-starter.js?v=5"></script>
+<script src="legacy/kc-site-starter.js?v=6"></script>
 <script src="legacy/agents.js?v=6"></script>
-<script src="legacy/live-preview.js?v=5"></script>
-<script src="legacy/kc-browser.js?v=8"></script>
+<script src="legacy/live-preview.js?v=6"></script>
+<script src="legacy/kc-browser.js?v=9"></script>
 <script src="legacy/open-routes.js?v=2"></script>
 <script src="legacy/projects.js?v=8"></script>
 <script src="legacy/deep-research.js?v=4"></script>
@@ -12163,7 +12197,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-design.js?v=2"></script>
 <script src="legacy/kc-glass.js?v=18"></script>
 <script src="legacy/kc-files.js?v=2"></script>
-<script src="legacy/kc-search.js?v=5"></script>
+<script src="legacy/kc-search.js?v=6"></script>
 <script src="legacy/kc-native.js?v=5"></script>
 <script src="legacy/kc-cloud.js?v=5"></script>
 <script src="legacy/kc-puter.js?v=4"></script>

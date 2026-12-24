@@ -6,6 +6,8 @@
   if(!A.at) A.at=function(i){ i=Math.trunc(i)||0; if(i<0) i+=this.length; return this[i]; };
   if(!A.findLast) A.findLast=function(f,t){ for(var i=this.length-1;i>=0;i--) if(f.call(t,this[i],i,this)) return this[i]; };
   if(!A.findLastIndex) A.findLastIndex=function(f,t){ for(var i=this.length-1;i>=0;i--) if(f.call(t,this[i],i,this)) return i; return -1; };
+  if(!P.matchAll) P.matchAll=function(re){ var r=new RegExp(re.source,re.flags.indexOf("g")<0?re.flags+"g":re.flags), s=String(this), out=[], m; while((m=r.exec(s))){ out.push(m); if(m[0]==="") r.lastIndex++; } return out; };
+  if(!Object.fromEntries) Object.fromEntries=function(it){ var o={}; Array.from(it).forEach(function(e){ o[e[0]]=e[1]; }); return o; };
   if(!Object.hasOwn) Object.hasOwn=function(o,k){ return Object.prototype.hasOwnProperty.call(o,k); };
   if(!Promise.allSettled) Promise.allSettled=function(ps){ return Promise.all(Array.from(ps).map(function(p){ return Promise.resolve(p).then(function(v){return{status:"fulfilled",value:v}},function(r){return{status:"rejected",reason:r}}); })); };
   if(!Promise.any) Promise.any=function(ps){ return new Promise(function(res,rej){ var n=0,errs=[],a=Array.from(ps); if(!a.length) rej(new Error("No promises")); a.forEach(function(p,i){ Promise.resolve(p).then(res,function(e){ errs[i]=e; if(++n===a.length) rej(new Error("All promises were rejected")); }); }); }); };

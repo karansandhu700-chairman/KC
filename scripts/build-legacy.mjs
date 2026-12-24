@@ -16,12 +16,16 @@ let html = fs.readFileSync(path.join(root, "index.html"), "utf8"); hash.update(h
 const srcs = [...html.matchAll(/<script src="([^"?]+\.js)(\?[^"]*)?"/g)].map(m => m[1]).filter(s => !s.includes("/") && fs.existsSync(path.join(root, s)));
 const vendorLocal = [...html.matchAll(/<script src="(vendor\/[^"?]+\.js)(\?[^"]*)?"/g)].map(m => m[1]);
 for (const s of srcs) { const code = fs.readFileSync(path.join(root, s), "utf8"); hash.update(code); fs.writeFileSync(path.join(out, s), lowerJs(code, s)); }
+/* scripts of KC's own that load on first use (the website builder) */
+const laterOwn = [...html.matchAll(/loadScript\("(kc-[^"?\/]+\.js)/g)].map(m => m[1]);
+for (const s of laterOwn) { const code = fs.readFileSync(path.join(root, s), "utf8"); hash.update(code); fs.writeFileSync(path.join(out, s), lowerJs(code, s)); }
 /* libraries the page loads at start: marked's own build uses syntax Safari 12 can't read, which left answers without any formatting */
 fs.mkdirSync(path.join(out, "vendor"));
 const vendorLater = ["vendor/pdf.min.js", "vendor/pdf.worker.min.js", "vendor/highlight.min.js"]; /* loaded when someone opens a PDF, or with the first piece of code */
 for (const s of vendorLocal.concat(vendorLater)) fs.writeFileSync(path.join(out, s), esbuild.transformSync(fs.readFileSync(path.join(root, s), "utf8"), { ...T, loader: "js", minify: true, legalComments: "inline" }).code);
 html = html.replace(/<script src="(vendor\/[^"?]+\.js)/g, '<script src="legacy/$1');
 html = html.replace(/<script src="([^"?]+\.js)(\?[^"]*)?"/g, (m, s, q) => srcs.includes(s) ? `<script src="legacy/${s}${q || ""}"` : m);
+html = html.replace(/loadScript\("(kc-[^"?\/]+\.js)/g, 'loadScript("legacy/$1');
 /* 2. inline scripts and styles */
 html = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => "<script>" + lowerJs(code, "inline script") + "</script>");
 for (const s of vendorLater) html = html.split('"' + s + '"').join('"legacy/' + s + '"');
@@ -33,4 +37,4 @@ html = html.replace(/navigator\.serviceWorker\.register\("sw\.js"\)\.catch\(\(\)
 fs.writeFileSync(path.join(out, "polyfills.js"), fs.readFileSync(path.join(root, "scripts/legacy-polyfills.js"), "utf8"));
 fs.writeFileSync(path.join(root, "legacy.html"), html);
 fs.writeFileSync(path.join(out, ".src-hash"), hash.digest("hex"));
-console.log("legacy build:", srcs.length, "scripts + inline, legacy.html", Math.round(html.length / 1024) + "KB");
+console.log("legacy build:", srcs.length + laterOwn.length, "scripts + inline, legacy.html", Math.round(html.length / 1024) + "KB");

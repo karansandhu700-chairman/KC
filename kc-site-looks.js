@@ -289,7 +289,7 @@ function page(c,look,hue,mode){
   const L=LOOKS[look], m=mode||L.mode, t=tokens(hue,m), o=tokens(hue,m==="dark"?"light":"dark"), f=fonts(look,c.lang), rtl=c.lang==="ar"||c.lang==="ur";
   if(look==="pulse"){ t.pop=contrast(hsl(47,96,66),t.solid)>=4?hsl(47,96,66):hsl(44,100,92); t.popink="#17120c"; }
   const css=`/* KC Motion: the "${L.name}" look. Colours are the tokens on the next line; change them to change the mood. */
-:root{${vars(t)};--display:${f.display};--body:${f.body};--dw:${f.weight};--br:${L.br};--r:${L.r}}
+:root{${vars(t)};--display:${f.display};--body:${f.body};--dw:${f.weight};--br:${L.br};--r:${L.r};color-scheme:${lum(t.bg)<.2?"dark":"light"}}
 ${BASE}${L.css(t,o)}
 ${c.lang==="ur"?".display,.brand,.sec h3{line-height:1.9!important;letter-spacing:0!important}.sec h2,.hero h1{padding-bottom:.22em}":f.latin?"":".display,.brand,.sec h3{letter-spacing:0!important;line-height:1.25!important}"}
 `;

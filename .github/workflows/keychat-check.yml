@@ -10,7 +10,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,5 +32,7 @@ jobs:
         run: |
           python3 -m http.server 8765 > /tmp/keychat-server.log 2>&1 &
           node .github/keychat-check.cjs
+      - name: Website builder does what it is asked, and both previews match
+        run: node .github/site-builder-check.cjs
       - name: App Store and Google Play rules, plans, and the screens people pay on
         run: node .github/store-rules-check.cjs

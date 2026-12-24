@@ -100,9 +100,16 @@ const fresh=()=>({c:{},said:"",own:"",look:"",hue:"",brandHue:null,mode:"",pics:
 const IDS=/^(offer|story|gallery|places|contact|top)$/;
 /* Sections somebody added to the page by hand or through the code agent: they stay when the design changes. */
 function added(h){ return (String(h||"").match(/<section\b[^>]*>[\s\S]*?<\/section>/g)||[]).filter(s=>{ const t=/<section\b[^>]*>/.exec(s)[0], id=(/\sid="([^"]*)"/.exec(t)||[])[1]||""; return id?!IDS.test(id):!/class="[^"]*\b(hero|marquee|section|sec)\b/.test(t); }); }
+const idOf=h=>(/<section\b[^>]*\sid="([^"]*)"/.exec(h)||[])[1]||"", titleOf=h=>((/<h2\b[^>]*>([\s\S]*?)<\/h2>/.exec(h)||[])[1]||idOf(h)).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&#39;|&rsquo;/g,"'").replace(/&\w+;/g," ").replace(/\s+/g," ").trim().slice(0,60);
+/* An added part in the clothes of the design in use, with the sending of its form for the contacts the site has now. */
+const plain=h=>h.replace(/<script data-kc-send>[\s\S]*?<\/script>/g,"");
+function dress(h,look,c){ const cin=look==="cinema"; h=plain(h).replace(/(<section\b[^>]*class=")(?:sec|section)\b/,(m,p)=>p+(cin?"section":"sec")).replace(/(<h2\b[^>]*class=")(?:title display|display|title)\b/,(m,p)=>p+(cin?"title display":"display"));
+  return /<form\b/.test(h)?h.replace(/<\/section>\s*$/,()=>sender(c)+"</section>"):h; }
+function sender(c){ const to=c.wa?`open("https://wa.me/${c.wa}?text="+b,"_blank")`:c.mail?`location.href="mailto:${c.mail}?subject="+encodeURIComponent(document.title)+"&body="+b`:c.tel?`location.href="sms:${c.tel}?&body="+b`:"";
+  return to?`<script data-kc-send>(function(){var s=document.currentScript.parentNode;s.querySelectorAll("form").forEach(function(f){f.addEventListener("submit",function(e){e.preventDefault();var t=[];f.querySelectorAll("input,select,textarea").forEach(function(i){if(!i.value||/^(submit|button|hidden)$/.test(i.type)||(/^(checkbox|radio)$/.test(i.type)&&!i.checked))return;var l=i.closest("label")||(i.id&&s.querySelector('label[for="'+i.id+'"]')),n=l?[].map.call(l.childNodes,function(x){return x.nodeType===3?x.nodeValue:x.nodeType===1&&!/^(SELECT|INPUT|TEXTAREA)$/.test(x.tagName)?x.textContent:""}).join(" "):i.placeholder||i.name;n=String(n||"").replace(/[\\s:*]+/g," ").trim();t.push((n?n+": ":"")+i.value)});var b=encodeURIComponent(t.join("\\n"));${to}})})})()<\/script>`:""; }
 const without=h=>added(h).reduce((t,s)=>t.replace(s,()=>""),String(h||""));
 function handEdited(a){ const s=a.site; return !!s&&(hash(without(a.files["index.html"]))!==s.h||hash(a.files["style.css"])!==s.hc); }
-function snapshot(a){ const s=a.site, F=a.files; if(F["index.html"]==null) return; const was=s.extras; s.extras=added(F["index.html"]); s.hist.push({c:copy(s.c),said:s.said,look:s.look,hue:s.hue,mode:s.mode,pics:copy(s.pics),hide:copy(s.hide),extras:was.slice(),url:s.url,h:s.h,hc:s.hc,html:F["index.html"],css:F["style.css"],js:F["app.js"]}); while(s.hist.length>8) s.hist.shift(); }
+function snapshot(a){ const s=a.site, F=a.files; if(F["index.html"]==null) return; const was=s.extras; s.extras=added(F["index.html"]).map(plain); s.hist.push({c:copy(s.c),said:s.said,look:s.look,hue:s.hue,mode:s.mode,pics:copy(s.pics),hide:copy(s.hide),extras:was.slice(),url:s.url,h:s.h,hc:s.hc,html:F["index.html"],css:F["style.css"],js:F["app.js"]}); while(s.hist.length>8) s.hist.shift(); }
 
 /* Put the page together from the kept content and the chosen design. */
 function render(a){
@@ -117,7 +124,7 @@ function render(a){
     out=SST.build(c); out["index.html"]=cinemaPhotos(out["index.html"],c); if(h){ const t=LK.tokens(h,c.theme==="ivory"?"light":"dark"); out["style.css"]+=`\n/* the colour chosen for this site */\nhtml[data-theme="${c.theme}"]{--accent:${t.accent};--accent2:${t.accent};--a1:${t.solid};--a3:${t.accent}}\n`; } }
   else out=LK.page(c,s.look,s.hue||s.brandHue||hues(a)[0],s.mode);
   s.h=hash(out["index.html"]); s.hc=hash(out["style.css"]);
-  if(s.extras.length) out["index.html"]=out["index.html"].replace('<section id="contact"',()=>s.extras.join("\n")+'\n<section id="contact"');
+  if(s.extras.length) out["index.html"]=out["index.html"].replace('<section id="contact"',()=>s.extras.map(e=>dress(e,s.look,c)).join("\n")+'\n<section id="contact"');
   Object.assign(F,out); if(a.appStore) delete a.appStore.kcDayNight;
   if(!s.seen.includes(s.look)) s.seen.push(s.look);
   return c;
@@ -212,8 +219,8 @@ function addPhotos(a,paths,names){ const s=a.site; if(!s) return null; const P=s
 
 /* ===== 5. The work itself ===== */
 const EMPTY=new Set(["kind","brand","whatsapp","phone","email","address","hours","since","order"]);
-async function write(a,system,user,x,max,noWait){ const signal=x.signal, opts={vision:false,search:false,noAuto:true,noWait:!!noWait,timeout:120000,maxTokens:max}, wait=t=>{ if(/^_.*_$/.test(t||"")) x.say(t.slice(1,-1)); }; if(a.model) opts.pin=a.model; let err=null;
-  for(let i=0;i<2&&!signal.aborted;i++){ try{ const r=await routeChat([{role:"system",content:system},{role:"user",content:user}],opts,wait,signal), o=SST.json(r.text); if(o) return {o,model:r.meta&&r.meta.model}; }catch(e){ if(signal.aborted) throw e; err=e; break; } }
+async function write(a,system,user,x,max,noWait,read){ const signal=x.signal, opts={vision:false,search:false,noAuto:true,noWait:!!noWait,timeout:120000,maxTokens:max}, wait=t=>{ if(/^_.*_$/.test(t||"")) x.say(t.slice(1,-1)); }; if(a.model) opts.pin=a.model; if(read) opts.whole=true; let err=null;
+  for(let i=0;i<2&&!signal.aborted;i++){ try{ const r=await routeChat([{role:"system",content:system},{role:"user",content:user}],opts,wait,signal), o=(read||SST.json)(r.text); if(o) return {o,model:r.meta&&r.meta.model}; }catch(e){ if(signal.aborted) throw e; err=e; break; } }
   return {err}; }
 async function build(a,job,x){
   const old=a.site||(SST.isMotion(a.files)?adopt(a):null), had=a.files["index.html"]!=null; let page=null, failed="";
@@ -232,7 +239,7 @@ async function build(a,job,x){
   if(page){ const nm=nameOf(page); if(nm&&(!rev.brand||!low(page.text+page.title).includes(low(rev.brand)))) c.brand=nm; else c.brand=rev.brand; ["phone","whatsapp","email"].forEach(k=>{ if(!c[k]&&page.contact[k]) c[k]=page.contact[k]; }); if(page.order&&!c.order){ c.order=page.order.href; c.orderText=page.order.text; } }
   else { c.brand=rev.brand||""; c.named=rev.offers; }
   a.site=s; s.c=c; if(page){ s.url=page.url; s.urls=[...(old&&old.urls||[]),page.url]; }
-  if(old){ s.hist=old.hist; s.seen=old.seen.slice(); s.extras=old.extras.concat(added(a.files["index.html"])).filter((v,i,l)=>l.indexOf(v)===i); }
+  if(old){ s.hist=old.hist; s.seen=old.seen.slice(); s.extras=added(a.files["index.html"]).map(plain); }
   let own=0, colour=null;
   if(pics){ x.say(T("Bringing your own photos…")); const got=await pics; s.pics=assign(a,c,got); own=uniq([s.pics.hero,s.pics.story,...s.pics.gallery,...Object.values(s.pics.offers)]).length; colour=got.logo&&got.logo.hue; if(!colour&&/^#[0-9a-f]{6}$/i.test(page.colour)) colour=hueOf(page.colour); }
   if(!own&&old){ const u=old.pics, real=l=>l.filter(p=>p&&a.files[p]!=null&&!u.ai.includes(p)); const mine=real([u.hero,u.story,...u.gallery]); if(mine.length){ s.pics.hero=mine[0]; s.pics.story=mine[1]||""; s.pics.gallery=mine.slice(2); own=mine.length; } }
@@ -269,7 +276,7 @@ function adopt(a){ const F=a.files, d=new DOMParser().parseFromString(F["index.h
   s.c={brand:tx(".brand"),kind:"",eyebrow:tx(".hero .eyebrow"),headline:tx(".hero h1"),lead:tx(".hero .lead"),cta:tx(".hero .btn-solid"),offerTitle:tx("#offer .title"),offers,storyTitle:tx("#story .title"),story:[...d.querySelectorAll("#story p:not(.eyebrow)")].map(p=>p.textContent.trim()).join(" "),reasons:[...d.querySelectorAll("#story .ticks li")].map(e=>e.textContent.trim()),contactTitle:tx("#contact h2"),contactText:tx("#contact .lead"),whatsapp:wa?wa.getAttribute("href").replace(/^.*wa\.me\//,"").replace(/\D.*$/,""):"",phone:tel?tel.getAttribute("href").slice(4):"",email:mail?mail.getAttribute("href").slice(7).split("?")[0]:"",theme:d.documentElement.getAttribute("data-theme")||"noir",lang:d.documentElement.lang||"en",photos:a.sitePhotoIdeas||{}};
   s.said=said(a)+"\n"+(d.body?d.body.textContent:"")+"\n"+s.c.whatsapp+" "+s.c.phone+" "+s.c.email; s.own=said(a).slice(0,600);
   s.pics.hero=photo(d.querySelector(".hero-img")); s.pics.story=photo(d.querySelector("#story .ph")); s.pics.gallery=[...d.querySelectorAll("#gallery .ph")].map(photo).filter(Boolean); if(ai) s.pics.ai=[s.pics.hero,s.pics.story].filter(Boolean);
-  s.look="cinema"; s.seen=["cinema"]; s.extras=added(F["index.html"]); s.h=hash(without(F["index.html"])); s.hc=hash(F["style.css"]); return s; }
+  s.look="cinema"; s.seen=["cinema"]; s.extras=added(F["index.html"]).map(plain); s.h=hash(without(F["index.html"])); s.hc=hash(F["style.css"]); return s; }
 
 function paint(a,o){ const s=a.site; if(o.look==="pulse"&&o.mode) o.mode=""; if(o.look) s.look=o.look; if(o.hue) s.hue=o.hue; if(o.mode!==undefined) s.mode=o.mode; if(s.look==="pulse"&&o.mode) s.look=o.mode==="light"?"market":"cinema"; return render(a); }
 async function redesign(a,job,x){ if(!a.site) a.site=adopt(a); const s=a.site, by=handEdited(a); snapshot(a); const hue=job.hue||"";
@@ -289,17 +296,24 @@ function undo(a){ const s=a.site, F=a.files; if(!s||(!s.hist.length&&!handEdited
 const FIELDS={brand:"Business name",eyebrow:"Small line on top",headline:"Headline",lead:"Introduction",cta:"Main button",offerTitle:"Section title",storyTitle:"Section title",story:"Our story",contactTitle:"Contact section",contactText:"Contact section",whatsapp:"WhatsApp",phone:"Phone",email:"Email",address:"Address",hours:"Opening hours",since:"Founding year",order:"Order link",orderText:"Order link"};
 const EDIT=`You keep a small business website up to date. KC draws the page itself; you only say what must change. Reply with ONLY one JSON object, no other text. Use one of these:
 1. Words, prices, products, contacts, branches, photos or parts of the page:
-{"do":"content","set":{"headline":"only the fields that change"},"items":[{"title":"name of the product now, or a new one","newTitle":"","text":"","price":""}],"removeItems":["name"],"reasons":["full new list, only if it changes"],"places":[{"name":"","address":"","hours":""}],"hide":["offers|story|reasons|gallery|places"],"show":[],"photos":{"hero":"photos/kc-1.jpg","story":""}}
+{"do":"content","set":{"headline":"only the fields that change"},"items":[{"title":"name of the product now, or a new one","newTitle":"","text":"","price":""}],"removeItems":["name"],"reasons":["full new list, only if it changes"],"places":[{"name":"","address":"","hours":""}],"hide":["offers|story|reasons|gallery|places or the id of an added part"],"show":[],"photos":{"hero":"photos/kc-1.jpg","story":""}}
 Leave out every part that does not change. Fields for "set": brand, eyebrow, headline, lead, cta, offerTitle, storyTitle, story, contactTitle, contactText, whatsapp, phone, email, address, hours, since (whatsapp: only digits, with the code of the country the business is in), order (a https link for the order button), orderText.
 2. Another design or other colours: {"do":"design","look":"heritage|market|journal|mosaic|pulse|cinema or empty for a new one","colour":"one colour name or empty","mode":"light|dark or empty"}. It may be sent together with 1 by adding "design":{...} to it.
-3. Something these fields cannot hold (a form, map, video, animation, questions and answers, a new page, spacing): {"do":"code"}
-4. Only when the message is a question and asks for no change: {"do":"talk","say":"the answer in one to three short sentences"}
+3. A new part on the page that these fields cannot hold (questions and answers, a booking or contact form, a map, a timetable, a team, a countdown), or a change inside a part listed under "added": {"do":"section","section":"new, or the id of the added part"}
+4. How existing parts look or move, spacing, or a second page: {"do":"code"}
+5. Only when the message is a question and asks for no change: {"do":"talk","say":"the answer in one to three short sentences"}
 Rules: do exactly what the last message asks and nothing else. Never answer with a plan, a list of styles or advice to use another website builder. Never make up prices, numbers, addresses, products or claims. If it asks to write or improve words, write them yourself from the facts below. For a translation send every text field, all items and places, plus "lang":"two-letter code". Write in the language of the website.`;
-function facts(a){ const s=a.site, v=SST.clean(s.c,s.said,s.own); return JSON.stringify({brand:v.brand,eyebrow:v.eyebrow,headline:v.headline,lead:v.lead,cta:v.main.text,offerTitle:v.offerTitle,items:v.offers,storyTitle:v.storyTitle,story:v.story,reasons:v.reasons,contactTitle:v.contactTitle,contactText:v.contactText,whatsapp:v.wa,phone:v.phone,email:v.mail,address:v.address,hours:v.hours,order:v.order,places:v.places,hidden:Object.keys(s.hide).filter(k=>s.hide[k]),photos:{hero:s.pics.hero,story:s.pics.story,gallery:s.pics.gallery,products:s.pics.offers},design:{look:s.look,colour:s.hue}}).slice(0,4600); }
+function facts(a){ const s=a.site, v=SST.clean(s.c,s.said,s.own); return JSON.stringify({brand:v.brand,eyebrow:v.eyebrow,headline:v.headline,lead:v.lead,cta:v.main.text,offerTitle:v.offerTitle,items:v.offers,storyTitle:v.storyTitle,story:v.story,reasons:v.reasons,contactTitle:v.contactTitle,contactText:v.contactText,whatsapp:v.wa,phone:v.phone,email:v.mail,address:v.address,hours:v.hours,order:v.order,places:v.places,hidden:Object.keys(s.hide).filter(k=>s.hide[k]),added:added(a.files["index.html"]).map(e=>({id:idOf(e),title:titleOf(e)})),photos:{hero:s.pics.hero,story:s.pics.story,gallery:s.pics.gallery,products:s.pics.offers},design:{look:s.look,colour:s.hue}}).slice(0,4600); }
 const dial=(v,t)=>{ const d=String(v||"").replace(/\D/g,""), all=(String(t).match(/\+?\d[\d\s().-]{5,}\d/g)||[]).map(x=>x.replace(/\D/g,"").replace(/^0+/,"")).filter(x=>x.length>=7); return d.length>=7&&d.length<=15&&all.some(x=>d===x||d.endsWith(x)&&d.length-x.length<=3||d==="0"+x); };
 const num=(v,t)=>(String(v||"").match(/\d+(?:[.,]\d+)*/g)||[]).every(n=>SST.hasNumber(t,n));
+/* Models put the same answer in different places: "items" inside "set", "headline" outside it, "offers" for "items". */
+function shape(o){ if(Array.isArray(o)) o=o.find(x=>x&&typeof x==="object")||{}; const r=Object.assign({},o), s=Object.assign({},r.set&&typeof r.set==="object"&&!Array.isArray(r.set)?r.set:r.content&&typeof r.content==="object"&&!Array.isArray(r.content)?r.content:{});
+  ["items","removeItems","reasons","places","hide","show","photos","design","lang","ui"].forEach(k=>{ if(s[k]!==undefined){ if(r[k]===undefined) r[k]=s[k]; delete s[k]; } });
+  ["offers","products","menu"].forEach(k=>{ const v=Array.isArray(r[k])?r[k]:s[k]; if(Array.isArray(v)&&!r.items) r.items=v; delete r[k]; delete s[k]; });
+  Object.keys(FIELDS).forEach(k=>{ if((typeof r[k]==="string"||typeof r[k]==="number")&&s[k]===undefined) s[k]=r[k]; });
+  if(Array.isArray(r.items)) r.items=r.items.map(i=>typeof i==="string"?{title:i}:i&&!i.title&&i.name?Object.assign({title:i.name},i):i); r.set=s; return r; }
 function patch(a,o,text){
-  const s=a.site, F=a.files, was=SST.clean(s.c,s.said,s.own), c=copy(s.c), hide=copy(s.hide), pics=copy(s.pics), done=[], out=[]; let t=s.said+"\n"+text, code=false;
+  const s=a.site, drop=[], F=a.files, was=SST.clean(s.c,s.said,s.own), c=copy(s.c), hide=copy(s.hide), pics=copy(s.pics), done=[], out=[]; let t=s.said+"\n"+text, code=false;
   const good=(k,v)=>{ if(num(v,t)&&SST.honest(v,t)) return true; out.push(k); return false; }, set=o.set&&typeof o.set==="object"?o.set:{};
   c.offers=was.offers.map(x=>({title:x.title,text:x.text,price:x.price})); c.reasons=was.reasons.slice(); c.places=copy(was.places);
   Object.keys(set).forEach(k=>{ let v=set[k]; if(!FIELDS[k]||typeof v!=="string"&&typeof v!=="number") return; v=String(v).trim(); if(k==="brand"&&v&&!low(t).includes(low(v))||k==="order"&&v&&!t.includes(hostOf(v))){ out.push(T(FIELDS[k])); return; } const tel=k==="whatsapp"||k==="phone"; if(v&&(tel?!dial(v,t)&&out.push(T(FIELDS[k])):!good(T(FIELDS[k]),v))) return; if(tel&&k==="whatsapp") v=v.replace(/\D/g,""); if(String(c[k]||"")===v) return; c[k]=v; done.push(T(FIELDS[k])+(v&&tel?" "+(k==="whatsapp"?"+":"")+v:"")); if(v) t+="\n"+v; if(v&&k==="whatsapp"&&v.replace(/^0/,"").length<=10) code=true; });
@@ -307,27 +321,57 @@ function patch(a,o,text){
     if(isNew){ x={title:String(i.title).trim(),text:"",price:""}; if(!good(x.title,x.title)) return; c.offers.push(x); t+="\n"+x.title; }
     let hit=isNew; if(n&&n!==x.title&&good(n,n)){ const p=pics.offers[key(x.title)]; if(p){ pics.offers[key(n)]=p; delete pics.offers[key(x.title)]; } x.title=n; t+="\n"+n; hit=true; }
     if(typeof i.text==="string"&&i.text.trim()&&i.text.trim()!==x.text&&good(x.title,i.text)){ x.text=i.text.trim(); hit=true; }
-    const p=i.price==null?"":String(i.price).trim(); if(p&&p!==x.price){ if(/\d/.test(p)&&num(p,t)){ x.price=p; t+="\n"+x.title+" "+p; hit=true; } else out.push(x.title+" "+p); }
+    const p=i.price==null||!String(i.price).trim()?"":SST.asWritten(String(i.price).trim(),text); if(p&&p!==x.price){ if(/\d/.test(p)&&num(p,t)){ x.price=p; t+="\n"+x.title+" "+p; hit=true; } else out.push(x.title+" "+p); }
     if(hit) done.push(x.title+(x.price?" "+x.price:"")); });
   (Array.isArray(o.removeItems)?o.removeItems:[]).forEach(n=>{ const i=c.offers.findIndex(y=>key(y.title)===key(n)); if(i>=0){ done.push(T("removed {1}",c.offers[i].title)); c.offers.splice(i,1); } });
   if(Array.isArray(o.reasons)){ const l=o.reasons.map(String).filter(r=>r.trim()&&good(r,r)); if(l.length&&l.join()!==c.reasons.join()){ c.reasons=l; t+="\n"+l.join("\n"); done.push(T("Our story")); } }
   if(Array.isArray(o.places)){ const l=o.places.filter(p=>p&&(p.name||p.address)&&good(p.name||p.address,[p.name,p.address,p.hours].join(" "))); if(l.length&&JSON.stringify(l)!==JSON.stringify(c.places)){ c.places=l; t+="\n"+l.map(p=>[p.name,p.address,p.hours].join(" ")).join("\n"); done.push(was.U.places); } }
   const PART={offers:"Products and services",story:"Our story",reasons:"Reasons",gallery:"Photos",places:"Branches"};
-  [["hide",true],["show",false]].forEach(([k,on])=>(Array.isArray(o[k])?o[k]:[]).forEach(p=>{ if(PART[p]&&!!hide[p]!==on){ hide[p]=on; done.push(on?T("removed {1}",T(PART[p])):T(PART[p])); } }));
+  [["hide",true],["show",false]].forEach(([k,on])=>(Array.isArray(o[k])?o[k]:[]).forEach(p=>{ const e=on&&added(F["index.html"]).find(z=>idOf(z)===p); if(e){ drop.push(p); done.push(T("removed {1}",titleOf(e))); } else if(PART[p]&&!!hide[p]!==on){ hide[p]=on; done.push(on?T("removed {1}",T(PART[p])):T(PART[p])); } }));
   if(o.photos&&typeof o.photos==="object") ["hero","story"].forEach(k=>{ const p=o.photos[k]; if(typeof p==="string"&&p&&F[p]!=null&&isPhoto(F[p])&&pics[k]!==p){ const was2=pics[k]; pics[k]=p; pics.gallery=pics.gallery.filter(g=>g!==p); if(was2) pics.gallery.push(was2); done.push(T("Photos")); } });
   if(/^[a-z]{2}$/.test(o.lang||"")&&o.lang!==was.lang){ c.lang=c.forceLang=o.lang; if(o.ui) c.ui=o.ui; }
-  if(done.length){ snapshot(a); s.c=c; s.said=t; s.hide=hide; s.pics=pics; }
+  if(done.length){ snapshot(a); s.c=c; s.said=t; s.hide=hide; s.pics=pics; s.extras=s.extras.filter(e=>!drop.includes(idOf(e))); }
   return {done:uniq(done),out:uniq(out),code}; }
 async function edit(a,job,x){
   if(!a.site) a.site=adopt(a); const s=a.site; x.say(T("Making the change…"));
   const talk=a.msgs.filter(m=>!m.tool&&m.content).slice(-6,-2).map(m=>(m.role==="user"?"Person: ":"KC: ")+String(m.content).replace(/\s+/g," ").slice(0,300)).join("\n");
   const r=await write(a,EDIT+"\n\nTHE WEBSITE NOW:\n"+facts(a),(talk?"Earlier in this chat:\n"+talk+"\n\n":"")+"THE LAST MESSAGE:\n"+x.text.slice(0,2600),x,1800);
-  if(r.err) throw r.err; const o=r.o; if(!o) return {next:"code"};
+  if(r.err) throw r.err; if(!r.o) return NEW_PART.test(x.text)?section(a,{},x):{next:"code"}; const o=shape(r.o);
+  if(o.do==="section"||o.do==="code"&&NEW_PART.test(x.text)) return section(a,o,x);
   const d=o.do==="design"?o:o.design&&typeof o.design==="object"?o.design:job.design?{}:null;
   if(o.do==="talk"&&typeof o.say==="string"&&o.say.trim()&&!d) return {changed:false,say:o.say.trim().slice(0,700),model:r.model,chat:true};
-  const p=patch(a,o,x.text); if(!p.done.length&&!d) return p.out.length?{changed:false,say:T("I did not change {1}, because that number or claim is not in what you told me. Send the exact words and I'll add them.",p.out.join(", ")),model:r.model}:{next:"code"};
+  const p=patch(a,o,x.text); if(!p.done.length&&!d&&!p.out.length&&NEW_PART.test(x.text)) return section(a,o,x); if(!p.done.length&&!d) return p.out.length?{changed:false,say:T("I did not change {1}, because that number or claim is not in what you told me. Send the exact words and I'll add them.",p.out.join(", ")),model:r.model}:{next:"code"};
   if(d){ if(!p.done.length) snapshot(a); const hue=colourIn(String(d.colour||"")), look=NAME[d.look]&&allowed(a,d.look)&&d.look!==s.look?d.look:hue||d.mode?"":nextLook(a); paint(a,Object.assign({look,hue},/^(light|dark)$/.test(d.mode||"")?{mode:d.mode}:look?{mode:""}:{})); } else render(a);
+  /* A form was waiting for a place to send its answers. */
+  if(s.waits){ const v=SST.clean(s.c,s.said,s.own); if(v.wa||v.mail||v.tel){ const t=s.waits; delete s.waits; const f=await section(a,{},Object.assign({},x,{text:t})); if(f.changed) return Object.assign(f,{say:T("Done. I changed: {1}.",p.done.slice(0,10).join(", "))+"\n\n"+f.say}); } }
   return {changed:true,model:r.model,say:(p.done.length?T("Done. I changed: {1}.",p.done.slice(0,10).join(", ")):"")+(d?(p.done.length?" ":"")+T("New design: {1}. Your words, prices and photos are the same.",NAME[s.look]).replace(/\..*$/,p.done.length?".":"$&"):"")+(p.out.length?"\n\n"+T("I did not change {1}, because that number or claim is not in what you told me. Send the exact words and I'll add them.",p.out.join(", ")):"")+(p.code?"\n\n"+T("WhatsApp needs the country code, for example +44 or +91. Send the number with it so the button works everywhere."):"")+"\n\n"+T("Say \"undo\" to go back."),note:"Changed: "+p.done.slice(0,10).join(", ")}; }
+
+/* ---- one new part of the page, or a change inside one ---- */
+const NEW_PART=/\b(faqs?|questions?( and|,| &) answers?|q ?(&|and) ?a|form|map|booking|appointments?|reservations?|countdown|timetable|schedule|team|calculator|newsletter|new section|(add|make|create|put) (an? |the )?(\w+ ){0,3}section)\b|फ़?ॉर्म|नक्शा|ਫਾਰਮ|ਨਕਸ਼ਾ|فارم|نقشہ|formular|formulaire|mapa|carte|karte|نموذج|خريطة|форм|карт|表单|地图|フォーム|地図/i;
+const SECTION=`You write ONE part of an existing small business website. Reply with only its HTML, no explanation and no Markdown: it starts with <section id="short-id" class="sec"> and ends with </section>.
+Inside: <div class="wrap"><h2 class="display">Title</h2> and the content </div>. Put all CSS it needs in one <style> at the start of the section and begin every rule with #short-id. Use the page's colours only: var(--bg) page, var(--bg2) panels, var(--ink) text, var(--mute) quiet text, var(--line) lines, var(--accent) accent. Buttons: class="btn". It must fit a phone 360px wide and a computer; text 16px or more; fields and buttons 48px high or more, fields width 100%.
+Questions and answers: <details><summary>Question</summary><p>Answer</p></details>, with 44px free on the right of a question if a sign stands there. A form: a plain <form> with a <label> around each field, a name on each field, required where needed, and one <button class="btn">; KC sends it, so write no action and no JavaScript for it. A map: <iframe src="https://www.google.com/maps?q=ADDRESS&output=embed" loading="lazy" title="Map"></iframe> with an address from the facts. No pictures, fonts or scripts from the internet. JavaScript only if the request cannot work without it (a countdown, a calculator): one <script> inside the section.
+Use only the facts below. Never make up prices, numbers, delivery, opening days, names, reviews or promises. When a fact is missing, leave that question or line out. Write in the language of the website.`;
+function tidyPart(a,raw,text,old){ const m=/<section\b[\s\S]*<\/section>/i.exec(String(raw||"")); if(!m) return null; const d=new DOMParser().parseFromString(m[0],"text/html"), S=d.querySelector("section"); if(!S) return null;
+  S.querySelectorAll("link,object,embed,base,meta,title").forEach(e=>e.remove()); S.querySelectorAll("img,script[src],source,video,audio").forEach(e=>{ const u=e.getAttribute("src")||e.getAttribute("srcset")||""; if(!/^photos\//.test(u)||a.files[u]==null) e.remove(); });
+  S.querySelectorAll("iframe").forEach(e=>{ if(!/^https:\/\/(www\.google\.com\/maps|maps\.google\.com|www\.youtube(-nocookie)?\.com\/embed)/.test(e.getAttribute("src")||"")) e.remove(); else if(!/max-width/.test(e.getAttribute("style")||"")) e.setAttribute("style","width:100%;max-width:100%;min-height:340px;border:0;border-radius:12px"); });
+  S.querySelectorAll("*").forEach(e=>[...e.attributes].forEach(t=>{ if(/^on/i.test(t.name)||/^\s*javascript:/i.test(t.value)) e.removeAttribute(t.name); }));
+  S.querySelectorAll("form").forEach(f=>{ ["action","method","target"].forEach(k=>f.removeAttribute(k)); if(!f.querySelector("button,input[type=submit]")){ const b=d.createElement("button"); b.className="btn"; b.textContent=T("Send"); f.appendChild(b); } });
+  /* a number or claim nobody gave does not go on the page */
+  const known=[a.site.said,text,a.files["index.html"].replace(/<(style|script)[\s\S]*?<\/\1>/g,"").replace(/<[^>]*>/g," ")].join("\n"), wrong=e=>{ const t=e.textContent; return !num(t,known)||!SST.honest(t,known); };
+  S.querySelectorAll("details").forEach(e=>{ if(wrong(e)) e.remove(); }); S.querySelectorAll("p,li,td,dd").forEach(e=>{ if(!e.closest("form")&&wrong(e)) e.remove(); });
+  const st=S.querySelector("style"), was=S.getAttribute("id")||"", taken=added(a.files["index.html"]).map(idOf); let id=old?idOf(old):key(was||titleOf(S.outerHTML)).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"more"; if(!old){ if(IDS.test(id)) id+="-more"; let i=2; const b=id; while(taken.includes(id)) id=b+"-"+i++; }
+  if(was&&was!==id) S.querySelectorAll("style,script").forEach(e=>{ e.textContent=e.textContent.split("#"+was).join("#"+id).split('"'+was+'"').join('"'+id+'"'); }); S.setAttribute("id",id); S.setAttribute("class","sec"); S.removeAttribute("style");
+  const h=S.querySelector("h2"); if(h) h.setAttribute("class","display"); if(st&&/(^|\})\s*(body|html|\*|section|:root|\.sec|\.btn|h[1-6]|p|a)\s*[,{]/.test(st.textContent)) st.textContent=st.textContent.replace(/(^|\})(\s*)(body|html|\*|section|:root|\.sec|\.btn|h[1-6]|p|a)(\s*[,{])/g,(q,c,w,sel,z)=>c+w+(/^(body|html|section|:root|\.sec)$/.test(sel)?"#"+id:"#"+id+" "+sel)+z);
+  if(S.textContent.replace(/\s+/g," ").trim().length<20&&!S.querySelector("form,iframe")) return null;
+  let out=S.outerHTML.replace(/<section\b/g,(q,i)=>i?"<div":q); out=out.slice(0,-10).replace(/<\/section>/g,"</div>")+"</section>"; return out; }
+async function section(a,o,x){ const s=a.site, now=added(a.files["index.html"]).map(plain), old=now.find(e=>idOf(e)===o.section)||null, v=SST.clean(s.c,s.said,s.own);
+  if(!old&&/\b(form|booking|appointments?|reservations?|newsletter)\b|फ़?ॉर्म|ਫਾਰਮ|فارم|formular|نموذج|форм|表单|フォーム/i.test(x.text)&&!v.wa&&!v.mail&&!v.tel){ s.waits=x.text; return {changed:false,say:T("A form needs a place to send the answers. Send me your WhatsApp number or email and I'll add the form right away.")}; }
+  x.say(old?T("Making the change…"):T("Adding a new part to your website…"));
+  const r=await write(a,SECTION+"\n\nFACTS:\n"+facts(a),(old?"THE PART AS IT IS NOW:\n"+old+"\n\n":"")+"REQUEST:\n"+x.text.slice(0,1500),x,2600,false,t=>tidyPart(a,t,x.text,old)); if(r.err) throw r.err; if(!r.o) return {next:"code"};
+  snapshot(a); s.extras=old?s.extras.map(e=>idOf(e)===idOf(old)?r.o:e):s.extras.concat(r.o); render(a);
+  if(/<script>/.test(r.o)){ const pc=await pageCheck(a); if(pc.errors&&pc.errors.some(e=>!/failed to load/.test(e))){ undo(a); return {next:"code"}; } }
+  const form=/<form\b/.test(r.o), to=v.wa?"WhatsApp +"+v.wa:v.mail||v.phone; return {changed:true,model:r.model,say:(old?T("Done. I changed: {1}.",titleOf(r.o)):T("I added a new part to your website: {1}.",titleOf(r.o)))+(form?" "+T("What people fill in comes to you on {1}.",to):"")+"\n\n"+T("Say \"undo\" to go back."),note:(old?"Changed: ":"Added: ")+titleOf(r.o)}; }
 
 /* x: {text, say(words), draw(), signal}. Returns {changed, say, note, model} or {next:"code"} for the code agent. */
 async function run(a,job,x){

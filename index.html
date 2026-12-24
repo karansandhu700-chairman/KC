@@ -3,7 +3,7 @@
 <head><script>try{new Function("var a;a?.b;a??=1")}catch(e){if(!/[?&]full=1/.test(location.search)&&location.pathname.indexOf("legacy")<0)location.replace("legacy.html"+location.search+location.hash)}</script>
 <script src="local-only.js?v=1"></script>
 <script src="phone-model.js?v=3"></script>
-<script src="i18n.js?v=41"></script>
+<script src="i18n.js?v=42"></script>
 <script src="kc-config.js?v=4"></script>
 <script src="kc-errors.js?v=1" data-build="95"></script>
 <script src="kc-provider-failover.js?v=1"></script>
@@ -1819,7 +1819,9 @@ async function routeChat(messages, opts, onToken, signal){
         }
       }
       clearTimeout(to); signal.removeEventListener("abort",onAbort);
-      got=opts.resumed?got.trimEnd():toolText(got).trim(); if(!got){ s.cool=Date.now()+COOLDOWN_MS; throw new Error("empty answer"); }
+      const raw=got; got=opts.resumed?got.trimEnd():toolText(got).trim();
+      if(!got&&opts.whole&&RAW_TOOL.test(raw)) got="[[format]]";   /* Code tells the model which tags to use instead of asking a slower model */
+      if(!got){ s.cool=Date.now()+COOLDOWN_MS; throw new Error("empty answer"); }
       if(thinkBuf){ const tb=thinkBuf.trim(); if(tb) got='<details class="thinking-block"><summary>Thinking</summary>'+tb.replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</details>\n'+got; }
       const ms=Math.round(performance.now()-tStart); s.ok++; s.lat=s.lat?Math.round(s.lat*.7+ms*.3):ms; s.last="ok";
       trail.push({p:e.p,m:e.m,ok:true,ms});
@@ -3229,6 +3231,9 @@ function toolText(t,live){
   t=t.replace(/<\|?tool_call\|?>([\s\S]*?)<(?:\/tool_call|\|?tool_call\|)>/g,(m,b)=>call(b)).replace(/<function=[\s\S]*?<\/function>/g,m=>call(m)).replace(/\[TOOL_CALLS\]\s*(\[[\s\S]*?\}\s*\])/g,(m,b)=>call(b));
   t=live?t.replace(/<\|?tool_call[\s\S]*$|<function=[\s\S]*$|\[TOOL_CALLS\][\s\S]*$|<\|python_tag\|>[\s\S]*$/,""):t.replace(/(?:<\|?tool_call\|?>|\[TOOL_CALLS\]|<\|python_tag\|>)([\s\S]*)$/,(m,b)=>call(b));
   return t.replace(/<\|?\/?[a-z_]+(?:\|[a-z_"]*)?>/gi,m=>/\||tool_/.test(m)?"":m).replace(/\n{3,}/g,"\n\n").trim(); }
+/* The part of the file an edit was aiming at, so the next try copies real text instead of guessing again. */
+function nearText(file,want){ const lines=want.split("\n").map(l=>l.trim()).filter(l=>l.length>5), words=want.replace(/<[^>]*>/g,"\n").split("\n").map(l=>l.trim()).filter(l=>l.length>3); let at=-1; for(const l of lines.concat(words)){ at=file.indexOf(l); if(at>=0) break; }
+  const from=at<0?Math.max(0,file.search(/<body|^/i)):Math.max(0,file.lastIndexOf("\n",Math.max(0,at-500))+1); return `This is what the file really has there; copy <find> from it exactly:\n${file.slice(from,from+1600)}`; }
 async function execTools(text,a=A(),signal){
   const F=a.files, out=[], re=/<(write|edit|read|delete|ls|search|run|todo|preview)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g; let m, n=0;
   const ro=a.mode==="plan";
@@ -3244,7 +3249,7 @@ async function execTools(text,a=A(),signal){
     else if(t==="write"){ if(/^(style\.css|app\.js)$/.test(p)&&F[p]&&/\/\* KC Motion/.test(F[p])){ out.push(`write ${p}: refused — this file contains the KC Motion design system. Use <edit> to change specific parts instead of rewriting it.`); continue; } if(a.site&&p==="index.html"&&F[p]!=null){ out.push("write index.html: refused, KC designed this page. Use <edit path=\"index.html\"> to add or change one part of it."); continue; } F[p]=clean(body||""); a.sel=p; out.push(`wrote ${p} (${F[p].length} chars)`); }
     else if(t==="edit"){ const fd=((body||"").match(/<find>([\s\S]*?)<\/find>/)||[])[1], rp=((body||"").match(/<replace>([\s\S]*?)<\/replace>/)||[])[1];
       if(F[p]==null) out.push(`edit ${p}: not found`); else if(fd==null||rp==null) out.push(`edit ${p}: need <find> and <replace>`);
-      else{ const c=F[p].split(fd).length-1; if(c!==1) out.push(`edit ${p}: find text matched ${c} times, must be exactly 1; read the file and use more exact text`);
+      else{ const c=F[p].split(fd).length-1; if(c!==1) out.push(`edit ${p}: find text matched ${c} times, must be exactly 1${c?"; use a longer piece of text":""}. ${nearText(F[p],fd)}`);
         else{ F[p]=F[p].replace(fd,()=>rp); out.push(`edited ${p}`); } } }
     else if(t==="delete"){ if(/^(style\.css|app\.js)$/.test(p)&&F[p]&&/\/\* KC Motion/.test(F[p])){ out.push(`delete ${p}: refused — KC Motion design file cannot be deleted`); } else if(F[p]!=null){ delete F[p]; out.push(`deleted ${p}`); } else out.push(`delete ${p}: not found`); }
     else if(t==="run"){ const r=await runJS(body||""); out.push("run result:\n"+(r.out||"")+(r.err?"\nERROR "+r.err:"")+(r.ret?"\n=> "+r.ret:"")); }
@@ -3413,7 +3418,7 @@ async function agentSend(txt,proj){
   const T=(window.kcI18n&&window.kcI18n.t)||(x=>x), SW=window.kcSiteWork, job=goal||!SW?null:SW.plan(a,text);
   if(job&&job.kind==="build"&&a.mode==="plan") a.mode="build";
   const task={id:uid(),title:text.slice(0,80),status:"running",at:Date.now(),goal}; (a.tasks||=[]).push(task); if(a.tasks.length>30) a.tasks.splice(0,a.tasks.length-30);
-  const ctl=new AbortController(); BUSY[a.id]=ctl; renderAgent(); let rejected=false, changed=false, checked=false, pushed=false, live=null;
+  const ctl=new AbortController(); BUSY[a.id]=ctl; renderAgent(); let rejected=false, changed=false, checked=false, pushed=false, wrongTags=0, live=null;
   let maxSteps=goal?(S.goalSteps||30):8;
   try{
     /* Code also draws on KC's own library: the best-matching coding skill or rule rides along for this task */
@@ -3442,6 +3447,8 @@ async function agentSend(txt,proj){
         catch(e){ cancelAnimationFrame(raf); if(ctl.signal.aborted||e.stopped||att>=1||!(e.trail&&e.trail.length)) throw e;
           for(let w=30;w>0&&!ctl.signal.aborted;w--){ ai.content=T("The free models are busy. Trying again in {1} s…",w); renderAgent(); await new Promise(z=>setTimeout(z,1000)); }
           if(ctl.signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true}); ai.content=""; } }
+      if(r.text==="[[format]]"){ cancelAnimationFrame(raf); live=null; a.msgs.splice(a.msgs.indexOf(ai),1); if(++wrongTags>2) throw new Error(T("The model could not make this change. Your files are as they were. Say it in other words, or choose another model."));
+        a.msgs.push({role:"user",tool:true,content:"Tool results:\nNothing was done: that tool format does not exist here. Write the change as plain text tags: <edit path=\"index.html\"><find>exact text from the file</find><replace>new text</replace></edit>"}); renderAgent(); continue; }
       cancelAnimationFrame(raf); live=null; ai.content=r.text; ai.model=r.meta&&r.meta.model; addUse(api.reduce((n,m)=>n+m.content.length,0)+r.text.length); renderAgent();
       const dels=[...r.text.matchAll(/<delete path="([^"]*)"/g)].map(m=>m[1]);
       if(dels.length && S.agentApprove!=="me" && !await approve({tag:"Deletes files",who:"Code",title:`Code wants to delete ${dels.length} file${dels.length>1?"s":""}`,rows:dels.slice(0,5).map(d=>["File",d,""])})){ rejected=true; a.msgs.push({role:"user",tool:true,content:"Tool results:\nThe user rejected the delete. Do not delete files; ask what they want instead."}); break; }
@@ -4106,10 +4113,10 @@ var homeGoal=false;
 <script src="plans.js?v=24"></script>
 <script src="two-sections.js?v=10"></script>
 <script src="phone-build.js?v=4"></script>
-<script src="kc-site-starter.js?v=5"></script>
+<script src="kc-site-starter.js?v=6"></script>
 <script src="agents.js?v=6"></script>
-<script src="live-preview.js?v=5"></script>
-<script src="kc-browser.js?v=8"></script>
+<script src="live-preview.js?v=6"></script>
+<script src="kc-browser.js?v=9"></script>
 <script src="open-routes.js?v=2"></script>
 <script src="projects.js?v=8"></script>
 <script src="deep-research.js?v=4"></script>
@@ -4121,7 +4128,7 @@ var homeGoal=false;
 <script src="kc-design.js?v=2"></script>
 <script src="kc-glass.js?v=18"></script>
 <script src="kc-files.js?v=2"></script>
-<script src="kc-search.js?v=5"></script>
+<script src="kc-search.js?v=6"></script>
 <script src="kc-native.js?v=5"></script>
 <script src="kc-cloud.js?v=5"></script>
 <script src="kc-puter.js?v=4"></script>
