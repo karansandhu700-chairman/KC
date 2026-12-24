@@ -510,7 +510,7 @@ textarea.rs-f{min-height:70px;resize:vertical}
   const F = (k, ph, o = {}) => o.area ? `<textarea class="rs-f" data-k="${k}" placeholder="${esc(tr(ph))}">${esc(o.v !== void 0 ? o.v : D.r[k])}</textarea>` : `<input class="rs-f" data-k="${k}" placeholder="${esc(tr(ph))}" value="${esc(o.v !== void 0 ? o.v : D.r[k])}"${o.type ? ` type="${o.type}"` : ""}>`;
   function viewEdit() {
     const R = D.r;
-    return `<div class="rs-card"><h4>${tr("Start from your old CV")}</h4><p class="rs-note">${tr("Paste your old CV, LinkedIn About and jobs, or just write about yourself in any language. KC fills everything in.")}</p>
+    return (window.kcDesign ? kcDesign.scene("clipboard", "blue", tr("Paste your old CV, LinkedIn About and jobs, or just write about yourself in any language. KC fills everything in.")) : "") + `<div class="rs-card"><h4>${tr("Start from your old CV")}</h4>
     <textarea class="rs-f" id="rsSrc" placeholder="${esc(tr("Paste here"))}"></textarea><div class="rs-row"><button class="btn" data-act="fill">${busy ? tr("Working\u2026") : tr("Fill my resume")}</button></div></div>
   <div class="rs-card"><h4>${tr("About you")}</h4>${F("name", "Full name")}${F("title", "Job title, for example Sales Manager")}<div class="rs-2">${F("email", "Email", { type: "email" })}${F("phone", "Phone", { type: "tel" })}</div>${F("location", "City, country")}${F("links", "Links, one per line (LinkedIn, portfolio)", { area: 1 })}</div>
   <div class="rs-card"><h4>${tr("Summary")}</h4>${F("summary", "2\u20133 sentences: who you are and what you're best at", { area: 1 })}</div>

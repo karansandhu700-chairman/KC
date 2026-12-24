@@ -99,7 +99,7 @@ async function photo(source){
     if(typeof addFiles==="function") await addFiles([f]);
   }catch(e){ say(e.message); }
 }
-window.kcNativeMenu=()=>[{label:tr("Take photo"),sub:tr("Use the camera"),fn:()=>photo("camera")},{label:tr("Choose photo"),sub:tr("From your photo library"),fn:()=>photo("library")}];
+window.kcNativeMenu=()=>[{art:["coral","camera"],label:tr("Take photo"),sub:tr("Use the camera"),fn:()=>photo("camera")},{art:["blue","postcards"],label:tr("Choose photo"),sub:tr("From your photo library"),fn:()=>photo("library")}];
 
 /* ---------- saving files: a web view has no downloads, so the app saves them ---------- */
 const blobs=new Map(), mk=URL.createObjectURL.bind(URL), rv=URL.revokeObjectURL.bind(URL);

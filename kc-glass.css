@@ -1,7 +1,7 @@
 /* KC Glass — KC's own visual language (Dec 2026).
    A slow, living light (indigo, teal, saffron) moves behind translucent "glass" controls.
    This file only changes how KC looks; remove its <link> to go back to the previous design. */
-@font-face{font-family:"Bricolage Grotesque";src:url("fonts/bricolage-grotesque-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url("fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2");font-weight:800;font-display:swap}
 :root{
   --kc-mist:#eef1f6; --kc-ink:#151823; --kc-muted:#5e6472;
   --kc-indigo:#3d4fd6; --kc-teal:#22a699; --kc-saffron:#f2a93b;
@@ -55,7 +55,7 @@ body:not(.kc-home)::before{opacity:.55}
 .empty .kc-home-orb{width:108px;height:108px;margin-bottom:14px}
 @media (prefers-reduced-motion:no-preference){ .empty .kc-home-orb{animation:kcBreathe 5.5s ease-in-out infinite} }
 @keyframes kcBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-.empty .hello h1{font:500 clamp(30px,8.6vw,44px)/1.04 var(--kc-display)!important;letter-spacing:-.035em!important;text-align:center;margin:0 0 6px!important;color:var(--kc-ink)}
+.empty .hello h1{font:800 clamp(30px,8.6vw,44px)/1.04 var(--kc-display)!important;letter-spacing:-.035em!important;text-align:center;margin:0 0 6px!important;color:var(--kc-ink)}
 .empty .kc-sub{color:var(--kc-muted);font-size:16px;margin:0 0 26px;text-align:center}
 .empty .kc-anylang,.empty .status-note,.empty .kc-agent-entry{display:none!important}
 .empty .kc-langbar{order:5;margin-top:22px!important}
@@ -131,8 +131,6 @@ html:is([data-bg],:not([data-bg])) body #agent #aHomeV{background-color:var(--kc
 html:is([data-bg],:not([data-bg])) body #agent .ahempty,html:is([data-bg],:not([data-bg])) body #agent .acomp{background:transparent!important}
 html:is([data-bg],:not([data-bg])) body #agent .apill{background:var(--kc-glass)!important;border:1px solid var(--kc-edge)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);box-shadow:var(--kc-shadow)!important}
 html:is([data-bg],:not([data-bg])) body #agent .apill:focus-within{box-shadow:var(--kc-shadow),0 0 0 3px color-mix(in srgb,var(--kc-indigo) 22%,transparent)!important}
-html:is([data-bg],:not([data-bg])) body #agent .kc-starters button{background:var(--kc-glass)!important;border:1px solid var(--kc-edge)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 4px 14px rgba(36,44,92,.07);border-radius:20px!important;color:var(--kc-ink)!important}
-html:is([data-bg],:not([data-bg])) body #agent .kc-starters button:active{transform:scale(.98)}
 #agent .asend:not([disabled]){position:relative;overflow:hidden;border:0!important;color:#fff!important;
   background:conic-gradient(from var(--kc-a,210deg),var(--kc-indigo),var(--kc-teal),var(--kc-saffron),var(--kc-indigo))!important;
   box-shadow:0 0 0 1px rgba(255,255,255,.55) inset,0 6px 18px color-mix(in srgb,var(--kc-indigo) 40%,transparent)!important}
@@ -328,9 +326,6 @@ button.lx-tile:focus-visible{outline:2px solid var(--lx-gold);outline-offset:2px
 html body #agent .ahempty{margin:7vh auto 0;max-width:520px;padding:0 4px;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}
 #agent .ahempty .kc-starters{display:grid;grid-template-columns:1fr 1fr;gap:var(--lx-gap);margin:18px 0 8px;max-width:none}
 #agent .ahempty .kc-starters>p{grid-column:1/-1;margin:0 0 2px;text-align:start;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--lx-gold)}
-#agent .ahempty .kc-starters>button.lx-tile{border-radius:var(--lx-r);padding:14px;white-space:normal;background:var(--lx-glass);border:1px solid var(--lx-edge);min-height:132px}
-#agent .ahempty .kc-starters>button.lx-tile:nth-of-type(1){grid-column:1/-1;min-height:112px}
-#agent .ahempty .kc-starters>button.lx-tile:nth-of-type(1)>span{max-width:34ch}
 
 /* ---------- Settings: profile card + rounded glass groups ---------- */
 html body #settings .sgrp{border-radius:var(--lx-r)!important;overflow:hidden;margin:0 0 14px!important;

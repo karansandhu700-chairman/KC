@@ -24,7 +24,7 @@ Then ask for the recipe by name, for example "use the transitions-dev skill: add
 3. Animate `transform` and `opacity` only. Never `height`, `box-shadow` or `backdrop-filter`: they made KC slow on laptops.
 4. Every animation sits inside `@media (prefers-reduced-motion: no-preference)`, or checks `still()` in JavaScript.
 5. Anything that repeats must stop when it is off screen or the tab is hidden.
-6. No motion on page load except the one light crossing the brass plate.
+6. When a page opens, only its pictures move: they rise once (`kdRise`, up to 600 ms, one after the other on the start screen). Cards lift their picture when pressed or pointed at. Words and controls never move on load.
 
 ## What exists already
 

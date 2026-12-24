@@ -136,7 +136,7 @@
   function home() {
     back(false);
     const T = list();
-    el.querySelector(".pb").innerHTML = `<div class="note">${tr("Tasks run while KC is open, or the next time you open it.")}</div>
+    el.querySelector(".pb").innerHTML = (window.kcDesign ? kcDesign.scene("clock", "sun", tr("Tasks run while KC is open, or the next time you open it.")) : `<div class="note">${tr("Tasks run while KC is open, or the next time you open it.")}</div>`) + `
    <button class="b2 main" data-a="new">+ ${tr("New scheduled task")}</button><div style="height:16px"></div>` + (T.length ? T.map((t) => `<div class="tk"><b>${E(t.title)}</b><small>${E(when(t))}${t.search ? " \xB7 " + tr("web search") : ""}${t.on ? "" : " \xB7 " + tr("paused")}</small>
      <small>${t.next && t.on ? tr("Next: ") + new Date(t.next).toLocaleString() : ""}${t.last ? ` \xB7 ${tr("Last run")}: <span class="${t.lastOk ? "ok" : "bad"}">${new Date(t.last).toLocaleString()}${t.lastOk ? "" : " (" + tr("failed") + ")"}</span>` : ""}</small>
      <div class="row"><button class="b2" data-run="${t.id}">${tr("Run now")}</button>${t.lastChat ? `<button class="b2" data-see="${t.lastChat}">${tr("See result")}</button>` : ""}<button class="b2" data-tog="${t.id}">${t.on ? tr("Pause") : tr("Resume")}</button><button class="b2 danger" data-del="${t.id}">${tr("Delete")}</button></div></div>`).join("") : `<p style="color:var(--muted);margin:0;line-height:1.5">${tr("For example: every morning at 8, give me 3 Instagram post ideas for my shop.")}</p>`);

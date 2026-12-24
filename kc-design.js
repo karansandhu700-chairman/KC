@@ -26,12 +26,29 @@ const ART={
   research:P(100,96,`${L(10,12,52,"#1c1a16")}${[24,32,40,48].map((y,i)=>L(10,y,[80,74,80,46][i])).join("")}<text x="60" y="51" font-size="7" font-weight="700" fill="#a47a22">1</text>${[60,68].map((y,i)=>L(10,y,[80,62][i])).join("")}<text x="76" y="71" font-size="7" font-weight="700" fill="#a47a22">2</text><path d="M10 80h30" stroke="#1c1a16"/><text x="10" y="91" font-size="7" font-weight="700" fill="#a47a22">1</text>${L(17,86.500,48)}`),
   study:P(100,96,`${L(10,12,66,"#1c1a16")}${L(10,20,40,"#1c1a16")}${[32,50,68].map((y,i)=>`<rect x="10" y="${y}" width="80" height="14" rx="3" fill="${i===1?"#cda650":"#ece4d2"}"/>${L(17,y+5.500,[36,44,30][i],i===1?"#14110a":"#b3a98f")}`).join("")}<path d="M77 57l3 3 6-6" fill="none" stroke="#14110a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`)
 };
-const TILES=[["file","Make a document","Quotation, invoice, CV or letter"],["image","Create an image","Posters, logos, photos"],["site","Build a website","See it live as it's made"],["research","Research a topic","A report with sources"],["study","Learn something","Step by step, with quizzes"]];
+/* Pictures: 3D scenes made for KC (objects from Poly Haven, CC0). Each kind of work has one colour, everywhere in the app.
+   A phone that cannot show them (iOS 13 and older) keeps the drawing, or simply the colour. */
+const pic=(n,art)=>`<i class="kd-pic" aria-hidden="true"${art?` data-art="${art}"`:""}><img src="art/${n}.webp?v=1" alt="" loading="lazy" decoding="async" draggable="false"></i>`;
+const scene=(n,w,words)=>`<div class="kd-scene kd-w-${w}">${words?`<p>${E(words)}</p>`:""}${pic(n)}</div>`;
+document.addEventListener("error",e=>{ const p=e.target.tagName==="IMG"&&e.target.closest(".kd-pic"); if(!p) return; p.classList.add("none"); p.innerHTML=ART[p.dataset.art]||""; },true);
+/* the two "what can KC do" pages are written elsewhere; their cards get the same colours and pictures here */
+const HELP=[["sun","payphone"],["coral","image"],["green","site"],["blue","research"],["pink","file"],["sun","study"],["coral","boombox"],["green","chest"]];
+const CENTRE={model:["blue","laptop"],agents:["sun","megaphone"],files:["pink","file"],code:["green","site"],research:["blue","research"],tasks:["coral","clock"],skills:["sun","chess"],keys:["green","chest"]};
+/* pages with a first line of explanation: that line moves onto the picture. The others get the picture alone. */
+const TOPS={"#fileLibrary .bd":["pink","cabinet"],"#kcResourceCentre .bd":["sun","chess"]};
+for(const [k,w,n] of [["general","blue","compass"],["background","coral","image"],["plugins","sun","chess"],["memory","pink","postcards"],["personality","blue","camcorder"],["voice","coral","boombox"],["security","green","chest"],["storage","pink","cabinet"],["providers","green","laptop"]]) TOPS['#settings .spage[data-page="'+k+'"]']=[w,n];
+function dress(){
+  for(const s in TOPS){ const p=$(s), f=p&&p.firstElementChild; if(!f||f.classList.contains("kd-scene")) continue; f.insertAdjacentHTML("beforebegin",scene(TOPS[s][1],TOPS[s][0])); if(f.classList.contains("hint")){ f.removeAttribute("style"); p.firstElementChild.prepend(f); } }
+  document.querySelectorAll("#helpSheet .lx-tile").forEach((t,i)=>{ const h=HELP[i], c=$("i",t); if(!h||!c) return; t.className="kd-card kd-w-"+h[0]; c.remove(); t.insertAdjacentHTML("beforeend",pic(h[1])); });
+  document.querySelectorAll("#kcCentres .kc-centre[data-centre]").forEach(t=>{ const h=CENTRE[t.dataset.centre]; if(h&&!$(".kd-scene",t)) t.insertAdjacentHTML("afterbegin",scene(h[1],h[0])); });
+}
+document.addEventListener("DOMContentLoaded",dress); dress();
+const TILES=[["file","Make a document","Quotation, invoice, CV or letter","pink"],["image","Create an image","Posters, logos, photos","coral"],["site","Build a website","See it live as it's made","green"],["research","Research a topic","A report with sources","blue"],["study","Learn something","Step by step, with quizzes","sun"]];
 function home(e,hi){
   const h=$(".hello",e), sg=$(".sugg",e); if(!h||!sg) return; e.classList.add("kd-home");
   const plate=document.createElement("section"); plate.className="kd-plate"; plate.innerHTML='<img class="kd-mark" src="kc-mark-192.png" alt="" draggable="false">';
   e.insertBefore(plate,h); plate.appendChild(h); h.innerHTML=`<h1>${E(hi)}</h1><p class="kc-sub">${E(tr("What are we making today?"))}</p>`;
-  sg.innerHTML=TILES.map(([k,t,s])=>`<button type="button" class="kd-tile" data-kcq="${k}"><span><b>${E(tr(t))}</b><small>${E(tr(s))}</small></span><i class="kd-paper">${ART[k]}</i></button>`).join("");
+  sg.innerHTML=TILES.map(([k,t,s,w])=>`<button type="button" class="kd-tile kd-card kd-w-${w}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(k,k)}</button>`).join("");
   const d=days(14), w=week(); if(w) sg.insertAdjacentHTML("afterend",`<button type="button" class="kd-week" data-kdopen><span class="kd-spark" aria-hidden="true">${d.map(x=>`<i style="height:${Math.max(8,Math.round(100*x.n/Math.max(1,...d.map(y=>y.n))))}%"${x.n?"":" class=\"z\""}></i>`).join("")}</span><b>${num(w)}</b><span>${E(tr("Questions this week"))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`);
 }
 
@@ -112,5 +129,5 @@ function nav(n){
   b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg>`+E(tr("Activity")); b.onclick=open; at.parentNode.insertBefore(b,at);
 }
 nav();
-window.kcDesign={home,thinking,say,open,close,wake:wakeOrbs};
+window.kcDesign={pic,scene,home,thinking,say,open,close,wake:wakeOrbs};
 })();

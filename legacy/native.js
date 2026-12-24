@@ -145,16 +145,16 @@
   };
   const attach = q("#attachBtn");
   if (attach) attach.onclick = () => popMenu([
-    { label: "Photos & files", sub: "Photos, PDF, Word, Excel, PowerPoint, voice notes", fn: () => q("#file").click() },
+    { art: ["pink", "camera"], label: "Photos & files", sub: "Photos, PDF, Word, Excel, PowerPoint, voice notes", fn: () => q("#file").click() },
     ...window.kcNativeMenu ? window.kcNativeMenu() : [],
-    { label: "Search the web", sub: "Fresh answers with sources", on: searchOn, fn: () => setToggle("search", !searchOn) },
-    { label: "Create an image", sub: "Describe it and KC draws it", on: imageOn, fn: () => setToggle("image", !imageOn) },
-    { label: "Make a file", sub: "PDF, Word, slides or a spreadsheet", fn: () => {
+    { art: ["blue", "research"], label: "Search the web", sub: "Fresh answers with sources", on: searchOn, fn: () => setToggle("search", !searchOn) },
+    { art: ["coral", "image"], label: "Create an image", sub: "Describe it and KC draws it", on: imageOn, fn: () => setToggle("image", !imageOn) },
+    { art: ["pink", "file"], label: "Make a file", sub: "PDF, Word, slides or a spreadsheet", fn: () => {
       var _a2;
       return (_a2 = q("[data-open-create]")) == null ? void 0 : _a2.click();
     } },
-    { label: "Agents", sub: "AI helpers that do a job for you, start to finish", fn: () => window.KCAgents && KCAgents.open() },
-    { label: "Build an app or website", sub: "See it live as KC builds it", fn: () => q("#agentBtn").click() }
+    { art: ["sun", "megaphone"], label: "Agents", sub: "AI helpers that do a job for you, start to finish", fn: () => window.KCAgents && KCAgents.open() },
+    { art: ["green", "site"], label: "Build an app or website", sub: "See it live as KC builds it", fn: () => q("#agentBtn").click() }
   ]);
   const camera = mk("input");
   camera.type = "file";

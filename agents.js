@@ -16,6 +16,8 @@ const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const st=()=>{ if(typeof S==="undefined") return []; S.agents=S.agents||[]; return S.agents; };
 const persist=()=>{ try{ save(); }catch(_){} };
 
+/* the colour and the picture of each ready-made agent (pictures: kc-design.js) */
+const LOOK={"Marketing agent":["sun","megaphone"],"Sales agent":["coral","suitcase"],"Content creator":["blue","camcorder"],"Business planner":["green","chess"],"Customer support agent":["pink","payphone"],"Personal assistant":["blue","clock"],"Study tutor":["sun","study"],"Shop helper":["green","register"],"Job coach":["blue","clipboard"],"Language partner":["pink","postcards"],"Money planner":["green","chest"],"App builder":["coral","laptop"],"Fitness coach":["sun","football"],"Social media manager":["coral","camera"],"HR assistant":["pink","binder"],"Growth machine":["sun","plant"],"Lead finder":["blue","lens"]};
 /* ========== TEMPLATES ========== */
 const TEMPLATES=[
  {n:"Marketing agent",r:"Posts, campaigns and growth ideas for your business",cat:"business",
@@ -344,10 +346,10 @@ function renderList(){
   }
   b.appendChild(cats);
 
-  const g=mk("div","kca-tpl");
+  const g=mk("div","kca-tpl kd-cards");
   const filtered=filterCat==="all"?TEMPLATES:TEMPLATES.filter(tp=>tp.cat===filterCat);
   filtered.forEach((tp,k)=>{
-    const x=mk("button"); x.type="button"; x.appendChild(mk("b",null,t(tp.n))); x.appendChild(mk("small",null,t(tp.r)));
+    const l=LOOK[tp.n]||["sun","binder"], x=mk("button","kd-card kd-w-"+l[0]); x.type="button"; x.appendChild(mk("b",null,t(tp.n))); x.appendChild(mk("span",null,t(tp.r))); if(window.kcDesign) x.insertAdjacentHTML("beforeend",kcDesign.pic(l[1]));
     x.onclick=()=>renderForm({name:t(tp.n),role:t(tp.r),instructions:tp.i,starters:tp.s.map(t),color:COLORS[k%COLORS.length],_new:true});
     g.appendChild(x);
   });

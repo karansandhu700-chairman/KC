@@ -86,16 +86,20 @@
   const css = document.createElement("style");
   css.textContent = `
 /* The sign-in screen: KC's mark, one title, one column, the same on a phone and a computer. Brass is only on the button to press.
-   No animation and nothing to download: it must open at once on an old phone. */
+   No animation. The words and the form never wait for the picture: its place is plain gold until it arrives. */
 #kcGate{--ink:#14110a;--gold:#cda650;--ground:#0f1115;--ivory:#f1ebdd;--soft:#a9a392;--rule:#3b3d42;position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;color-scheme:dark;background:var(--ground);color:var(--ivory);
   display:flex;flex-direction:column;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;text-align:start}
 #kcGate [hidden]{display:none!important}
+#kcGate .g-pic{flex:none;height:max(132px,min(100vh - 620px,340px));background:#eebb4f url(art/login-wide.webp?v=1) center 42%/cover no-repeat;border-radius:0 0 28px 28px}
+@media (max-height:619px){#kcGate .g-pic{display:none}}
+@media (min-width:900px) and (min-height:560px){#kcGate{flex-direction:row}#kcGate .g-pic{display:block;position:sticky;top:0;width:52%;height:100vh;border-radius:0;background-image:url(art/login-tall.webp?v=1);background-position:center}#kcGate .g-pic+.g-main{max-width:none;width:48%;padding-inline:max(24px,calc((48vw - 400px)/2))}}
 #kcGate .g-main{flex:none;box-sizing:border-box;width:100%;max-width:440px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
 #kcGate .g-brand{display:block;width:48px;height:48px;margin:0 auto 14px;background:url(kc-mark-192.png) center/contain no-repeat}
 #kcGate .g-x{position:absolute;top:max(8px,env(safe-area-inset-top));right:8px;width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--ivory);padding:11px;cursor:pointer}
 [dir=rtl] #kcGate .g-x{right:auto;left:8px}
+[dir=rtl] #kcGate h1{letter-spacing:0}
 #kcGate .g-x svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#kcGate h1{font:500 24px/1.2 var(--kc-display,system-ui);letter-spacing:-.015em;margin:0;text-align:center;text-wrap:balance}
+#kcGate h1{font:800 34px/1.02 var(--kc-display,system-ui);letter-spacing:-.045em;margin:0;text-align:center;text-wrap:balance}
 #kcGate .g-sub{color:var(--soft);margin:6px 0 20px;font-size:16px;line-height:1.45;text-align:center;text-wrap:balance}
 #kcGate .g-google{display:flex;justify-content:center;min-height:44px;margin-bottom:12px;color-scheme:light}
 #kcGate .g-apple{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:0 0 12px;border:0;border-radius:999px;background:#fff;color:#000;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
@@ -205,7 +209,7 @@
     gateEl.setAttribute("role", "dialog");
     gateEl.setAttribute("aria-modal", "true");
     gateEl.setAttribute("aria-labelledby", "gTitle");
-    gateEl.innerHTML = `<div class="g-main">
+    gateEl.innerHTML = `<div class="g-pic" aria-hidden="true"></div><div class="g-main">
     ${explicit ? `<button type="button" class="g-x" id="gX" aria-label="${esc(tr("Close"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : ""}
     <i class="g-brand" role="img" aria-label="KC"></i>
     <h1 id="gTitle"></h1>
@@ -393,7 +397,7 @@
       return;
     }
     const s = sheetEl("kcAccount", tr("Account"));
-    q(".bd", s).innerHTML = `<p><b>${esc(A.name || A.email)}</b><br><span style="color:var(--muted)">${esc(A.email)}</span></p>
+    q(".bd", s).innerHTML = `<div class="kd-scene kd-w-blue"><div class="kc-who"><b>${esc(A.name || A.email)}</b><span>${esc(A.email)}</span></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>
     <div class="row"><button class="btn ghost" data-a="pw">${tr("Change password")}</button><button class="btn ghost" data-a="out">${tr("Sign out")}</button><button class="btn danger" data-a="del">${tr("Delete my account")}</button></div>
     <p style="font-size:14px;color:var(--muted)">${tr("Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.")}</p>`;
     if (A.owner) {

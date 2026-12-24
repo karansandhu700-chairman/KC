@@ -92,7 +92,7 @@ function back(on){ el.querySelector('[data-a="back"]').hidden=!on; }
 function home(){
   back(false);
   const T=list();
-  el.querySelector(".pb").innerHTML=`<div class="note">${tr("Tasks run while KC is open, or the next time you open it.")}</div>
+  el.querySelector(".pb").innerHTML=(window.kcDesign?kcDesign.scene("clock","sun",tr("Tasks run while KC is open, or the next time you open it.")):`<div class="note">${tr("Tasks run while KC is open, or the next time you open it.")}</div>`)+`
    <button class="b2 main" data-a="new">+ ${tr("New scheduled task")}</button><div style="height:16px"></div>`+
    (T.length?T.map(t=>`<div class="tk"><b>${E(t.title)}</b><small>${E(when(t))}${t.search?" · "+tr("web search"):""}${t.on?"":" · "+tr("paused")}</small>
      <small>${t.next&&t.on?tr("Next: ")+new Date(t.next).toLocaleString():""}${t.last?` · ${tr("Last run")}: <span class="${t.lastOk?"ok":"bad"}">${new Date(t.last).toLocaleString()}${t.lastOk?"":" ("+tr("failed")+")"}</span>`:""}</small>

@@ -176,10 +176,6 @@
   const css = document.createElement("style");
   css.textContent = `
 #plans .bd{overflow-y:auto;padding:4px max(16px,calc((100% - 680px)/2)) 20px}
-.pw-hero{text-align:center;margin:6px 0 16px}
-.pw-logo{display:block;width:64px;height:64px;margin:0 auto 12px;border-radius:12px}
-.pw-hero h2{font:500 24px/1.2 var(--kc-display,inherit);margin:0 0 6px;letter-spacing:-.015em}
-.pw-hero p{margin:0;color:var(--muted);font-size:16px}
 .pw-status{border:1px solid var(--accent);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;line-height:1.5}
 .pw-status.warn{border-color:#e5a50a}
 .pw-status b{display:block}
@@ -362,7 +358,7 @@
   };
   function renderApp() {
     const lic = D.pro && D.lic, store = !!OFFERS;
-    let h = `<div class="pw-hero"><img class="pw-logo" src="icon-192.png" alt="" width="64" height="64"><h2>${lic ? tr("You have KC Pro") : STORE ? tr("Get KC Pro") : tr("Your plan")}</h2></div>`;
+    let h = `<div class="pw-hero kd-scene kd-w-blue"><div><h2>${lic ? tr("You have KC Pro") : STORE ? tr("Get KC Pro") : tr("Your plan")}</h2></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>`;
     if (lic) h += `<div class="pw-status"><b>${tr("You have Pro")}</b><span>${tr("Licensed to {1}. Thank you.", esc(D.licFor || ""))}${D.licUntil ? " " + tr("Pro until {1}.", esc(D.licUntil)) : ""}</span></div>`;
     else if (inTrial()) h += `<div class="pw-status"><b>${tr("Free Pro trial, days left: {1}", trialDaysLeft())}</b><span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}</span></div>`;
     if (!D.pro) h += `<p class="pl-note" style="margin:0 0 8px">${tr("Used today")}</p>` + useHtml();
@@ -436,7 +432,7 @@
       return;
     }
     const t = TIERS.find((x) => x.id === PICK) || TIERS[1], amt = money(t), left = daysLeft();
-    let h = `<div class="pw-hero"><img class="pw-logo" src="icon-192.png" alt="" width="64" height="64"><h2>${D.pro && left > 5 ? tr("You have KC Pro") : tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>`;
+    let h = `<div class="pw-hero kd-scene kd-w-blue"><div><h2>${D.pro && left > 5 ? tr("You have KC Pro") : tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>`;
     if (inTrial()) {
       const tl = trialDaysLeft();
       h += `<div class="pw-status${tl <= 1 ? " warn" : ""}"><b>${tr("Free Pro trial, days left: {1}", tl)}</b>

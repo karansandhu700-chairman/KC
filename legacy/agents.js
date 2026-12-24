@@ -23,6 +23,7 @@
     } catch (_) {
     }
   };
+  const LOOK = { "Marketing agent": ["sun", "megaphone"], "Sales agent": ["coral", "suitcase"], "Content creator": ["blue", "camcorder"], "Business planner": ["green", "chess"], "Customer support agent": ["pink", "payphone"], "Personal assistant": ["blue", "clock"], "Study tutor": ["sun", "study"], "Shop helper": ["green", "register"], "Job coach": ["blue", "clipboard"], "Language partner": ["pink", "postcards"], "Money planner": ["green", "chest"], "App builder": ["coral", "laptop"], "Fitness coach": ["sun", "football"], "Social media manager": ["coral", "camera"], "HR assistant": ["pink", "binder"], "Growth machine": ["sun", "plant"], "Lead finder": ["blue", "lens"] };
   const TEMPLATES = [
     {
       n: "Marketing agent",
@@ -425,13 +426,14 @@ After the last step:
       cats.appendChild(cb);
     }
     b.appendChild(cats);
-    const g = mk("div", "kca-tpl");
+    const g = mk("div", "kca-tpl kd-cards");
     const filtered = filterCat === "all" ? TEMPLATES : TEMPLATES.filter((tp) => tp.cat === filterCat);
     filtered.forEach((tp, k) => {
-      const x = mk("button");
+      const l = LOOK[tp.n] || ["sun", "binder"], x = mk("button", "kd-card kd-w-" + l[0]);
       x.type = "button";
       x.appendChild(mk("b", null, t(tp.n)));
-      x.appendChild(mk("small", null, t(tp.r)));
+      x.appendChild(mk("span", null, t(tp.r)));
+      if (window.kcDesign) x.insertAdjacentHTML("beforeend", kcDesign.pic(l[1]));
       x.onclick = () => renderForm({ name: t(tp.n), role: t(tp.r), instructions: tp.i, starters: tp.s.map(t), color: COLORS[k % COLORS.length], _new: true });
       g.appendChild(x);
     });

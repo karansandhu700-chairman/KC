@@ -85,14 +85,16 @@ function ui(){
     if(e.target.id==="pjInst"){ p.instructions=e.target.value.slice(0,6000); persist(); } });
 }
 function chatsOf(p){ return (st().chats||[]).filter(c=>c.projectId===p.id&&!c.archived).sort((a,b)=>(b.updated||0)-(a.updated||0)); }
+/* the picture and the words at the top of a page (kc-design.js); without it, the words alone */
+const scene=(n,w,s)=>window.kcDesign?kcDesign.scene(n,w,s):`<p class="note">${E(s)}</p>`;
 /* Back shows only where there is somewhere to go back to */
 function back(on){ el.querySelector('[data-a="back"]').hidden=!on; }
 function home(){
   openId=null; el.querySelector(".ph b").textContent=tr("Projects"); back(false);
   const P=list();
-  el.querySelector(".pb").innerHTML=`<button class="new" data-a="new">+ ${tr("New project")}</button>`+
+  el.querySelector(".pb").innerHTML=(P.length?"":scene("suitcase","coral",tr("A project keeps instructions and files together. Every chat in it already knows them, so you never repeat yourself.")))+`<button class="new" data-a="new">+ ${tr("New project")}</button>`+
     (P.length?P.map(p=>`<button class="pcard" data-open="${p.id}"><b>${E(p.name)}</b><small>${chatsOf(p).length} ${tr("chats")} · ${(p.files||[]).length} ${tr("files")}${(p.instructions||"").trim()?" · "+tr("instructions set"):""}</small></button>`).join("")
-     :`<p class="note">${tr("A project keeps instructions and files together. Every chat in it already knows them, so you never repeat yourself.")}</p>`);
+     :"");
 }
 function detail(id){
   const p=byId(id); if(!p) return home(); openId=id;

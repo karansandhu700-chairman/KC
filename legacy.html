@@ -5331,12 +5331,15 @@ html[data-light] #kcCreateHub .kc-create-shell {
     return;
   }
   b.classList.remove("hidden");
+  var h = document.documentElement;
+  h.classList.add("kc-note");
   b.querySelector("button").onclick = function() {
     try {
       localStorage.setItem("kc_cookies", "1");
     } catch (e) {
     }
     b.remove();
+    h.classList.remove("kc-note");
   };
 })();
 </script>
@@ -8376,7 +8379,7 @@ function popMenu(items, right) {
   document.querySelectorAll(".popm").forEach((x) => x.remove());
   const d = document.createElement("div");
   d.className = "popm" + (right ? " right" : "");
-  d.innerHTML = items.map((it, i) => it.head ? `<div class="phead">${esc(it.label)}</div>` : `<button data-i="${i}" class="${it.on ? "on" : ""}"><b>${esc(it.label)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ""}</button>`).join("");
+  d.innerHTML = items.map((it, i) => it.head ? `<div class="phead">${esc(it.label)}</div>` : `<button data-i="${i}" class="${it.on ? "on" : ""}${it.art && window.kcDesign ? " kd-row kd-w-" + it.art[0] : ""}">${it.art && window.kcDesign ? kcDesign.pic(it.art[1]) : ""}<b>${esc(it.label)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ""}</button>`).join("");
   document.body.appendChild(d);
   const from = popMenu.from && popMenu.from.isConnected && popMenu.from.closest(".composer button,#agent .apill button");
   const row = popMenu.from && popMenu.from.isConnected && popMenu.from.closest(".side .chatrow button");

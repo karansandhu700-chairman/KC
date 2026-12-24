@@ -68,13 +68,13 @@ function discover(){close();tab="Featured";search.value="";render();panel.classL
 const settings=q("#quickSettings");if(settings)settings.onclick=()=>{close();q("#openSettings").click()}
 const attach=q("#attachBtn");
 if(attach)attach.onclick=()=>popMenu([
- {label:"Photos & files",sub:"Photos, PDF, Word, Excel, PowerPoint, voice notes",fn:()=>q("#file").click()},
+ {art:["pink","camera"],label:"Photos & files",sub:"Photos, PDF, Word, Excel, PowerPoint, voice notes",fn:()=>q("#file").click()},
  ...(window.kcNativeMenu?window.kcNativeMenu():[]),
- {label:"Search the web",sub:"Fresh answers with sources",on:searchOn,fn:()=>setToggle("search",!searchOn)},
- {label:"Create an image",sub:"Describe it and KC draws it",on:imageOn,fn:()=>setToggle("image",!imageOn)},
- {label:"Make a file",sub:"PDF, Word, slides or a spreadsheet",fn:()=>q("[data-open-create]")?.click()},
- {label:"Agents",sub:"AI helpers that do a job for you, start to finish",fn:()=>window.KCAgents&&KCAgents.open()},
- {label:"Build an app or website",sub:"See it live as KC builds it",fn:()=>q("#agentBtn").click()}
+ {art:["blue","research"],label:"Search the web",sub:"Fresh answers with sources",on:searchOn,fn:()=>setToggle("search",!searchOn)},
+ {art:["coral","image"],label:"Create an image",sub:"Describe it and KC draws it",on:imageOn,fn:()=>setToggle("image",!imageOn)},
+ {art:["pink","file"],label:"Make a file",sub:"PDF, Word, slides or a spreadsheet",fn:()=>q("[data-open-create]")?.click()},
+ {art:["sun","megaphone"],label:"Agents",sub:"AI helpers that do a job for you, start to finish",fn:()=>window.KCAgents&&KCAgents.open()},
+ {art:["green","site"],label:"Build an app or website",sub:"See it live as KC builds it",fn:()=>q("#agentBtn").click()}
 ]);
 const camera=mk("input");camera.type="file";camera.accept="image/*";camera.setAttribute("capture","environment");camera.hidden=true;document.body.append(camera);camera.onchange=()=>{addFiles([...camera.files]);camera.value=""};
 // Test up to three configured chat-capable models, using the same provider functions and stats as chat.

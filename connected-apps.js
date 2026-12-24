@@ -150,7 +150,7 @@ function back(on){ el.querySelector('[data-a="back"]').hidden=!on; }
 function home(){
   back(false);
   const A=list();
-  el.querySelector(".pb").innerHTML=`<div class="note">${tr("Connect an app and KC can use it in your chats. Anything that changes your data asks you first.")}</div>
+  el.querySelector(".pb").innerHTML=(window.kcDesign?kcDesign.scene("payphone","green",tr("Connect an app and KC can use it in your chats. Anything that changes your data asks you first.")):`<div class="note">${tr("Connect an app and KC can use it in your chats. Anything that changes your data asks you first.")}</div>`)+`
     <button class="b2 main" data-a="new">+ ${tr("Connect an app")}</button><div style="height:16px"></div>`+
     (A.length?A.map(a=>`<div class="ap"><b>${E(a.name)}</b><small>${E(a.url)}${a.relay?" · "+tr("through my relay"):""}</small>
       <small class="${a.ok?"ok":"bad"}">${a.ok?"✓ "+tr("Connected")+" · "+(a.tools||[]).length+" "+tr("tools"):(a.err?"✗ "+E(a.err):tr("Not connected yet"))}</small>

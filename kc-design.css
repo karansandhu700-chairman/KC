@@ -1,10 +1,10 @@
-/* KC design (Dec 2026): brass, graphite and paper.
+/* KC design (Dec 2026): graphite rooms, five bright colours, real pictures.
    Loaded last. The rules, measured against the leading AI apps:
-   - brass marks the ONE thing to press on a screen (and KC's own mark). Everything else is graphite and ivory.
-   - six text sizes: 12 14 16 18 24 34. Three weights: 400 500 600. The headline font is for headlines only.
-   - four corners: 8 small, 12 cards, 20 message box and bubbles, and fully round for anything you press.
+   - each kind of work has its own colour and its own 3D picture, on every screen: pink files, coral images, green websites, blue research and CVs, sun for learning and KC itself.
+   - brass marks the ONE thing to press on a screen (and KC's own mark). Where people read or type, the room stays graphite.
+   - six text sizes: 12 14 16 18 24 40. Weights: 400 500 600 for words, 800 for headlines. The headline font is for headlines only.
+   - four corners: 8 small, 12 cards, 20 pictures, message box and bubbles, and fully round for anything you press.
    - every page has the same header, the same 44 px close button and the same 720 px column.
-   - the finished file is always shown as paper.
    Tokens and reasons: docs/DESIGN.md. Remove the <link> to go back. */
 :root{
   --kd-gold:#cda650; --kd-gold-press:#b98f38; --kd-ink:#14110a; --kd-ease:cubic-bezier(.22,1,.36,1); --kd-col:720px;
@@ -50,52 +50,159 @@ html:root body .kc-orb{filter:none!important}
 /* ---------- start screen ---------- */
 html:root body.kc-home #thread{padding-top:0!important}
 html:root body #thread .empty.kd-home{display:block!important;padding:0 0 20px!important;margin:0!important;max-width:none!important;width:100%!important;min-height:0!important;text-align:start}
-.kd-home .kd-plate{max-width:var(--kd-col);margin:0 auto;padding:20px 20px 12px;box-sizing:content-box;color:var(--kd-text)}
+.kd-mark{display:block;width:34px;height:34px;margin:0 0 8px -2px}
+.kd-home .kd-plate{max-width:var(--kd-col);margin:0 auto;padding:14px 20px 4px;box-sizing:content-box;color:var(--kd-text)}
 .kd-home :is(.sugg,.kd-week){max-width:var(--kd-col);margin-inline:auto!important}
-.kd-mark{display:block;width:40px;height:40px;margin:0 0 12px}
 html:root body .kd-home .hello{display:block!important;padding:0!important;text-align:start!important}
-html:root body .kd-home .hello h1{margin:0!important;max-width:none;color:var(--kd-text)!important;font:500 34px/1.12 var(--kc-display)!important;letter-spacing:-.025em!important;text-align:start!important;overflow-wrap:anywhere}
-html:root body .kd-home .kc-sub{margin:6px 0 0!important;color:var(--kd-soft)!important;font-size:16px!important;text-align:start!important}
+html:root body .kd-home .hello h1{margin:0!important;max-width:none;color:var(--kd-text)!important;font:800 40px/1.02 var(--kc-display)!important;letter-spacing:-.045em!important;text-align:start!important;text-wrap:balance;overflow-wrap:anywhere}
+html:root body .kd-home .kc-sub{margin:8px 0 0!important;color:var(--kd-soft)!important;font-size:16px!important;text-align:start!important}
 html:root body .kd-home .sugg{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;width:auto!important;padding:12px 12px 0!important;margin-block:0!important;box-sizing:border-box}
-html:root body .kd-home .kd-tile{position:relative;display:flex!important;flex-direction:column;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;overflow:hidden;min-height:112px;padding:13px 14px!important;border:1px solid transparent!important;border-radius:12px!important;background:var(--kd-plate)!important;color:var(--kd-text)!important;text-align:start;font:inherit;transform:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .16s ease,background-color .16s ease}
-html[data-light]:root body .kd-home .kd-tile{border-color:var(--kd-line)!important}
-.kd-tile > span{position:relative;z-index:1;display:block}
-.kd-tile b{display:block;font-size:16px;line-height:1.25;font-weight:600;letter-spacing:-.01em}
-.kd-tile small{display:block;margin-top:3px;font-size:14px;line-height:1.3;color:var(--kd-soft)}
-.kd-paper{position:absolute;right:12px;bottom:-24px;width:76px;font-style:normal;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35));transition:transform .32s var(--kd-ease)}
-.kd-paper svg{direction:ltr;display:block;width:100%!important;height:auto!important;stroke:none;color:inherit}
-html:root body .kd-tile .kd-paper svg{width:100%!important;height:auto!important;fill:none;stroke:none;stroke-width:1}
-html[data-light] .kd-paper{filter:drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 1px 5px rgba(60,45,10,.28))}
-html:root body .kd-home .kd-tile[data-kcq=file]{grid-column:1/-1;min-height:86px;padding-right:132px!important}
-.kd-tile b,.kd-tile small{overflow-wrap:break-word;hyphens:auto}
-.kd-tile[data-kcq=file] .kd-paper{width:104px;bottom:auto;top:14px;right:16px}
-html:root body .kd-home .kd-tile:not([data-kcq=file]){padding-bottom:48px!important}
-@media (hover:hover){html:root body .kd-tile:hover{border-color:var(--kd-rule)!important;background:var(--kd-raise)!important}.kd-tile:hover .kd-paper{transform:translateY(-9px)}}
-html:root body .kd-tile:active{background:var(--kd-hover)!important;border-color:var(--kd-rule)!important}.kd-tile:active .kd-paper{transform:translateY(-9px)}
 .kd-week{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);min-height:48px;margin-top:8px!important;padding:8px 12px 8px 14px;box-sizing:border-box;border:0;border-radius:12px;background:transparent;color:var(--kd-text);font:inherit;font-size:14px;text-align:start;cursor:pointer}
 .kd-week b{font-variant-numeric:tabular-nums;font-size:16px}.kd-week > span:not(.kd-spark){flex:1;color:var(--kd-soft)}
 .kd-week svg{width:18px;height:18px;fill:none;stroke:var(--kd-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html[dir=rtl] .kd-week svg{transform:scaleX(-1)}
 .kd-spark{display:flex;align-items:flex-end;gap:2px;height:22px}.kd-spark i{width:3px;border-radius:1px;background:var(--kd-bar)}.kd-spark i.z{background:var(--kd-rule)}
 @media (hover:hover){.kd-week:hover{background:var(--kd-plate)}}
-html:root body .kd-home .kc-langbar{margin:8px 12px 0!important;align-items:flex-start!important}
+html:root body .kd-home .kc-langbar{margin:20px 12px 0!important;align-items:flex-start!important}
 html:root body .kd-home .kc-langbtn{min-height:44px;border-radius:999px!important}
 @media (min-width:760px){
   .kd-home .kd-plate{padding:clamp(24px,7vh,72px) 24px 12px}
-  html:root body .kd-home .sugg{grid-template-columns:1.25fr 1fr 1fr;gap:10px!important;padding:18px 0 0!important}
-  html:root body .kd-home .kd-tile[data-kcq=file]{grid-column:1;grid-row:1/3;padding:18px!important}
-  .kd-tile[data-kcq=file] .kd-paper{top:auto;bottom:-16px;right:22px;width:152px}
-  html:root body .kd-home .kd-tile{min-height:136px}
-  .kd-paper{width:92px;bottom:-28px}
-  html:root body .kd-home .kd-tile:not([data-kcq=file]){padding-bottom:62px!important}
+  html:root body .kd-home .hello h1{font-size:56px!important}
+  html:root body .kd-home .sugg{grid-template-columns:1.3fr 1fr 1fr;gap:10px!important;padding:18px 0 0!important}
   .kd-week{width:100%;margin-top:10px!important}
   html:root body #thread .empty.kd-home{position:relative}
   html:root body .kd-home .kc-langbar{position:absolute;z-index:2;top:clamp(24px,7vh,72px);right:max(24px,calc((100% - var(--kd-col))/2));margin:0!important}
   html[dir=rtl]:root body .kd-home .kc-langbar{right:auto;left:max(24px,calc((100% - var(--kd-col))/2))}
 }
-html[dir=rtl] .kd-paper,html[dir=rtl] .kd-tile[data-kcq=file] .kd-paper{right:auto;left:14px}
-@media (max-width:759px){html[dir=rtl]:root body .kd-home .kd-tile[data-kcq=file]{padding-right:14px!important;padding-left:132px!important}}
 @media (min-width:760px) and (max-width:840px){html:root body .kd-home .sugg,.kd-home .kd-week{margin-inline:20px!important;width:auto}}
+
+/* ---------- colour and pictures (kc-design.js: pic, scene) ----------
+   --w the colour, --w2 the light behind the object, --wi the words on it (all at least 4.5 to 1) */
+.kd-w-pink{--w:#ff8ba4;--w2:#ffb3c2;--wi:#14110a}
+.kd-w-coral{--w:#ff704e;--w2:#ff9a7d;--wi:#14110a}
+.kd-w-green{--w:#0f7444;--w2:#168a51;--wi:#fff}
+.kd-w-blue{--w:#2b5be0;--w2:#4f7dff;--wi:#fff}
+.kd-w-sun{--w:#f0b942;--w2:#ffdc8a;--wi:#14110a}
+.kd-pic{display:block;pointer-events:none;font-style:normal}
+.kd-pic img{display:block;width:auto;height:100%;max-width:none}
+.kd-pic.none:empty{display:none}
+.kd-pic.none svg{direction:ltr;width:auto!important;height:82%!important;stroke:none;fill:none;border-radius:3px}
+html:root body .kd-card{position:relative;isolation:isolate;display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;gap:3px!important;box-sizing:border-box;min-width:0;min-height:152px!important;padding:14px 14px 100px!important;overflow:hidden;border:0!important;border-radius:20px!important;background:radial-gradient(70% 62% at 72% 82%,var(--w2),var(--w))!important;color:var(--wi)!important;box-shadow:none!important;font:inherit;text-align:start;white-space:normal;-webkit-tap-highlight-color:transparent}
+html:root body .kd-card > b{display:block;max-width:100%;font:800 18px/1.08 var(--kc-display);letter-spacing:-.025em;color:inherit;overflow-wrap:break-word}
+html:root body .kd-card > span{display:block;font-size:14px;font-weight:500;line-height:1.28;color:inherit;overflow-wrap:break-word}
+.kd-card > .kd-pic{position:absolute;z-index:-1;right:2px;bottom:-6px;height:100px;max-width:calc(100% - 6px)}
+.kd-card > .kd-pic img{max-width:100%;object-fit:contain;object-position:100% 100%}
+html[dir=rtl] .kd-card > .kd-pic img{object-position:0 100%}
+html[dir=rtl] .kd-card > .kd-pic{right:auto;left:2px}
+html:lang(de) .kd-card > *{hyphens:auto}
+html:root body button.kd-card{cursor:pointer}
+html:root body button.kd-card:active{filter:brightness(.93)}
+html:root body .kd-card:focus-visible{outline:3px solid var(--kd-text)!important;outline-offset:2px}
+.kd-cards{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+/* Arabic and Urdu letters join up: never pull them together */
+html[dir=rtl]:root body :is(.hello h1,.kd-ask,.kd-card > b,.kd-scene :is(h2,b,p),#kcActivity h2){letter-spacing:0!important}
+/* one wide card: words on one side, the picture on the other */
+html:root body :is(.kd-tile[data-kcq=file],.kc-starters .kd-card:first-of-type){grid-column:1/-1;min-height:128px!important;padding:16px 196px 16px 16px!important}
+html[dir=rtl]:root body :is(.kd-tile[data-kcq=file],.kc-starters .kd-card:first-of-type){padding:16px 16px 16px 196px!important}
+:is(.kd-tile[data-kcq=file],.kc-starters .kd-card:first-of-type) > .kd-pic{right:4px;bottom:-8px;height:132px}
+html[dir=rtl] :is(.kd-tile[data-kcq=file],.kc-starters .kd-card:first-of-type) > .kd-pic{right:auto;left:4px}
+html:root body .kd-home .kd-tile:not([data-kcq=file]){padding:13px 14px 74px!important;min-height:132px!important}
+.kd-home .kd-tile:not([data-kcq=file]) > .kd-pic{height:84px}
+.kd-home .kd-tile[data-kcq=image] > .kd-pic{height:76px}
+/* A short screen (a phone's browser with its bars showing), or the privacy note is open (html.kc-note): the title and the picture say enough, and all five fit. The two blocks hold the same rules. */
+@media (max-width:759px) and (max-height:799px){
+  .kd-mark{display:none}
+  html:root body .kd-home .hello h1{font-size:clamp(28px,8.2vw,34px)!important}
+  html:root body .kd-home .kd-tile:not([data-kcq=file]){min-height:104px!important;padding:12px 12px 58px!important}
+  html:root body .kd-home .kd-tile:not([data-kcq=file]) > span{display:none}
+  html:root body .kd-home .kd-tile:not([data-kcq=file]) > .kd-pic{height:74px}
+  html:root body .kd-home .kd-tile[data-kcq=file]{min-height:112px!important;padding-block:12px!important}
+  html:root body .kd-home .kd-tile[data-kcq=file] > .kd-pic{height:116px}
+}
+@media (max-width:759px){
+  .kc-note .kd-mark{display:none}
+  html.kc-note:root body .kd-home .hello h1{font-size:clamp(28px,8.2vw,34px)!important}
+  html.kc-note:root body .kd-home .kd-tile:not([data-kcq=file]){min-height:104px!important;padding:12px 12px 58px!important}
+  html.kc-note:root body .kd-home .kd-tile:not([data-kcq=file]) > span{display:none}
+  html.kc-note:root body .kd-home .kd-tile:not([data-kcq=file]) > .kd-pic{height:74px}
+  html.kc-note:root body .kd-home .kd-tile[data-kcq=file]{min-height:112px!important;padding-block:12px!important}
+  html.kc-note:root body .kd-home .kd-tile[data-kcq=file] > .kd-pic{height:116px}
+}
+@media (min-width:760px) and (max-height:739px){html:root body .kd-home .kd-plate{padding-top:18px}html:root body .kd-home .kc-langbar{top:18px}}
+html:root body .kd-home .kd-tile > b{font-size:18px}
+/* the picture at the top of a page */
+html:root body .kd-scene{display:flex;flex-shrink:0;align-items:center;gap:8px;box-sizing:border-box;min-height:176px;margin:0 0 16px;padding:18px 6px 18px 20px;overflow:hidden;border-radius:20px;background:radial-gradient(60% 80% at 76% 66%,var(--w2),var(--w));color:var(--wi)}
+html[dir=rtl]:root body .kd-scene{padding:18px 20px 18px 6px;background:radial-gradient(60% 80% at 24% 66%,var(--w2),var(--w))}
+html:root body .kd-scene > :is(p,div){flex:1 1 0;min-width:0;margin:0;font-size:16px;font-weight:600;line-height:1.35;letter-spacing:-.01em;color:inherit}
+.kd-scene > .hint{font-size:14px!important;font-weight:500!important;line-height:1.4!important;letter-spacing:0!important}
+.kd-scene > .kd-pic{flex:none;height:148px}
+html:root body #settings .spage > .kd-scene{min-height:132px;padding-block:12px}
+#settings .spage > .kd-scene > .kd-pic{height:120px}
+.kc-who{overflow-wrap:anywhere}.kc-who b{display:block;font:800 24px/1.1 var(--kc-display);letter-spacing:-.03em}.kc-who span{font-size:14px;font-weight:500}
+.kd-scene > .kd-pic:not(:only-child){max-width:47%}
+.kd-scene > .kd-pic img{max-width:100%;object-fit:contain}
+.kd-scene > .kd-pic:only-child{margin:0 auto}
+/* Plans: KC's own mark, in solid brass */
+html:root body .pw-hero h2{margin:0;font:800 40px/1 var(--kc-display);letter-spacing:-.045em;color:inherit}
+html:root body .pw-hero p{margin:8px 0 0;font-size:16px;line-height:1.35;color:inherit}
+html:root body #plans .pw-plans button b,html:root body #plans .pw-plans button strong{letter-spacing:-.02em}
+/* Code: the question first, large */
+html:root body #agent .ahempty > .kd-ask{margin:0 0 8px;font:800 40px/1.02 var(--kc-display);letter-spacing:-.045em;color:var(--kd-text);text-wrap:balance}
+html:root body #agent .kc-starters{max-width:none;margin:16px 0 0}
+html:root body #agent .kc-starters > p{grid-column:1/-1;text-align:start}
+/* What KC can do: each part has its picture on top */
+html:root body .kc-centre{overflow:hidden}
+html:root body .kc-centre > .kd-scene{min-height:132px;margin:-14px -14px 14px;padding:0;border-radius:0}
+.kc-centre > .kd-scene > .kd-pic{height:126px;margin-bottom:-6px;align-self:flex-end}
+/* Settings and the menu: the small pictures get a colour, so a row is found by eye; in the menu it is the colour of the page it opens */
+html:root body .side .snav .navitem{gap:14px;padding:8px 12px}
+html:root body .side .snav .navitem svg{box-sizing:border-box;width:30px;height:30px;padding:6px;border-radius:8px;background:var(--w,#2b5be0);color:var(--wi,#fff)}
+#projNav{--w:#ff704e;--wi:#14110a}#tasksNav{--w:#f0b942;--wi:#14110a}#appsNav{--w:#0f7444;--wi:#fff}#kdNav{--w:#ff8ba4;--wi:#14110a}
+html:root body #settings .sgrp .srow{padding-inline:12px}
+html:root body #settings .sgrp .srow .sic{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--w);color:var(--wi)}
+html:root body #settings .sgrp .srow .sic svg{width:18px;height:18px;color:inherit;stroke:currentColor}
+#settings .sgrp .srow:nth-child(5n+1) .sic{--w:#f0b942;--wi:#14110a}#settings .sgrp .srow:nth-child(5n+2) .sic{--w:#2b5be0;--wi:#fff}#settings .sgrp .srow:nth-child(5n+3) .sic{--w:#ff704e;--wi:#14110a}#settings .sgrp .srow:nth-child(5n+4) .sic{--w:#0f7444;--wi:#fff}#settings .sgrp .srow:nth-child(5n+5) .sic{--w:#ff8ba4;--wi:#14110a}
+html:root body #settings .lx-hero{background:radial-gradient(70% 120% at 84% 50%,#ffdc8a,#f0b942)!important;border:0!important;border-radius:20px!important;color:#14110a!important}
+html:root body #settings .lx-hero :is(b,small,svg){color:#14110a!important;stroke:#14110a}
+html:root body #settings .lx-hero :is(b,small){stroke:none}
+html:root body #settings .lx-hero :is(.lx-av,.lx-badge){background:#14110a!important;color:#ffdc8a!important;border:0!important}
+.kd-stats > div:nth-child(1){--w:#ff8ba4;--wi:#14110a}.kd-stats > div:nth-child(2){--w:#ff704e;--wi:#14110a}.kd-stats > div:nth-child(3){--w:#2b5be0;--wi:#fff}
+/* a finished file in the chat: a page in the colour of its kind, not a plain button */
+html:root body .msg .btn.filedl[data-dl]{position:relative;display:flex;justify-content:flex-start;width:100%;max-width:340px;min-height:84px;padding:14px 16px 14px 86px;overflow:hidden;border:0!important;border-radius:20px!important;background:var(--w)!important;color:var(--wi)!important;font-size:16px;text-align:start;--w:#ff8ba4;--wi:#14110a}
+html[dir=rtl]:root body .msg .btn.filedl[data-dl]{padding:14px 86px 14px 16px}
+html:root body .msg .btn.filedl[data-dl] > span{white-space:normal;overflow-wrap:anywhere;font-weight:600;line-height:1.3}
+html:root body .msg .btn.filedl[data-dl]::before{content:"";position:absolute;left:20px;bottom:-10px;width:50px;height:70px;border-radius:4px;background:linear-gradient(#14110a,#14110a) 8px 10px/22px 4px no-repeat,repeating-linear-gradient(#cfc6b2 0 2px,transparent 2px 7px) 8px 21px/34px 42px no-repeat,#fff;transform:rotate(-5deg);transition:transform .32s var(--kd-ease)}
+html[dir=rtl]:root body .msg .btn.filedl[data-dl]::before{left:auto;right:20px}
+html:root body .msg .btn.filedl[data-dl]:is([title$=".docx" i],[title$=".doc" i],[title$=".txt" i],[title$=".md" i]){--w:#2b5be0;--wi:#fff}
+html:root body .msg .btn.filedl[data-dl]:is([title$=".xlsx" i],[title$=".csv" i]){--w:#0f7444;--wi:#fff}
+html:root body .msg .btn.filedl[data-dl]:is([title$=".pptx" i],[title$=".zip" i]){--w:#ff704e;--wi:#14110a}
+html:root body .msg .btn.filedl[data-dl]:active::before{transform:translateY(-8px) rotate(-2deg)}
+@media (min-width:760px){
+  .kd-cards{gap:10px}
+  html:root body :is(#agent .kc-starters,#kcAgents .kd-cards,#helpSheet .lx-bento){grid-template-columns:repeat(3,1fr)}
+  html:root body #agent .kc-starters .kd-card:first-of-type{grid-column:span 2}
+  html:root body .kd-card{min-height:176px!important}
+  html:root body .kd-card{padding-bottom:112px!important}
+  .kd-card > .kd-pic{height:114px}
+  html:root body .kd-home .kd-tile:not([data-kcq=file]){min-height:164px!important;padding-bottom:96px!important}
+  .kd-home .kd-tile:not([data-kcq=file]) > .kd-pic{height:108px}
+  html:root body .kd-home .kd-tile[data-kcq=file]{grid-column:1;grid-row:1/3;padding:20px!important}
+  html[dir=rtl]:root body .kd-home .kd-tile[data-kcq=file]{padding:20px!important}
+  html:root body .kd-home .kd-tile[data-kcq=file] > b{font-size:24px}
+  .kd-home .kd-tile[data-kcq=file] > .kd-pic{right:-10px;bottom:-6px;height:224px}
+  html[dir=rtl] .kd-home .kd-tile[data-kcq=file] > .kd-pic{right:auto;left:-10px}
+  html:root body .kd-scene{min-height:216px;padding-inline-start:28px}
+  .kd-scene > :is(p,div){font-size:18px}.kd-scene > .kd-pic{height:190px}
+}
+@media (max-width:359px){html:root body :is(.kd-tile[data-kcq=file],.kc-starters .kd-card:first-of-type){padding-right:166px!important}html[dir=rtl]:root body :is(.kd-tile[data-kcq=file],.kc-starters .kd-card:first-of-type){padding-right:16px!important;padding-left:166px!important}:is(.kd-tile[data-kcq=file],.kc-starters .kd-card:first-of-type) > .kd-pic{height:104px}.kd-scene > .kd-pic{height:116px}}
+@media (prefers-reduced-motion:no-preference){
+  .kd-pic img{transition:transform .4s var(--kd-ease)}
+  .kd-home .kd-pic img,.kd-cards .kd-pic img,.kd-scene .kd-pic img{animation:kdRise .6s cubic-bezier(.3,1.5,.5,1) backwards}
+  .kd-home .kd-tile:nth-child(2) .kd-pic img{animation-delay:.06s}.kd-home .kd-tile:nth-child(3) .kd-pic img{animation-delay:.12s}.kd-home .kd-tile:nth-child(4) .kd-pic img{animation-delay:.18s}.kd-home .kd-tile:nth-child(5) .kd-pic img{animation-delay:.24s}
+  @keyframes kdRise{from{transform:translateY(46px) scale(.86)}}
+  .kd-card:active .kd-pic img{transform:translateY(-7px) scale(1.05)}
+  @media (hover:hover){button.kd-card:hover .kd-pic img{transform:translateY(-8px) rotate(-2deg) scale(1.06)}html:root body .msg .btn.filedl[data-dl]:hover::before{transform:translateY(-8px) rotate(-2deg)}}
+}
 
 /* ---------- conversation ---------- */
 html:root body .msg.user .b{background:var(--kd-raise)!important;border:0!important;border-radius:20px!important;padding:10px 16px!important;box-shadow:none!important;color:var(--kd-text)!important}
@@ -197,7 +304,6 @@ html[data-light]:root body .kc-sidenew{background:#fff}
 @media (hover:hover){html:root body .kc-sidenew:hover{background:var(--kd-hover)}}
 html:root body .kc-sidenew .kc-orb{width:24px;height:24px}
 html:root body .side .snav .navitem{border-radius:8px!important}
-html:root body .side .snav .navitem svg{color:var(--kd-soft)}
 html:root body .kc-profile{border-radius:12px;background:transparent;border:0}
 @media (hover:hover){html:root body .kc-profile:hover{background:var(--kd-hover)}}
 html:root body .kc-profile .kc-av,html:root body .lx-av{background:var(--kd-gold)!important;color:var(--kd-ink)!important;border-radius:999px;box-shadow:none;font-weight:600!important}
@@ -209,6 +315,11 @@ html:root body .popm{border-radius:12px!important;background:var(--kd-raise)!imp
 html[data-light]:root body .popm{box-shadow:0 14px 34px -12px rgba(60,45,10,.35)!important}
 html:root body .popm button{border-radius:8px!important}
 html:root body .popm button.on{background:var(--kd-hover)!important}
+/* a row with a small picture on its colour */
+html:root body .popm .kd-row{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center;justify-items:start;padding:8px 10px}
+.popm .kd-row > .kd-pic{grid-row:1/3;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;overflow:hidden;background:var(--w)}
+.popm .kd-row > .kd-pic img{width:44px;height:42px;object-fit:contain}
+.popm .kd-row > b{align-self:end}.popm .kd-row > small{align-self:start}
 @media (prefers-reduced-motion:no-preference){
   html:root body .popm{transform-origin:bottom;animation:kdMenu .25s var(--kd-ease)}
   @keyframes kdMenu{from{opacity:0;transform:scale(.97)}}
@@ -223,15 +334,11 @@ html:root body .popm button.on{background:var(--kd-hover)!important}
 /* ---------- settings, plans, help and every other sheet ---------- */
 html:root body .sheet .card,html:root body #settings.sheet .card,html:root body #agent.sheet .card,html:root body #agent #aHomeV{background:var(--sheet)!important;background-image:none!important}
 html:root body .sheet .sgrp,html:root body #settings .sgrp{background:var(--kd-plate)!important;border:1px solid var(--kd-line)!important;border-radius:12px!important;box-shadow:none!important}
-html:root body #settings .sgrp .srow .sic{width:24px;height:24px;background:none;border:0;border-radius:0;color:var(--kd-soft)}
 html:root body .sheet .seg{position:relative;border-radius:999px!important;padding:4px;background:var(--kd-ground)!important;border:1px solid var(--kd-line)!important}
 html:root body .sheet .seg button{position:relative;z-index:1;min-height:36px;border-radius:999px!important}
 html:root body .sheet .seg button.on{background:var(--kd-raise)!important;color:var(--kd-text)!important;box-shadow:inset 0 0 0 1px var(--kd-rule)!important}
 html:root body .sheet .seg.kd-slide button.on,html:root body .seg2.kd-slide button.on{background:transparent!important;box-shadow:none!important}
 .kd-pill{position:absolute;z-index:0;top:0;left:0;border-radius:999px;pointer-events:none}
-.lx-hero::before,.lx-tile::after{display:none!important}
-html:root body .lx-tile > i{width:auto;height:auto;margin:0 0 6px;border:0;background:none;border-radius:0}
-.lx-tile > i svg{width:22px;height:22px;stroke:var(--kd-mark)}
 .lx-badge{border-radius:999px;letter-spacing:0}.lx-badge.pro{background:var(--kd-gold)}
 /* buttons: brass for the one main action, a quiet plate for the rest, red words for deleting */
 html:root body .btn{min-height:44px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-size:14px}
@@ -246,7 +353,6 @@ html:root body .btn.danger{background:none;border:1px solid var(--kd-rule);color
 /* ---------- Code ---------- */
 html:root body #agent .ahempty{text-align:start}
 #agent .ahempty .kc-starters>p{font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--kd-soft)!important}
-html:root body #agent .kc-starters button{box-shadow:none!important;border-radius:12px!important}
 html:root body #agent .apill{border-radius:20px!important;background:var(--kd-plate)!important;border:1px solid var(--kd-line)!important;box-shadow:none!important}
 html:root body #agent .apill:focus-within{border-color:var(--kd-rule)!important;box-shadow:none!important}
 
@@ -301,14 +407,14 @@ html:root body input[type=checkbox]:focus-visible{outline:2px solid var(--kd-mar
 #kcActivity .kd-plate{display:flex;align-items:center;gap:16px;padding:8px 20px 16px}
 #kcActivity .kd-plate canvas[data-orb]{flex:none;width:72px;height:72px}
 html[data-light] #kcActivity .kd-plate canvas{filter:brightness(.62) saturate(1.2)}
-#kcActivity .kd-plate h2{margin:0;font:500 24px/1.2 var(--kc-display);letter-spacing:-.015em}
+#kcActivity .kd-plate h2{margin:0;font:800 24px/1.1 var(--kc-display);letter-spacing:-.03em}
 #kcActivity .kd-plate p{margin:4px 0 0;font-size:16px;color:var(--kd-soft)}
 .kd-num,.kd-ltr{direction:ltr;unicode-bidi:isolate}.kd-ltr{display:inline-block}.kd-num{display:inline-flex;font-variant-numeric:tabular-nums}.kd-num i{font-style:normal;display:inline-block}
 .kd-in{max-width:var(--kd-col);margin:0 auto;padding:0 20px;box-sizing:border-box}
-.kd-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:18px 0;border-bottom:1px solid var(--kd-line)}
-.kd-stats > div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:3px;padding-inline-end:10px}
-.kd-stats dt{font-size:14px;line-height:1.3;color:var(--kd-soft)}
-.kd-stats dd{margin:0;font:500 24px/1.1 var(--kc-display);letter-spacing:-.02em}.kd-stats dd small{font-size:16px;color:var(--kd-soft)}
+.kd-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:8px 0 20px;border-bottom:1px solid var(--kd-line)}
+.kd-stats > div{display:flex;flex-direction:column-reverse;justify-content:space-between;gap:12px;min-height:112px;box-sizing:border-box;padding:14px;border-radius:20px;background:var(--w);color:var(--wi)}
+.kd-stats dt{font-size:14px;line-height:1.25;font-weight:600}
+.kd-stats dd{margin:0;font:800 40px/1 var(--kc-display);letter-spacing:-.045em}.kd-stats dd small{font-size:18px}
 .kd-sec{padding:20px 0;border-bottom:1px solid var(--kd-line)}
 .kd-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
 .kd-sec h3{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
@@ -333,4 +439,4 @@ html[data-light] #kcActivity .kd-plate canvas{filter:brightness(.62) saturate(1.
 #kcActivity :focus-visible,.kd-tile:focus-visible,.kd-week:focus-visible{outline:2px solid var(--kd-mark);outline-offset:2px}
 @media (min-width:760px){.kd-in{padding:0}#kcActivity .kd-plate{padding:16px max(24px,calc((100% - var(--kd-col))/2)) 20px}}
 @media (min-width:760px) and (max-width:840px){.kd-in{padding:0 24px}}
-@media (prefers-reduced-motion:reduce){.kd-paper,.kd-say,.kd-live{transition:none}}
+@media (prefers-reduced-motion:reduce){.kd-say,.kd-live{transition:none}}

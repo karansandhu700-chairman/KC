@@ -130,6 +130,7 @@ This chat is inside the user's project "` + p.name + '".';
   function chatsOf(p) {
     return (st().chats || []).filter((c) => c.projectId === p.id && !c.archived).sort((a, b) => (b.updated || 0) - (a.updated || 0));
   }
+  const scene = (n, w, s) => window.kcDesign ? kcDesign.scene(n, w, s) : `<p class="note">${E(s)}</p>`;
   function back(on) {
     el.querySelector('[data-a="back"]').hidden = !on;
   }
@@ -138,7 +139,7 @@ This chat is inside the user's project "` + p.name + '".';
     el.querySelector(".ph b").textContent = tr("Projects");
     back(false);
     const P = list();
-    el.querySelector(".pb").innerHTML = `<button class="new" data-a="new">+ ${tr("New project")}</button>` + (P.length ? P.map((p) => `<button class="pcard" data-open="${p.id}"><b>${E(p.name)}</b><small>${chatsOf(p).length} ${tr("chats")} \xB7 ${(p.files || []).length} ${tr("files")}${(p.instructions || "").trim() ? " \xB7 " + tr("instructions set") : ""}</small></button>`).join("") : `<p class="note">${tr("A project keeps instructions and files together. Every chat in it already knows them, so you never repeat yourself.")}</p>`);
+    el.querySelector(".pb").innerHTML = (P.length ? "" : scene("suitcase", "coral", tr("A project keeps instructions and files together. Every chat in it already knows them, so you never repeat yourself."))) + `<button class="new" data-a="new">+ ${tr("New project")}</button>` + (P.length ? P.map((p) => `<button class="pcard" data-open="${p.id}"><b>${E(p.name)}</b><small>${chatsOf(p).length} ${tr("chats")} \xB7 ${(p.files || []).length} ${tr("files")}${(p.instructions || "").trim() ? " \xB7 " + tr("instructions set") : ""}</small></button>`).join("") : "");
   }
   function detail(id) {
     const p = byId(id);

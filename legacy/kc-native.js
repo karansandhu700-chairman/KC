@@ -203,7 +203,7 @@
       say(e.message);
     }
   }
-  window.kcNativeMenu = () => [{ label: tr("Take photo"), sub: tr("Use the camera"), fn: () => photo("camera") }, { label: tr("Choose photo"), sub: tr("From your photo library"), fn: () => photo("library") }];
+  window.kcNativeMenu = () => [{ art: ["coral", "camera"], label: tr("Take photo"), sub: tr("Use the camera"), fn: () => photo("camera") }, { art: ["blue", "postcards"], label: tr("Choose photo"), sub: tr("From your photo library"), fn: () => photo("library") }];
   const blobs = /* @__PURE__ */ new Map(), mk = URL.createObjectURL.bind(URL), rv = URL.revokeObjectURL.bind(URL);
   URL.createObjectURL = (o) => {
     const u = mk(o);

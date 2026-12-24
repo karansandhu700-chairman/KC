@@ -264,7 +264,7 @@
   function home() {
     back(false);
     const A = list();
-    el.querySelector(".pb").innerHTML = `<div class="note">${tr("Connect an app and KC can use it in your chats. Anything that changes your data asks you first.")}</div>
+    el.querySelector(".pb").innerHTML = (window.kcDesign ? kcDesign.scene("payphone", "green", tr("Connect an app and KC can use it in your chats. Anything that changes your data asks you first.")) : `<div class="note">${tr("Connect an app and KC can use it in your chats. Anything that changes your data asks you first.")}</div>`) + `
     <button class="b2 main" data-a="new">+ ${tr("Connect an app")}</button><div style="height:16px"></div>` + (A.length ? A.map((a) => `<div class="ap"><b>${E(a.name)}</b><small>${E(a.url)}${a.relay ? " \xB7 " + tr("through my relay") : ""}</small>
       <small class="${a.ok ? "ok" : "bad"}">${a.ok ? "\u2713 " + tr("Connected") + " \xB7 " + (a.tools || []).length + " " + tr("tools") : a.err ? "\u2717 " + E(a.err) : tr("Not connected yet")}</small>
       ${a.ok && (a.tools || []).length ? `<ul class="tl">${a.tools.slice(0, 30).map((t) => `<li><b style="display:inline">${E(t.name)}</b>${t.ro ? " \xB7 " + tr("read-only") : ""} \u2014 ${E(t.description.slice(0, 90))}</li>`).join("")}</ul>` : ""}

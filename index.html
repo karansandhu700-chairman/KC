@@ -1019,7 +1019,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <div class="banner lx-toast hidden" id="installBanner" role="status"><i class="lx-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><rect x="4" y="17" width="16" height="4" rx="2"/></svg></i><span><b>Install KC</b><small id="installHow">Tap Share, then Add to Home Screen</small></span><button type="button" id="installGo" hidden>Install</button><button id="dismissInstall" aria-label="Dismiss"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="thread" id="thread"></div>
     <div id="cookieBanner" class="hidden"><span>KC saves your sign-in and settings on this device. No tracking, no ads. <a href="privacy.html">Privacy Policy</a></span><button class="btn ghost" type="button">OK</button></div>
-    <script>(function(){var b=document.getElementById("cookieBanner");try{if(window.KCNative||localStorage.getItem("kc_cookies"))return}catch(e){return}b.classList.remove("hidden");b.querySelector("button").onclick=function(){try{localStorage.setItem("kc_cookies","1")}catch(e){}b.remove()}})()</script>
+    <script>(function(){var b=document.getElementById("cookieBanner");try{if(window.KCNative||localStorage.getItem("kc_cookies"))return}catch(e){return}b.classList.remove("hidden");var h=document.documentElement;h.classList.add("kc-note");b.querySelector("button").onclick=function(){try{localStorage.setItem("kc_cookies","1")}catch(e){}b.remove();h.classList.remove("kc-note")}})()</script>
     <div class="composer">
       <div class="box">
         <div id="vbar" class="hidden"><span class="dot"></span><span id="vtxt">Listening…</span><button class="go hidden" id="vsend">Send</button><button id="vend">End voice</button></div>
@@ -2803,7 +2803,7 @@ document.addEventListener("click",e=>{ popMenu.from=e.target&&e.target.closest?e
 function popMenu(items,right){
   document.querySelectorAll(".popm").forEach(x=>x.remove());
   const d=document.createElement("div"); d.className="popm"+(right?" right":"");
-  d.innerHTML=items.map((it,i)=>it.head?`<div class="phead">${esc(it.label)}</div>`:`<button data-i="${i}" class="${it.on?"on":""}"><b>${esc(it.label)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:""}</button>`).join("");
+  d.innerHTML=items.map((it,i)=>it.head?`<div class="phead">${esc(it.label)}</div>`:`<button data-i="${i}" class="${it.on?"on":""}${it.art&&window.kcDesign?" kd-row kd-w-"+it.art[0]:""}">${it.art&&window.kcDesign?kcDesign.pic(it.art[1]):""}<b>${esc(it.label)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:""}</button>`).join("");
   document.body.appendChild(d);
   /* on a computer the menu opens over the button that was pressed, not in the corner of the window */
   const from=popMenu.from&&popMenu.from.isConnected&&popMenu.from.closest(".composer button,#agent .apill button");
