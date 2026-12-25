@@ -14,9 +14,15 @@ main = "worker.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
 
+# Once a day KC checks its own AI models: it replaces the ones Cloudflare switches off and tries newer ones (function upkeep in
+# worker.js). At most three small exams, about 100 of the 10,000 free units. To stop it, set KC_AUTO_MODELS = "off" below.
+[triggers]
+crons = ["17 1 * * *"]
+
 [vars]
 ORIGINS = "https://kc-app.pages.dev,https://karansandhu700-chairman.github.io"
 GOOGLE_CLIENT_ID = ""
+KC_AUTO_MODELS = "on"
 # Sign in with Apple in the iPhone app: the app's bundle ID (public, not a secret).
 APPLE_AUDIENCES = "app.kc.chat"
 

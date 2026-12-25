@@ -4072,7 +4072,7 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
     const key=a=>sortBy==="mode"?(MODE[a.mode]||"Plan")+" mode":group(a.updated);
     const G=[]; L.forEach(a=>{ const k=key(a); let g=G.find(x=>x.k===k); if(!g) G.push(g={k,items:[]}); g.items.push(a); });
     $("#aHist").innerHTML=(showArch?`<h6>Archived chats</h6>`:"")+G.map(g=>`${showArch?"":`<h6>${esc(g.k)}</h6>`}${g.items.map(a=>`<button class="ahrow" data-aid="${esc(a.id)}"><span><b>${esc(a.title||"New task")}</b><small>${ENV}${MODE[a.mode]||"Plan"} mode · ${Object.keys(a.files||{}).length} files</small></span>${BUSY[a.id]?'<em class="arun">Running</em>':status(a)==="input"?"<i></i>":""}</button>`).join("")}`).join("")
-      || `<div class="ahempty">${q?"No Code chat matches.":showArch?"No archived chats.":"No Code chats yet. Describe what you want to build below."}</div>`; }
+      || `<div class="ahempty"${q||showArch?"":" data-first"}>${q?"No Code chat matches.":showArch?"No archived chats.":"No Code chats yet. Describe what you want to build below."}</div>`; }
   $("#aHist").onclick=e=>{ const r=e.target.closest("[data-aid]"); if(r&&switchTo(r.dataset.aid)) showChat(); };
   $("#aSearchBtn").onclick=()=>{ const b=$("#aSearchBox"); b.classList.toggle("hidden"); if(!b.classList.contains("hidden")) $("#aQ").focus(); else { $("#aQ").value=""; renderHist(); } };
   $("#aQ").oninput=renderHist;

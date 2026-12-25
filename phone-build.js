@@ -25,6 +25,10 @@ css.textContent=`
 .kc-share-site{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important;font-weight:600}
 .kc-starters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px auto 0;max-width:520px}
 .kc-starters button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:9px 14px;font-size:14px}
+.kc-more{grid-column:1/-1;margin:14px 0 4px}#aHist>.kc-more{margin:4px 0 14px}.kc-more>p{margin:0 0 10px!important;text-align:start!important;font-size:14px!important;font-weight:600!important;color:var(--kd-soft,var(--muted))!important}
+.kc-more>div{display:flex;gap:8px;flex-wrap:wrap}#aHist>.kc-more>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px;scroll-padding:20px}#aHist>.kc-more>div::-webkit-scrollbar{display:none}
+.kc-more button{flex:none;min-height:44px;border:1px solid var(--kd-rule,var(--line));background:var(--kd-plate,var(--panel));color:var(--kd-text,var(--text));border-radius:999px;padding:0 16px;font-family:inherit;font-size:14px;font-weight:500;line-height:1.2;cursor:pointer}
+@media (min-width:821px){#aHist>.kc-more>div{flex-wrap:wrap;margin:0;padding:0}}
 .kc-starters p{width:100%;text-align:center;color:var(--muted);font-size:14px;margin:0 0 2px}`;
 document.head.appendChild(css);
 
@@ -106,20 +110,33 @@ const STARTERS=[
   ["To-do app","Build a to-do list app that saves on this phone","coral","clock"],
   ["Invitation","Make a birthday invitation page with a countdown","pink","cake"]];
 function mountStarters(){
-  const e=document.querySelector("#agent .ahempty"); if(!e||e.querySelector(".kc-starters")) return;
+  const e=document.querySelector("#agent .ahempty[data-first]"); if(!e||e.querySelector(".kc-starters")) return;
   const box=document.createElement("div"); box.className="kc-starters kd-cards";
   if(!e.querySelector(".kd-ask")){ const h=document.createElement("h1"); h.className="kd-ask"; h.textContent=t("What should we build?"); e.prepend(h); }
   const p=document.createElement("p"); p.textContent=t("No computer needed. Try one:"); box.appendChild(p);
   for(const [name,s,w,art] of STARTERS){ const b=document.createElement("button"); b.type="button"; b.className="kd-card kd-w-"+w;
     b.innerHTML='<b></b><span></span>'+(window.kcDesign?kcDesign.pic(art):"");
     b.querySelector("b").textContent=t(name); b.querySelector("span").textContent=t(s);
-    b.onclick=()=>{ const i=$("#aHIn")||$("#aIn"); if(!i) return; i.value=t(s); i.dispatchEvent(new Event("input",{bubbles:true})); i.focus(); };
+    b.onclick=()=>start(name,s);
     box.appendChild(b); }
+  box.appendChild(ideaRow(MORE,"More ideas"));
   e.appendChild(box);
 }
+/* an idea opens a short form (kc-start.js); without it, the plain request goes into the message box as before */
+function start(name,s){
+  const plain=()=>{ const i=$("#aHIn")||$("#aIn"); if(!i) return; i.value=t(s||name); i.dispatchEvent(new Event("input",{bubbles:true})); i.focus(); };
+  if(typeof loadScript!=="function") return plain();
+  loadScript("kc-start.js?v=1").then(()=>{ if(!kcStart.open(name)) plain(); }).catch(plain);
+}
+const MORE=["Logo","Link page","Expense tracker","Invoice maker","Appointment book","Habit tracker","Stock list","Price calculator"];
+function ideaRow(list,title){ const d=document.createElement("div"); d.className="kc-more"; const p=document.createElement("p"); p.textContent=t(title); d.appendChild(p); const r=document.createElement("div"); d.appendChild(r);
+  for(const n of list){ const b=document.createElement("button"); b.type="button"; b.textContent=t(n); b.onclick=()=>start(n); r.appendChild(b); } return d; }
+/* the same ideas stay at hand above the list of projects */
+function mountIdeas(){ const h=$("#aHist"); if(!h||h.querySelector(".ahempty,.kc-more")||!h.firstElementChild) return; const q=$("#aQ"), arch=[...h.querySelectorAll("h6")].some(x=>x.textContent==="Archived chats"||x.textContent===t("Archived chats")); if(q&&q.value||arch) return;
+  h.prepend(ideaRow(["Shop website","Portfolio","Logo","Link page","Expense tracker","Invoice maker","Appointment book","Quiz game","To-do app","Habit tracker","Stock list","Price calculator","Invitation"],"Start something new")); }
 
 let queued=false;
-function tick(){ queued=false; mountBar(); mountShare(); mountStarters(); syncRun(); }
+function tick(){ queued=false; mountBar(); mountShare(); mountStarters(); mountIdeas(); syncRun(); }
 new MutationObserver(()=>{ if(!queued){ queued=true; requestAnimationFrame(tick); } }).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("click",e=>{ if(e.target.closest("#aFileList")) setTimeout(syncRun,0); });
 tick();

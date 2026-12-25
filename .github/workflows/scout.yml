@@ -1,0 +1,58 @@
+name: KC scout
+# Once a week a robot looks for what is new on the web and gets it ready for KC: rising and new free letters (Google Fonts), new
+# colours, scroll movements, what browsers can do now, and library versions. It lays every new design on a sample website in a real
+# browser and drops the ones that break or cannot be read (scripts/scout.mjs: no AI, no key, no cost). The result is one file,
+# fresh.json, on the branch "fresh"; KC's server hands it to the phones. Nothing on main changes, so nobody has to do anything.
+# To take a design back: delete it from fresh.json on the branch "fresh". To stop it all: disable this workflow.
+on:
+  schedule:
+    - cron: "43 2 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: scout
+jobs:
+  scout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Start from last week's list
+        run: |
+          mkdir -p /tmp/fresh
+          cp fresh.json /tmp/fresh/fresh.json
+          if git fetch --depth 1 origin fresh 2>/dev/null; then git show FETCH_HEAD:fresh.json > /tmp/fresh/last.json && mv /tmp/fresh/last.json /tmp/fresh/fresh.json; fi
+      - name: Look for new designs and test them
+        run: |
+          mkdir -p /tmp/shots
+          code=0; SHOTS=/tmp/shots node scripts/scout.mjs /tmp/fresh/fresh.json || code=$?
+          # 1: nothing good was found, so last week's list stays. 2: a part of the web did not answer, the rest is new.
+          if [ "$code" = 1 ]; then echo "::error::Nothing new passed the checks this week. The last list stays."; exit 1; fi
+          if [ "$code" = 2 ]; then echo "::warning::A part of the search did not answer. The rest is new."; fi
+      - name: Pictures of the new designs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-designs
+          path: /tmp/shots
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: Put the list on the branch "fresh"
+        run: |
+          node -e 'const j=JSON.parse(require("fs").readFileSync("/tmp/fresh/fresh.json","utf8")); if(j.v!==1||!Array.isArray(j.styles)||j.styles.length<3) throw new Error("the list is not complete")'
+          git config user.name "KC scout"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin fresh 2>/dev/null; then git checkout -f -B fresh FETCH_HEAD; else git checkout -f --orphan fresh && git rm -rfq . ; fi
+          cp /tmp/fresh/fresh.json fresh.json
+          git add fresh.json
+          git diff --cached --quiet && { echo "No change this week."; exit 0; }
+          git commit -q -m "New designs of $(date -u +%F)"
+          git push origin fresh

@@ -78,3 +78,5 @@ CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, at INTEGER);
 CREATE TABLE IF NOT EXISTS push_tokens (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT NOT NULL, platform TEXT, created_at INTEGER NOT NULL);
 -- Per account (hashed id): when its email was proved, and the time before which every sign-in is void.
 CREATE TABLE IF NOT EXISTS account_sec (user_id TEXT PRIMARY KEY, verified_at INTEGER, sessions_from INTEGER NOT NULL DEFAULT 0);
+-- What KC keeps for itself: the AI models it uses now and what the daily check did (k = 'models').
+CREATE TABLE IF NOT EXISTS kc_state (k TEXT PRIMARY KEY, v TEXT, at INTEGER);

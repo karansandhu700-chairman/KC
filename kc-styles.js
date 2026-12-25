@@ -39,6 +39,8 @@ function brief(text){ text=String(text||""); const L=feed.libs.filter(l=>KEYS[l.
 const SW=()=>window.kcSiteWork, KIT=()=>window.kcAppKit, kindOf=a=>a.site&&a.files["index.html"]!=null?"site":KIT()&&KIT().isKit(a)?"app":"";
 const appHue=h=>[h[0],Math.min(88,h[1]+14),44], appFace=f=>[f[2].replace(/ /g,"+")+":wght@400;600",`'${f[2]}'`,-.02];
 const APPS=[["Ocean","sky","soft","figtree"],["Forest","green","round","outfit"],["Midnight","ink","crisp","sora"],["Berry","rose","round","outfit"],["Sunset","orange","soft","grotesk"],["Violet","violet","soft","sora"],["Teal","teal","crisp","figtree"],["Paper","olive","flat","serif"],["Plum","plum","soft","serif"]], SHAPES=["soft","round","crisp","flat"];
+/* the day up to which this person knows the designs */
+const knows=()=>today()>(feed.made||"")?today():feed.made;
 const seen=a=>a.stylesSeen||"", isNew=(a,s)=>s.since>seen(a)||Date.now()-Date.parse(s.since)<6048e5;
 /* the owner of a logo or of a chosen colour keeps it; without one a style brings its own */
 const ownHue=a=>a.site&&(a.site.hue||a.site.brandHue)||"";
@@ -57,12 +59,12 @@ async function smaller(a){ const o={}; await Promise.all(Object.keys(a.files).fi
 
 /* ---------- 3. the gallery ---------- */
 const css=document.createElement("style"); css.textContent=`
-#kcG{position:fixed;inset:0;z-index:10010;background:var(--kd-ground,var(--bg));color:var(--kd-text,var(--text));display:flex;flex-direction:column;font:400 16px/1.45 inherit}
+#kcG{position:fixed;inset:0;z-index:10010;background:var(--kd-ground,var(--bg));color:var(--kd-text,var(--text));display:flex;flex-direction:column;font-family:inherit;font-size:16px;font-weight:400;line-height:1.45}
 #kcG[hidden],#kcG [hidden]{display:none!important}
 #kcG button,#kcG select{font:inherit;color:inherit;cursor:pointer}
 #kcG button:focus-visible,#kcG select:focus-visible{outline:2px solid var(--kd-gold,#cda650);outline-offset:2px}
 #kcG .gh{display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px 16px;min-height:60px}
-#kcG .gh h2{flex:1;min-width:0;margin:0;font:800 18px/1.25 "Bricolage Grotesque",inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kcG .gh h2{flex:1;min-width:0;margin:0;font-family:"Bricolage Grotesque",sans-serif;font-size:18px;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #kcG .gi{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;border-radius:12px}
 #kcG .gi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}[dir=rtl] #kcG .gi .g-flip{transform:scaleX(-1)}
 #kcG .gs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px calc(28px + env(safe-area-inset-bottom,0px))}
@@ -141,16 +143,16 @@ function show(sizeOnly){ const c=L[at], site=kindOf(P)==="site"; if(!c) return; 
   const back=fk&&el.querySelector(fk)||el.querySelector(".g-use:not(:disabled)")||el.querySelector('[data-g="next"]'); if(back&&my===turn) back.focus({preventScroll:true}); }
 function use(){ const a=P, c=L[at], j=job; if(typeof BUSY!=="undefined"&&BUSY[a.id]){ toast(T("Code is still working. Try again when it has finished.")); return; } let by=false;
   if(kindOf(a)==="site") by=SW().wear(a,Object.assign({mode:""},j)); else KIT().relook(a,j);
-  a.stylesSeen=today(); save(); close(); renderAgent(); if(window.kcBrowser&&document.getElementById("kcB")&&!document.getElementById("kcB").hidden) kcBrowser.refresh();
+  a.stylesSeen=knows(); save(); close(); renderAgent(); if(window.kcBrowser&&document.getElementById("kcB")&&!document.getElementById("kcB").hidden) kcBrowser.refresh();
   toast(by?T("New design. Changes made in the code itself are not part of it: say \"undo\" to get them back."):kindOf(a)==="site"?T("New design. Say \"undo\" to go back."):T("New design. Your data stays the same.")); }
 async function open(){ const a=A(); if(!kindOf(a)){ if(typeof toast==="function") toast(T("Build a website or an app first, then you can try designs on it.")); return false; }
-  await ready; shell(); P=a; mine=true; L=cards(a,mine); small={}; el.setAttribute("aria-label",T("Choose a design")); el.hidden=false; document.documentElement.style.overflow="hidden"; small=await smaller(a); if(!el.hidden) grid(); a.stylesSeen=today(); save(); return true; }
+  await ready; shell(); P=a; mine=true; L=cards(a,mine); small={}; el.setAttribute("aria-label",T("Choose a design")); el.hidden=false; document.documentElement.style.overflow="hidden"; small=await smaller(a); if(!el.hidden) grid(); a.stylesSeen=knows(); save(); return true; }
 function close(){ if(!el||el.hidden) return; if(eye) eye.disconnect(); el.hidden=true; el.innerHTML=""; at=-1; const B=document.getElementById("kcB"); if(!B||B.hidden) document.documentElement.style.overflow=""; if(typeof renderAgent==="function") renderAgent(); }
 
 /* ---------- 4. the offer under the chat ---------- */
 /* how many styles came since this person last looked at the gallery of this project (or built it) */
 const waiting=a=>seen(a)?feed.styles.filter(s=>s.since>seen(a)&&(!a.site||SW().allowed(a,s.look))).length:0;
-function row(a){ if(!kindOf(a)) return null; if(!a.stylesSeen){ a.stylesSeen=today(); } const n=waiting(a), d=document.createElement("div");
+function row(a){ if(!kindOf(a)) return null; if(!a.stylesSeen){ a.stylesSeen=knows(); } const n=waiting(a), d=document.createElement("div");
   if(n&&a.stylesNo!==feed.made){ d.className="kcd-ask"; d.innerHTML=`<p>${esc(kindOf(a)==="site"?T("{1} new designs have arrived since you last looked. Do you want to see your website in them?",n):T("{1} new designs have arrived since you last looked. Do you want to see your app in them?",n))}</p><div class="kcd-all"><button class="k-yes" data-styles="open">${esc(T("Show me"))}</button><button data-styles="no">${esc(T("Not now"))}</button></div>`; return d; }
   d.className="kcd-all"; d.innerHTML=`<button data-styles="open">${esc(T("See all designs"))}</button>`; return d; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-styles]"); if(!b) return; if(b.dataset.styles==="no"){ A().stylesNo=feed.made; save(); renderAgent(); } else open(); });

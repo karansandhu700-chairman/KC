@@ -38,8 +38,10 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "d8001f0c9a0e";
+const KC_VERSION = "8c9127c48b95";
 export default {
+  /* once a day (wrangler.toml): are KC's AI models still there, and is there a newer one that passes the exam? */
+  async scheduled(ev, env, ctx) { ctx.waitUntil(upkeep(env)); },
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
     const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -48,6 +50,7 @@ export default {
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/photo/")) return servePhoto(req, env, cors);
+    if (req.method === "GET" && new URL(req.url).pathname === "/fresh") return freshFeed(env, ctx, cors);
     if (req.method === "GET") return out({ ok: true, service: "kc-accounts", version: KC_VERSION, backupAI: !!env.AI, images: !!env.AI, voice: !!env.AI, photos: !!env.PHOTOS });
     /* Stripe webhook: raw body, not JSON, verified by signature */
     const url = new URL(req.url);
@@ -294,7 +297,8 @@ const ACTIONS = {
     if (!isOwner(env, u.email)) throw new Error("Only the owner can see app errors.");
     const st = q.status === "fixed" ? "fixed" : "open";
     const { results } = await env.DB.prepare("SELECT fp,message,source,stack,page,ua,app_ver,steps,count,users,first_at,last_at,status FROM app_errors WHERE status=? ORDER BY last_at DESC LIMIT 200").bind(st).all();
-    return { ok: true, rows: results };
+    const m = st === "open" ? await stateGet(env, "models") : null;
+    return { ok: true, rows: results, ...(m ? { models: { at: m.at, team: m.team, log: (m.log || []).slice(-6).reverse() } } : {}) };
   },
   async errorFixed(q, env) {
     const u = await session(env, q.session);
@@ -864,9 +868,13 @@ async function paced(rd, onText) {
   });
   return { res, slow: !done && !quick && letters < KC_PACE_LETTERS && lines < KC_PACE_PIECES };
 }
+/* How a family of models is asked: gpt-oss always thinks first, so it is told to think little; Gemma, GLM and Qwen answer at once
+   when their thinking is switched off. A newer model of the same family is asked in the same way. */
+const kcThinks = model => /\/gpt-oss/.test(model);
+const kcManner = model => kcThinks(model) ? { reasoning: { effort: "low" } } : /\/(gemma-([4-9]|\d\d)|glm-|qwen-?([3-9]|\d\d))/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {};
 /* Start one model. settled comes true once its pace is known (out) or it failed (err); text says whether words have come. */
-function launch(env, model, msgs, max_tokens, patient = model === KC_CODE_MODEL) {
-  const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens, ...(model === KC_MAIN_MODEL || model === KC_CODE_SPARE ? { chat_template_kwargs: { enable_thinking: false } } : model === KC_CODE_MODEL ? { reasoning: { effort: "low" } } : {}) })).getReader())();
+function launch(env, model, msgs, max_tokens, patient = kcThinks(model)) {
+  const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens, ...kcManner(model) })).getReader())();
   src.catch(() => {});
   const run = { model, text: false, out: null, err: null, cancel: () => { src.then(r => r.cancel()).catch(() => {}); } };
   /* patient: a model that thinks before it writes is not called slow */
@@ -884,31 +892,31 @@ const spentOut = cors => new Response(JSON.stringify({ ok: false, limit: true, s
 const KC_HEDGE_MS = 2000, KC_CODE_HEDGE_MS = 8000 /* a working app is worth a few seconds */, KC_STALL_MS = 12000;
 const kcSlow = {};   /* model -> do not start with it until then */
 async function runKC(env, msgs, max_tokens, code) {
-  const pair = code && !kcHasImages(msgs) ? [KC_CODE_MODEL, KC_CODE_SPARE] : [KC_MAIN_MODEL, KC_BACKUP_MODEL];
+  const M = await kcTeam(env), forCode = code && !kcHasImages(msgs), pair = forCode ? [M.code, M.codeSpare] : [M.main, M.backup];
   const good = r => r.out && !r.out.slow, [one, two] = Date.now() < (kcSlow[pair[0]] || 0) ? pair.reverse() : pair;
   const runs = [launch(env, one, msgs, max_tokens)];
-  await Promise.race([runs[0].settled, wait(pair.includes(KC_CODE_MODEL) ? KC_CODE_HEDGE_MS : KC_HEDGE_MS)]);
+  await Promise.race([runs[0].settled, wait(forCode ? KC_CODE_HEDGE_MS : KC_HEDGE_MS)]);
   if (runs[0].err && spentToday(runs[0].err)) throw runs[0].err;
   if (runs[0].text) await runs[0].settled;
   if (!good(runs[0])) runs.push(launch(env, two, msgs, max_tokens));
   let win = await new Promise(ok => { let left = runs.length; for (const r of runs) r.settled.then(() => { if (good(r)) ok(r); else if (!--left) ok(null); }); });
   const main = runs[0]; /* too slow, not broken: a model that answers with an error costs no time, so it is tried first again */
-  if (runs.length > 1 && !main.err && !good(main) && main.model !== KC_BACKUP_MODEL) kcSlow[main.model] = Date.now() + KC_SLOW_REST;
+  if (runs.length > 1 && !main.err && !good(main) && main.model !== M.backup) kcSlow[main.model] = Date.now() + KC_SLOW_REST;
   win = win || runs.find(r => r.out && r.text) || runs.find(r => r.out);
   for (const r of runs) if (r !== win) r.cancel();
   { const gone = !win && runs.find(r => r.err && spentToday(r.err)); if (gone) throw gone.err; }
-  if (!win && code) { win = launch(env, KC_MAIN_MODEL, msgs, max_tokens); await win.settled; if (!win.out) win = null; }
-  if (!win) { win = launch(env, KC_SPARE_MODEL, kcHasImages(msgs) ? kcTextOnly(msgs) : msgs, max_tokens); await win.settled; if (!win.out) throw win.err instanceof Error ? win.err : new Error("no answer"); }
-  return { res: steady(env, msgs, max_tokens, win), model: win.model };
+  if (!win && code) { win = launch(env, M.main, msgs, max_tokens); await win.settled; if (!win.out) win = null; }
+  if (!win) { win = launch(env, M.spare, kcHasImages(msgs) ? kcTextOnly(msgs) : msgs, max_tokens); await win.settled; if (!win.out) throw win.err instanceof Error ? win.err : new Error("no answer"); }
+  return { res: steady(env, msgs, max_tokens, win, M), model: win.model };
 }
 /* An answer that stops halfway (the model died, or went silent for 12 seconds) is finished by the other model, once.
    If that fails too, the stream breaks, so the app knows the answer is not complete. */
 const KC_RESUME = "A fault cut your last message off. Continue it from the exact point where it stopped. Do not repeat any of it, do not start again and do not mention this.";
 const KC_DO_IT = "That was your plan; the person has not seen it and nothing has been written yet. Do it now: give the whole answer, with the files in <write> tags where files are needed.";
 const KC_BEAT = "data: {\"choices\":[{\"index\":0,\"delta\":{}}]}\n\n";
-function steady(env, msgs, max_tokens, run) {
+function steady(env, msgs, max_tokens, run, M) {
   let rd = run.out.res.getReader(), dec = new TextDecoder(), buf = "", text = "", thought = "", whole = false, rescued = false;
-  const thinks = () => run.model === KC_CODE_MODEL && !rescued && !text.trim(); /* nothing written yet, only thoughts */
+  const thinks = () => kcThinks(run.model) && !rescued && !text.trim(); /* nothing written yet, only thoughts */
   const see = chunk => { buf += dec.decode(chunk, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
     for (const l of ls) { const d = l.replace(/^data:/, "").trim(); if (d === "[DONE]") whole = true; if (d[0] !== "{") continue;
       try { const j = JSON.parse(d), c = j.choices?.[0]; text += c?.delta?.content || (typeof j.response === "string" ? j.response : "") || ""; thought += c?.delta?.reasoning_content || ""; if (c?.finish_reason) whole = true; } catch (_) {} } };
@@ -926,13 +934,13 @@ function steady(env, msgs, max_tokens, run) {
         if (whole && !thinks()) return c.close();
         if (whole && thought) {   /* it made a plan and stopped: hand the plan back and let it do the work */
           rescued = true; whole = false;
-          const go = launch(env, KC_CODE_MODEL, [...msgs, { role: "assistant", content: thought.slice(-9000) }, { role: "user", content: KC_DO_IT }], max_tokens); await go.settled;
+          const go = launch(env, run.model, [...msgs, { role: "assistant", content: thought.slice(-9000) }, { role: "user", content: KC_DO_IT }], max_tokens); await go.settled;
           if (go.out) { rd = go.out.res.getReader(); dec = new TextDecoder(); buf = ""; continue; }
         }
         if (rescued) return c.error(new Error("The answer was cut off."));
         rescued = true;
-        const model = run.model === KC_CODE_MODEL ? KC_CODE_SPARE : !text.trim() || run.model === KC_SPARE_MODEL ? KC_SPARE_MODEL : run.model === KC_MAIN_MODEL ? KC_BACKUP_MODEL : KC_MAIN_MODEL;
-        const past = model === KC_SPARE_MODEL && kcHasImages(msgs) ? kcTextOnly(msgs) : msgs;
+        const model = run.model === M.code ? M.codeSpare : !text.trim() || run.model === M.spare ? M.spare : run.model === M.main ? M.backup : M.main;
+        const past = model === M.spare && kcHasImages(msgs) ? kcTextOnly(msgs) : msgs;
         const more = launch(env, model, text.trim() ? [...past, { role: "assistant", content: text }, { role: "user", content: KC_RESUME }] : past, max_tokens); await more.settled;
         if (!more.out) return c.error(new Error("The answer was cut off."));
         rd = more.out.res.getReader(); dec = new TextDecoder(); buf = "";
@@ -961,6 +969,115 @@ function toOpenAIStream(src, model) {
     },
     flush(ctl) { ctl.enqueue(enc2.encode("data: [DONE]\n\n")); }
   }));
+}
+/* ---- KC looks after its own AI models -----------------------------------------------------------------------------
+   Models come and go. Once a day KC reads Cloudflare's list of models and
+   1. replaces a model that is gone, or will be switched off within three weeks;
+   2. looks for a newer model of the same family (Gemma 4 -> Gemma 5) that costs about the same, gives it a small exam, and uses
+      it from then on when it passes. The one before stays as its helper, so a bad day of the new one is not a bad day for KC;
+   3. lets a model it chose itself sit the exam again, and goes back to the tested ones above when it fails.
+   At most three exams a day, about 30 of the 10,000 free units each. Off switch: the variable KC_AUTO_MODELS = off.
+   What it did is kept in kc_state and shown to the owner under App errors. */
+const KC_TEAM = { main: KC_MAIN_MODEL, backup: KC_BACKUP_MODEL, code: KC_CODE_MODEL, codeSpare: KC_CODE_SPARE, spare: KC_SPARE_MODEL };
+/* dollars for a million pieces in and out that a new model may cost at most; look = it must read photos; room = pieces it can hold */
+const KC_JOBS = { main: { in: .2, out: .6, look: true, room: 60000 }, code: { in: .35, out: .7, room: 100000 }, codeSpare: { in: .35, out: .7, room: 100000 }, backup: { in: .4, out: 1.1, look: true, room: 60000 }, spare: { in: .4, out: 1.1, room: 24000 } };
+const KC_LEAVING = 21 * 864e5, KC_EXAMS = 3, KC_TRY_AGAIN = 30 * 864e5;
+let teamKept = null, teamAt = 0;
+const stateGet = async (env, k) => { try { const r = await env.DB.prepare("SELECT v FROM kc_state WHERE k=?").bind(k).first(); return r ? JSON.parse(r.v) : null; } catch (_) { return null; } };
+const statePut = async (env, k, v) => { await env.DB.prepare("CREATE TABLE IF NOT EXISTS kc_state (k TEXT PRIMARY KEY, v TEXT, at INTEGER)").run(); await env.DB.prepare("INSERT INTO kc_state(k,v,at) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at").bind(k, JSON.stringify(v), Date.now()).run(); };
+const autoModels = env => String(env.KC_AUTO_MODELS || "").toLowerCase() !== "off";
+/* the models in use now; read once in ten minutes, and never a reason to wait: after 400 ms the last known ones answer */
+async function kcTeam(env) {
+  if (!autoModels(env) || !env.DB) return KC_TEAM;
+  if (teamKept && Date.now() - teamAt < 6e5) return teamKept;
+  const read = stateGet(env, "models").then(v => { teamKept = { ...KC_TEAM, ...(v && v.team || {}) }; teamAt = Date.now(); return teamKept; }).catch(() => null);
+  return (await Promise.race([read, wait(400)])) || teamKept || KC_TEAM;
+}
+const famOf = name => { const m = /^@\w+\/([^/]+)\/([a-z]+(?:-[a-z]+)*)/i.exec(name); return m ? (m[1] + "/" + m[2]).toLowerCase() : name; };   /* @cf/google/gemma-4-26b… -> google/gemma */
+/* gemma-4-26b -> 4, gpt-oss-20b -> 0 (20b is its size, not its version), llama-3.1-8b -> 3.1 */
+const verOf = name => { const m = /-v?(\d+(?:\.\d+)?)(?![\d.]*b\b)(?=-|$)/i.exec(name.split("/").pop()); return m ? Number(m[1]) : 0; };
+const newer = (c, cur) => c.fam === cur.fam && verOf(c.name) >= verOf(cur.name) && (c.born && cur.born ? c.born > cur.born : verOf(c.name) > verOf(cur.name));
+function modelCard(m) {
+  const p = {}; for (const x of m.properties || []) p[x.property_id] = x.value;
+  let cost = p.price; if (typeof cost === "string") { try { cost = JSON.parse(cost); } catch (_) { cost = []; } }
+  const of = w => { const f = (Array.isArray(cost) ? cost : []).find(x => new RegExp("\\b" + w + " tokens", "i").test(x.unit || "") && !/cached/i.test(x.unit || "")); return f ? Number(f.price) : null; };
+  const end = Date.parse(p.planned_deprecation_date || "");
+  return { name: m.name, fam: famOf(m.name), born: Date.parse(String(m.created_at || "").replace(" ", "T")) || 0, in: of("input"), out: of("output"), room: Number(p.context_window) || 0, look: String(p.vision) === "true", paid: String(p.require_workers_paid) === "true", end: end || 0, talks: (m.task && m.task.name) === "Text Generation", beta: String(p.beta) === "true", special: /guard|lora|sql|math|embed|rerank|translat/i.test(m.name) };
+}
+/* a tiny job of each kind, with an answer that can be checked without another AI */
+async function exam(env, model, job) {
+  const code = job === "code" || job === "codeSpare", t0 = Date.now();
+  const ask = async (sys, user, max) => { const run = launch(env, model, [{ role: "system", content: sys }, { role: "user", content: user }], max, true); let text = "", first = 0, whole = false, buf = "";
+    await Promise.race([run.settled, wait(20000)]); if (!run.out) { run.cancel(); throw run.err instanceof Error ? run.err : new Error("no answer"); }
+    const rd = run.out.res.getReader(), dec = new TextDecoder(), late = Date.now() + 45000;
+    for (;;) { const r = await Promise.race([rd.read(), wait(Math.max(0, late - Date.now()))]); if (!r) { run.cancel(); throw new Error("too slow"); } if (r.done) break;
+      buf += dec.decode(r.value, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
+      for (const l of ls) { const d = l.replace(/^data:/, "").trim(); if (d === "[DONE]") whole = true; if (d[0] !== "{") continue; try { const j = JSON.parse(d), c = j.choices && j.choices[0], t = c?.delta?.content || (typeof j.response === "string" ? j.response : "") || ""; if (t && !first) first = Date.now(); text += t; if (c?.finish_reason) whole = c.finish_reason !== "length"; } catch (_) {} } }
+    return { text, whole, first: first ? first - t0 : 1e9, ms: Date.now() - t0 }; };
+  try {
+    if (code) {
+      const r = await ask("You write small web apps. Put the file inside <write path=\"index.html\">…</write> and write nothing else.", "One index.html with a heading \"Tea timer\", a number that starts at 0 in an element with id=\"n\", and a button with id=\"add\" that adds 1 to it. Plain JavaScript, no library, under 40 lines.", 1500);
+      const f = (/<write path="index\.html">([\s\S]*?)<\/write>/.exec(r.text) || [])[1] || "", js = [...f.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1]).join("\n");
+      if (!f) return { ok: false, why: "it did not put the file where KC looks for it", ms: r.ms };
+      if (!/tea timer/i.test(f) || !/id=["']?n\b/.test(f) || !/id=["']?add\b/.test(f) || !/<\/html>\s*$/i.test(f.trim())) return { ok: false, why: "the page is not complete", ms: r.ms };
+      if (!/addEventListener|onclick/i.test(f) || !/\bn\b/.test(js || f)) return { ok: false, why: "the button does nothing", ms: r.ms };
+      return r.ms > 30000 ? { ok: false, why: "too slow: " + Math.round(r.ms / 1000) + " seconds", ms: r.ms } : { ok: true, ms: r.ms };
+    }
+    const r = await ask("You are KC, a helpful assistant. Answer in the language of the question, in at most three short sentences.", "Tengo 3 cajas con 12 manzanas cada una y regalo 7 manzanas. ¿Cuántas me quedan? Explica en una frase y escribe el resultado en cifras.", 220);
+    if (!/\b29\b/.test(r.text)) return { ok: false, why: "the sum was wrong", ms: r.ms };
+    if (!/\b(manzanas|quedan|cajas|tienes)\b/i.test(r.text)) return { ok: false, why: "it did not answer in the person's language", ms: r.ms };
+    if (/<think|<\|/i.test(r.text)) return { ok: false, why: "it shows its thinking", ms: r.ms };
+    return r.first > 5000 ? { ok: false, why: "slow to start: " + (r.first / 1000).toFixed(1) + " seconds", ms: r.ms } : { ok: true, ms: r.ms };
+  } catch (e) { return { ok: false, why: String(e && e.message || e).slice(0, 160), spent: spentToday(e) }; }
+}
+async function upkeep(env, now = Date.now()) {
+  if (!autoModels(env) || !env.AI || typeof env.AI.models !== "function") return null;
+  const was = await stateGet(env, "models") || {}, team = { ...KC_TEAM, ...(was.team || {}) }, tried = was.tried || {}, log = Array.isArray(was.log) ? was.log.slice(-39) : [], say = t => log.push({ at: now, t });
+  let all = []; try { for (let page = 1; page < 6; page++) { const l = await env.AI.models({ per_page: 100, page }); all.push(...(l || [])); if (!l || l.length < 100) break; } } catch (_) {}
+  const cards = new Map(all.map(modelCard).filter(c => c.talks).map(c => [c.name, c]));
+  /* half a list is worse than none: do nothing unless most of the tested models are in it, or the list is clearly whole */
+  if (cards.size < 12) { say("Cloudflare's list of models could not be read, so nothing was changed."); await statePut(env, "models", { ...was, team, tried, log, at: now }); return { team, log }; }
+  const going = n => { const c = cards.get(n); return !c || (c.end && c.end - now < KC_LEAVING); };
+  let exams = 0, spent = false; const sit = async (name, job) => { exams++; const r = await exam(env, name, job); if (r.spent) spent = true; else tried[name + "|" + (job.startsWith("code") ? "code" : "chat")] = { at: now, ok: r.ok, why: r.why }; return r; };
+  const fits = (c, job) => { const j = KC_JOBS[job]; return !c.paid && !c.beta && !c.special && c.in != null && c.out != null && c.in <= j.in && c.out <= j.out && c.room >= j.room && (!j.look || c.look) && !going(c.name); };
+  const rested = (name, job) => { const t = tried[name + "|" + (job.startsWith("code") ? "code" : "chat")]; return !t || now - t.at > KC_TRY_AGAIN; };
+  for (const job of ["main", "code", "codeSpare", "backup", "spare"]) {
+    const cur = team[job], home = KC_TEAM[job], leaving = going(cur), mine = Object.keys(team).filter(k => k !== job).map(k => team[k]);
+    /* a model KC chose itself: does it still do its job? */
+    if (!leaving && !Object.values(KC_TEAM).includes(cur) && exams < KC_EXAMS && !spent) { const r = await sit(cur, job); if (!r.ok && !r.spent && !going(home)) { team[job] = home; say(`${cur} failed its daily check (${r.why}). KC is back on ${home}.`); continue; } }
+    if (leaving && cur !== home && !going(home)) { team[job] = home; say(`${cur} is being switched off by Cloudflare. KC is back on ${home}.`); continue; }
+    if (!leaving && job !== "main" && job !== "code") continue;   /* helpers are only replaced when they go */
+    const old = cards.get(cur) || { name: cur, fam: famOf(cur), born: 0 }, fam = old.fam;
+    const list = [...cards.values()].filter(c => c.name !== cur && !mine.includes(c.name) && fits(c, job) && rested(c.name, job) && (leaving || newer(c, old))).sort((a, b) => (b.fam === fam) - (a.fam === fam) || b.born - a.born);
+    for (const c of list) {
+      if (exams >= KC_EXAMS || spent) break;
+      const r = await sit(c.name, job); if (r.spent) break;
+      if (!r.ok) { say(`${c.name} was tried for ${job} and not taken: ${r.why}.`); continue; }
+      say(`${c.name} passed the exam in ${(r.ms / 1000).toFixed(1)} seconds and now answers for ${job}${leaving ? `, because ${cur} is being switched off` : ` instead of ${cur}`}.`);
+      if (!leaving && job === "main") team.backup = cur; if (!leaving && job === "code") team.codeSpare = cur;
+      team[job] = c.name; break;
+    }
+    if (leaving && team[job] === cur) say(`${cur} (${job}) is being switched off by Cloudflare and no tested replacement was found yet. KC tries again tomorrow; its helpers answer until then.`);
+  }
+  for (const [a, b] of [["main", "backup"], ["code", "codeSpare"]]) if (team[a] === team[b]) team[b] = KC_TEAM[b] !== team[a] && !going(KC_TEAM[b]) ? KC_TEAM[b] : KC_TEAM.spare;   /* a helper is always another model */
+  if (spent) say("The free AI of the day was used up, so the exams wait until tomorrow.");
+  await statePut(env, "models", { team, tried, log, at: now }); teamKept = null; return { team, log, exams };
+}
+/* ---- /fresh: the newest designs, web abilities and library versions ----------------------------------------------
+   A robot on GitHub (scripts/scout.mjs, once a week) finds and tests them and puts them on the branch "fresh". Phones ask KC's
+   own server for them, never another company. Something that is not a proper list is not passed on. */
+const FRESH_URL = "https://raw.githubusercontent.com/karansandhu700-chairman/KC/fresh/fresh.json", FRESH_MAX = 120000;
+let freshKept = "", freshAt = 0;
+async function freshFeed(env, ctx, cors) {
+  const give = (t, age) => new Response(t, { headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=" + age } });
+  if (freshKept && Date.now() - freshAt < 36e5) return give(freshKept, 3600);
+  try {
+    const r = await fetch(FRESH_URL, { signal: AbortSignal.timeout(6000), cf: { cacheTtl: 3600, cacheEverything: true } }), t = r.ok ? await r.text() : "";
+    const j = t && t.length < FRESH_MAX ? JSON.parse(t) : null;
+    if (j && j.v === 1 && Array.isArray(j.styles) && j.styles.length) { freshKept = JSON.stringify(j); freshAt = Date.now(); return give(freshKept, 3600); }
+  } catch (_) {}
+  if (freshKept) return give(freshKept, 600);
+  return new Response("{\"ok\":false}", { status: 404, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } });
 }
 /* ---- /read: fetch one public web page and return plain text (no outside service involved) ---- */
 const PROVISIONAL_DAYS = 7;
