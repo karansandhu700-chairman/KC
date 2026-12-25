@@ -30,13 +30,49 @@
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
   ],
-  "screenshots": [],
+  "screenshots": [
+    {
+      "src": "shots/phone-home.jpg",
+      "sizes": "720x1370",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Everything KC can do, on one screen"
+    },
+    {
+      "src": "shots/phone-scam.jpg",
+      "sizes": "720x1370",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Is this a scam? KC shows the warning signs"
+    },
+    {
+      "src": "shots/phone-letter.jpg",
+      "sizes": "720x1370",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "A letter made clear, with the date for your calendar"
+    },
+    {
+      "src": "shots/wide-home.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "KC on a computer"
+    },
+    {
+      "src": "shots/wide-website.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Describe a website and watch KC build it"
+    }
+  ],
   "shortcuts": [
     {
       "name": "New chat",

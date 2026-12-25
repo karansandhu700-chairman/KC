@@ -120,7 +120,7 @@ function mountStarters(){
     b.onclick=()=>start(name,s);
     box.appendChild(b); }
   box.appendChild(ideaRow(MORE,"More ideas"));
-  e.appendChild(box);
+  e.appendChild(box); if(window.kcDesign&&kcDesign.titles) kcDesign.titles(box);
 }
 /* an idea opens a short form (kc-start.js); without it, the plain request goes into the message box as before */
 function start(name,s){

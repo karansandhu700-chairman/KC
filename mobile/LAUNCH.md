@@ -2,7 +2,10 @@
 
 The `mobile/` folder is the KC phone app. It is an Expo app that shows the KC website and adds phone features:
 Sign in with Apple, Google sign-in, the camera and photo library, push notifications, and Privacy Policy and Terms screens.
-Everything else (chat, Code, files, voice, 15 languages) comes from the website, so website updates reach the app without a new release.
+Everything else (chat, Code, files, voice, all the languages) comes from the website, so website updates reach the app without a new release.
+
+**What is free and what is not.** Free today: installing from KC's own link (download.html) and the Microsoft Store (part 9).
+Not free, and nobody can waive it: Apple (US$99 a year) and Google Play (US$25 once). Start with the free two.
 
 These steps need **your own accounts**. Nothing here can be done for you, and **no key or password goes into chat**:
 you type them only into the websites and terminals named below.
@@ -102,7 +105,9 @@ Everything is in `mobile/store/`:
 - `screenshots/iphone/` 5 × 1320×2868 (iPhone 6.9")
 - `screenshots/ipad/` 5 × 2064×2752 (iPad 13")
 - `screenshots/android/` 5 × 1080×1920 (phone)
-- `feature-graphic.png` 1024×500 (Google Play)
+- `screenshots/windows/` 5 × 1920×1080 (Microsoft Store)
+- `feature-graphic.png` 1024×500 (Google Play), `icon-300.png` 300×300 (Microsoft Store)
+- All pictures come from the real app: `node scripts/store-shots.cjs` makes them again after a design change
 - App icon: `mobile/assets/icon.png` (1024×1024, no transparency)
 
 - Support page: https://karansandhu700-chairman.github.io/KC/support.html
@@ -127,6 +132,27 @@ month. **It has not been tested with real store payments, because that needs you
    `RC_WEBHOOK_AUTH`. In RevenueCat > Integrations > Webhooks, set the URL to
    `https://kc-accounts.kc-84c38e03.workers.dev/store-webhook` and the authorization header value to the same password.
 5. Buy once with a store test account (Apple sandbox, Google licence tester) and check that Pro turns on, before releasing.
+
+## 9. Microsoft Store (free)
+
+Microsoft charges no registration fee and takes a website that can be installed, which KC is. Checked on 25 December 2026:
+learn.microsoft.com, "Publish a Progressive Web App to the Microsoft Store" and "Open a developer account".
+
+1. Go to storedeveloper.microsoft.com > **Get started for free** and sign in with a personal Microsoft account.
+   Microsoft checks your identity with a government ID and a selfie. Only you can do this part.
+2. **Choose the right account type; it can't be changed later.** Microsoft says the individual account is for projects
+   "not in relation to their business, trade, or profession". KC sells a paid plan, so the honest choice is **Company**. It is
+   also free, and asks for a D-U-N-S number or business papers and a few working days of checking.
+3. Partner Center > Apps and games > **New product** > **MSIX or PWA app**. Reserve the name `KC: AI Chat & Website Builder`.
+4. Product management > **Product Identity**: copy Package ID, Publisher ID and Publisher display name.
+5. pwabuilder.com: enter `https://kc-app.pages.dev/` > Start > **Package For Stores** > Windows > Generate Package. Paste the three
+   values and download the package.
+6. Back in Partner Center > **Start your submission**. Upload both package files (`.msixbundle` and `.classic.appxbundle`). The texts are
+   in `listing.json` > `microsoftStore`, the pictures in `screenshots/windows/`. Declare two things: the app shows **live AI content**
+   (policy 11.16) and uses a **third-party payment** (policy 10.8).
+7. Submit. Microsoft says the review usually takes 24 to 48 hours.
+
+Changes to the website reach the Windows app by themselves; only a new name or icon needs a new package.
 
 ## What can still get the app rejected
 

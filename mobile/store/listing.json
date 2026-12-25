@@ -4,8 +4,8 @@
     "name": "KC: AI Chat & Website Builder",
     "nameFallback": "KC – AI Assistant",
     "subtitle": "AI chat, photos and websites",
-    "promotionalText": "Ask anything, snap a photo of a receipt or homework, write in Hindi, Punjabi or 13 more languages, and build a website just by describing it.",
-    "keywords": "ai,chatbot,assistant,write,email,homework,translate,hindi,punjabi,website,builder,photo,scan,study",
+    "promotionalText": "Is this message a scam? What does this letter want? Ask KC in your own language, make a quiz or a podcast from any text, and build a website just by describing it.",
+    "keywords": "ai,chatbot,assistant,scam,letter,form,write,email,homework,translate,website,photo,scan,quiz,study",
     "primaryCategory": "Productivity",
     "secondaryCategory": "Education",
     "supportUrl": "https://karansandhu700-chairman.github.io/KC/support.html",
@@ -15,14 +15,27 @@
   },
   "googlePlay": {
     "title": "KC: AI Chat & Website Builder",
-    "shortDescription": "Ask anything, read photos, write in 15 languages and build websites with AI.",
+    "shortDescription": "Ask anything, check scams, understand letters, make pictures and websites.",
     "category": "Productivity",
     "privacyPolicyUrl": "https://karansandhu700-chairman.github.io/KC/privacy.html",
     "accountDeletionUrl": "https://karansandhu700-chairman.github.io/KC/delete-account.html",
     "developerName": "Karandeep Singh Sandhu",
     "contactEmail": "karansandhu700@gmail.com"
   },
-  "description": "KC is one AI app for everyday life: ask questions, write and plan, read photos, and build websites, all in your own language.\n\nCHAT THAT GETS TO THE POINT\n• Trip plans, emails, recipes, study help and explanations\n• Clear answers with headings, lists and tables\n• Web search for fresh answers with sources\n\nSNAP A PHOTO, ASK ANYTHING\n• Take a photo or pick one from your library\n• Split a receipt, read a note, explain a homework question\n• Add PDF, Word, Excel and PowerPoint files too\n\nYOUR LANGUAGE\n• English, Hindi, Punjabi, Urdu, Bengali, Arabic, Spanish, French, German, Portuguese, Russian, Turkish, Chinese, Japanese and Indonesian\n• Talk with your voice and hear answers read aloud\n\nBUILD A WEBSITE BY DESCRIBING IT\n• Shop pages, portfolios, invitations, quizzes and to-do apps\n• See it live as KC builds it. No computer needed.\n\nMAKE THINGS\n• Create images from a description\n• Make PDFs, Word documents, slides and spreadsheets\n\nPRIVATE BY DESIGN\n• Sign in with Apple (on iPhone and iPad) or with your email\n• KC asks before your first message goes to an AI company\n• Your chats are saved on your phone\n• Report any answer that is wrong or offensive\n• Delete your account and its data any time from the Account page\n\nKC is free to start. AI can make mistakes, so check important answers.",
+  "description": "KC is one AI app for everyday life: ask questions, write and plan, understand letters, check messages for scams, make pictures and build websites, all in your own language.\n\nHELP WITH REAL LIFE\n• Is this a scam? Paste a message or a link and see the warning signs and what to do\n• Explain a letter: what it wants, what to do and by when, with the date ready for your calendar\n• Fill in a form: KC asks one simple question at a time. Your answers stay on your phone\n• Easy mode: bigger words, shorter answers, read aloud\n\nCHAT THAT GETS TO THE POINT\n• Trip plans, emails, recipes and explanations\n• Clear answers with headings, lists and tables\n• Web search for fresh answers with sources\n\nSNAP A PHOTO, ASK ANYTHING\n• Take a photo or pick one from your library\n• Split a receipt, read a note, explain a homework question\n• Add PDF, Word, Excel and PowerPoint files too\n\nLEARN IT YOUR WAY\n• Turn any text into a quiz, flashcards, a mind map or a podcast with two voices\n• Step-by-step lessons with small tests\n\nYOUR LANGUAGE\n• The whole app in English, Spanish, Hindi, Arabic, Chinese, French, Portuguese, Bengali, Russian, Urdu, Punjabi and many more\n• Talk with your voice and hear answers read aloud\n\nMAKE THINGS\n• Websites, by describing them: shop pages, portfolios, invitations and to-do apps, live as KC builds them\n• Images and logos from a description\n• PDFs, Word documents, slides and spreadsheets\n\nPRIVATE BY DESIGN\n• Sign in with Apple (on iPhone and iPad) or with your email\n• KC asks before your first message goes to an AI company\n• Your chats are saved on your phone\n• Report any answer that is wrong or offensive\n• Delete your account and its data any time from the Account page\n\nKC is free to start. AI can make mistakes, so check important answers.",
   "whatsNew": "First release of KC for iPhone, iPad and Android.",
-  "reviewNotes": "KC is an AI assistant. Native features in this build: Sign in with Apple, camera and photo library (Take photo / Choose photo in the + menu), saving files to the phone, and Privacy Policy and Terms (Settings). Before the first message is sent, KC names the third-party AI companies and asks for permission (guideline 5.1.2). Every answer has a flag button to report it (guideline 1.2). Account deletion: open the side menu (top-left button) > Account > Delete my account. Nothing is sold inside this build: no prices, no licence codes and no links to outside payment. A demo account can be given in the App Review Information fields."
+  "reviewNotes": "KC is an AI assistant. Native features in this build: Sign in with Apple, camera and photo library (Take photo / Choose photo in the + menu), saving files to the phone, and Privacy Policy and Terms (Settings). Before the first message is sent, KC names the third-party AI companies and asks for permission (guideline 5.1.2). Every answer has a flag button to report it (guideline 1.2). Account deletion: open the side menu (top-left button) > Account > Delete my account. Nothing is sold inside this build: no prices, no licence codes and no links to outside payment. A demo account can be given in the App Review Information fields.",
+  "microsoftStore": {
+    "title": "KC: AI Chat & Website Builder",
+    "shortDescription": "Ask anything, check scams, understand letters, make pictures and websites.",
+    "category": "Productivity",
+    "privacyPolicyUrl": "https://karansandhu700-chairman.github.io/KC/privacy.html",
+    "website": "https://kc-app.pages.dev/",
+    "supportUrl": "https://karansandhu700-chairman.github.io/KC/support.html",
+    "copyright": "2026 Karandeep Singh Sandhu",
+    "developedBy": "Karandeep Singh Sandhu",
+    "generativeAI": "KC shows live content made by AI in answer to what the person writes. Every answer has a flag button to report it; reports are saved on KC's server, where the developer reads them.",
+    "notesForCertification": "KC opens without an account: press \"Try without an account\" on the first screen. Every AI answer has a flag button to report it. There is an optional paid plan, bought through a third-party payment provider; everything works for the reviewer without paying.",
+    "screenshots": "screenshots/windows/*.png"
+  }
 }

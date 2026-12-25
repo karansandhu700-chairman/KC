@@ -44,16 +44,28 @@ function dress(){
   for(const s in TOPS){ const p=$(s), f=p&&p.firstElementChild; if(!f||f.classList.contains("kd-scene")) continue; f.insertAdjacentHTML("beforebegin",scene(TOPS[s][1],TOPS[s][0])); if(f.classList.contains("hint")){ f.removeAttribute("style"); p.firstElementChild.prepend(f); } }
   document.querySelectorAll("#helpSheet .lx-tile").forEach((t,i)=>{ const h=HELP[i], c=$("i",t); if(!h||!c) return; t.className="kd-card kd-w-"+h[0]; c.remove(); t.insertAdjacentHTML("beforeend",pic(h[1])); });
   document.querySelectorAll("#kcCentres .kc-centre[data-centre]").forEach(t=>{ const h=CENTRE[t.dataset.centre]; if(h&&!$(".kd-scene",t)) t.insertAdjacentHTML("afterbegin",scene(h[1],h[0])); });
+  titles(document);
 }
-document.addEventListener("DOMContentLoaded",dress); dress();
+document.addEventListener("DOMContentLoaded",dress);
 const TILES=[["file","Make a document","Quotation, invoice, CV or letter","pink"],["image","Create an image","Posters, logos, photos","coral"],["site","Build a website","See it live as it's made","green"],["research","Research a topic","A report with sources","blue"],["study","Learn something","Step by step, with quizzes","sun"],["check","Is this a scam?","Paste a message or a link","pink","payphone"],["letter","Explain a letter","What it says, what to do","coral","clipboard"]];
 function home(e,hi){
   const h=$(".hello",e), sg=$(".sugg",e); if(!h||!sg) return; e.classList.add("kd-home");
   const plate=document.createElement("section"); plate.className="kd-plate"; plate.innerHTML='<img class="kd-mark" src="kc-mark-192.png" alt="" draggable="false">';
   e.insertBefore(plate,h); plate.appendChild(h); h.innerHTML=`<h1>${E(hi)}</h1><p class="kc-sub">${E(tr("What are we making today?"))}</p>`;
-  sg.innerHTML=TILES.map(([k,t,s,w,art])=>`<button type="button" class="kd-tile kd-card kd-w-${w}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(art||k,k)}</button>`).join("");
+  sg.innerHTML=TILES.map(([k,t,s,w,art])=>`<button type="button" class="kd-tile kd-card kd-w-${w}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(art||k,k)}</button>`).join(""); titles(sg);
   const d=days(14), w=week(); if(w) sg.insertAdjacentHTML("afterend",`<button type="button" class="kd-week" data-kdopen><span class="kd-spark" aria-hidden="true">${d.map(x=>`<i style="height:${Math.max(8,Math.round(100*x.n/Math.max(1,...d.map(y=>y.n))))}%"${x.n?"":" class=\"z\""}></i>`).join("")}</span><b>${num(w)}</b><span>${E(tr("Questions this week"))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`);
 }
+
+/* ---------- a title with a very long word gets smaller letters, never a word broken in the middle (KC speaks 76 languages) ---------- */
+const pen=document.createElement("canvas").getContext("2d"), FREE=/[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/; /* scripts that may break a line anywhere */
+function fit(b){ const room=b.clientWidth, t=b.textContent, key=room+t; if(!room||b.__fit===key) return; b.__fit=key; b.style.removeProperty("font-size"); if(FREE.test(t)) return;
+  const f=getComputedStyle(b), px=parseFloat(f.fontSize), gap=parseFloat(f.letterSpacing)||0; pen.font=f.fontWeight+" "+f.fontSize+" "+f.fontFamily;
+  const need=Math.max(...t.split(/[\s-]+/).map(w=>pen.measureText(w).width+gap*w.length)); if(need>room) b.style.setProperty("font-size",Math.max(12,Math.floor(px*room/need*20-1)/20)+"px","important"); }
+const sizes=window.ResizeObserver?new ResizeObserver(l=>requestAnimationFrame(()=>l.forEach(x=>{ if(x.target.isConnected) fit(x.target); else sizes.unobserve(x.target); }))):null;
+const titles=root=>{ if(sizes) root.querySelectorAll(".kd-card > b").forEach(b=>sizes.observe(b)); };
+const refit=()=>document.querySelectorAll(".kd-card > b").forEach(b=>{ b.__fit=""; fit(b); });
+if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener("loadingdone",refit);
+new MutationObserver(()=>setTimeout(refit,60)).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]}); /* another language: the box can keep its size while the words change */
 
 /* ---------- thinking: the orb shows what KC is doing, the words say it ---------- */
 const DOING={image:"shaping",video:"shaping",search:"searching",pdf:"composing",docx:"composing",pptx:"composing",xlsx:"solving",csv:"solving",zip:"weaving"};
@@ -131,6 +143,6 @@ function nav(n){
   const b=document.createElement("button"); b.className="navitem"; b.id="kdNav"; b.type="button"; b.style.setProperty("display","flex","important");
   b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg>`+E(tr("Activity")); b.onclick=open; at.parentNode.insertBefore(b,at);
 }
-nav();
-window.kcDesign={pic,scene,home,thinking,say,open,close,wake:wakeOrbs};
+nav(); dress();
+window.kcDesign={pic,scene,home,thinking,say,open,close,titles,wake:wakeOrbs};
 })();

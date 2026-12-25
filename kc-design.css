@@ -74,7 +74,7 @@ html:root body .kd-home .kc-langbtn{min-height:44px;border-radius:999px!importan
   html:root body .kd-home .kc-langbar{position:absolute;z-index:2;top:clamp(24px,7vh,72px);right:max(24px,calc((100% - var(--kd-col))/2));margin:0!important}
   html[dir=rtl]:root body .kd-home .kc-langbar{right:auto;left:max(24px,calc((100% - var(--kd-col))/2))}
 }
-@media (min-width:760px) and (max-width:840px){html:root body .kd-home .sugg,.kd-home .kd-week{margin-inline:20px!important;width:auto}}
+@media (min-width:760px){html:root body .kd-home .sugg,.kd-home .kd-week{margin-inline:max(20px,calc((100% - var(--kd-col))/2))!important;width:auto}}
 
 /* ---------- colour and pictures (kc-design.js: pic, scene) ----------
    --w the colour, --w2 the light behind the object, --wi the words on it (all at least 4.5 to 1) */
@@ -483,3 +483,8 @@ html.kc-easy:root body #thread .msg .b,html.kc-easy:root body #tsSample{font-siz
 html.kc-easy:root body #thread .msg .b :is(h1,h2,h3){font-size:24px!important}
 html.kc-easy:root body #input{font-size:18px!important}
 html.kc-easy:root body :is(.kcc,.kcc .btn,.suggest-row button){font-size:18px!important}
+/* A tablet held upright, or a small window: the side menu is open and leaves the page about 550 to 700 px. The first tile gets a row of its own, the other six stand three by three. */
+@media (min-width:821px) and (max-width:1007px){
+  html:root body .kd-home .sugg{grid-template-columns:repeat(3,1fr)}
+  html:root body .kd-home .kd-tile[data-kcq=file]{grid-column:1/-1;min-height:150px!important}
+}
