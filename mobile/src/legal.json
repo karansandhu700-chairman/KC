@@ -23,6 +23,10 @@
         "When you talk to KC, dictate or record a voice note, the recording is sent to KC's own server, which uses Cloudflare Workers AI to turn it into words. KC does not keep the recording or the words on its server; it only counts the seconds, for the daily free minutes. If you added your own key for a provider that can hear, such as Groq, the recording goes to that provider instead. The microphone is on only while you are recording or talking. In the Private profile recordings are not sent anywhere. Answers are read aloud by your phone's or browser's own voice."
       ],
       [
+        "Turning your photo into a picture",
+        "When you ask KC to turn a photo into a clay figure, a comic or another look, a small copy of the photo is sent to KC's own server, which uses Cloudflare Workers AI to draw it. KC does not keep the photo or the drawing on its server; it only counts how many you made that day. Use your own photo, or one of a person who agreed. In the Private profile and local-only mode the photo is not sent."
+      ],
+      [
         "Web search",
         "When KC searches the web for you, only the search words are sent, to Groq's browser search or to free sources: GDELT (news), Wikipedia and Open-Meteo (weather)."
       ],

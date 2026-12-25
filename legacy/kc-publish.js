@@ -122,7 +122,7 @@
       show(btn, url, fresh);
       say(fresh ? "Your site is live." : "Your site is updated.");
     } catch (e) {
-      say("Publishing didn't work: " + String(e && e.message || e).slice(0, 120));
+      toast(window.kcI18n ? kcI18n.t("Publishing didn't work: {1}", String(e && e.message || e).slice(0, 120)) : "Publishing didn't work.");
     } finally {
       btn.disabled = false;
       btn.textContent = tr("Publish");

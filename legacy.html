@@ -8,7 +8,7 @@
 </script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=3"></script>
-<script src="legacy/i18n.js?v=43"></script>
+<script src="legacy/i18n.js?v=44"></script>
 <script src="legacy/kc-config.js?v=4"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
@@ -873,26 +873,26 @@ header {
 }
 .suggest-row {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
-  padding: 8px 0 4px;
+  padding: 8px 0 8px;
 }
 .suggest-row button {
-  font-size: 14px;
-  padding: 6px 12px;
+  min-height: 44px;
+  padding: 8px 16px;
   border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--panel);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
   cursor: pointer;
-  transition: border-color .15s;
-  white-space: nowrap;
-  max-width: 260px;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-.suggest-row button:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+@media (hover: hover) {
+  .suggest-row button:hover {
+    border-color: var(--text);
+  }
 }
 .compare-panel {
   display: flex;
@@ -2627,6 +2627,7 @@ html[data-light] .composer .box {
   outline-offset: 2px;
 }
 .toast {
+  z-index: 2147483002;
   background: var(--raise2);
   color: var(--text);
   border: 1px solid var(--line);
@@ -5253,9 +5254,9 @@ html[data-light] #kcCreateHub .kc-create-shell {
 }
 </style>
 <link rel="stylesheet" href="keychat-v28.css?v=2">
-<link rel="stylesheet" href="native.css?v=38">
+<link rel="stylesheet" href="native.css?v=39">
 <link rel="stylesheet" href="kc-glass.css?v=30">
-<link rel="stylesheet" href="kc-design.css?v=3">
+<link rel="stylesheet" href="kc-design.css?v=4">
 <style>.kc-premium-tools {
   display: none !important;
 }
@@ -5395,7 +5396,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
       <div class="sgrp"><button class="srow" data-go="providers"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg></i><span>AI providers</span><em id="sumProv"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="sgrp"><button class="srow" id="shareKC"><i class="sic" style="--c:#e040fb"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></i><span>Share KC</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" id="upgradeRow"><i class="sic" style="--c:#ffd700"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8L6.7 20l1-6L3.4 9.9 9.4 9z"/></svg></i><span>Upgrade to Pro</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="sfootnote" id="kcVer"></div>
-      <div class="sfootnote" style="display:flex;gap:16px;justify-content:center;margin-top:4px"><a href="privacy.html" target="_blank" style="color:var(--muted);font-size:14px;text-decoration:underline">Privacy Policy</a><a href="terms.html" target="_blank" style="color:var(--muted);font-size:14px;text-decoration:underline">Terms of Service</a></div>
+      <div class="sfootnote" id="kcOwn" data-noi18n style="text-align:center;margin-top:0">© 2026 Karandeep Singh Sandhu</div>
     </div>
     <div class="spage" data-page="general">
       <div class="sgrp"><button class="srow" id="openTextSize"><i class="sic"><svg viewBox="0 0 24 24"><path d="M4 18 9 6l5 12M5.6 14h6.8M15 18l3-7 3 7"/></svg></i><span>Text size</span><em id="sumTs"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="background"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></i><span>Background</span><em id="sumBg"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
@@ -5483,7 +5484,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
   <input class="field" id="rcIn" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" style="max-width:300px;text-align:center;font-size:16px;margin-bottom:14px">
   <button class="btn" id="rcOk" style="min-width:200px"></button>
   <button class="lnk" id="rcErase">I lost the code too. Erase the app.</button><button class="lnk" id="rcBack">Back</button></div>
-<div class="sheet" id="helpSheet"><div class="card"><div class="hd"><b>What can KC do?</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="bd"><div class="lx-bento"><div class="lx-tile"><i><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></i><b>Chat with AI</b><span>Free models built in, or add your own key</span></div><div class="lx-tile"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></i><b>Create an image</b><span>Posters, logos, photos</span></div><div class="lx-tile"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M10 13l-2 2 2 2M14 13l2 2-2 2"/></svg></i><b>Build a website</b><span>See it live as it's made</span></div><div class="lx-tile"><i><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></i><b>Research a topic</b><span>A report with sources</span></div><div class="lx-tile"><i><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></i><b>Create files</b><span>Word, Excel, PDF and slides</span></div><div class="lx-tile"><i><svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></i><b>Learn something</b><span>Step by step, with quizzes</span></div><div class="lx-tile"><i><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i><b>Voice</b><span>Talk and listen, hands-free</span></div><div class="lx-tile"><i><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><b>Private by default</b><span>Your chats stay on this phone</span></div></div></div></div></div>
+<div class="sheet" id="helpSheet"><div class="card"><div class="hd"><b>What can KC do?</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="bd"><div class="lx-bento"><button type="button" class="lx-tile" data-kcq="chat"><i><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></i><b>Chat with AI</b><span>Free models built in, or add your own key</span></button><button type="button" class="lx-tile" data-kcq="image"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></i><b>Create an image</b><span>Posters, logos, photos</span></button><button type="button" class="lx-tile" data-kcq="site"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M10 13l-2 2 2 2M14 13l2 2-2 2"/></svg></i><b>Build a website</b><span>See it live as it's made</span></button><button type="button" class="lx-tile" data-kcq="research"><i><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></i><b>Research a topic</b><span>A report with sources</span></button><button type="button" class="lx-tile" data-kcq="file"><i><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></i><b>Create files</b><span>Word, Excel, PDF and slides</span></button><button type="button" class="lx-tile" data-kcq="study"><i><svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></i><b>Learn something</b><span>Step by step, with quizzes</span></button><button type="button" class="lx-tile" data-kcq="voice"><i><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i><b>Voice</b><span>Talk and listen, hands-free</span></button><button type="button" class="lx-tile" data-kcq="form"><i><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></i><b>Fill in a form</b><span>One simple question at a time</span></button><button type="button" class="lx-tile" data-kcq="check"><i><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16h.01"/></svg></i><b>Is this a scam?</b><span>Paste a message or a link</span></button><div class="lx-tile"><i><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><b>Private by default</b><span>Your chats stay on this phone</span></div></div></div></div></div>
 <div class="sheet" id="canvas" data-size="full"><div class="card">
   <div class="hd"><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b id="canvasTitle">Canvas</b><span style="display:flex;gap:4px"><button class="iconbtn" id="canvasCopy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span></div>
   <div class="canvas-actions"><button id="canvasUndo" hidden>Undo</button><button data-canvas-act="shorter">Make shorter</button><button data-canvas-act="longer">Expand</button><button data-canvas-act="simpler">Simplify</button><button data-canvas-act="professional">More professional</button><button data-canvas-act="fix">Fix grammar</button></div>
@@ -5502,6 +5503,8 @@ html[data-light] #kcCreateHub .kc-create-shell {
   <div class="bd">
     <div class="hint" style="margin:8px 0 16px;text-align:center;font-size:16px;color:var(--text)">The whole screen and its text adjust to the size you choose below.</div>
     <div class="tsbox"><span class="tsA">A</span><input type="range" id="tsRange" min="0" max="4" step="1" value="2" aria-label="Screen size"><span class="tsA big">A</span></div>
+    <div class="sgrp" style="margin-top:20px"><button type="button" class="srow" id="easyRow" aria-pressed="false"><span>Easy mode</span><em id="easyOn"></em></button></div>
+    <div class="hint">Bigger words, short answers, and KC reads each answer aloud.</div>
     <div class="msg ai" style="margin:24px 0 0"><div class="b" id="tsSample">This is how your messages will look.</div></div>
   </div>
 </div></div>
@@ -5623,10 +5626,10 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="legacy/account.js?v=23"></script>
+<script src="legacy/account.js?v=24"></script>
 <script src="legacy/vendor/marked.min.js"></script>
 <script src="legacy/vendor/purify.min.js"></script>
-<script src="legacy/kc-tools.js?v=13"></script>
+<script src="legacy/kc-tools.js?v=14"></script>
 <script src="legacy/kc-brain.js?v=1"></script>
 <script src="legacy/credential-vault.js?v=2"></script>
 <script>"use strict";
@@ -6043,7 +6046,8 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 let toastT;
-function toast(t) {
+function toast(t, ...a) {
+  if (a.length) t = window.kcI18n ? kcI18n.t(t, ...a) : t.replace(/\{(\d)\}/g, (m, i) => a[i - 1]);
   const el = $("#toast");
   el.textContent = t;
   const cb = $("#cookieBanner:not(.hidden)");
@@ -6961,6 +6965,13 @@ function trimContext(msgs) {
   return [summary, ...keep];
 }
 const DOC_QA = `The user attached pages or files and asked something specific. Step 1: read every page and pick out only the lines that directly answer the question, including related words (for a spouse: visa, sponsor, dependents, family, marriage certificate, staff travel, insurance). General facts about the country or the company (values, language, currency, plugs, shopping, working days) do not answer it: never list them. Step 2: did you find such lines? If YES: answer straight away with clear numbered steps built from them, quoting the key ones briefly, and do not say the pages lack anything. If NO: start with "Your pages don't cover this." and give the standard answer you know under the heading "Generally (check with HR or the official source)". Never make up what a page says. No filler, no pep talk, no closing wishes.`;
+const addNear = (m, x) => {
+  if (typeof m.content === "string") m.content += x;
+  else if (Array.isArray(m.content)) {
+    const t = m.content.find((y) => y.type === "text");
+    if (t) t.text += x;
+  }
+};
 function toApi(msgs, ocr) {
   const out = [];
   out.push({ role: "system", content: chiefSystem(msgs) + spd().sys });
@@ -6992,11 +7003,11 @@ ${text || "Describe this."}` });
   const lastU = [...msgs].reverse().find((m) => m.role === "user");
   if (last && last.role === "user" && ((lastU == null ? void 0 : lastU.att) || []).some((a) => a.kind === "doc" || a.kind === "img" && a.data)) {
     const qa = "\n\n(KC: " + DOC_QA + ")";
-    if (typeof last.content === "string") last.content += qa;
-    else if (Array.isArray(last.content)) {
-      const t = last.content.find((x) => x.type === "text");
-      if (t) t.text += qa;
-    }
+    addNear(last, qa);
+  }
+  if (last && last.role === "user" && window.kcCards) {
+    const k = kcCards.near(lastU == null ? void 0 : lastU.content, !!((lastU == null ? void 0 : lastU.att) || []).length);
+    if (k) addNear(last, "\n\n" + k);
   }
   return out.concat(trimContext(conv));
 }
@@ -7057,7 +7068,7 @@ function msgHtml(m, i, last) {
   var _a2;
   if (m.role === "user") {
     const att = (m.att || []).map((a) => a.kind === "img" ? a.data ? `<img src="${a.data}" alt="" loading="lazy" decoding="async">` : `<span class="filepill">photo removed</span>` : `<span class="filepill">${I.file}${esc(a.name)}</span>`).join("");
-    return `<div class="msg user">${att ? `<div class="atts">${att}</div>` : ""}${m.content ? `<div class="b" dir="auto">${esc(m.content)}</div>` : ""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button><button data-fork="${i}" aria-label="Fork" title="Branch conversation">${I.fork}</button></div></div>`;
+    return `<div class="msg user">${att ? `<div class="atts">${att}</div>` : ""}${m.content ? `<div class="b" dir="auto">${esc(m.content)}</div>` : ""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button><button data-fork="${i}" aria-label="Copy this chat from here" title="Branch conversation">${I.fork}</button></div></div>`;
   }
   let body;
   if (m.error) body = `<div class="err">${esc(m.error)}</div>${trailHtml(m.trail)}${m.fix === "signup" && window.kcAccount ? `<div class="fixit"><button class="btn" data-kcsignup type="button">${esc(window.kcI18n ? kcI18n.t("Create a free account") : "Create a free account")}</button></div>` : ""}${m.fix === "key" && window.kcPhone && !kcPhone.ready ? `<div class="fixit"><p>The free shared servers are busy or blocking requests right now. <b>KC's own model</b> runs on this phone with no server and no key, so it always answers: a one-time ${(kcPhone.SIZES[kcPhone.size] || {}).mb || 1426} MB download, then it works offline.</p><button class="btn" data-phoneget type="button">Use KC's own model</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.fix === "key" && ((_a2 = window.kcPhone) == null ? void 0 : _a2.ready) ? `<div class="fixit"><p>KC's own model is on this phone. Try again and it will answer if the free servers are still busy. A free key of your own stops this happening.</p><button class="btn" data-regen type="button">Try again</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button></div>` : ""}${m.fix === "key" && !window.kcPhone ? `<div class="fixit"><p>A free key of your own fixes this for good: it is yours alone, so nobody else can use it up. KC never adds a charge on top of it &mdash; you pay the provider directly, or nothing at all on their free tier.</p><p class="fixit-h">Free, no card needed: <b>Groq</b>, <b>Google Gemini</b>, <b>Cerebras</b>.</p><button class="btn" data-settings type="button">Add a free key</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.trail && m.trail.length ? `<details class="trail" open><summary>What was tried</summary>${m.trail.map((t) => {
@@ -7078,7 +7089,7 @@ function msgHtml(m, i, last) {
   const asChat = m.tool && m.tool !== "chat" && !m.error ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
   const canvasBtn = m.content && m.content.length > 50 && !m.logo ? `<button data-canvas="${i}" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>` : "";
   const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred ? "on" : ""}">${I.star}</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : ""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : ""}">${I.down}</button>` : ""}${m.content && !m.error ? `<button data-report="${i}" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>` : ""}${last ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}</div>`;
-  return `<div class="msg ai" data-i="${i}">${body}${asChat}${m.error ? "" : artCards(m, i)}${acts}</div>`;
+  return `<div class="msg ai" data-i="${i}">${m.check && window.kcCards ? kcCards.checkHtml(m.check) : ""}${body}${asChat}${m.error ? "" : artCards(m, i)}${acts}</div>`;
 }
 function mailBtns(m) {
   var _a2;
@@ -7210,7 +7221,7 @@ async function send(override) {
       c2.msgs = c2.msgs.filter((m) => m !== u && m !== ai);
     }
   }
-  const want = compareMode ? { tool: "chat" } : imageOn && text ? { tool: "image", prompt: text } : window.KCTools ? KCTools.intent(text, { hasImage, imageNow }) : { tool: "chat" };
+  const want = compareMode ? { tool: "chat" } : imageNow && window.kcLooks && kcLooks.find(text) ? { tool: "edit-image", prompt: text } : imageOn && text ? { tool: "image", prompt: text } : window.kcCards && kcCards.wants(text) ? { tool: "chat" } : window.KCTools ? KCTools.intent(text, { hasImage, imageNow }) : { tool: "chat" };
   const kind = want.tool === "image" ? "image" : ["pdf", "docx", "xlsx", "csv", "zip", "pptx"].includes(want.tool) ? "file" : "chat";
   if (window.kcPlan && !kcPlan.useOrWall(kind)) return;
   const c = ensureChat(text || ((_a2 = att[0]) == null ? void 0 : _a2.name));
@@ -7585,6 +7596,10 @@ async function answer(c, want) {
     zip: "Writing the files\u2026"
   };
   const ai = { role: "assistant", content: "", tool: W.tool, toolPrompt: W.prompt || "", t: Date.now() };
+  {
+    const lu = c.msgs[c.msgs.length - 1];
+    if (W.tool === "chat" && window.kcCards && lu && lu.role === "user" && kcCards.wants(lu.content) === "check") ai.check = kcCards.look(lu.content);
+  }
   c.msgs.push(ai);
   c.updated = Date.now();
   renderAll();
@@ -7595,7 +7610,7 @@ async function answer(c, want) {
     if (s) KD.say(s, t);
     else if (e) e.innerHTML = wait(t);
   };
-  node.innerHTML = `<div class="b" dir="auto">${THINK}</div>`;
+  node.innerHTML = (ai.check ? kcCards.checkHtml(ai.check) : "") + `<div class="b" dir="auto">${THINK}</div>`;
   const bEl = node.querySelector(".b");
   const ctl = new AbortController();
   setBusy(ctl);
@@ -7628,6 +7643,20 @@ async function answer(c, want) {
         } catch (e) {
           if (e.name === "AbortError" || e.stopped) throw e;
           ai.content = e.soft ? e.message : "I couldn't change the background: " + e.message + ".";
+          ai.noEdit = true;
+        }
+      } else if (pic && window.kcLooks && kcLooks.find(ask)) {
+        try {
+          stage("Drawing your photo\u2026");
+          const t0 = performance.now(), r = await kcLooks.run(pic.data, kcLooks.find(ask), ctl.signal);
+          r.meta.ms = Math.round(performance.now() - t0);
+          ai.image = r.data;
+          ai.prompt = ask;
+          ai.content = "";
+          ai.meta = r.meta;
+        } catch (e) {
+          if (e.name === "AbortError" || ctl.signal.aborted) throw e;
+          ai.content = T3(e.soft ? e.message : "KC could not draw that photo. Try again in a moment.");
           ai.noEdit = true;
         }
       } else if (pic) {
@@ -7852,6 +7881,11 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
     }
   }
   if (ai.content && !ai.error && W.tool === "chat") suggestFollowUps(ai.content, c);
+  if (ai.check && curChat() === c) {
+    const e = [...thread.querySelectorAll(".kcc-check")].pop();
+    if (e) thread.scrollTop += e.getBoundingClientRect().top - thread.getBoundingClientRect().top - 12;
+  }
+  if (S.easy && ai.content && !ai.error && curChat() === c && c.msgs[c.msgs.length - 1] === ai) speak(c.msgs.length - 1);
   const _p = window.kcPlan;
   if (_p && !_p.pro()) {
     const chatLeft = _p.limitLeft("chat");
@@ -7862,24 +7896,29 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
 async function suggestFollowUps(text, c) {
   var _a2;
   try {
-    const last3 = c.msgs.filter((m) => m.role === "user").slice(-2).map((m) => m.content).join(" ");
-    const topics = (text.match(/\b[A-Z][a-z]{3,}\b/g) || []).slice(0, 5);
+    const T = window.kcI18n && window.kcI18n.t || ((x) => x), asked = c.msgs.filter((m) => m.role === "user").slice(-1).map((m) => m.content || "").join(""), kind = window.kcCards && kcCards.wants(asked);
+    if (/```(quiz|cards|mindmap|form|podcast)/.test(text) || /```deadline/.test(text) && kind !== "letter") return;
     const suggestions = [];
-    if (/\b(steps?|how to|guide|tutorial)\b/i.test(text)) suggestions.push("Can you give me a detailed example?");
-    if (/\b(benefit|advantage|pro|con|compare)\b/i.test(text)) suggestions.push("What are the alternatives?");
-    if (/\b(code|function|class|api|endpoint)\b/i.test(text)) suggestions.push("Can you explain this code step by step?");
-    if (topics.length > 1) suggestions.push("Tell me more about " + topics[0]);
-    if (text.length > 400) suggestions.push("Summarise this in 3 bullet points");
-    if (suggestions.length < 2) suggestions.push("Go deeper on this topic", "Give me a practical example");
+    if (kind === "check") suggestions.push("What do I do if I already paid?", "How do I report it?");
+    else if (kind === "letter") suggestions.push(.../```deadline/.test(text) ? [] : ["Write my reply to this letter"], "Help me fill in this form", "Explain it more simply");
+    else {
+      if (/```/.test(text)) suggestions.push("Can you explain this code step by step?");
+      if (text.length > 400) suggestions.push("Summarise this in 3 bullet points");
+      if (c.study || text.length > 900) suggestions.push("Quiz me on this");
+      if (text.length > 900 && !/```/.test(text) && window.speechSynthesis) suggestions.push("Turn this into a podcast");
+      if (suggestions.length < 3) suggestions.push("Go deeper on this topic");
+      if (suggestions.length < 3) suggestions.push("Give me a practical example");
+    }
     const picks = suggestions.slice(0, 3);
     const row = document.createElement("div");
     row.className = "suggest-row";
     picks.forEach((s) => {
       const b = document.createElement("button");
-      b.textContent = s;
+      const say2 = T(s);
+      b.textContent = say2;
       b.onclick = () => {
         row.remove();
-        send(s);
+        send(say2);
       };
       row.appendChild(b);
     });
@@ -7927,6 +7966,18 @@ async function pdfText(file) {
   }
   return out;
 }
+async function pdfPages(file) {
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, pages = [], most = Math.max(1, 4 - pendingAtt.filter((a) => a.kind === "img").length);
+  for (let p = 1; p <= Math.min(most, pdf.numPages); p++) {
+    const page = await pdf.getPage(p), v = page.getViewport({ scale: 1 }), view = page.getViewport({ scale: 1500 / Math.max(v.width, v.height) }), c = document.createElement("canvas");
+    c.width = Math.round(view.width);
+    c.height = Math.round(view.height);
+    await page.render({ canvasContext: c.getContext("2d"), viewport: view }).promise;
+    pages.push(c.toDataURL("image/jpeg", 0.82));
+    c.width = c.height = 0;
+  }
+  return { pages, all: pdf.numPages };
+}
 async function docxText(file) {
   if (!window.mammoth) await loadScript("vendor/mammoth.browser.min.js");
   return (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
@@ -7937,16 +7988,22 @@ async function addFiles(files) {
     try {
       if (f.type.startsWith("image/")) pendingAtt.push({ kind: "img", name: f.name, data: await shrink(f) });
       else {
-        toast("Reading " + f.name + "\u2026");
+        toast("Reading {1}\u2026", f.name);
         let t = /\.pdf$/i.test(f.name) ? await pdfText(f) : /\.docx$/i.test(f.name) ? await docxText(f) : await f.text();
         const cut = t.length > LIMIT;
         t = t.slice(0, LIMIT) + (cut ? `
 [\u2026file truncated: only the first ${LIMIT.toLocaleString()} characters were sent]` : "");
-        if (!t.trim()) throw new Error("no readable text (for a scanned PDF, attach a photo instead)");
+        if (/\.pdf$/i.test(f.name) && t.replace(/--- page \d+ ---|\s/g, "").length < 40) {
+          const s = await pdfPages(f);
+          s.pages.forEach((d, i) => pendingAtt.push({ kind: "img", name: f.name + " " + (i + 1), data: d }));
+          if (s.all > s.pages.length) toast("This PDF is a scan. KC reads the first {1} pages of it.", s.pages.length);
+          continue;
+        }
+        if (!t.trim()) throw new Error("no readable text");
         pendingAtt.push({ kind: "doc", name: f.name, text: t });
       }
     } catch (e) {
-      toast(`Couldn't read ${f.name}: ${e.message}`);
+      toast("Couldn't read {1}", f.name + ": " + e.message);
     }
   }
   renderPending();
@@ -8190,6 +8247,7 @@ $("#micBtn").onclick = () => dictate($("#micBtn"), $("#input"), () => {
 });
 let speakingIdx = null;
 function plain(md2) {
+  if (window.kcCards) md2 = kcCards.text(md2);
   return md2.replace(/```[\s\S]*?```/g, " (code block) ").replace(/[`*_#>|~]/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 }
 function fillVoices() {
@@ -8205,9 +8263,11 @@ if (window.speechSynthesis) {
   speechSynthesis.onvoiceschanged = fillVoices;
 } else $("#voiceSel").innerHTML = `<option>Read aloud isn't available on this device</option>`;
 const uttKeep = /* @__PURE__ */ new Set();
-function say(text, onDone) {
+const JOKE = /^(?:Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/;
+function say(text, onDone, opt) {
   var _a2;
   const ss = window.speechSynthesis;
+  say.n = (say.n || 0) + 1;
   if (!ss) {
     toast("Read aloud isn't available here");
     return false;
@@ -8215,19 +8275,27 @@ function say(text, onDone) {
   if (ss.speaking || ss.pending) ss.cancel();
   ss.resume();
   const u = new SpeechSynthesisUtterance(text);
-  const want = ((_a2 = window.kcI18n) == null ? void 0 : _a2.textLang(text)) || "", base = want.slice(0, 2).toLowerCase(), vs = ss.getVoices();
+  const want = ((_a2 = window.kcI18n) == null ? void 0 : _a2.textLang(text)) || "", two = (l) => l.replace("_", "-").split("-")[0].toLowerCase(), base = two(want), vs = ss.getVoices();
   let v = vs.find((v2) => v2.name === S.voice);
-  if (base && (!v || v.lang.slice(0, 2).toLowerCase() !== base)) {
-    const m = vs.find((x) => x.lang.replace("_", "-").toLowerCase() === want.toLowerCase()) || vs.find((x) => x.lang.slice(0, 2).toLowerCase() === base);
+  if (base && (!v || two(v.lang) !== base)) {
+    const m = vs.find((x) => x.lang.replace("_", "-").toLowerCase() === want.toLowerCase()) || vs.find((x) => two(x.lang) === base);
     if (m) v = m;
     u.lang = want;
   }
+  if (opt && opt.other) {
+    const l = two(v && v.lang || want || document.documentElement.lang || "en"), same = vs.filter((x) => two(x.lang) === l && x !== v && !(v && x.name === v.name) && !JOKE.test(x.name)), w = same.find((x) => v && x.lang === v.lang) || same[0];
+    if (w && v) {
+      v = w;
+      u.lang = w.lang;
+    } else u.pitch = 0.7;
+  }
+  if (opt && opt.rate) u.rate = opt.rate;
   if (v) u.voice = v;
   uttKeep.add(u);
   const finish = (e) => {
     uttKeep.delete(u);
-    onDone && onDone();
-    if (e && e.error && !["canceled", "interrupted"].includes(e.error)) toast("Read aloud failed (" + e.error + ")");
+    onDone && onDone(e && e.error);
+    if (e && e.error && !["canceled", "interrupted"].includes(e.error)) toast("Read aloud isn't available here");
   };
   u.onend = () => finish(null);
   u.onerror = finish;
@@ -8309,7 +8377,7 @@ $("#artCopy").onclick = async () => {
     await navigator.clipboard.writeText((artCur == null ? void 0 : artCur.code) || "");
     toast("Code copied");
   } catch (e) {
-    toast("Couldn't copy on this device");
+    toast("Couldn't copy");
   }
 };
 $("#artDl").onclick = () => {
@@ -8332,7 +8400,7 @@ async function shareMsg(i) {
         return;
       }
     }
-    const text = m.content || m.prompt || m.error || "";
+    const text = (window.kcCards && m.content ? kcCards.text(m.content) : m.content) || m.prompt || m.error || "";
     if (navigator.share) {
       await navigator.share({ text });
       return;
@@ -8419,7 +8487,7 @@ a {
     a.download = f.name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(u), 1e4);
-    toast("HTML saved \u2014 open to view, or send to anyone");
+    toast("Page saved. Open it, or send it to anyone.");
   }
 }
 function badge(p) {
@@ -8709,7 +8777,7 @@ $("#attachBtn").onclick = () => popMenu([
   ...plugItems(),
   { label: "Compare models", sub: "Ask 2-3 models and see answers side by side", fn: () => {
     compareMode = true;
-    toast("Compare mode on \u2014 type your question");
+    toast("Compare is on. Type your question.");
   } },
   { label: "Code", sub: "Plan, build and deploy a website", fn: () => $("#agentBtn").click() }
 ]);
@@ -8872,13 +8940,13 @@ $("#routeBtn").onclick = () => {
       S.fixed = { p: e.p, m: e.m };
       save();
       renderMode();
-      toast("Using " + shortModel(e.m));
+      toast("Now using {1}", shortModel(e.m));
     } });
   }
   items.push({ label: "Speed", head: true });
   for (const k of ["instant", "balanced", "deep"]) items.push({ label: SPEED[k].label, sub: SPEED_HINT[k], on: (S.speed || "balanced") === k, fn: () => {
     setSpeed(k);
-    toast("Speed: " + SPEED[k].label);
+    toast("Speed: {1}", window.kcI18n ? kcI18n.t(SPEED[k].label) : SPEED[k].label);
   } });
   items.push({ label: "Models and keys", sub: "Use your own API key", fn: () => {
     renderRouting();
@@ -8944,6 +9012,18 @@ $("#tsBack").onclick = () => {
   openSheet("#settings");
 };
 $("#tsRange").oninput = (e) => setTS(+e.target.value);
+function setEasy(on) {
+  var _a2;
+  S.easy = !!on;
+  save();
+  document.documentElement.classList.toggle("kc-easy", S.easy);
+  $("#easyRow").setAttribute("aria-pressed", S.easy ? "true" : "false");
+  $("#easyOn").textContent = (window.kcI18n && kcI18n.t || ((x) => x))(S.easy ? "On" : "Off");
+  if (!S.easy) (_a2 = window.speechSynthesis) == null ? void 0 : _a2.cancel();
+}
+$("#easyRow").onclick = () => setEasy(!S.easy);
+setEasy(S.easy);
+window.kcEasy = setEasy;
 (function() {
   const btn = $("#sendBtn");
   let tm = 0, did = false, pop = null;
@@ -8966,7 +9046,7 @@ $("#tsRange").oninput = (e) => setTS(+e.target.value);
       const b = e.target.closest("button");
       if (!b) return;
       setSpeed(b.dataset.sp);
-      toast("Speed: " + SPEED[b.dataset.sp].label);
+      toast("Speed: {1}", window.kcI18n ? kcI18n.t(SPEED[b.dataset.sp].label) : SPEED[b.dataset.sp].label);
       close();
     };
     document.body.appendChild(pop);
@@ -9050,7 +9130,7 @@ $("#copyExport").onclick = async () => {
     await navigator.clipboard.writeText(data);
     toast("Backup copied (keys not included). Paste it into Notes to keep it.");
   } catch (e) {
-    toast("Couldn't copy on this device");
+    toast("Couldn't copy");
   }
 };
 $("#importBtn").onclick = () => {
@@ -9214,7 +9294,7 @@ document.addEventListener("click", async (e) => {
   if (cp) {
     const m = (_a2 = curChat()) == null ? void 0 : _a2.msgs[+cp.dataset.copy];
     try {
-      await navigator.clipboard.writeText(m.content || m.prompt || m.error || "");
+      await navigator.clipboard.writeText((window.kcCards && m.content ? kcCards.text(m.content) : m.content) || m.prompt || m.error || "");
       toast("Copied");
     } catch (e2) {
       toast("Couldn't copy");
@@ -9239,7 +9319,7 @@ document.addEventListener("click", async (e) => {
       m.starred = !m.starred;
       save();
       renderAll();
-      toast(m.starred ? "Bookmarked" : "Unbookmarked");
+      toast(m.starred ? "Bookmarked" : "Bookmark removed");
     }
     return;
   }
@@ -9277,7 +9357,7 @@ document.addEventListener("click", async (e) => {
     save();
     renderAll();
     input.focus();
-    toast("Forked \u2014 editing branch");
+    toast("Chat copied. The first one is kept.");
     return;
   }
   const cb = t.closest(".cp");
@@ -9301,7 +9381,7 @@ document.addEventListener("click", async (e) => {
   if (idl) {
     const m = (_d = curChat()) == null ? void 0 : _d.msgs[+idl.dataset.imgdl];
     if (m == null ? void 0 : m.image) {
-      fetch(m.image).then((r) => r.blob()).then(async (b) => saveBlob(new Uint8Array(await b.arrayBuffer()), "kc-image-" + Date.now() + (/png/.test(b.type) ? ".png" : ".jpg"), b.type || "image/jpeg")).catch((e2) => toast("Couldn't save: " + e2.message));
+      fetch(m.image).then((r) => r.blob()).then(async (b) => saveBlob(new Uint8Array(await b.arrayBuffer()), "kc-image-" + Date.now() + (/png/.test(b.type) ? ".png" : ".jpg"), b.type || "image/jpeg")).catch((e2) => toast("Couldn't save: {1}", e2.message));
     }
     return;
   }
@@ -9882,7 +9962,7 @@ async function aiPhotos(a, ideas, onStep) {
 function openPreview() {
   const h = buildPage();
   if (h == null) {
-    toast("No index.html yet");
+    toast("No page to show yet");
     return false;
   }
   $("#previewFrame").srcdoc = h;
@@ -10207,7 +10287,7 @@ $("#aBranch").onclick = () => {
   (a.branches || (a.branches = [])).push({ name: n.slice(0, 30), at: Date.now(), files: JSON.parse(JSON.stringify(a.files)) });
   save();
   renderStats();
-  toast("Branch saved: " + n);
+  toast("Branch saved: {1}", n);
 };
 $("#aRestore").onclick = () => {
   const a = A(), b = a.branches || [];
@@ -10221,7 +10301,7 @@ $("#aRestore").onclick = () => {
       a.sel = Object.keys(a.files)[0] || "";
       save();
       renderAgent();
-      toast("Restored " + x.name);
+      toast("Restored {1}", x.name);
     }
   } })));
 };
@@ -10963,7 +11043,7 @@ Add the rest now with <append path="${kept.p}">\u2026</append>. Start with the l
   if (a.queue && a.queue.length && !ctl.signal.aborted && task.status !== "failed") setTimeout(() => {
     if (!BUSY[a.id] && a.queue && a.queue.length) agentSend(a.queue.shift(), a);
   }, 60);
-  if (A() !== a) toast(`Code finished: ${(a.title || task.title).slice(0, 40)}`);
+  if (A() !== a) toast("Code finished: {1}", (a.title || task.title).slice(0, 40));
 }
 async function gh(path, opt, tok) {
   const r = await fetch("https://api.github.com" + path, { ...opt, headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + tok, "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28" } });
@@ -10982,7 +11062,7 @@ async function deployGH() {
     return;
   }
   if (!names.length) {
-    o.textContent = "Project has no files yet.";
+    o.textContent = "No files yet.";
     return;
   }
   if (!await approve({ tag: "Publishes online", who: "Deploy", title: `Publish ${names.length} files and turn on GitHub Pages`, rows: [["Repository", repo, ""], ["Branch", br, ""], ["Files", String(names.length), names.slice(0, 4).join(", ") + (names.length > 4 ? "\u2026" : "")]] })) return;
@@ -11050,7 +11130,7 @@ ${isPhoto(F[k]) ? "(photo)" : F[k]}`).join("\n\n");
     await navigator.clipboard.writeText(t);
     toast("Copied all files");
   } catch (e) {
-    toast("Copy blocked by browser");
+    toast("Couldn't copy");
   }
 };
 $("#aReset").onclick = async () => {
@@ -11761,7 +11841,9 @@ ${n} of ${UNC.length} are on, at the top of your chain.` + (n ? ' Pick "One mode
 })();
 const SHARPEN = "HOW TO WORK: Before answering, work out silently what the person actually wants (the goal), what you already know from this chat (context), what to leave alone (scope) and what a finished answer looks like (done). Then give that finished answer. Do only what was asked, completely. If one missing fact truly blocks you, ask one short question; otherwise make a sensible assumption and say it in one line. Never invent facts, figures or sources.";
 const LENGTH_RULES = { short: "BREVITY: Keep every reply under 3 sentences unless the user asked for a list or detailed explanation. No filler.", normal: "", detailed: "DETAIL: Give thorough, comprehensive answers. Include examples, edge cases, and nuances. Explain your reasoning." };
+const EASY_RULE = "EASY MODE: The person finds long or difficult text hard. Use short sentences and everyday words a 10 year old knows. At most 6 short sentences or 5 steps. One idea per sentence. No tables, no jargon, no abbreviations. Offer to say more.";
 function lengthRule() {
+  if (S.easy) return EASY_RULE;
   return LENGTH_RULES[S.responseLength || "normal"] || "";
 }
 const TOOL_RULE = "KC TOOLS: You are running inside KC, which has its own tools. Never say you cannot edit photos, make images, make files, search the web, or research websites: KC can. To use a tool, write one short sentence and then, on its own line, exactly [[do: TOOL | details]]. The app runs it and shows the result. Tools:\n- photo: edit the user's most recent photo on this phone. Details say what to do with the background: 'remove', 'white' (or any colour), 'blur', or a scene such as 'beach at sunset'. It changes backgrounds only; it cannot change faces, bodies or clothes.\n- image: create a new picture. Details = a full description.\n- pdf, docx, xlsx, csv, zip: make that file. Details = what it should contain.\n- pptx: make a PowerPoint slide deck. Details = the topic and how many slides.\n- web-search: search the web for anything. Details = search query.\n- web-read: read and summarise a webpage. Details = the URL.\n- web-scrape: extract specific data from a webpage. Details = URL | what to extract.\n- instagram-search: find Instagram accounts or content. Details = username or keyword.\n- instagram-profile: analyse an Instagram profile. Details = username.\n- youtube-search: find YouTube videos. Details = search query.\n- youtube-channel: analyse a YouTube channel. Details = channel name or URL.\n- youtube-video: analyse a specific YouTube video. Details = video URL or ID.\n- compare: make a detailed comparison. Details = thing A vs thing B.\n- analyse: extract insights from a URL or text. Details = what to analyse.\nUse a tool only when the user wants that result. If the user's wish is unclear, ask one short question instead. For code, write the code in your reply; for a whole project, tell the user to open Code.";
@@ -11786,7 +11868,7 @@ function memCapture(t) {
   });
   if (n) {
     save();
-    toast(n > 1 ? `Saved ${n} memories` : "Saved to memory");
+    toast(n > 1 ? "Saved {1} memories" : "Saved to memory", n);
     if (window.__chief) __chief.render();
   }
   return memStrip(t).trim();
@@ -12042,7 +12124,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       render();
       toast(`${name} is on`);
     } catch (e) {
-      toast("Couldn't read that zip: " + e.message);
+      toast("Couldn't read that zip: {1}", e.message);
     }
   };
   $("#plugList").onclick = async (e) => {
@@ -12124,7 +12206,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       for (const m of JSON.parse(new TextDecoder().decode(pt)).memory || []) if (memAdd(m)) n++;
       save();
       render();
-      toast(`Restored ${n} memories`);
+      toast("Restored {1} memories", n);
     } catch (e) {
       toast("Wrong password or damaged backup");
     }
@@ -12417,7 +12499,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
         S.agent = n;
         save();
         showHome();
-        toast("Archived");
+        toast("Chat archived");
       } },
       { label: "Code settings", fn: openASet }
     ], true);
@@ -12550,7 +12632,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       await navigator.clipboard.writeText((m.content || "").replace(/<[^>]+>/g, "").trim());
       toast("Copied");
     } catch (e2) {
-      toast("Copy blocked by browser");
+      toast("Couldn't copy");
     }
   });
   function afterSend() {
@@ -12749,7 +12831,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
     c.undone = true;
     save();
     renderAgent();
-    toast("Undid the change to " + c.p);
+    toast("Undid the change to {1}", c.p);
   });
   $("#aIn").addEventListener("input", () => {
     const a = A();
@@ -12768,7 +12850,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
         a.model = { p: e.p, m: e.m };
         save();
         renderAgent();
-        toast("This chat now uses " + short(e.m));
+        toast("This chat now uses {1}", short(e.m));
       } }))
     ]);
   }
@@ -12930,9 +13012,9 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       S.chats.push(...incoming);
       save();
       renderAll();
-      toast("Imported " + incoming.length + " chats; existing chats kept");
+      toast("Added {1} chats. The ones you had are still here.", incoming.length);
     } catch (e) {
-      toast("Transfer failed: " + e.message);
+      toast("Couldn't move the chats: {1}", e.message);
     }
   });
 })();
@@ -12950,27 +13032,30 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/resume.js?v=4"></script>
 <script src="legacy/plans.js?v=24"></script>
 <script src="legacy/two-sections.js?v=10"></script>
-<script src="legacy/phone-build.js?v=5"></script>
+<script src="legacy/phone-build.js?v=6"></script>
 <script src="legacy/kc-site-starter.js?v=7"></script>
-<script src="legacy/agents.js?v=6"></script>
+<script src="legacy/agents.js?v=7"></script>
 <script src="legacy/live-preview.js?v=6"></script>
 <script src="legacy/kc-browser.js?v=10"></script>
 <script src="legacy/open-routes.js?v=2"></script>
 <script src="legacy/projects.js?v=8"></script>
-<script src="legacy/deep-research.js?v=5"></script>
+<script src="legacy/deep-research.js?v=6"></script>
 <script src="legacy/charts.js?v=4"></script>
 <script src="legacy/study.js?v=2"></script>
+<script src="legacy/kc-cards.js?v=1"></script>
+<script src="legacy/kc-links.js?v=1"></script>
+<script src="legacy/kc-looks.js?v=1"></script>
 <script src="legacy/tasks.js?v=7"></script>
 <script src="legacy/live-video.js?v=3"></script>
-<script src="legacy/connected-apps.js?v=5"></script>
-<script src="legacy/kc-design.js?v=2"></script>
-<script src="legacy/kc-glass.js?v=18"></script>
-<script src="legacy/kc-files.js?v=3"></script>
+<script src="legacy/connected-apps.js?v=6"></script>
+<script src="legacy/kc-design.js?v=3"></script>
+<script src="legacy/kc-glass.js?v=19"></script>
+<script src="legacy/kc-files.js?v=4"></script>
 <script src="legacy/kc-search.js?v=6"></script>
-<script src="legacy/kc-native.js?v=5"></script>
+<script src="legacy/kc-native.js?v=6"></script>
 <script src="legacy/kc-cloud.js?v=5"></script>
-<script src="legacy/kc-puter.js?v=4"></script>
-<script src="legacy/kc-publish.js?v=2"></script>
+<script src="legacy/kc-puter.js?v=5"></script>
+<script src="legacy/kc-publish.js?v=3"></script>
 <script src="legacy/kc-apprun.js?v=1"></script>
 <script src="legacy/kc-tempchat.js?v=4"></script>
 <script src="legacy/kc-micro.js?v=2"></script>

@@ -3,7 +3,7 @@
 <head><script>try{new Function("var a;a?.b;a??=1")}catch(e){if(!/[?&]full=1/.test(location.search)&&location.pathname.indexOf("legacy")<0)location.replace("legacy.html"+location.search+location.hash)}</script>
 <script src="local-only.js?v=1"></script>
 <script src="phone-model.js?v=3"></script>
-<script src="i18n.js?v=43"></script>
+<script src="i18n.js?v=44"></script>
 <script src="kc-config.js?v=4"></script>
 <script src="kc-errors.js?v=1" data-build="95"></script>
 <script src="kc-provider-failover.js?v=1"></script>
@@ -976,9 +976,9 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 </style>
 <link rel="stylesheet" href="keychat-v28.css?v=2">
-<link rel="stylesheet" href="native.css?v=38">
+<link rel="stylesheet" href="native.css?v=39">
 <link rel="stylesheet" href="kc-glass.css?v=30">
-<link rel="stylesheet" href="kc-design.css?v=3">
+<link rel="stylesheet" href="kc-design.css?v=4">
 <style>
 /* Focused shell: Chat is the product; secondary work lives behind Workspace. */
 .kc-premium-tools{display:none!important}
@@ -1283,10 +1283,10 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="account.js?v=23"></script>
+<script src="account.js?v=24"></script>
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
-<script src="kc-tools.js?v=13"></script>
+<script src="kc-tools.js?v=14"></script>
 <script src="kc-brain.js?v=1"></script>
 <script src="credential-vault.js?v=2"></script>
 <script>
@@ -2196,7 +2196,8 @@ async function send(override){
     const lg=await logoJob(text,past,false,null,start).catch(()=>null);
     if(lg){ start(); ai.content=lg.say; if(lg.logo) ai.logo=lg.logo; if(lg.wait) ai.logoWait=lg.wait; c.updated=Date.now(); save(); renderAll(); return; }
     if(c){ c.msgs=c.msgs.filter(m=>m!==u&&m!==ai); } }
-  const want = compareMode ? {tool:"chat"} : (imageOn && text) ? {tool:"image",prompt:text}
+  const want = compareMode ? {tool:"chat"} : (imageNow && window.kcLooks && kcLooks.find(text)) ? {tool:"edit-image",prompt:text}
+             : (imageOn && text) ? {tool:"image",prompt:text}
              : (window.kcCards && kcCards.wants(text)) ? {tool:"chat"} /* a scam check, a letter, a quiz: answered in the chat, whatever words the pasted message holds */
              : (window.KCTools ? KCTools.intent(text,{hasImage,imageNow}) : {tool:"chat"});
   const kind=want.tool==="image"?"image":["pdf","docx","xlsx","csv","zip","pptx"].includes(want.tool)?"file":"chat";
@@ -2443,6 +2444,11 @@ async function answer(c, want){
           ai.content = e.soft ? e.message : "I couldn't change the background: "+e.message+".";
           ai.noEdit = true;
         }
+      } else if(pic && window.kcLooks && kcLooks.find(ask)){
+        /* One of KC's own looks (a clay figure, a comic...): drawn on KC's server, free (kc-looks.js) */
+        try{ stage("Drawing your photo…"); const t0=performance.now(), r=await kcLooks.run(pic.data, kcLooks.find(ask), ctl.signal); r.meta.ms=Math.round(performance.now()-t0);
+          ai.image=r.data; ai.prompt=ask; ai.content=""; ai.meta=r.meta; }
+        catch(e){ if(e.name==="AbortError"||ctl.signal.aborted) throw e; ai.content=T3(e.soft?e.message:"KC could not draw that photo. Try again in a moment."); ai.noEdit=true; }
       } else if(pic){
         /* Any other edit: the user's own Google or OpenAI image model. */
         try{
@@ -4328,29 +4334,30 @@ var homeGoal=false;
 <script src="resume.js?v=4"></script>
 <script src="plans.js?v=24"></script>
 <script src="two-sections.js?v=10"></script>
-<script src="phone-build.js?v=5"></script>
+<script src="phone-build.js?v=6"></script>
 <script src="kc-site-starter.js?v=7"></script>
-<script src="agents.js?v=6"></script>
+<script src="agents.js?v=7"></script>
 <script src="live-preview.js?v=6"></script>
 <script src="kc-browser.js?v=10"></script>
 <script src="open-routes.js?v=2"></script>
 <script src="projects.js?v=8"></script>
-<script src="deep-research.js?v=5"></script>
+<script src="deep-research.js?v=6"></script>
 <script src="charts.js?v=4"></script>
 <script src="study.js?v=2"></script>
 <script src="kc-cards.js?v=1"></script>
 <script src="kc-links.js?v=1"></script>
+<script src="kc-looks.js?v=1"></script>
 <script src="tasks.js?v=7"></script>
 <script src="live-video.js?v=3"></script>
-<script src="connected-apps.js?v=5"></script>
-<script src="kc-design.js?v=2"></script>
-<script src="kc-glass.js?v=18"></script>
-<script src="kc-files.js?v=3"></script>
+<script src="connected-apps.js?v=6"></script>
+<script src="kc-design.js?v=3"></script>
+<script src="kc-glass.js?v=19"></script>
+<script src="kc-files.js?v=4"></script>
 <script src="kc-search.js?v=6"></script>
-<script src="kc-native.js?v=5"></script>
+<script src="kc-native.js?v=6"></script>
 <script src="kc-cloud.js?v=5"></script>
-<script src="kc-puter.js?v=4"></script>
-<script src="kc-publish.js?v=2"></script>
+<script src="kc-puter.js?v=5"></script>
+<script src="kc-publish.js?v=3"></script>
 <script src="kc-apprun.js?v=1"></script>
 <script src="kc-tempchat.js?v=4"></script>
 <script src="kc-micro.js?v=2"></script>

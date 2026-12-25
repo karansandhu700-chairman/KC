@@ -54,7 +54,10 @@
     image: P(104, 96, `<rect x="7" y="7" width="90" height="70" fill="#1d2530"/><circle cx="68" cy="33" r="13" fill="#e3b95c"/><path d="M7 77V58l22-17 21 19 14-11 33 24v4z" fill="#b98a34"/><path d="M7 77V67l28-9 30 12 32-9v16z" fill="#7a5a20"/>${L(7, 84, 40)}`),
     site: P(116, 96, `<path d="M0 14h116" stroke="#ddd5c3"/><circle cx="8" cy="7" r="2" fill="#cda650"/><circle cx="15" cy="7" r="2" fill="#cfc6b2"/><circle cx="22" cy="7" r="2" fill="#cfc6b2"/><rect x="9" y="22" width="98" height="34" fill="#14110a"/><rect x="16" y="29" width="42" height="4" rx="2" fill="#f1ebdd"/><rect x="16" y="37" width="30" height="3" rx="1.5" fill="#8d8674"/><rect x="16" y="45" width="20" height="6" rx="2" fill="#cda650"/><rect x="9" y="62" width="29" height="24" fill="#ece4d2"/><rect x="43.500" y="62" width="29" height="24" fill="#ece4d2"/><rect x="78" y="62" width="29" height="24" fill="#ece4d2"/>`),
     research: P(100, 96, `${L(10, 12, 52, "#1c1a16")}${[24, 32, 40, 48].map((y, i) => L(10, y, [80, 74, 80, 46][i])).join("")}<text x="60" y="51" font-size="7" font-weight="700" fill="#a47a22">1</text>${[60, 68].map((y, i) => L(10, y, [80, 62][i])).join("")}<text x="76" y="71" font-size="7" font-weight="700" fill="#a47a22">2</text><path d="M10 80h30" stroke="#1c1a16"/><text x="10" y="91" font-size="7" font-weight="700" fill="#a47a22">1</text>${L(17, 86.5, 48)}`),
-    study: P(100, 96, `${L(10, 12, 66, "#1c1a16")}${L(10, 20, 40, "#1c1a16")}${[32, 50, 68].map((y, i) => `<rect x="10" y="${y}" width="80" height="14" rx="3" fill="${i === 1 ? "#cda650" : "#ece4d2"}"/>${L(17, y + 5.5, [36, 44, 30][i], i === 1 ? "#14110a" : "#b3a98f")}`).join("")}<path d="M77 57l3 3 6-6" fill="none" stroke="#14110a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`)
+    study: P(100, 96, `${L(10, 12, 66, "#1c1a16")}${L(10, 20, 40, "#1c1a16")}${[32, 50, 68].map((y, i) => `<rect x="10" y="${y}" width="80" height="14" rx="3" fill="${i === 1 ? "#cda650" : "#ece4d2"}"/>${L(17, y + 5.5, [36, 44, 30][i], i === 1 ? "#14110a" : "#b3a98f")}`).join("")}<path d="M77 57l3 3 6-6" fill="none" stroke="#14110a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`),
+    /* a message bubble with a warning sign, and a letter with the date that matters marked */
+    check: P(100, 96, `<path d="M10 14h80v44H40L26 70V58H10z" fill="#ece4d2"/>${L(20, 24, 46, "#1c1a16")}${L(20, 33, 56)}${L(20, 42, 34, "#a47a22")}<path d="M74 58l15 27H59z" fill="#cda650"/><path d="M74 68v8M74 80v.5" stroke="#14110a" stroke-width="2.500" stroke-linecap="round"/>`),
+    letter: P(100, 96, `${L(10, 12, 30, "#1c1a16")}${L(66, 12, 24, "#a89d84")}${[28, 36, 44].map((y, i) => L(10, y, [80, 72, 54][i])).join("")}<rect x="8" y="53" width="50" height="11" rx="3" fill="#cda650"/>${L(13, 57, 40, "#14110a")}${[70, 78].map((y, i) => L(10, y, [80, 46][i])).join("")}`)
   };
   const pic = (n, art) => `<i class="kd-pic" aria-hidden="true"${art ? ` data-art="${art}"` : ""}><img src="art/${n}.webp?v=1" alt="" loading="lazy" decoding="async" draggable="false"></i>`;
   const scene = (n, w, words) => `<div class="kd-scene kd-w-${w}">${words ? `<p>${E(words)}</p>` : ""}${pic(n)}</div>`;
@@ -64,7 +67,7 @@
     p.classList.add("none");
     p.innerHTML = ART[p.dataset.art] || "";
   }, true);
-  const HELP = [["sun", "payphone"], ["coral", "image"], ["green", "site"], ["blue", "research"], ["pink", "file"], ["sun", "study"], ["coral", "boombox"], ["green", "chest"]];
+  const HELP = [["sun", "postcards"], ["coral", "image"], ["green", "site"], ["blue", "research"], ["pink", "file"], ["sun", "study"], ["coral", "boombox"], ["blue", "clipboard"], ["pink", "payphone"], ["green", "chest"]];
   const CENTRE = { model: ["blue", "laptop"], agents: ["sun", "megaphone"], files: ["pink", "file"], code: ["green", "site"], research: ["blue", "research"], tasks: ["coral", "clock"], skills: ["sun", "chess"], keys: ["green", "chest"] };
   const TOPS = { "#fileLibrary .bd": ["pink", "cabinet"], "#kcResourceCentre .bd": ["sun", "chess"] };
   for (const [k, w, n] of [["general", "blue", "compass"], ["background", "coral", "image"], ["plugins", "sun", "chess"], ["memory", "pink", "postcards"], ["personality", "blue", "camcorder"], ["voice", "coral", "boombox"], ["security", "green", "chest"], ["storage", "pink", "cabinet"], ["providers", "green", "laptop"]]) TOPS['#settings .spage[data-page="' + k + '"]'] = [w, n];
@@ -89,10 +92,10 @@
       const h = CENTRE[t.dataset.centre];
       if (h && !$(".kd-scene", t)) t.insertAdjacentHTML("afterbegin", scene(h[1], h[0]));
     });
+    titles(document);
   }
   document.addEventListener("DOMContentLoaded", dress);
-  dress();
-  const TILES = [["file", "Make a document", "Quotation, invoice, CV or letter", "pink"], ["image", "Create an image", "Posters, logos, photos", "coral"], ["site", "Build a website", "See it live as it's made", "green"], ["research", "Research a topic", "A report with sources", "blue"], ["study", "Learn something", "Step by step, with quizzes", "sun"]];
+  const TILES = [["file", "Make a document", "Quotation, invoice, CV or letter", "pink"], ["image", "Create an image", "Posters, logos, photos", "coral"], ["site", "Build a website", "See it live as it's made", "green"], ["research", "Research a topic", "A report with sources", "blue"], ["study", "Learn something", "Step by step, with quizzes", "sun"], ["check", "Is this a scam?", "Paste a message or a link", "pink", "payphone"], ["letter", "Explain a letter", "What it says, what to do", "coral", "clipboard"]];
   function home(e, hi) {
     const h = $(".hello", e), sg = $(".sugg", e);
     if (!h || !sg) return;
@@ -103,10 +106,36 @@
     e.insertBefore(plate, h);
     plate.appendChild(h);
     h.innerHTML = `<h1>${E(hi)}</h1><p class="kc-sub">${E(tr("What are we making today?"))}</p>`;
-    sg.innerHTML = TILES.map(([k, t, s, w2]) => `<button type="button" class="kd-tile kd-card kd-w-${w2}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(k, k)}</button>`).join("");
+    sg.innerHTML = TILES.map(([k, t, s, w2, art]) => `<button type="button" class="kd-tile kd-card kd-w-${w2}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(art || k, k)}</button>`).join("");
+    titles(sg);
     const d = days(14), w = week();
     if (w) sg.insertAdjacentHTML("afterend", `<button type="button" class="kd-week" data-kdopen><span class="kd-spark" aria-hidden="true">${d.map((x) => `<i style="height:${Math.max(8, Math.round(100 * x.n / Math.max(1, ...d.map((y) => y.n))))}%"${x.n ? "" : ' class="z"'}></i>`).join("")}</span><b>${num(w)}</b><span>${E(tr("Questions this week"))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`);
   }
+  const pen = document.createElement("canvas").getContext("2d"), FREE = /[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+  function fit(b) {
+    const room = b.clientWidth, t = b.textContent, key = room + t;
+    if (!room || b.__fit === key) return;
+    b.__fit = key;
+    b.style.removeProperty("font-size");
+    if (FREE.test(t)) return;
+    const f = getComputedStyle(b), px = parseFloat(f.fontSize), gap = parseFloat(f.letterSpacing) || 0;
+    pen.font = f.fontWeight + " " + f.fontSize + " " + f.fontFamily;
+    const need = Math.max(...t.split(/[\s-]+/).map((w) => pen.measureText(w).width + gap * w.length));
+    if (need > room) b.style.setProperty("font-size", Math.max(12, Math.floor(px * room / need * 20 - 1) / 20) + "px", "important");
+  }
+  const sizes = window.ResizeObserver ? new ResizeObserver((l) => requestAnimationFrame(() => l.forEach((x) => {
+    if (x.target.isConnected) fit(x.target);
+    else sizes.unobserve(x.target);
+  }))) : null;
+  const titles = (root) => {
+    if (sizes) root.querySelectorAll(".kd-card > b").forEach((b) => sizes.observe(b));
+  };
+  const refit = () => document.querySelectorAll(".kd-card > b").forEach((b) => {
+    b.__fit = "";
+    fit(b);
+  });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", refit);
+  new MutationObserver(() => setTimeout(refit, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   const DOING = { image: "shaping", video: "shaping", search: "searching", pdf: "composing", docx: "composing", pptx: "composing", xlsx: "solving", csv: "solving", zip: "weaving" };
   const thinking = (label, tool) => {
     setTimeout(wakeOrbs, 0);
@@ -338,5 +367,6 @@
     at.parentNode.insertBefore(b, at);
   }
   nav();
-  window.kcDesign = { pic, scene, home, thinking, say, open, close, wake: wakeOrbs };
+  dress();
+  window.kcDesign = { pic, scene, home, thinking, say, open, close, titles, wake: wakeOrbs };
 })();

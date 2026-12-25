@@ -38,7 +38,7 @@
     }
     if (!question) {
       try {
-        toast(tr("Type a question after /research, e.g. /research sweet shop marketing ideas in Punjab"));
+        toast(tr("Type a question after /research, e.g. /research how small bakeries win customers"));
       } catch (_) {
       }
       return;

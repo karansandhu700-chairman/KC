@@ -14,7 +14,7 @@ const list = (s, re) => (s.match(re) || []).sort().join("|"), digits = s => (s.r
 export function check(code, k, raw) {
   let v = String(raw || "").trim(), e = k.trim(); if (!v) return ["", "empty"];
   v = v.replace(/\.\.\.$/, "…"); if (!/["“«„]/.test(e)) v = v.replace(/^["“”«»„']+|["“”«»']+$/g, (m, at) => /['’]/.test(m) && /[a-z]/i.test(v) ? m : ""); /* the model likes to put quotes and full stops */
-  if (!/[.!?:…]$/.test(e)) v = v.replace(/[.。।։።၊။៖]+$/, ""); if (/:$/.test(e) && !/[:：፦]$/.test(v)) v += ":"; if (/…$/.test(e) && !/…$/.test(v)) v += "…"; v = v.trim();
+  if (!/[.!?:…]$/.test(e)) v = v.replace(/[.。।։።၊။៖]+$/, ""); if (/:$/.test(e) && !/[:：፦]$/.test(v)) v += ":"; if (/…$/.test(e) && !/…$/.test(v)) v += "…"; v = v.trim(); v = v.replace(/[.。।](?=[:：…]$)/, "");
   if (v.includes("\n") && !e.includes("\n")) return [v, "more lines"];
   if (list(e, /\{\d\}/g) !== list(v, /\{\d\}/g)) return [v, "placeholder"];
   if (list(e, /<\/?[a-z][^>]*>/gi) !== list(v, /<\/?[a-z][^>]*>/gi)) return [v, "tag"];

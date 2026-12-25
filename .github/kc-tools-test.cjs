@@ -10,16 +10,20 @@ const ok = (cond, label) => { if (cond) { pass++; } else { fail++; console.log("
 
 /* ---------- the home screen's "Make a document" starter must be understood in every screen language ---------- */
 { const fs = require("fs"), path = require("path"), dir = path.join(__dirname, "../lang"), g = { kcLang: {} };
-  for (const f of fs.readdirSync(dir)) { new Function("window", "kcLang", fs.readFileSync(path.join(dir, f), "utf8"))(g, g.kcLang);
-    const l = f.slice(0, 2), lead = g.kcLang[l]["Make a PDF: "]; ok(lead && T.intent(lead + "Noor Bakery, 20").tool === "pdf", "home starter in " + l + ": " + lead); }
-  ok(Object.keys(g.kcLang).length === 14, "all 14 languages read");
+  for (const f of fs.readdirSync(dir)) new Function("window", "kcLang", fs.readFileSync(path.join(dir, f), "utf8"))(g, g.kcLang);
+  const LANGS = Object.keys(new Function(/const LANGS=\{.*?\};/s.exec(fs.readFileSync(path.join(dir, "../i18n.js"), "utf8"))[0] + "return LANGS;")()), OWN = +/const OWN=(\d+)/.exec(fs.readFileSync(path.join(dir, "../i18n.js"), "utf8"))[1], FULL = LANGS.slice(1, OWN), MORE = LANGS.slice(OWN);
+  ok(FULL.length === 14 && MORE.length > 50 && Object.keys(g.kcLang).length === LANGS.length - 1, "all languages read: " + FULL.length + " complete, " + MORE.length + " more");
+  const mine = l => l === "en" ? undefined : { kcI18n: { t: k => g.kcLang[l][k] || k, back: s => Object.keys(g.kcLang[l]).find(k => g.kcLang[l][k] === s) || null } }; /* the app's own look-up (i18n.js) */
+  for (const l of FULL) { const lead = g.kcLang[l]["Make a PDF: "]; ok(lead && T.intent(lead + "Noor Bakery, 20").tool === "pdf", "home starter in " + l + ": " + lead); }
+  for (const l of MORE) { global.window = mine(l); for (const [k, tool] of [["Make a PDF: ", "pdf"], ["Create an image of ", "image"]]) { const lead = g.kcLang[l][k] || k; ok(T.intent(lead + "Noor Bakery, 20").tool === tool, "home starter in " + l + ": " + lead); } delete global.window; }
   /* every ready-made agent is translated, and its goals do the same thing in each language as in English */
   const src = fs.readFileSync(path.join(__dirname, "../agents.js"), "utf8"), words = [], goals = [];
   for (const m of src.matchAll(/\{n:"([^"]+)",r:"([^"]+)"/g)) words.push([m[1], 40], [m[2], 80]);
   for (const m of src.matchAll(/\n\s*s:\[((?:"(?:[^"\\]|\\.)*",?\s*)+)\]/g)) for (const q of m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)) goals.push(q[1]);
   ok(words.length === 34 && goals.length >= 60, "agents read: " + words.length + " names and jobs, " + goals.length + " goals");
   for (const w of goals.filter(x => /\b(?:PDF|Excel|Word)\b/.test(x))) ok(T.intent(w, {}).tool !== "chat", "this goal promises a file, so it must make one: " + w);
-  for (const l in g.kcLang) { const D = g.kcLang[l];
+  for (const l of MORE) { global.window = mine(l); const D = g.kcLang[l], bad = words.filter(([w, max]) => D[w] && D[w].length > max * 1.5).map(x => x[0]).concat(goals.filter(w => D[w] && T.intent(D[w], {}).tool !== T.intent(w, {}).tool)); ok(!bad.length, "ready-made agents in " + l + ": " + bad.slice(0, 4).join(" | ")); delete global.window; }
+  for (const l of FULL) { const D = g.kcLang[l];
     const bad = words.filter(([w, max]) => !D[w] || D[w].length > max).map(x => x[0]).concat(goals.filter(w => !D[w] || T.intent(D[w], {}).tool !== T.intent(w, {}).tool));
     ok(!bad.length, "ready-made agents in " + l + ": " + bad.slice(0, 4).join(" | ")); } }
 
@@ -329,12 +333,12 @@ ok(skillReadme.includes("does not fetch third-party skill files") && skillReadme
   const okOffs = offs.every((o,i)=>s.slice(o).startsWith((i+1)+" 0 obj"));
   if (okHead && okCount && okXref && okOffs) pass++; else { fail++; console.log("FAIL  pdfImages", {okHead, okCount, okXref, okOffs}); }
 }
-{ // lang/*.js: every screen language has its word file, keeps {1}, has no blanks, and works offline
+{ // lang/*.js: every screen language has its word file, keeps {1}, has no blanks, and works offline once used (sw.js keeps everything in lang/)
   const fs = require("fs"), root = require("path").join(__dirname, ".."), window = {}, sw = fs.readFileSync(root + "/sw.js", "utf8");
   const wanted = Object.keys(new Function(/const LANGS=\{.*?\};/s.exec(fs.readFileSync(root + "/i18n.js", "utf8"))[0] + "return LANGS;")()).filter(l => l !== "en");
   for (const l of wanted) new Function("window", "kcLang", fs.readFileSync(root + "/lang/" + l + ".js", "utf8"))(window, window.kcLang = window.kcLang || {});
   const D = window.kcLang;
-  const bad = wanted.filter(l => !D[l] || !sw.includes('"lang/' + l + '.js"')).map(l => l + ": no word file, or missing in sw.js");
+  const bad = wanted.filter(l => !D[l] || !(sw.includes('"lang/' + l + '.js"') || sw.includes('BASE.pathname+"lang/"'))).map(l => l + ": no word file, or missing in sw.js");
   for (const [l, d] of Object.entries(D)) for (const [k, v] of Object.entries(d)) {
     if (!v || !String(v).trim()) bad.push(l + ": empty " + k);
     if (k.includes("{1}") !== String(v).includes("{1}")) bad.push(l + ": {1} lost in " + k);

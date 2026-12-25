@@ -119,7 +119,8 @@
   });
   let busyTools = false;
   async function afterAnswer(c) {
-    if (busyTools || !c) return;
+    const now = c && c.msgs[c.msgs.length - 1];
+    if (busyTools || !now || now.role !== "assistant" || !now.content || now.content.search(TAG_RE) < 0) return;
     busyTools = true;
     try {
       for (let step = 0; step < 3; step++) {

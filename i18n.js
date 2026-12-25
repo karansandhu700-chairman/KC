@@ -64,13 +64,15 @@ if(lang!=="en") try{ navigator.serviceWorker.ready.then(()=>setTimeout(()=>fetch
 /* Text that a script wrote with t() is already in the language on screen, so when the language changes it is first
    turned back into its English: "Schließen" is "Close" again, and "Mit Revolut 5 € zahlen" keeps its price. */
 let was=""; const REV={};
-function english(s){
-  if(!was||was==="en"||!D[was]) return null;
-  const r=REV[was]||(REV[was]=(()=>{ const m=new Map(), p=[]; for(const k in D[was]){ const v=D[was][k]; if(typeof v!=="string") continue;
+function rev(l){ return REV[l]||(REV[l]=(()=>{ const m=new Map(), p=[]; for(const k in D[l]){ const v=D[l][k]; if(typeof v!=="string") continue;
     if(!/\{\d\}/.test(v)){ if(!m.has(v)) m.set(v,k); continue; }
     if(v.replace(/\{\d\}/g,"").replace(/[\s.,:;!?()-]/g,"").length<3) continue; const ns=[]; const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
     p.push([new RegExp("^"+v.split(/(\{\d\})/).map(x=>/^\{\d\}$/.test(x)?(ns.push(x),"(.+?)"):esc(x)).join("")+"$"),ns,k,v.length]); }
-    return {m,p:p.sort((x,y)=>y[3]-x[3])}; })());
+    return {m,p:p.sort((x,y)=>y[3]-x[3])}; })()); }
+/* a whole phrase of KC's own (a ready-made goal, an example) back to its English original, so it does the same thing in every language */
+function enKey(s){ const k=String(s||"").trim(); return lang==="en"||!D[lang]||!k?null:rev(lang).m.get(k)||null; }
+function english(s){
+  if(!was||was==="en"||!D[was]) return null; const r=rev(was);
   const k=s.trim(); if(!k) return null; if(r.m.has(k)) return s.replace(k,()=>r.m.get(k));
   for(const [re,ns,key] of r.p){ const m=re.exec(k); if(m){ let e=key; ns.forEach((n,i)=>{ e=e.replace(n,()=>m[i+1]); }); return s.replace(k,()=>e); } }
   return null;
@@ -276,5 +278,5 @@ function start(){
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
 
-window.kcI18n={t, set, ready, open, button, known, tag, own:l=>Object.keys(LANGS).indexOf(l)<OWN, get lang(){ return lang; }, langs:LANGS, look, speechLang, textLang};
+window.kcI18n={t, back:enKey, set, ready, open, button, known, tag, own:l=>Object.keys(LANGS).indexOf(l)<OWN, get lang(){ return lang; }, langs:LANGS, look, speechLang, textLang};
 })();

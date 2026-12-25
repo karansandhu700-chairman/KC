@@ -258,7 +258,7 @@
         b.textContent = tr("Tap again to sign in");
       } catch (_) {
         b.textContent = t;
-        say("Puter couldn't be reached. Check your internet and try again.");
+        say("Couldn't reach Puter. Check your internet and try again.");
       }
       b.disabled = false;
       return;

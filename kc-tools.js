@@ -396,22 +396,22 @@
     "(?:作って|つくって|作成して|作成を|生成して|描いて)",
     "(?:ਬਣਾਓ|ਬਣਾਉ|ਬਣਾ ਦਿਓ|ਬਣਾ ਦੋ|ਬਣਾ ਦੇ|ਤਿਆਰ ਕਰੋ|ਚਾਹੀਦ)",
     // Chinese
-    "(?:做一个|做个|做一份|做成|帮我做|给我做|生成|制作|创建|画一张|画一幅|画个|我要|我想要)"
+    "(?:做一[个個]|做[个個]|做一份|做成|[帮幫]我做|[给給]我做|生成|制作|製作|创建|創建|建立一|[画畫]一[张張幅]|[画畫][个個]|我要|我想要)"
   ].join("|"), "i");
   const ML_NOUN = [
-    [/(?:v[ií]deo|vid[ée]o|видео|فيديو|ویڈیو|ভিডিও|视频|動画|ビデオ|ਵੀਡੀਓ|\breel\b)/i, "video"],
-    [/(?:\bpptx?\b|diapositivas?|presentaci[oó]n|apresenta[cç][aã]o|slides|diapositives?|pr[ée]sentation|presentasi|salindia|sunum|slayt|презентаци[юяи]|слайд[ыов]*|عرض تقديمي|شرائح|پریزنٹیشن|سلائیڈ|প্রেজেন্টেশন|স্লাইড|幻灯片|演示文稿|präsentation|\bfolien\b|プレゼン|スライド|パワーポイント|ਸਲਾਈਡ|ਪ੍ਰੈਜ਼ੈਂਟੇਸ਼ਨ|ਪੇਸ਼ਕਾਰੀ)/i, "pptx"],
-    [/(?:excel|xlsx|hoja de c[aá]lculo|planilha|tableur|feuille de calcul|lembar kerja|elektronik tablo|таблиц[уаы]?|эксель|экселе?|إكسل|اكسل|جدول بيانات|ایکسل|এক্সেল|স্প্রেডশিট|表格|电子表格|tabellenkalkulation|エクセル|スプレッドシート|ਐਕਸਲ)/i, "xlsx"],
+    [/(?:v[ií]deo|vid[ée]o|видео|فيديو|ویڈیو|ভিডিও|视频|影片|視頻|動画|ビデオ|ਵੀਡੀਓ|\breel\b)/i, "video"],
+    [/(?:\bpptx?\b|diapositivas?|presentaci[oó]n|apresenta[cç][aã]o|slides|diapositives?|pr[ée]sentation|presentasi|salindia|sunum|slayt|презентаци[юяи]|слайд[ыов]*|عرض تقديمي|شرائح|پریزنٹیشن|سلائیڈ|প্রেজেন্টেশন|স্লাইড|幻灯片|演示文稿|簡報|投影片|幻燈片|präsentation|\bfolien\b|プレゼン|スライド|パワーポイント|ਸਲਾਈਡ|ਪ੍ਰੈਜ਼ੈਂਟੇਸ਼ਨ|ਪੇਸ਼ਕਾਰੀ)/i, "pptx"],
+    [/(?:excel|xlsx|hoja de c[aá]lculo|planilha|tableur|feuille de calcul|lembar kerja|elektronik tablo|таблиц[уаы]?|эксель|экселе?|إكسل|اكسل|جدول بيانات|ایکسل|এক্সেল|স্প্রেডশিট|表格|电子表格|試算表|tabellenkalkulation|エクセル|スプレッドシート|ਐਕਸਲ)/i, "xlsx"],
     [/(?:\bcsv\b|سي اس في)/i, "csv"],
-    [/(?:\bdocx\b|documento (?:de )?word|document word|dokumen word|word belgesi|ворд|документ word|ملف وورد|وورد|ورڈ|ওয়ার্ড|word\s?(?:文档|文件|dosyası|ফাইল|ਫ਼ਾਈਲ|ਫਾਈਲ|ਫ਼ਾਈਲ|فائل)|(?:archivo|arquivo|ficheiro|fichier|file|файле?|كملف|ملف)\s(?:de\s)?word\b|word-?\s?(?:dokument|datei)|ワード(?:文書|ファイル)?|word\s?(?:文書|ファイル)|ਵਰਡ)/i, "docx"],
+    [/(?:\bdocx\b|documento (?:de )?word|document word|dokumen word|word belgesi|ворд|документ word|ملف وورد|وورد|ورڈ|ওয়ার্ড|word\s?(?:文档|文件|文檔|檔案?|dosyası|ফাইল|ਫ਼ਾਈਲ|ਫਾਈਲ|ਫ਼ਾਈਲ|فائل)|(?:archivo|arquivo|ficheiro|fichier|file|файле?|كملف|ملف)\s(?:de\s)?word\b|word-?\s?(?:dokument|datei)|ワード(?:文書|ファイル)?|word\s?(?:文書|ファイル)|ਵਰਡ)/i, "docx"],
     [/(?:\bpdf\b|пдф|بي دي إف|بي دي اف|پی ڈی ایف|পিডিএফ|ਪੀ\s?ਡੀ\s?ਐਫ਼?)/i, "pdf"],
-    [/(?:\bzip\b|архив|ملف مضغوط|压缩包)/i, "zip"],
-    [/(?:imagen|imagem|image|dessin|gambar|foto|resim|görsel|gorsel|картинк[уа]|изображени[ея]|рисунок|صورة|صوره|رسمة|تصویر|ছবি|图片|图像|插画|\bbild(?:er)?\b|\bzeichnung\b|画像|イラスト|写真|ਤਸਵੀਰ|(?:ਫ਼|ਫ)ੋਟੋ)/i, "image"]
+    [/(?:\bzip\b|архив|ملف مضغوط|压缩包|壓縮[檔包])/i, "zip"],
+    [/(?:imagen|imagem|image|dessin|gambar|foto|resim|resm[iea]|görsel|gorsel|картинк[уа]|изображени[ея]|рисунок|صورة|صوره|رسمة|تصویر|ছবি|图片|图像|插画|圖片|圖像|插畫|\bbild(?:er)?\b|\bzeichnung\b|画像|イラスト|写真|ਤਸਵੀਰ|(?:ਫ਼|ਫ)ੋਟੋ)/i, "image"]
   ];
 
   // A letter for a job is a document in every language, as "write a cover letter" is in English.
-  const ML_LETTER = /(?:carta de presentaci[oó]n|carta de apresenta[cç][aã]o|lettre de motivation|\banschreiben\b|surat lamaran|ön yazı|сопроводительное письмо|رسالة تقديم|कवर लेटर|ਕਵਰ ਲੈਟਰ|کور لیٹر|কভার লেটার|求职信|送付状)/i;
-  const ML_WRITE = /(?:^|\s)(?:escribe|escríbeme|redacta|haz|escreva|escreve|faça|[ée]cris|r[ée]dige|fais|schreib|schreibe|erstelle|tulis|tuliskan|buat|yaz|hazırla|напиши|составь|сделай|اكتب|أنشئ)(?=\s)|(?:लिखो|लिखें|बनाओ|ਲਿਖੋ|ਬਣਾਓ|لکھو|لکھیں|بناؤ|লেখো|লিখুন|বানাও|写一封|写封|写份|書いて|作って)|\s(?:yaz|hazırla)\s*[.!]?$/i;
+  const ML_LETTER = /(?:carta de presentaci[oó]n|carta de apresenta[cç][aã]o|lettre de motivation|\banschreiben\b|surat lamaran|ön yazı|сопроводительное письмо|رسالة تقديم|कवर लेटर|ਕਵਰ ਲੈਟਰ|کور لیٹر|কভার লেটার|求职信|求職信|送付状)/i;
+  const ML_WRITE = /(?:^|\s)(?:escribe|escríbeme|redacta|haz|escreva|escreve|faça|[ée]cris|r[ée]dige|fais|schreib|schreibe|erstelle|tulis|tuliskan|buat|yaz|hazırla|напиши|составь|сделай|اكتب|أنشئ)(?=\s)|(?:लिखो|लिखें|बनाओ|ਲਿਖੋ|ਬਣਾਓ|لکھو|لکھیں|بناؤ|লেখো|লিখুন|বানাও|写一封|写封|写份|寫一封|寫封|寫份|書いて|作って)|\s(?:yaz|hazırla)\s*[.!]?$/i;
 
   // "Make a monthly budget in Excel", "draft a refund policy as a PDF": the thing first, its format after it.
   const AS_FILE = /^\s*(?:make|create|generate|produce|build|write|draft|prepare|design)\b[^.?!:\n]{2,90}?\s(?:as|in|into)\s+(?:an?\s+)?(pdf|excel|csv|power ?point|word\s+(?:file|doc|document))\b(?:\s+(?:file|sheet|document|format|workbook))?(?=\s*(?:$|[.,;:!?]|for\b|with\b|please\b))/;
@@ -430,11 +430,19 @@
       return tool === "chat" ? { tool: "chat" } : { tool, prompt: sl[2].trim(), forced: true };
     }
 
+    /* KC's own ready-made goals and examples do in every language what their English original does */
+    const en = typeof window !== "undefined" && window.kcI18n && window.kcI18n.back ? window.kcI18n.back(t) : null;
+    if (en && en.trim() !== t) { const r = intent(en, o); return r.prompt ? Object.assign({}, r, { prompt: t }) : r; }
+    /* KC's own ready-made beginnings ("Make a PDF:", "Create an image of") mean the same thing in every language of the app */
+    if (typeof window !== "undefined" && window.kcI18n) for (const [k, tool] of [["Make a PDF: ", "pdf"], ["Create an image of ", "image"]].concat((window.kcLooks ? window.kcLooks.IDEAS : []).map(i => [i[1], "image"]))) {
+      const w = window.kcI18n.t(k).trim(); if (w !== k.trim() && t.length > w.length && t.startsWith(w)) return { tool, prompt: t };
+    }
+
     const hiLow = t.toLowerCase();
     if (HI_MAKE.test(hiLow)) for (const [re, tool] of HI_NOUN)
       if (re.test(hiLow)) return { tool, prompt: t };
     // "I want to know / understand…" is a question, not an order.
-    const ML_ASK = /(?:saber|entender|aprender|conocer|savoir|comprendre|apprendre|знать|понять|узнать|أعرف|اعرف|أفهم|افهم|知道|了解|明白|bilmek|öğrenmek|ogrenmek|anlamak|tahu|tau|mengerti|جاننا|سمجھنا|জানতে|বুঝতে|wissen|verstehen|lernen|erfahren|知りたい|教えて|ਜਾਣਨਾ|ਸਮਝਣਾ)/i;
+    const ML_ASK = /(?:saber|entender|aprender|conocer|savoir|comprendre|apprendre|знать|понять|узнать|أعرف|اعرف|أفهم|افهم|知道|了解|瞭解|明白|bilmek|öğrenmek|ogrenmek|anlamak|tahu|tau|mengerti|جاننا|سمجھنا|জানতে|বুঝতে|wissen|verstehen|lernen|erfahren|知りたい|教えて|ਜਾਣਨਾ|ਸਮਝਣਾ)/i;
     if (ML_MAKE.test(hiLow) && !ML_ASK.test(hiLow)) for (const [re, tool] of ML_NOUN)
       if (re.test(hiLow) && !(tool === "image" && (o.imageNow || (o.hasImage && !/(?:dibuja|desenh|dessine|gambarkan|çiz|ciz|нарисуй|ارسم|আঁকো|画|zeichne|描いて)/i.test(hiLow))))) return { tool, prompt: t };
 

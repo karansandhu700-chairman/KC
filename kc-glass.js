@@ -21,6 +21,7 @@ function greeting(){ const h=new Date().getHours(), n=firstName();
 function startQuick(k){
   const inp=document.getElementById("input");
   if(k==="site"){ const b=document.getElementById("agentBtn"); if(b) b.click(); return; }
+  if(k==="image"&&window.kcLooks){ kcLooks.open(); return; }
   if(k==="voice"){ const b=document.getElementById("voiceBtn"); if(b) b.click(); return; }
   const pre={file:tr("Make a PDF: "),image:tr("Create an image of "),research:"/research ",study:"/study ",check:tr("Is this a scam?")+" ",letter:tr("Explain this letter and tell me what to do:")+" ",form:tr("Help me fill in this form")+": "}[k]||"";
   if(inp){ inp.value=pre; inp.dispatchEvent(new Event("input",{bubbles:true})); inp.focus(); try{ inp.setSelectionRange(pre.length,pre.length); }catch(_){}

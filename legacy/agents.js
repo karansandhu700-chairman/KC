@@ -539,6 +539,8 @@ After the last step:
       const name = nm.value.trim();
       if (!name) {
         nm.focus();
+        (window.toast || (() => {
+        }))(t("Give your agent a name first."));
         return;
       }
       const data = { name, role: rl.value.trim(), instructions: ins.value.trim(), starters: sts.value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 6), color: a.color };

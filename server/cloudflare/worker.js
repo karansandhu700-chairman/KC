@@ -39,7 +39,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "7aac86cd615e";
+const KC_VERSION = "a0f35693ddf8";
 export default {
   /* once a day (wrangler.toml): are KC's AI models still there, and is there a newer one that passes the exam? */
   async scheduled(ev, env, ctx) { ctx.waitUntil(upkeep(env)); },
@@ -90,6 +90,12 @@ export default {
       if (allowed.length && !allowed.includes(origin)) return out({ ok: false, error: "This site may not use KC images." }, 403);
       try { return await makeImage(req, env, cors); }
       catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 400); }
+    }
+    /* "Turn my photo into a clay figure": a photo and the name of one of KC's own looks, never free words */
+    if (req.method === "POST" && url.pathname === "/look") {
+      if (allowed.length && !allowed.includes(origin)) return out({ ok: false, error: "Not allowed" }, 403);
+      try { return await drawLook(req, env, cors); }
+      catch (e) { return out({ ok: false, error: LOOK_BUSY }, 500); }
     }
     /* AI proxy: Pro users send AI requests through KC, we inject our API keys */
     if (req.method === "POST" && url.pathname === "/ai") {
@@ -249,7 +255,7 @@ const ACTIONS = {
     const key = await passKey(row.pub, row.alg), sig = unb64url(String(q.sig || ""));
     const fine = row.alg === -7 ? await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, rawSig(sig), said) : await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sig, said);
     if (!fine) throw new Error(wrong);
-    if (count && count <= row.counter) throw new Error(wrong); /* an older copy of the key */
+    if ((count || row.counter) && count <= row.counter) throw new Error(wrong); /* an older copy of the key */
     await env.DB.prepare("UPDATE passkeys SET counter=?, used_at=? WHERE id=?").bind(count, Date.now(), row.id).run();
     return signedIn(env, row.email, "", "Passkey", q);
   },
@@ -1408,6 +1414,52 @@ async function makeImage(req, env, corsHeaders) {
   if (!res || !res.image) return out({ ok: false, error: "No photo came back. Try again." }, 502);
   await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'img',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(who, day).run();
   return out({ ok: true, image: "data:image/jpeg;base64," + res.image, left: limit - used - 1 });
+}
+
+/* A person's own photo, drawn in one of KC's looks. FLUX.2 klein 4B on Workers AI (open licence, Apache 2.0): about 110 neurons a
+   picture, so there is a limit per person and one for everyone, and pictures can never use up the free AI that answers questions.
+   The words are written here and the app sends only the name of a look: nobody can ask for anything else to be done to a photo of
+   a person. The photo goes to the model and is not stored. */
+const LOOK_MODEL = "@cf/black-forest-labs/flux-2-klein-4b", LOOK_ANON = 2, LOOK_USER = 4, LOOK_ALL = 20, LOOK_CHARS = 700000;
+const LOOK_BUSY = "KC could not draw that photo. Try again in a moment.";
+const LOOKS = {
+  clay: "Turn this photo into a handmade clay model of the same scene: everything is sculpted from modelling clay with soft fingerprints in it, warm studio light.",
+  toy: "Turn this photo into a product photo of one collectible toy: a single small plastic figure of the subject stands inside one clear toy box with a plain bright cardboard back. Beside the figure lie two small toy objects, a ball and a bowl for a pet or a bag and a camera for a person. There is no second figure. No words anywhere.",
+  cartoon: "Turn this photo into a frame of a 3D animated family film: friendly rounded shapes, big lively eyes, soft light.",
+  comic: "Turn this photo into a comic book drawing: bold black ink lines, halftone dots, bright flat colours, no speech bubbles and no words.",
+  globe: "Turn this photo into one snow globe: the subject stands or sits as a single figure that fills most of a glass ball on a wooden base, snow falling inside, warm window light behind it.",
+  paint: "Turn this photo into a loose watercolour painting on rough white paper, with visible brush strokes and soft running colours.",
+  knit: "Turn this photo into a photo of one knitted wool doll of the subject: every part is knitted, stitches clearly visible, button eyes, on a wooden shelf.",
+  pixel: "Turn this photo into 16-bit pixel art: crisp square pixels, a small set of colours, like an old video game.",
+  card: "Turn this photo into a New Year greeting card made of layered cut paper: the subject in the middle, paper fireworks behind it, and only the number YEAR in gold paper at the top."
+};
+const LOOK_RULES = " Every person or animal in the photo appears exactly once, never twice, in the same place and pose, and is easy to recognise: same face, hair, colours and clothes. Animals stay animals on their own legs, with fur and without clothes they don't wear in the photo. People are fully dressed. Suitable for all ages.";
+const LOOK_SIZE = { square: [1024, 1024], tall: [832, 1216], wide: [1216, 832] };
+async function drawLook(req, env, corsHeaders) {
+  const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  if (!env.AI) return out({ ok: false, error: LOOK_BUSY }, 503);
+  if (Number(req.headers.get("Content-Length")) > LOOK_CHARS + 5000) return out({ ok: false, error: "That photo is too big." }, 413);
+  let q; try { q = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "Bad request" }, 400); }
+  const words = Object.hasOwn(LOOKS, q.look) ? LOOKS[q.look] : "", m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+=*)$/.exec(String(q.photo || "").length > LOOK_CHARS ? "" : String(q.photo || ""));
+  if (!words) return out({ ok: false, error: "Bad request" }, 400);
+  if (!m) return out({ ok: false, error: "KC can't read that photo. Try another one." }, 400);
+  let who = "anon:" + (req.headers.get("CF-Connecting-IP") || "unknown"), limit = LOOK_ANON;
+  if (q.session) { try { const u = await session(env, q.session); who = u.email; limit = LOOK_USER; } catch (_) {} }
+  const now = new Date(), day = now.toISOString().slice(0, 10);
+  const rows = (await env.DB.prepare("SELECT email, requests FROM ai_usage WHERE day=? AND provider='look' AND email IN (?,'all')").bind(day, who).all()).results || [];
+  const used = e => rows.find(r => r.email === e)?.requests || 0;
+  if (used(who) >= limit) return out({ ok: false, limit: true, error: limit === LOOK_ANON ? "That's all your free photo pictures for today. Sign in for more, or come back tomorrow." : "That's all your free photo pictures for today. More tomorrow." }, 429);
+  if (used("all") >= LOOK_ALL) return out({ ok: false, limit: true, error: "Everyone's free photo pictures are used up for today. They come back at midnight UTC." }, 429);
+  const [w, h] = LOOK_SIZE[q.shape] || LOOK_SIZE.square, form = new FormData();
+  form.append("input_image_0", new Blob([Uint8Array.from(atob(m[2]), c => c.charCodeAt(0))], { type: "image/" + m[1] }), "photo." + m[1]);
+  form.append("prompt", words.replace("YEAR", String(now.getUTCFullYear() + (now.getUTCMonth() > 5 ? 1 : 0))) + LOOK_RULES); form.append("width", String(w)); form.append("height", String(h));
+  const body = new Response(form); let res;
+  try { res = await env.AI.run(LOOK_MODEL, { multipart: { body: body.body, contentType: body.headers.get("content-type") } }); }
+  catch (e) { return spentToday(e) ? out({ ok: false, limit: true, shared: true, error: KC_SPENT }, 429) : out({ ok: false, error: LOOK_BUSY }, 503); }
+  if (!res || !res.image) return out({ ok: false, error: LOOK_BUSY }, 502);
+  const add = env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'look',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1");
+  await env.DB.batch([add.bind(who, day), add.bind("all", day)]);
+  return out({ ok: true, image: "data:image/" + (res.image.startsWith("iVBOR") ? "png" : "jpeg") + ";base64," + res.image, left: limit - used(who) - 1 });
 }
 
 /* Speech to text for Talk mode, dictation and voice recordings. The sound goes in, the words come out, nothing is stored.

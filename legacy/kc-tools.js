@@ -564,20 +564,20 @@ ${xref}
     "(?:\u4F5C\u3063\u3066|\u3064\u304F\u3063\u3066|\u4F5C\u6210\u3057\u3066|\u4F5C\u6210\u3092|\u751F\u6210\u3057\u3066|\u63CF\u3044\u3066)",
     "(?:\u0A2C\u0A23\u0A3E\u0A13|\u0A2C\u0A23\u0A3E\u0A09|\u0A2C\u0A23\u0A3E \u0A26\u0A3F\u0A13|\u0A2C\u0A23\u0A3E \u0A26\u0A4B|\u0A2C\u0A23\u0A3E \u0A26\u0A47|\u0A24\u0A3F\u0A06\u0A30 \u0A15\u0A30\u0A4B|\u0A1A\u0A3E\u0A39\u0A40\u0A26)",
     // Chinese
-    "(?:\u505A\u4E00\u4E2A|\u505A\u4E2A|\u505A\u4E00\u4EFD|\u505A\u6210|\u5E2E\u6211\u505A|\u7ED9\u6211\u505A|\u751F\u6210|\u5236\u4F5C|\u521B\u5EFA|\u753B\u4E00\u5F20|\u753B\u4E00\u5E45|\u753B\u4E2A|\u6211\u8981|\u6211\u60F3\u8981)"
+    "(?:\u505A\u4E00[\u4E2A\u500B]|\u505A[\u4E2A\u500B]|\u505A\u4E00\u4EFD|\u505A\u6210|[\u5E2E\u5E6B]\u6211\u505A|[\u7ED9\u7D66]\u6211\u505A|\u751F\u6210|\u5236\u4F5C|\u88FD\u4F5C|\u521B\u5EFA|\u5275\u5EFA|\u5EFA\u7ACB\u4E00|[\u753B\u756B]\u4E00[\u5F20\u5F35\u5E45]|[\u753B\u756B][\u4E2A\u500B]|\u6211\u8981|\u6211\u60F3\u8981)"
   ].join("|"), "i");
   const ML_NOUN = [
-    [/(?:v[ií]deo|vid[ée]o|видео|فيديو|ویڈیو|ভিডিও|视频|動画|ビデオ|ਵੀਡੀਓ|\breel\b)/i, "video"],
-    [/(?:\bpptx?\b|diapositivas?|presentaci[oó]n|apresenta[cç][aã]o|slides|diapositives?|pr[ée]sentation|presentasi|salindia|sunum|slayt|презентаци[юяи]|слайд[ыов]*|عرض تقديمي|شرائح|پریزنٹیشن|سلائیڈ|প্রেজেন্টেশন|স্লাইড|幻灯片|演示文稿|präsentation|\bfolien\b|プレゼン|スライド|パワーポイント|ਸਲਾਈਡ|ਪ੍ਰੈਜ਼ੈਂਟੇਸ਼ਨ|ਪੇਸ਼ਕਾਰੀ)/i, "pptx"],
-    [/(?:excel|xlsx|hoja de c[aá]lculo|planilha|tableur|feuille de calcul|lembar kerja|elektronik tablo|таблиц[уаы]?|эксель|экселе?|إكسل|اكسل|جدول بيانات|ایکسل|এক্সেল|স্প্রেডশিট|表格|电子表格|tabellenkalkulation|エクセル|スプレッドシート|ਐਕਸਲ)/i, "xlsx"],
+    [/(?:v[ií]deo|vid[ée]o|видео|فيديو|ویڈیو|ভিডিও|视频|影片|視頻|動画|ビデオ|ਵੀਡੀਓ|\breel\b)/i, "video"],
+    [/(?:\bpptx?\b|diapositivas?|presentaci[oó]n|apresenta[cç][aã]o|slides|diapositives?|pr[ée]sentation|presentasi|salindia|sunum|slayt|презентаци[юяи]|слайд[ыов]*|عرض تقديمي|شرائح|پریزنٹیشن|سلائیڈ|প্রেজেন্টেশন|স্লাইড|幻灯片|演示文稿|簡報|投影片|幻燈片|präsentation|\bfolien\b|プレゼン|スライド|パワーポイント|ਸਲਾਈਡ|ਪ੍ਰੈਜ਼ੈਂਟੇਸ਼ਨ|ਪੇਸ਼ਕਾਰੀ)/i, "pptx"],
+    [/(?:excel|xlsx|hoja de c[aá]lculo|planilha|tableur|feuille de calcul|lembar kerja|elektronik tablo|таблиц[уаы]?|эксель|экселе?|إكسل|اكسل|جدول بيانات|ایکسل|এক্সেল|স্প্রেডশিট|表格|电子表格|試算表|tabellenkalkulation|エクセル|スプレッドシート|ਐਕਸਲ)/i, "xlsx"],
     [/(?:\bcsv\b|سي اس في)/i, "csv"],
-    [/(?:\bdocx\b|documento (?:de )?word|document word|dokumen word|word belgesi|ворд|документ word|ملف وورد|وورد|ورڈ|ওয়ার্ড|word\s?(?:文档|文件|dosyası|ফাইল|ਫ਼ਾਈਲ|ਫਾਈਲ|ਫ਼ਾਈਲ|فائل)|(?:archivo|arquivo|ficheiro|fichier|file|файле?|كملف|ملف)\s(?:de\s)?word\b|word-?\s?(?:dokument|datei)|ワード(?:文書|ファイル)?|word\s?(?:文書|ファイル)|ਵਰਡ)/i, "docx"],
+    [/(?:\bdocx\b|documento (?:de )?word|document word|dokumen word|word belgesi|ворд|документ word|ملف وورد|وورد|ورڈ|ওয়ার্ড|word\s?(?:文档|文件|文檔|檔案?|dosyası|ফাইল|ਫ਼ਾਈਲ|ਫਾਈਲ|ਫ਼ਾਈਲ|فائل)|(?:archivo|arquivo|ficheiro|fichier|file|файле?|كملف|ملف)\s(?:de\s)?word\b|word-?\s?(?:dokument|datei)|ワード(?:文書|ファイル)?|word\s?(?:文書|ファイル)|ਵਰਡ)/i, "docx"],
     [/(?:\bpdf\b|пдф|بي دي إف|بي دي اف|پی ڈی ایف|পিডিএফ|ਪੀ\s?ਡੀ\s?ਐਫ਼?)/i, "pdf"],
-    [/(?:\bzip\b|архив|ملف مضغوط|压缩包)/i, "zip"],
-    [/(?:imagen|imagem|image|dessin|gambar|foto|resim|görsel|gorsel|картинк[уа]|изображени[ея]|рисунок|صورة|صوره|رسمة|تصویر|ছবি|图片|图像|插画|\bbild(?:er)?\b|\bzeichnung\b|画像|イラスト|写真|ਤਸਵੀਰ|(?:ਫ਼|ਫ)ੋਟੋ)/i, "image"]
+    [/(?:\bzip\b|архив|ملف مضغوط|压缩包|壓縮[檔包])/i, "zip"],
+    [/(?:imagen|imagem|image|dessin|gambar|foto|resim|resm[iea]|görsel|gorsel|картинк[уа]|изображени[ея]|рисунок|صورة|صوره|رسمة|تصویر|ছবি|图片|图像|插画|圖片|圖像|插畫|\bbild(?:er)?\b|\bzeichnung\b|画像|イラスト|写真|ਤਸਵੀਰ|(?:ਫ਼|ਫ)ੋਟੋ)/i, "image"]
   ];
-  const ML_LETTER = /(?:carta de presentaci[oó]n|carta de apresenta[cç][aã]o|lettre de motivation|\banschreiben\b|surat lamaran|ön yazı|сопроводительное письмо|رسالة تقديم|कवर लेटर|ਕਵਰ ਲੈਟਰ|کور لیٹر|কভার লেটার|求职信|送付状)/i;
-  const ML_WRITE = /(?:^|\s)(?:escribe|escríbeme|redacta|haz|escreva|escreve|faça|[ée]cris|r[ée]dige|fais|schreib|schreibe|erstelle|tulis|tuliskan|buat|yaz|hazırla|напиши|составь|сделай|اكتب|أنشئ)(?=\s)|(?:लिखो|लिखें|बनाओ|ਲਿਖੋ|ਬਣਾਓ|لکھو|لکھیں|بناؤ|লেখো|লিখুন|বানাও|写一封|写封|写份|書いて|作って)|\s(?:yaz|hazırla)\s*[.!]?$/i;
+  const ML_LETTER = /(?:carta de presentaci[oó]n|carta de apresenta[cç][aã]o|lettre de motivation|\banschreiben\b|surat lamaran|ön yazı|сопроводительное письмо|رسالة تقديم|कवर लेटर|ਕਵਰ ਲੈਟਰ|کور لیٹر|কভার লেটার|求职信|求職信|送付状)/i;
+  const ML_WRITE = /(?:^|\s)(?:escribe|escríbeme|redacta|haz|escreva|escreve|faça|[ée]cris|r[ée]dige|fais|schreib|schreibe|erstelle|tulis|tuliskan|buat|yaz|hazırla|напиши|составь|сделай|اكتب|أنشئ)(?=\s)|(?:लिखो|लिखें|बनाओ|ਲਿਖੋ|ਬਣਾਓ|لکھو|لکھیں|بناؤ|লেখো|লিখুন|বানাও|写一封|写封|写份|寫一封|寫封|寫份|書いて|作って)|\s(?:yaz|hazırla)\s*[.!]?$/i;
   const AS_FILE = /^\s*(?:make|create|generate|produce|build|write|draft|prepare|design)\b[^.?!:\n]{2,90}?\s(?:as|in|into)\s+(?:an?\s+)?(pdf|excel|csv|power ?point|word\s+(?:file|doc|document))\b(?:\s+(?:file|sheet|document|format|workbook))?(?=\s*(?:$|[.,;:!?]|for\b|with\b|please\b))/;
   const NOT_FILE = /\b(?:formulas?|macros?|functions?|vba|scripts?|code|python|app|program|pivot|charts?|graphs?|query|steps|tutorial|how to)\b/;
   const CODE_CTX = /\b(?:html|css|js|javascript|react|vue|svelte|button|header|footer|navbar|div|span|class|classname|style|stylesheet|selector|tailwind|bootstrap|component|element|page|website|site|landing|hero|section)\b/;
@@ -589,12 +589,21 @@ ${xref}
       const tool = SLASH[sl[1].toLowerCase()];
       return tool === "chat" ? { tool: "chat" } : { tool, prompt: sl[2].trim(), forced: true };
     }
+    const en = typeof window !== "undefined" && window.kcI18n && window.kcI18n.back ? window.kcI18n.back(t) : null;
+    if (en && en.trim() !== t) {
+      const r = intent(en, o);
+      return r.prompt ? Object.assign({}, r, { prompt: t }) : r;
+    }
+    if (typeof window !== "undefined" && window.kcI18n) for (const [k, tool] of [["Make a PDF: ", "pdf"], ["Create an image of ", "image"]].concat((window.kcLooks ? window.kcLooks.IDEAS : []).map((i) => [i[1], "image"]))) {
+      const w = window.kcI18n.t(k).trim();
+      if (w !== k.trim() && t.length > w.length && t.startsWith(w)) return { tool, prompt: t };
+    }
     const hiLow = t.toLowerCase();
     if (HI_MAKE.test(hiLow)) {
       for (const [re, tool] of HI_NOUN)
         if (re.test(hiLow)) return { tool, prompt: t };
     }
-    const ML_ASK = /(?:saber|entender|aprender|conocer|savoir|comprendre|apprendre|знать|понять|узнать|أعرف|اعرف|أفهم|افهم|知道|了解|明白|bilmek|öğrenmek|ogrenmek|anlamak|tahu|tau|mengerti|جاننا|سمجھنا|জানতে|বুঝতে|wissen|verstehen|lernen|erfahren|知りたい|教えて|ਜਾਣਨਾ|ਸਮਝਣਾ)/i;
+    const ML_ASK = /(?:saber|entender|aprender|conocer|savoir|comprendre|apprendre|знать|понять|узнать|أعرف|اعرف|أفهم|افهم|知道|了解|瞭解|明白|bilmek|öğrenmek|ogrenmek|anlamak|tahu|tau|mengerti|جاننا|سمجھنا|জানতে|বুঝতে|wissen|verstehen|lernen|erfahren|知りたい|教えて|ਜਾਣਨਾ|ਸਮਝਣਾ)/i;
     if (ML_MAKE.test(hiLow) && !ML_ASK.test(hiLow)) {
       for (const [re, tool] of ML_NOUN)
         if (re.test(hiLow) && !(tool === "image" && (o.imageNow || o.hasImage && !/(?:dibuja|desenh|dessine|gambarkan|çiz|ciz|нарисуй|ارسم|আঁকো|画|zeichne|描いて)/i.test(hiLow)))) return { tool, prompt: t };

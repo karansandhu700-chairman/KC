@@ -180,5 +180,165 @@
     "Yes. The app screens come in 15 languages, including Urdu and Arabic."
    ]
   ]
+ },
+ "scam-checker": {
+  "link": "Free scam checker",
+  "open": "do=check",
+  "title": "Is this message a scam? Free scam checker | KC",
+  "desc": "Paste a text, email or link and see the warning signs in plain words, and what to do next. Free, no account needed, in your own language.",
+  "h1": "Got a strange message? Check it before you tap",
+  "lead": "Paste the message or the link. KC shows the warning signs in plain words and tells you what to do next.",
+  "cta": "Check a message free",
+  "b": [
+   "Works with texts, emails, links and screenshots",
+   "The first look happens on your own phone, in a second",
+   "Link addresses are compared with the real ones of 54 companies scammers often copy",
+   "Free, no account needed, in the language you read best"
+  ],
+  "shot": {
+   "src": "../shots/phone-scam.jpg",
+   "alt": "KC showing the warning signs in a fake parcel message",
+   "w": 720,
+   "h": 1370,
+   "note": "A made-up parcel message checked in KC."
+  },
+  "more": [
+   {
+    "h": "How to use it",
+    "ol": [
+     "Copy the message or the link. Don't open it",
+     "Open KC's scam check and paste it, or add a screenshot with +",
+     "Read the warning signs and what to do next"
+    ]
+   },
+   {
+    "h": "What KC looks for",
+    "table": {
+     "head": [
+      "Warning sign",
+      "Example"
+     ],
+     "rows": [
+      [
+       "A link that only looks like a company's address",
+       "paypal-login.example instead of paypal.com"
+      ],
+      [
+       "It asks for a code, a password or bank details",
+       "\"Send us the 6-digit code to unlock your account\""
+      ],
+      [
+       "It wants gift cards, crypto or a money transfer",
+       "\"Pay the fee with a gift card\""
+      ],
+      [
+       "A relative with a new number",
+       "\"Hi Mum, I lost my phone\""
+      ],
+      [
+       "A small payment for a parcel",
+       "\"Pay 1.99 to release your package\""
+      ],
+      [
+       "Easy money",
+       "\"Earn 300 a day liking videos\""
+      ],
+      [
+       "It pushes you to hurry or to keep it secret",
+       "\"Within 24 hours\", \"don't tell anyone\""
+      ]
+     ]
+    }
+   },
+   {
+    "h": "If you already tapped, paid or replied",
+    "p": [
+     "Paid, or gave card or bank details? Call your bank first, on the number on your card. Gave a password? Change it on the real website, and everywhere else you use it. Then stop answering and block the sender.",
+     "In the United States you can forward scam texts to 7726 and report them at ReportFraud.ftc.gov. In other countries, ask your police or consumer office."
+    ]
+   }
+  ],
+  "price": "Free plan: 25 chats a day. Pro is $5 a month or $49 a year.",
+  "faq": [
+   [
+    "Can KC tell me for sure that a message is safe?",
+    "No. KC can find warning signs, but finding none is not proof. If a message asks for money or a code, call the company on the number on its own website."
+   ],
+   [
+    "Does KC open the link?",
+    "No. The first look only reads the address and compares it."
+   ],
+   [
+    "What happens to the message I paste?",
+    "The first look runs on your phone. Then the message goes to KC's AI, which writes the answer. Take out names, card numbers and passwords first."
+   ],
+   [
+    "Is it free?",
+    "Yes. A check counts as one chat, and the free plan has 25 a day."
+   ]
+  ]
+ },
+ "explain-letter": {
+  "link": "Understand a letter",
+  "open": "do=letter",
+  "title": "Explain this letter to me: free, in plain words | KC",
+  "desc": "Take a photo of an official letter or a bill. KC says who sent it, what they want, what to do and by when, in the language you read best.",
+  "h1": "Understand any letter in plain words",
+  "lead": "Take a photo of the letter. KC tells you who sent it, what they want, what to do and by when.",
+  "cta": "Explain a letter free",
+  "b": [
+   "Take a photo, add a PDF or paste the words",
+   "Dates and amounts are copied from the letter, and the last day goes into your calendar with one tap",
+   "Answers in the language you read best",
+   "KC can write your reply, or help you fill in the form that came with it"
+  ],
+  "shot": {
+   "src": "../shots/phone-letter.jpg",
+   "alt": "KC explaining a letter: what to do and the last day to answer",
+   "w": 720,
+   "h": 1370,
+   "note": "A made-up letter explained in KC."
+  },
+  "more": [
+   {
+    "h": "How to use it",
+    "ol": [
+     "Open KC and tap Explain a letter",
+     "Add a photo of the letter with +. Cover names and numbers you don't want to share",
+     "Read what to do, then tap to save the last day in your calendar"
+    ]
+   },
+   {
+    "h": "Good for",
+    "p": [
+     "Bills and reminders, letters from a school, a landlord, an insurer or a government office, and notices in a language you don't read well."
+    ]
+   },
+   {
+    "h": "When to ask a person",
+    "p": [
+     "KC is not a lawyer or a doctor. For a court letter, a visa, a tax demand or anything about your health, use KC to understand the words and then ask someone qualified, before the last day in the letter."
+    ]
+   }
+  ],
+  "price": "Free plan: 25 chats a day. Pro is $5 a month or $49 a year.",
+  "faq": [
+   [
+    "Can KC read handwriting?",
+    "Clear handwriting often works, but not always. Compare names, dates and amounts with the letter itself."
+   ],
+   [
+    "What happens to my photo?",
+    "It goes to KC's AI, which writes the answer. Your chats are saved on your own phone. You can cover private parts before you take the photo."
+   ],
+   [
+    "Which languages work?",
+    "The letter and the answer can be in different languages. KC answers in the language you write in."
+   ],
+   [
+    "Is it free?",
+    "Yes. The free plan has 25 chats a day, and you don't need an account."
+   ]
+  ]
  }
 }

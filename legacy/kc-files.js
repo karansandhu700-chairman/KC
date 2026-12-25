@@ -9,9 +9,9 @@
       return s;
     }
   };
-  const say = (m) => {
+  const say = (m, ...a) => {
     try {
-      toast(tr(m));
+      window.toast(a.length ? window.kcI18n ? window.kcI18n.t(m, ...a) : m.replace(/\{(\d)\}/g, (x, i) => a[i - 1]) : tr(m));
     } catch (_) {
     }
   };
@@ -100,7 +100,7 @@ Speaker notes: ${nt}` : "");
   }
   const AUDIO = /\.(mp3|m4a|wav|ogg|oga|opus|webm|aac|flac|amr|3gp)$/i;
   async function audioText(file) {
-    say("Listening to " + file.name + "\u2026");
+    say("Listening to {1}\u2026", file.name);
     return await transcribe(file, (file.name.split(".").pop() || "m4a").toLowerCase());
   }
   async function looksBinary(file) {
@@ -127,26 +127,27 @@ Speaker notes: ${nt}` : "");
       const ext = (f.name.split(".").pop() || "").toLowerCase();
       try {
         if (/^(xlsx|xlsm)$/.test(ext)) {
-          say("Reading " + f.name + "\u2026");
+          say("Reading {1}\u2026", f.name);
           const t = await xlsxText(f);
-          if (!t.replace(/---[^\n]*---/g, "").trim()) throw new Error("the sheets are empty");
+          if (!t.replace(/---[^\n]*---/g, "").trim()) throw new Error("The sheets are empty.");
           pendingAtt.push({ kind: "doc", name: f.name, text: cap(t) });
         } else if (ext === "pptx") {
-          say("Reading " + f.name + "\u2026");
+          say("Reading {1}\u2026", f.name);
           const t = await pptxText(f);
-          if (!t.replace(/---[^\n]*---/g, "").trim()) throw new Error("the slides have no text (pictures only?)");
+          if (!t.replace(/---[^\n]*---/g, "").trim()) throw new Error("The slides have no text, only pictures.");
           pendingAtt.push({ kind: "doc", name: f.name, text: cap(t) });
         } else if (AUDIO.test(f.name) || /^audio\//.test(f.type)) {
           const t = await audioText(f);
-          if (!t.trim()) throw new Error("no speech heard");
+          if (!t.trim()) throw new Error("No speech heard.");
           pendingAtt.push({ kind: "doc", name: f.name, text: cap("Transcript of the voice recording:\n" + t) });
         } else if (OLD[ext]) {
-          say(`${f.name} is an old ${OLD[ext]} format. Save it as .${ext}x and send it again.`);
+          say("{1} is an old {2} file. Save it as .{3} and send it again.", f.name, OLD[ext], ext + "x");
         } else if (!f.type.startsWith("image/") && !/\.(pdf|docx)$/i.test(f.name) && await looksBinary(f)) {
-          say(`KC can't read ${f.name} yet. Send it as PDF, Word, Excel, PowerPoint, text or a photo.`);
+          say("KC can't read {1} yet. Send it as PDF, Word, Excel, PowerPoint, text or a photo.", f.name);
         } else rest.push(f);
       } catch (e) {
-        say(e.plain ? e.message : `Couldn't read ${f.name}: ${e.message}`);
+        if (e.plain) say(e.message);
+        else say("Couldn't read {1}", f.name + ": " + tr(e.message));
       }
     }
     if (rest.length) return orig(rest);

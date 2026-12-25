@@ -422,7 +422,7 @@ function renderForm(a){
   const sts=field(t("Starter goals (one per line, optional)"),mk("textarea")); sts.style.minHeight="80px"; sts.value=(a.starters||[]).join("\n");
   const row=mk("div","kca-row");
   const sv=mk("button","kca-btn pri",isNew?t("Create agent"):t("Save")); sv.type="button";
-  sv.onclick=()=>{ const name=nm.value.trim(); if(!name){ nm.focus(); return; }
+  sv.onclick=()=>{ const name=nm.value.trim(); if(!name){ nm.focus(); (window.toast||(()=>{}))(t("Give your agent a name first.")); return; }
     const data={name,role:rl.value.trim(),instructions:ins.value.trim(),starters:sts.value.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,6),color:a.color};
     let ag; if(isNew){ ag={id:uid(),created:Date.now(),...data}; st().unshift(ag); } else { ag=st().find(x=>x.id===a.id); Object.assign(ag,data); }
     persist(); renderList(); (window.toast||(()=>{}))(isNew?t("Agent created"):t("Saved")); };

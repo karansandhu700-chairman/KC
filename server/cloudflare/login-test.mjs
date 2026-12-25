@@ -15,7 +15,7 @@ const b64=b=>Buffer.from(b).toString('base64url'), sha=b=>nodeCrypto.createHash(
 const phone=(alg=-7,host='kc-app.pages.dev')=>{ const k=alg===-7?nodeCrypto.generateKeyPairSync('ec',{namedCurve:'P-256'}):nodeCrypto.generateKeyPairSync('rsa',{modulusLength:2048}); let n=0;
   const auth=(flags=5,h=host)=>{ const a=Buffer.alloc(37); sha(h).copy(a); a[32]=flags; a.writeUInt32BE(++n,33); return a; };
   const client=(type,ch,origin)=>Buffer.from(JSON.stringify({type,challenge:b64(ch),origin,crossOrigin:false}));
-  return {id:b64(nodeCrypto.randomBytes(32)),alg,key:b64(k.publicKey.export({type:'spki',format:'der'})),reset(){n=0;},
+  return {id:b64(nodeCrypto.randomBytes(32)),alg,key:b64(k.publicKey.export({type:'spki',format:'der'})),reset(to=0){n=to;},
     add(ch,o={}){ return {id:this.id,alg,key:this.key,client:b64(client(o.type||'webauthn.create',ch,o.origin||'https://'+host)),auth:b64(auth(o.flags,o.host)),device:'Pixel 9'}; },
     sign(ch,o={}){ const a=auth(o.flags,o.host), c=client(o.type||'webauthn.get',ch,o.origin||'https://'+host); return {id:this.id,client:b64(c),auth:b64(a),sig:b64(nodeCrypto.sign('sha256',Buffer.concat([a,sha(c)]),k.privateKey))}; }}; };
 const ask=async()=>(await call({action:'passStart'})).challenge;
@@ -38,6 +38,8 @@ r=await call({action:'passIn',...P.sign(ann)}); ok(!r.ok,'a session is not a que
 r=await call({action:'passIn',...phone().sign(await ask())}); ok(!r.ok&&/isn't linked/.test(r.error),'an unknown phone gets a clear message');
 { const X=phone(); X.id=P.id; r=await call({action:'passIn',...X.sign(await ask())}); ok(!r.ok,"someone else's key with Ann's id: refused"); }
 { P.reset(); r=await call({action:'passIn',...P.sign(await ask())}); ok(!r.ok,'an old copy of the key (counter went back): refused'); }
+{ P.reset(-1); r=await call({action:'passIn',...P.sign(await ask())}); ok(!r.ok,'a counter that suddenly says 0: refused'); }
+{ const Z=phone(); r=await call({action:'passAdd',session:ann,...Z.add(await ask())}); let good=r.ok; for(let i=0;i<2;i++){ Z.reset(-1); r=await call({action:'passIn',...Z.sign(await ask())}); good=good&&r.ok; } r=await call({action:'passDrop',session:ann,id:Z.id}); ok(good&&r.ok,'phones that always say 0 (iPhone, Google) keep working'); }
 r=await call({action:'passAdd',session:'x.y',...phone().add(await ask())}); ok(!r.ok,'adding a phone needs a session');
 r=await call({action:'passAdd',session:ann,...phone().add(await ask(),{type:'webauthn.get'})}); ok(!r.ok,'the wrong kind of statement: refused');
 r=await call({action:'passAdd',session:ann,...phone().add(await ask()),key:b64('rubbish')}); ok(!r.ok,'a key that is not a key: refused');

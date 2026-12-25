@@ -137,7 +137,8 @@ function aiOk(again){
     .then(v=>{ asking=null; if(v) try{ localStorage.setItem(AIK,"1"); }catch(_){} dispatchEvent(new Event("kc-ai-permission")); return !!v; }));
 }
 document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-priv]")){ e.preventDefault(); legal("privacy"); } });
-["routeChat","generateImage","transcribe"].forEach(k=>{ const f=window[k]; if(typeof f!=="function") return;
+window.kcAiOk=aiOk; /* kc-looks.js asks too */
+["routeChat","generateImage","transcribe","editPhoto"].forEach(k=>{ const f=window[k]; if(typeof f!=="function") return;
   window[k]=async function(...a){ if(!await aiOk()) throw new DOMException("Stopped","AbortError"); return f.apply(this,a); }; });
 
 /* ---------- styles ---------- */
