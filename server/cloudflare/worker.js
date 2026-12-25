@@ -27,8 +27,18 @@ const enc = new TextEncoder();
 
 const AUTH_LIMIT = 30;
 const AUTH_WINDOW = 3600e3;
+/* Whose connection this is. One home or phone on IPv6 owns billions of addresses, so only the first half of the address
+   counts: changing the rest gives nobody a fresh free allowance. */
+function ipOf(req) {
+  const ip = (req.headers.get("CF-Connecting-IP") || "unknown").toLowerCase();
+  if (!ip.includes(":")) return ip;
+  if (ip.includes(".")) return ip.slice(ip.lastIndexOf(":") + 1);
+  const [a, b] = ip.split("::"), left = a ? a.split(":") : [], right = b ? b.split(":") : [];
+  const all = b === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+  return all.slice(0, 4).map(x => x.replace(/^0+(?=.)/, "")).join(":") + "::";
+}
 async function ipLimit(req, env) {
-  const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+  const ip = ipOf(req);
   const hour = Math.floor(Date.now() / AUTH_WINDOW);
   const key = "rl:" + ip + ":" + hour;
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS rate_limits (k TEXT PRIMARY KEY, n INTEGER, t INTEGER)").run();
@@ -39,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "40c690fac636";
+const KC_VERSION = "c359271be04b";
 export default {
   /* once a day (wrangler.toml): are KC's AI models still there, and is there a newer one that passes the exam? */
   async scheduled(ev, env, ctx) { ctx.waitUntil(upkeep(env)); },
@@ -782,6 +792,21 @@ async function bump(env, who, day, provider) {
   const r = await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,?,1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1 RETURNING requests").bind(who, day, provider).first();
   return r?.requests || 1;
 }
+/* Free allowances: takes from every counter first and does the work afterwards, so many requests sent at the same moment
+   can't all slip under a limit. list: [[who, limit], ...]. Returns which limit was full (-1: none) and what is left of the first. */
+async function take(env, day, provider, list, n = 1) {
+  const add = env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,?,?,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+excluded.requests RETURNING requests");
+  const got = [];
+  for (const [who, limit] of list) { /* one after the other: someone at their own limit never touches everyone's */
+    const now = (await add.bind(who, day, provider, n).first())?.requests || n; got.push(now);
+    if (now - n >= limit) { await giveBack(env, day, provider, list.slice(0, got.length).map(x => x[0]), n); return { full: got.length - 1, left: 0 }; }
+  }
+  return { full: -1, left: Math.max(0, list[0][1] - got[0]) };
+}
+/* it didn't work out, or cost less than expected */
+async function giveBack(env, day, provider, who, n = 1) {
+  for (const w of who) await env.DB.prepare("UPDATE ai_usage SET requests=MAX(0,requests-?) WHERE email=? AND day=? AND provider=?").bind(n, w, day, provider).run();
+}
 async function sha(s) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 32); }
 function b64url(u8) { let s = ""; u8.forEach(c => s += String.fromCharCode(c)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
 function unb64url(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
@@ -1326,7 +1351,7 @@ async function reportErrors(req, env, corsHeaders) {
   const list = said ? [{ m: "Reported answer: " + String(rp.reason || "no reason given").slice(0, 60) + ": " + said.slice(0, 80), stack: said, src: "model " + String(rp.model || "unknown").slice(0, 100), page: "chat", ua: rp.ua, v: rp.v, first: true }]
     : Array.isArray(q.errors) ? q.errors.slice(0, 10) : [];
   if (!list.length) return out({ ok: true, saved: 0 });
-  const day = new Date().toISOString().slice(0, 10), ipKey = "anon:" + (req.headers.get("CF-Connecting-IP") || "unknown");
+  const day = new Date().toISOString().slice(0, 10), ipKey = "anon:" + ipOf(req);
   /* count and check in one statement: the counter goes up first and the new total comes back */
   if (await bump(env, ipKey, day, "err") > ERR_DAILY_LIMIT) return out({ ok: false, error: "Limit reached" }, 429);
   const cut = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, n);
@@ -1362,7 +1387,7 @@ async function readPage(req, env, corsHeaders) {
   if (pic) { const origin = req.headers.get("Origin") || "", allowed = String(env.ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean); if (allowed.length && !allowed.includes(origin)) return out({ ok: false, error: "Not allowed" }, 403); }
   let u; try { u = new URL(String(q.photo || q.url || "").trim()); } catch { return out({ ok: false, error: "That is not a web address." }, 400); }
   let bad = readTargetOk(u); if (bad) return out({ ok: false, error: bad }, 400);
-  const day = new Date().toISOString().slice(0, 10), ipKey = "anon:" + (req.headers.get("CF-Connecting-IP") || "unknown");
+  const day = new Date().toISOString().slice(0, 10), ipKey = "anon:" + ipOf(req);
   if (await bump(env, ipKey, day, pic ? "readpic" : "read") > (pic ? READ_PIC_LIMIT : READ_DAILY_LIMIT)) return out({ ok: false, error: "Page reading limit reached for today. It resets at midnight UTC." }, 429);
   let res, cur = u;
   for (let hop = 0; hop < 4; hop++) {
@@ -1403,17 +1428,16 @@ async function makeImage(req, env, corsHeaders) {
   let q; try { q = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "Bad request" }, 400); }
   const prompt = String(q.prompt || "").replace(/\s+/g, " ").trim().slice(0, 600);
   if (prompt.length < 3) return out({ ok: false, error: "Describe the photo." }, 400);
-  let who = "anon:" + (req.headers.get("CF-Connecting-IP") || "unknown"), limit = IMG_ANON_LIMIT;
+  let who = "anon:" + ipOf(req), limit = IMG_ANON_LIMIT;
   if (q.session) { try { const u = await session(env, q.session); who = u.email; limit = IMG_USER_LIMIT; } catch (_) {} }
   const day = new Date().toISOString().slice(0, 10);
-  const used = (await env.DB.prepare("SELECT requests FROM ai_usage WHERE email=? AND day=? AND provider='img'").bind(who, day).first())?.requests || 0;
-  if (used >= limit) return out({ ok: false, error: "That's today's " + limit + " free photos. More tomorrow, or send your own photos." }, 429);
+  const mine = await take(env, day, "img", [[who, limit]]), back = () => giveBack(env, day, "img", [who]);
+  if (mine.full >= 0) return out({ ok: false, error: "That's today's " + limit + " free photos. More tomorrow, or send your own photos." }, 429);
   let res;
   try { res = await env.AI.run(IMG_MODEL, { prompt }); }
-  catch (e) { return spentToday(e) ? out({ ok: false, limit: true, shared: true, error: KC_SPENT }, 429) : out({ ok: false, error: "KC's photo maker is busy. Try again in a moment." }, 503); }
-  if (!res || !res.image) return out({ ok: false, error: "No photo came back. Try again." }, 502);
-  await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'img',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(who, day).run();
-  return out({ ok: true, image: "data:image/jpeg;base64," + res.image, left: limit - used - 1 });
+  catch (e) { await back(); return spentToday(e) ? out({ ok: false, limit: true, shared: true, error: KC_SPENT }, 429) : out({ ok: false, error: "KC's photo maker is busy. Try again in a moment." }, 503); }
+  if (!res || !res.image) { await back(); return out({ ok: false, error: "No photo came back. Try again." }, 502); }
+  return out({ ok: true, image: "data:image/jpeg;base64," + res.image, left: mine.left });
 }
 
 /* A person's own photo, drawn in one of KC's looks. FLUX.2 klein 4B on Workers AI (open licence, Apache 2.0): about 110 neurons a
@@ -1443,23 +1467,20 @@ async function drawLook(req, env, corsHeaders) {
   const words = Object.hasOwn(LOOKS, q.look) ? LOOKS[q.look] : "", m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+=*)$/.exec(String(q.photo || "").length > LOOK_CHARS ? "" : String(q.photo || ""));
   if (!words) return out({ ok: false, error: "Bad request" }, 400);
   if (!m) return out({ ok: false, error: "KC can't read that photo. Try another one." }, 400);
-  let who = "anon:" + (req.headers.get("CF-Connecting-IP") || "unknown"), limit = LOOK_ANON;
+  let who = "anon:" + ipOf(req), limit = LOOK_ANON;
   if (q.session) { try { const u = await session(env, q.session); who = u.email; limit = LOOK_USER; } catch (_) {} }
   const now = new Date(), day = now.toISOString().slice(0, 10);
-  const rows = (await env.DB.prepare("SELECT email, requests FROM ai_usage WHERE day=? AND provider='look' AND email IN (?,'all')").bind(day, who).all()).results || [];
-  const used = e => rows.find(r => r.email === e)?.requests || 0;
-  if (used(who) >= limit) return out({ ok: false, limit: true, error: limit === LOOK_ANON ? "That's all your free photo pictures for today. Sign in for more, or come back tomorrow." : "That's all your free photo pictures for today. More tomorrow." }, 429);
-  if (used("all") >= LOOK_ALL) return out({ ok: false, limit: true, error: "Everyone's free photo pictures are used up for today. They come back at midnight UTC." }, 429);
+  const mine = await take(env, day, "look", [[who, limit], ["all", LOOK_ALL]]), back = () => giveBack(env, day, "look", [who, "all"]);
+  if (mine.full === 0) return out({ ok: false, limit: true, error: limit === LOOK_ANON ? "That's all your free photo pictures for today. Sign in for more, or come back tomorrow." : "That's all your free photo pictures for today. More tomorrow." }, 429);
+  if (mine.full === 1) return out({ ok: false, limit: true, error: "Everyone's free photo pictures are used up for today. They come back at midnight UTC." }, 429);
   const [w, h] = LOOK_SIZE[q.shape] || LOOK_SIZE.square, form = new FormData();
   form.append("input_image_0", new Blob([Uint8Array.from(atob(m[2]), c => c.charCodeAt(0))], { type: "image/" + m[1] }), "photo." + m[1]);
   form.append("prompt", words.replace("YEAR", String(now.getUTCFullYear() + (now.getUTCMonth() > 5 ? 1 : 0))) + LOOK_RULES); form.append("width", String(w)); form.append("height", String(h));
   const body = new Response(form); let res;
   try { res = await env.AI.run(LOOK_MODEL, { multipart: { body: body.body, contentType: body.headers.get("content-type") } }); }
-  catch (e) { return spentToday(e) ? out({ ok: false, limit: true, shared: true, error: KC_SPENT }, 429) : out({ ok: false, error: LOOK_BUSY }, 503); }
-  if (!res || !res.image) return out({ ok: false, error: LOOK_BUSY }, 502);
-  const add = env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'look',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1");
-  await env.DB.batch([add.bind(who, day), add.bind("all", day)]);
-  return out({ ok: true, image: "data:image/" + (res.image.startsWith("iVBOR") ? "png" : "jpeg") + ";base64," + res.image, left: limit - used(who) - 1 });
+  catch (e) { await back(); return spentToday(e) ? out({ ok: false, limit: true, shared: true, error: KC_SPENT }, 429) : out({ ok: false, error: LOOK_BUSY }, 503); }
+  if (!res || !res.image) { await back(); return out({ ok: false, error: LOOK_BUSY }, 502); }
+  return out({ ok: true, image: "data:image/" + (res.image.startsWith("iVBOR") ? "png" : "jpeg") + ";base64," + res.image, left: mine.left });
 }
 
 /* Speech to text for Talk mode, dictation and voice recordings. The sound goes in, the words come out, nothing is stored.
@@ -1477,13 +1498,13 @@ async function hear(req, env, corsHeaders) {
   const audio = String(q.audio || "").replace(/^data:[^,]{0,80},/, "");
   if (audio.length > HEAR_CHARS) return out({ ok: false, error: "That recording is too long. KC can hear about 10 minutes at a time." }, 413);
   if (audio.length < 400 || !/^[A-Za-z0-9+/]{100}/.test(audio)) return out({ ok: false, error: "There is no sound in that recording." }, 400);
-  let who = "anon:" + (req.headers.get("CF-Connecting-IP") || "unknown"), limit = HEAR_ANON;
+  let who = "anon:" + ipOf(req), limit = HEAR_ANON;
   if (q.session) { try { const u = await session(env, q.session); who = u.email; limit = HEAR_USER; } catch (_) {} }
   const day = new Date().toISOString().slice(0, 10);
-  const rows = (await env.DB.prepare("SELECT email, requests FROM ai_usage WHERE day=? AND provider='hear' AND email IN (?,'all')").bind(day, who).all()).results || [];
-  const used = e => rows.find(r => r.email === e)?.requests || 0;
-  if (used(who) >= limit) return out({ ok: false, limit: true, error: "That's today's " + limit / 60 + " free minutes of voice. More tomorrow. You can still type." }, 429);
-  if (used("all") >= HEAR_ALL) return out({ ok: false, limit: true, error: "Everyone's free voice minutes are used up for today. They come back at midnight UTC. You can still type." }, 429);
+  /* counted from its size first, corrected to its real length afterwards */
+  const guess = Math.max(1, Math.ceil(audio.length / 11000)), mine = await take(env, day, "hear", [[who, limit], ["all", HEAR_ALL]], guess), back = n => giveBack(env, day, "hear", [who, "all"], n);
+  if (mine.full === 0) return out({ ok: false, limit: true, error: "That's today's " + limit / 60 + " free minutes of voice. More tomorrow. You can still type." }, 429);
+  if (mine.full === 1) return out({ ok: false, limit: true, error: "Everyone's free voice minutes are used up for today. They come back at midnight UTC. You can still type." }, 429);
   const lang = /^[a-z]{2}$/.test(q.lang || "") ? { language: q.lang } : {};
   let res = null;
   for (const model of HEAR_MODELS) {
@@ -1491,14 +1512,13 @@ async function hear(req, env, corsHeaders) {
       res = model.endsWith("turbo") ? await env.AI.run(model, { audio, vad_filter: true, initial_prompt: "KC", ...lang })
         : await env.AI.run(model, { audio: [...Uint8Array.from(atob(audio.slice(0, 1.4e6 - 1.4e6 % 4)), c => c.charCodeAt(0))] });
       if (res) break;
-    } catch (e) { res = null; if (spentToday(e)) return out({ ok: false, limit: true, shared: true, error: KC_SPENT + " You can still type." }, 429); }
+    } catch (e) { res = null; if (spentToday(e)) { await back(guess); return out({ ok: false, limit: true, shared: true, error: KC_SPENT + " You can still type." }, 429); } }
   }
-  if (!res) return out({ ok: false, error: "KC's voice is busy. Try again in a moment." }, 503);
+  if (!res) { await back(guess); return out({ ok: false, error: "KC's voice is busy. Try again in a moment." }, 503); }
   /* an answer without a length is counted from its size, so it is never free */
-  const secs = Math.max(1, Math.ceil(Number(res.transcription_info?.duration) || audio.length / 11000));
-  const add = env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'hear',?,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+excluded.requests");
-  await env.DB.batch([add.bind(who, day, secs), add.bind("all", day, secs)]);
-  return out({ ok: true, text: String(res.text || "").trim(), lang: res.transcription_info?.language || "", left: Math.max(0, limit - used(who) - secs) });
+  const secs = Math.max(1, Math.ceil(Number(res.transcription_info?.duration) || guess));
+  if (secs !== guess) await back(guess - secs);
+  return out({ ok: true, text: String(res.text || "").trim(), lang: res.transcription_info?.language || "", left: Math.max(0, mine.left + guess - secs) });
 }
 
 /* ---------- phone app: Apple sign-in, push tokens, photos ---------- */
@@ -1567,7 +1587,7 @@ async function kcCount(env, who, day, p) {
 const kcUncount = (env, who, day, ctx) => { const p = env.DB.prepare("UPDATE ai_usage SET requests=MAX(0,requests-1) WHERE email=? AND day=? AND provider='kc'").bind(who, day).run(); if (ctx?.waitUntil) ctx.waitUntil(p); return p; };
 async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
-  const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+  const ip = ipOf(req);
   const ipKey = "anon:" + ip;
   const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_ANON);
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
@@ -1618,9 +1638,7 @@ async function aiProxy(req, env, corsHeaders, ctx) {
      so nobody can point the owner's key at another (more expensive) model or another endpoint. The owner sets
      PRO_PROVIDER (openrouter, google, groq, mistral or cerebras), PRO_MODEL and the provider's key. */
   const limit = Math.max(1, Number(env.PRO_DAILY_LIMIT) || 60);
-  const usage = await env.DB.prepare("SELECT requests as total FROM ai_usage WHERE email=? AND day=? AND provider='pro'").bind(u.email, day).first();
-  const used = usage?.total || 0;
-  if (used >= limit) return out({ ok: false, error: `You have used today's ${limit} KC Pro AI answers. KC keeps answering with its free models, and Pro AI resets at midnight UTC.` }, 429);
+  const spent = `You have used today's ${limit} KC Pro AI answers. KC keeps answering with its free models, and Pro AI resets at midnight UTC.`;
   const pname = String(env.PRO_PROVIDER || "openrouter"), provider = AI_PROVIDERS[pname];
   const apiKey = provider && env[provider.envKey];
   if (!provider || !apiKey || !env.PRO_MODEL) return out({ ok: false, error: "KC Pro AI is not switched on yet." }, 503);
@@ -1631,9 +1649,9 @@ async function aiProxy(req, env, corsHeaders, ctx) {
   if (pname === "openrouter") headers["X-Title"] = "KC";
   if (pname === "google") { headers["x-goog-api-key"] = apiKey; delete headers.Authorization; }
   const body = JSON.stringify({ model: env.PRO_MODEL, messages: msgs, stream: q.body?.stream !== false, max_tokens: Math.min(Number(q.body?.max_tokens) || 2000, 4000) });
-  const resp = await fetch(target, { method: "POST", headers, body });
-  if (resp.ok) await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,?,1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1")
-    .bind(u.email, day, "pro").run();
+  if ((await take(env, day, "pro", [[u.email, limit]])).full >= 0) return out({ ok: false, error: spent }, 429); /* each answer costs the owner money: counted before it is asked for */
+  let resp; try { resp = await fetch(target, { method: "POST", headers, body }); } catch (e) { await giveBack(env, day, "pro", [u.email]); throw e; }
+  if (!resp.ok) await giveBack(env, day, "pro", [u.email]);
   /* Stream or return */
   if (q.body?.stream !== false) {
     const outHeaders = { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" };

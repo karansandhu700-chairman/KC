@@ -164,6 +164,7 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
   ok(seen[0].h.Authorization==='Bearer or-key','the owner\'s key stays on the server');
   await ai({session:ann,provider:'pro',body:{messages:[{role:'user',content:'2'}]}}); await ai({session:ann,provider:'pro',body:{messages:[{role:'user',content:'3'}]}});
   r=await ai({session:ann,provider:'pro',body:{messages:[{role:'user',content:'4'}]}}); ok(r.status===429&&/today's 3/.test(r.text),'daily cap on Pro AI answers keeps the owner\'s costs fixed');
+  { db.exec("DELETE FROM ai_usage WHERE provider='pro'"); const quick=globalThis.fetch; globalThis.fetch=async(...x)=>{ await new Promise(f=>setTimeout(f,150)); return quick(...x); }; const n=seen.length, L=await Promise.all(Array.from({length:20},()=>ai({session:ann,provider:'pro',body:{messages:[{role:'user',content:'many'}]}}))); ok(L.filter(x=>x.status===200).length===3&&seen.length-n===3,'20 Pro questions at the same moment: the owner still pays for three'); globalThis.fetch=quick; }
   db.prepare("UPDATE users SET pro_until='2020-01-01' WHERE email='ann@x.com'").run();
   r=await ai({session:ann,provider:'pro',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===403&&/expired/.test(r.text),'an expired Pro gets no paid answers');
   globalThis.fetch=f0;

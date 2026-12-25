@@ -22,3 +22,4 @@ secs=590; await call({audio:A},O,'2.2.2.2'); secs=20; r=await call({audio:A},O,'
 r=await call({audio:A},O,'3.3.3.3'); ok(r.ok,'the limit is per person');
 secs=5900; await call({audio:A},O,'4.4.4.4'); r=await call({audio:A},O,'5.5.5.5'); ok(!r.ok&&r.s===429&&/Everyone/.test(r.error),'one limit for everyone keeps the free AI for questions',r);
 const off={...env}; delete off.AI; r=await call({audio:A},O,'1.1.1.1',off); ok(r.s===503,'clear message when AI is off');
+db.exec("DELETE FROM ai_usage"); { secs=60; const B=Buffer.alloc(825000,7).toString('base64'), n=runs.length, L=await Promise.all(Array.from({length:30},()=>call({audio:B},O,'9.9.9.9'))), sum=db.prepare("SELECT requests FROM ai_usage WHERE email='anon:9.9.9.9'").get().requests; ok(L.filter(x=>x.ok).length<=6&&runs.length-n<=6&&sum===60*L.filter(x=>x.ok).length,'30 recordings at the same moment stay inside the free minutes, and their real length is what counts',[L.filter(x=>x.ok).length,sum]); }
