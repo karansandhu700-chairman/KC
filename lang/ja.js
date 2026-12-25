@@ -16,7 +16,7 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Explain a topic simply":"トピックをわかりやすく説明して",
 "Draft a professional email":"ビジネスメールを書いて",
 "Summarise a PDF":"PDFを要約して",
-"Create an image":"画像を作成して",
+"Create an image":"画像を作る",
 "Write code for a task":"タスク用のコードを書いて",
 "Free models can make mistakes. Check important answers.":"無料モデルは間違えることがあります。重要な回答は確認してください。",
 "Type or speak in any language. KC answers in yours.":"どの言語でも入力・音声入力できます。KCはあなたの言語で答えます。",
