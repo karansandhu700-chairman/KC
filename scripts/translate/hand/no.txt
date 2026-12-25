@@ -201,3 +201,4 @@ Velg språk
 Søk etter språk
 En datamaskin har oversatt de fleste av disse tekstene. Si fra hvis et ord er feil.
 Meld fra om feil ord
+Trykk på Del og deretter på Legg til på Hjem-skjerm

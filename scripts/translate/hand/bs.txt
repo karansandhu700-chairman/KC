@@ -201,3 +201,4 @@ Odaberite jezik
 Pretraži jezike
 Većinu ovih tekstova preveo je računar. Ako je neka riječ pogrešna, javite nam.
 Prijavi pogrešnu riječ
+Dodirnite Podijeli (Share), zatim Dodaj na početni ekran (Add to Home Screen)

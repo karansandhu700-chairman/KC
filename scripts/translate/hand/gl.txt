@@ -201,3 +201,4 @@ Escolle a túa lingua
 Buscar linguas
 Un ordenador traduciu a maioría destes textos. Se unha palabra está mal, dínolo.
 Avisar dunha palabra incorrecta
+Toca Compartir (Share) e despois Engadir á pantalla de inicio (Add to Home Screen)

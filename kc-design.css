@@ -95,6 +95,8 @@ html:root body .kd-card > span{display:block;font-size:14px;font-weight:500;line
 html[dir=rtl] .kd-card > .kd-pic img{object-position:0 100%}
 html[dir=rtl] .kd-card > .kd-pic{right:auto;left:2px}
 html:lang(de) .kd-card > *{hyphens:auto}
+/* Korean breaks lines between words, never inside one */
+html:lang(ko) body{word-break:keep-all;overflow-wrap:anywhere}
 html:root body button.kd-card{cursor:pointer}
 html:root body button.kd-card:active{filter:brightness(.93)}
 html:root body .kd-card:focus-visible{outline:3px solid var(--kd-text)!important;outline-offset:2px}

@@ -201,3 +201,4 @@ Wybierz język
 Szukaj języka
 Większość tych tekstów przetłumaczył komputer. Jeśli jakieś słowo jest błędne, daj nam znać.
 Zgłoś błędne słowo
+Stuknij Udostępnij, a potem Dodaj do ekranu początkowego

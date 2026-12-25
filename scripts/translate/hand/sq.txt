@@ -201,3 +201,4 @@ Zgjidh gjuhën
 Kërko gjuhë
 Shumicën e këtyre teksteve i përktheu një kompjuter. Nëse një fjalë është gabim, na trego.
 Raporto një fjalë të gabuar
+Prekni Ndaj (Share), pastaj Shto në ekranin bazë (Add to Home Screen)

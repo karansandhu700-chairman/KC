@@ -201,3 +201,4 @@ Valitse kieli
 Hae kieliä
 Tietokone käänsi suurimman osan näistä teksteistä. Jos jokin sana on väärin, kerro meille.
 Ilmoita väärästä sanasta
+Napauta Jaa ja sitten Lisää Koti-valikkoon

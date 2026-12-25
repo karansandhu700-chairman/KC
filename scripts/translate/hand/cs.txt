@@ -201,3 +201,4 @@ Vyberte jazyk
 Hledat jazyk
 Většinu těchto textů přeložil počítač. Pokud je některé slovo špatně, dejte nám vědět.
 Nahlásit špatné slovo
+Klepněte na Sdílet a pak na Přidat na plochu

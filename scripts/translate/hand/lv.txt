@@ -201,3 +201,4 @@ Izvēlieties valodu
 Meklēt valodu
 Lielāko daļu šo tekstu tulkoja dators. Ja kāds vārds ir nepareizs, lūdzu, pasakiet mums.
 Ziņot par nepareizu vārdu
+Pieskarieties Kopīgot (Share), tad Pievienot sākuma ekrānam (Add to Home Screen)

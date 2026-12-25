@@ -201,3 +201,4 @@ Vælg dit sprog
 Søg efter sprog
 En computer har oversat de fleste af teksterne. Sig til, hvis et ord er forkert.
 Rapportér et forkert ord
+Tryk på Del og derefter på Føj til hjemmeskærm

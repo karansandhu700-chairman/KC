@@ -201,3 +201,4 @@ Dilinizi seçin
 Dil axtar
 Bu mətnlərin çoxunu kompüter tərcümə edib. Söz səhvdirsə, bizə deyin.
 Səhv sözü bildir
+Paylaş (Share), sonra Əsas ekrana əlavə et (Add to Home Screen) düyməsinə toxunun

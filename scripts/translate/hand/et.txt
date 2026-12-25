@@ -201,3 +201,4 @@ Vali keel
 Otsi keelt
 Enamiku neist tekstidest tõlkis arvuti. Kui mõni sõna on vale, anna meile teada.
 Teata valest sõnast
+Puudutage Jaga (Share), siis Lisa avaekraanile (Add to Home Screen)

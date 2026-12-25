@@ -201,3 +201,4 @@ Tilingizni tanlang
 Til qidirish
 Bu matnlarning ko‘pini kompyuter tarjima qilgan. Biror so‘z noto‘g‘ri bo‘lsa, bizga ayting.
 Noto‘g‘ri so‘z haqida xabar berish
+Ulashish (Share) tugmasini, keyin Bosh ekranga qoʻshish (Add to Home Screen) tugmasini bosing

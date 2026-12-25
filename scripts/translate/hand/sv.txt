@@ -201,3 +201,4 @@ Välj språk
 Sök språk
 En dator har översatt de flesta av de här texterna. Säg gärna till om ett ord är fel.
 Rapportera ett fel ord
+Tryck på Dela och sedan på Lägg till på hemskärmen

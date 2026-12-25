@@ -5,21 +5,33 @@
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 import { phrases, hand } from "./words.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, "..", ".."); const args = process.argv.slice(2), show = args.includes("--show");
+/* hand/fix.json: single texts the model got wrong, corrected by hand: {"ko":{"English":"right text"}} */
+const FIX = JSON.parse(fs.readFileSync(path.join(here, "hand", "fix.json"), "utf8"));
 const LIST = JSON.parse(fs.readFileSync(path.join(here, "list.json"), "utf8")), codes = args.filter(a => !a.startsWith("-"));
 /* the letters each language is written with; the others use Latin letters */
 const S = { ko: "\\uac00-\\ud7af\\u1100-\\u11ff\\u3130-\\u318f", th: "\\u0e00-\\u0e7f", fa: "\\u0600-\\u06ff\\ufb50-\\ufeff", he: "\\u0590-\\u05ff", uk: "\\u0400-\\u04ff", bg: "\\u0400-\\u04ff", sr: "\\u0400-\\u04ff", mk: "\\u0400-\\u04ff", be: "\\u0400-\\u04ff", kk: "\\u0400-\\u04ff", mn: "\\u0400-\\u04ff", ta: "\\u0b80-\\u0bff", te: "\\u0c00-\\u0c7f", kn: "\\u0c80-\\u0cff", ml: "\\u0d00-\\u0d7f", gu: "\\u0a80-\\u0aff", mr: "\\u0900-\\u097f", ne: "\\u0900-\\u097f", el: "\\u0370-\\u03ff\\u1f00-\\u1fff", am: "\\u1200-\\u139f", my: "\\u1000-\\u109f", km: "\\u1780-\\u17ff", si: "\\u0d80-\\u0dff", ka: "\\u10a0-\\u10ff", hy: "\\u0530-\\u058f", lo: "\\u0e80-\\u0eff" };
 const KEEP = /\b(?:KC|PDFs?|API|HTML|CSS|CSV|ZIP|JSON|URL|QR|AI|IP|ID|MB|GB|GitHub|Google|Apple|Excel|PowerPoint|WhatsApp|Revolut|Chrome|Safari|Firefox|iPhone|iPad|Android|Windows|Mac|Pro|Canvas|Groq|OpenAI|Anthropic|Claude|Gemini|Mistral|DeepSeek|OpenRouter|Ollama|Llama|Stripe|YouTube|Instagram|Telegram|Python|JavaScript|MCP|SVG|PNG|JPG|MP3|CV)\b/g;
 const HARD = /\b(?:KC|PDF|API|HTML|CSV|ZIP|GitHub|WhatsApp|Revolut|MCP)\b/g;
 const list = (s, re) => (s.match(re) || []).sort().join("|"), digits = s => (s.replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 0x660).replace(/[\u06f0-\u06f9]/g, c => c.charCodeAt(0) - 0x6f0).replace(/[\u0966-\u096f]/g, c => c.charCodeAt(0) - 0x966).replace(/(\d)[.,\s\u00a0](?=\d{3}\b)/g, "$1").match(/\d+/g) || []).sort().join("|");
+/* two habits of the model that can be put right without guessing: a note in brackets that the English doesn't have, and KC written out in the local alphabet */
+const SPELT = { te: /(?<!\p{L})[కఖ][ెేీి]?\.?\s?[సశ][ిీ]\.?/gu, fa: /(?<!\p{L})ک[یی][\u200c .]?سی\.?/gu, mr: /(?<!\p{L})क[ेै]\.?\s?स[िी]\.?/gu, ne: /(?<!\p{L})क[ेै]\.?\s?स[िी]\.?/gu, gu: /(?<!\p{L})ક[ેૅ]\.?\s?સ[િી]\.?/gu, kn: /(?<!\p{L})ಕ[ೆೇ]\.?\s?ಸ[ಿೀ]\.?/gu, ml: /(?<!\p{L})ക[െേ]\.?\s?സ[ിീ]\.?/gu, ta: /(?<!\p{L})க[ேெ]\.?\s?[சஸ][ிீ]\.?/gu };
+const NUM = { "1": /\b(?:a|an|one|once|single)\b/i, "2": /\b(?:two|twice)\b/i, "3": /\bthree\b/i, "4": /\bfour\b/i, "5": /\bfive\b/i, "6": /\bsix\b/i, "10": /\bten\b/i };
+/* "a minute" may become "1 minute": extra numbers are fine when the English says them in words */
+const sameNumbers = (e, v) => { const a = digits(e).split("|").filter(Boolean), b = digits(v).split("|").filter(Boolean); for (const n of a) { const i = b.indexOf(n); if (i < 0) return false; b.splice(i, 1); } return b.every(n => NUM[n] && NUM[n].test(e)); };
+function repair(code, e, v) {
+  if (/[(（]/.test(v) && !/[(]/.test(e)) v = v.replace(/\s*[(（][^()（）]*[)）]/g, "").replace(/\s+([,.!?:;…،؟।])/g, "$1");
+  if (SPELT[code] && /\bKC\b/.test(e) && !/\bKC\b/.test(v)) v = v.replace(SPELT[code], "KC");
+  return v;
+}
 export function check(code, k, raw) {
-  let v = String(raw || "").trim(), e = k.trim(); if (!v) return ["", "empty"];
-  v = v.replace(/\.\.\.$/, "…"); if (!/["“«„]/.test(e)) v = v.replace(/^["“”«»„']+|["“”«»']+$/g, (m, at) => /['’]/.test(m) && /[a-z]/i.test(v) ? m : ""); /* the model likes to put quotes and full stops */
+  let e = k.trim(), v = repair(code, e, String(raw || "").trim()); if (!v) return ["", "empty"];
+  v = v.replace(/\.\.\.$/, "…"); if (!/["“«„]/.test(e)) v = v.replace(/(\p{L}?)["“”„«»]+(\p{L}?)/gu, (m, x, y) => x && y ? m : x + y); /* the model likes to put quotes and full stops */
   if (!/[.!?:…]$/.test(e)) v = v.replace(/[.。।։።၊။៖]+$/, ""); if (/:$/.test(e) && !/[:：፦]$/.test(v)) v += ":"; if (/…$/.test(e) && !/…$/.test(v)) v += "…"; v = v.trim(); v = v.replace(/[.。।](?=[:：…]$)/, "");
   if (v.includes("\n") && !e.includes("\n")) return [v, "more lines"];
   if (list(e, /\{\d\}/g) !== list(v, /\{\d\}/g)) return [v, "placeholder"];
   if (list(e, /<\/?[a-z][^>]*>/gi) !== list(v, /<\/?[a-z][^>]*>/gi)) return [v, "tag"];
-  if (list(e, /https?:\/\/\S+|\/[a-z]{3,}\b|#[a-z]{3,}/g) !== list(v, /https?:\/\/\S+|\/[a-z]{3,}\b|#[a-z]{3,}/g)) return [v, "link"];
-  if (digits(e) !== digits(v)) return [v, "number"];
+  if (list(e, /https?:\/\/\S+|(?:^|\s)\/[a-z]{3,}\b|#[a-z]{3,}/g) !== list(v, /https?:\/\/\S+|(?:^|\s)\/[a-z]{3,}\b|#[a-z]{3,}/g)) return [v, "link"];
+  if (!sameNumbers(e, v)) return [v, "number"];
   for (const n of new Set(e.match(HARD) || [])) if (!v.includes(n)) return [v, "name " + n];
   if (/[(]/.test(v) && !/[(]/.test(e)) return [v, "note"];
   const letters = v.replace(KEEP, "").replace(/\{\d\}/g, "").match(/\p{L}/gu) || [], words = e.replace(KEEP, "").match(/[A-Za-z]{2,}/g) || [];
@@ -33,7 +45,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const all = phrases(), quick = new Set(JSON.parse(fs.readFileSync(path.join(here, "hand", "words.json"), "utf8")));
   for (const { code } of LIST) { if (codes.length && !codes.includes(code)) continue;
     const H = hand(code), rf = path.join(here, "raw", code + ".json"), raw = fs.existsSync(rf) ? JSON.parse(fs.readFileSync(rf, "utf8")) : {}, out = {}, no = {}; let bad = 0;
-    for (const k of quick) if (H[k]) out[k] = H[k];
+    for (const k of quick) if (H[k]) out[k] = H[k]; Object.assign(out, FIX[code] || {});
     for (const k of all) { if (out[k] || raw[k] == null) continue; const [v, why] = check(code, k, raw[k]); if (why) { bad++; no[why.split(" ")[0]] = (no[why.split(" ")[0]] || 0) + 1; if (show) console.log("  " + why + " | " + k + " | " + v); } else out[k] = v; }
     const body = Object.keys(out).map(k => JSON.stringify(k) + ":" + JSON.stringify(out[k])).join(",\n");
     fs.writeFileSync(path.join(root, "lang", code + ".js"), "/* KC in one more language. The " + Object.keys(H).length + " words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */\nwindow.kcLang=window.kcLang||{};kcLang." + code + "={\n" + body + "\n};\nif(window.kcI18n)kcI18n.ready(\"" + code + "\");\n");

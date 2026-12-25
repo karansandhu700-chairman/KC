@@ -201,3 +201,4 @@ Válassz nyelvet
 Nyelv keresése
 E szövegek többségét számítógép fordította. Ha egy szó hibás, kérjük, szólj nekünk.
 Hibás szó jelentése
+Koppints a Megosztás, majd a Főképernyőhöz adás lehetőségre

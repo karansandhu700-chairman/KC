@@ -201,3 +201,4 @@ Scegli la tua lingua
 Cerca una lingua
 La maggior parte di questi testi è stata tradotta da un computer. Se una parola è sbagliata, diccelo.
 Segnala una parola sbagliata
+Tocca Condividi, poi Aggiungi alla schermata Home

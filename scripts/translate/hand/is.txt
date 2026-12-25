@@ -201,3 +201,4 @@ Veldu tungumál
 Leita að tungumáli
 Tölva þýddi flesta þessa texta. Ef orð er rangt, láttu okkur vita.
 Tilkynna rangt orð
+Ýttu á Deila (Share) og svo á Bæta við heimaskjá (Add to Home Screen)

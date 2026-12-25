@@ -201,3 +201,4 @@ Tria el teu idioma
 Cerca idiomes
 Un ordinador ha traduït la majoria d'aquests textos. Si una paraula està malament, digues-nos-ho.
 Avisa d'una paraula incorrecta
+Toca Compartir i després Afegir a la pantalla d'inici

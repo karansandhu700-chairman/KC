@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.he={
 "New chat":"צ'אט חדש",
 "Search chats":"חיפוש בצ'אטים",
@@ -202,6 +202,7 @@ window.kcLang=window.kcLang||{};kcLang.he={
 "Choose your language":"בחירת שפה",
 "Search languages":"חיפוש שפה",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"מחשב תרגם את רוב הטקסטים האלה. אם מילה שגויה, נשמח שתספרו לנו.",
-"Report a wrong word":"דיווח על מילה שגויה"
+"Report a wrong word":"דיווח על מילה שגויה",
+"Tap Share, then Add to Home Screen":"הקישו על שיתוף ואז על הוספה למסך הבית"
 };
 if(window.kcI18n)kcI18n.ready("he");
