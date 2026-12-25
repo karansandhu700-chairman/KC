@@ -1485,6 +1485,8 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "KC's AI did not answer. It tries again at the next time.":"ИИ KC не ответил. Он попробует снова в следующий раз.",
 "KC's server did not answer. Try again in a moment.":"Сервер KC не ответил. Попробуйте ещё раз чуть позже.",
 "1 job":"1 задание",
-"5 jobs":"5 заданий"
+"5 jobs":"5 заданий",
+"The AI is busy right now":"ИИ сейчас занят",
+"KC agent carries on by itself at {1}, while KC is open.":"Агент KC продолжит сам в {1}, пока KC открыт."
 };
 if(window.kcI18n)kcI18n.ready("ru");

@@ -1485,6 +1485,8 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "KC's AI did not answer. It tries again at the next time.":"A IA do KC não respondeu. Ela tenta de novo na próxima vez.",
 "KC's server did not answer. Try again in a moment.":"O servidor do KC não respondeu. Tente de novo daqui a pouco.",
 "1 job":"1 trabalho",
-"5 jobs":"5 trabalhos"
+"5 jobs":"5 trabalhos",
+"The AI is busy right now":"A IA está ocupada agora",
+"KC agent carries on by itself at {1}, while KC is open.":"O agente KC continua sozinho às {1}, enquanto o KC estiver aberto."
 };
 if(window.kcI18n)kcI18n.ready("pt");

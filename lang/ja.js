@@ -1485,6 +1485,8 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "KC's AI did not answer. It tries again at the next time.":"KCのAIが応答しませんでした。次の時間にもう一度試します。",
 "KC's server did not answer. Try again in a moment.":"KCのサーバーが応答しませんでした。少し待ってからもう一度お試しください。",
 "1 job":"1件",
-"5 jobs":"5件"
+"5 jobs":"5件",
+"The AI is busy right now":"AIが混み合っています",
+"KC agent carries on by itself at {1}, while KC is open.":"KCを開いたままなら、{1}にKCエージェントが自動で続けます。"
 };
 if(window.kcI18n)kcI18n.ready("ja");

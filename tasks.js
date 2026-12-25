@@ -163,7 +163,7 @@ function boot(){
   if(!(window.__keychat&&window.__keychat.ready)) return setTimeout(boot,200);
   setTimeout(nav,300); tick(); setInterval(tick,30000);
   /* a KC agent job that was cut off carries on, and what was done while KC was closed arrives */
-  setTimeout(()=>{ const s=st(); if(s&&((s.chats||[]).some(c=>{ const m=c.kcAgent&&c.msgs[c.msgs.length-1]; return m&&m.agent&&m.agent.status==="running"; })||list().some(t=>t.away)||(s.dropAway||[]).length)) kcAgentLoad().then(A=>A.wake()).catch(()=>{}); },2500);
+  setTimeout(()=>{ const s=st(); if(s&&((s.chats||[]).some(c=>{ const m=c.kcAgent&&c.msgs[c.msgs.length-1]; return m&&m.agent&&/running|waiting/.test(m.agent.status); })||list().some(t=>t.away)||(s.dropAway||[]).length)) kcAgentLoad().then(A=>A.wake()).catch(()=>{}); },2500);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) tick(); });
 }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&el&&!el.hidden&&!document.querySelector(".sheet.show")) close(); });

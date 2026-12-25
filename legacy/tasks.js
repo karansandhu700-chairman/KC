@@ -305,7 +305,7 @@
       const s = st();
       if (s && ((s.chats || []).some((c) => {
         const m = c.kcAgent && c.msgs[c.msgs.length - 1];
-        return m && m.agent && m.agent.status === "running";
+        return m && m.agent && /running|waiting/.test(m.agent.status);
       }) || list().some((t) => t.away) || (s.dropAway || []).length)) kcAgentLoad().then((A) => A.wake()).catch(() => {
       });
     }, 2500);

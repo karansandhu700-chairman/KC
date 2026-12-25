@@ -1911,7 +1911,7 @@ async function routeChat(messages, opts, onToken, signal){
     /* KC's own AI said today's free answers are used: say that plainly, with the one step that helps */
     const kcLimit = bad.find(t => t.p === "kc" && code(t) === 429 && /today/i.test(t.why || "")) || (S.kcLimit && S.kcLimit.until > Date.now() && (/for everyone/i.test(S.kcLimit.why) || kcSession() ? !/account/i.test(S.kcLimit.why) : /account/i.test(S.kcLimit.why)) ? S.kcLimit : null);   /* the limit seen earlier, if it was for the same signed-in or signed-out state */
     /* used up for everybody: an account does not help, the time does */
-    if (kcLimit && /for everyone/i.test(kcLimit.why)) { throw Object.assign(new Error(T3("KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.", kcBack())), { trail, fix: "key", limit: true }); }
+    if (kcLimit && /for everyone/i.test(kcLimit.why)) { throw Object.assign(new Error(T3("KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.", kcBack())), { trail, fix: "key", limit: true, busy: true, again: Math.floor(Date.now() / 864e5 + 1) * 864e5 }); }
     if (kcLimit) throw Object.assign(new Error(String(kcLimit.why).replace(/^429\s*/, "")), { trail, fix: kcSession() ? "" : "signup", limit: true });
     let msg;
     if (!parts.length) msg = "No model answered. Open What was tried below to see what each one said.";
@@ -1919,7 +1919,7 @@ async function routeChat(messages, opts, onToken, signal){
     else msg = joinList(parts).replace(/^./, c => c.toUpperCase()) + ".";
     if (list.every(e => PROVIDERS[e.p]?.phone)) throw Object.assign(new Error("KC's own model didn't answer this time. Try again in a minute. If it keeps happening, close other apps to free memory, or turn off local-only mode so a cloud model can help."),{trail});
     try{ window.kcReportError&&window.kcReportError("Chat failed: "+msg+" | tried: "+trail.map(t=>t.p+"/"+String(t.why||"").slice(0,40)).slice(0,8).join(", "),"routeChat"); }catch(e){}
-    throw Object.assign(new Error(msg),{trail,fix:"key"});
+    throw Object.assign(new Error(msg),{trail,fix:"key",busy:wasBusy||sharedPool.length>0||!parts.length});   /* busy: waiting helps (kc-agent.js tries again by itself) */
   }
 }
 /* The image skill: KCTools.imagePlan turns "a cat" into a prompt image models draw well, and reads the shape and size wanted.

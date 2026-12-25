@@ -533,7 +533,7 @@ html:root body .kagslot .btn{min-height:44px}
 .kagslot li small{display:block;font-size:12px;font-weight:400;color:var(--kd-soft);overflow-wrap:anywhere}
 .kagslot li > span{min-width:0;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:no-preference){.kagslot li.run > i{border-top-color:transparent;animation:kagTurn 1s linear infinite}@keyframes kagTurn{to{transform:rotate(1turn)}}}
-.kag-end.bad p{margin:6px 0;color:var(--kd-soft);font-size:14px;line-height:1.45}.kag-end .btn{margin-top:10px}
+.kag-end.bad p{margin:6px 0;color:var(--kd-soft);font-size:14px;line-height:1.45}.kag-end .btn{margin-top:10px}.kag-two{display:flex;flex-wrap:wrap;gap:8px}
 .kag-how{margin:0 0 14px;border:1px solid var(--kd-line);border-radius:12px;background:var(--kd-plate)}
 .kag-how summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px;cursor:pointer;list-style:none;font-size:14px}
 .kag-how summary::-webkit-details-marker{display:none}

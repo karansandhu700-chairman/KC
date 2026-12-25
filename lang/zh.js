@@ -1485,6 +1485,8 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "KC's AI did not answer. It tries again at the next time.":"KC 的 AI 没有回答。下次到时间会再试。",
 "KC's server did not answer. Try again in a moment.":"KC 的服务器没有响应。请稍后再试。",
 "1 job":"1 项任务",
-"5 jobs":"5 项任务"
+"5 jobs":"5 项任务",
+"The AI is busy right now":"AI 现在很忙",
+"KC agent carries on by itself at {1}, while KC is open.":"只要 KC 开着，KC 智能体会在 {1} 自动继续。"
 };
 if(window.kcI18n)kcI18n.ready("zh");

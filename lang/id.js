@@ -1485,6 +1485,8 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "KC's AI did not answer. It tries again at the next time.":"AI KC tidak menjawab. Ia mencoba lagi pada waktu berikutnya.",
 "KC's server did not answer. Try again in a moment.":"Server KC tidak menjawab. Coba lagi sebentar lagi.",
 "1 job":"1 pekerjaan",
-"5 jobs":"5 pekerjaan"
+"5 jobs":"5 pekerjaan",
+"The AI is busy right now":"AI sedang sibuk",
+"KC agent carries on by itself at {1}, while KC is open.":"Agen KC melanjutkan sendiri pukul {1}, selama KC terbuka."
 };
 if(window.kcI18n)kcI18n.ready("id");

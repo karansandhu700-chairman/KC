@@ -1550,6 +1550,8 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "KC's AI did not answer. It tries again at the next time.":"لم يُجب ذكاء KC الاصطناعي. سيحاول مجددًا في الموعد القادم.",
 "KC's server did not answer. Try again in a moment.":"لم يُجب خادم KC. حاول مرة أخرى بعد قليل.",
 "1 job":"مهمة واحدة",
-"5 jobs":"5 مهام"
+"5 jobs":"5 مهام",
+"The AI is busy right now":"الذكاء الاصطناعي مشغول الآن",
+"KC agent carries on by itself at {1}, while KC is open.":"سيتابع وكيل KC العمل تلقائيًا الساعة {1} ما دام KC مفتوحًا."
 };
 if(window.kcI18n)kcI18n.ready("ar");

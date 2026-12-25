@@ -1485,6 +1485,8 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "KC's AI did not answer. It tries again at the next time.":"KC 的 AI 沒有回答。下次到時間會再試。",
 "KC's server did not answer. Try again in a moment.":"KC 的伺服器沒有響應。請稍後再試。",
 "1 job":"1 項任務",
-"5 jobs":"5 項任務"
+"5 jobs":"5 項任務",
+"The AI is busy right now":"AI 現在很忙",
+"KC agent carries on by itself at {1}, while KC is open.":"只要 KC 開著，KC 智慧體會在 {1} 自動繼續。"
 };
 if(window.kcI18n)kcI18n.ready("zht");

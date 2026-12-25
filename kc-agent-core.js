@@ -218,7 +218,7 @@
     const t0 = Date.now(), room = h.room || 13000, stop = () => { if (signal && signal.aborted) throw Object.assign(new Error("stopped"), { stopped: true }); };
     const tell = () => { try { h.changed(job); } catch (_) { /* the screen is not the job */ } };
     const ask = async (user, o) => { stop(); if (job.calls >= LIMIT.calls) throw Object.assign(new Error("This job needed too many steps."), { spent: true }); job.calls++;
-      const r = await h.ask([{ role: "system", content: o && o.bare ? "You reply with exactly what is asked for and nothing else." : system(job, h) }, { role: "user", content: user }], o || {}); stop(); if (r && r.meta) job.meta = r.meta;
+      const r = await h.ask([{ role: "system", content: o && o.bare ? "You reply with exactly what is asked for and nothing else." : system(job, h) }, { role: "user", content: user }], o || {}).catch(e => { job.calls--; throw e; }); stop(); if (r && r.meta) job.meta = r.meta;
       return String((r && r.text) || "").replace(/<details class="thinking-block">[\s\S]*?<\/details>\s*/g, "").trim(); };
     const note = (from, text, urls) => { job.notes.push({ from: line(from, 160), text: cut(text, 9000) }); for (const u of urls || []) if (!job.seen.includes(u)) job.seen.push(u); if (job.notes.length > 10) job.notes.splice(Math.max(0, job.notes.findIndex(n => !n.keep)), 1); };
     const search = async q => { const r = await h.search(line(q, 300), signal); stop(); if (!r || !r.length) { note("search: " + q, "Nothing was found. Say so if it matters; do not fill the gap from memory."); return 0; }
@@ -286,7 +286,7 @@
       if (taught && (job.before || (wrongAtFirst != null && job.open < wrongAtFirst))) { const l = learn(h.mind, taught.l, taught.from || job.title, job.before ? "you" : "check"); if (l) job.learned = { id: l.id, when: l.when, do: l.do }; }
       remember(h.mind, job);
     } catch (e) {
-      if (e.stopped || (signal && signal.aborted)) job.status = "stopped"; else { job.status = "failed"; job.error = String((e && e.message) || e).slice(0, 300); job.fix = e && e.fix; }
+      if (e.stopped || (signal && signal.aborted)) job.status = "stopped"; else { job.status = "failed"; job.error = String((e && e.message) || e).slice(0, 300); job.fix = e && e.fix; job.busy = !!(e && e.busy); job.again = (e && e.again) || 0; }
     }
     job.ms += Date.now() - t0; if (job.status === "done" || job.status === "partly") { job.sources = job.seen.slice(0, 200).filter(u => job.steps.some(s => s.out && s.out.includes(u))).slice(0, 12); job.notes = []; }
     tell(); return job;

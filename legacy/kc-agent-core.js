@@ -300,7 +300,10 @@
       stop();
       if (job.calls >= LIMIT.calls) throw Object.assign(new Error("This job needed too many steps."), { spent: true });
       job.calls++;
-      const r = await h.ask([{ role: "system", content: o && o.bare ? "You reply with exactly what is asked for and nothing else." : system(job, h) }, { role: "user", content: user }], o || {});
+      const r = await h.ask([{ role: "system", content: o && o.bare ? "You reply with exactly what is asked for and nothing else." : system(job, h) }, { role: "user", content: user }], o || {}).catch((e) => {
+        job.calls--;
+        throw e;
+      });
       stop();
       if (r && r.meta) job.meta = r.meta;
       return String(r && r.text || "").replace(/<details class="thinking-block">[\s\S]*?<\/details>\s*/g, "").trim();
@@ -491,6 +494,8 @@
         job.status = "failed";
         job.error = String(e && e.message || e).slice(0, 300);
         job.fix = e && e.fix;
+        job.busy = !!(e && e.busy);
+        job.again = e && e.again || 0;
       }
     }
     job.ms += Date.now() - t0;

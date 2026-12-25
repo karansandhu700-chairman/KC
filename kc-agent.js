@@ -50,6 +50,7 @@
     if (Object.keys(RUN).length >= 2) { toast(T("Two jobs are already running. Wait for one to finish.")); return Promise.resolve(null); }
     if (!o.free && window.kcPlan && !kcPlan.useOrWall("chat", COST)) return Promise.resolve(null);
     let c = o.chat; if (!c) { c = { id: uid(), title: (o.title || say).slice(0, 48), msgs: [], updated: Date.now(), kcAgent: true }; if (o.agentId) c.agentId = o.agentId; if (o.task) c.task = o.task; S.chats.unshift(c); }
+    const old = jobOf(c); if (old && old.agent.status === "waiting") stop(old.agent.id);
     c.kcAgent = true; if (!o.quiet) S.cur = c.id;
     const last = [...c.msgs].reverse().find(m => m.agent && (m.agent.status === "done" || m.agent.status === "partly"));
     const job = K.start(say, { files: o.files, name: o.name, role: o.role, plan: o.plan, before: last ? { goal: last.agent.goal, text: K.all(last.agent) } : null });
@@ -57,21 +58,31 @@
     return go(c, m);
   }
   async function go(c, m) {
-    const job = m.agent, ctl = new AbortController(); if (RUN[job.id]) return m; RUN[job.id] = ctl; job.status = "running"; let kept = 0;
+    const job = m.agent, ctl = new AbortController(); if (RUN[job.id]) return m; RUN[job.id] = ctl; job.status = "running"; job.error = ""; let kept = 0;
     try { keepAwake(true); } catch (_) { /* old phones */ }
     const beat = setInterval(() => { job.beat = Date.now(); }, 20000);
     await K.run(job, hands(job, ctl.signal, j => { j.beat = Date.now(); if (Date.now() - kept > 1500) { kept = Date.now(); save(); } paint(m); }), ctl.signal);
     clearInterval(beat); delete RUN[job.id]; if (!Object.keys(RUN).length && typeof busy !== "undefined" && !busy) try { keepAwake(false); } catch (_) { /* old phones */ }
     finish(c, m); return m;
   }
+  /* The AI is busy: the job waits and carries on by itself, with every finished step kept. After four tries without any progress it gives up and says so. */
+  const WAITS = [1, 3, 10, 30], timers = {};
+  function rest(c, m) {
+    const j = m.agent; if (!j.busy || jobOf(c) !== m) return false; if (j.calls > (j.reached || 0)) { j.reached = j.calls; j.tries = 0; } if ((j.tries || 0) >= WAITS.length) return false;
+    j.next_at = Math.max(j.again ? j.again + Math.random() * 3e5 : 0, Date.now() + WAITS[j.tries || 0] * 6e4); j.tries = (j.tries || 0) + 1; j.status = "waiting"; arm(j); return true;
+  }
+  function arm(j) { clearTimeout(timers[j.id]); timers[j.id] = setTimeout(() => { const f = find(j.id); if (f && f.m.agent.status === "waiting" && jobOf(f.c) === f.m) go(f.c, f.m); }, Math.max(300, j.next_at - Date.now())); }
+  const clock = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   function finish(c, m) {
-    const job = m.agent, ready = job.status === "done" || job.status === "partly";
+    const job = m.agent, ready = job.status === "done" || job.status === "partly", t = c.task && autos().find(x => x.id === c.task); delete job.beat;
+    if (job.status === "failed" && rest(c, m)) { m.content = ""; c.updated = Date.now(); save(); try { renderAll(); } catch (_) { /* not on screen */ } if (page && !page.hidden) home(); return; }
+    if (ready && t) { t.lastOk = true; t.lastErr = ""; }
     m.content = ready ? K.main(job) || job.steps.filter(s => K.shown(s) && s.out && (s.make === "email" || s.make === "message")).map(s => s.out).join("\n\n") || T("Your work is ready below.") : "";
-    m.meta = job.meta && { provider: job.meta.provider, model: job.meta.model, p: job.meta.p, ms: job.ms }; delete job.meta; delete job.beat;
-    if (!ready && window.kcPlan && job.calls < 2) try { kcPlan.giveBack("chat", COST); } catch (_) { /* nothing to give back */ }
+    m.meta = job.meta && { provider: job.meta.provider, model: job.meta.model, p: job.meta.p, ms: job.ms }; delete job.meta;
+    if (!ready && window.kcPlan && job.calls < 1) try { kcPlan.giveBack("chat", COST); } catch (_) { /* nothing to give back */ }
     c.updated = Date.now(); save(); try { renderAll(); } catch (_) { /* not on screen */ } if (page && !page.hidden) home();
   }
-  function stop(id) { if (RUN[id]) RUN[id].abort(); }
+  function stop(id) { if (RUN[id]) return RUN[id].abort(); const f = find(id); if (f && f.m.agent.status === "waiting") { clearTimeout(timers[id]); f.m.agent.status = "stopped"; f.m.agent.error = ""; finish(f.c, f.m); } }
   /* the next message in an agent's chat: a change to the work, or the next goal. The engine sees the earlier result. */
   function follow(c, text, files) { const box = $("#input"); if (box && asks != null) { box.placeholder = asks; asks = null; } if (running(c)) { toast(T("KC agent is still working on the last job.")); return true; } const a = window.KCAgents && KCAgents.agentOf && KCAgents.agentOf(c); start(text, { chat: c, files, name: a && a.name, role: a && a.instructions }); return true; }
 
@@ -83,6 +94,7 @@
     const live = job.status === "running" && RUN[job.id], ready = job.status === "done" || job.status === "partly";
     if (live) { const words = T(PHASE[job.phase] || "Making a plan"), cur = job.steps.find(s => s.state === "run");
       return `<div class="kag-now">${window.kcDesign ? kcDesign.thinking(words, cur ? TOOL[cur.use] : job.phase === "check" ? "searching" : "solving") : E(words)}<button class="btn ghost" data-kag="stop" type="button">${E(T("Stop"))}</button></div>${job.steps.length ? `<ol>${job.steps.map(s => stepRow(s, true)).join("")}</ol>` : ""}`; }
+    if (job.status === "waiting") return `<div class="kag-end bad"><b>${E(T("The AI is busy right now"))}</b><p>${E(T("KC agent carries on by itself at {1}, while KC is open.", clock(job.next_at)))}</p>${job.steps.length ? `<ol>${job.steps.map(s => stepRow(s)).join("")}</ol>` : ""}<div class="kag-two"><button class="btn" data-kag="go" type="button">${E(T("Try again"))}</button><button class="btn ghost" data-kag="stop" type="button">${E(T("Stop"))}</button></div></div>`;
     if (!ready) return `<div class="kag-end bad"><b>${E(T(job.status === "failed" ? "This did not work" : "Stopped"))}</b>${job.error ? `<p>${E(T(job.error))}</p>` : ""}${job.steps.length ? `<ol>${job.steps.map(s => stepRow(s)).join("")}</ol>` : ""}<button class="btn" data-kag="go" type="button">${E(T(job.steps.some(s => s.state === "done") ? "Carry on" : "Try again"))}</button></div>`;
     const good = job.checks.filter(c => c && c.ok).length;
     return `<details class="kag-how ${job.status}"><summary><i>${svg(job.status === "done" ? "ok" : "no")}</i><b>${E(T(job.status === "partly" ? "Not everything is right yet" : job.checked ? "Done and checked" : "Done, but not checked a second time"))}</b><small>${job.checked ? good + "/" + job.done.length : ""}</small></summary>
@@ -151,7 +163,7 @@
       `<label for="kagGoal">${E(T("What should it get done?"))}</label><textarea id="kagGoal" maxlength="6000" rows="3" placeholder="${E(T("For example: a price list as PDF, and the email that offers it"))}"></textarea>
       <div class="row"><button class="b2 main" data-a="begin" type="button">${E(T("Start the job"))}</button><button class="b2" data-a="repeat" type="button">${E(T("Repeat by itself"))}</button></div>
       <p class="note">${E(T("It never sends, pays or deletes anything. That part is always your tap."))}${free() ? " " + E(T("One job uses 5 of your free messages.")) : ""}</p>
-      ${L.length ? `<h3>${E(T("Last jobs"))}</h3>${L.map(({ c, j }) => `<button class="tk open" data-chat="${E(c.id)}" type="button"><b><bdi>${E(j.title)}</bdi></b><small>${E(T(RUN[j.id] ? PHASE[j.phase] || "Making a plan" : j.status === "done" ? (j.checked ? "Done and checked" : "Done, but not checked a second time") : j.status === "partly" ? "Not everything is right yet" : j.status === "failed" ? "This did not work" : "Stopped"))}</small></button>`).join("")}`
+      ${L.length ? `<h3>${E(T("Last jobs"))}</h3>${L.map(({ c, j }) => `<button class="tk open" data-chat="${E(c.id)}" type="button"><b><bdi>${E(j.title)}</bdi></b><small>${E(T(RUN[j.id] ? PHASE[j.phase] || "Making a plan" : j.status === "done" ? (j.checked ? "Done and checked" : "Done, but not checked a second time") : j.status === "partly" ? "Not everything is right yet" : j.status === "waiting" ? "The AI is busy right now" : j.status === "failed" ? "This did not work" : "Stopped"))}</small></button>`).join("")}`
         : `<div class="kag-try">${STARTERS.map(s => `<button class="b2" data-say="${E(s)}" type="button">${E(T(s))}</button>`).join("")}</div>`}
       ${A.length ? `<h3>${E(T("Runs by itself"))}</h3>${A.map(t => `<div class="tk"><b><bdi>${E(t.title)}</bdi></b><small>${E(T("Next: ") + new Date(t.next).toLocaleString())}${t.away ? " · " + E(T("Also when KC is closed")) : ""}${t.on ? "" : " · " + E(T("paused"))}</small>${t.lastErr && !t.lastOk ? `<small class="bad">${E(T(t.lastErr))}</small>` : ""}<div class="row">${t.lastChat ? `<button class="b2" data-chat="${E(t.lastChat)}" type="button">${E(T("See result"))}</button>` : ""}<button class="b2 danger" data-off="${E(t.id)}" type="button">${E(T("Delete"))}</button></div></div>`).join("")}` : ""}
       <h3>${E(T("What it has learned"))}</h3>${R.jobs >= 3 ? `<p class="kag-rec">${E(T("Right at the first check: {1} of the last {2} jobs", R.first, R.jobs))}</p>` : ""}
@@ -202,7 +214,7 @@
   /* one repeated job, started by tasks.js at its time */
   async function runTask(t) {
     const m = await start(t.prompt, { quiet: true, free: true, task: t.id, title: "⏰ " + t.title, plan: t.plan }); if (!m) throw new Error(T("Two jobs are already running. Wait for one to finish."));
-    const j = m.agent, f = find(j.id); t.lastChat = f && f.c.id; if (j.status === "failed" || j.status === "stopped") throw new Error(j.error || T("Stopped"));
+    const j = m.agent, f = find(j.id); t.lastChat = f && f.c.id; if (j.status === "waiting") throw new Error(T("KC agent carries on by itself at {1}, while KC is open.", clock(j.next_at))); if (j.status === "failed" || j.status === "stopped") throw new Error(j.error || T("Stopped"));
     if (j.status === "done" && !t.plan) t.plan = { title: j.title, done: j.done, assumed: j.assumed, steps: j.steps.map(s => ({ do: s.do, use: s.use, make: s.make, q: s.q })) };
     return K.all(j);
   }
@@ -222,11 +234,12 @@
   /* KC was closed in the middle of a job: it carries on by itself, at most twice, when nobody else is working on it */
   function wake() {
     inbox().catch(() => {}); const day = Date.now() - 864e5;
+    for (const c of S.chats) { const w = jobOf(c); if (w && w.agent.status === "waiting" && !RUN[w.agent.id]) { if (w.agent.at < day - 864e5) stop(w.agent.id); else arm(w.agent); } }
     for (const c of S.chats) { const m = jobOf(c); if (!m || m.agent.status !== "running" || RUN[m.agent.id]) continue; const j = m.agent; if (Date.now() - (j.beat || 0) < 60000) { setTimeout(wake, 65000); continue; }
       if (j.at < day || (j.woke || 0) >= 2 || Object.keys(RUN).length) { j.status = "stopped"; paint(m); continue; } j.woke = (j.woke || 0) + 1; go(c, m); }
   }
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-kag]"); if (b) { e.preventDefault(); e.stopPropagation(); tap(b); } }, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && page && !page.hidden && !document.querySelector(".sheet.show")) close(); });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) inbox().catch(() => {}); });
-  window.kcAgent = { open, close, start, follow, running, fill, runTask, inbox, wake, stop, calc, home, repeat, core: K, away };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { inbox().catch(() => {}); for (const id in timers) { const f = find(id); if (f && f.m.agent.status === "waiting") arm(f.m.agent); } } });   /* a sleeping phone stops the clock */
+  window.kcAgent = { open, close, start, follow, running, fill, runTask, inbox, wake, stop, calc, home, repeat, core: K, away, waits: WAITS };
 })();

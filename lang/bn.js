@@ -1485,6 +1485,8 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "KC's AI did not answer. It tries again at the next time.":"KC-র AI উত্তর দেয়নি। পরের বার আবার চেষ্টা করবে।",
 "KC's server did not answer. Try again in a moment.":"KC-র সার্ভার উত্তর দেয়নি। একটু পরে আবার চেষ্টা করুন।",
 "1 job":"১টি কাজ",
-"5 jobs":"৫টি কাজ"
+"5 jobs":"৫টি কাজ",
+"The AI is busy right now":"AI এখন ব্যস্ত",
+"KC agent carries on by itself at {1}, while KC is open.":"KC খোলা থাকলে KC এজেন্ট {1}-এ নিজে থেকে কাজ চালিয়ে যাবে।"
 };
 if(window.kcI18n)kcI18n.ready("bn");

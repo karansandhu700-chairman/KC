@@ -1485,6 +1485,8 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "KC's AI did not answer. It tries again at the next time.":"KC'nin yapay zekâsı yanıt vermedi. Bir sonraki sefere yeniden dener.",
 "KC's server did not answer. Try again in a moment.":"KC'nin sunucusu yanıt vermedi. Birazdan yeniden dene.",
 "1 job":"1 iş",
-"5 jobs":"5 iş"
+"5 jobs":"5 iş",
+"The AI is busy right now":"Yapay zekâ şu anda meşgul",
+"KC agent carries on by itself at {1}, while KC is open.":"KC ajanı, KC açıkken saat {1} itibarıyla kendiliğinden devam eder."
 };
 if(window.kcI18n)kcI18n.ready("tr");

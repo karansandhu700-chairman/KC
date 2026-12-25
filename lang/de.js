@@ -1485,6 +1485,8 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "KC's AI did not answer. It tries again at the next time.":"Die KI von KC hat nicht geantwortet. Beim nächsten Mal versucht sie es wieder.",
 "KC's server did not answer. Try again in a moment.":"Der KC-Server hat nicht geantwortet. Versuche es gleich noch einmal.",
 "1 job":"1 Auftrag",
-"5 jobs":"5 Aufträge"
+"5 jobs":"5 Aufträge",
+"The AI is busy right now":"Die KI ist gerade ausgelastet",
+"KC agent carries on by itself at {1}, while KC is open.":"Der KC-Agent macht um {1} von selbst weiter, solange KC offen ist."
 };
 if(window.kcI18n)kcI18n.ready("de");

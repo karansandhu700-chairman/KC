@@ -6728,7 +6728,7 @@ async function routeChat(messages, opts, onToken, signal) {
     if (wasBusy) parts.push("some models were busy");
     const kcLimit = bad.find((t) => t.p === "kc" && code(t) === 429 && /today/i.test(t.why || "")) || (S.kcLimit && S.kcLimit.until > Date.now() && (/for everyone/i.test(S.kcLimit.why) || kcSession() ? !/account/i.test(S.kcLimit.why) : /account/i.test(S.kcLimit.why)) ? S.kcLimit : null);
     if (kcLimit && /for everyone/i.test(kcLimit.why)) {
-      throw Object.assign(new Error(T3("KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.", kcBack())), { trail, fix: "key", limit: true });
+      throw Object.assign(new Error(T3("KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.", kcBack())), { trail, fix: "key", limit: true, busy: true, again: Math.floor(Date.now() / 864e5 + 1) * 864e5 });
     }
     if (kcLimit) throw Object.assign(new Error(String(kcLimit.why).replace(/^429\s*/, "")), { trail, fix: kcSession() ? "" : "signup", limit: true });
     let msg;
@@ -6743,7 +6743,7 @@ async function routeChat(messages, opts, onToken, signal) {
       window.kcReportError && window.kcReportError("Chat failed: " + msg + " | tried: " + trail.map((t) => t.p + "/" + String(t.why || "").slice(0, 40)).slice(0, 8).join(", "), "routeChat");
     } catch (e) {
     }
-    throw Object.assign(new Error(msg), { trail, fix: "key" });
+    throw Object.assign(new Error(msg), { trail, fix: "key", busy: wasBusy || sharedPool.length > 0 || !parts.length });
   }
 }
 async function imagePrompt(said, plan, signal) {
