@@ -1211,6 +1211,7 @@ window.kcLang=window.kcLang||{};kcLang.fr={
 "A computer translated most of these texts. If a word is wrong, please tell us.":"Un ordinateur a traduit la plupart de ces textes. Si un mot est faux, dites-le-nous.",
 "Report a wrong word":"Signaler un mot incorrect",
 "Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"Votre langue n'est pas dans la liste ? Écrivez quand même à KC dans votre langue : il répond dans toutes les langues, et votre navigateur peut traduire les boutons.",
-"Which word is wrong, and what should it say?":"Quel mot est faux, et que faudrait-il écrire ?"
+"Which word is wrong, and what should it say?":"Quel mot est faux, et que faudrait-il écrire ?",
+"Licences and thanks":"Licences et remerciements"
 };
 if(window.kcI18n)kcI18n.ready("fr");

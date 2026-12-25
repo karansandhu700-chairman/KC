@@ -1211,6 +1211,7 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "A computer translated most of these texts. If a word is wrong, please tell us.":"Die meisten dieser Texte hat ein Computer übersetzt. Wenn ein Wort falsch ist, sag es uns bitte.",
 "Report a wrong word":"Falsches Wort melden",
 "Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"Deine Sprache fehlt? Schreib KC trotzdem in ihr: KC antwortet in jeder Sprache, und dein Browser kann die Knöpfe übersetzen.",
-"Which word is wrong, and what should it say?":"Welches Wort ist falsch, und wie heißt es richtig?"
+"Which word is wrong, and what should it say?":"Welches Wort ist falsch, und wie heißt es richtig?",
+"Licences and thanks":"Lizenzen und Dank"
 };
 if(window.kcI18n)kcI18n.ready("de");

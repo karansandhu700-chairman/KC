@@ -1,5 +1,5 @@
 {
-  "updated": "23 December 2026",
+  "updated": "25 December 2026",
   "operator": "Karandeep Singh Sandhu",
   "contact": "karansandhu700@gmail.com",
   "privacy": {
@@ -17,6 +17,10 @@
       [
         "How answers are made",
         "To answer you, the text of your message, and any photo or file you attach, is sent to the AI model that writes the answer. That is KC's own server (which uses Cloudflare Workers AI) or one of the AI providers KC uses, such as Groq, OpenRouter, Google Gemini, OVHcloud, Mistral, Pollinations and LLM7, or a provider you add with your own key. Puter is used only if you choose to sign in to Puter. Each provider handles that data under its own privacy policy. In the Private profile and local-only mode your messages stay on your device. The phone app asks for your permission before the first message is sent. You can take it back any time in Settings, under AI permission."
+      ],
+      [
+        "Your voice",
+        "When you talk to KC, dictate or record a voice note, the recording is sent to KC's own server, which uses Cloudflare Workers AI to turn it into words. KC does not keep the recording or the words on its server; it only counts the seconds, for the daily free minutes. If you added your own key for a provider that can hear, such as Groq, the recording goes to that provider instead. The microphone is on only while you are recording or talking. In the Private profile recordings are not sent anywhere. Answers are read aloud by your phone's or browser's own voice."
       ],
       [
         "Web search",

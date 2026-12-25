@@ -1211,6 +1211,7 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "A computer translated most of these texts. If a word is wrong, please tell us.":"Bu metinlerin çoğunu bir bilgisayar çevirdi. Yanlış bir kelime varsa lütfen bize söyle.",
 "Report a wrong word":"Yanlış kelimeyi bildir",
 "Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"Dilin listede yok mu? KC'ye yine de o dilde yaz: her dilde cevap verir, tarayıcın da düğmeleri çevirebilir.",
-"Which word is wrong, and what should it say?":"Hangi kelime yanlış, doğrusu ne olmalı?"
+"Which word is wrong, and what should it say?":"Hangi kelime yanlış, doğrusu ne olmalı?",
+"Licences and thanks":"Lisanslar ve teşekkürler"
 };
 if(window.kcI18n)kcI18n.ready("tr");

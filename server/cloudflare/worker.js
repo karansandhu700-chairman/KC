@@ -39,7 +39,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "63d1ac1f5d16";
+const KC_VERSION = "7aac86cd615e";
 export default {
   /* once a day (wrangler.toml): are KC's AI models still there, and is there a newer one that passes the exam? */
   async scheduled(ev, env, ctx) { ctx.waitUntil(upkeep(env)); },
@@ -973,7 +973,9 @@ const KC_MAIN_MODEL = "@cf/google/gemma-4-26b-a4b-it";
    10 seconds and repaired 5 of 5 broken ones; glm-4.7-flash, made for coding, took 40 to 53 seconds and left broken files. */
 const KC_CODE_MODEL = "@cf/openai/gpt-oss-20b"; /* thinks a few seconds before it writes. It cannot see photos */
 const KC_CODE_SPARE = "@cf/zai-org/glm-4.7-flash"; /* writes for Code when the first one is down */
-const KC_BACKUP_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"; /* takes over when the main model crawls or fails */
+/* Apache 2.0, reads photos. It replaced Llama 4 Scout, whose rules give no rights to people and companies in the European Union. */
+const KC_BACKUP_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"; /* takes over when the main model crawls or fails */
+const kcBarred = name => /\/llama-4/i.test(name);   /* never used, whoever or whatever picks it */
 const KC_SPARE_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";   /* answers when both of them fail */
 /* Seconds until the daily limits reset (midnight UTC), sent as Retry-After so the app stops asking until then. */
 const untilMidnight = () => { const n = new Date(); return Math.max(60, Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n) / 1000)); };
@@ -1148,12 +1150,13 @@ const KC_LEAVING = 21 * 864e5, KC_EXAMS = 3, KC_TRY_AGAIN = 30 * 864e5;
 let teamKept = null, teamAt = 0;
 const stateGet = async (env, k) => { try { const r = await env.DB.prepare("SELECT v FROM kc_state WHERE k=?").bind(k).first(); return r ? JSON.parse(r.v) : null; } catch (_) { return null; } };
 const statePut = async (env, k, v) => { await env.DB.prepare("CREATE TABLE IF NOT EXISTS kc_state (k TEXT PRIMARY KEY, v TEXT, at INTEGER)").run(); await env.DB.prepare("INSERT INTO kc_state(k,v,at) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at").bind(k, JSON.stringify(v), Date.now()).run(); };
+const teamOf = v => { const t = { ...KC_TEAM, ...(v && v.team || {}) }; for (const k in t) if (kcBarred(String(t[k]))) t[k] = KC_TEAM[k]; return t; };
 const autoModels = env => String(env.KC_AUTO_MODELS || "").toLowerCase() !== "off";
 /* the models in use now; read once in ten minutes, and never a reason to wait: after 400 ms the last known ones answer */
 async function kcTeam(env) {
   if (!autoModels(env) || !env.DB) return KC_TEAM;
   if (teamKept && Date.now() - teamAt < 6e5) return teamKept;
-  const read = stateGet(env, "models").then(v => { teamKept = { ...KC_TEAM, ...(v && v.team || {}) }; teamAt = Date.now(); return teamKept; }).catch(() => null);
+  const read = stateGet(env, "models").then(v => { teamKept = teamOf(v); teamAt = Date.now(); return teamKept; }).catch(() => null);
   return (await Promise.race([read, wait(400)])) || teamKept || KC_TEAM;
 }
 const famOf = name => { const m = /^@\w+\/([^/]+)\/([a-z]+(?:-[a-z]+)*)/i.exec(name); return m ? (m[1] + "/" + m[2]).toLowerCase() : name; };   /* @cf/google/gemma-4-26b… -> google/gemma */
@@ -1165,7 +1168,7 @@ function modelCard(m) {
   let cost = p.price; if (typeof cost === "string") { try { cost = JSON.parse(cost); } catch (_) { cost = []; } }
   const of = w => { const f = (Array.isArray(cost) ? cost : []).find(x => new RegExp("\\b" + w + " tokens", "i").test(x.unit || "") && !/cached/i.test(x.unit || "")); return f ? Number(f.price) : null; };
   const end = Date.parse(p.planned_deprecation_date || "");
-  return { name: m.name, fam: famOf(m.name), born: Date.parse(String(m.created_at || "").replace(" ", "T")) || 0, in: of("input"), out: of("output"), room: Number(p.context_window) || 0, look: String(p.vision) === "true", paid: String(p.require_workers_paid) === "true", end: end || 0, talks: (m.task && m.task.name) === "Text Generation", beta: String(p.beta) === "true", special: /guard|lora|sql|math|embed|rerank|translat/i.test(m.name) };
+  return { name: m.name, fam: famOf(m.name), born: Date.parse(String(m.created_at || "").replace(" ", "T")) || 0, in: of("input"), out: of("output"), room: Number(p.context_window) || 0, look: String(p.vision) === "true", paid: String(p.require_workers_paid) === "true", end: end || 0, talks: (m.task && m.task.name) === "Text Generation", beta: String(p.beta) === "true", special: kcBarred(m.name) || /guard|lora|sql|math|embed|rerank|translat/i.test(m.name) };
 }
 /* a tiny job of each kind, with an answer that can be checked without another AI */
 async function exam(env, model, job) {
@@ -1195,7 +1198,7 @@ async function exam(env, model, job) {
 }
 async function upkeep(env, now = Date.now()) {
   if (!autoModels(env) || !env.AI || typeof env.AI.models !== "function") return null;
-  const was = await stateGet(env, "models") || {}, team = { ...KC_TEAM, ...(was.team || {}) }, tried = was.tried || {}, log = Array.isArray(was.log) ? was.log.slice(-39) : [], say = t => log.push({ at: now, t });
+  const was = await stateGet(env, "models") || {}, team = teamOf(was), tried = was.tried || {}, log = Array.isArray(was.log) ? was.log.slice(-39) : [], say = t => log.push({ at: now, t });
   let all = []; try { for (let page = 1; page < 6; page++) { const l = await env.AI.models({ per_page: 100, page }); all.push(...(l || [])); if (!l || l.length < 100) break; } } catch (_) {}
   const cards = new Map(all.map(modelCard).filter(c => c.talks).map(c => [c.name, c]));
   /* half a list is worse than none: do nothing unless most of the tested models are in it, or the list is clearly whole */

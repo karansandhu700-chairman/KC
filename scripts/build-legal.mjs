@@ -15,7 +15,7 @@ main{max-width:720px;margin:0 auto;padding:48px 22px 80px}h1{font-size:30px;marg
 <body><main><h1>${esc(doc.title)}</h1><div class="d">Last updated ${esc(L.updated)}</div><p>${esc(doc.intro)}</p>
 ${doc.sections.map(([h, t]) => `<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join("\n")}
 ${who ? `<h2>Contact</h2><p>${who}</p>` : ""}
-<p style="margin-top:32px"><a href="./">Open KC</a> · <a href="${file === "privacy.html" ? "terms.html" : "privacy.html"}">${file === "privacy.html" ? "Terms of Service" : "Privacy Policy"}</a></p></main></body></html>
+<p style="margin-top:32px"><a href="./">Open KC</a> · <a href="${file === "privacy.html" ? "terms.html" : "privacy.html"}">${file === "privacy.html" ? "Terms of Service" : "Privacy Policy"}</a> · <a href="credits.html">Licences and thanks</a></p>${L.operator ? `<p class="d">© 2026 ${esc(L.operator)}. All rights reserved.</p>` : ""}</main></body></html>
 `;
   writeFileSync(new URL("../" + file, import.meta.url), html);
 }
@@ -52,3 +52,22 @@ main{max-width:720px;margin:0 auto;padding:48px 22px 80px}h1{font-size:30px;marg
 <p style="margin-top:32px"><a href="./">Open KC</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p></main></body></html>
 `);
 console.log("legal pages: privacy.html, terms.html, delete-account.html, support.html");
+/* Whose work KC is, and whose work KC uses. Skill texts are counted from skills/lib-index.json, so the list is never behind. */
+const LIBS = [["marked","Christopher Jeffrey and contributors","MIT"],["highlight.js, with the GitHub themes","Ivan Sagalaev and contributors","BSD-3-Clause"],["KaTeX and its fonts","Khan Academy and contributors","MIT"],["PDF.js","Mozilla Foundation","Apache-2.0"],["mammoth.js","Michael Williamson","BSD-2-Clause"],["DOMPurify","Cure53 and contributors","Apache-2.0"],["Tesseract.js and Tesseract","the Tesseract authors and Project Naptha","Apache-2.0"],["MediaPipe and its models","Google LLC","Apache-2.0"],["WebLLM","the MLC AI team","Apache-2.0"],["Qwen 3.5, on the phone","the Qwen team","Apache-2.0"],["MiniCPM5, on the phone","OpenBMB","Apache-2.0"],["Thinking Orbs","Jakub Antalik","MIT"],["Phosphor Icons, in the logo maker","Phosphor Icons","MIT"],["OpenCC, for Traditional Chinese","the OpenCC authors","MIT and Apache-2.0"],["Bricolage Grotesque","The Bricolage Grotesque Project Authors","SIL OFL 1.1"],["Letters in the logo maker","ten font projects, named in logo/LICENSES.txt","SIL OFL 1.1"]];
+const by = {}; for (const x of JSON.parse(readFileSync(new URL("../skills/lib-index.json", import.meta.url))).items) { if (!x.licence || /^Owner/.test(x.licence)) continue; const g = /github\.com\/([^/]+\/[^/#?]+)/.exec(x.repository || ""), who = g ? g[1].replace(/\.git$/, "") : (x.lib || "").split("/")[2].replace(/^claude_/, "") + " (Claude plugin)"; const k = who + "|" + x.licence; by[k] = (by[k] || 0) + 1; }
+const skills = Object.entries(by).map(([k, n]) => [...k.split("|"), n]).sort((a, b) => a[0].toLowerCase() < b[0].toLowerCase() ? -1 : 1), css = readFileSync(new URL("../terms.html", import.meta.url), "utf8").match(/<style>[\s\S]*?<\/style>/)[0];
+writeFileSync(new URL("../credits.html", import.meta.url), `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://kc-app.pages.dev/credits.html"><title>KC · Licences and thanks</title><meta name="robots" content="noindex">
+${css.replace("</style>", "table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}td{padding:7px 10px 7px 0;border-top:1px solid #8884;vertical-align:top;overflow-wrap:anywhere}td:last-child{text-align:right;padding-right:0;white-space:nowrap}</style>")}</head>
+<body><main><h1>Licences and thanks</h1><div class="d">Last updated ${esc(L.updated)}</div>
+<p>KC was created by and belongs to ${esc(L.operator)}. Copyright © 2026 ${esc(L.operator)}. All rights reserved.</p>
+<p>KC also uses work by other people. It stays theirs, under their own licences. Thank you to all of them.</p>
+<h2>AI models on KC's server</h2><p>Gemma (Google), gpt-oss and Whisper (OpenAI), GLM (Z.ai), Mistral Small (Mistral AI), FLUX.1 schnell (Black Forest Labs) and Llama 3.1 (Meta), run by Cloudflare. A newer model of the same family can take over.</p>
+<p><b>Built with Llama.</b> Llama 3.1 is licensed under the Llama 3.1 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.</p>
+<h2>Software and fonts</h2><table>${LIBS.map(([a, b, c]) => `<tr><td>${esc(a)}<br><span class="d">${esc(b)}</span></td><td>${esc(c)}</td></tr>`).join("")}</table>
+<h2>Skill texts</h2><p>These authors share the skills you can add in KC.</p><table>${skills.map(([a, b, n]) => `<tr><td>${esc(a)}</td><td>${n} · ${esc(b)}</td></tr>`).join("")}</table>
+<h2>Licence texts</h2><p><a href="licences/mit.txt">MIT</a> · <a href="licences/apache-2.0.txt">Apache 2.0</a> · <a href="licences/bsd.txt">BSD</a> · <a href="fonts/OFL-bricolage-grotesque.txt">SIL Open Font License</a> · <a href="logo/LICENSES.txt">Logo maker</a></p>
+<h2>Something missing or wrong?</h2><p>Write to <a href="mailto:${esc(L.contact)}">${esc(L.contact)}</a> and it will be corrected.</p>
+<p style="margin-top:32px"><a href="./">Open KC</a> · <a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a></p></main></body></html>
+`);

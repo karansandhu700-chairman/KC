@@ -25,9 +25,9 @@ function settingsRows(){
   const home=$('#settings .spage[data-page="home"]'); if(!home||$("#kcLegalGrp",home)) return;
   const row=(id,icon,c,label)=>`<button class="srow" id="${id}"><i class="sic" style="--c:${c}">${icon}</i><span>${tr(label)}</span><em></em>${ICON.chev}</button>`;
   const g=document.createElement("div"); g.className="sgrp"; g.id="kcLegalGrp";
-  g.innerHTML=(N?row("kcPushRow",ICON.bell,"#ff9f0a","Notifications")+row("kcAiRow",ICON.shield,"#0a84ff","AI permission"):"")+row("kcPrivRow",ICON.shield,"#30d158","Privacy Policy")+row("kcTermsRow",ICON.doc,"var(--text)","Terms of Service");
+  g.innerHTML=(N?row("kcPushRow",ICON.bell,"#ff9f0a","Notifications")+row("kcAiRow",ICON.shield,"#0a84ff","AI permission"):"")+row("kcPrivRow",ICON.shield,"#30d158","Privacy Policy")+row("kcTermsRow",ICON.doc,"var(--text)","Terms of Service")+row("kcThanksRow",ICON.doc,"#f0a03c","Licences and thanks");
   const foot=$("#kcVer",home); foot?home.insertBefore(g,foot):home.appendChild(g);
-  $("#kcPrivRow",g).onclick=()=>legal("privacy"); $("#kcTermsRow",g).onclick=()=>legal("terms");
+  $("#kcPrivRow",g).onclick=()=>legal("privacy"); $("#kcTermsRow",g).onclick=()=>legal("terms"); $("#kcThanksRow",g).onclick=()=>{ if(N) location.href="credits.html"; else window.open("credits.html","_blank","noopener"); };
   const ar=$("#kcAiRow",g); if(ar){ const show=()=>{ $("em",ar).textContent=tr(given()?"On":"Off"); }; show(); addEventListener("kc-ai-permission",show);
     ar.onclick=()=>{ if(!given()) return aiOk(true); try{ localStorage.removeItem(AIK); }catch(_){} show(); say(tr("KC will ask you again before your next message goes to an AI company.")); }; }
   const pr=$("#kcPushRow",g); if(pr){

@@ -1211,6 +1211,7 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "A computer translated most of these texts. If a word is wrong, please tell us.":"這些文字大多由電腦翻譯。如果有詞不對，請告訴我們。",
 "Report a wrong word":"報告錯誤的詞",
 "Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"列表裡沒有你的語言？照樣用它給 KC 寫資訊：KC 能用任何語言回答，瀏覽器也可以翻譯按鈕。",
-"Which word is wrong, and what should it say?":"哪個詞不對，應該怎麼寫？"
+"Which word is wrong, and what should it say?":"哪個詞不對，應該怎麼寫？",
+"Licences and thanks":"許可與致謝"
 };
 if(window.kcI18n)kcI18n.ready("zht");

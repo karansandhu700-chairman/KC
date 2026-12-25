@@ -1211,6 +1211,7 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "A computer translated most of these texts. If a word is wrong, please tell us.":"এই লেখাগুলোর বেশির ভাগ কম্পিউটার অনুবাদ করেছে। কোনো শব্দ ভুল হলে আমাদের জানান।",
 "Report a wrong word":"ভুল শব্দ জানান",
 "Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"আপনার ভাষা তালিকায় নেই? তবু সেই ভাষাতেই KC-কে লিখুন: এটি যেকোনো ভাষায় উত্তর দেয়, আর আপনার ব্রাউজার বোতামগুলো অনুবাদ করতে পারে।",
-"Which word is wrong, and what should it say?":"কোন শব্দটি ভুল, আর সঠিক কী হওয়া উচিত?"
+"Which word is wrong, and what should it say?":"কোন শব্দটি ভুল, আর সঠিক কী হওয়া উচিত?",
+"Licences and thanks":"লাইসেন্স ও কৃতজ্ঞতা"
 };
 if(window.kcI18n)kcI18n.ready("bn");

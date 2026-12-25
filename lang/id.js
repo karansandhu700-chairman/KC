@@ -1211,6 +1211,7 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "A computer translated most of these texts. If a word is wrong, please tell us.":"Sebagian besar teks ini diterjemahkan oleh komputer. Jika ada kata yang salah, beri tahu kami.",
 "Report a wrong word":"Laporkan kata yang salah",
 "Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"Bahasa Anda tidak ada di daftar? Tetap tulis ke KC dalam bahasa itu: KC menjawab dalam bahasa apa pun, dan browser Anda bisa menerjemahkan tombolnya.",
-"Which word is wrong, and what should it say?":"Kata mana yang salah, dan seharusnya apa?"
+"Which word is wrong, and what should it say?":"Kata mana yang salah, dan seharusnya apa?",
+"Licences and thanks":"Lisensi dan terima kasih"
 };
 if(window.kcI18n)kcI18n.ready("id");

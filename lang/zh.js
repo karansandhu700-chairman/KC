@@ -1211,6 +1211,7 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "A computer translated most of these texts. If a word is wrong, please tell us.":"这些文字大多由电脑翻译。如果有词不对，请告诉我们。",
 "Report a wrong word":"报告错误的词",
 "Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"列表里没有你的语言？照样用它给 KC 写信息：KC 能用任何语言回答，浏览器也可以翻译按钮。",
-"Which word is wrong, and what should it say?":"哪个词不对，应该怎么写？"
+"Which word is wrong, and what should it say?":"哪个词不对，应该怎么写？",
+"Licences and thanks":"许可与致谢"
 };
 if(window.kcI18n)kcI18n.ready("zh");

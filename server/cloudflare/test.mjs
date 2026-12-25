@@ -88,11 +88,11 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
     const words=t=>t.split('\n').filter(l=>l.startsWith('data: {')).map(l=>JSON.parse(l.slice(6)).choices[0].delta.content).join('');
     const ask=()=>{ db.prepare("DELETE FROM ai_usage").run(); return ai({provider:'kc',body:{messages:[{role:'user',content:'speed'}]}}); };
     env.AI.run=async(model,opts)=>{ ran.push(model); lastRun={model,opts}; if(/gemma/.test(model)) throw new Error('capacity'); return sse([say('quick answer'),'data: [DONE]\n\n']); };
-    r=await ask(); ok(/scout/.test(lastRun.model)&&!lastRun.opts.chat_template_kwargs&&words(r.text)==='quick answer','when the main model fails, the backup answers');
+    r=await ask(); ok(/mistral-small/.test(lastRun.model)&&!lastRun.opts.chat_template_kwargs&&words(r.text)==='quick answer','when the main model fails, the backup answers');
     env.AI.run=async(model)=>{ ran.push(model); return slow(140); }; ran.length=0; const t0=Date.now(); r=await ask();
-    ok(words(r.text)===[...Array(24).keys()].map(n=>'s'+n+' ').join('')&&ran.length===2&&/gemma/.test(ran[0])&&/scout/.test(ran[1])&&stopped===1&&Date.now()-t0<8000,'both slow: the first answer goes on, complete and in order, and the other is stopped');
+    ok(words(r.text)===[...Array(24).keys()].map(n=>'s'+n+' ').join('')&&ran.length===2&&/gemma/.test(ran[0])&&/mistral-small/.test(ran[1])&&stopped===1&&Date.now()-t0<8000,'both slow: the first answer goes on, complete and in order, and the other is stopped');
     env.AI.run=async(model)=>{ ran.push(model); return /gemma/.test(model)?slow(140):sse([say('quick answer '.repeat(5)),'data: [DONE]\n\n']); }; ran.length=0; r=await ask();
-    ok(ran.length===1&&/scout/.test(ran[0])&&/^quick answer/.test(words(r.text)),'after a slow answer the backup goes first for a while');
+    ok(ran.length===1&&/mistral-small/.test(ran[0])&&/^quick answer/.test(words(r.text)),'after a slow answer the backup goes first for a while');
     const now=Date.now; Date.now=()=>now()+6*60000; ran.length=0; await ask(); Date.now=()=>now()+20*60000; ok(/gemma/.test(ran[0]),'after that the main model is tried again');
     await new Promise(k=>setTimeout(k,10)); Date.now=()=>now()+60*60000;
     /* a model that hangs, dies halfway or goes silent */

@@ -1256,6 +1256,7 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "A computer translated most of these texts. If a word is wrong, please tell us.":"इनमें से ज़्यादातर टेक्स्ट कंप्यूटर ने अनुवाद किए हैं। अगर कोई शब्द ग़लत हो तो हमें बताएँ।",
 "Report a wrong word":"ग़लत शब्द की सूचना दें",
 "Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"आपकी भाषा सूची में नहीं है? फिर भी KC को उसी में लिखें: वह हर भाषा में जवाब देता है, और आपका ब्राउज़र बटनों का अनुवाद कर सकता है।",
-"Which word is wrong, and what should it say?":"कौन-सा शब्द ग़लत है, और सही क्या होना चाहिए?"
+"Which word is wrong, and what should it say?":"कौन-सा शब्द ग़लत है, और सही क्या होना चाहिए?",
+"Licences and thanks":"लाइसेंस और आभार"
 };
 if(window.kcI18n)kcI18n.ready("hi");

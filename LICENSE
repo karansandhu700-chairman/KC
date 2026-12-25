@@ -1,29 +1,30 @@
-KC (Key Chat) - Proprietary Software License
+KC - Proprietary Software License
 
 Copyright (c) 2026 Karandeep Singh Sandhu. All rights reserved.
 
-This software and all associated files, including but not limited to source
-code, design, graphics, branding, documentation, and compiled outputs, are
-the exclusive property of Karandeep Singh Sandhu.
+This licence covers KC itself: its own source code, design, text, translations,
+pictures, name and logo. They belong to Karandeep Singh Sandhu, who created and
+owns KC.
 
-TERMS:
+1. No part of KC may be copied, changed, distributed, sublicensed, sold or used
+   to make another product without written permission from Karandeep Singh
+   Sandhu. That this repository can be read by everyone gives no permission to
+   use it.
 
-1. No part of this software may be copied, modified, distributed, sublicensed,
-   sold, or used to create derivative works without prior written permission
-   from Karandeep Singh Sandhu.
+2. People may use KC through the official app at kc-app.pages.dev under the
+   Terms of Service at kc-app.pages.dev/terms.html.
 
-2. This software is provided "as is" without warranty of any kind, express or
-   implied.
+3. What people write and make with KC belongs to them.
 
-3. Users may access and use KC through the official app at kc-app.pages.dev
-   under the Terms of Service published at kc-app.pages.dev/terms.html.
+4. The name KC, for this app, and the KC logo are used as trademarks by
+   Karandeep Singh Sandhu.
 
-4. All AI-generated content created by users through KC belongs to those users.
-   The software, infrastructure, and systems that generate that content remain
-   the property of Karandeep Singh Sandhu.
+5. KC also contains works made by other people, such as open source libraries,
+   fonts and the skill texts in skills/lib. Those belong to their authors and
+   keep their own licences. They are listed at kc-app.pages.dev/credits.html,
+   and the licence texts are in the folder licences/ and next to each work.
+   Nothing in this file limits the rights those licences give you.
 
-5. The KC name, logo, and branding are trademarks of Karandeep Singh Sandhu.
+6. KC is provided "as is", without warranty of any kind, express or implied.
 
-For licensing inquiries: karansandhu700@gmail.com
-
-Developer, Creator, and Sole Owner: Karandeep Singh Sandhu
+Licensing questions: karansandhu700@gmail.com
