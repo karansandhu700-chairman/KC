@@ -18,7 +18,7 @@ jobs:
           node-version: "22"
       - name: Install browser test tools
         run: |
-          npm install --no-save playwright@1.51.1 acorn eslint@9 globals@15
+          npm install --no-save playwright@1.51.1 acorn
           npx playwright install chromium
       - name: Owner decisions still hold (lock, name, payments, old phones)
         run: node .github/decisions-guard.cjs

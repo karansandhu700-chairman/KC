@@ -1,0 +1,82 @@
+CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT, country TEXT, lang TEXT, tz TEXT, plan TEXT DEFAULT 'Free', pro_until TEXT, signin TEXT, created_at TEXT NOT NULL, last_active TEXT NOT NULL, status TEXT DEFAULT 'Active');
+CREATE TABLE IF NOT EXISTS sync (user_id TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (user_id, k));
+CREATE TABLE IF NOT EXISTS codes (email TEXT PRIMARY KEY, code_hash TEXT NOT NULL, expires INTEGER NOT NULL, tries INTEGER DEFAULT 0, sent_count INTEGER DEFAULT 0, window_start INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS users_last_active ON users(last_active);
+-- the owner's customer list and PDF sort by sign-up date
+CREATE INDEX IF NOT EXISTS users_created ON users(created_at);
+
+CREATE TABLE IF NOT EXISTS licences (
+  email TEXT NOT NULL,
+  code TEXT NOT NULL,
+  plan TEXT NOT NULL,
+  stripe_session TEXT,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS licences_email ON licences(email);
+-- "my latest licence": WHERE email=? ORDER BY created_at DESC LIMIT 1
+CREATE INDEX IF NOT EXISTS licences_email_created ON licences(email, created_at);
+
+CREATE TABLE IF NOT EXISTS passwords (
+  email TEXT PRIMARY KEY,
+  salt TEXT NOT NULL,
+  hash TEXT NOT NULL,
+  rec_hash TEXT NOT NULL DEFAULT '',
+  fails INTEGER NOT NULL DEFAULT 0,
+  locked_until INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ai_usage (
+  email TEXT NOT NULL,
+  day TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  requests INTEGER NOT NULL DEFAULT 0,
+  tokens_in INTEGER NOT NULL DEFAULT 0,
+  tokens_out INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (email, day, provider)
+);
+CREATE INDEX IF NOT EXISTS ai_usage_day ON ai_usage(day);
+
+CREATE TABLE IF NOT EXISTS payment_claims (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL,
+  plan TEXT NOT NULL,
+  amount TEXT NOT NULL,
+  currency TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at INTEGER NOT NULL,
+  resolved_at INTEGER,
+  resolved_by TEXT
+);
+CREATE INDEX IF NOT EXISTS pc_status ON payment_claims(status);
+CREATE INDEX IF NOT EXISTS pc_email ON payment_claims(email);
+-- owner's list (WHERE status=? ORDER BY created_at DESC) and the per-customer claim checks (WHERE email=? AND created_at>?)
+CREATE INDEX IF NOT EXISTS pc_status_created ON payment_claims(status, created_at);
+CREATE INDEX IF NOT EXISTS pc_email_created ON payment_claims(email, created_at);
+
+CREATE TABLE IF NOT EXISTS app_errors (
+  fp TEXT PRIMARY KEY,
+  message TEXT NOT NULL,
+  source TEXT,
+  stack TEXT,
+  page TEXT,
+  ua TEXT,
+  app_ver TEXT,
+  steps TEXT,
+  count INTEGER NOT NULL DEFAULT 1,
+  users INTEGER NOT NULL DEFAULT 1,
+  first_at INTEGER NOT NULL,
+  last_at INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open'
+);
+CREATE INDEX IF NOT EXISTS ae_status ON app_errors(status, last_at);
+
+-- Stripe subscriptions: renew automatically each month or year; cancel any time in the billing page.
+CREATE TABLE IF NOT EXISTS stripe_subs (email TEXT PRIMARY KEY, customer TEXT, subscription TEXT, plan TEXT, status TEXT, updated_at INTEGER);
+CREATE INDEX IF NOT EXISTS stripe_subs_customer ON stripe_subs(customer);
+CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, at INTEGER);
+CREATE TABLE IF NOT EXISTS push_tokens (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT NOT NULL, platform TEXT, created_at INTEGER NOT NULL);
+-- Per account (hashed id): when its email was proved, and the time before which every sign-in is void.
+CREATE TABLE IF NOT EXISTS account_sec (user_id TEXT PRIMARY KEY, verified_at INTEGER, sessions_from INTEGER NOT NULL DEFAULT 0);
+-- What KC keeps for itself: the AI models it uses now and what the daily check did (k = 'models').
+CREATE TABLE IF NOT EXISTS kc_state (k TEXT PRIMARY KEY, v TEXT, at INTEGER);

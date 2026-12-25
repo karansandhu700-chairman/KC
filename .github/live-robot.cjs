@@ -30,6 +30,10 @@ async function server() {
   if (!SERVER) return fail("server address", "accountsUrl missing in kc-config.js");
   try { const j = await (await fetch(SERVER)).json(); j.ok ? pass("KC server answers") : fail("KC server answers", JSON.stringify(j)); }
   catch (e) { fail("KC server answers", e.message); }
+  try { const r = await fetch(SERVER + "/health"), j = await r.json(); /* the database behind it, not only the server itself */
+    if (r.status === 200 && j.database) pass("KC's database answers"); else if (j.off || r.status === 503) fail("KC's database answers", JSON.stringify(j)); else console.log("WARN health check: the KC server has not been updated yet");
+    if (j.off && j.off.length) console.log("::warning::Switched off by the owner: " + j.off.join(", ")); }
+  catch (e) { fail("KC's database answers", e.message); }
   try {
     const r = await fetch(SERVER + "/ai", { method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json" },
       body: JSON.stringify({ provider: "kc", body: { messages: [{ role: "user", content: "Reply with one word: ready" }] } }) });

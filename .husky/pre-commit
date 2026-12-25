@@ -1,0 +1,6 @@
+# Quick checks before every commit (about 8 seconds). The long ones run on GitHub.
+node scripts/secret-check.mjs
+node .github/decisions-guard.cjs
+files=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(js|cjs|mjs|html)$' || true)
+[ -z "$files" ] || npx eslint --no-warn-ignored $files
+npx prettier --check . --log-level warn

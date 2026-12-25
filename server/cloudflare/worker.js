@@ -3,7 +3,7 @@
    POST a JSON text body {action, ...} and get {ok, ...} back.
 
    Bindings (set when deploying, never in this file):
-     DB               D1 database "kc-accounts" (schema: server/cloudflare/schema.sql)
+     DB               D1 database "kc-accounts" (tables: server/cloudflare/schema.sql, changes: migrations/)
      SECRET           secret: signs session tokens
      OWNER_EMAIL      secret: the only account that may list customers and download the PDF
      GOOGLE_CLIENT_ID optional plain text: the OAuth web client ID, only if the Google button is wanted
@@ -46,85 +46,125 @@ async function ipLimit(req, env) {
   const row = await env.DB.prepare("INSERT INTO rate_limits(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n").bind(key, hour).first();
   if (row && row.n > AUTH_LIMIT) throw new Error("Too many requests. Try again in a few minutes.");
 }
-const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket"]);
+const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "239a4ea72e58";
+const KC_VERSION = "6ccee516f932";
 export default {
   /* once a day (wrangler.toml): are KC's AI models still there, and is there a newer one that passes the exam? */
   async scheduled(ev, env, ctx) { ctx.waitUntil(upkeep(env)); },
   async fetch(req, env, ctx) {
-    const origin = req.headers.get("Origin") || "";
-    const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
-    const cors = { "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : (allowed[0] || "*"), "Vary": "Origin",
-      "Access-Control-Allow-Methods": "POST, GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Idempotency-Key", "Access-Control-Max-Age": "86400" };
+    const t = Date.now(), note = { action: "" }, path = "/" + new URL(req.url).pathname.split("/")[1];
+    let res;
+    try { res = await answer(req, env, ctx, note); }
+    catch (e) { res = failed(e, env, ctx, path, corsOf(req, env)); }
+    /* one line a request, kept by Cloudflare for a few days. Never who: no email, no address, no words. */
+    if (req.method !== "OPTIONS") console.log(JSON.stringify({ at: new Date(t).toISOString(), method: req.method, path, action: note.action || undefined, status: res.status, ms: Date.now() - t }));
+    return res;
+  }
+};
+
+const allowedSites = env => String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
+function corsOf(req, env) {
+  const origin = req.headers.get("Origin") || "", allowed = allowedSites(env);
+  return { "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : (allowed[0] || "*"), "Vary": "Origin", "X-Content-Type-Options": "nosniff",
+    "Access-Control-Allow-Methods": "POST, GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Idempotency-Key", "Access-Control-Max-Age": "86400" };
+}
+/* What KC says on purpose is a plain Error with a sentence for people. Anything else (a mistake in this file, the database
+   being away) is never shown as computer words: the person gets one calm sentence, the owner gets the details in App errors. */
+const SORRY = "Something went wrong. Please try again.";
+const onPurpose = e => e instanceof Error && e.constructor === Error && !/D1_|SQLITE|\bbinding\b|internal error|network connection|fetch failed|is not (?:a function|defined|iterable)|undefined|reference = /i.test(e.message);
+const codeFor = m => /sign in again/i.test(m) ? 401 : /^Only the owner|may not use/.test(m) ? 403 : /^Too many|Wait a minute|limit reached/i.test(m) ? 429 : /already has a KC account/.test(m) ? 409 : 400;
+function failed(e, env, ctx, where, cors, sorry = SORRY) {
+  const mine = onPurpose(e), message = mine ? e.message : sorry, status = mine ? codeFor(message) : 500;
+  if (!mine) {
+    const said = String((e && e.name) || "Error") + ": " + String((e && e.message) || e);
+    console.error(JSON.stringify({ at: new Date().toISOString(), where, error: said, stack: String((e && e.stack) || "").slice(0, 1500) }));
+    const kept = saveErrors(env, [{ m: "Server: " + said, src: "server " + where, stack: e && e.stack, page: "server", v: KC_VERSION, first: true }]).catch(() => {});
+    if (ctx && ctx.waitUntil) ctx.waitUntil(kept);
+  }
+  return new Response(JSON.stringify({ ok: false, error: message }), { status, headers: { ...cors, "Content-Type": "application/json" } });
+}
+/* Is KC well? The database answers and the AI is connected. The hourly robot and any uptime service can ask. */
+async function health(env, out) {
+  const db = await env.DB.prepare("SELECT 1 AS up").first().then(r => !!(r && r.up), () => false), ai = !!env.AI;
+  return out({ ok: db, database: db, ai, version: KC_VERSION, off: await switchedOff(env), at: new Date().toISOString() }, db ? 200 : 503);
+}
+/* The owner's switches: turn one part of KC off at once, without publishing anything. Everything is on unless switched off. */
+const SWITCHES = { "/ai": "ai", "/image": "images", "/look": "looks", "/hear": "voice", "/read": "read" };
+let offMem = null;
+async function switchedOff(env, now) {
+  if (offMem && !now && Date.now() - offMem.at < 60e3 && offMem.db === env.DB) return offMem.v;
+  let v = []; try { v = ((await stateGet(env, "switches")) || {}).off || []; } catch (_) { /* no table yet: nothing is off */ }
+  offMem = { at: Date.now(), v, db: env.DB }; return v;
+}
+
+async function answer(req, env, ctx, note) {
+    const origin = req.headers.get("Origin") || "", allowed = allowedSites(env), cors = corsOf(req, env);
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+    if (req.method === "GET" && new URL(req.url).pathname === "/health") return health(env, out);
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/photo/")) return servePhoto(req, env, cors);
     if (req.method === "GET" && new URL(req.url).pathname === "/fresh") return freshFeed(env, ctx, cors);
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/auth/github")) return githubAuth(req, env, allowed);
-    if (req.method === "GET") return out({ ok: true, service: "kc-accounts", version: KC_VERSION, backupAI: !!env.AI, images: !!env.AI, voice: !!env.AI, photos: !!env.PHOTOS, logins: await loginsOn(env) });
+    if (req.method === "GET") { const off = await switchedOff(env), on = k => !!env.AI && !off.includes(k); return out({ ok: true, service: "kc-accounts", version: KC_VERSION, backupAI: on("ai"), images: on("images"), looks: on("looks"), voice: on("voice"), photos: !!env.PHOTOS, logins: await loginsOn(env) }); }
+    const url = new URL(req.url), part = req.method === "POST" && SWITCHES[url.pathname];
+    if (part && (await switchedOff(env)).includes(part)) return out({ ok: false, off: true, error: "This part of KC is switched off for now. Please try again later." }, 503);
     /* Stripe webhook: raw body, not JSON, verified by signature */
-    const url = new URL(req.url);
     if (req.method === "POST" && url.pathname === "/stripe-webhook") {
-      try { return await stripeWebhook(req, env, cors); }
-      catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 400); }
+      return stripeWebhook(req, env, cors);
     }
     /* App Store and Google Play purchases, reported by RevenueCat */
     if (req.method === "POST" && url.pathname === "/store-webhook") {
-      try { return await storeWebhook(req, env, cors); }
-      catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 500); }
+      return storeWebhook(req, env, cors);
     }
     /* Page reader: KC fetches a public web page itself and returns its text, so web tools do not depend on shared search models */
     if (req.method === "POST" && url.pathname === "/read") {
       try { return await readPage(req, env, cors); }
-      catch (e) { return new Response(JSON.stringify({ ok: false, error: String(e && e.message || e) }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } }); }
+      catch (e) { return failed(e, env, ctx, "/read", cors, "KC couldn't read that page."); }
     }
     /* Photos from the phone app's camera or library, stored for the signed-in account */
     if (req.method === "POST" && url.pathname === "/upload") {
-      try { return await uploadPhoto(req, env, cors); }
-      catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 400); }
+      return uploadPhoto(req, env, cors);
     }
     /* Error reports: every KC phone sends its errors here so the owner sees them without anyone reporting them */
     if (req.method === "POST" && url.pathname === "/errors") {
-      try { return await reportErrors(req, env, cors); }
-      catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 400); }
+      return reportErrors(req, env, cors);
     }
     /* Speech to text: Talk mode, dictation and voice recordings work for everyone, with no key */
     if (req.method === "POST" && url.pathname === "/hear") {
       try { return await hear(req, env, cors); }
-      catch (e) { return out({ ok: false, error: "KC couldn't hear that. Try again." }, 500); }
+      catch (e) { return failed(e, env, ctx, "/hear", cors, "KC couldn't hear that. Try again."); }
     }
     /* Website photos: Workers AI draws a photo for a site built in Code, so sites never hotlink a free image service */
     if (req.method === "POST" && url.pathname === "/image") {
       if (allowed.length && !allowed.includes(origin)) return out({ ok: false, error: "This site may not use KC images." }, 403);
-      try { return await makeImage(req, env, cors); }
-      catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 400); }
+      return makeImage(req, env, cors);
     }
     /* "Turn my photo into a clay figure": a photo and the name of one of KC's own looks, never free words */
     if (req.method === "POST" && url.pathname === "/look") {
       if (allowed.length && !allowed.includes(origin)) return out({ ok: false, error: "Not allowed" }, 403);
       try { return await drawLook(req, env, cors); }
-      catch (e) { return out({ ok: false, error: LOOK_BUSY }, 500); }
+      catch (e) { return failed(e, env, ctx, "/look", cors, LOOK_BUSY); }
     }
     /* AI proxy: Pro users send AI requests through KC, we inject our API keys */
     if (req.method === "POST" && url.pathname === "/ai") {
-      try { return await aiProxy(req, env, cors, ctx); }
-      catch (e) { return out({ ok: false, error: String(e && e.message || e) }, 400); }
+      return aiProxy(req, env, cors, ctx);
     }
     if (req.method !== "POST") return out({ ok: false, error: "Use POST" }, 405);
     if (allowed.length && origin && !allowed.includes(origin)) return out({ ok: false, error: "This site may not use KC accounts." }, 403);
     let q;
-    try { q = JSON.parse(await req.text() || "{}"); } catch { return out({ ok: false, error: "Bad request" }, 400); }
-    const fn = ACTIONS[q.action];
+    try { q = JSON.parse(await req.text() || "{}"); } catch { q = null; }
+    if (!q || typeof q !== "object" || Array.isArray(q)) return out({ ok: false, error: "Bad request" }, 400);
+    const fn = typeof q.action === "string" && Object.hasOwn(ACTIONS, q.action) ? ACTIONS[q.action] : null;
     if (!fn) return out({ ok: false, error: "Unknown action" }, 400);
-    try {
-      if (AUTH_ACTIONS.has(q.action)) await ipLimit(req, env);
-      return out(await idempotent(env, q.action, q, () => fn(q, env)));
-    }
-    catch (e) { return out({ ok: false, error: String(e && e.message || e) }); }
-  }
-};
+    /* every field an action reads is a word, a number or yes/no: a list or an object is never right, so it never gets in */
+    for (const k of Object.keys(q)) if (q[k] !== null && typeof q[k] === "object") return out({ ok: false, error: "Bad request" }, 400);
+    note.action = q.action;
+    if (AUTH_ACTIONS.has(q.action)) await ipLimit(req, env);
+    const res = await idempotent(env, q.action, q, () => fn(q, env));
+    return out(res, res.ok === false && res.error ? (res.error === SORRY ? 500 : codeFor(res.error)) : 200);
+}
 
 /* Idempotency: a request that changes something (payments, sign-up, deletes, sync) can carry a key ("idem").
    The same key from the same person gets the first answer back and the action never runs twice, so a double tap,
@@ -148,10 +188,11 @@ async function idempotent(env, action, q, run) {
     }
     return { ok: false, error: "Your last request is still being handled. Give it a moment." };
   }
-  let res;
+  let res, boom;
   try { res = await run(); }
-  catch (e) { res = { ok: false, error: String(e && e.message || e) }; }
+  catch (e) { res = { ok: false, error: onPurpose(e) ? e.message : SORRY }; if (res.error === SORRY) boom = e; }
   await env.DB.prepare("UPDATE idem SET res=? WHERE k=?").bind(JSON.stringify(res), k).run();
+  if (boom) throw boom;
   return res;
 }
 
@@ -183,6 +224,7 @@ const ACTIONS = {
       throw new Error(wrong);
     }
     if (row.fails) await env.DB.prepare("UPDATE passwords SET fails=0 WHERE email=?").bind(email).run();
+    const wait = await secondStep(env, email, q); if (wait) return wait;
     return signedIn(env, email, String(q.name || "").slice(0, 80), "Password", q);
   },
   /* Forgot password: the recovery code shown once at sign-up sets a new password and gives a new code. */
@@ -202,6 +244,7 @@ const ACTIONS = {
       .bind(salt, await pwHash(env, pw, salt), await sha("rec:" + email + ":" + normCode(code) + ":" + env.SECRET), email).run();
     await endSessions(env, await sha("user:" + email));
     await dropPasskeys(env, email); /* whoever had the account before keeps no way in */
+    await dropTwoStep(env, email); /* the recovery code is also the way back for someone who lost the phone with the codes */
     const out = await signedIn(env, email, "", "Password", q);
     out.recovery = code;
     return out;
@@ -278,6 +321,29 @@ const ACTIONS = {
     const u = await session(env, q.session); await passTable(env);
     await env.DB.prepare("DELETE FROM passkeys WHERE id=? AND email=?").bind(String(q.id || ""), u.email).run();
     return { ok: true };
+  },
+  /* Two-step sign-in: after the password, a 6-digit code from any authenticator app. Google, Apple, GitHub and the phone's own
+     fingerprint already are a second step, so they are not asked again. */
+  async twoStep(q, env) { const u = await session(env, q.session), row = await twoRow(env, u.email); return { ok: true, on: !!(row && row.on_at), can: !!await env.DB.prepare("SELECT 1 FROM passwords WHERE email=?").bind(u.email).first() }; },
+  async twoStart(q, env) {
+    const u = await session(env, q.session);
+    if (!await env.DB.prepare("SELECT 1 FROM passwords WHERE email=?").bind(u.email).first()) throw new Error("Two-step sign-in is for accounts with a password. Yours is protected by the way you sign in.");
+    if ((await twoRow(env, u.email))?.on_at) throw new Error("Two-step sign-in is already on.");
+    const key = base32(crypto.getRandomValues(new Uint8Array(20)));
+    await env.DB.prepare("INSERT INTO two_step(email,secret,on_at,last,fails,locked_until) VALUES(?,?,0,0,0,0) ON CONFLICT(email) DO UPDATE SET secret=excluded.secret, on_at=0, last=0, fails=0, locked_until=0").bind(u.email, await lock(env, key)).run();
+    return { ok: true, key, link: "otpauth://totp/KC:" + encodeURIComponent(u.email) + "?secret=" + key + "&issuer=KC" };
+  },
+  async twoOn(q, env) {
+    const u = await session(env, q.session), row = await twoRow(env, u.email);
+    if (!row) throw new Error("This took too long. Try again.");
+    if (!row.on_at) { await twoCheck(env, row, q.code2); await env.DB.prepare("UPDATE two_step SET on_at=? WHERE email=?").bind(Date.now(), u.email).run(); }
+    return { ok: true, on: true };
+  },
+  async twoOff(q, env) {
+    const u = await session(env, q.session), row = await twoRow(env, u.email);
+    if (row && row.on_at) await twoCheck(env, row, q.code2);
+    await dropTwoStep(env, u.email);
+    return { ok: true, on: false };
   },
   /* The way back from GitHub: the app swaps the one-time ticket from the address bar for a session. Only the browser that
      started the sign-in knows the secret behind it, so a copied link signs nobody in. */
@@ -363,6 +429,7 @@ const ACTIONS = {
       await env.DB.prepare("UPDATE codes SET tries=tries+1 WHERE email=?").bind(email).run();
       throw new Error("That code is wrong or has expired.");
     }
+    const wait = await secondStep(env, email, q); if (wait) return wait;
     await env.DB.prepare("UPDATE codes SET expires=0 WHERE email=?").bind(email).run();
     await provedEmail(env, email);
     return signedIn(env, email, String(q.name || "").slice(0, 80), "Email code", q);
@@ -378,10 +445,23 @@ const ACTIONS = {
   async errors(q, env) {
     const u = await session(env, q.session);
     if (!isOwner(env, u.email)) throw new Error("Only the owner can see app errors.");
-    const st = q.status === "fixed" ? "fixed" : "open";
-    const { results } = await env.DB.prepare("SELECT fp,message,source,stack,page,ua,app_ver,steps,count,users,first_at,last_at,status FROM app_errors WHERE status=? ORDER BY last_at DESC LIMIT 200").bind(st).all();
+    const st = q.status === "fixed" ? "fixed" : "open", pg = pageOf(q);
+    const { results } = await env.DB.prepare("SELECT fp,message,source,stack,page,ua,app_ver,steps,count,users,first_at,last_at,status FROM app_errors WHERE status=? ORDER BY last_at DESC LIMIT ? OFFSET ?").bind(st, pg.limit + 1, pg.offset).all();
     const m = st === "open" ? await stateGet(env, "models") : null;
-    return { ok: true, rows: results, ...(m ? { models: { at: m.at, team: m.team, log: (m.log || []).slice(-6).reverse() } } : {}) };
+    return { ok: true, rows: results.slice(0, pg.limit), more: results.length > pg.limit, ...(m ? { models: { at: m.at, team: m.team, log: (m.log || []).slice(-6).reverse() } } : {}) };
+  },
+  /* Owner: which parts of KC are switched off. Sending {part, on} changes one. */
+  async switches(q, env) {
+    const u = await session(env, q.session);
+    if (!isOwner(env, u.email)) throw new Error("Only the owner can do this.");
+    let off = await switchedOff(env, true); const all = Object.values(SWITCHES);
+    if (q.part !== undefined) {
+      if (!all.includes(q.part)) throw new Error("Bad request");
+      off = off.filter(x => x !== q.part && all.includes(x)); if (q.on !== true) off.push(q.part);
+      await stateTable(env); await env.DB.prepare("INSERT INTO kc_state(k,v,at) VALUES('switches',?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at").bind(JSON.stringify({ off }), Date.now()).run();
+      off = await switchedOff(env, true);
+    }
+    return { ok: true, off };
   },
   async errorFixed(q, env) {
     const u = await session(env, q.session);
@@ -393,7 +473,7 @@ const ACTIONS = {
     const u = await session(env, q.session);
     if (!isOwner(env, u.email)) throw new Error("Only the owner can see customers.");
     /* One page at a time (100 by default, 200 at most). An unpaged list pulls every customer into memory on each open. */
-    const limit = Math.min(Math.max(parseInt(q.limit, 10) || 100, 1), 200), offset = Math.max(parseInt(q.offset, 10) || 0, 0);
+    const { limit, offset } = pageOf(q);
     const { results } = await env.DB.prepare("SELECT email,name,country,lang,tz,created_at,last_active,plan,pro_until,signin,status FROM users ORDER BY created_at DESC LIMIT ? OFFSET ?").bind(limit, offset).all();
     const c = await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN plan LIKE 'Pro%' THEN 1 ELSE 0 END) AS pro FROM users").first();
     return { ok: true, head: HEAD, rows: results.map(rowOf), total: Number(c && c.total) || 0, pro: Number(c && c.pro) || 0 };
@@ -419,7 +499,7 @@ const ACTIONS = {
     await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run();
     await env.DB.batch([env.DB.prepare("DELETE FROM sync WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(u.email),
       env.DB.prepare("DELETE FROM licences WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM ai_usage WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM codes WHERE email=?").bind(u.email)]);
-    await dropPasskeys(env, u.email);
+    await dropPasskeys(env, u.email); await dropTwoStep(env, u.email);
     await endSessions(env, u.id, true);
     try { await pushTable(env); await env.DB.prepare("DELETE FROM push_tokens WHERE user_id=?").bind(u.id).run(); } catch (_) {}
     if (env.PHOTOS) { let cur; do { const l = await env.PHOTOS.list({ prefix: "u/" + u.id + "/", cursor: cur }); if (l.objects.length) await env.PHOTOS.delete(l.objects.map(o => o.key)); cur = l.truncated ? l.cursor : null; } while (cur); }
@@ -447,8 +527,7 @@ const ACTIONS = {
     const plan = q.plan === "year" ? "year" : "month";
     const prices = { month: { usd: "5", inr: "299", eur: "5", gbp: "4", aed: "19" },
                      year:  { usd: "49", inr: "2999", eur: "49", gbp: "39", aed: "179" } };
-    const cur = (q.cur || "usd").toLowerCase();
-    const amount = (prices[plan] || prices.month)[cur] || prices[plan].usd;
+    const asked = String(q.cur || "").toLowerCase(), cur = Object.hasOwn(prices[plan], asked) ? asked : "usd", amount = prices[plan][cur];
     /* Rate limit: one claim per email per 24h */
     const recent = await env.DB.prepare("SELECT 1 FROM payment_claims WHERE email=? AND created_at>?").bind(u.email, Date.now() - 864e5).first();
     if (recent) throw new Error("You already have a recent payment. If Pro is not active, give it a moment.");
@@ -471,17 +550,18 @@ const ACTIONS = {
   async pendingPayments(q, env) {
     const u = await session(env, q.session);
     if (!isOwner(env, u.email)) throw new Error("Only the owner can see payments.");
-    const status = q.status || "pending";
-    const { results } = await env.DB.prepare("SELECT id,email,plan,amount,currency,status,created_at,resolved_at FROM payment_claims WHERE status=? ORDER BY created_at DESC LIMIT 100").bind(status).all();
+    const status = String(q.status || "pending"), pg = pageOf(q);
+    const { results } = await env.DB.prepare("SELECT id,email,plan,amount,currency,status,created_at,resolved_at FROM payment_claims WHERE status=? ORDER BY created_at DESC LIMIT ? OFFSET ?").bind(status, pg.limit + 1, pg.offset).all();
     /* For the Payments agent: how many wait, money confirmed this month per currency, and how often each person claimed before */
     const month = new Date(); month.setUTCDate(1); month.setUTCHours(0, 0, 0, 0);
     const [pend, sums, seen] = await env.DB.batch([
       env.DB.prepare("SELECT COUNT(*) AS n FROM payment_claims WHERE status='pending'"),
       env.DB.prepare("SELECT currency, SUM(CAST(amount AS REAL)) AS total, COUNT(*) AS n FROM payment_claims WHERE status='approved' AND resolved_at>=? GROUP BY currency").bind(month.getTime()),
-      env.DB.prepare("SELECT email, COUNT(*) AS n, SUM(status='rejected') AS rejected FROM payment_claims WHERE email IN (SELECT email FROM payment_claims WHERE status=? ORDER BY created_at DESC LIMIT 100) GROUP BY email").bind(status)]);
+      env.DB.prepare("SELECT email, COUNT(*) AS n, SUM(status='rejected') AS rejected FROM payment_claims WHERE email IN (SELECT email FROM payment_claims WHERE status=? ORDER BY created_at DESC LIMIT ? OFFSET ?) GROUP BY email").bind(status, pg.limit, pg.offset)]);
+    const more = results.length > pg.limit; results.length = Math.min(results.length, pg.limit);
     const hist = {}; (seen.results || []).forEach(r => { hist[r.email] = { claims: r.n, rejected: r.rejected || 0 }; });
     return { ok: true, claims: results.map(c => ({ ...c, history: hist[c.email] || { claims: 1, rejected: 0 }, provisional_until: c.created_at + PROVISIONAL_DAYS * 864e5 })),
-      pending: pend.results?.[0]?.n || 0, month: sums.results || [] };
+      pending: pend.results?.[0]?.n || 0, month: sums.results || [], more };
   },
   /* Owner: approve a payment claim → auto-generate licence */
   async approvePayment(q, env) {
@@ -600,6 +680,8 @@ const ACTIONS = {
   }
 };
 
+/* one page of a list: 100 rows unless asked otherwise, never more than 200 */
+const pageOf = q => ({ limit: Math.min(Math.max(parseInt(q.limit, 10) || 100, 1), 200), offset: Math.min(Math.max(parseInt(q.offset, 10) || 0, 0), 1e6) });
 const HEAD = ["Email", "Name", "Country", "Language", "Time zone", "Signed up", "Last active", "Plan", "Pro until", "Sign-in", "Status"];
 const rowOf = r => [r.email, r.name || "", r.country || "", r.lang || "", r.tz || "", r.created_at, r.last_active, r.plan || "Free", r.pro_until || "", r.signin || "", r.status || "Active"];
 
@@ -656,12 +738,41 @@ async function provedEmail(env, email) {
     await endSessions(env, id);
     steps.push(env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(email));
   }
-  await dropPasskeys(env, email); /* added before anyone proved the email was theirs */
+  await dropPasskeys(env, email); await dropTwoStep(env, email); /* added before anyone proved the email was theirs */
   await env.DB.batch(steps);
 }
 /* ---------- signing in without a password ---------- */
 async function passTable(env) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS passkeys (id TEXT PRIMARY KEY, email TEXT NOT NULL, pub TEXT NOT NULL, alg INTEGER NOT NULL, host TEXT NOT NULL, device TEXT, counter INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, used_at INTEGER)").run(); }
 async function dropPasskeys(env, email) { await passTable(env); await env.DB.prepare("DELETE FROM passkeys WHERE email=?").bind(email).run(); }
+async function twoTable(env) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS two_step (email TEXT PRIMARY KEY, secret TEXT NOT NULL, on_at INTEGER NOT NULL DEFAULT 0, last INTEGER NOT NULL DEFAULT 0, fails INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0)").run(); }
+async function twoRow(env, email) { await twoTable(env); return env.DB.prepare("SELECT * FROM two_step WHERE email=?").bind(email).first(); }
+async function dropTwoStep(env, email) { await twoTable(env); await env.DB.prepare("DELETE FROM two_step WHERE email=?").bind(email).run(); }
+/* The password was right. Is a code still needed? Then this is the answer, and nobody is signed in yet. */
+async function secondStep(env, email, q) {
+  const row = await twoRow(env, email); if (!row || !row.on_at) return null;
+  if (!String(q.code2 || "").trim()) return { ok: false, need: "code2", error: "Type the 6-digit code from your authenticator app." };
+  await twoCheck(env, row, q.code2); return null;
+}
+/* The usual authenticator code (RFC 6238): a new one every 30 seconds. One before and one after count too, for a clock that is a
+   little off. Each code works once, and five wrong ones close the door for 15 minutes. */
+async function twoCheck(env, row, said) {
+  if (row.locked_until > Date.now()) throw new Error("Too many wrong tries. Wait " + Math.ceil((row.locked_until - Date.now()) / 60000) + " min and try again.");
+  const code = String(said || "").replace(/\D/g, ""), key = await crypto.subtle.importKey("raw", unbase32(await unlock(env, row.secret)), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const step = Math.floor(Date.now() / 30e3); let hit = 0;
+  for (const n of [step - 1, step, step + 1]) if (code.length === 6 && await totp(key, n) === code) hit = n;
+  /* counted in one statement, so two tries at the same moment can't share one code */
+  if (hit && await env.DB.prepare("UPDATE two_step SET last=?, fails=0 WHERE email=? AND last<? RETURNING last").bind(hit, row.email, hit).first()) return;
+  await env.DB.prepare("UPDATE two_step SET locked_until=CASE WHEN fails>=4 THEN ? ELSE 0 END, fails=CASE WHEN fails>=4 THEN 0 ELSE fails+1 END WHERE email=?").bind(Date.now() + 15 * 60e3, row.email).run();
+  throw new Error("That code is wrong. Use the newest one in your authenticator app.");
+}
+async function totp(key, n) {
+  const m = new DataView(new ArrayBuffer(8)); m.setUint32(0, Math.floor(n / 2 ** 32)); m.setUint32(4, n >>> 0);
+  const h = new DataView(await crypto.subtle.sign("HMAC", key, m.buffer));
+  return String((h.getUint32(h.getUint8(19) & 15) & 0x7fffffff) % 1e6).padStart(6, "0");
+}
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function base32(bytes) { let bits = ""; for (const b of bytes) bits += b.toString(2).padStart(8, "0"); return (bits.match(/.{5}/g) || []).map(x => B32[parseInt(x, 2)]).join(""); }
+function unbase32(s) { let bits = ""; for (const c of s) bits += B32.indexOf(c).toString(2).padStart(5, "0"); return new Uint8Array((bits.match(/.{8}/g) || []).map(x => parseInt(x, 2))); }
 async function onceTable(env) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS once (k TEXT PRIMARY KEY, v TEXT, at INTEGER NOT NULL)").run(); if (Math.random() < 0.05) await env.DB.prepare("DELETE FROM once WHERE at<?").bind(Date.now() - 3600e3).run(); }
 async function stateTable(env) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS kc_state (k TEXT PRIMARY KEY, v TEXT, at INTEGER)").run(); }
 /* A short signed note: what it is for and until when. Nothing is stored, and nobody else can write one. */
@@ -1009,7 +1120,7 @@ const KC_BACKUP_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"; /* takes
 const kcBarred = name => /\/llama-4/i.test(name);   /* never used, whoever or whatever picks it */
 const KC_SPARE_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";   /* answers when both of them fail */
 /* Seconds until the daily limits reset (midnight UTC), sent as Retry-After so the app stops asking until then. */
-const untilMidnight = () => { const n = new Date(); return Math.max(60, Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n) / 1000)); };
+const untilMidnight = () => { const n = new Date(); return Math.max(60, Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000)); };
 /* The app's chat messages, made safe for Workers AI. Both models read photos, so the latest message keeps up to
    4 of its photos (data: images under 4 MB each); older turns are text only, which keeps the free allowance going.
    KC's own instructions always go along, however long the chat is. The newest messages come first when room is shared out:
@@ -1245,7 +1356,7 @@ async function upkeep(env, now = Date.now()) {
     if (leaving && cur !== home && !going(home)) { team[job] = home; say(`${cur} is being switched off by Cloudflare. KC is back on ${home}.`); continue; }
     if (!leaving && job !== "main" && job !== "code") continue;   /* helpers are only replaced when they go */
     const old = cards.get(cur) || { name: cur, fam: famOf(cur), born: 0 }, fam = old.fam;
-    const list = [...cards.values()].filter(c => c.name !== cur && !mine.includes(c.name) && fits(c, job) && rested(c.name, job) && (leaving || newer(c, old))).sort((a, b) => (b.fam === fam) - (a.fam === fam) || b.born - a.born);
+    const list = [...cards.values()].filter(c => c.name !== cur && !mine.includes(c.name) && fits(c, job) && rested(c.name, job) && (leaving || newer(c, old))).sort((a, b) => Number(b.fam === fam) - Number(a.fam === fam) || b.born - a.born);
     for (const c of list) {
       if (exams >= KC_EXAMS || spent) break;
       const r = await sit(c.name, job); if (r.spent) break;
@@ -1354,6 +1465,9 @@ async function reportErrors(req, env, corsHeaders) {
   const day = new Date().toISOString().slice(0, 10), ipKey = "anon:" + ipOf(req);
   /* count and check in one statement: the counter goes up first and the new total comes back */
   if (await bump(env, ipKey, day, "err") > ERR_DAILY_LIMIT) return out({ ok: false, error: "Limit reached" }, 429);
+  return out({ ok: true, saved: await saveErrors(env, list) });
+}
+async function saveErrors(env, list) {
   const cut = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, n);
   const scrub = s => s.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]").replace(/\b(sk|kc|gsk|AIza)[-_A-Za-z0-9]{12,}/g, "[key]");
   const t = Date.now(), writes = [];
@@ -1367,7 +1481,7 @@ async function reportErrors(req, env, corsHeaders) {
   }
   /* every error of the report is saved in one round trip instead of one query per error */
   if (writes.length) await env.DB.batch(writes);
-  return out({ ok: true, saved: writes.length });
+  return writes.length;
 }
 
 /* Reads at most max bytes and stops the download there, so a huge page can't fill the server's memory. */
@@ -1455,7 +1569,7 @@ const LOOKS = {
   paint: "Turn this photo into a loose watercolour painting on rough white paper, with visible brush strokes and soft running colours.",
   knit: "Turn this photo into the same scene knitted from wool: the subject, the ground and the background are all made of thick yarn with clearly visible stitches. The pose stays exactly as it is in the photo.",
   pixel: "Turn this photo into 16-bit pixel art: crisp square pixels, a small set of colours, like an old video game.",
-  card: "Turn this photo into the same picture made of layered cut paper. It shows exactly who is in the photo, once, in the same pose and place, with empty paper ground beside them. Behind: a pale paper sky with paper fireworks. At the top: only the number YEAR in large gold paper."
+  card: "Turn this photo into the same scene made of layered cut paper: the subject, the ground and the background are all cut from thick paper. The pose stays exactly as it is in the photo. Large gold paper numbers at the top say YEAR."
 };
 const LOOK_RULES = " Every person or animal in the photo appears exactly once, never twice, in the same place and pose, and is easy to recognise: same face, hair, colours and clothes. Animals stay animals on their own legs, with fur and without clothes they don't wear in the photo. People are fully dressed. Suitable for all ages.";
 const LOOK_SIZE = { square: [1024, 1024], tall: [832, 1216], wide: [1216, 832] };

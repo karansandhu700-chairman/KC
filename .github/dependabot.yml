@@ -1,0 +1,19 @@
+# Once a month GitHub offers updates of the packages KC is built with: one pull request per group, tested by the checks before
+# anybody merges it. Expo picks its own versions, so big jumps there are done by hand with "npx expo install --fix".
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    groups: { tools: { patterns: ["*"] } }
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule: { interval: monthly }
+    groups: { phone-app: { patterns: ["*"] } }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ["*"] } }

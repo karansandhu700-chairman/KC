@@ -29,20 +29,7 @@ jobs:
           node-version: 22
       - name: Server tests
         run: |
-          node server/cloudflare/test.mjs | tee /tmp/t.txt
-          node server/cloudflare/read-test.mjs | tee -a /tmp/t.txt
-          node server/cloudflare/pay-test.mjs | tee -a /tmp/t.txt
-          node server/cloudflare/errors-test.mjs | tee -a /tmp/t.txt
-          node server/cloudflare/img-test.mjs | tee -a /tmp/t.txt
-          node server/cloudflare/stripe-test.mjs | tee -a /tmp/t.txt
-          node server/cloudflare/native-test.mjs | tee -a /tmp/t.txt
-          node server/cloudflare/security-test.mjs | tee -a /tmp/t.txt
-          node server/cloudflare/login-test.mjs | tee -a /tmp/t.txt
-          node server/cloudflare/store-test.mjs | tee -a /tmp/t.txt
-          node server/cloudflare/hear-test.mjs | tee -a /tmp/t.txt
-          node server/cloudflare/fresh-test.mjs | tee -a /tmp/t.txt
-          node server/cloudflare/look-test.mjs | tee -a /tmp/t.txt
-          if grep -q '^FAIL' /tmp/t.txt; then echo "Tests failed: not deploying"; exit 1; fi
+          node scripts/test-server.mjs
       - name: Check the token is present
         id: tok
         env:
@@ -68,9 +55,9 @@ jobs:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_TOKEN || secrets.CF_API_TOKEN || secrets.CF_TOKEN || secrets.CLOUDFLARE_API_KEY }}
         run: |
           python3 - <<'PY'
-          import json, os, urllib.request
+          import glob, json, os, urllib.request
           A="e753ad62fe5d3cc739f72a71e5e71e6d"; DB="e59b15c0-27d8-45b1-a944-7ee4fa576ef5"
-          sql=open("server/cloudflare/schema.sql").read()
+          sql="\n".join(open(f).read() for f in sorted(glob.glob("server/cloudflare/migrations/*.sql")))
           req=urllib.request.Request(f"https://api.cloudflare.com/client/v4/accounts/{A}/d1/database/{DB}/query",
               data=json.dumps({"sql":sql}).encode(), method="POST",
               headers={"Authorization":"Bearer "+os.environ["CF_TOKEN"],"Content-Type":"application/json"})

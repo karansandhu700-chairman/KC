@@ -43,6 +43,14 @@
         "KC counts how many AI answers each account (or, when not signed in, each internet address) uses per day, to keep the free allowance fair. It does not store what you asked."
       ],
       [
+        "Two-step sign-in",
+        "If you turn on two-step sign-in, KC keeps the key it shares with your authenticator app, locked, until you turn it off or delete your account."
+      ],
+      [
+        "Server log",
+        "KC's server writes one line for each request and keeps it for a few days to find problems: the time, which part of KC was asked, whether it worked and how fast. It holds no name, email, internet address or words of yours."
+      ],
+      [
         "Saved on your device",
         "KC saves your sign-in, settings and chats in your browser's or phone's storage so the app works. It uses no advertising or tracking cookies."
       ],

@@ -28,12 +28,23 @@ type Msg = { id: number; type: string; args: Record<string, any> };
 const HOME = new URL(KC_URL);
 /* only KC's own pages may open inside the app */
 function isKC(link: string) {
-  try { const u = new URL(link); return u.origin === HOME.origin && u.pathname.startsWith(HOME.pathname); } catch { return false; }
+  try {
+    const u = new URL(link);
+    return u.origin === HOME.origin && u.pathname.startsWith(HOME.pathname);
+  } catch {
+    return false;
+  }
 }
 
 /* Only KC's own site may talk to the phone. Android names just the site a message came from, without the page, so the path
    can't be checked here; a preview or a page from anywhere else has another site (or "null") and is ignored. */
-function fromKC(link: string) { try { return new URL(link).origin === HOME.origin; } catch { return false; } }
+function fromKC(link: string) {
+  try {
+    return new URL(link).origin === HOME.origin;
+  } catch {
+    return false;
+  }
+}
 
 export default function App() {
   const web = useRef<WebViewHandle>(null);
@@ -49,17 +60,27 @@ export default function App() {
 
   /* Google answers through a hook, so its result is finished here. */
   useEffect(() => {
-    const w = googleWait.current; if (!w || !googleRes) return;
+    const w = googleWait.current;
+    if (!w || !googleRes) return;
     googleWait.current = null;
-    if (googleRes.type !== "success") { send(w.id, false, undefined, googleRes.type === "cancel" || googleRes.type === "dismiss" ? "Sign-in was closed." : "Google sign-in didn't finish."); return; }
+    if (googleRes.type !== "success") {
+      send(w.id, false, undefined, googleRes.type === "cancel" || googleRes.type === "dismiss" ? "Sign-in was closed." : "Google sign-in didn't finish.");
+      return;
+    }
     const idToken = (googleRes.params as any)?.id_token || googleRes.authentication?.idToken;
-    if (!idToken) { send(w.id, false, undefined, "Google didn't send a sign-in token."); return; }
-    call("google", { idToken, ...w.ctx }).then(j => send(w.id, true, j), e => send(w.id, false, undefined, e.message));
+    if (!idToken) {
+      send(w.id, false, undefined, "Google didn't send a sign-in token.");
+      return;
+    }
+    call("google", { idToken, ...w.ctx }).then(
+      (j) => send(w.id, true, j),
+      (e) => send(w.id, false, undefined, e.message),
+    );
   }, [googleRes, send]);
 
   /* A tapped notification can carry a KC link, for example to a chat or the plans page. */
   useEffect(() => {
-    const sub = Notifications.addNotificationResponseReceivedListener(r => {
+    const sub = Notifications.addNotificationResponseReceivedListener((r) => {
       const url = (r.notification.request.content.data as any)?.url;
       if (typeof url === "string" && isKC(url)) web.current?.injectJavaScript(`location.href=${JSON.stringify(url)}; true;`);
     });
@@ -70,66 +91,87 @@ export default function App() {
   useEffect(() => {
     if (Platform.OS !== "android") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (legal) { setLegal(null); return true; }
-      if (canBack) { web.current?.goBack(); return true; }
+      if (legal) {
+        setLegal(null);
+        return true;
+      }
+      if (canBack) {
+        web.current?.goBack();
+        return true;
+      }
       return false;
     });
     return () => sub.remove();
   }, [canBack, legal]);
 
-  const onMessage = useCallback(async (ev: WebViewMessageEvent) => {
-    if (!fromKC(ev.nativeEvent.url)) return;
-    let m: Msg; try { m = JSON.parse(ev.nativeEvent.data); } catch { return; }
-    if (!m || typeof m.id !== "number" || typeof m.type !== "string") return;
-    const a = m.args || {};
-    try {
-      switch (m.type) {
-        case "features":
-          return send(m.id, true, { google: googleReady, iap: iapReady, save: true, apple: Platform.OS === "ios" && await AppleAuthentication.isAvailableAsync() });
-        case "signin": {
-          const ctx = a.ctx && typeof a.ctx === "object" ? a.ctx : {};
-          if (a.provider === "apple") {
-            const cred = await AppleAuthentication.signInAsync({ requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL] });
-            if (!cred.identityToken) throw new Error("Apple didn't send a sign-in token.");
-            const name = [cred.fullName?.givenName, cred.fullName?.familyName].filter(Boolean).join(" ");
-            return send(m.id, true, await call("apple", { idToken: cred.identityToken, name, ...ctx }));
-          }
-          if (a.provider === "google") {
-            if (!googleReady) throw new Error("Google sign-in isn't set up in this build yet.");
-            googleWait.current = { id: m.id, ctx };
-            await googlePrompt();
-            return;
-          }
-          throw new Error("Unknown sign-in.");
-        }
-        case "photo": {
-          const p = await pickPhoto(a.source === "camera" ? "camera" : "library", typeof a.session === "string" ? a.session : undefined);
-          return send(m.id, true, p);
-        }
-        case "push":
-          if (typeof a.session !== "string" || !a.session) throw new Error("Sign in first to turn on notifications.");
-          return send(m.id, true, await enablePush(a.session));
-        case "save":
-          return send(m.id, true, await saveFile(a.name, a.mime, a.data));
-        case "offers":
-          return send(m.id, true, await offers(a.user));
-        case "buy":
-          return send(m.id, true, await buy(a.user, a.plan));
-        case "restore":
-          return send(m.id, true, await restore(a.user));
-        case "manage":
-          return send(m.id, true, await manage(a.user));
-        case "legal":
-          setLegal(a.doc === "terms" ? "terms" : "privacy");
-          return send(m.id, true, null);
-        default:
-          throw new Error("This needs a newer version of the KC app.");
+  const onMessage = useCallback(
+    async (ev: WebViewMessageEvent) => {
+      if (!fromKC(ev.nativeEvent.url)) return;
+      let m: Msg;
+      try {
+        m = JSON.parse(ev.nativeEvent.data);
+      } catch {
+        return;
       }
-    } catch (e: any) {
-      if (e?.code === "ERR_REQUEST_CANCELED") return send(m.id, false, undefined, "Sign-in was closed.");
-      send(m.id, false, undefined, String(e?.message || e));
-    }
-  }, [googlePrompt, send]);
+      if (!m || typeof m.id !== "number" || typeof m.type !== "string") return;
+      const a = m.args || {};
+      try {
+        switch (m.type) {
+          case "features":
+            return send(m.id, true, {
+              google: googleReady,
+              iap: iapReady,
+              save: true,
+              apple: Platform.OS === "ios" && (await AppleAuthentication.isAvailableAsync()),
+            });
+          case "signin": {
+            const ctx = a.ctx && typeof a.ctx === "object" ? a.ctx : {};
+            if (a.provider === "apple") {
+              const cred = await AppleAuthentication.signInAsync({
+                requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
+              });
+              if (!cred.identityToken) throw new Error("Apple didn't send a sign-in token.");
+              const name = [cred.fullName?.givenName, cred.fullName?.familyName].filter(Boolean).join(" ");
+              return send(m.id, true, await call("apple", { idToken: cred.identityToken, name, ...ctx }));
+            }
+            if (a.provider === "google") {
+              if (!googleReady) throw new Error("Google sign-in isn't set up in this build yet.");
+              googleWait.current = { id: m.id, ctx };
+              await googlePrompt();
+              return;
+            }
+            throw new Error("Unknown sign-in.");
+          }
+          case "photo": {
+            const p = await pickPhoto(a.source === "camera" ? "camera" : "library", typeof a.session === "string" ? a.session : undefined);
+            return send(m.id, true, p);
+          }
+          case "push":
+            if (typeof a.session !== "string" || !a.session) throw new Error("Sign in first to turn on notifications.");
+            return send(m.id, true, await enablePush(a.session));
+          case "save":
+            return send(m.id, true, await saveFile(a.name, a.mime, a.data));
+          case "offers":
+            return send(m.id, true, await offers(a.user));
+          case "buy":
+            return send(m.id, true, await buy(a.user, a.plan));
+          case "restore":
+            return send(m.id, true, await restore(a.user));
+          case "manage":
+            return send(m.id, true, await manage(a.user));
+          case "legal":
+            setLegal(a.doc === "terms" ? "terms" : "privacy");
+            return send(m.id, true, null);
+          default:
+            throw new Error("This needs a newer version of the KC app.");
+        }
+      } catch (e: any) {
+        if (e?.code === "ERR_REQUEST_CANCELED") return send(m.id, false, undefined, "Sign-in was closed.");
+        send(m.id, false, undefined, String(e?.message || e));
+      }
+    },
+    [googlePrompt, send],
+  );
 
   return (
     <SafeAreaProvider>
@@ -139,7 +181,15 @@ export default function App() {
           <View style={s.center}>
             <Text style={s.title}>KC can't connect</Text>
             <Text style={s.sub}>Check your internet connection, then try again.</Text>
-            <Pressable style={s.btn} onPress={() => { setFailed(false); web.current?.reload(); }}><Text style={s.btnT}>Try again</Text></Pressable>
+            <Pressable
+              style={s.btn}
+              onPress={() => {
+                setFailed(false);
+                web.current?.reload();
+              }}
+            >
+              <Text style={s.btnT}>Try again</Text>
+            </Pressable>
           </View>
         ) : null}
         <WebView
@@ -150,16 +200,24 @@ export default function App() {
           injectedJavaScriptBeforeContentLoaded={BRIDGE}
           onMessage={onMessage}
           onLoadEnd={() => SplashScreen.hideAsync().catch(() => {})}
-          onHttpError={(e: { nativeEvent: { url: string; statusCode: number } }) => { if (e.nativeEvent.url === KC_URL && e.nativeEvent.statusCode >= 400) setFailed(true); }}
-          onError={() => { setFailed(true); SplashScreen.hideAsync().catch(() => {}); }}
+          onHttpError={(e: { nativeEvent: { url: string; statusCode: number } }) => {
+            if (e.nativeEvent.url === KC_URL && e.nativeEvent.statusCode >= 400) setFailed(true);
+          }}
+          onError={() => {
+            setFailed(true);
+            SplashScreen.hideAsync().catch(() => {});
+          }}
           /* the phone can stop a web page to free memory; load KC again instead of leaving a blank screen */
           onContentProcessDidTerminate={() => web.current?.reload()}
-          onRenderProcessGone={() => setPage(n => n + 1)}
+          onRenderProcessGone={() => setPage((n) => n + 1)}
           onNavigationStateChange={(n: { canGoBack: boolean }) => setCanBack(n.canGoBack)}
           onShouldStartLoadWithRequest={(r: { url: string; isTopFrame?: boolean }) => {
             /* KC's own pages stay in the app; every other site opens in the browser */
             if (isKC(r.url) || /^about:/.test(r.url)) return true;
-            if (r.isTopFrame !== false) { if (/^(https?|mailto|tel|sms|whatsapp):/i.test(r.url)) Linking.openURL(r.url).catch(() => {}); return false; }
+            if (r.isTopFrame !== false) {
+              if (/^(https?|mailto|tel|sms|whatsapp):/i.test(r.url)) Linking.openURL(r.url).catch(() => {});
+              return false;
+            }
             return true;
           }}
           originWhitelist={["https://*", "about:*", "data:*", "blob:*"]}

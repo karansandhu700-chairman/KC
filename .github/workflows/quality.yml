@@ -1,0 +1,31 @@
+name: KC code quality
+# On every push, about a minute: ESLint (real mistakes only), Prettier, TypeScript over the server, the owner's decisions, and
+# every server test, each with its own fresh test database in memory. The same as "npm run check" on a computer.
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - name: Owner decisions still hold
+        run: node .github/decisions-guard.cjs
+      - run: npm test
+      - name: Known security problems in the tools
+        run: npm audit --audit-level=high

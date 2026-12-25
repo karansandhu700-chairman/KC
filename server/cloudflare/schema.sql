@@ -1,3 +1,5 @@
+-- The whole database as it is today, for a brand-new server and for the tests.
+-- To change it on the live server: add a numbered file to migrations/ AND make the same change here (front-test.mjs compares the two).
 CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT, country TEXT, lang TEXT, tz TEXT, plan TEXT DEFAULT 'Free', pro_until TEXT, signin TEXT, created_at TEXT NOT NULL, last_active TEXT NOT NULL, status TEXT DEFAULT 'Active');
 CREATE TABLE IF NOT EXISTS sync (user_id TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (user_id, k));
 CREATE TABLE IF NOT EXISTS codes (email TEXT PRIMARY KEY, code_hash TEXT NOT NULL, expires INTEGER NOT NULL, tries INTEGER DEFAULT 0, sent_count INTEGER DEFAULT 0, window_start INTEGER NOT NULL);
@@ -84,3 +86,8 @@ CREATE TABLE IF NOT EXISTS kc_state (k TEXT PRIMARY KEY, v TEXT, at INTEGER);
 CREATE TABLE IF NOT EXISTS passkeys (id TEXT PRIMARY KEY, email TEXT NOT NULL, pub TEXT NOT NULL, alg INTEGER NOT NULL, host TEXT NOT NULL, device TEXT, counter INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, used_at INTEGER);
 -- Questions and tickets that work exactly once. Emptied by itself after an hour.
 CREATE TABLE IF NOT EXISTS once (k TEXT PRIMARY KEY, v TEXT, at INTEGER NOT NULL);
+-- Two-step sign-in: the authenticator key is locked with the server's own secret, so a copy of this table opens nothing.
+CREATE TABLE IF NOT EXISTS two_step (email TEXT PRIMARY KEY, secret TEXT NOT NULL, on_at INTEGER NOT NULL DEFAULT 0, last INTEGER NOT NULL DEFAULT 0, fails INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0);
+-- How often one address tried to sign in this hour, and answers kept for a request that is sent twice.
+CREATE TABLE IF NOT EXISTS rate_limits (k TEXT PRIMARY KEY, n INTEGER, t INTEGER);
+CREATE TABLE IF NOT EXISTS idem (k TEXT PRIMARY KEY, res TEXT, at INTEGER NOT NULL);

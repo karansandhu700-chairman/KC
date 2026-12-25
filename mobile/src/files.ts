@@ -6,7 +6,12 @@ import { Platform } from "react-native";
 /* modules/kc-save: Android only */
 const KcSave = requireOptionalNativeModule<{ save(name: string, mime: string, base64: string): Promise<boolean> }>("KcSave");
 const MAX_BASE64 = 40 * 1024 * 1024; /* about 30 MB */
-const cleanName = (n: string) => n.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/^\.+/, "").trim().slice(0, 80) || "KC file";
+const cleanName = (n: string) =>
+  n
+    .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ")
+    .replace(/^\.+/, "")
+    .trim()
+    .slice(0, 80) || "KC file";
 
 /* Files KC makes (PDF, Word, Excel, pictures, backups) come from the page as base64, because a web view has no downloads.
    Android opens the phone's own "Save to" screen; iPhone opens the share sheet, which has Save to Files. */

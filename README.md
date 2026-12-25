@@ -101,19 +101,39 @@ Settings → AI providers → paste the key → Save and test.
 
 ## Running it yourself
 
-Static files, no build step.
+The app is plain HTML, CSS and JavaScript with no build step, so opening it needs nothing installed:
 
 ```bash
-python3 -m http.server 8765
+npm start          # the app on http://localhost:8765
 ```
 
-Then open <http://localhost:8765>.
-
-Tests:
+To change it:
 
 ```bash
-node .github/kc-tools-test.cjs      # router and file builders, 90 assertions
-node .github/keychat-check.cjs      # browser checks, needs a server on 8765
+npm install        # ESLint, Prettier, TypeScript, and the checks that run before every commit
+npm run check      # everything GitHub checks in "KC code quality", in under a minute
+npm test           # only the server tests, each with its own empty database in memory
+node .github/keychat-check.cjs    # the app in a real browser (needs npm start and Playwright)
 ```
 
-Both run in CI on every pull request.
+Settings of the server are listed in `.env.example`. Real values are never saved in this repository.
+
+### Where things are
+
+| Folder | What is in it |
+|---|---|
+| `index.html`, `*.js`, `*.css` | The web app. `account.js` is sign-in, `plans.js` payments, `kc-design.css` the design |
+| `lang/` | The words of every language, one file each |
+| `legacy/`, `legacy.html` | The same app for old phones, made by `scripts/build-legacy.mjs`: never edit it by hand |
+| `art/`, `logo/`, `fonts/`, `vendor/` | Pictures, logos, fonts and other people's libraries |
+| `server/cloudflare/` | KC's server: `worker.js`, its tests, `schema.sql` and the numbered steps in `migrations/` |
+| `server/cloudflare/site/` | What `kc-app.pages.dev` adds: caching, safety headers, the test site |
+| `mobile/` | The iPhone and Android app (Expo, TypeScript) |
+| `.github/` | The automatic checks and the hourly robot that tests the live app |
+| `scripts/`, `docs/` | Tools, and how the design, payments and sign-in work |
+
+### Going live
+
+1. Try it on the test site, <https://staging.kc-app.pages.dev>. It shows the work branch and has its own server and empty database.
+2. A push to `main` puts the app live. The server is published with the commands at the top of `server/cloudflare/wrangler.toml`.
+3. The robot checks the live app every hour. `/health` on the server answers 200 when the database is well and 503 when it is not.

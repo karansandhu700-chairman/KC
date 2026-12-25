@@ -1,0 +1,23 @@
+# Prettier looks after the phone app and the newer tools. KC's web app is written by hand in long lines on purpose (it is sent to
+# phones exactly as written), and reformatting it would touch every line, so everything else is left alone.
+/*
+!/package.json
+!/eslint.config.mjs
+!/scripts/
+/scripts/*
+!/scripts/test-server.mjs
+!/scripts/secret-check.mjs
+!/server/
+/server/*
+!/server/cloudflare/
+/server/cloudflare/*
+!/server/cloudflare/front-test.mjs
+!/server/cloudflare/site-test.mjs
+!/server/cloudflare/tsconfig.json
+!/server/cloudflare/site/
+!/mobile/
+/mobile/*
+!/mobile/App.tsx
+!/mobile/src/
+# made by scripts/build-legal.mjs
+/mobile/src/legal.json

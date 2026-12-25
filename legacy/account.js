@@ -54,7 +54,7 @@
         left();
         gate();
       }
-      throw new Error(j.error || tr("Something went wrong"));
+      throw Object.assign(new Error(j.error || tr("Something went wrong")), { need: j.need });
     }
     return j;
   }
@@ -159,6 +159,13 @@
 .kc-keys{margin:20px 0;max-width:460px}.kc-keys p{margin:2px 0 12px;font-size:14px;color:var(--muted)}
 .kc-key{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--line)}.kc-key svg{width:20px;height:20px;flex:none}.kc-key small{color:var(--muted);font-size:12px;margin-inline-start:auto}
 .kc-keys #kcAddKey{margin-top:10px}
+.kc-two b small{font-size:14px;font-weight:500;color:var(--muted);margin-inline-start:8px}.kc-two b small.on{color:var(--accent)}.kc-two ol{margin:8px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.5}.kc-two li{margin:0 0 16px}
+.kc-two form{display:flex;gap:8px;margin-top:8px}.kc-two form .field{flex:1 1 0;min-width:0;max-width:180px;font-size:18px;letter-spacing:.12em}
+.kc-qr{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px}.kc-qr svg{width:168px;height:168px;border-radius:8px;flex:none}.kc-qr>div{flex:1 1 160px;display:grid;gap:8px;justify-items:start}.kc-qr a.btn{text-decoration:none}.kc-qr code{font-size:14px;line-height:1.6;word-spacing:.2em}
+@media (hover:hover) and (pointer:fine){.kc-acc .kc-qr [data-open]{display:none}} /* on a computer the codes are on the phone */
+.kc-part{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;max-width:560px;border-top:1px solid var(--line);font-size:16px}
+.kc-sw{flex:none;width:52px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.kc-sw i{display:block;width:48px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background-color .15s}.kc-sw i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:var(--text)}
+.kc-sw[aria-checked=true] i{background:#cda650}.kc-sw[aria-checked=true] i:after{inset-inline-start:23px;background:#14110a}
 .kc-way{max-width:560px;padding:16px 0 20px;border-bottom:1px solid var(--line)}.kc-way:last-child{border:0}.kc-way h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;font-size:18px}.kc-way h3 small{font-size:14px;font-weight:500;color:var(--muted)}.kc-way h3 small.on{color:var(--accent)}
 .kc-way p,.kc-way ol{margin:0 0 12px;font-size:14px;line-height:1.5}.kc-way ol{padding-inline-start:20px}.kc-way li{margin:0 0 6px}.kc-way code{font-size:12px;word-break:break-all}.kc-way .field{width:100%;box-sizing:border-box;margin:0 0 10px}
 .kc-sk{display:grid;gap:10px;padding:6px 0}
@@ -244,6 +251,7 @@
       <div class="g-f"><label for="gEmail">${tr("Your email")}</label><input id="gEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" required></div>
       <div class="g-f" id="gCodeF" hidden><label for="gCode">${tr("Recovery code")}</label><input id="gCode" autocomplete="off" autocapitalize="characters"></div>
       <div class="g-f" id="gPwF"><label for="gPw" id="gPwL"></label><div class="g-in"><input id="gPw" type="password" required><button type="button" class="g-eye" id="gEye" aria-controls="gPw">${tr("Show")}</button></div></div>
+      <div class="g-f" id="gTwoF" hidden><label for="gTwo">${tr("Code from your authenticator app")}</label><input id="gTwo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" dir="ltr"></div>
       <div class="g-err" id="gErr" role="alert"></div>
       <button class="g-btn" id="gGo" type="submit"></button>
       <button type="button" class="g-link" id="gNoPw" hidden></button>
@@ -278,6 +286,8 @@
       q("#gPwL", gateEl).textContent = tr(T[4]);
       q("#gPw", gateEl).autocomplete = m === "login" ? "current-password" : "new-password";
       q("#gCodeF", gateEl).hidden = m !== "reset";
+      q("#gTwoF", gateEl).hidden = true;
+      q("#gTwo", gateEl).value = "";
       q("#gForgot", gateEl).hidden = m !== "login";
       lockWay(m === "signup" && finger);
     };
@@ -330,7 +340,7 @@
         go.disabled = true;
         const base = Object.assign({ email, password: own ? PASS.word() : pw }, context());
         const key = own ? await PASS.make(email) : null;
-        const j = mode === "signup" ? await call("signup", base) : mode === "login" ? await call("login", base) : await call("resetPassword", Object.assign(base, { code: q("#gCode", gateEl).value }));
+        const j = mode === "signup" ? await call("signup", base) : mode === "login" ? await call("login", Object.assign(base, { code2: q("#gTwo", gateEl).value })) : await call("resetPassword", Object.assign(base, { code: q("#gCode", gateEl).value }));
         if (key) {
           await call("passAdd", Object.assign({ session: j.session }, key));
           PASS.here(true);
@@ -345,7 +355,15 @@
           q("#gRecOk", gateEl).onclick = () => done(j);
         } else done(j);
       } catch (e) {
-        err(e.message);
+        const two = q("#gTwoF", gateEl), first = e.need === "code2" && two.hidden;
+        if (first) two.hidden = false;
+        else err(e.message);
+        if (!two.hidden) {
+          const f = q("#gTwo", gateEl);
+          f.value = "";
+          f.focus();
+          two.scrollIntoView({ block: "nearest" });
+        }
       } finally {
         if (go) go.disabled = false;
       }
@@ -608,13 +626,14 @@
     const s = sheetEl("kcAccount", tr("Account"));
     q(".bd", s).innerHTML = `<div class="kd-scene kd-w-blue"><div class="kc-who"><b data-noi18n>${esc(A.name || A.email.split("@")[0])}</b><span data-noi18n>${esc(A.email)}</span></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>
     <div class="row"><button class="btn ghost" data-a="pw">${tr("Change password")}</button><button class="btn ghost" data-a="out">${tr("Sign out")}</button><button class="btn danger" data-a="del">${tr("Delete my account")}</button></div>
-    <p style="font-size:14px;color:var(--muted)">${tr("Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.")}</p><div id="kcKeys"></div>`;
+    <p style="font-size:14px;color:var(--muted)">${tr("Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.")}</p><div id="kcKeys"></div><div id="kcTwo"></div>`;
     passRows(q("#kcKeys", s));
+    twoRows(q("#kcTwo", s));
     if (A.owner) {
       const own = document.createElement("div");
       own.className = "row";
       own.id = "kcOwner";
-      [[tr("Payments"), () => openPayments("pending")], [tr("Customers"), openCustomers], [tr("App errors"), () => openErrors("open")], [tr("Sign-in buttons"), openLogins]].concat([[tr("Earn (owner only)"), openEarn]]).forEach(([t, f]) => {
+      [[tr("Payments"), () => openPayments("pending")], [tr("Customers"), openCustomers], [tr("App errors"), () => openErrors("open")], [tr("Sign-in buttons"), openLogins], [tr("Parts of KC"), openParts]].concat([[tr("Earn (owner only)"), openEarn]]).forEach(([t, f]) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "btn ghost";
@@ -715,6 +734,109 @@
     draw([]);
     await list();
   }
+  async function twoRows(box) {
+    let on = false;
+    const ask = (a, o) => call(a, Object.assign({ session: A.session }, o || {}));
+    try {
+      const j = await ask("twoStep");
+      if (!j.can) return;
+      on = j.on;
+    } catch (_) {
+      return;
+    }
+    const T = (b) => `<div class="kc-keys kc-two"><b>${tr("Two-step sign-in")} <small class="${on ? "on" : ""}">${on ? tr("On") : tr("Off")}</small></b>${b}</div>`;
+    const six = (go) => `<form><input class="field" inputmode="numeric" autocomplete="one-time-code" maxlength="7" dir="ltr" placeholder="123456" aria-label="${esc(tr("Code from your authenticator app"))}"><button type="submit" class="btn">${go}</button></form>`;
+    const send = (a, done2) => {
+      q("form", box).onsubmit = async (e) => {
+        e.preventDefault();
+        const f = q("input", box), b = q("form button", box);
+        if (!f.value.trim()) return f.focus();
+        b.disabled = true;
+        try {
+          on = (await ask(a, { code2: f.value })).on;
+          draw();
+          say(done2);
+        } catch (err) {
+          say(err.message);
+          b.disabled = false;
+          f.value = "";
+          f.focus();
+        }
+      };
+    };
+    function draw() {
+      if (!box.isConnected) return;
+      box.innerHTML = T(`<p>${on ? tr("Signing in with your password also asks for a code from your authenticator app. Lost that phone? Forgot password and your recovery code let you back in.") : tr("After your password, KC also asks for a code from an app on your phone. Someone who steals your password still can't get in.")}</p><button type="button" class="btn ghost">${on ? tr("Turn off") : tr("Turn on")}</button>`);
+      q("button", box).onclick = on ? off : start2;
+    }
+    function off() {
+      box.innerHTML = T(`<p>${tr("Type the 6 digits your authenticator app shows now.")}</p>${six(tr("Turn off"))}`);
+      send("twoOff", tr("Two-step sign-in is off."));
+      q("input", box).focus();
+    }
+    async function start2() {
+      const b = q("button", box);
+      b.disabled = true;
+      let j;
+      try {
+        const qr = window.kcQR ? 0 : loadScript("legacy/kc-qr.js?v=1").catch(() => {
+        });
+        j = await ask("twoStart");
+        await qr;
+      } catch (e) {
+        say(e.message);
+        b.disabled = false;
+        return;
+      }
+      const pic = window.kcQR ? kcQR(j.link) : "";
+      box.innerHTML = T(`<ol><li>${tr("Open an authenticator app. Any free one works.")}</li><li>${tr("Add KC to it: scan this picture, or copy the key.")}<div class="kc-qr">${pic}<div><code data-noi18n>${esc(j.key.replace(/(.{4})(?=.)/g, "$1 "))}</code><button type="button" class="btn ghost" data-copy>${tr("Copy key")}</button><a class="btn ghost" data-open href="${esc(j.link)}">${tr("Open the app")}</a></div></div></li><li>${tr("Type the 6 digits the app shows.")}${six(tr("Turn on"))}</li></ol>`);
+      const svg = q("svg", box);
+      if (svg) svg.setAttribute("aria-label", tr("Add KC to it: scan this picture, or copy the key."));
+      q("[data-copy]", box).onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(j.key);
+          say(tr("Copied"));
+        } catch (_) {
+          const g = getSelection(), rg = document.createRange();
+          rg.selectNodeContents(q("code", box));
+          g.removeAllRanges();
+          g.addRange(rg);
+        }
+      };
+      send("twoOn", tr("Two-step sign-in is on."));
+    }
+    draw();
+  }
+  async function openParts() {
+    const s = sheetEl("kcParts", tr("Parts of KC")), bd = q(".bd", s);
+    bd.innerHTML = SKEL();
+    s.classList.add("show");
+    const ask = (o) => call("switches", Object.assign({ session: A.session }, o || {})), P = [["ai", tr("Free AI answers")], ["images", tr("Making pictures")], ["looks", tr("Photo looks")], ["voice", tr("Voice")], ["read", tr("Reading web pages")]];
+    const draw = (j) => {
+      bd.innerHTML = `<p style="color:var(--muted);font-size:14px;max-width:560px">${tr("If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.")}</p>` + P.map(([k, n]) => {
+        const on = !j.off.includes(k);
+        return `<div class="kc-part"><span>${n}</span><button type="button" class="kc-sw" role="switch" aria-checked="${on}" aria-label="${esc(n)}" data-part="${k}"><i></i></button></div>`;
+      }).join("");
+      bd.querySelectorAll("[data-part]").forEach((b) => {
+        b.onclick = async () => {
+          const on = b.getAttribute("aria-checked") !== "true";
+          b.setAttribute("aria-checked", String(on));
+          b.disabled = true;
+          try {
+            draw(await ask({ part: b.dataset.part, on }));
+          } catch (e) {
+            say(e.message);
+            draw(j);
+          }
+        };
+      });
+    };
+    try {
+      draw(await ask());
+    } catch (e) {
+      bd.innerHTML = `<p>${esc(e.message)}</p>`;
+    }
+  }
   async function openLogins() {
     const s = sheetEl("kcLogins", tr("Sign-in buttons")), bd = q(".bd", s);
     bd.innerHTML = SKEL();
@@ -763,6 +885,23 @@
     } catch (e) {
       bd.innerHTML = `<p>${esc(e.message)}</p>`;
     }
+  }
+  const MORE = (j) => j.more ? `<div class="row"><button type="button" class="btn ghost" data-more>${tr("Show more")}</button></div>` : "";
+  function moreRows(bd, j, key, get, again) {
+    const b = q("[data-more]", bd);
+    if (b) b.onclick = async (e) => {
+      e.stopPropagation();
+      b.disabled = true;
+      try {
+        const p = await get(), id = (x) => x.id || x.fp, have = new Set(j[key].map(id));
+        j[key] = j[key].concat(p[key].filter((x) => !have.has(id(x))));
+        j.more = p.more && p[key].length > 0;
+        again();
+      } catch (err) {
+        b.disabled = false;
+        say(err.message);
+      }
+    };
   }
   let LAST = {};
   const fresh = () => {
@@ -856,7 +995,8 @@
         ${r.steps ? `<div style="font-size:14px;margin-top:4px">${tr("Steps")}: ${esc(r.steps)}</div>` : ""}
         <details style="font-size:12px;margin-top:4px"><summary>${tr("Details")}</summary><div style="word-break:break-all">${esc(r.source || "")}<br>${esc(r.ua || "")}</div><pre style="white-space:pre-wrap;font-size:12px">${esc(r.stack || "")}</pre></details>
         ${status === "open" ? `<button class="btn ghost" data-fix="${esc(r.fp)}" style="margin-top:6px">${tr("Mark fixed")}</button>` : ""}
-      </div>`).join("")}`;
+      </div>`).join("")}${MORE(j)}`;
+    moreRows(bd, j, "rows", () => call("errors", { session: A.session, status, offset: j.rows.length }), () => drawErrors(bd, status, j));
     bd.onclick = async (e) => {
       const t = e.target.closest("[data-tab]");
       if (t) {
@@ -972,7 +1112,8 @@
     bd.innerHTML = `<div class="row" style="gap:24px;margin-bottom:6px"><div><div class="stat">${j.pending || 0}</div>${tr("to confirm")}</div><div><div class="stat" style="font-size:18px">${esc(month)}</div>${tr("confirmed this month")}</div></div>
     <div class="row">${tab("pending", tr("To confirm"))}${tab("approved", tr("Confirmed"))}${tab("rejected", tr("Rejected"))}</div>
     <p style="color:var(--muted);font-size:14px">${status === "pending" ? j.claims.length ? tr("Open Revolut, find a payment of this amount, then confirm it here. The customer already has Pro for 7 days; confirming gives the full month or year.") : tr("Nothing to confirm. New payments show here and KC tells you.") : ""}</p>
-    ${j.claims.map(card).join("")}`;
+    ${j.claims.map(card).join("")}${MORE(j)}`;
+    moreRows(bd, j, "claims", () => call("pendingPayments", { session: A.session, status, offset: j.claims.length }), () => drawPayments(bd, status, j));
     bd.onclick = async (e) => {
       const t = e.target.closest("[data-ptab]");
       if (t) {

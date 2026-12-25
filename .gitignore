@@ -16,3 +16,6 @@ Thumbs.db
 # Secrets
 *.secret
 *.env
+.env*
+.dev.vars
+!.env.example

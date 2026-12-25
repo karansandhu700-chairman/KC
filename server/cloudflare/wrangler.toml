@@ -4,8 +4,8 @@
 # - To publish now, from a Claude session whose environment has the saved api.cloudflare.com secret (the network adds the
 #   real key, so the value below is only a placeholder), run the server tests, then in this folder on the code of main:
 #   CLOUDFLARE_ACCOUNT_ID=e753ad62fe5d3cc739f72a71e5e71e6d CLOUDFLARE_API_TOKEN=proxy-injected npx wrangler deploy
-#   If schema.sql changed, first run: npx wrangler d1 execute DB --remote --file=schema.sql -y
-#   (it only creates tables that are missing, so it is safe to run again).
+#   If there is a new file in migrations/, first run: npx wrangler d1 migrations apply DB --remote
+#   (Cloudflare remembers which ones were done, so each runs once).
 # - Then compare "version" at https://kc-accounts.kc-84c38e03.workers.dev/ with: node version.mjs
 # Secrets (SECRET, OWNER_EMAIL, LIC_PRIVATE_KEY and the optional Stripe ones) stay in Cloudflare and are kept on every deploy.
 # They are never stored in this file.
@@ -30,6 +30,15 @@ APPLE_AUDIENCES = "app.kc.chat"
 binding = "DB"
 database_name = "kc-accounts"
 database_id = "e59b15c0-27d8-45b1-a944-7ee4fa576ef5"
+migrations_dir = "migrations"
+
+# The request log: one line per request written by worker.js (time, action, status, speed; never who). Cloudflare's own log line is
+# off because it would keep the visitor's internet address.
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = false
 
 [ai]
 binding = "AI"
@@ -40,3 +49,18 @@ binding = "AI"
 # [[r2_buckets]]
 # binding = "PHOTOS"
 # bucket_name = "kc-photos"
+
+# The test server behind staging.kc-app.pages.dev: the same code with its own empty database. No daily model check, and no AI on
+# purpose, because the free AI allowance is shared with the real server and tests must not eat what customers need.
+#   npx wrangler d1 migrations apply DB --remote --env staging && npx wrangler deploy --env staging
+[env.staging]
+name = "kc-accounts-staging"
+[env.staging.triggers]
+crons = []
+[env.staging.vars]
+ORIGINS = "https://staging.kc-app.pages.dev"
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "kc-accounts-staging"
+database_id = "14024c5a-2a05-4dac-8476-43e308f81954"
+migrations_dir = "migrations"

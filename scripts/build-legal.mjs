@@ -7,7 +7,7 @@ for (const [file, doc] of [["privacy.html", L.privacy], ["terms.html", L.terms]]
   const who = [L.operator && `KC is run by ${esc(L.operator)}.`, L.contact && `Contact: <a href="mailto:${esc(L.contact)}">${esc(L.contact)}</a>`].filter(Boolean).join(" ") || "Contact details will be added here before KC opens in the App Store and Google Play.";
   const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="canonical" href="https://kc-app.pages.dev/${file}"><title>KC · ${esc(doc.title)}</title><meta name="robots" content="index">
+<link rel="canonical" href="https://kc-app.pages.dev/${file}"><link rel="icon" href="icon-192.png"><meta name="description" content="KC's ${esc(doc.title)}, in plain words."><title>KC · ${esc(doc.title)}</title><meta name="robots" content="index">
 <style>:root{color-scheme:dark light}body{margin:0;background:#0b0a09;color:#ece6da;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:48px 22px 80px}h1{font-size:30px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:17px;margin:28px 0 6px;color:#d6b46a}
 .d{color:#9c968b;font-size:14px;margin-bottom:22px}a{color:#d6b46a}p{margin:0 0 10px}
@@ -23,7 +23,7 @@ ${who ? `<h2>Contact</h2><p>${who}</p>` : ""}
 const mail = `mailto:${esc(L.contact)}?subject=${encodeURIComponent("Delete my KC account")}`;
 writeFileSync(new URL("../delete-account.html", import.meta.url), `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="canonical" href="https://kc-app.pages.dev/delete-account.html"><title>Delete your KC account</title><meta name="robots" content="index">
+<link rel="canonical" href="https://kc-app.pages.dev/delete-account.html"><link rel="icon" href="icon-192.png"><meta name="description" content="How to delete your KC account and everything saved with it."><title>Delete your KC account</title><meta name="robots" content="index">
 <style>:root{color-scheme:dark light}body{margin:0;background:#0b0a09;color:#ece6da;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:48px 22px 80px}h1{font-size:30px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:17px;margin:28px 0 6px;color:#d6b46a}
 .d{color:#9c968b;font-size:14px;margin-bottom:22px}a{color:#d6b46a}p{margin:0 0 10px}
@@ -38,7 +38,7 @@ main{max-width:720px;margin:0 auto;padding:48px 22px 80px}h1{font-size:30px;marg
 /* Apple asks for a support page with a way to reach a person. */
 writeFileSync(new URL("../support.html", import.meta.url), `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="canonical" href="https://kc-app.pages.dev/support.html"><title>KC support</title><meta name="robots" content="index">
+<link rel="canonical" href="https://kc-app.pages.dev/support.html"><link rel="icon" href="icon-192.png"><meta name="description" content="Help with KC: signing in, payments, wrong answers, deleting your account, and how to write to us."><title>KC support</title><meta name="robots" content="index">
 <style>:root{color-scheme:dark light}body{margin:0;background:#0b0a09;color:#ece6da;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:48px 22px 80px}h1{font-size:30px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:17px;margin:28px 0 6px;color:#d6b46a}
 .d{color:#9c968b;font-size:14px;margin-bottom:22px}a{color:#d6b46a}p{margin:0 0 10px}
@@ -58,7 +58,7 @@ const by = {}; for (const x of JSON.parse(readFileSync(new URL("../skills/lib-in
 const skills = Object.entries(by).map(([k, n]) => [...k.split("|"), n]).sort((a, b) => a[0].toLowerCase() < b[0].toLowerCase() ? -1 : 1), css = readFileSync(new URL("../terms.html", import.meta.url), "utf8").match(/<style>[\s\S]*?<\/style>/)[0];
 writeFileSync(new URL("../credits.html", import.meta.url), `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="canonical" href="https://kc-app.pages.dev/credits.html"><title>KC · Licences and thanks</title><meta name="robots" content="noindex">
+<link rel="canonical" href="https://kc-app.pages.dev/credits.html"><link rel="icon" href="icon-192.png"><meta name="description" content="The free and open-source work KC is built with, and its licences."><title>KC · Licences and thanks</title><meta name="robots" content="noindex">
 ${css.replace("</style>", "table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}td{padding:7px 10px 7px 0;border-top:1px solid #8884;vertical-align:top;overflow-wrap:anywhere}td:last-child{text-align:right;padding-right:0;white-space:nowrap}</style>")}</head>
 <body><main><h1>Licences and thanks</h1><div class="d">Last updated ${esc(L.updated)}</div>
 <p>KC was created by and belongs to ${esc(L.operator)}. Copyright © 2026 ${esc(L.operator)}. All rights reserved.</p>

@@ -32,8 +32,10 @@ export async function buy(user: unknown, plan: unknown): Promise<{ bought: boole
   await as(user);
   const p = (await packages())[plan === "year" ? "year" : "month"];
   if (!p) throw new Error("The store doesn't have this plan right now.");
-  try { await Purchases.purchasePackage(p); return { bought: true }; }
-  catch (e: any) {
+  try {
+    await Purchases.purchasePackage(p);
+    return { bought: true };
+  } catch (e: any) {
     if (e?.userCancelled || e?.code === Purchases.PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) return { bought: false };
     throw new Error(String(e?.message || "The purchase didn't finish. You have not been charged."));
   }
@@ -45,8 +47,9 @@ export async function restore(user: unknown): Promise<{ active: boolean }> {
 /* Cancelling and changing a subscription happens on the store's own page. */
 export async function manage(user: unknown) {
   await as(user);
-  const url = (await Purchases.getCustomerInfo()).managementURL
-    || (Platform.OS === "ios" ? "https://apps.apple.com/account/subscriptions" : "https://play.google.com/store/account/subscriptions");
+  const url =
+    (await Purchases.getCustomerInfo()).managementURL ||
+    (Platform.OS === "ios" ? "https://apps.apple.com/account/subscriptions" : "https://play.google.com/store/account/subscriptions");
   await Linking.openURL(url);
   return null;
 }

@@ -1,0 +1,30 @@
+{
+  "name": "kc",
+  "private": true,
+  "description": "Tools for working on KC. The app itself needs none of these: it is plain HTML, CSS and JavaScript with no build step.",
+  "author": "Karandeep Singh Sandhu",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "python3 -m http.server 8765 --bind 127.0.0.1",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p server/cloudflare",
+    "test": "node scripts/test-server.mjs",
+    "check": "npm run lint && npm run format:check && npm run typecheck && node .github/decisions-guard.cjs && npm test",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-html": "^8.2.1",
+    "globals": "^17.15.1",
+    "husky": "^9.1.7",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3"
+  }
+}
