@@ -100,12 +100,6 @@ Speaker notes: ${nt}` : "");
   }
   const AUDIO = /\.(mp3|m4a|wav|ogg|oga|opus|webm|aac|flac|amr|3gp)$/i;
   async function audioText(file) {
-    let routes = [];
-    try {
-      routes = STT_ROUTES.filter((r) => configured(r.p));
-    } catch (_) {
-    }
-    if (!routes.length) throw Object.assign(new Error("Voice recordings can't be read yet without a speech-to-text key. Add a free Groq key in Settings \u2192 AI providers, or paste the words as text."), { plain: true });
     say("Listening to " + file.name + "\u2026");
     return await transcribe(file, (file.name.split(".").pop() || "m4a").toLowerCase());
   }

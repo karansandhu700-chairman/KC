@@ -846,6 +846,11 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Your own website in every design. The words, prices and photos stay the same. Tap one to see it large.":"Твой собственный сайт во всех дизайнах. Тексты, цены и фото остаются прежними. Нажми на любой, чтобы увидеть крупно.",
 "{1} new designs have arrived since you last looked. Do you want to see your app in them?":"Новых дизайнов с твоего прошлого визита: {1}. Хочешь увидеть в них своё приложение?",
 "{1} new designs have arrived since you last looked. Do you want to see your website in them?":"Новых дизайнов с твоего прошлого визита: {1}. Хочешь увидеть в них свой сайт?",
-"Archived chats":"Архив чатов"
+"Archived chats":"Архив чатов",
+"There is no sound in that recording.":"В этой записи нет звука.",
+"KC's voice is busy. Try again in a moment.":"Голос KC сейчас занят. Попробуй чуть позже.",
+"KC's voice is not switched on yet.":"Голос KC ещё не включён.",
+"KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.":"Бесплатный голос KC на сегодня закончился, для всех. Он вернётся в {1}. Писать можно по-прежнему.",
+"That's today's {1} free minutes of voice. More tomorrow. You can still type.":"Бесплатные минуты голоса на сегодня закончились: {1}. Завтра будут новые. Писать можно по-прежнему."
 };
 if(window.kcI18n)kcI18n.ready("ru");

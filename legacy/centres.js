@@ -126,7 +126,7 @@
       n: "research",
       name: "Research",
       what: "KC reads several websites and writes a report with its sources.",
-      note: "Needs KC Pro or a free Groq key for web search.",
+      note: "A full report takes a few minutes. Keep KC open while it works.",
       action: "Research a topic",
       run: () => {
         closeSidebar();

@@ -547,6 +547,7 @@
     const tab = (k, l) => `<button class="btn ${status === k ? "" : "ghost"}" data-tab="${k}">${l}</button>`;
     bd.innerHTML = `<div class="row">${tab("open", tr("Open"))}${tab("fixed", tr("Fixed"))}</div>
       <p style="color:var(--muted);font-size:14px">${status === "open" ? j.rows.length ? tr("Errors customers hit, newest first. Nobody had to report them.") : tr("No open errors. KC is clean right now.") : tr("Marked fixed. If one comes back it moves to Open again.")}</p>
+      ${j.models ? `<details class="kc-err" style="border:1px solid var(--line,#3333);border-radius:12px;padding:10px 12px;margin:8px 0"><summary><b>${tr("AI models in use")}</b> <span style="font-size:14px;color:var(--muted)">${tr("checked")} ${ago(j.models.at)}</span></summary><div style="font-size:14px;margin-top:8px;word-break:break-word">${Object.entries(j.models.team || {}).map((x) => esc(x[0]) + ": " + esc(String(x[1]).split("/").pop())).join("<br>")}${(j.models.log || []).map((x) => `<p style="margin:8px 0 0">${esc(new Date(x.at).toLocaleDateString())}: ${esc(x.t)}</p>`).join("")}</div></details>` : ""}
       ${j.rows.map((r) => `<div class="kc-err" style="border:1px solid var(--line,#3333);border-radius:12px;padding:10px 12px;margin:8px 0">
         <b style="word-break:break-word">${esc(r.message)}</b>
         <div style="font-size:14px;color:var(--muted);margin-top:4px">${r.count} ${tr("times")} \xB7 ${r.users} ${tr("phones")} \xB7 ${tr("last")} ${ago(r.last_at)} \xB7 ${esc(r.page || "")} \xB7 v${esc(r.app_ver || "?")}</div>

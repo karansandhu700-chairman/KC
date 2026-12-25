@@ -280,7 +280,7 @@ document.querySelectorAll(".split").forEach(function(h){
 var items=document.querySelectorAll(".reveal");
 if(reduce||!("IntersectionObserver" in window)){ items.forEach(function(e){ e.classList.add("in"); }); }
 else{
-  var io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } }); },{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+  var io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } }); },{threshold:.12,rootMargin:"99999px 0px -6% 0px"});
   items.forEach(function(e,i){ e.style.transitionDelay=(i%3)*90+"ms"; io.observe(e); });
 }
 
@@ -713,8 +713,13 @@ ${tiles}
     },
     json,
     /* A website request: the words people use when they want a site, page or shop online. */
+    /* a website, or a page for a business. "A stock app for my shop" is an app: a shop, a cafe or a salon alone does not make it a website */
     wants: function(t) {
-      return (/\b(web ?site|site|landing|home ?page|web ?page|portfolio|online (shop|store)|page for my|business page|restaurant|cafe|salon|shop|redesign|rebuild my|sitio web|página web|site web|webseite|situs)\b/i.test(t || "") || /(сайт|вебсайт|वेबसाइट|ویب ?سائٹ|ਵੈੱਬਸਾਈਟ|ওয়েবসাইট|موقع|网站|網站|ウェブサイト|ホームページ)/.test(t || "")) && !/\b(game|quiz|to-?do|calculator|app that)\b/i.test(t || "");
+      t = String(t || "");
+      if (/\b(game|quiz|to-?do|calculator|app that|web ?app)\b/i.test(t)) return false;
+      if (/\b(juegos?|cuestionario|jeu|jeux|spiel|rätsel|jogo|oyun\w*|permainan|kuis|calculadora|calculatrice|rechner|hesap makinesi|kalkulator)\b/i.test(t) || /(игр[ауы]|викторин|калькулятор|游戏|遊戲|测验|計算機|计算器|ゲーム|クイズ|電卓|गेम|क्विज़?|कैलकुलेटर|ਗੇਮ|ਕੁਇਜ਼|گیم|کوئز|کیلکولیٹر|لعبة|حاسبة|গেম|কুইজ|ক্যালকুলেটর)/.test(t)) return false;
+      if (/\b(web ?site|site|landing|home ?page|web ?page|portfolio|online (shop|store)|page for my|business page|rebuild my|sitio|p[aá]gina web|(una|la|mi|tu|nueva) web|web (para|de) (mi|un|una|el|la)|portafolios?|portofolio|portfolyo|portf[oó]lio|web ?seite|internetseite|homepage|web ?auftritt|page web|vitrine en ligne|(web|internet) sayfas\w*|(web|internet) sitesi\w*|sitesi|situs|laman|halaman web|loja virtual|tienda online|boutique en ligne|onlineshop)\b/i.test(t) || /(portf[oó]lio|сайт|лендинг|портфолио|интернет-магазин|веб-?страниц|वेब ?साइट|वेब ?पेज|पोर्टफ़?ोलियो|ویب ?سائٹ|ویب ?پیج|پورٹ ?فولیو|ਵੈੱ?ਬ ?ਸਾਈਟ|ਪੋਰਟਫ਼?ੋਲੀਓ|ওয়েব ?সাইট|ওয়েব ?পেজ|পোর্টফোলিও|موقع|صفحة ويب|بورتفوليو|ملف أعمال|معرض أعمال|متجر إلكتروني|网站|網站|网页|網頁|官网|官網|作品集|主页|サイト|ホームページ|ウェブページ|ポートフォリオ)/i.test(t)) return true;
+      return /\b(restaurant|cafe|salon|shop|redesign)\b/i.test(t) && !/\b(apps?|application|tool|tracker|manager|management|system|software|program|script|bot|dashboard|stock|inventory|pos|billing|invoices?|receipts?|planner|scheduler|list|log|database|spreadsheet|counter|timer|generator|python|code)\b/i.test(t);
     }
   };
 })();

@@ -846,6 +846,11 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Your own website in every design. The words, prices and photos stay the same. Tap one to see it large.":"Situsmu sendiri dalam setiap desain. Kata, harga, dan foto tetap sama. Ketuk salah satu untuk melihatnya besar.",
 "{1} new designs have arrived since you last looked. Do you want to see your app in them?":"Ada {1} desain baru sejak terakhir kamu lihat. Mau lihat aplikasimu dengan desain itu?",
 "{1} new designs have arrived since you last looked. Do you want to see your website in them?":"Ada {1} desain baru sejak terakhir kamu lihat. Mau lihat situsmu dengan desain itu?",
-"Archived chats":"Chat yang diarsipkan"
+"Archived chats":"Chat yang diarsipkan",
+"There is no sound in that recording.":"Tidak ada suara di rekaman itu.",
+"KC's voice is busy. Try again in a moment.":"Suara KC sedang sibuk. Coba lagi sebentar lagi.",
+"KC's voice is not switched on yet.":"Suara KC belum diaktifkan.",
+"KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.":"Suara gratis KC sudah habis untuk hari ini, untuk semua orang. Kembali lagi pukul {1}. Kamu tetap bisa mengetik.",
+"That's today's {1} free minutes of voice. More tomorrow. You can still type.":"Itu {1} menit suara gratismu untuk hari ini. Besok ada lagi. Kamu tetap bisa mengetik."
 };
 if(window.kcI18n)kcI18n.ready("id");

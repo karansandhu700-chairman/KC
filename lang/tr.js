@@ -846,6 +846,11 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Your own website in every design. The words, prices and photos stay the same. Tap one to see it large.":"Kendi siten her tasarımda. Yazılar, fiyatlar ve fotoğraflar aynı kalır. Büyük görmek için birine dokun.",
 "{1} new designs have arrived since you last looked. Do you want to see your app in them?":"Son baktığından beri {1} yeni tasarım geldi. Uygulamanı bunlarla görmek ister misin?",
 "{1} new designs have arrived since you last looked. Do you want to see your website in them?":"Son baktığından beri {1} yeni tasarım geldi. Siteni bunlarla görmek ister misin?",
-"Archived chats":"Arşivlenmiş sohbetler"
+"Archived chats":"Arşivlenmiş sohbetler",
+"There is no sound in that recording.":"Bu kayıtta ses yok.",
+"KC's voice is busy. Try again in a moment.":"KC'nin sesi şu an meşgul. Birazdan tekrar dene.",
+"KC's voice is not switched on yet.":"KC'nin sesi henüz açık değil.",
+"KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.":"KC'nin ücretsiz sesi bugün için herkes adına tükendi. {1} saatinde geri dönecek. Yazmaya devam edebilirsin.",
+"That's today's {1} free minutes of voice. More tomorrow. You can still type.":"Bugünkü {1} dakikalık ücretsiz sesin bitti. Yarın yenisi var. Yazmaya devam edebilirsin."
 };
 if(window.kcI18n)kcI18n.ready("tr");

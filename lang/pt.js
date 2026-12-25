@@ -846,6 +846,11 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "Your own website in every design. The words, prices and photos stay the same. Tap one to see it large.":"Seu próprio site em todos os designs. Os textos, preços e fotos continuam iguais. Toque em um para ver grande.",
 "{1} new designs have arrived since you last looked. Do you want to see your app in them?":"Chegaram {1} designs novos desde a última vez que você olhou. Quer ver o seu app neles?",
 "{1} new designs have arrived since you last looked. Do you want to see your website in them?":"Chegaram {1} designs novos desde a última vez que você olhou. Quer ver o seu site neles?",
-"Archived chats":"Chats arquivados"
+"Archived chats":"Chats arquivados",
+"There is no sound in that recording.":"Não há som nessa gravação.",
+"KC's voice is busy. Try again in a moment.":"A voz do KC está ocupada. Tente de novo daqui a pouco.",
+"KC's voice is not switched on yet.":"A voz do KC ainda não está ligada.",
+"KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.":"A voz grátis do KC acabou por hoje, para todos. Ela volta às {1}. Você ainda pode digitar.",
+"That's today's {1} free minutes of voice. More tomorrow. You can still type.":"Esses foram seus {1} minutos grátis de voz de hoje. Amanhã tem mais. Você ainda pode digitar."
 };
 if(window.kcI18n)kcI18n.ready("pt");

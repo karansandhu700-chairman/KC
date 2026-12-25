@@ -65,7 +65,7 @@
     const ask = (msgs, search, onTok) => routeChat(msgs, { vision: false, search }, onTok || (() => {
     }), ctl.signal);
     const findings = [], sources = [];
-    let keyProblem = false, failedPages = 0;
+    let failedPages = 0;
     const addSources = (text) => {
       for (const u of (String(text).match(URL_RE) || []).map(cleanUrl)) if (!sources.includes(u)) sources.push(u);
     };
@@ -80,7 +80,6 @@
         steps[i] = "\u2713 " + q;
       } catch (e) {
         if (ctl.signal.aborted) throw e;
-        if (e.fix === "key" || /key/i.test(e.message || "")) keyProblem = true;
         steps[i] = "\u2717 " + q + " \u2014 " + tr("no result");
       }
       show();
@@ -104,7 +103,7 @@
       show();
       await batch(qs);
       if (!findings.length) {
-        ai.content = keyProblem ? "\u{1F511} **" + tr("Deep research needs web search") + "**\n\n" + tr("Turn it on with KC Pro, or add a free Groq key in Settings \u2192 AI providers, then try again.") : "\u26A0\uFE0F " + tr("None of the searches returned results right now. Try again in a minute.");
+        ai.content = "\u26A0\uFE0F " + tr("None of the searches returned results right now. Try again in a minute.");
         return;
       }
       if (!quick && !ctl.signal.aborted) {

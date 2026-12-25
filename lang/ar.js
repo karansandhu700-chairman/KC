@@ -964,6 +964,11 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Your own website in every design. The words, prices and photos stay the same. Tap one to see it large.":"موقعك أنت في كل تصميم. الكلمات والأسعار والصور تبقى كما هي. اضغط أحدها لرؤيته كبيرًا.",
 "{1} new designs have arrived since you last looked. Do you want to see your app in them?":"وصل {1} من التصاميم الجديدة منذ آخر مرة نظرت فيها. هل تريد رؤية تطبيقك بها؟",
 "{1} new designs have arrived since you last looked. Do you want to see your website in them?":"وصل {1} من التصاميم الجديدة منذ آخر مرة نظرت فيها. هل تريد رؤية موقعك بها؟",
-"Archived chats":"المحادثات المؤرشفة"
+"Archived chats":"المحادثات المؤرشفة",
+"There is no sound in that recording.":"لا يوجد صوت في هذا التسجيل.",
+"KC's voice is busy. Try again in a moment.":"صوت KC مشغول. حاول مرة أخرى بعد لحظة.",
+"KC's voice is not switched on yet.":"لم يتم تشغيل صوت KC بعد.",
+"KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.":"نفد صوت KC المجاني لهذا اليوم، للجميع. يعود في {1}. ما زال بإمكانك الكتابة.",
+"That's today's {1} free minutes of voice. More tomorrow. You can still type.":"هذه هي دقائق الصوت المجانية لهذا اليوم وعددها {1}. المزيد غدًا. ما زال بإمكانك الكتابة."
 };
 if(window.kcI18n)kcI18n.ready("ar");

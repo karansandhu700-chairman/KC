@@ -846,6 +846,11 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Your own website in every design. The words, prices and photos stay the same. Tap one to see it large.":"你自己的网站在每种设计里的样子。文字、价格和照片都不变。点一个放大看。",
 "{1} new designs have arrived since you last looked. Do you want to see your app in them?":"从你上次查看以来，新增了 {1} 个设计。想看看你的应用用上它们的样子吗？",
 "{1} new designs have arrived since you last looked. Do you want to see your website in them?":"从你上次查看以来，新增了 {1} 个设计。想看看你的网站用上它们的样子吗？",
-"Archived chats":"已归档的聊天"
+"Archived chats":"已归档的聊天",
+"There is no sound in that recording.":"这段录音里没有声音。",
+"KC's voice is busy. Try again in a moment.":"KC 的语音正忙。请稍后再试。",
+"KC's voice is not switched on yet.":"KC 的语音还没有开通。",
+"KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.":"KC 今天的免费语音已经用完了，所有人都一样。{1} 恢复。你仍然可以打字。",
+"That's today's {1} free minutes of voice. More tomorrow. You can still type.":"今天的 {1} 分钟免费语音用完了。明天会有新的。你仍然可以打字。"
 };
 if(window.kcI18n)kcI18n.ready("zh");

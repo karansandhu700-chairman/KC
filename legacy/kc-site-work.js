@@ -8,6 +8,7 @@
     return v.reduce((s, x, i) => s.replace("{" + (i + 1) + "}", () => x), k);
   };
   const NAME = { heritage: "Heritage", market: "Market", journal: "Journal", mosaic: "Mosaic", pulse: "Pulse", cinema: "Cinema" }, ALL = Object.keys(NAME);
+  const styleName = (s) => s.style && s.style.name || NAME[s.look];
   const low = (s) => String(s || "").toLowerCase(), uniq = (l) => l.filter((x, i) => x && l.indexOf(x) === i);
   const hash = (s) => {
     let h = 5381;
@@ -59,6 +60,7 @@
     "\u0921\u093F\u091C\u093C?\u093E\u0907\u0928.{0,14}(\u092C\u0926\u0932|\u0928\u092F\u093E|\u0926\u0942\u0938\u0930|\u0905\u0932\u0917)|(\u0928\u092F\u093E|\u0928\u0908|\u0926\u0942\u0938\u0930\\S*|\u0905\u0932\u0917|\u092C\u0926\u0932\\S*).{0,10}\u0921\u093F\u091C\u093C?\u093E\u0907\u0928|\u0A21\u0A3F\u0A1C\u0A3C\u0A3E\u0A08\u0A28.{0,14}(\u0A2C\u0A26\u0A32|\u0A28\u0A35\u0A3E\u0A02|\u0A39\u0A4B\u0A30|\u0A35\u0A71\u0A16)|(\u0A28\u0A35\u0A3E\u0A02|\u0A39\u0A4B\u0A30|\u0A35\u0A71\u0A16\u0A30\u0A3E|\u0A2C\u0A26\u0A32\\S*).{0,10}\u0A21\u0A3F\u0A1C\u0A3C\u0A3E\u0A08\u0A28|\u0688\u06CC\u0632\u0627\u0626\u0646.{0,14}(\u0628\u062F\u0644|\u0646\u06CC\u0627|\u062F\u0648\u0633\u0631|\u0627\u0644\u06AF)|(\u0646\u06CC\u0627|\u062F\u0648\u0633\u0631\\S*|\u0628\u062F\u0644\\S*).{0,10}\u0688\u06CC\u0632\u0627\u0626\u0646|\u09A1\u09BF\u099C\u09BE\u0987\u09A8.{0,14}(\u09AC\u09A6\u09B2|\u09A8\u09A4\u09C1\u09A8|\u0985\u09A8\u09CD\u09AF|\u09AA\u09B0\u09BF\u09AC\u09B0\u09CD\u09A4\u09A8|\u09AA\u09BE\u09B2\u09CD\u099F)|(\u09A8\u09A4\u09C1\u09A8|\u0985\u09A8\u09CD\u09AF|\u0986\u09B2\u09BE\u09A6\u09BE).{0,10}\u09A1\u09BF\u099C\u09BE\u0987\u09A8",
     "(\u063A\u064A[\u0651]?\u0631|\u062A\u063A\u064A\u064A\u0631|\u062C\u062F[\u0651]?\u062F|\u0625\u0639\u0627\u062F\u0629).{0,14}\u062A\u0635\u0645\u064A\u0645|(\u0627\u0644)?\u062A\u0635\u0645\u064A\u0645.{0,8}(\u062C\u062F\u064A\u062F|\u0622\u062E\u0631|\u0645\u062E\u062A\u0644\u0641)|\u0440\u0435\u0434\u0438\u0437\u0430\u0439\u043D|(\u043D\u043E\u0432|\u0434\u0440\u0443\u0433|\u0438\u0437\u043C\u0435\u043D\u0438|\u043F\u043E\u043C\u0435\u043D\u044F|\u043F\u0435\u0440\u0435\u0434\u0435\u043B\u0430|\u0441\u043C\u0435\u043D\u0438).{0,14}\u0434\u0438\u0437\u0430\u0439\u043D|(\u6362|\u63DB|\u6539|\u65B0|\u91CD\u65B0|\u53E6).{0,6}(\u8BBE\u8BA1|\u8A2D\u8A08|\u98CE\u683C|\u98A8\u683C|\u6837\u5F0F)|(\u522B\u306E|\u5225\u306E|\u65B0\u3057\u3044|\u9055\u3046|\u5909\u3048).{0,8}\u30C7\u30B6\u30A4\u30F3|\u30C7\u30B6\u30A4\u30F3.{0,6}(\u5909|\u65B0|\u76F4)|\u30EA\u30C7\u30B6\u30A4\u30F3"
   ].join("|"), "i");
+  const LOOK_RE = /^(?!.*\b(add|write|change the (words?|text|price)|section)\b).{0,80}(\b(show|see|give|send|offer|suggest|any|all|which|what|choose|pick|compare|have|got|browse|look at|other|different|more|new(est)?|latest)\b.{0,30}\b(designs|styles|looks|themes|templates|layouts|design (options|ideas|previews|choices)|options)\b|\b(trending|trendy|latest|in fashion)\b.{0,24}\b(designs?|styles?|looks?|themes?|colou?rs?|websites?)\b|\bwhat('?s| is) (new|trending)\b)/i;
   const KEEP_RE = /\b(don'?t|do not|dont|without|not) (chang\w*|touch\w*|alter\w*) .{0,14}(design|look|style|layout)|\bkeep (the |this |my )?(same )?(design|look|style|layout)\b/i;
   const PREVIEW_RE = /^\W*((please )?(open|show|see|view)( me| us)?( it| (the |my |a )?(full |live |big |phone |laptop )?(preview|web ?site|site|page|result|browser))|(full |live |big )?preview( it| please| now| (the |my )?(site|website|page))?|(vista previa|vorschau|aperçu|önizleme|pratinjau|pré-?visualiza\S+|предпросмотр|预览|預覽|プレビュー|प्रीव्यू|ਪ੍ਰੀਵਿਊ|پریویو|معاينة|প্রিভিউ))\W*$/i;
   const UNDO_RE = /^\W*((please )?undo( (it|that|this|the last (change|one)|the design))?|go back( to .{0,24})?|put it back|revert( it| that)?|(bring|give me|show|use|i want)?( me)?( back)?( to)?( the| my)? ?(old|previous|last|first|earlier|original) (design|one|version|look|site|website)( back)?|deshacer|annuler|rückgängig|desfazer|geri al|batalkan|отмени(ть)?|撤销|撤銷|元に戻す|वापस करो|ਵਾਪਸ ਕਰੋ|واپس کرو|تراجع|আগেরটা)( please)?\W*$/i;
@@ -104,6 +106,7 @@
     if (a.mode === "plan") return null;
     if (!mine) return web.length && SITE_RE.test(rest) ? { kind: "build", urls: web, request: text } : null;
     if (UNDO_RE.test(text)) return { kind: "undo" };
+    if (!urls.length && window.kcStyles && LOOK_RE.test(text) && count(text) <= 16 && !TECH_RE.test(text)) return { kind: "gallery" };
     const pending = unread(a), again = web.length ? web : pending;
     const redo = (o) => !web.length && pending.length && !(a.site && a.site.url) ? { kind: "build", urls: pending.slice(-1), request: said(a), look: o.look, hue: o.hue, again: true } : Object.assign({ kind: "redesign" }, o);
     if (urls.length) {
@@ -124,7 +127,7 @@
     }
     const nm = named(text);
     if (nm && a.site) {
-      if (nm === a.site.look) return { kind: "tone" };
+      if (nm === a.site.look && !a.site.style) return { kind: "tone" };
       if (allowed(a, nm)) return redo({ look: nm });
     }
     const hue = colourIn(text), look = lookIn(text), short = count(text) <= 14, words2 = WORDS_RE.test(text), mode = LIGHT_RE.test(text) ? "light" : DARK_RE.test(text) ? "dark" : "";
@@ -154,7 +157,7 @@
   }
   const blankPics = () => ({ logo: "", hero: "", story: "", gallery: [], offers: {}, dim: [], ai: [] });
   const key = (t) => low(t).replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
-  const fresh = () => ({ c: {}, said: "", own: "", look: "", hue: "", brandHue: null, mode: "", pics: blankPics(), hide: {}, extras: [], seen: [], hist: [], urls: [] });
+  const fresh = () => ({ c: {}, said: "", own: "", look: "", hue: "", brandHue: null, mode: "", style: null, pics: blankPics(), hide: {}, extras: [], seen: [], hist: [], urls: [] });
   const IDS = /^(offer|story|gallery|places|contact|top)$/;
   function added(h) {
     return (String(h || "").match(/<section\b[^>]*>[\s\S]*?<\/section>/g) || []).filter((s) => {
@@ -183,7 +186,7 @@
     if (F["index.html"] == null) return;
     const was = s.extras;
     s.extras = added(F["index.html"]).map(plain);
-    s.hist.push({ c: copy(s.c), said: s.said, look: s.look, hue: s.hue, mode: s.mode, pics: copy(s.pics), hide: copy(s.hide), extras: was.slice(), url: s.url, h: s.h, hc: s.hc, html: F["index.html"], css: F["style.css"], js: F["app.js"] });
+    s.hist.push({ c: copy(s.c), said: s.said, look: s.look, hue: s.hue, mode: s.mode, style: s.style || null, pics: copy(s.pics), hide: copy(s.hide), extras: was.slice(), url: s.url, h: s.h, hc: s.hc, html: F["index.html"], css: F["style.css"], js: F["app.js"] });
     while (s.hist.length > 8) s.hist.shift();
   }
   function render(a) {
@@ -214,7 +217,7 @@
 html[data-theme="${c.theme}"]{--accent:${t.accent};--accent2:${t.accent};--a1:${t.solid};--a3:${t.accent}}
 `;
       }
-    } else out = LK.page(c, s.look, s.hue || s.brandHue || hues(a)[0], s.mode);
+    } else out = LK.page(c, s.look, s.hue || s.brandHue || hues(a)[0], s.mode, s.style);
     s.h = hash(out["index.html"]);
     s.hc = hash(out["style.css"]);
     if (s.extras.length) out["index.html"] = out["index.html"].replace('<section id="contact"', () => s.extras.map((e) => dress(e, s.look, c)).join("\n") + '\n<section id="contact"');
@@ -656,7 +659,7 @@ ${names ? "Names on its photos: " + names + "\n" : ""}`, left = Math.max(900, ro
   }
   const bullets = (l) => l.filter(Boolean).map((t) => "- " + t).join("\n");
   const cut = (l, n) => l.slice(0, n).join(", ") + (l.length > n ? "\u2026" : "");
-  const designLine = (a) => T("Design: {1}. Tap another design or colour below: your words, prices and photos stay the same.", NAME[a.site.look]);
+  const designLine = (a) => T("Design: {1}. Tap another design or colour below: your words, prices and photos stay the same.", styleName(a.site));
   function fromPage(a, v, page, own) {
     const priced = v.offers.filter((o) => o.price).length;
     const on = bullets([T("Name: {1}", v.brand), v.offers.length && v.offerWord + ": " + cut(v.offers.map((o) => o.title), 8), v.places.length && v.U.places + ": " + cut(v.places.map((p) => p.name), 6), v.hours && T("Hours: {1}", v.hours), own && T("Your own photos: {1}", own), v.links.length && T("Buttons: {1}", v.links.map((l, i) => i ? l.text : v.main.text).join(", "))]);
@@ -708,6 +711,8 @@ ${bullets([...miss.map((m) => T(m)), photo])}` : "") + "\n\n" + designLine(a);
     const s = a.site;
     if (o.look === "pulse" && o.mode) o.mode = "";
     if (o.look) s.look = o.look;
+    if (o.style !== void 0) s.style = o.style;
+    else if (o.look) s.style = null;
     if (o.hue) s.hue = o.hue;
     if (o.mode !== void 0) s.mode = o.mode;
     if (s.look === "pulse" && o.mode) s.look = o.mode === "light" ? "market" : "cinema";
@@ -724,14 +729,28 @@ ${bullets([...miss.map((m) => T(m)), photo])}` : "") + "\n\n" + designLine(a);
       const c = !p.error && /^#[0-9a-f]{6}$/i.test(p.colour) && hueOf(p.colour);
       if (c) job.hueList = c;
     }
-    const look = job.look && job.look !== s.look && allowed(a, job.look) ? job.look : nextLook(a);
+    const look = job.look && (job.look !== s.look || s.style) && allowed(a, job.look) ? job.look : nextLook(a);
     if (!hue && !s.brandHue && !job.hueList) {
       const L = hues(a);
       s.hue = L[(L.indexOf(s.hue) + 1) % L.length];
     }
     if (job.hueList) s.hue = job.hueList;
     paint(a, { look, hue, mode: job.mode || "" });
-    return { changed: true, say: T("New design: {1}. Your words, prices and photos are the same.", NAME[s.look]) + (job.like ? " " + T("I can't copy another website's design, so this is KC's own in its colours.") : "") + (by ? "\n\n" + T('Changes made in the code itself are not part of the new design. Say "undo" to get them back.') : "") + "\n\n" + T('Tap another design or colour below, or say "undo" to go back.'), note: "New design: " + NAME[s.look] };
+    return { changed: true, say: T("New design: {1}. Your words, prices and photos are the same.", styleName(s)) + (job.like ? " " + T("I can't copy another website's design, so this is KC's own in its colours.") : "") + (by ? "\n\n" + T('Changes made in the code itself are not part of the new design. Say "undo" to get them back.') : "") + "\n\n" + T('Tap another design or colour below, or say "undo" to go back.'), note: "New design: " + styleName(s) };
+  }
+  function preview(a, o, small) {
+    const s = Object.assign({}, a.site, { hist: [] }), b = { id: "look-" + a.id, msgs: a.msgs, files: Object.assign({}, a.files, small || {}) };
+    b.site = copy(s);
+    b.site.extras = added(a.files["index.html"]).map(plain);
+    paint(b, copy(o));
+    return { html: (window.buildPageClean || window.buildPage)(b, "index.html"), look: b.site.look };
+  }
+  function wear(a, o) {
+    if (!a.site) a.site = adopt(a);
+    const by = handEdited(a);
+    snapshot(a);
+    paint(a, copy(o));
+    return by;
   }
   function tone(a, job) {
     if (!a.site) a.site = adopt(a);
@@ -743,7 +762,7 @@ ${bullets([...miss.map((m) => T(m)), photo])}` : "") + "\n\n" + designLine(a);
       s.hist.pop();
       return { changed: false, say: T("The website already has these colours. Tap another design or colour below to see a different one.") };
     }
-    return { changed: true, say: (s.look !== was ? T("New design: {1}. Your words, prices and photos are the same.", NAME[s.look]) : T("I changed the colours. Everything else is the same.")) + "\n\n" + T('Tap another design or colour below, or say "undo" to go back.'), note: "New colours" };
+    return { changed: true, say: (s.look !== was ? T("New design: {1}. Your words, prices and photos are the same.", styleName(s)) : T("I changed the colours. Everything else is the same.")) + "\n\n" + T('Tap another design or colour below, or say "undo" to go back.'), note: "New colours" };
   }
   function undo(a) {
     const s = a.site, F = a.files;
@@ -754,7 +773,7 @@ ${bullets([...miss.map((m) => T(m)), photo])}` : "") + "\n\n" + designLine(a);
       return { changed: true, say: T("I went back to the version before the last change."), note: "Went back one version" };
     }
     const h = s.hist.pop();
-    ["c", "said", "look", "hue", "mode", "pics", "hide", "extras", "url", "h", "hc"].forEach((k) => {
+    ["c", "said", "look", "hue", "mode", "style", "pics", "hide", "extras", "url", "h", "hc"].forEach((k) => {
       s[k] = h[k];
     });
     F["index.html"] = h.html;
@@ -954,7 +973,7 @@ Rules: do exactly what the last message asks and nothing else. Never answer with
         if (f.changed) return Object.assign(f, { say: T("Done. I changed: {1}.", p.done.slice(0, 10).join(", ")) + "\n\n" + f.say });
       }
     }
-    return { changed: true, model: r.model, say: (p.done.length ? T("Done. I changed: {1}.", p.done.slice(0, 10).join(", ")) : "") + (d ? (p.done.length ? " " : "") + T("New design: {1}. Your words, prices and photos are the same.", NAME[s.look]).replace(/\..*$/, p.done.length ? "." : "$&") : "") + (p.out.length ? "\n\n" + T("I did not change {1}, because that number or claim is not in what you told me. Send the exact words and I'll add them.", p.out.join(", ")) : "") + (p.code ? "\n\n" + T("WhatsApp needs the country code, for example +44 or +91. Send the number with it so the button works everywhere.") : "") + "\n\n" + T('Say "undo" to go back.'), note: "Changed: " + p.done.slice(0, 10).join(", ") };
+    return { changed: true, model: r.model, say: (p.done.length ? T("Done. I changed: {1}.", p.done.slice(0, 10).join(", ")) : "") + (d ? (p.done.length ? " " : "") + T("New design: {1}. Your words, prices and photos are the same.", styleName(s)).replace(/\..*$/, p.done.length ? "." : "$&") : "") + (p.out.length ? "\n\n" + T("I did not change {1}, because that number or claim is not in what you told me. Send the exact words and I'll add them.", p.out.join(", ")) : "") + (p.code ? "\n\n" + T("WhatsApp needs the country code, for example +44 or +91. Send the number with it so the button works everywhere.") : "") + "\n\n" + T('Say "undo" to go back.'), note: "Changed: " + p.done.slice(0, 10).join(", ") };
   }
   const NEW_PART = /\b(faqs?|questions?( and|,| &) answers?|q ?(&|and) ?a|form|map|booking|appointments?|reservations?|countdown|timetable|schedule|team|calculator|newsletter|new section|(add|make|create|put) (an? |the )?(\w+ ){0,3}section)\b|फ़?ॉर्म|नक्शा|ਫਾਰਮ|ਨਕਸ਼ਾ|فارم|نقشہ|formular|formulaire|mapa|carte|karte|نموذج|خريطة|форм|карт|表单|地图|フォーム|地図/i;
   const SECTION = `You write ONE part of an existing small business website. Reply with only its HTML, no explanation and no Markdown: it starts with <section id="short-id" class="sec"> and ends with </section>.
@@ -1048,6 +1067,11 @@ Use only the facts below. Never make up prices, numbers, delivery, opening days,
       return { changed: false, say: ok === false ? T("No page yet. Ask Code to build one.") : T("The preview is open."), quiet: true };
     }
     if (job.kind === "ready") return { changed: false, say: T("Your website is ready as you see it. Tell me what to change, for example a price, a photo or the headline, or tap Publish to put it online.") };
+    if (job.kind === "gallery") {
+      if (!a.site) a.site = adopt(a);
+      setTimeout(() => window.kcStyles.open(), 60);
+      return { changed: false, quiet: true, say: T('Here is your own website in every design. Tap one to see it large, then choose. Nothing changes before you tap "Use this design".') };
+    }
     if (job.kind === "undo") return undo(a);
     if (job.kind === "tone") return tone(a, job);
     if (job.kind === "redesign") return redesign(a, job, x);
@@ -1084,19 +1108,19 @@ Use only the facts below. Never make up prices, numbers, delivery, opening days,
     };
     box.innerHTML = `<div class="kcd-r" role="group"><b>Design</b>${order(a).filter((l) => allowed(a, l)).map((l) => {
       const c = sw(l);
-      return `<button class="kcd-l" data-look="${l}" aria-pressed="${l === s.look}"><i style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></i><span data-noi18n>${NAME[l]}</span></button>`;
+      return `<button class="kcd-l" data-look="${l}" aria-pressed="${l === s.look && !s.style}"><i style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></i><span data-noi18n>${NAME[l]}</span></button>`;
     }).join("")}</div>
   <div class="kcd-r" role="group"><b>Colour</b>${s.brandHue ? `<button class="kcd-c" data-hue="own" aria-label="Your own colour" aria-pressed="${!s.hue}"><i style="--a:${LK.tokens(s.brandHue, "light").solid}"></i></button>` : ""}${DOTS.map((h) => `<button class="kcd-c" data-hue="${h}" aria-label="${CAP(h)}" aria-pressed="${s.hue === h}"><i style="--a:${LK.tokens(h, "light").solid}"></i></button>`).join("")}</div>`;
     const q = log.querySelector(".aqueue");
     log.insertBefore(box, q);
   }
   document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest(".kcd button");
+    const b = e.target.closest && e.target.closest(".kcd button[data-look],.kcd button[data-hue]");
     if (!b) return;
     const a = A();
     if (!a.site || BUSY[a.id]) return;
     const row = b.parentNode.scrollLeft, which = b.dataset.look ? 0 : 1;
-    if (b.dataset.look ? b.dataset.look === a.site.look : b.dataset.hue === "own" ? !a.site.hue : b.dataset.hue === a.site.hue) return;
+    if (b.dataset.look ? b.dataset.look === a.site.look && !a.site.style : b.dataset.hue === "own" ? !a.site.hue : b.dataset.hue === a.site.hue) return;
     snapshot(a);
     if (b.dataset.look) paint(a, { look: b.dataset.look, mode: "" });
     else {
@@ -1122,5 +1146,5 @@ Use only the facts below. Never make up prices, numbers, delivery, opening days,
     }
     return r;
   };
-  window.kcSiteWork = { plan, run, addPhotos, codeBrief, adopt, render, others, handEdited, addresses, NAME };
+  window.kcSiteWork = { preview, wear, order, allowed, styleName, plan, run, addPhotos, codeBrief, adopt, render, others, handEdited, addresses, NAME };
 })();

@@ -180,7 +180,7 @@ function brief(text,ai){ const n=ai&&ai.name?{name:ai.name}:nameIn(text), name=n
   if(cs.length) L.own=fromColour(cs[0],cs[1]); return L; }
 const hash=s=>{ let h=2166136261; for(const c of s) h=Math.imul(h^c.codePointAt(0),16777619); return h>>>0; };
 const rnd=seed=>()=>{ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
-/* "Guru Nanak Sweets" -> big words "Guru Nanak", small word "Sweets" */
+/* "Sample Mango Sweets" -> big words "Sample Mango", small word "Sweets" */
 function split(L){ const w=L.name.split(" "); let i=w.length; while(i>1&&(TRADE.test(w[i-1].replace(/[.,]/g,""))||SMALL.test(w[i-1]))&&w.length-i<2) i--; if(i<w.length&&SMALL.test(w[i])&&i+1<w.length){ } while(i>1&&SMALL.test(w[i-1])) i--; const big=w.slice(0,i).join(" "), small=w.slice(i).join(" "); return {big,small}; }
 const initials=s=>{ const w=s.replace(/([a-z])([A-Z])/g,"$1 $2").split(/[ -]/).filter(x=>x&&!SMALL.test(x)); return (w.length>1?w.slice(0,3).map(x=>[...x][0]):[...(w[0]||"K")].slice(0,1)).join("").toUpperCase(); };
 

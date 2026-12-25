@@ -846,6 +846,11 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Your own website in every design. The words, prices and photos stay the same. Tap one to see it large.":"あなた自身のサイトを、すべてのデザインで。文章、値段、写真はそのままです。タップすると大きく見られます。",
 "{1} new designs have arrived since you last looked. Do you want to see your app in them?":"前回見てから {1} 個の新しいデザインが届きました。あなたのアプリで見てみますか？",
 "{1} new designs have arrived since you last looked. Do you want to see your website in them?":"前回見てから {1} 個の新しいデザインが届きました。あなたのサイトで見てみますか？",
-"Archived chats":"アーカイブしたチャット"
+"Archived chats":"アーカイブしたチャット",
+"There is no sound in that recording.":"この録音には音が入っていません。",
+"KC's voice is busy. Try again in a moment.":"KC の音声が混み合っています。少ししてからもう一度試してください。",
+"KC's voice is not switched on yet.":"KC の音声はまだ有効になっていません。",
+"KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.":"KC の無料音声は、全員分が今日は使い切られました。{1} に戻ります。文字入力は使えます。",
+"That's today's {1} free minutes of voice. More tomorrow. You can still type.":"今日の無料音声 {1} 分を使い切りました。明日また使えます。文字入力は使えます。"
 };
 if(window.kcI18n)kcI18n.ready("ja");

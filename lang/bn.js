@@ -846,6 +846,11 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "Your own website in every design. The words, prices and photos stay the same. Tap one to see it large.":"তোমার নিজের ওয়েবসাইট প্রতিটি ডিজাইনে। লেখা, দাম আর ছবি একই থাকে। বড় করে দেখতে একটিতে চাপো।",
 "{1} new designs have arrived since you last looked. Do you want to see your app in them?":"তুমি শেষবার দেখার পর {1}টি নতুন ডিজাইন এসেছে। তোমার অ্যাপ সেগুলোতে দেখতে চাও?",
 "{1} new designs have arrived since you last looked. Do you want to see your website in them?":"তুমি শেষবার দেখার পর {1}টি নতুন ডিজাইন এসেছে। তোমার ওয়েবসাইট সেগুলোতে দেখতে চাও?",
-"Archived chats":"আর্কাইভ করা চ্যাট"
+"Archived chats":"আর্কাইভ করা চ্যাট",
+"There is no sound in that recording.":"এই রেকর্ডিংয়ে কোনো শব্দ নেই।",
+"KC's voice is busy. Try again in a moment.":"KC-র ভয়েস ব্যস্ত। একটু পরে আবার চেষ্টা করো।",
+"KC's voice is not switched on yet.":"KC-র ভয়েস এখনও চালু হয়নি।",
+"KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.":"KC-র ফ্রি ভয়েস আজকের জন্য সবার জন্য শেষ। {1}-এ আবার ফিরবে। তুমি এখনও লিখতে পারো।",
+"That's today's {1} free minutes of voice. More tomorrow. You can still type.":"আজকের {1} মিনিটের ফ্রি ভয়েস শেষ। কাল আরও পাবে। তুমি এখনও লিখতে পারো।"
 };
 if(window.kcI18n)kcI18n.ready("bn");

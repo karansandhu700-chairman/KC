@@ -107,6 +107,7 @@
     both: '<rect x="2.5" y="4.5" width="13" height="9" rx="1.2"/><path d="M1.5 17h10"/><rect x="15.5" y="9" width="7" height="12" rx="1.6"/>',
     rotate: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7"/><rect x="8" y="12" width="8" height="9" rx="1.5"/>',
     share: '<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 13v5.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V13"/>',
+    looks: '<rect x="3.5" y="3.5" width="7.5" height="10" rx="2"/><rect x="14" y="3.5" width="6.5" height="6" rx="2"/><rect x="3.5" y="16.5" width="7.5" height="4" rx="1.6"/><rect x="14" y="12.5" width="6.5" height="8" rx="2"/>',
     open: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>'
   };
   const svg = (k) => `<svg viewBox="0 0 24 24">${I[k]}</svg>`;
@@ -137,15 +138,16 @@
     let h = (window.buildPageClean || buildPage)(A(), name);
     if (h == null) return null;
     nonce = Math.random().toString(36).slice(2);
-    const probe = `<script>(function(){var N=${JSON.stringify(nonce)};function s(t,d){try{parent.postMessage({kcB:N,t:t,d:d},"*")}catch(e){}}
+    const probe = `<script>(function(){${WIDE_PROBE};var N=${JSON.stringify(nonce)};function s(t,d){try{parent.postMessage({kcB:N,t:t,d:d},"*")}catch(e){}}
 window.addEventListener("error",function(e){var t=e.target,u=t&&t.tagName&&(t.src||t.href||"");
-if(!e.message&&t&&t.tagName==="LINK"&&/^(https?:)?\\/\\//.test(u))return; /* a web font that did not load on this connection is no mistake in the site */
-s("err",(e.message||"A file failed to load"+(u?": "+String(u).slice(0,120):""))+(e.lineno?" (line "+e.lineno+")":""))},true);
+if(!e.message&&t&&t.getAttribute&&(t.tagName==="LINK"&&/^(https?:)?\\/\\//.test(u)||!/^(https?:|data:|blob:|\\/\\/)/.test(t.getAttribute("src")||t.getAttribute("href")||"")))return; /* files missing from the project are named by pageFaults */ /* a web font that did not load on this connection is no mistake in the site */
+s("err",(e.message||"A file failed to load"+(u?": "+String(u).slice(0,120):""))+(e.lineno?" @@"+e.lineno:""))},true);
 window.addEventListener("unhandledrejection",function(e){s("err","Promise: "+((e.reason&&e.reason.message)||e.reason))});
 var ce=console.error;console.error=function(){s("err",[].map.call(arguments,String).join(" "));ce.apply(console,arguments)};
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";
 if(/^#/.test(h))return; if(/^(https?:|mailto:|tel:|sms:|whatsapp:)/i.test(h)){a.target="_blank";a.rel="noopener";return;}
-e.preventDefault();s("nav",h)},true);})()<\/script>`;
+e.preventDefault();s("nav",h)},true);
+window.addEventListener("load",function(){setTimeout(function(){var w=kcWide();if(w)s("wide",w)},700)});})()<\/script>`;
     const shim = window.kcAppRun && typeof A === "function" ? kcAppRun.shim(A()) : "";
     return /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, (m) => m + shim + probe) : shim + probe + h;
   }
@@ -164,6 +166,7 @@ e.preventDefault();s("nav",h)},true);})()<\/script>`;
     <div class="tools"><div class="seg" role="tablist" aria-label="${tr("Device")}">${MODES.map((k) => `<button data-s="${k}" role="tab" aria-label="${tr(LABEL[k])}">${svg(k)}<span>${tr(k === "both" ? "Both" : LABEL[k])}</span></button>`).join("")}</div>
     <button class="ib" data-b="rotate" aria-label="${tr("Rotate")}" title="${tr("Rotate")}">${svg("rotate")}</button>
     <button class="pill" data-b="errs"></button>
+    <button class="pill ic" data-b="looks" aria-label="${tr("Designs")}">${svg("looks")}<span>${tr("Designs")}</span></button>
     <button class="pill ic" data-b="share" aria-label="${tr("Share preview")}">${svg("share")}<span>${tr("Share preview")}</span></button>
     <button class="pill ic" data-b="tab" aria-label="${tr("New tab")}">${svg("open")}<span>${tr("New tab")}</span></button></div>
     <div class="errs" hidden><div class="et"></div><button class="fixb" data-b="fix">${tr("Ask AI to fix")}</button></div>
@@ -195,7 +198,8 @@ e.preventDefault();s("nav",h)},true);})()<\/script>`;
       } else if (k === "errs") {
         const box = el.querySelector(".errs");
         box.hidden = !box.hidden || !errs.length;
-      } else if (k === "share") sharePreview();
+      } else if (k === "looks") kcStyles.open();
+      else if (k === "share") sharePreview();
       else if (k === "shut") {
         const sh = el.querySelector(".kcb-sheet");
         if (sh) sh.remove();
@@ -206,7 +210,11 @@ e.preventDefault();s("nav",h)},true);})()<\/script>`;
     addEventListener("message", (e) => {
       if (!e.data || e.data.kcB !== nonce || !frames.some((f) => f.contentWindow === e.source)) return;
       if (e.data.t === "err") {
-        const m = String(e.data.d).slice(0, 300);
+        const m = String(e.data.d).slice(0, 300).replace(/ @@(\d+)$/, (x, n) => errPlace(lastHtml, +n, A()));
+        if (!errs.includes(m)) errs.push(m);
+        paintErrs();
+      } else if (e.data.t === "wide") {
+        const m = wideText(e.data.d);
         if (!errs.includes(m)) errs.push(m);
         paintErrs();
       } else if (e.data.t === "nav") {
@@ -261,6 +269,7 @@ e.preventDefault();s("nav",h)},true);})()<\/script>`;
       b.classList.toggle("on", on);
       b.setAttribute("aria-selected", on);
     });
+    el.querySelector('[data-b="looks"]').hidden = !(window.kcStyles && kcStyles.kindOf(A()));
     const r = el.querySelector('[data-b="rotate"]');
     r.hidden = size === "laptop" || size === "both";
     r.classList.toggle("on", land);
@@ -291,7 +300,7 @@ e.preventDefault();s("nav",h)},true);})()<\/script>`;
     const sel = el.querySelector("select"), list = pages();
     sel.innerHTML = list.map((n) => `<option value="${n.replace(/"/g, "&quot;")}"${n === cur ? " selected" : ""}>preview.kc/${n === "index.html" ? "" : n}</option>`).join("");
     el.querySelector('[data-b="back"]').disabled = !hist.length;
-    errs = [];
+    errs = files()[cur] != null ? pageFaults(A(), cur) : [];
     paintErrs();
     lastHtml = html == null ? `<p style="font:16px system-ui,sans-serif;padding:24px">${tr("This page doesn't exist yet.")}</p>` : html;
     mount();

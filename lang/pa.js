@@ -820,6 +820,11 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Your own website in every design. The words, prices and photos stay the same. Tap one to see it large.":"ਤੁਹਾਡੀ ਆਪਣੀ ਵੈੱਬਸਾਈਟ ਹਰ ਡਿਜ਼ਾਈਨ ਵਿੱਚ। ਸ਼ਬਦ, ਕੀਮਤਾਂ ਅਤੇ ਫ਼ੋਟੋਆਂ ਉਹੀ ਰਹਿੰਦੀਆਂ ਹਨ। ਵੱਡਾ ਵੇਖਣ ਲਈ ਕਿਸੇ ਇੱਕ ਨੂੰ ਦਬਾਓ।",
 "{1} new designs have arrived since you last looked. Do you want to see your app in them?":"ਤੁਹਾਡੇ ਪਿਛਲੀ ਵਾਰ ਵੇਖਣ ਤੋਂ ਬਾਅਦ {1} ਨਵੇਂ ਡਿਜ਼ਾਈਨ ਆਏ ਹਨ। ਕੀ ਆਪਣੀ ਐਪ ਉਹਨਾਂ ਵਿੱਚ ਵੇਖਣੀ ਹੈ?",
 "{1} new designs have arrived since you last looked. Do you want to see your website in them?":"ਤੁਹਾਡੇ ਪਿਛਲੀ ਵਾਰ ਵੇਖਣ ਤੋਂ ਬਾਅਦ {1} ਨਵੇਂ ਡਿਜ਼ਾਈਨ ਆਏ ਹਨ। ਕੀ ਆਪਣੀ ਵੈੱਬਸਾਈਟ ਉਹਨਾਂ ਵਿੱਚ ਵੇਖਣੀ ਹੈ?",
-"Archived chats":"ਆਰਕਾਈਵ ਕੀਤੀਆਂ ਚੈਟਾਂ"
+"Archived chats":"ਆਰਕਾਈਵ ਕੀਤੀਆਂ ਚੈਟਾਂ",
+"There is no sound in that recording.":"ਇਸ ਰਿਕਾਰਡਿੰਗ ਵਿੱਚ ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ।",
+"KC's voice is busy. Try again in a moment.":"KC ਦੀ ਆਵਾਜ਼ ਹੁਣੇ ਰੁੱਝੀ ਹੈ। ਥੋੜ੍ਹੀ ਦੇਰ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+"KC's voice is not switched on yet.":"KC ਦੀ ਆਵਾਜ਼ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੋਈ।",
+"KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.":"KC ਦੀ ਮੁਫ਼ਤ ਆਵਾਜ਼ ਅੱਜ ਲਈ ਸਭ ਵਾਸਤੇ ਖ਼ਤਮ ਹੋ ਗਈ ਹੈ। ਇਹ {1} ਵਜੇ ਵਾਪਸ ਆਵੇਗੀ। ਤੁਸੀਂ ਹਾਲੇ ਵੀ ਲਿਖ ਸਕਦੇ ਹੋ।",
+"That's today's {1} free minutes of voice. More tomorrow. You can still type.":"ਅੱਜ ਦੇ {1} ਮੁਫ਼ਤ ਮਿੰਟ ਪੂਰੇ ਹੋ ਗਏ। ਕੱਲ੍ਹ ਹੋਰ ਮਿਲਣਗੇ। ਤੁਸੀਂ ਹਾਲੇ ਵੀ ਲਿਖ ਸਕਦੇ ਹੋ।"
 };
 if(window.kcI18n)kcI18n.ready("pa");
