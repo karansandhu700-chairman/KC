@@ -1604,6 +1604,14 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Share site":"Siteyi paylaş",
 "I run a bakery. Keep answers short and prices in euros.":"Bir fırınım var. Kısa yanıt ver, fiyatlar avro olsun.",
 "Give me 3 Instagram post ideas for my bakery, with captions.":"Fırınım için metinleriyle birlikte 3 Instagram gönderi fikri ver.",
-"Card payments are on.":"Kartla ödeme açık."
+"Card payments are on.":"Kartla ödeme açık.",
+"KC is open in another tab":"KC başka bir sekmede açık",
+"Your chats are saved. To keep them safe, KC works in one tab at a time.":"Sohbetlerin kaydedildi. Güvende kalmaları için KC aynı anda tek sekmede çalışır.",
+"Use KC here":"KC'yi burada kullan",
+"Nothing was found for this":"Bunun için bir şey bulunamadı",
+"Money":"Para",
+"You had not opened KC for two weeks, so this job took a rest. It runs again from now on.":"KC'yi iki haftadır açmamıştın, bu yüzden bu iş dinlendi. Şimdiden sonra yeniden çalışıyor.",
+"This job did not run: your jobs for today were already used.":"Bu iş çalışmadı: bugünkü iş hakkın dolmuştu.",
+"This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.":"Bu iş bitmeden üç kez durduruldu. Bir sonraki zamanda yeniden deneyecek. Daha kısa bir hedef yardımcı olabilir."
 };
 if(window.kcI18n)kcI18n.ready("tr");

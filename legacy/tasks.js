@@ -25,11 +25,29 @@
   };
   const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   let el = null, running = false;
+  const localDay = (t) => {
+    const d = new Date(t);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  };
+  const AGAIN = [5, 30, 120];
+  function after(t, ok, wait) {
+    if (!ok && !wait && (t.tries || 0) < AGAIN.length) {
+      const at = Date.now() + AGAIN[t.tries || 0] * 6e4;
+      if (t.freq === "once" || at < nextRun(t, Date.now())) {
+        t.tries = (t.tries || 0) + 1;
+        t.next = at;
+        return;
+      }
+    }
+    t.tries = 0;
+    if (t.freq === "once") t.on = false;
+    else t.next = nextRun(t, Date.now());
+  }
   function nextRun(t, from) {
     const [h, m] = (t.time || "08:00").split(":").map(Number);
     const d = new Date(from);
     if (t.freq === "once") {
-      const x = /* @__PURE__ */ new Date((t.date || new Date(from).toISOString().slice(0, 10)) + "T" + (t.time || "08:00"));
+      const x = /* @__PURE__ */ new Date((t.date || localDay(from)) + "T" + (t.time || "08:00"));
       return x.getTime();
     }
     d.setSeconds(0, 0);
@@ -52,18 +70,29 @@
     if (typeof routeChat !== "function") return;
     const label = "\u23F0 " + t.title;
     if (t.agent) {
+      if (!manual) {
+        if (t.freq === "once") t.on = false;
+        else t.next = nextRun(t, Date.now());
+        persist();
+      }
+      let ok = true, wait = false;
       try {
         const text = await (await kcAgentLoad()).runTask(t);
         t.lastOk = true;
         t.lastErr = "";
         note(tr("Scheduled task finished: ") + t.title, text.slice(0, 120));
       } catch (e) {
+        ok = false;
+        wait = !!(e && e.waits);
         t.lastOk = false;
         t.lastErr = String(e && e.message || e).slice(0, 200);
-        note(tr("Scheduled task couldn't run: ") + t.title, tr(t.lastErr));
+        if (!wait) note(tr("Scheduled task couldn't run: ") + t.title, tr(t.lastErr));
       }
       t.last = Date.now();
-      if (!manual) t.next = nextRun(t, Date.now());
+      if (!manual) {
+        if (!ok && !wait) t.on = true;
+        after(t, ok, wait);
+      }
       persist();
       if (el && !el.hidden) home();
       return;
@@ -84,10 +113,7 @@
       note(tr("Scheduled task couldn't run: ") + t.title, t.lastErr);
     }
     t.last = Date.now();
-    if (!manual) {
-      if (t.freq === "once") t.on = false;
-      else t.next = nextRun(t, Date.now());
-    }
+    if (!manual) after(t, t.lastOk);
     persist();
     try {
       renderAll();
@@ -106,6 +132,7 @@
     }
   }
   async function tick() {
+    if (typeof kcAside !== "undefined" && kcAside) return;
     if (running || !st()) return;
     running = true;
     try {
@@ -160,7 +187,7 @@
   }
   function form() {
     back(true);
-    const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    const today = localDay(Date.now());
     el.querySelector(".pb").innerHTML = `
    <label for="tkTitle">${tr("Name")}</label><input type="text" id="tkTitle" maxlength="60" placeholder="${E(tr("Morning post ideas"))}">
    <label for="tkPrompt">${tr("What should KC do?")}</label><textarea id="tkPrompt" placeholder="${E(tr("Give me 3 Instagram post ideas for my bakery, with captions."))}"></textarea>

@@ -58,6 +58,25 @@
     }
     return j;
   }
+  const cameFrom = (() => {
+    try {
+      let v = localStorage.getItem("kc-from");
+      if (v !== null) return v;
+      const p = new URLSearchParams(location.search), word = p.get("from") || p.get("utm_source") || "";
+      let site = "";
+      try {
+        const h = new URL(document.referrer).hostname;
+        if (h && h !== location.hostname) site = h;
+      } catch (_) {
+      }
+      v = (word || site || "direct").toLowerCase().replace(/^www\./, "").slice(0, 60);
+      if (!/^[a-z0-9][a-z0-9._-]*$/.test(v)) v = "direct";
+      localStorage.setItem("kc-from", v);
+      return v;
+    } catch (_) {
+      return "";
+    }
+  })();
   function context() {
     let plan = "free", until = "", lic = "";
     try {
@@ -81,7 +100,7 @@
       tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     } catch (e) {
     }
-    return { plan, until, lic, lang, country, tz };
+    return { plan, until, lic, lang, country, tz, from: cameFrom };
   }
   const css = document.createElement("style");
   css.textContent = `
@@ -618,6 +637,9 @@
       }
     });
   }
+  function openMoney() {
+    (window.kcMoney ? Promise.resolve() : loadScript("legacy/kc-money.js?v=1")).then(() => kcMoney.open({ sheet: sheetEl, wait: SKEL, call, session: () => A && A.session, payments: () => openPayments("pending"), say })).catch((e) => say(e.message));
+  }
   function openAccount() {
     if (!A || !A.session) {
       gate(true);
@@ -633,7 +655,7 @@
       const own = document.createElement("div");
       own.className = "row";
       own.id = "kcOwner";
-      [[tr("Payments"), () => openPayments("pending")], [tr("Card payments"), openCards], [tr("Customers"), openCustomers], [tr("App errors"), () => openErrors("open")], [tr("Sign-in buttons"), openLogins], [tr("Parts of KC"), openParts], [tr("Copies of KC"), openCopies]].concat([[tr("Earn (owner only)"), openEarn]]).forEach(([t, f]) => {
+      [[tr("Money"), openMoney], [tr("Payments"), () => openPayments("pending")], [tr("Card payments"), openCards], [tr("Customers"), openCustomers], [tr("App errors"), () => openErrors("open")], [tr("Sign-in buttons"), openLogins], [tr("Parts of KC"), openParts], [tr("Copies of KC"), openCopies]].concat([[tr("Earn (owner only)"), openEarn]]).forEach(([t, f]) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "btn ghost";
@@ -1319,5 +1341,5 @@ Date: ${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}`;
   fromLink();
   gate();
   loaded(start);
-  window.kcAccount = { on: true, user: () => A, open: openAccount, customers: openCustomers, errors: openErrors, payments: openPayments, cards: openCards, copies: openCopies, logins: openLogins, context, finish: done };
+  window.kcAccount = { on: true, user: () => A, open: openAccount, customers: openCustomers, errors: openErrors, payments: openPayments, money: openMoney, cards: openCards, copies: openCopies, logins: openLogins, context, finish: done };
 })();

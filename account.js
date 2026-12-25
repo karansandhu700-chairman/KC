@@ -32,6 +32,10 @@ async function call(action,data){
   if(!j.ok){ if(/sign in again/i.test(j.error||"")){ save(null); A=null; left(); gate(); } throw Object.assign(new Error(j.error||tr("Something went wrong")),{need:j.need}); }
   return j;
 }
+/* Which site or link brought this person here: a word from the link (?from=youtube) or the other site's name, noted at the very first visit.
+   Only its name, never the page. It is sent with a new account, so the owner can see which places are worth it. */
+const cameFrom=(()=>{ try{ let v=localStorage.getItem("kc-from"); if(v!==null) return v; const p=new URLSearchParams(location.search), word=p.get("from")||p.get("utm_source")||""; let site=""; try{ const h=new URL(document.referrer).hostname; if(h&&h!==location.hostname) site=h; }catch(_){}
+  v=(word||site||"direct").toLowerCase().replace(/^www\./,"").slice(0,60); if(!/^[a-z0-9][a-z0-9._-]*$/.test(v)) v="direct"; localStorage.setItem("kc-from",v); return v; }catch(_){ return ""; } })();
 function context(){
   let plan="free",until="",lic="";
   /* The server only believes the licence code itself (it checks the signature); plan and until are just for display. */
@@ -39,7 +43,7 @@ function context(){
   const lang=(document.documentElement.lang||navigator.language||"").slice(0,12);
   let country=""; try{ const r=(navigator.language||"").split("-")[1]; if(r) country=new Intl.DisplayNames(["en"],{type:"region"}).of(r.toUpperCase()); }catch(e){}
   let tz=""; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(e){}
-  return {plan:plan,until:until,lic:lic,lang:lang,country:country,tz:tz};
+  return {plan:plan,until:until,lic:lic,lang:lang,country:country,tz:tz,from:cameFrom};
 }
 
 /* ---------- styles ---------- */
@@ -334,6 +338,8 @@ function sheetEl(id,title){
 function left(){ window.dispatchEvent(new Event("kc-signed-out")); }
 /* The Earn desk is downloaded only on the owner's phone, when it is first opened (the old-phone copy keeps its own file) */
 function openEarn(){ const old=document.querySelector('script[src^="legacy/"]')?"legacy/":""; (window.kcEarn?Promise.resolve():loadScript(old+"earn.js?v=3")).then(()=>kcEarn.open()).catch(e=>{ try{ toast(e.message); }catch(_){} }); }
+/* The money page is the owner's too, and is fetched the same way */
+function openMoney(){ (window.kcMoney?Promise.resolve():loadScript("kc-money.js?v=1")).then(()=>kcMoney.open({sheet:sheetEl,wait:SKEL,call:call,session:()=>A&&A.session,payments:()=>openPayments("pending"),say:say})).catch(e=>say(e.message)); }
 function openAccount(){
   if(!A||!A.session){ gate(true); return; }
   const s=sheetEl("kcAccount",tr("Account"));
@@ -343,7 +349,7 @@ function openAccount(){
   passRows(q("#kcKeys",s)); twoRows(q("#kcTwo",s));
   if(A.owner){ /* the menu shows only Chat things, so the owner's own screens open from here */
     const own=document.createElement("div"); own.className="row"; own.id="kcOwner";
-    [[tr("Payments"),()=>openPayments("pending")],[tr("Card payments"),openCards],[tr("Customers"),openCustomers],[tr("App errors"),()=>openErrors("open")],[tr("Sign-in buttons"),openLogins],[tr("Parts of KC"),openParts],[tr("Copies of KC"),openCopies]].concat([[tr("Earn (owner only)"),openEarn]])
+    [[tr("Money"),openMoney],[tr("Payments"),()=>openPayments("pending")],[tr("Card payments"),openCards],[tr("Customers"),openCustomers],[tr("App errors"),()=>openErrors("open")],[tr("Sign-in buttons"),openLogins],[tr("Parts of KC"),openParts],[tr("Copies of KC"),openCopies]].concat([[tr("Earn (owner only)"),openEarn]])
       .forEach(([t,f])=>{ const b=document.createElement("button"); b.type="button"; b.className="btn ghost"; b.textContent=t; b.onclick=()=>{ s.classList.remove("show"); f(); }; own.append(b); });
     q(".bd",s).append(own);
   }
@@ -618,5 +624,5 @@ function start(){
 }
 backFrom(); fromLink(); gate(); loaded(start);
 
-window.kcAccount={on:true, user:()=>A, open:openAccount, customers:openCustomers, errors:openErrors, payments:openPayments, cards:openCards, copies:openCopies, logins:openLogins, context:context, finish:done};
+window.kcAccount={on:true, user:()=>A, open:openAccount, customers:openCustomers, errors:openErrors, payments:openPayments, money:openMoney, cards:openCards, copies:openCopies, logins:openLogins, context:context, finish:done};
 })();

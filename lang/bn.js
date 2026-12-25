@@ -1604,6 +1604,14 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "Share site":"সাইট শেয়ার করুন",
 "I run a bakery. Keep answers short and prices in euros.":"আমার একটি বেকারি আছে। উত্তর ছোট রাখুন, দাম ইউরোতে দিন।",
 "Give me 3 Instagram post ideas for my bakery, with captions.":"আমার বেকারির জন্য ক্যাপশনসহ ৩টি ইনস্টাগ্রাম পোস্টের আইডিয়া দাও।",
-"Card payments are on.":"কার্ডে পেমেন্ট চালু আছে।"
+"Card payments are on.":"কার্ডে পেমেন্ট চালু আছে।",
+"KC is open in another tab":"KC অন্য একটি ট্যাবে খোলা আছে",
+"Your chats are saved. To keep them safe, KC works in one tab at a time.":"তোমার চ্যাটগুলো সেভ করা আছে। সেগুলো নিরাপদ রাখতে KC একবারে একটি ট্যাবেই কাজ করে।",
+"Use KC here":"KC এখানে ব্যবহার করো",
+"Nothing was found for this":"এ বিষয়ে কিছু পাওয়া যায়নি",
+"Money":"টাকা",
+"You had not opened KC for two weeks, so this job took a rest. It runs again from now on.":"তুমি দুই সপ্তাহ KC খোলোনি, তাই এই কাজটি থেমে ছিল। এখন থেকে আবার চলবে।",
+"This job did not run: your jobs for today were already used.":"এই কাজটি হয়নি: আজকের জন্য তোমার কাজগুলো আগেই ব্যবহার হয়ে গিয়েছিল।",
+"This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.":"এই কাজটি শেষ হওয়ার আগে তিনবার থেমে গেছে। পরের সময়ে আবার চেষ্টা হবে। ছোট লক্ষ্য দিলে সুবিধা হতে পারে।"
 };
 if(window.kcI18n)kcI18n.ready("bn");

@@ -1578,6 +1578,14 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Share site":"ਸਾਈਟ ਸਾਂਝੀ ਕਰੋ",
 "I run a bakery. Keep answers short and prices in euros.":"ਮੇਰੀ ਬੇਕਰੀ ਹੈ। ਜਵਾਬ ਛੋਟੇ ਰੱਖੋ ਅਤੇ ਕੀਮਤਾਂ ਯੂਰੋ ਵਿੱਚ ਦਿਓ।",
 "Give me 3 Instagram post ideas for my bakery, with captions.":"ਮੇਰੀ ਬੇਕਰੀ ਲਈ ਕੈਪਸ਼ਨਾਂ ਨਾਲ 3 ਇੰਸਟਾਗ੍ਰਾਮ ਪੋਸਟਾਂ ਦੇ ਵਿਚਾਰ ਦਿਓ।",
-"Card payments are on.":"ਕਾਰਡ ਨਾਲ ਭੁਗਤਾਨ ਚਾਲੂ ਹੈ।"
+"Card payments are on.":"ਕਾਰਡ ਨਾਲ ਭੁਗਤਾਨ ਚਾਲੂ ਹੈ।",
+"KC is open in another tab":"KC ਦੂਜੀ ਟੈਬ ਵਿੱਚ ਖੁੱਲ੍ਹਾ ਹੈ",
+"Your chats are saved. To keep them safe, KC works in one tab at a time.":"ਤੁਹਾਡੀਆਂ ਚੈਟਾਂ ਸੇਵ ਹਨ। ਉਨ੍ਹਾਂ ਨੂੰ ਸੁਰੱਖਿਅਤ ਰੱਖਣ ਲਈ KC ਇੱਕ ਵੇਲੇ ਇੱਕੋ ਟੈਬ ਵਿੱਚ ਕੰਮ ਕਰਦਾ ਹੈ।",
+"Use KC here":"KC ਇੱਥੇ ਵਰਤੋ",
+"Nothing was found for this":"ਇਸ ਬਾਰੇ ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ",
+"Money":"ਪੈਸਾ",
+"You had not opened KC for two weeks, so this job took a rest. It runs again from now on.":"ਤੁਸੀਂ ਦੋ ਹਫ਼ਤਿਆਂ ਤੋਂ KC ਨਹੀਂ ਖੋਲ੍ਹਿਆ ਸੀ, ਇਸ ਲਈ ਇਹ ਕੰਮ ਰੁਕਿਆ ਹੋਇਆ ਸੀ। ਹੁਣ ਤੋਂ ਇਹ ਫਿਰ ਚੱਲੇਗਾ।",
+"This job did not run: your jobs for today were already used.":"ਇਹ ਕੰਮ ਨਹੀਂ ਹੋਇਆ: ਅੱਜ ਦੇ ਤੁਹਾਡੇ ਕੰਮ ਪਹਿਲਾਂ ਹੀ ਵਰਤੇ ਜਾ ਚੁੱਕੇ ਸਨ।",
+"This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.":"ਇਹ ਕੰਮ ਪੂਰਾ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਤਿੰਨ ਵਾਰ ਰੁਕ ਗਿਆ। ਅਗਲੇ ਸਮੇਂ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਹੋਵੇਗੀ। ਛੋਟਾ ਟੀਚਾ ਮਦਦ ਕਰ ਸਕਦਾ ਹੈ।"
 };
 if(window.kcI18n)kcI18n.ready("pa");

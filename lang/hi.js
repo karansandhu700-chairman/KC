@@ -1643,6 +1643,14 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "No index.html yet":"अभी index.html नहीं है",
 "I run a bakery. Keep answers short and prices in euros.":"मेरी बेकरी है। जवाब छोटे रखें और कीमतें यूरो में दें।",
 "Give me 3 Instagram post ideas for my bakery, with captions.":"मेरी बेकरी के लिए कैप्शन के साथ 3 इंस्टाग्राम पोस्ट के आइडिया दो।",
-"Card payments are on.":"कार्ड से भुगतान चालू है।"
+"Card payments are on.":"कार्ड से भुगतान चालू है।",
+"KC is open in another tab":"KC दूसरे टैब में खुला है",
+"Your chats are saved. To keep them safe, KC works in one tab at a time.":"आपकी चैट सेव हैं। उन्हें सुरक्षित रखने के लिए KC एक समय में एक ही टैब में काम करता है।",
+"Use KC here":"KC यहाँ इस्तेमाल करें",
+"Nothing was found for this":"इसके बारे में कुछ नहीं मिला",
+"Money":"पैसा",
+"You had not opened KC for two weeks, so this job took a rest. It runs again from now on.":"आपने दो हफ़्ते से KC नहीं खोला था, इसलिए यह काम रुका हुआ था। अब से यह फिर चलेगा।",
+"This job did not run: your jobs for today were already used.":"यह काम नहीं हुआ: आज के आपके काम पहले ही इस्तेमाल हो चुके थे।",
+"This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.":"यह काम पूरा होने से पहले तीन बार रुक गया। अगले समय पर फिर कोशिश होगी। छोटा लक्ष्य मदद कर सकता है।"
 };
 if(window.kcI18n)kcI18n.ready("hi");

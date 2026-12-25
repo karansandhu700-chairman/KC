@@ -85,7 +85,7 @@ html:is([data-bg],:not([data-bg])) body .composer .box:focus-within{box-shadow:v
 @property --kc-a{syntax:"<angle>";initial-value:210deg;inherits:false}
 @media (prefers-reduced-motion:no-preference){ #voiceBtn,#sendBtn:not([disabled]){animation:kcSpin 9s linear infinite} }
 @keyframes kcSpin{to{--kc-a:570deg}}
-.composer .fine{font-size:12px!important;opacity:.7}
+.composer .fine{font-size:12px!important;opacity:.82}
 
 /* ---------- sidebar ---------- */
 .side{background:var(--kc-glass-strong)!important;-webkit-backdrop-filter:var(--kc-blur);backdrop-filter:var(--kc-blur);border-right:1px solid var(--kc-edge)!important}

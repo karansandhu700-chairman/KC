@@ -1142,6 +1142,34 @@ header {
   color: var(--muted);
   margin-top: 8px;
 }
+#kcAside {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+}
+#kcAside > div {
+  max-width: 420px;
+}
+#kcAside h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  line-height: 1.3;
+}
+#kcAside p {
+  margin: 0 0 22px;
+  line-height: 1.55;
+  opacity: .85;
+}
+#kcAside .btn {
+  min-height: 48px;
+  padding: 0 24px;
+}
 .sheet {
   position: fixed;
   inset: 0;
@@ -5256,7 +5284,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 </style>
 <link rel="stylesheet" href="keychat-v28.css?v=2">
 <link rel="stylesheet" href="native.css?v=39">
-<link rel="stylesheet" href="kc-glass.css?v=31">
+<link rel="stylesheet" href="kc-glass.css?v=32">
 <link rel="stylesheet" href="kc-design.css?v=8">
 <style>.kc-premium-tools {
   display: none !important;
@@ -5377,7 +5405,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
           
           <button class="pill" id="searchBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Search</button>
           <button class="pill" id="imageBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Image</button>
-          <button class="mlabel" id="routeBtn" aria-label="Model and speed"><b id="modeLabel">Auto</b> <span id="speedChip">Balanced</span></button>
+          <button class="mlabel" id="routeBtn" title="Model and speed"><b id="modeLabel">Auto</b> <span id="speedChip">Balanced</span></button>
           <button class="round" id="micBtn" aria-label="Voice input"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
           <button class="round" id="voiceBtn" aria-label="Talk with KC"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button>
           <button class="send" id="sendBtn" aria-label="Send" disabled><svg viewBox="0 0 24 24" id="sendIco"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -5548,7 +5576,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
       <div class="routeEyebrow">Model library</div>
       <div class="routeTitleRow"><div class="sec" style="margin:0">Add or prepare a model</div><span class="routeMeta">Uses existing provider connections</span></div>
       <div class="addm">
-        <select class="field" id="addProv"></select>
+        <select class="field" id="addProv" aria-label="AI models"></select>
         <input class="field" id="addModel" list="modelOptions" placeholder="Search or enter model id">
         <datalist id="modelOptions"></datalist>
         <button class="btn" id="addModelBtn">Add</button>
@@ -5867,8 +5895,104 @@ function save() {
   clearTimeout(saveT);
   saveT = setTimeout(flush, 250);
 }
+let kcAside = false, kcTurn = null, kcTalk = null;
+const kcFlag = (k, v) => {
+  try {
+    if (v) {
+      sessionStorage.setItem(k, "1");
+      return true;
+    }
+    const had = sessionStorage.getItem(k) === "1";
+    sessionStorage.removeItem(k);
+    return had;
+  } catch (_) {
+    return false;
+  }
+};
+const kcWorking = () => !!(busy || typeof aBusy !== "undefined" && aBusy || $("#input") && $("#input").value.trim() || window.kcAgent && kcAgent.running && (S.chats || []).some((c) => c.kcAgent && kcAgent.running(c)));
+function kcStepAside() {
+  if (kcAside) return;
+  const work = kcWorking();
+  kcAside = true;
+  clearTimeout(saveT);
+  if (work && kcFlag("kc-aside", true)) {
+    location.reload();
+    return;
+  }
+  const el = document.createElement("div");
+  el.id = "kcAside";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.setAttribute("aria-labelledby", "kcAsideT");
+  el.innerHTML = `<div><h2 id="kcAsideT">${esc(T3("KC is open in another tab"))}</h2><p>${esc(T3("Your chats are saved. To keep them safe, KC works in one tab at a time."))}</p><button type="button" class="btn">${esc(T3("Use KC here"))}</button></div>`;
+  document.body.append(el);
+  const b = el.querySelector("button");
+  b.onclick = () => {
+    b.disabled = true;
+    kcFlag("kc-turn", true);
+    location.reload();
+  };
+  b.focus();
+}
+function kcTakeTurn() {
+  return new Promise((ready) => {
+    if (kcFlag("kc-aside")) return ready(false);
+    if (!navigator.locks || !navigator.locks.request || window.top !== window) return ready(true);
+    const hold = (o) => navigator.locks.request("kc-tab", o, (lock) => {
+      if (!lock) return "no";
+      ready(true);
+      return new Promise((r) => {
+        kcTurn = r;
+      });
+    }).then((r) => r, () => {
+      if (kcTurn) {
+        kcStepAside();
+        return "lost";
+      }
+      return "late";
+    });
+    try {
+      kcTalk = new BroadcastChannel("kc-tab");
+      kcTalk.onmessage = async (e) => {
+        if (!/^turn[?!]$/.test(e.data) || !kcTurn || kcAside) return;
+        if (e.data === "turn?" && kcWorking()) return kcTalk.postMessage("busy");
+        await flush().catch(() => {
+        });
+        const give = kcTurn;
+        kcStepAside();
+        give("given");
+      };
+    } catch (_) {
+    }
+    const mine = kcFlag("kc-turn");
+    hold({ ifAvailable: true }).then((r) => {
+      if (r !== "no") return r === "late" ? ready(true) : 0;
+      if (!kcTalk) return hold({ steal: true }).then((x) => {
+        if (x === "late") ready(true);
+      });
+      const stop = new AbortController(), late = setTimeout(() => stop.abort(), 1200);
+      let said = false;
+      kcTalk.addEventListener("message", (e) => {
+        if (e.data === "busy" && !kcTurn) {
+          said = true;
+          stop.abort();
+        }
+      });
+      kcTalk.postMessage(mine ? "turn!" : "turn?");
+      hold({ signal: stop.signal }).then((g) => {
+        clearTimeout(late);
+        if (g !== "late") return;
+        if (said) return ready(false);
+        hold({ steal: true }).then((x) => {
+          if (x === "late") ready(true);
+        });
+      });
+    });
+  });
+}
 async function flush() {
   var _a2, _b, _c, _d, _e, _f, _g, _h, _i;
+  if (kcAside) return;
   if (window.kcExamples) kcExamples.tidy();
   const snapshot = JSON.parse(JSON.stringify(S));
   const hasSecrets = (_d = window.KCVault) == null ? void 0 : _d.hasApp({ keys: snapshot.keys, relayToken: (_a2 = snapshot.relay) == null ? void 0 : _a2.token, ghToken: (_c = (_b = snapshot.agent) == null ? void 0 : _b.gh) == null ? void 0 : _c.token });
@@ -6200,7 +6324,7 @@ function kcModelsLoad() {
   }));
 }
 function kcAgentLoad() {
-  return agentReady || (agentReady = loadScript("legacy/kc-agent-core.js?v=1").then(() => loadScript("legacy/kc-agent.js?v=1")).then(() => window.kcAgent).catch((e) => {
+  return agentReady || (agentReady = loadScript("legacy/kc-agent-core.js?v=2").then(() => loadScript("legacy/kc-agent.js?v=2")).then(() => window.kcAgent).catch((e) => {
     agentReady = null;
     throw e;
   }));
@@ -6221,10 +6345,26 @@ if (window.DOMPurify) DOMPurify.addHook("afterSanitizeAttributes", (n) => {
     n.setAttribute("target", "_blank");
     n.setAttribute("rel", "noopener noreferrer");
   }
+  if (n.tagName === "IMG" && !/^(data:image\/|blob:)/i.test(n.getAttribute("src") || "")) {
+    let u = null;
+    try {
+      u = new URL(n.getAttribute("src") || "", location.href);
+    } catch (_) {
+    }
+    if (!u || u.origin !== location.origin) {
+      n.setAttribute("data-far", u && /^https?:$/.test(u.protocol) ? u.href : "");
+      n.removeAttribute("src");
+      n.removeAttribute("srcset");
+    }
+  } else if (n.hasAttribute && n.tagName !== "A" && /^(SOURCE|VIDEO|AUDIO|TRACK|PICTURE)$/.test(n.tagName)) for (const k of ["src", "srcset", "poster"]) n.removeAttribute(k);
 });
+const farPics = (html) => html.includes("data-far=") ? html.replace(/<img\b[^>]*\bdata-far="([^"]*)"[^>]*>/g, (m, u) => {
+  const alt = (/\balt="([^"]*)"/.exec(m) || [])[1] || "";
+  return u ? `<a href="${u}" target="_blank" rel="noopener noreferrer">${alt || u.replace(/^https?:\/\//, "").split(/[?#]/)[0].slice(0, 60)}</a>` : alt;
+}) : html;
 function md(text) {
   if (window.marked && window.DOMPurify) {
-    const html = DOMPurify.sanitize(marked.parse(text, { breaks: true, gfm: true }));
+    const html = farPics(DOMPurify.sanitize(marked.parse(text, { breaks: true, gfm: true })));
     return html.replace(/<pre><code( class="language-([\w+-]+)")?>/g, (_, __, lang) => {
       const l = (lang || "code").toLowerCase();
       const prev = /^(html|svg|xml)$/.test(l) ? `<button class="pv">Preview</button>` : "";
@@ -6240,6 +6380,7 @@ async function enhance(el) {
     const paint = () => code.forEach((c) => {
       try {
         if (c.isConnected !== false) hljs.highlightElement(c);
+        if (c.scrollWidth > c.clientWidth + 2) c.tabIndex = 0;
       } catch (e) {
       }
     });
@@ -7921,7 +8062,7 @@ Extract key insights, numbers, trends, strengths and weaknesses. Give a clear su
       }, ctl.signal);
       cancelAnimationFrame(raf);
       showStep("Done");
-      ai.content = memCapture(r.text);
+      ai.content = memCapture(r.text, c.msgs.filter((m) => m.role === "user").slice(-1).map((m) => m.content).join(" "));
       if (!ai.content.trim()) throw Object.assign(new Error("No model answered. Open What was tried below to see what each one said."), { trail: (_a2 = r.meta) == null ? void 0 : _a2.trail });
       ai.meta = { ...r.meta || {}, tool: webTool };
     } else if (imagePrompt2) {
@@ -7981,7 +8122,8 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
       }
       cancelAnimationFrame(raf);
       const acts = [...(r.text || "").matchAll(new RegExp(ACT_RE.source, "gi"))].slice(0, 4).map((m) => ({ tool: m[1].toLowerCase(), prompt: m[2].trim() }));
-      ai.content = memCapture(r.text);
+      if (searchOn && r.meta) r.meta.web = true;
+      ai.content = memCapture(r.text, memOutside(c, r.meta) ? String(lastQ) : null);
       ai.meta = r.meta;
       if (acts.length) {
         ai.act = acts[0];
@@ -9845,7 +9987,12 @@ $("#canvas").addEventListener("click", (e) => {
   }
 });
 (async () => {
+  const turn = await kcTakeTurn();
   await load();
+  if (!turn) {
+    kcStepAside();
+    return;
+  }
   kcRestoreMine();
   if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone && !S.noInstall) $("#installBanner").classList.remove("hidden");
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) navigator.serviceWorker.register("sw.js").catch(() => {
@@ -12051,10 +12198,21 @@ function memAdd(f) {
   if (S.memory.length > 200) S.memory.shift();
   return true;
 }
-function memCapture(t) {
+function memSaid(f, said) {
+  const w = (t) => {
+    t = String(t || "").toLowerCase();
+    const out = (t.match(/[\p{L}\p{N}]{3,}/gu) || []).filter((x) => !/^(the|and|user|name|their|they|likes|wants|has|have|with|for|is|are)$/.test(x)).map((x) => x.slice(0, 5));
+    for (const r of t.match(/[\u3040-\u30ff\u4e00-\u9fff]{2,}/g) || []) for (let i = 0; i < r.length - 1; i++) out.push(r.slice(i, i + 2));
+    return out;
+  };
+  const a = w(f), b = new Set(w(said));
+  return a.length > 0 && a.filter((x) => b.has(x)).length / a.length >= 0.6;
+}
+const memOutside = (c, meta) => c.msgs.some((m) => (m.att || []).length || m.meta && (m.meta.tool || m.meta.freeSearch || m.meta.web)) || !!(meta && (meta.tool || meta.freeSearch || meta.web));
+function memCapture(t, said) {
   let n = 0;
   (t || "").replace(/\[\[remember:([^\]]*)\]\]/gi, (_, f) => {
-    if (memAdd(f)) n++;
+    if ((said == null || memSaid(f, said)) && memAdd(f)) n++;
     return "";
   });
   if (n) {
@@ -13236,11 +13394,11 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-cards.js?v=2"></script>
 <script src="legacy/kc-links.js?v=2"></script>
 <script src="legacy/kc-looks.js?v=1"></script>
-<script src="legacy/tasks.js?v=8"></script>
+<script src="legacy/tasks.js?v=9"></script>
 <script src="legacy/live-video.js?v=3"></script>
 <script src="legacy/connected-apps.js?v=7"></script>
 <script src="legacy/kc-design.js?v=4"></script>
-<script src="legacy/kc-glass.js?v=19"></script>
+<script src="legacy/kc-glass.js?v=20"></script>
 <script src="legacy/kc-files.js?v=4"></script>
 <script src="legacy/kc-search.js?v=6"></script>
 <script src="legacy/kc-native.js?v=6"></script>

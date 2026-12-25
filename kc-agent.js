@@ -38,7 +38,7 @@
   const facts = () => (S.memory || []).slice(-15).map(x => String(x).slice(0, 160));
   function hands(job, signal, changed) {
     return { mind: mind(), facts: facts(), room: session() ? 27000 : 13000, today: new Date().toDateString(), changed, calc, search, read: (u, s) => read(u, s).catch(e => { if (s && s.aborted) throw e; return null; }),
-      ask: (messages, o) => routeChat(messages, { vision: false, search: false, noAuto: true, maxTokens: o.think ? 2600 : o.max, task: o.think ? "code" : "" }, () => {}, signal),
+      ask: (messages, o) => routeChat(messages, { vision: false, search: false, noAuto: true, maxTokens: o.think ? 2600 : o.max, task: o.think && o.bare ? "code" : ""   /* the second look is another model's */ }, () => {}, signal),
       draw: async (words, s) => (await generateImage(words, s)).data };
   }
 
@@ -53,7 +53,7 @@
     const old = jobOf(c); if (old && old.agent.status === "waiting") stop(old.agent.id);
     c.kcAgent = true; if (!o.quiet) S.cur = c.id;
     const last = [...c.msgs].reverse().find(m => m.agent && (m.agent.status === "done" || m.agent.status === "partly"));
-    const job = K.start(say, { files: o.files, name: o.name, role: o.role, plan: o.plan, before: last ? { goal: last.agent.goal, text: K.all(last.agent) } : null });
+    const job = K.start(say, { files: o.files, name: o.name, role: o.role, plan: o.plan, before: last ? { goal: last.agent.goal, text: K.all(last.agent), wrong: last.agent.liked === -1, web: (last.agent.seen || []).length > 0 || last.agent.steps.some(s => s.use === "search" || s.use === "read") } : null });
     const m = { role: "assistant", content: "", agent: job, t: Date.now() }; c.msgs.push({ role: "user", content: say, t: Date.now() }, m); c.updated = Date.now(); save(); try { renderAll(); } catch (_) { /* a page without the thread */ }
     return go(c, m);
   }
@@ -101,7 +101,7 @@
       ${job.checked ? `<h4>${E(T("Checked against your goal"))}</h4><ul>${job.done.map((d, i) => `<li class="${job.checks[i] && job.checks[i].ok ? "done" : "fail"}"><i>${svg(job.checks[i] && job.checks[i].ok ? "ok" : "no")}</i><span><bdi>${E(d)}</bdi></span></li>`).join("")}</ul>` : ""}
       <h4>${E(T("How it was done"))}</h4><ol>${job.steps.map(s => stepRow(s)).join("")}${job.round ? `<li class="done"><i>${svg("ok")}</i><span>${E(T("Improving it"))}: ${job.round}×</span></li>` : ""}</ol>
       ${job.assumed.length ? `<h4>${E(T("It had to assume"))}</h4><ul class="plain">${job.assumed.map(a => `<li><bdi>${E(a)}</bdi></li>`).join("")}</ul>` : ""}</details>
-      ${job.status === "partly" ? `<ul class="kag-open">${job.done.map((d, i) => job.checks[i] && !job.checks[i].ok ? `<li><bdi>${E(d)}</bdi></li>` : "").join("")}</ul>` : ""}`;
+      ${(job.lost || []).length ? `<p class="kag-note"><b>${E(T("Nothing was found for this"))}</b> ${job.lost.map(d => `<bdi>${E(d)}</bdi>`).join(", ")}</p>` : ""}${job.status === "partly" ? `<ul class="kag-open">${job.done.map((d, i) => job.checks[i] && !job.checks[i].ok ? `<li><bdi>${E(d)}</bdi></li>` : "").join("")}</ul>` : ""}`;
   }
   const fileName = s => { const h = (/^#\s+(.+)$/m.exec(s.out) || [])[1] || s.title || s.do; return (window.KCTools ? KCTools.fileName(h.replace(/[*_`#[\]]/g, "")) : "kc") + "." + s.make; };
   function end(job) {
@@ -133,7 +133,7 @@
   async function tap(b) {
     const slot = b.closest(".kagslot"), f = slot && find(slot.dataset.job); if (!f) return; const { c, m } = f, job = m.agent, act = b.dataset.kag, s = job.steps[+b.dataset.n];
     if (act === "stop") { stop(job.id); b.disabled = true; }
-    else if (act === "go") go(c, m);
+    else if (act === "go") { if (job.calls >= K.LIMIT.calls + (job.extra || 0)) job.extra = (job.extra || 0) + 6; go(c, m); }
     else if (act === "file") { if (!s.counted && window.kcPlan && !kcPlan.useOrWall("file")) return; s.counted = 1; b.disabled = true;
       try { const n = fileName(s), r = await buildFile(s.make, s.out, n.replace(/\.\w+$/, ""), job.title); saveBlob(r.bytes, n, r.mime); save(); } catch (e) { s.counted = 0; try { kcPlan.giveBack("file"); } catch (_) { /* nothing to give back */ } toast(e.message); } b.disabled = false; }
     else if (act === "pic") { const a = document.createElement("a"); a.href = s.pic; a.download = "kc-picture.png"; a.click(); }
@@ -187,7 +187,7 @@
   async function saveRepeat() {
     const goal = $("#kagGoal", page).value.trim(), err = $("#kagErr", page); if (!goal) { err.textContent = T("Write what KC should do."); return; }
     const j = rep && rep.job, same = j && j.goal === goal && j.status === "done", t = { id: "t" + Date.now().toString(36), title: (same ? j.title : goal).slice(0, 60), prompt: goal.slice(0, 2000), agent: true, freq: $("#kagFreq", page).value, day: +$("#kagDay", page).value, date: "", time: $("#kagTime", page).value || "08:00", on: true, away: $("#kagAway", page).checked, created: Date.now() };
-    if (same) t.plan = { title: j.title, done: j.done, assumed: j.assumed, steps: j.steps.map(s => ({ do: s.do, use: s.use, make: s.make, q: s.q })) };
+    if (same && K.keepable(j)) t.plan = { title: j.title, done: j.done, assumed: j.assumed, steps: j.steps.map(s => ({ do: s.do, use: s.use, make: s.make, q: s.q })) };
     t.next = window.kcTasks.nextRun(t, Date.now());
     if (t.away) { const b = $('[data-a="save"]', page); b.disabled = true; try { await tell("agentSave", away(t)); } catch (e) { err.textContent = T(e.message); b.disabled = false; return; } }
     window.kcTasks.list().unshift(t); save(); try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (_) { /* not on this phone */ }
@@ -213,9 +213,9 @@
   function away(t) { const L = K.pick(mind(), t.prompt).map(l => ({ when: l.when, do: l.do })); return { id: t.id, goal: t.prompt, title: t.title, next: t.next, every: t.freq === "weekly" ? 7 : 1, done: (t.plan && t.plan.done || []).join("\n").slice(0, 900), notes: L.map(l => l.when + ": " + l.do).join("\n").slice(0, 1500), facts: facts().join("\n").slice(0, 1500), tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "" }; }
   /* one repeated job, started by tasks.js at its time */
   async function runTask(t) {
-    const m = await start(t.prompt, { quiet: true, free: true, task: t.id, title: "⏰ " + t.title, plan: t.plan }); if (!m) throw new Error(T("Two jobs are already running. Wait for one to finish."));
-    const j = m.agent, f = find(j.id); t.lastChat = f && f.c.id; if (j.status === "waiting") throw new Error(T("KC agent carries on by itself at {1}, while KC is open.", clock(j.next_at))); if (j.status === "failed" || j.status === "stopped") throw new Error(j.error || T("Stopped"));
-    if (j.status === "done" && !t.plan) t.plan = { title: j.title, done: j.done, assumed: j.assumed, steps: j.steps.map(s => ({ do: s.do, use: s.use, make: s.make, q: s.q })) };
+    const m = await start(t.prompt, { quiet: true, free: true, task: t.id, title: "⏰ " + t.title, plan: t.plan }); if (!m) throw Object.assign(new Error(T("Two jobs are already running. Wait for one to finish.")), { later: true });
+    const j = m.agent, f = find(j.id); t.lastChat = f && f.c.id; if (j.status === "waiting") throw Object.assign(new Error(T("KC agent carries on by itself at {1}, while KC is open.", clock(j.next_at))), { waits: true }); if (j.status === "stopped") throw Object.assign(new Error(T("Stopped")), { waits: true }); if (j.status === "failed") throw new Error(j.error || T("Stopped"));
+    if (t.plan && !K.keepable(t.plan)) delete t.plan; else if (j.status === "done" && !t.plan && K.keepable(j)) t.plan = { title: j.title, done: j.done, assumed: j.assumed, steps: j.steps.map(s => ({ do: s.do, use: s.use, make: s.make, q: s.q })) };
     return K.all(j);
   }
   /* what the server did while KC was closed becomes a chat here */
@@ -232,7 +232,7 @@
     if (n) toast(T("Scheduled task finished: ") + mine.filter(t => t.last).sort((a, b) => b.last - a.last)[0].title); save(); if (n) try { renderAll(); } catch (_) { /* not on screen */ } if (page && !page.hidden) home(); return n;
   }
   /* KC was closed in the middle of a job: it carries on by itself, at most twice, when nobody else is working on it */
-  function wake() {
+  function wake() { if (typeof kcAside !== "undefined" && kcAside) return;
     inbox().catch(() => {}); const day = Date.now() - 864e5;
     for (const c of S.chats) { const w = jobOf(c); if (w && w.agent.status === "waiting" && !RUN[w.agent.id]) { if (w.agent.at < day - 864e5) stop(w.agent.id); else arm(w.agent); } }
     for (const c of S.chats) { const m = jobOf(c); if (!m || m.agent.status !== "running" || RUN[m.agent.id]) continue; const j = m.agent; if (Date.now() - (j.beat || 0) < 60000) { setTimeout(wake, 65000); continue; }

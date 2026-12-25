@@ -1604,6 +1604,14 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "Share site":"سائٹ شیئر کریں",
 "I run a bakery. Keep answers short and prices in euros.":"میری بیکری ہے۔ جواب مختصر رکھیں اور قیمتیں یورو میں دیں۔",
 "Give me 3 Instagram post ideas for my bakery, with captions.":"میری بیکری کے لیے کیپشن کے ساتھ 3 انسٹاگرام پوسٹس کے آئیڈیاز دیں۔",
-"Card payments are on.":"کارڈ سے ادائیگی آن ہے۔"
+"Card payments are on.":"کارڈ سے ادائیگی آن ہے۔",
+"KC is open in another tab":"KC دوسرے ٹیب میں کھلا ہے",
+"Your chats are saved. To keep them safe, KC works in one tab at a time.":"آپ کی چیٹس محفوظ ہیں۔ انہیں محفوظ رکھنے کے لیے KC ایک وقت میں ایک ہی ٹیب میں کام کرتا ہے۔",
+"Use KC here":"KC یہاں استعمال کریں",
+"Nothing was found for this":"اس کے بارے میں کچھ نہیں ملا",
+"Money":"رقم",
+"You had not opened KC for two weeks, so this job took a rest. It runs again from now on.":"آپ نے دو ہفتے سے KC نہیں کھولا تھا، اس لیے یہ کام رک گیا تھا۔ اب سے یہ دوبارہ چلے گا۔",
+"This job did not run: your jobs for today were already used.":"یہ کام نہیں ہوا: آج کے لیے آپ کے کام پہلے ہی استعمال ہو چکے تھے۔",
+"This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.":"یہ کام مکمل ہونے سے پہلے تین بار رک گیا۔ اگلے وقت پر دوبارہ کوشش ہوگی۔ چھوٹا مقصد مدد کر سکتا ہے۔"
 };
 if(window.kcI18n)kcI18n.ready("ur");

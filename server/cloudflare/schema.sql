@@ -93,8 +93,15 @@ CREATE TABLE IF NOT EXISTS rate_limits (k TEXT PRIMARY KEY, n INTEGER, t INTEGER
 CREATE TABLE IF NOT EXISTS idem (k TEXT PRIMARY KEY, res TEXT, at INTEGER NOT NULL);
 -- KC agent while KC is closed: the jobs a signed-in person asked to repeat, and what came out. The words (goal, notes, result)
 -- are locked with the server's own secret, so a copy of these tables says nothing. Results are deleted after 14 days.
-CREATE TABLE IF NOT EXISTS agent_jobs (user_id TEXT NOT NULL, id TEXT NOT NULL, email TEXT NOT NULL, body TEXT NOT NULL, tz TEXT, every INTEGER NOT NULL, next_at INTEGER NOT NULL, wait_until INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, id));
+CREATE TABLE IF NOT EXISTS agent_jobs (user_id TEXT NOT NULL, id TEXT NOT NULL, email TEXT NOT NULL, body TEXT NOT NULL, tz TEXT, every INTEGER NOT NULL, next_at INTEGER NOT NULL, wait_until INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, seen_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, id));
 CREATE INDEX IF NOT EXISTS agent_jobs_next ON agent_jobs(next_at);
 CREATE TABLE IF NOT EXISTS agent_results (user_id TEXT NOT NULL, job TEXT NOT NULL, at INTEGER NOT NULL, ok INTEGER NOT NULL, body TEXT NOT NULL, PRIMARY KEY (user_id, job, at));
 -- addresses where a copy of KC was opened; only the address, never who (worker.js, copySeen)
 CREATE TABLE IF NOT EXISTS copies (host TEXT PRIMARY KEY, first INTEGER NOT NULL, last INTEGER NOT NULL, hits INTEGER NOT NULL DEFAULT 1, done INTEGER NOT NULL DEFAULT 0);
+-- every payment, refund and failed card, written once, so the owner's Money page shows what really happened (worker.js, moneyAdd)
+-- amount is in hundredths of the currency. way: card, revolut, apple, google. kind: paid, refund (all of it), part (some of it), failed, void (never arrived)
+CREATE TABLE IF NOT EXISTS money (id TEXT PRIMARY KEY, at INTEGER NOT NULL, email TEXT, way TEXT NOT NULL, kind TEXT NOT NULL, plan TEXT, amount INTEGER NOT NULL DEFAULT 0, currency TEXT, fee INTEGER);
+CREATE INDEX IF NOT EXISTS money_at ON money(at);
+CREATE INDEX IF NOT EXISTS money_email ON money(email, at);
+-- where a new customer came from: a website's name or the word behind ?from= in a link, never a full address
+CREATE TABLE IF NOT EXISTS came_from (email TEXT PRIMARY KEY, src TEXT NOT NULL, at INTEGER NOT NULL);

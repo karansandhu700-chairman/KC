@@ -202,6 +202,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:cal
 .send:disabled{opacity:.3}
 .send svg{width:18px;height:18px;stroke-width:2.4}
 .fine{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+#kcAside{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--text);text-align:center}#kcAside>div{max-width:420px}#kcAside h2{margin:0 0 10px;font-size:22px;line-height:1.3}#kcAside p{margin:0 0 22px;line-height:1.55;opacity:.85}#kcAside .btn{min-height:48px;padding:0 24px}
 .sheet{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
 .sheet.show{display:flex}
 .card{background:var(--panel);width:calc(100% / var(--tz,1));max-width:min(640px,calc(100vw / var(--tz,1)));max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding-bottom:var(--safeB);animation:up .22s ease}
@@ -977,7 +978,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 </style>
 <link rel="stylesheet" href="keychat-v28.css?v=2">
 <link rel="stylesheet" href="native.css?v=39">
-<link rel="stylesheet" href="kc-glass.css?v=31">
+<link rel="stylesheet" href="kc-glass.css?v=32">
 <link rel="stylesheet" href="kc-design.css?v=8">
 <style>
 /* Focused shell: Chat is the product; secondary work lives behind Workspace. */
@@ -1033,7 +1034,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
           
           <button class="pill" id="searchBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Search</button>
           <button class="pill" id="imageBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Image</button>
-          <button class="mlabel" id="routeBtn" aria-label="Model and speed"><b id="modeLabel">Auto</b> <span id="speedChip">Balanced</span></button>
+          <button class="mlabel" id="routeBtn" title="Model and speed"><b id="modeLabel">Auto</b> <span id="speedChip">Balanced</span></button>
           <button class="round" id="micBtn" aria-label="Voice input"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
           <button class="round" id="voiceBtn" aria-label="Talk with KC"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button>
           <button class="send" id="sendBtn" aria-label="Send" disabled><svg viewBox="0 0 24 24" id="sendIco"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -1204,7 +1205,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
       <div class="routeEyebrow">Model library</div>
       <div class="routeTitleRow"><div class="sec" style="margin:0">Add or prepare a model</div><span class="routeMeta">Uses existing provider connections</span></div>
       <div class="addm">
-        <select class="field" id="addProv"></select>
+        <select class="field" id="addProv" aria-label="AI models"></select>
         <input class="field" id="addModel" list="modelOptions" placeholder="Search or enter model id">
         <datalist id="modelOptions"></datalist>
         <button class="btn" id="addModelBtn">Add</button>
@@ -1421,7 +1422,30 @@ const idb = {
 };
 let saveT=null, useIDB=false;
 function save(){ clearTimeout(saveT); saveT=setTimeout(flush,250); }
-async function flush(){ if(window.kcExamples) kcExamples.tidy();
+/* ---------- one tab at a time ----------
+   KC keeps everything on this device and writes it as one piece. With two tabs open the last one to save used to win: a new chat could disappear,
+   and a job ran twice. Now one tab has the turn (a browser lock). A new tab asks for it: a tab that is doing nothing saves and steps aside at once,
+   a tab that is busy keeps it until the person taps "Use KC here". Browsers without locks (old iPhones) work as before. */
+let kcAside=false, kcTurn=null, kcTalk=null;
+const kcFlag=(k,v)=>{ try{ if(v){ sessionStorage.setItem(k,"1"); return true; } const had=sessionStorage.getItem(k)==="1"; sessionStorage.removeItem(k); return had; }catch(_){ return false; } };
+const kcWorking=()=>!!(busy||(typeof aBusy!=="undefined"&&aBusy)||($("#input")&&$("#input").value.trim())||(window.kcAgent&&kcAgent.running&&(S.chats||[]).some(c=>c.kcAgent&&kcAgent.running(c))));
+function kcStepAside(){ if(kcAside) return; const work=kcWorking(); kcAside=true; clearTimeout(saveT);
+  if(work&&kcFlag("kc-aside",true)){ location.reload(); return; }   /* a new start ends everything this tab was doing; the job itself goes on in the other tab */
+  const el=document.createElement("div"); el.id="kcAside"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby","kcAsideT");
+  el.innerHTML=`<div><h2 id="kcAsideT">${esc(T3("KC is open in another tab"))}</h2><p>${esc(T3("Your chats are saved. To keep them safe, KC works in one tab at a time."))}</p><button type="button" class="btn">${esc(T3("Use KC here"))}</button></div>`;
+  document.body.append(el); const b=el.querySelector("button"); b.onclick=()=>{ b.disabled=true; kcFlag("kc-turn",true); location.reload(); }; b.focus(); }
+function kcTakeTurn(){ return new Promise(ready=>{
+  if(kcFlag("kc-aside")) return ready(false);
+  if(!navigator.locks||!navigator.locks.request||window.top!==window) return ready(true);
+  const hold=o=>navigator.locks.request("kc-tab",o,lock=>{ if(!lock) return "no"; ready(true); return new Promise(r=>{ kcTurn=r; }); }).then(r=>r,()=>{ if(kcTurn){ kcStepAside(); return "lost"; } return "late"; });
+  try{ kcTalk=new BroadcastChannel("kc-tab"); kcTalk.onmessage=async e=>{ if(!/^turn[?!]$/.test(e.data)||!kcTurn||kcAside) return; if(e.data==="turn?"&&kcWorking()) return kcTalk.postMessage("busy"); await flush().catch(()=>{}); const give=kcTurn; kcStepAside(); give("given"); }; }catch(_){}
+  const mine=kcFlag("kc-turn");
+  hold({ifAvailable:true}).then(r=>{ if(r!=="no") return r==="late"?ready(true):0; if(!kcTalk) return hold({steal:true}).then(x=>{ if(x==="late") ready(true); });
+    const stop=new AbortController(), late=setTimeout(()=>stop.abort(),1200); let said=false;   /* the other tab steps aside, says it is busy, or sleeps in the background and cannot answer */
+    kcTalk.addEventListener("message",e=>{ if(e.data==="busy"&&!kcTurn){ said=true; stop.abort(); } }); kcTalk.postMessage(mine?"turn!":"turn?");
+    hold({signal:stop.signal}).then(g=>{ clearTimeout(late); if(g!=="late") return; if(said) return ready(false); hold({steal:true}).then(x=>{ if(x==="late") ready(true); }); }); });
+}); }
+async function flush(){ if(kcAside) return; if(window.kcExamples) kcExamples.tidy();
   const snapshot=JSON.parse(JSON.stringify(S));
   const hasSecrets=window.KCVault?.hasApp({keys:snapshot.keys,relayToken:snapshot.relay?.token,ghToken:snapshot.agent?.gh?.token});
   if(hasSecrets){
@@ -1591,17 +1615,21 @@ function kcExamplesOpen(){ kcExLoad().then(X=>X.gallery()).catch(e=>toast(e.mess
 /* KC agent (kc-agent.js): gets a goal, plans, does the work, checks it, fixes it. Loaded the first time someone uses it. */
 let agentReady=null;
 let modelsReady=null; function kcModelsLoad(){ return modelsReady||(modelsReady=loadScript("kc-models.js?v=1").then(()=>window.kcModels).catch(e=>{ modelsReady=null; throw e; })); }
-function kcAgentLoad(){ return agentReady||(agentReady=loadScript("kc-agent-core.js?v=1").then(()=>loadScript("kc-agent.js?v=1")).then(()=>window.kcAgent).catch(e=>{ agentReady=null; throw e; })); }
+function kcAgentLoad(){ return agentReady||(agentReady=loadScript("kc-agent-core.js?v=2").then(()=>loadScript("kc-agent.js?v=2")).then(()=>window.kcAgent).catch(e=>{ agentReady=null; throw e; })); }
 function kcAgentOpen(){ kcAgentLoad().then(A=>A.open()).catch(e=>toast(e.message)); }
 function kcAgentStart(goal,o){ return kcAgentLoad().then(A=>A.start(goal,o)).catch(e=>toast(e.message)); }
 function fillAgents(root,msgs){ if(root.querySelector(".kagslot:empty")) kcAgentLoad().then(A=>A.fill(root,msgs)).catch(()=>{}); }
 const logoHost=extra=>Object.assign({save,toast,file:(b,n,t)=>saveBlob(b,n,t)},extra||{});
 
 /* ============ Markdown, code, maths ============ */
-if(window.DOMPurify) DOMPurify.addHook("afterSanitizeAttributes", n=>{ if(n.tagName==="A"){ n.setAttribute("target","_blank"); n.setAttribute("rel","noopener noreferrer"); } });
+if(window.DOMPurify) DOMPurify.addHook("afterSanitizeAttributes", n=>{ if(n.tagName==="A"){ n.setAttribute("target","_blank"); n.setAttribute("rel","noopener noreferrer"); }
+  /* A picture from another site loads by itself, so its address could carry words of this chat away. It becomes a link: nothing is loaded before a tap. */
+  if(n.tagName==="IMG"&&!/^(data:image\/|blob:)/i.test(n.getAttribute("src")||"")){ let u=null; try{ u=new URL(n.getAttribute("src")||"",location.href); }catch(_){} if(!u||u.origin!==location.origin){ n.setAttribute("data-far",u&&/^https?:$/.test(u.protocol)?u.href:""); n.removeAttribute("src"); n.removeAttribute("srcset"); } }
+  else if(n.hasAttribute&&n.tagName!=="A"&&/^(SOURCE|VIDEO|AUDIO|TRACK|PICTURE)$/.test(n.tagName)) for(const k of ["src","srcset","poster"]) n.removeAttribute(k); });
+const farPics=html=>html.includes("data-far=")?html.replace(/<img\b[^>]*\bdata-far="([^"]*)"[^>]*>/g,(m,u)=>{ const alt=(/\balt="([^"]*)"/.exec(m)||[])[1]||""; return u?`<a href="${u}" target="_blank" rel="noopener noreferrer">${alt||u.replace(/^https?:\/\//,"").split(/[?#]/)[0].slice(0,60)}</a>`:alt; }):html;
 function md(text){
   if (window.marked && window.DOMPurify) {
-    const html = DOMPurify.sanitize(marked.parse(text, {breaks:true, gfm:true}));
+    const html = farPics(DOMPurify.sanitize(marked.parse(text, {breaks:true, gfm:true})));
     return html.replace(/<pre><code( class="language-([\w+-]+)")?>/g, (_,__,lang)=>{
       const l=(lang||"code").toLowerCase(); const prev=/^(html|svg|xml)$/.test(l) ? `<button class="pv">Preview</button>` : "";
       return `<pre><div class="ph"><span>${esc(l)}</span>${prev}<button class="cp">Copy</button></div><code${lang?` class="language-${esc(lang)}"`:""}>`; });
@@ -1611,7 +1639,7 @@ function md(text){
 let katexReady=null, hljsReady=null;
 async function enhance(el){
   /* the code colouring library (40 KB) is fetched with the first piece of code, not at opening */
-  const code=[...el.querySelectorAll("pre code")]; if(code.length){ const paint=()=>code.forEach(c=>{ try{ if(c.isConnected!==false) hljs.highlightElement(c); }catch{} });
+  const code=[...el.querySelectorAll("pre code")]; if(code.length){ const paint=()=>code.forEach(c=>{ try{ if(c.isConnected!==false) hljs.highlightElement(c); if(c.scrollWidth>c.clientWidth+2) c.tabIndex=0; /* wide code scrolls with the arrow keys too */ }catch{} });
     if(window.hljs) paint(); else (hljsReady=hljsReady||loadScript("vendor/highlight.min.js").catch(()=>{ hljsReady=null; })).then(()=>{ if(window.hljs) paint(); }); }
   if(/\$\$|\\\(|\\\[|(^|[^\\$])\$[^\s$][^$\n]*\$/.test(el.textContent)){
     try{
@@ -2547,7 +2575,7 @@ async function answer(c, want){
       let gotFirst=false;
       const r = await routeChat(webApi, {vision:false, search:true}, txt=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ if(txt){ if(!gotFirst){gotFirst=true;showStep("Model is responding…");} bEl.innerHTML=md(memStrip(txt)); bEl.classList.add("cursor"); } }); }, ctl.signal);
       cancelAnimationFrame(raf); showStep("Done");
-      ai.content = memCapture(r.text);
+      ai.content = memCapture(r.text, c.msgs.filter(m=>m.role==="user").slice(-1).map(m=>m.content).join(" "));
       if(!ai.content.trim()) throw Object.assign(new Error("No model answered. Open What was tried below to see what each one said."),{trail:r.meta?.trail});
       ai.meta = {...(r.meta||{}), tool: webTool};
     }
@@ -2574,7 +2602,7 @@ async function answer(c, want){
           if(!ocr.trim()) throw e;
           r=await routeChat(toApi(c.msgs.slice(0,-1),ocr),{vision:false,search:false},paint,ctl.signal);
           r.meta={...r.meta,ocr:true}; } }
-      cancelAnimationFrame(raf); const acts=[...(r.text||"").matchAll(new RegExp(ACT_RE.source,"gi"))].slice(0,4).map(m=>({tool:m[1].toLowerCase(),prompt:m[2].trim()})); ai.content=memCapture(r.text); ai.meta=r.meta; if(acts.length){ ai.act=acts[0]; if(acts.length>1) ai.acts=acts; } if(lastSkills.length) ai.skills=lastSkills.slice(); if(mailTo) ai.email={to:mailTo.to};
+      cancelAnimationFrame(raf); const acts=[...(r.text||"").matchAll(new RegExp(ACT_RE.source,"gi"))].slice(0,4).map(m=>({tool:m[1].toLowerCase(),prompt:m[2].trim()})); if(searchOn&&r.meta) r.meta.web=true; ai.content=memCapture(r.text,memOutside(c,r.meta)?String(lastQ):null); ai.meta=r.meta; if(acts.length){ ai.act=acts[0]; if(acts.length>1) ai.acts=acts; } if(lastSkills.length) ai.skills=lastSkills.slice(); if(mailTo) ai.email={to:mailTo.to};
       if(!String(ai.content||"").trim() && !acts.length && !ai.image) throw Object.assign(new Error("No model answered. Open What was tried below to see what each one said."),{trail:r.meta?.trail});
     }
   }catch(err){ cancelAnimationFrame(raf); if(err.stopped) c.msgs.pop(); else { ai.error=err.message; ai.trail=err.trail; ai.fix=err.fix; } }
@@ -3221,7 +3249,8 @@ $("#canvas").addEventListener("click",e=>{
 });
 
 (async()=>{
-  await load(); kcRestoreMine();
+  const turn=await kcTakeTurn(); await load(); if(!turn){ kcStepAside(); return; }
+  kcRestoreMine();
   if(/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone && !S.noInstall) $("#installBanner").classList.remove("hidden");
   /* Browsers treat localhost as a secure context, so registering there too makes
      the offline path testable instead of only existing in production. */
@@ -3986,7 +4015,11 @@ const actStrip=t=>(t||"").replace(/\n?\[\[do:\s*[a-z][\w-]*[^\]]*\]\]/gi,"").rep
 const MEM_RULE="MEMORY: When the user states a lasting fact about themselves, their people, projects or preferences, end your reply with one line per fact in exactly this form: [[remember: the fact]]. Never use it for passing details. The app saves these lines and hides them.";
 const memStrip=t=>actStrip(t).replace(/\n?\[\[remember:[^\]]*\]\]?/gi,"").replace(/\n?\[\[rem[a-z]*:?[^\]]*$/i,"").replace(/\s*\[\[\s*(?:\]\]?\s*)?$/,"");   /* and an empty [[ ]] a model leaves at the end */
 function memAdd(f){ f=(f||"").trim().replace(/\s+/g," ").slice(0,300); if(f.length<4) return false; S.memory=S.memory||[]; if(S.memory.some(x=>x.toLowerCase()===f.toLowerCase())) return false; S.memory.push(f); if(S.memory.length>200) S.memory.shift(); return true; }
-function memCapture(t){ let n=0; (t||"").replace(/\[\[remember:([^\]]*)\]\]/gi,(_,f)=>{ if(memAdd(f)) n++; return ""; }); if(n){ save(); toast(n>1?"Saved {1} memories":"Saved to memory",n); if(window.__chief) __chief.render(); } return memStrip(t).trim(); }
+/* When a page, a search result or a file was read, its author could try to write into KC's memory. Then only what the person typed themselves is kept. */
+function memSaid(f,said){ const w=t=>{ t=String(t||"").toLowerCase(); const out=(t.match(/[\p{L}\p{N}]{3,}/gu)||[]).filter(x=>!/^(the|and|user|name|their|they|likes|wants|has|have|with|for|is|are)$/.test(x)).map(x=>x.slice(0,5)); for(const r of t.match(/[\u3040-\u30ff\u4e00-\u9fff]{2,}/g)||[]) for(let i=0;i<r.length-1;i++) out.push(r.slice(i,i+2)); return out; };
+  const a=w(f), b=new Set(w(said)); return a.length>0&&a.filter(x=>b.has(x)).length/a.length>=.6; }
+const memOutside=(c,meta)=>c.msgs.some(m=>(m.att||[]).length||(m.meta&&(m.meta.tool||m.meta.freeSearch||m.meta.web)))||!!(meta&&(meta.tool||meta.freeSearch||meta.web));
+function memCapture(t,said){ let n=0; (t||"").replace(/\[\[remember:([^\]]*)\]\]/gi,(_,f)=>{ if((said==null||memSaid(f,said))&&memAdd(f)) n++; return ""; }); if(n){ save(); toast(n>1?"Saved {1} memories":"Saved to memory",n); if(window.__chief) __chief.render(); } return memStrip(t).trim(); }
 function plugs(){ if(!S.plugins){ S.plugins=[]; if(S.chief?.files) S.plugins.push({id:"karan-chief",pkg:S.chief.pkg,name:S.chief.pkg,files:S.chief.files,on:!!S.chief.on}); delete S.chief; }
   for(const p of S.plugins) if(p.always===undefined) p.always=(p.id==="karan-chief"); return S.plugins; }
 function plugItems(){ const P=plugs(); if(!P.length) return [{label:"Skills",sub:"None yet. Tap to import one in Settings",fn:()=>openSheet("#settings")}];
@@ -4400,11 +4433,11 @@ var homeGoal=false;
 <script src="kc-cards.js?v=2"></script>
 <script src="kc-links.js?v=2"></script>
 <script src="kc-looks.js?v=1"></script>
-<script src="tasks.js?v=8"></script>
+<script src="tasks.js?v=9"></script>
 <script src="live-video.js?v=3"></script>
 <script src="connected-apps.js?v=7"></script>
 <script src="kc-design.js?v=4"></script>
-<script src="kc-glass.js?v=19"></script>
+<script src="kc-glass.js?v=20"></script>
 <script src="kc-files.js?v=4"></script>
 <script src="kc-search.js?v=6"></script>
 <script src="kc-native.js?v=6"></script>

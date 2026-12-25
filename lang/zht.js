@@ -1604,6 +1604,14 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "Share site":"分享網站",
 "I run a bakery. Keep answers short and prices in euros.":"我開了一家麵包店。回答要簡短，價格用歐元。",
 "Give me 3 Instagram post ideas for my bakery, with captions.":"給我的麵包店想 3 個 Instagram 帖子創意，並寫好文案。",
-"Card payments are on.":"信用卡付款已開啟。"
+"Card payments are on.":"信用卡付款已開啟。",
+"KC is open in another tab":"KC 已在另一個標籤頁開啟",
+"Your chats are saved. To keep them safe, KC works in one tab at a time.":"你的聊天已儲存。為了保護它們，KC 一次只在一個標籤頁中工作。",
+"Use KC here":"在這裡使用 KC",
+"Nothing was found for this":"沒有找到相關內容",
+"Money":"資金",
+"You had not opened KC for two weeks, so this job took a rest. It runs again from now on.":"你有兩週沒有開啟 KC，所以這個任務暫停了。從現在起它會重新執行。",
+"This job did not run: your jobs for today were already used.":"這個任務沒有執行：你今天的任務次數已經用完。",
+"This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.":"這個任務在完成前中斷了三次。下次到時間會再試。目標短一些可能會有幫助。"
 };
 if(window.kcI18n)kcI18n.ready("zht");

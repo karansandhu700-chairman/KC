@@ -1604,6 +1604,14 @@ window.kcLang=window.kcLang||{};kcLang.fr={
 "Share site":"Partager le site",
 "I run a bakery. Keep answers short and prices in euros.":"J'ai une boulangerie. Réponses courtes et prix en euros.",
 "Give me 3 Instagram post ideas for my bakery, with captions.":"Donne-moi 3 idées de publications Instagram pour ma boulangerie, avec les textes.",
-"Card payments are on.":"Les paiements par carte sont activés."
+"Card payments are on.":"Les paiements par carte sont activés.",
+"KC is open in another tab":"KC est ouvert dans un autre onglet",
+"Your chats are saved. To keep them safe, KC works in one tab at a time.":"Tes discussions sont enregistrées. Pour les protéger, KC fonctionne dans un seul onglet à la fois.",
+"Use KC here":"Utiliser KC ici",
+"Nothing was found for this":"Rien n'a été trouvé pour ceci",
+"Money":"Argent",
+"You had not opened KC for two weeks, so this job took a rest. It runs again from now on.":"Tu n'avais pas ouvert KC depuis deux semaines, cette tâche s'est donc mise en pause. Elle reprend à partir de maintenant.",
+"This job did not run: your jobs for today were already used.":"Cette tâche n'a pas été faite : tes tâches du jour étaient déjà utilisées.",
+"This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.":"Cette tâche a été arrêtée trois fois avant la fin. Elle réessaiera la prochaine fois. Un objectif plus court peut aider."
 };
 if(window.kcI18n)kcI18n.ready("fr");

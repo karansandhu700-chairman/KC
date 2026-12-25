@@ -1664,6 +1664,14 @@ window.kcLang=window.kcLang||{};kcLang.es={
 "No index.html yet":"Aún no hay index.html",
 "I run a bakery. Keep answers short and prices in euros.":"Tengo una panadería. Respuestas cortas y precios en euros.",
 "Give me 3 Instagram post ideas for my bakery, with captions.":"Dame 3 ideas de publicaciones de Instagram para mi panadería, con textos.",
-"Card payments are on.":"Los pagos con tarjeta están activados."
+"Card payments are on.":"Los pagos con tarjeta están activados.",
+"KC is open in another tab":"KC está abierto en otra pestaña",
+"Your chats are saved. To keep them safe, KC works in one tab at a time.":"Tus chats están guardados. Para protegerlos, KC trabaja en una sola pestaña a la vez.",
+"Use KC here":"Usar KC aquí",
+"Nothing was found for this":"No se encontró nada sobre esto",
+"Money":"Dinero",
+"You had not opened KC for two weeks, so this job took a rest. It runs again from now on.":"No habías abierto KC en dos semanas, así que esta tarea descansó. A partir de ahora vuelve a funcionar.",
+"This job did not run: your jobs for today were already used.":"Esta tarea no se hizo: ya habías usado tus tareas de hoy.",
+"This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.":"Esta tarea se detuvo tres veces antes de terminar. Lo intentará de nuevo la próxima vez. Un objetivo más corto puede ayudar."
 };
 if(window.kcI18n)kcI18n.ready("es");

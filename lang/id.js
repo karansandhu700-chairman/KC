@@ -1604,6 +1604,14 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Share site":"Bagikan situs",
 "I run a bakery. Keep answers short and prices in euros.":"Saya punya toko roti. Jawab singkat dan pakai harga dalam euro.",
 "Give me 3 Instagram post ideas for my bakery, with captions.":"Beri saya 3 ide postingan Instagram untuk toko roti saya, dengan teksnya.",
-"Card payments are on.":"Pembayaran kartu sudah aktif."
+"Card payments are on.":"Pembayaran kartu sudah aktif.",
+"KC is open in another tab":"KC terbuka di tab lain",
+"Your chats are saved. To keep them safe, KC works in one tab at a time.":"Obrolanmu sudah tersimpan. Agar tetap aman, KC bekerja di satu tab saja.",
+"Use KC here":"Pakai KC di sini",
+"Nothing was found for this":"Tidak ada yang ditemukan untuk ini",
+"Money":"Uang",
+"You had not opened KC for two weeks, so this job took a rest. It runs again from now on.":"Kamu tidak membuka KC selama dua minggu, jadi tugas ini beristirahat. Mulai sekarang tugas ini berjalan lagi.",
+"This job did not run: your jobs for today were already used.":"Tugas ini tidak berjalan: jatah tugasmu hari ini sudah terpakai.",
+"This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.":"Tugas ini terhenti tiga kali sebelum selesai. Akan dicoba lagi pada jadwal berikutnya. Tujuan yang lebih singkat bisa membantu."
 };
 if(window.kcI18n)kcI18n.ready("id");

@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "b3c49bd2e1ac";
+const KC_VERSION = "97db9f83e54e";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -404,6 +404,34 @@ const ACTIONS = {
     const a = await payWatch(env, key);
     return { ok: true, on: !!key, live: /_live_/.test(key), here: !!c, ready: a ? !!a.charges_enabled : null, payout: a ? !!a.payouts_enabled : null };
   },
+  /* Owner only: customers and money, from what is really written down. The owner's own accounts and test payments never count. */
+  async money(q, env) {
+    const u = await session(env, q.session); if (!isOwner(env, u.email)) throw new Error("Only the owner can do this.");
+    await moneyTables(env); await stripeTables(env);
+    /* Revolut payments the owner approved before this record existed */
+    await env.DB.prepare("INSERT OR IGNORE INTO money(id,at,email,way,kind,plan,amount,currency) SELECT 'rev-'||id, COALESCE(resolved_at,created_at), email, 'revolut', 'paid', plan, CAST(ROUND(CAST(amount AS REAL)*100) AS INTEGER), currency FROM payment_claims WHERE status='approved'").run();
+    const days = [7, 30, 90, 365].includes(Number(q.days)) ? Number(q.days) : 30, t = Date.now(), at = t - days * 864e5, text = ms => new Date(ms).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+    if (q.rows) return { ok: true, rows: (await env.DB.prepare("SELECT at,id,email,way,kind,plan,amount,currency,fee FROM money WHERE at>=? ORDER BY at DESC LIMIT 5000").bind(at).all()).results };
+    const [me, test] = ownMails(env), notMe = c => `${c}<>?1 AND ${c} NOT LIKE ?2 ESCAPE '!'`, ask = (sql, ...a) => env.DB.prepare(sql).bind(me, test, ...a), unit = days > 90 ? 7 : 10;
+    const R = (await env.DB.batch([
+      ask(`SELECT COUNT(*) AS total, SUM(created_at>=?3) AS fresh, SUM(created_at>=?4 AND created_at<?3) AS before, SUM(last_active>=?3) AS active, SUM(created_at<?5) AS older,
+        SUM(created_at<?5 AND julianday(substr(last_active,1,10))-julianday(substr(created_at,1,10))>=7) AS back FROM users WHERE ${notMe("email")}`, text(at), text(at - days * 864e5), text(t - 7 * 864e5)),
+      ask(`SELECT substr(created_at,1,?4) AS d, COUNT(*) AS n FROM users WHERE created_at>=?3 AND ${notMe("email")} GROUP BY d ORDER BY d`, text(at), unit),
+      ask(`SELECT kind, way, currency, COUNT(*) AS n, SUM(amount) AS sum, SUM(fee) AS fee FROM money WHERE at>=?3 AND ${notMe("COALESCE(email,'')")} GROUP BY kind, way, currency`, at),
+      /* paying now: the newest payment of each person still covers today and was not given back */
+      ask(`WITH last AS (SELECT email, MAX(at) AS at FROM money WHERE kind IN ('paid','refund') GROUP BY email)
+        SELECT m.plan, m.currency, COUNT(DISTINCT m.email) AS n, SUM(m.amount) AS sum FROM money m JOIN last l ON l.email=m.email AND l.at=m.at JOIN users u ON u.email=m.email
+        WHERE m.kind='paid' AND m.at>(CASE WHEN m.plan='year' THEN ?3 ELSE ?4 END) AND ${notMe("m.email")} GROUP BY m.plan, m.currency`, t - 369 * 864e5, t - 34 * 864e5),
+      ask(`SELECT status, COUNT(*) AS n FROM stripe_subs WHERE ${notMe("email")} GROUP BY status`),
+      ask(`SELECT currency, COUNT(*) AS n, CAST(ROUND(SUM(CAST(amount AS REAL))*100) AS INTEGER) AS sum FROM payment_claims WHERE status='pending' AND ${notMe("email")} GROUP BY currency`),
+      ask(`SELECT c.src, COUNT(DISTINCT c.email) AS n, COUNT(DISTINCT m.email) AS paid FROM came_from c LEFT JOIN money m ON m.email=c.email AND m.kind='paid' WHERE c.at>=?3 AND ${notMe("c.email")} GROUP BY c.src ORDER BY n DESC, c.src LIMIT 8`, at),
+      ask(`SELECT COALESCE(NULLIF(country,''),'?') AS country, COUNT(*) AS n FROM users WHERE created_at>=?3 AND ${notMe("email")} GROUP BY 1 ORDER BY n DESC, 1 LIMIT 8`, text(at)),
+      ask(`SELECT substr(date(at/1000,'unixepoch'),1,?4) AS d, currency, SUM(CASE kind WHEN 'paid' THEN amount ELSE -amount END) AS sum FROM money WHERE at>=?3 AND kind IN ('paid','refund','part') AND ${notMe("COALESCE(email,'')")} GROUP BY d, currency ORDER BY d`, at, unit),
+      env.DB.prepare("SELECT SUM(CASE WHEN provider='units' THEN requests ELSE 0 END) AS used, SUM(CASE WHEN provider='kc' THEN requests ELSE 0 END) AS answers, SUM(provider='kc' AND requests>0) AS people FROM ai_usage WHERE day=?").bind(new Date(t).toISOString().slice(0, 10))
+    ])).map(r => r.results || []);
+    const n = R[0][0] || {}, num = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Number(v) || 0]));
+    return { ok: true, days, now: t, people: num(n), signups: R[1], money: R[2], paying: R[3], cards: R[4], waiting: R[5], sources: R[6], countries: R[7], income: R[8], ai: { size: potOf(env), ...num(R[9][0] || {}) }, stripe: await stripeMoney(env, at) };
+  },
   /* Owner only: addresses where a copy of KC was opened. They come from the copies themselves, so look before you accuse. */
   async copies(q, env) {
     const u = await session(env, q.session); if (!isOwner(env, u.email)) throw new Error("Only the owner can do this.");
@@ -534,6 +562,7 @@ const ACTIONS = {
     await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run();
     await env.DB.batch([env.DB.prepare("DELETE FROM sync WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(u.email),
       env.DB.prepare("DELETE FROM licences WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM ai_usage WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM codes WHERE email=?").bind(u.email)]);
+    try { await moneyTables(env); await env.DB.prepare("DELETE FROM came_from WHERE email=?").bind(u.email).run(); } catch (_) {}
     await dropPasskeys(env, u.email); await dropTwoStep(env, u.email);
     await endSessions(env, u.id, true);
     try { await pushTable(env); await env.DB.prepare("DELETE FROM push_tokens WHERE user_id=?").bind(u.id).run(); } catch (_) {}
@@ -550,7 +579,7 @@ const ACTIONS = {
     const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM agent_jobs WHERE user_id=? AND id<>?").bind(u.id, id).first()).n;
     if (n >= most) throw new Error(most > 1 ? "You can have 5 jobs that run while KC is closed. Delete one first." : "The free plan has 1 job that runs while KC is closed. Pro has 5.");
     const body = await lock(env, JSON.stringify({ goal, title: text(q.title, 60) || goal.slice(0, 60), done: text(q.done, 900), notes: text(q.notes, 1500), facts: text(q.facts, 1500) }));
-    await env.DB.prepare("INSERT INTO agent_jobs(user_id,id,email,body,tz,every,next_at,wait_until,created_at) VALUES(?1,?2,?3,?4,?5,?6,?7,0,?8) ON CONFLICT(user_id,id) DO UPDATE SET body=?4, tz=?5, every=?6, next_at=?7, wait_until=0").bind(u.id, id, u.email, body, tz, every, next, now).run();
+    await env.DB.prepare("INSERT INTO agent_jobs(user_id,id,email,body,tz,every,next_at,wait_until,created_at,seen_at) VALUES(?1,?2,?3,?4,?5,?6,?7,0,?8,?8) ON CONFLICT(user_id,id) DO UPDATE SET body=?4, tz=?5, every=?6, next_at=?7, wait_until=0, tries=0, seen_at=?8").bind(u.id, id, u.email, body, tz, every, next, now).run();
     return { ok: true, next };
   },
   async agentDrop(q, env) {
@@ -559,7 +588,7 @@ const ACTIONS = {
     return { ok: true };
   },
   async agentInbox(q, env) {
-    const u = await session(env, q.session); await agentTables(env);
+    const u = await session(env, q.session); await agentTables(env); await env.DB.prepare("UPDATE agent_jobs SET seen_at=?1, tries=MAX(tries,0) WHERE user_id=?2").bind(Date.now(), u.id).run();
     const jobs = (await env.DB.prepare("SELECT id, next_at FROM agent_jobs WHERE user_id=?").bind(u.id).all()).results.map(j => ({ id: j.id, next: j.next_at }));
     const rows = (await env.DB.prepare("SELECT job, at, ok, body FROM agent_results WHERE user_id=? AND at>? ORDER BY at LIMIT 20").bind(u.id, Number(q.since) || 0).all()).results, done = [];
     for (const r of rows) try { done.push({ job: r.job, at: r.at, ok: !!r.ok, ...JSON.parse(await unlock(env, r.body)) }); } catch (_) { /* locked with an older secret */ }
@@ -632,9 +661,11 @@ const ACTIONS = {
     if (!claim) throw new Error("Claim not found or already resolved.");
     const code = await signLicence(env, claim.email, claim.plan);
     const t = Date.now();
+    await moneyTables(env);
     await env.DB.batch([
       env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) VALUES(?,?,?,?,?)").bind(claim.email, code, claim.plan, "revolut-" + id, t),
       env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?").bind(claim.plan === "year" ? "Pro yearly" : "Pro monthly", licExpiry(claim.plan), now(), claim.email),
+      env.DB.prepare("INSERT OR REPLACE INTO money(id,at,email,way,kind,plan,amount,currency) VALUES(?,?,?,'revolut','paid',?,?,?)").bind("rev-" + id, t, claim.email, claim.plan, Math.round(Number(claim.amount) * 100) || 0, claim.currency),
       env.DB.prepare("UPDATE payment_claims SET status='approved', resolved_at=?, resolved_by=? WHERE id=?").bind(t, u.email, id)]);
     return { ok: true, email: claim.email, code };
   },
@@ -650,7 +681,9 @@ const ACTIONS = {
     let cardActive = false;
     try { const card = await env.DB.prepare("SELECT status FROM stripe_subs WHERE email=?").bind(claim.email).first();
       cardActive = !!card && ["active", "trialing", "past_due"].includes(card.status); } catch (_) {}
+    await moneyTables(env);
     const steps = [env.DB.prepare("UPDATE payment_claims SET status='rejected', resolved_at=?, resolved_by=? WHERE id=?").bind(Date.now(), u.email, id),
+      env.DB.prepare("UPDATE money SET kind='void' WHERE id=?").bind("rev-" + id), /* it never arrived, or was given back */
       /* the codes this claim produced stop counting: without this the phone's next check-in turned Pro back on */
       env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND (stripe_session=? OR (stripe_session='revolut-provisional' AND created_at=?))").bind(claim.email, "revolut-" + id, claim.created_at)];
     if (!cardActive) steps.push(env.DB.prepare("UPDATE users SET plan='Free', pro_until=NULL WHERE email=?").bind(claim.email));
@@ -755,6 +788,8 @@ async function signedIn(env, email, name, method, q) {
     plan=CASE WHEN ?12 THEN excluded.plan ELSE COALESCE(users.plan,'Free') END, pro_until=CASE WHEN ?12 THEN excluded.pro_until ELSE users.pro_until END,
     signin=excluded.signin, last_active=excluded.last_active, status='Active'`)
     .bind(id, email, name, String(q.country || "").slice(0, 40), String(q.lang || "").slice(0, 12), String(q.tz || "").slice(0, 40), lic ? lic.plan : "Free", lic ? lic.until : "", method, t, t, lic ? 1 : 0).run();
+  const src = srcOf(q.from);
+  if (src) try { await moneyTables(env); await env.DB.prepare("INSERT OR IGNORE INTO came_from(email,src,at) SELECT ?,?,? WHERE (SELECT created_at FROM users WHERE email=?)=?").bind(email, src, Date.now(), email, t).run(); } catch (_) { /* a sign-in never fails because of this */ }
   return { ok: true, session: await makeSession(env, id, email), email, name, owner: isOwner(env, email) };
 }
 async function makeSession(env, id, email) {
@@ -958,6 +993,34 @@ async function stripeAsk(key, path, body, method) {
   throw new Error("Stripe says: " + String(j.error && j.error.message || "try again in a minute").replace(/\b(sk|rk)_\w+/g, "the key").slice(0, 300));
 }
 /* Copies of KC on other addresses (scripts/publish/home-lock.js). Only the address is kept, never who opened it. */
+/* ---------- what was really paid ----------
+   One line for each payment, refund or failed card, written when it happens. Stripe or a store may tell the same thing twice: the id keeps it one line. */
+async function moneyTables(env) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS money (id TEXT PRIMARY KEY, at INTEGER NOT NULL, email TEXT, way TEXT NOT NULL, kind TEXT NOT NULL, plan TEXT, amount INTEGER NOT NULL DEFAULT 0, currency TEXT, fee INTEGER)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS came_from (email TEXT PRIMARY KEY, src TEXT NOT NULL, at INTEGER NOT NULL)")]);
+}
+async function moneyAdd(env, m) {
+  await moneyTables(env);
+  await env.DB.prepare("INSERT INTO money(id,at,email,way,kind,plan,amount,currency,fee) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET kind=excluded.kind, amount=excluded.amount")
+    .bind(String(m.id).slice(0, 160), m.at || Date.now(), m.email || null, m.way, m.kind, m.plan || null, Math.round(Number(m.amount) || 0), String(m.currency || "").toLowerCase().slice(0, 3) || null, m.fee == null ? null : Math.round(m.fee)).run();
+}
+/* the owner's address, and the pattern for their test addresses (name+anything@…) */
+function ownMails(env) {
+  const o = String(env.OWNER_EMAIL || "").trim().toLowerCase(), [a, b] = o.split("@"), plain = x => String(x || "").replace(/[!%_]/g, "!$&");
+  return [o, a && b ? plain(a) + "+%@" + plain(b) : "-"];
+}
+/* What Stripe itself says: money waiting there, money sent to the bank, and what Stripe kept. Only with a live key. */
+async function stripeMoney(env, since) {
+  const c = await payConf(env), key = env.STRIPE_SECRET || (c && c.key) || "";
+  if (!key) return { on: false }; if (!/_live_/.test(key)) return { on: true, test: true };
+  const ask = p => stripeAsk(key, p).catch(() => null), [b, p, f] = await Promise.all([ask("balance"), ask("payouts?limit=5"), ask("balance_transactions?limit=100&created[gte]=" + Math.floor(since / 1000))]);
+  const list = x => (x || []).map(y => ({ currency: y.currency, amount: y.amount })), fees = {};
+  for (const x of (f && f.data) || []) if (x.fee) fees[x.currency] = (fees[x.currency] || 0) + x.fee;
+  return { on: true, balance: b && { available: list(b.available), pending: list(b.pending) }, payouts: p && p.data.map(x => ({ amount: x.amount, currency: x.currency, status: x.status, day: x.arrival_date * 1000 })), fees: f && Object.entries(fees).map(([currency, amount]) => ({ currency, amount })), more: !!(f && f.has_more) };
+}
+/* "instagram", "news.ycombinator.com": a word or a website's name, nothing longer */
+const srcOf = x => { const s = String(x || "").toLowerCase().replace(/^www\./, "").trim(); return /^[a-z0-9][a-z0-9._-]{0,59}$/.test(s) ? s : ""; };
 async function copyTable(env) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS copies (host TEXT PRIMARY KEY, first INTEGER NOT NULL, last INTEGER NOT NULL, hits INTEGER NOT NULL DEFAULT 1, done INTEGER NOT NULL DEFAULT 0)").run(); }
 async function copySeen(req, env, cors) {
   const end = () => new Response(null, { status: 204, headers: cors }), host = (await req.text()).slice(0, 130).trim().toLowerCase();
@@ -1080,25 +1143,27 @@ async function stripeWebhook(req, env, cors) {
   const setSub = async (email, customer, subscription, plan, status) => counts(email) && env.DB.prepare(`INSERT INTO stripe_subs(email,customer,subscription,plan,status,updated_at) VALUES(?,?,?,?,?,?)
     ON CONFLICT(email) DO UPDATE SET customer=COALESCE(excluded.customer,stripe_subs.customer), subscription=COALESCE(excluded.subscription,stripe_subs.subscription),
     plan=COALESCE(excluded.plan,stripe_subs.plan), status=excluded.status, updated_at=excluded.updated_at`).bind(email, customer, subscription, plan, status, t).run();
+  const wrote = (id, email, kind, plan, amount, currency) => event.livemode === false ? null : moneyAdd(env, { id, at: t, email, way: "card", kind, plan, amount, currency });
   const byCustomer = c => c ? env.DB.prepare("SELECT * FROM stripe_subs WHERE customer=?").bind(c).first() : null;
 
   if (event.type === "checkout.session.completed" && o.payment_status === "paid") {
     const email = cleanEmail(o.metadata?.email || o.customer_details?.email || o.customer_email || "");
     const plan = o.metadata?.plan === "year" ? "year" : "month";
-    await grant(email, plan, o.id);
+    await grant(email, plan, o.id); await wrote(o.id, email, "paid", plan, o.amount_total, o.currency);
     if (o.mode === "subscription") await setSub(email, o.customer || null, o.subscription || null, plan, "active");
   } else if (event.type === "invoice.paid" && o.billing_reason === "subscription_cycle") {
     /* A renewal: Stripe charged the card again, so Pro runs for another month or year. */
     const sub = await byCustomer(o.customer);
     const email = sub?.email || (o.customer_email ? cleanEmail(o.customer_email) : "");
-    if (email) { const plan = sub?.plan === "year" ? "year" : "month"; await grant(email, plan, o.id); await setSub(email, o.customer, o.subscription || null, plan, "active"); }
+    if (email) { const plan = sub?.plan === "year" ? "year" : "month"; await grant(email, plan, o.id); await wrote(o.id, email, "paid", plan, o.amount_paid, o.currency); await setSub(email, o.customer, o.subscription || null, plan, "active"); }
   } else if (event.type === "invoice.payment_failed") {
     /* Stripe retries the card by itself and emails the customer; Pro stays on until the paid period ends. */
-    const sub = await byCustomer(o.customer); if (sub) await setSub(sub.email, null, null, null, "past_due");
-  } else if (event.type === "charge.refunded" && o.refunded === true) {
-    /* All the money went back: Pro goes with it. A part refund (goodwill) changes nothing. */
+    const sub = await byCustomer(o.customer); if (sub) { await setSub(sub.email, null, null, null, "past_due"); await wrote("fail-" + o.id, sub.email, "failed", sub.plan, o.amount_due, o.currency); }
+  } else if (event.type === "charge.refunded") {
+    /* All the money went back: Pro goes with it. A part refund (goodwill) changes nothing but the books. */
     const sub = await byCustomer(o.customer);
-    if (sub) {
+    await wrote("back-" + o.id, sub?.email || (o.billing_details?.email ? cleanEmail(o.billing_details.email) : null), o.refunded === true ? "refund" : "part", sub?.plan, o.amount_refunded, o.currency);
+    if (sub && o.refunded === true) {
       await env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND COALESCE(stripe_session,'') NOT LIKE 'revolut-%' AND COALESCE(stripe_session,'') NOT LIKE 'store-%'").bind(sub.email).run();
       await planFromLicences(env, sub.email);
     }
@@ -1148,6 +1213,12 @@ async function storeWebhook(req, env, cors) {
     if (to && from !== to && had && had.until > t) await grant(to, had.plan === "year" ? "year" : "month", had.until, 3);
   } else if (ev.type !== "TEST") {
     const email = await find([ev.app_user_id, ev.original_app_user_id, ev.aliases || []]);
+    const sum = Math.round(Math.abs(Number(ev.price_in_purchased_currency) || 0) * 100), way = ev.store === "APP_STORE" || ev.store === "MAC_APP_STORE" ? "apple" : "google", tx = String(ev.transaction_id || ev.id);
+    /* a refund message may come without a price: then it is what was paid for that purchase */
+    const known = !sum && ev.type === "CANCELLATION" ? await moneyTables(env).then(() => env.DB.prepare("SELECT amount, currency FROM money WHERE id=?").bind("store-" + tx).first()) : null;
+    const wrote = kind => ev.environment === "SANDBOX" || !(sum || known) ? null : moneyAdd(env, { id: (kind === "paid" ? "store-" : "store-back-") + tx, at: t, email, way, kind, plan: /year|annual/i.test(String(ev.product_id || "")) ? "year" : "month", amount: sum || known.amount, currency: ev.currency || known.currency, fee: kind === "paid" && Number(ev.commission_percentage) > 0 ? sum * Number(ev.commission_percentage) : null });
+    if (["INITIAL_PURCHASE", "RENEWAL"].includes(ev.type)) await wrote("paid");
+    else if (ev.type === "CANCELLATION" && ev.cancel_reason === "CUSTOMER_SUPPORT") await wrote("refund");
     if (email) {
       if (["INITIAL_PURCHASE", "RENEWAL", "UNCANCELLATION", "SUBSCRIPTION_EXTENDED", "REFUND_REVERSED"].includes(ev.type) && exp > t) {
         const yearly = /year|annual/i.test(String(ev.product_id || "")) || exp - (Number(ev.purchased_at_ms) || t) > 60 * 864e5;
@@ -1211,8 +1282,33 @@ const AI_PROVIDERS = {
   openrouter: { base: "https://openrouter.ai/api/v1", envKey: "OPENROUTER_KEY" },
   cerebras: { base: "https://api.cerebras.ai/v1", envKey: "CEREBRAS_KEY" },
 };
-const KC_BACKUP_LIMIT = 300; /* KC answers per signed-in user per day; the owner has no limit */
+const KC_BACKUP_LIMIT = 300; /* KC answers a day for a Pro member; the owner has no limit */
+const KC_FREE_LIMIT = 100;   /* for a free account. The app itself stops at 25 messages; one message can need a few answers (a website, a repair) */
 const KC_ANON_LIMIT = 30;    /* answers per day per network for people not signed in yet */
+/* ---------- the free AI is one pot for everyone ----------
+   Cloudflare gives KC 10,000 units a day, together. Each answer's cost is worked out from Cloudflare's price list (units per million
+   tokens in and out, read on 25 December 2026) and added up under the name *pot. It is an estimate: about four letters make a token,
+   two in scripts like Hindi, Arabic or Chinese. The more of the pot is gone, the smaller the share of one free person, so a few
+   people can't use up the day for everyone. While somebody pays for Pro, the last part is kept for the members. */
+const KC_POT = 10000, KC_POT_KEPT = 0.85, KC_COST = { "@cf/google/gemma-4-26b-a4b-it": [9091, 27273], "@cf/openai/gpt-oss-20b": [18182, 27273], "@cf/openai/gpt-oss-120b": [31818, 68182],
+  "@cf/mistralai/mistral-small-3.1-24b-instruct": [31876, 50488], "@cf/ibm-granite/granite-4.0-h-micro": [1542, 10158], "@cf/zai-org/glm-4.7-flash": [5500, 36400] };
+const potOf = env => Number(env.KC_POT) || KC_POT;
+const tokensIn = t => { let n = 0; for (let i = 0; i < t.length; i++) n += t.charCodeAt(i) > 0x24f ? 2 : 1; return n / 4; };
+const wordsIn = msgs => msgs.reduce((n, m) => n + (Array.isArray(m.content) ? m.content.reduce((k, x) => k + (x.type === "text" ? tokensIn(x.text || "") : 300), 0) : tokensIn(m.content || "")), 0);
+const unitsFor = (model, inn, out) => { const c = KC_COST[model] || [20000, 40000]; return (inn * c[0] + out * c[1]) / 1e6; };
+const potAdd = async (env, units) => { /* counting never stops an answer */
+  if (units >= 0.5) try { await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES('*pot',?,'units',?,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+excluded.requests").bind(new Date().toISOString().slice(0, 10), Math.round(units)).run(); } catch (_) {}
+};
+/* what one person may have today, by how much of the pot is gone */
+function fairShare(env, gone, kind, members) {
+  const part = gone / potOf(env);
+  if (kind === "pro") return KC_BACKUP_LIMIT;
+  if (members && part >= KC_POT_KEPT) return 0;
+  const full = kind === "free" ? KC_FREE_LIMIT : KC_ANON_LIMIT;
+  return part < 0.5 ? full : part < 0.75 ? Math.ceil(full * 0.4) : Math.ceil(full * 0.2);
+}
+const KC_SHARED = "Most of today's free AI is used up, so everyone gets a smaller share. More comes at midnight UTC. Pro members keep going.";
+const limitOut = (cors, error, more) => new Response(JSON.stringify({ ok: false, limit: true, error, ...more }), { status: 429, headers: { ...cors, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
 /* Gemma answers first: it works with 4B of its 26B parameters at a time, so it writes fast, knows 35+ languages, reads photos and
    costs about a third of Llama 4 Scout, which took 26 to 36 s for one paragraph on 23 December 2026. */
 const KC_MAIN_MODEL = "@cf/google/gemma-4-26b-a4b-it";
@@ -1322,18 +1418,20 @@ async function runKC(env, msgs, max_tokens, code, top) {
   if (runs.length > 1 && !main.err && !good(main) && main.model !== M.backup) kcSlow[main.model] = Date.now() + KC_SLOW_REST;
   win = win || runs.find(r => r.out && r.text) || runs.find(r => r.out);
   for (const r of runs) if (r !== win) r.cancel();
+  const inn = wordsIn(msgs), asked = runs.reduce((n, r) => n + (r.err ? 0 : unitsFor(r.model, inn, 0)), 0); /* the question, for every model that read it */
   { const gone = !win && runs.find(r => r.err && spentToday(r.err)); if (gone) throw gone.err; }
   if (!win && code) { win = launch(env, M.main, msgs, max_tokens); await win.settled; if (!win.out) win = null; }
   if (!win) { win = launch(env, M.spare, kcHasImages(msgs) ? kcTextOnly(msgs) : msgs, max_tokens); await win.settled; if (!win.out) throw win.err instanceof Error ? win.err : new Error("no answer"); }
-  return { res: steady(env, msgs, max_tokens, win, M), model: win.model };
+  return { res: steady(env, msgs, max_tokens, win, M, asked), model: win.model };
 }
 /* An answer that stops halfway (the model died, or went silent for 12 seconds) is finished by the other model, once.
    If that fails too, the stream breaks, so the app knows the answer is not complete. */
 const KC_RESUME = "A fault cut your last message off. Continue it from the exact point where it stopped. Do not repeat any of it, do not start again and do not mention this.";
 const KC_DO_IT = "That was your plan; the person has not seen it and nothing has been written yet. Do it now: give the whole answer, with the files in <write> tags where files are needed.";
 const KC_BEAT = "data: {\"choices\":[{\"index\":0,\"delta\":{}}]}\n\n";
-function steady(env, msgs, max_tokens, run, M) {
+function steady(env, msgs, max_tokens, run, M, asked) {
   let rd = run.out.res.getReader(), dec = new TextDecoder(), buf = "", text = "", thought = "", whole = false, rescued = false;
+  let told = false; const paid = () => { if (told) return null; told = true; return potAdd(env, asked + unitsFor(run.model, 0, tokensIn(text) + tokensIn(thought))); };
   const thinks = () => kcThinks(run.model) && !rescued && !text.trim(); /* nothing written yet, only thoughts */
   const see = chunk => { buf += dec.decode(chunk, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
     for (const l of ls) { const d = l.replace(/^data:/, "").trim(); if (d === "[DONE]") whole = true; if (d[0] !== "{") continue;
@@ -1349,13 +1447,13 @@ function steady(env, msgs, max_tokens, run, M) {
           if (quiet) c.enqueue(enc.encode(held)); return c.enqueue(r.value);
         }
         rd.cancel().catch(() => {});
-        if (whole && !thinks()) return c.close();
+        if (whole && !thinks()) { await paid(); return c.close(); }
         if (whole && thought) {   /* it made a plan and stopped: hand the plan back and let it do the work */
           rescued = true; whole = false;
           const go = launch(env, run.model, [...msgs, { role: "assistant", content: thought.slice(-9000) }, { role: "user", content: KC_DO_IT }], max_tokens); await go.settled;
           if (go.out) { rd = go.out.res.getReader(); dec = new TextDecoder(); buf = ""; continue; }
         }
-        if (rescued) return c.error(new Error("The answer was cut off."));
+        if (rescued) { await paid(); return c.error(new Error("The answer was cut off.")); }
         rescued = true;
         const model = run.model === M.max ? M.main : run.model === M.code ? M.codeSpare : !text.trim() || run.model === M.spare ? M.spare : run.model === M.main ? M.backup : M.main;
         const past = model === M.spare && kcHasImages(msgs) ? kcTextOnly(msgs) : msgs;
@@ -1365,7 +1463,7 @@ function steady(env, msgs, max_tokens, run, M) {
         c.enqueue(enc.encode("\n")); /* ends a half-sent line, if there is one */
       }
     },
-    cancel(why) { return rd.cancel(why); }
+    cancel(why) { paid(); return rd.cancel(why); }
   });
 }
 
@@ -1486,11 +1584,11 @@ async function upkeep(env, now = Date.now()) {
    A signed-in person can let a repeated job run here. One job: open the pages named in the goal, write, a strict second look by
    another model, one repair, keep the better version. It only writes: there is nothing here that can send, pay or post, and it cannot
    search the web. Everyone together gets AGENT_ALL jobs a day, so the free AI is never eaten by jobs nobody is watching. */
-const AGENT_CRON = "*/15 * * * *", AGENT_ALL = 10, AGENT_FREE = 1, AGENT_PRO = 5, AGENT_KEEP = 14 * 864e5, AGENT_AT_ONCE = 2;
+const AGENT_CRON = "*/15 * * * *", AGENT_ALL = 10, AGENT_FREE = 1, AGENT_PRO = 5, AGENT_KEEP = 14 * 864e5, AGENT_AT_ONCE = 2, AGENT_TRIES = 3, AGENT_REST = 14 * 864e5;
 let agentReady = null;
 async function agentTables(env) {
   if (agentReady === env.DB) return;
-  await env.DB.batch([env.DB.prepare("CREATE TABLE IF NOT EXISTS agent_jobs (user_id TEXT NOT NULL, id TEXT NOT NULL, email TEXT NOT NULL, body TEXT NOT NULL, tz TEXT, every INTEGER NOT NULL, next_at INTEGER NOT NULL, wait_until INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, id))"),
+  await env.DB.batch([env.DB.prepare("CREATE TABLE IF NOT EXISTS agent_jobs (user_id TEXT NOT NULL, id TEXT NOT NULL, email TEXT NOT NULL, body TEXT NOT NULL, tz TEXT, every INTEGER NOT NULL, next_at INTEGER NOT NULL, wait_until INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, seen_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, id))"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS agent_results (user_id TEXT NOT NULL, job TEXT NOT NULL, at INTEGER NOT NULL, ok INTEGER NOT NULL, body TEXT NOT NULL, PRIMARY KEY (user_id, job, at))")]);
   agentReady = env.DB;
 }
@@ -1509,28 +1607,40 @@ async function agentTick(env, now = Date.now()) {
   if (!env.AI || (await switchedOff(env)).includes("agent") || (await switchedOff(env)).includes("ai")) return 0;
   await agentTables(env); const cap = Math.max(0, Number(env.KC_AGENT_DAILY) || AGENT_ALL), day = new Date(now).toISOString().slice(0, 10), later = Date.parse(day) + 864e5 + 3e5;
   if (new Date(now).getUTCHours() === 3 && new Date(now).getUTCMinutes() < 15) await env.DB.prepare("DELETE FROM agent_results WHERE at<?").bind(now - AGENT_KEEP).run();
-  const due = (await env.DB.prepare("SELECT * FROM agent_jobs WHERE next_at<=?1 AND wait_until<=?1 ORDER BY next_at LIMIT " + AGENT_AT_ONCE).bind(now).all()).results; let ran = 0;
+  const due = (await env.DB.prepare("SELECT * FROM agent_jobs WHERE next_at<=?1 AND wait_until<=?1 ORDER BY next_at LIMIT " + AGENT_AT_ONCE).bind(now).all()).results, T0 = Date.now(); let ran = 0, last = 0;
   for (const j of due) {
-    const next = agentNext(j.next_at, j.every, j.tz, now);
-    /* only one runner gets the job, also when two start at the same moment */
-    if (!await env.DB.prepare("UPDATE agent_jobs SET next_at=?1, wait_until=0 WHERE user_id=?2 AND id=?3 AND next_at=?4 RETURNING id").bind(next, j.user_id, j.id, j.next_at).first()) continue;
-    const mine = isOwner(env, j.email) ? 1e9 : await agentAllowed(env, j.email), t = await take(env, day, "agent", [[j.email, mine], ["agent:all", cap]]);
-    const wait = () => env.DB.prepare("UPDATE agent_jobs SET next_at=?1, wait_until=?2 WHERE user_id=?3 AND id=?4").bind(j.next_at, later, j.user_id, j.id).run();
-    if (t.full === 1) { await wait(); continue; }      /* everyone's jobs of today are used up: first thing tomorrow */
-    if (t.full === 0) continue;                        /* this person's own number for today */
-    const keep = (ok, o) => lock(env, JSON.stringify(o)).then(b => env.DB.prepare("INSERT OR REPLACE INTO agent_results(user_id,job,at,ok,body) SELECT ?1,?2,?3,?4,?5 WHERE EXISTS (SELECT 1 FROM agent_jobs WHERE user_id=?1 AND id=?2)").bind(j.user_id, j.id, now, ok ? 1 : 0, b).run());
-    let job; try { job = JSON.parse(await unlock(env, j.body)); } catch (_) { continue; }
+    const next = agentNext(j.next_at, j.every, j.tz, now), at = () => (last = Math.max(last + 1, now + Date.now() - T0)); /* each result gets its own, later moment, so none is missed by a phone that asks in between */
+    const put = (sql, ...a) => env.DB.prepare("UPDATE agent_jobs SET " + sql + " WHERE user_id=?1 AND id=?2").bind(j.user_id, j.id, ...a);
+    const keep = async (ok, o) => env.DB.prepare("INSERT OR REPLACE INTO agent_results(user_id,job,at,ok,body) SELECT ?1,?2,?3,?4,?5 WHERE EXISTS (SELECT 1 FROM agent_jobs WHERE user_id=?1 AND id=?2)").bind(j.user_id, j.id, at(), ok ? 1 : 0, await lock(env, JSON.stringify(o)));
+    const done = put("next_at=?3, wait_until=0, tries=0", next), sorry = async text => env.DB.batch([await keep(false, { text, checks: [], open: 0, round: 0 }), done]);
+    /* Nobody has opened KC for two weeks: the job rests, so a forgotten one never takes the places of people who are here. It says so once and runs again after the next visit. */
+    if (now - Math.max(j.seen_at || 0, j.created_at) > AGENT_REST) { if (j.tries === -1) await put("next_at=?3, wait_until=0", next).run(); else await env.DB.batch([await keep(false, { text: "You had not opened KC for two weeks, so this job took a rest. It runs again from now on.", checks: [], open: 0, round: 0 }), put("next_at=?3, wait_until=0, tries=-1", next)]); continue; }
+    /* Only one runner gets the job, also when two start at the same moment. The next time is written down after the work: if this runner is stopped half way, the job is still due in 20 minutes. */
+    const had = Math.max(0, j.tries || 0), late = j.wait_until > 0 && !had;   /* late: it had to wait for a new day and must not take today's place of this person */
+    if (!await env.DB.prepare("UPDATE agent_jobs SET wait_until=?1, tries=?2 WHERE user_id=?3 AND id=?4 AND next_at=?5 AND wait_until=?6 RETURNING id").bind(now + 12e5, had + 1, j.user_id, j.id, j.next_at, j.wait_until).first()) continue;
+    if (had >= AGENT_TRIES) { await sorry("This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help."); continue; }
+    const all = [["agent:all", cap]], who = late ? all : [[j.email, isOwner(env, j.email) ? 1e9 : await agentAllowed(env, j.email)], ...all];
+    const t = had ? { full: -1 } : await take(env, day, "agent", who), wait = () => put("wait_until=?3, tries=0", later).run();
+    if (t.full === who.length - 1) { await wait(); continue; }      /* everyone's jobs of today are used up: first thing tomorrow */
+    if (t.full === 0) { await sorry("This job did not run: your jobs for today were already used."); continue; }
+    let job; try { job = JSON.parse(await unlock(env, j.body)); } catch (_) { await done.run(); continue; }
     try {
-      const r = await agentWork(env, job, j.tz, now); await keep(true, r); ran++;
-      try { await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE user_id=?").bind(j.user_id).all()).results.map(x => x.token); if (to.length) await pushTo(env, to, job.title, r.text.replace(/[#*_|`>]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 150), {}); } catch (_) { /* the result is safe, only the notice is missing */ }
+      const r = await agentWork(env, job, j.tz, now); await env.DB.batch([await keep(true, r), done]); ran++;
+      try { await agentTell(env, j, job.title, r.text.replace(/[#*_|`>]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 150)); } catch (_) { /* the result is safe, only the notice is missing */ }
     } catch (e) {
-      await giveBack(env, day, "agent", [j.email, "agent:all"]);
-      if (spentToday(e)) { await wait(); return ran; }
-      await keep(false, { text: "KC's AI did not answer. It tries again at the next time.", checks: [], open: 0, round: 0 });
-      console.log(JSON.stringify({ at: new Date(now).toISOString(), agent: "failed", why: String(e && e.message || e).slice(0, 160) }));
+      const none = spentToday(e); console.log(JSON.stringify({ at: new Date(now).toISOString(), agent: "failed", why: String(e && e.message || e).slice(0, 160) }));
+      if (!none && had + 1 < AGENT_TRIES) { await put("wait_until=?3", now + [9e5, 36e5][had]).run(); continue; } /* a passing fault: again in 15 minutes, then in an hour */
+      await giveBack(env, day, "agent", who.map(x => x[0]));
+      if (none) { await wait(); return ran; }
+      await sorry("KC's AI did not answer. It tries again at the next time.");
     }
   }
   return ran;
+}
+/* "Your job is ready", on the phones and browsers of this person */
+async function agentTell(env, j, title, words) {
+  await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE user_id=?").bind(j.user_id).all()).results.map(x => x.token);
+  if (to.length) await pushTo(env, to, title, words, {});
 }
 /* one whole answer as text */
 async function agentAsk(env, sys, user, max, code) {
@@ -1775,7 +1885,7 @@ async function makeImage(req, env, corsHeaders) {
   const mine = await take(env, day, "img", [[who, limit]]), back = () => giveBack(env, day, "img", [who]);
   if (mine.full >= 0) return out({ ok: false, error: "That's today's " + limit + " free photos. More tomorrow, or send your own photos." }, 429);
   let res;
-  try { res = await env.AI.run(IMG_MODEL, { prompt }); }
+  try { res = await env.AI.run(IMG_MODEL, { prompt }); potAdd(env, 60); }
   catch (e) { await back(); return spentToday(e) ? out({ ok: false, limit: true, shared: true, error: KC_SPENT }, 429) : out({ ok: false, error: "KC's photo maker is busy. Try again in a moment." }, 503); }
   if (!res || !res.image) { await back(); return out({ ok: false, error: "No photo came back. Try again." }, 502); }
   return out({ ok: true, image: "data:image/jpeg;base64," + res.image, left: mine.left });
@@ -1817,7 +1927,7 @@ async function drawLook(req, env, corsHeaders) {
   form.append("input_image_0", new Blob([Uint8Array.from(atob(m[2]), c => c.charCodeAt(0))], { type: "image/" + m[1] }), "photo." + m[1]);
   form.append("prompt", words + LOOK_RULES); form.append("width", String(w)); form.append("height", String(h));
   const body = new Response(form); let res;
-  try { res = await env.AI.run(LOOK_MODEL, { multipart: { body: body.body, contentType: body.headers.get("content-type") } }); }
+  try { res = await env.AI.run(LOOK_MODEL, { multipart: { body: body.body, contentType: body.headers.get("content-type") } }); potAdd(env, 110); }
   catch (e) { await back(); return spentToday(e) ? out({ ok: false, limit: true, shared: true, error: KC_SPENT }, 429) : out({ ok: false, error: LOOK_BUSY }, 503); }
   if (!res || !res.image) { await back(); return out({ ok: false, error: LOOK_BUSY }, 502); }
   return out({ ok: true, image: "data:image/" + (res.image.startsWith("iVBOR") ? "png" : "jpeg") + ";base64," + res.image, left: mine.left });
@@ -1926,14 +2036,16 @@ function backupTokens(q, dflt, cap) { const n = Math.floor(Number(q.body?.max_to
 /* Counts this answer and reads what must be known first, in one trip to the database: how many answers this person has had
    today and, when signed in, whether that sign-in was ended. Four separate trips used to run before the AI even started. */
 const KC_COUNT = "INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'kc',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1 RETURNING requests";
+const potState = (env, day) => env.DB.prepare("SELECT COALESCE((SELECT requests FROM ai_usage WHERE email='*pot' AND day=?1 AND provider='units'),0) AS gone, EXISTS(SELECT 1 FROM users WHERE plan LIKE 'Pro%' AND pro_until>=?1) AS members, (SELECT plan LIKE 'Pro%' AND COALESCE(NULLIF(pro_until,''),'9')>=?1 FROM users WHERE email=?2) AS pro");
 async function kcCount(env, who, day, p) {
-  const count = env.DB.prepare(KC_COUNT).bind(who, day);
-  if (!p) return (await count.first())?.requests || 1;
+  const count = env.DB.prepare(KC_COUNT).bind(who, day), pot = potState(env).bind(day, p ? p.email : "");
+  const say = (n, r) => ({ used: n || 1, share: fairShare(env, Number(r?.gone) || 0, !p ? "guest" : r?.pro ? "pro" : "free", !!r?.members), tight: (Number(r?.gone) || 0) / potOf(env) >= 0.5 });
+  if (!p) { const [a, b] = await env.DB.batch([count, pot]); return say(a.results?.[0]?.requests, b.results?.[0]); }
   const make = secTableReady ? [] : [env.DB.prepare(SEC_TABLE)];
-  const res = await env.DB.batch([...make, env.DB.prepare("SELECT sessions_from FROM account_sec WHERE user_id=?").bind(p.id), count]); secTableReady = true;
+  const res = await env.DB.batch([...make, env.DB.prepare("SELECT sessions_from FROM account_sec WHERE user_id=?").bind(p.id), count, pot]); secTableReady = true;
   const cut = res[make.length].results?.[0];
-  if (cut && p.made < cut.sessions_from) return 0;
-  return res[make.length + 1].results?.[0]?.requests || 1;
+  if (cut && p.made < cut.sessions_from) return null;
+  return say(res[make.length + 1].results?.[0]?.requests, res[make.length + 2].results?.[0]);
 }
 /* an answer that never came is not counted */
 const kcUncount = (env, who, day, ctx) => { const p = env.DB.prepare("UPDATE ai_usage SET requests=MAX(0,requests-1) WHERE email=? AND day=? AND provider='kc'").bind(who, day).run(); if (ctx?.waitUntil) ctx.waitUntil(p); return p; };
@@ -1943,7 +2055,8 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   const ipKey = "anon:" + ip;
   const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_ANON);
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
-  if (await kcCount(env, ipKey, day) > KC_ANON_LIMIT) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
+  const n = await kcCount(env, ipKey, day);
+  if (n.used > n.share) { await kcUncount(env, ipKey, day, ctx); return n.tight ? limitOut(corsHeaders, KC_SHARED, { shared: true }) : limitOut(corsHeaders, "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds."); }
   let res;
     try { res = await runKC(env, code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 800, code ? 8000 : 3000), code); }
   catch (e) { await kcUncount(env, ipKey, day, ctx); if (spentToday(e)) return spentOut(corsHeaders); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
@@ -1952,7 +2065,7 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
 
 async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
-  if (used > KC_BACKUP_LIMIT && !isOwner(env, email)) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's " + KC_BACKUP_LIMIT + " free KC answers. They come back at midnight UTC." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
+  if (used.used > used.share && !isOwner(env, email)) { await kcUncount(env, email, day, ctx); return used.tight && used.share < KC_BACKUP_LIMIT ? limitOut(corsHeaders, KC_SHARED, { shared: true }) : limitOut(corsHeaders, "You've used today's " + used.share + " KC answers. They come back at midnight UTC."); }
   /* photos on the latest message only, and a set amount of room: keeps the shared free allowance going further */
   const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_USER);
   if (!msgs.length) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "Nothing to answer." }, 400); }
@@ -1973,7 +2086,7 @@ async function aiProxy(req, env, corsHeaders, ctx) {
      the same, so an old sign-in never stops the free answers. */
   if (q.provider === "kc" || q.provider === "cf") {
     let p = null; if (q.session) { try { p = await readSession(env, q.session); } catch (_) {} }
-    const used = p ? await kcCount(env, p.email, day, p) : 0; /* 0: that sign-in was ended */
+    const used = p ? await kcCount(env, p.email, day, p) : null; /* null: that sign-in was ended */
     return used ? await kcBackup(q, env, used, p.email, day, out, corsHeaders, ctx) : await kcBackupAnon(q, env, day, req, out, corsHeaders, ctx);
   }
 

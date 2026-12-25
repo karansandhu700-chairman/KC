@@ -1604,6 +1604,14 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Share site":"サイトを共有",
 "I run a bakery. Keep answers short and prices in euros.":"パン屋を営んでいます。回答は短く、価格はユーロでお願いします。",
 "Give me 3 Instagram post ideas for my bakery, with captions.":"パン屋の Instagram 投稿のアイデアを 3 つ、キャプション付きで考えて。",
-"Card payments are on.":"カード払いが有効になりました。"
+"Card payments are on.":"カード払いが有効になりました。",
+"KC is open in another tab":"KC は別のタブで開いています",
+"Your chats are saved. To keep them safe, KC works in one tab at a time.":"チャットは保存されています。安全のため、KC は一度に1つのタブだけで動きます。",
+"Use KC here":"ここで KC を使う",
+"Nothing was found for this":"これについては何も見つかりませんでした",
+"Money":"お金",
+"You had not opened KC for two weeks, so this job took a rest. It runs again from now on.":"2週間 KC を開いていなかったため、この作業は休止していました。これからまた動きます。",
+"This job did not run: your jobs for today were already used.":"この作業は実行されませんでした。今日の回数をすでに使い切っていました。",
+"This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.":"この作業は終わる前に3回止まりました。次の時間にもう一度試します。目標を短くするとうまくいくことがあります。"
 };
 if(window.kcI18n)kcI18n.ready("ja");

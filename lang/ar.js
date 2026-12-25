@@ -1664,6 +1664,14 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "No index.html yet":"لا يوجد index.html بعد",
 "I run a bakery. Keep answers short and prices in euros.":"لدي مخبز. اجعل الإجابات قصيرة والأسعار باليورو.",
 "Give me 3 Instagram post ideas for my bakery, with captions.":"أعطني 3 أفكار لمنشورات إنستغرام لمخبزي مع النصوص.",
-"Card payments are on.":"الدفع بالبطاقة مُفعَّل."
+"Card payments are on.":"الدفع بالبطاقة مُفعَّل.",
+"KC is open in another tab":"KC مفتوح في علامة تبويب أخرى",
+"Your chats are saved. To keep them safe, KC works in one tab at a time.":"محادثاتك محفوظة. للحفاظ عليها يعمل KC في علامة تبويب واحدة فقط في كل مرة.",
+"Use KC here":"استخدم KC هنا",
+"Nothing was found for this":"لم يُعثر على شيء حول هذا",
+"Money":"المال",
+"You had not opened KC for two weeks, so this job took a rest. It runs again from now on.":"لم تفتح KC منذ أسبوعين، لذلك توقفت هذه المهمة مؤقتًا. ستعمل من جديد من الآن.",
+"This job did not run: your jobs for today were already used.":"لم تُنفذ هذه المهمة: استُخدمت مهامك لهذا اليوم بالفعل.",
+"This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.":"توقفت هذه المهمة ثلاث مرات قبل أن تنتهي. ستحاول مجددًا في الموعد التالي. قد يفيد هدف أقصر."
 };
 if(window.kcI18n)kcI18n.ready("ar");

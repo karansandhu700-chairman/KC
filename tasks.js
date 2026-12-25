@@ -16,10 +16,18 @@ const persist=()=>{ try{ save(); }catch(_){} };
 const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 let el=null, running=false;
 
+/* the day here, not in London: in Los Angeles at 6 pm the UTC date is already tomorrow */
+const localDay=t=>{ const d=new Date(t); return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
+/* A run that did not work is tried again after 5, 30 and 120 minutes. A one-time task is only switched off when it worked, or after the last try. */
+const AGAIN=[5,30,120];
+function after(t,ok,wait){
+  if(!ok&&!wait&&(t.tries||0)<AGAIN.length){ const at=Date.now()+AGAIN[t.tries||0]*6e4; if(t.freq==="once"||at<nextRun(t,Date.now())){ t.tries=(t.tries||0)+1; t.next=at; return; } }
+  t.tries=0; if(t.freq==="once") t.on=false; else t.next=nextRun(t,Date.now());
+}
 /* next run time after `from` */
 function nextRun(t,from){
   const [h,m]=(t.time||"08:00").split(":").map(Number); const d=new Date(from);
-  if(t.freq==="once"){ const x=new Date((t.date||new Date(from).toISOString().slice(0,10))+"T"+(t.time||"08:00")); return x.getTime(); }
+  if(t.freq==="once"){ const x=new Date((t.date||localDay(from))+"T"+(t.time||"08:00")); return x.getTime(); }
   d.setSeconds(0,0); d.setHours(h,m);
   if(t.freq==="weekly"){ const want=+t.day||0; let add=(want-d.getDay()+7)%7; if(add===0&&d.getTime()<=from) add=7; d.setDate(d.getDate()+add); return d.getTime(); }
   if(d.getTime()<=from) d.setDate(d.getDate()+1);
@@ -34,9 +42,12 @@ async function runTask(t,manual){
   if(typeof routeChat!=="function") return;
   const label="⏰ "+t.title;
   if(t.agent){ /* a KC agent job: planned, checked and learned from (kc-agent.js) */
+    /* The next time is written down before the work starts: when KC is closed half way, the job itself carries on (kc-agent.js wake) and is not started again */
+    if(!manual){ if(t.freq==="once") t.on=false; else t.next=nextRun(t,Date.now()); persist(); }
+    let ok=true, wait=false;
     try{ const text=await (await kcAgentLoad()).runTask(t); t.lastOk=true; t.lastErr=""; note(tr("Scheduled task finished: ")+t.title,text.slice(0,120)); }
-    catch(e){ t.lastOk=false; t.lastErr=String(e&&e.message||e).slice(0,200); note(tr("Scheduled task couldn't run: ")+t.title,tr(t.lastErr)); }
-    t.last=Date.now(); if(!manual) t.next=nextRun(t,Date.now()); persist(); if(el&&!el.hidden) home(); return;
+    catch(e){ ok=false; wait=!!(e&&e.waits); t.lastOk=false; t.lastErr=String(e&&e.message||e).slice(0,200); if(!wait) note(tr("Scheduled task couldn't run: ")+t.title,tr(t.lastErr)); }
+    t.last=Date.now(); if(!manual){ if(!ok&&!wait) t.on=true; after(t,ok,wait); } persist(); if(el&&!el.hidden) home(); return;
   }
   try{
     /* the task's own context only: the user's instructions and memory, never the chat that happens to be open */
@@ -50,14 +61,14 @@ async function runTask(t,manual){
     note(tr("Scheduled task couldn't run: ")+t.title, t.lastErr);
   }
   t.last=Date.now();
-  if(!manual){ if(t.freq==="once") t.on=false; else t.next=nextRun(t,Date.now()); }
+  if(!manual) after(t,t.lastOk);
   persist(); try{ renderAll(); }catch(_){} if(el&&!el.hidden) home();
 }
 function note(title,body){
   try{ toast(title); }catch(_){}
   try{ if("Notification" in window&&Notification.permission==="granted"&&document.hidden) new Notification(title,{body,icon:"icon-192.png"}); }catch(_){}
 }
-async function tick(){
+async function tick(){ if(typeof kcAside!=="undefined"&&kcAside) return;
   if(running||!st()) return; running=true;
   try{ const now=Date.now(); for(const t of list()) if(t.on&&!t.away&&t.next&&t.next<=now) await runTask(t,false);   /* away: KC's server does it (kc-agent.js) */ }
   finally{ running=false; }
@@ -106,7 +117,7 @@ function home(){
 }
 function form(){
   back(true);
-  const today=new Date().toISOString().slice(0,10);
+  const today=localDay(Date.now());
   el.querySelector(".pb").innerHTML=`
    <label for="tkTitle">${tr("Name")}</label><input type="text" id="tkTitle" maxlength="60" placeholder="${E(tr("Morning post ideas"))}">
    <label for="tkPrompt">${tr("What should KC do?")}</label><textarea id="tkPrompt" placeholder="${E(tr("Give me 3 Instagram post ideas for my bakery, with captions."))}"></textarea>

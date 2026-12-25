@@ -1604,6 +1604,14 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Share site":"Поделиться сайтом",
 "I run a bakery. Keep answers short and prices in euros.":"У меня пекарня. Отвечай коротко, цены в евро.",
 "Give me 3 Instagram post ideas for my bakery, with captions.":"Дай 3 идеи постов в Instagram для моей пекарни, с подписями.",
-"Card payments are on.":"Оплата картой включена."
+"Card payments are on.":"Оплата картой включена.",
+"KC is open in another tab":"KC открыт в другой вкладке",
+"Your chats are saved. To keep them safe, KC works in one tab at a time.":"Твои чаты сохранены. Чтобы ничего не пропало, KC работает только в одной вкладке.",
+"Use KC here":"Открыть KC здесь",
+"Nothing was found for this":"По этому ничего не нашлось",
+"Money":"Деньги",
+"You had not opened KC for two weeks, so this job took a rest. It runs again from now on.":"Ты не открывал(а) KC две недели, поэтому эта задача отдыхала. Теперь она снова работает.",
+"This job did not run: your jobs for today were already used.":"Эта задача не выполнена: задачи на сегодня уже использованы.",
+"This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.":"Эта задача три раза прерывалась до завершения. Она попробует снова в следующий раз. Может помочь более короткая цель."
 };
 if(window.kcI18n)kcI18n.ready("ru");
