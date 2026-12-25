@@ -1563,6 +1563,21 @@ function authHeaders(p, json=true){
 function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=()=>rej(new Error("Couldn't load a helper (are you offline?)")); document.head.appendChild(s); }); }
 function loadCss(href){ const l=document.createElement("link"); l.rel="stylesheet"; l.href=href; document.head.appendChild(l); }
 
+/* Logos: "design me a logo" gives six real logos (kc-logo.js), in Chat and in Code. Loaded the first time someone asks. */
+let logoReady=null;
+function logoMaker(){ return logoReady||(logoReady=loadScript("kc-logo.js?v=1").then(()=>kcLogo.load()).then(()=>window.kcLogo).catch(()=>{ logoReady=null; return null; })); }
+const LOGO_WORD=/logo|लोगो|ਲੋਗੋ|ਲੋਗੌ|لوگو|لوجو|شعار|логотип|标志|徽标|商标|ロゴ|লোগো/i;
+/* What to answer when this message is about a logo; null when it is not. */
+async function logoJob(text,msgs,site,signal,start){ const near=msgs.slice(-7).some(m=>m.logo||m.logoWait); if(!near&&!LOGO_WORD.test(text)) return null; const K=await logoMaker(); if(!K) return null;
+  const ask=async q=>{ if(start) start(); const c=new AbortController(), t=setTimeout(()=>c.abort(),7000), off=()=>c.abort(); if(signal) signal.addEventListener("abort",off); try{ const r=await routeChat([{role:"user",content:q}],{noAuto:true,search:false,vision:false,maxTokens:300,maxTries:2,timeout:6000},()=>{},c.signal); return r.text; } finally { clearTimeout(t); if(signal) signal.removeEventListener("abort",off); } };
+  return K.handle(text,msgs,{site,ask}); }
+const logoEls=new WeakMap();
+/* Puts the six logos in their place in a message. The same tiles are used again when the list is drawn again. */
+function fillLogos(root,msgs,host){ const slots=root.querySelectorAll(".klgslot:empty"); if(!slots.length) return; const T=(window.kcI18n&&window.kcI18n.t)||(x=>x);
+  slots.forEach(el=>{ const m=msgs[+el.dataset.i]; if(!m||!m.logo) return; const old=logoEls.get(m); if(old&&old.logo===m.logo){ el.appendChild(old.el); return; }
+    logoMaker().then(K=>{ if(!K){ el.textContent=T("The logos could not be loaded. Check your connection and open this chat again."); return; } if(el.firstChild&&el.firstChild.className==="klg") return; const c=K.card(m,host); logoEls.set(m,{el:c,logo:m.logo}); el.textContent=""; el.appendChild(c); }); }); }
+const logoHost=extra=>Object.assign({save,toast,file:(b,n,t)=>saveBlob(b,n,t)},extra||{});
+
 /* ============ Markdown, code, maths ============ */
 if(window.DOMPurify) DOMPurify.addHook("afterSanitizeAttributes", n=>{ if(n.tagName==="A"){ n.setAttribute("target","_blank"); n.setAttribute("rel","noopener noreferrer"); } });
 function md(text){
@@ -2109,6 +2124,7 @@ function msgHtml(m,i,last){
   let body;
   if(m.error) body=`<div class="err">${esc(m.error)}</div>${trailHtml(m.trail)}${m.fix==="signup"&&window.kcAccount?`<div class="fixit"><button class="btn" data-kcsignup type="button">${esc(window.kcI18n?kcI18n.t("Create a free account"):"Create a free account")}</button></div>`:""}${m.fix==="key"&&window.kcPhone&&!kcPhone.ready?`<div class="fixit"><p>The free shared servers are busy or blocking requests right now. <b>KC's own model</b> runs on this phone with no server and no key, so it always answers: a one-time ${(kcPhone.SIZES[kcPhone.size]||{}).mb||1426} MB download, then it works offline.</p><button class="btn" data-phoneget type="button">Use KC's own model</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button> <button class="btn ghost" data-regen type="button">Try again</button></div>`:""}${m.fix==="key"&&window.kcPhone?.ready?`<div class="fixit"><p>KC's own model is on this phone. Try again and it will answer if the free servers are still busy. A free key of your own stops this happening.</p><button class="btn" data-regen type="button">Try again</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button></div>`:""}${m.fix==="key"&&!window.kcPhone?`<div class="fixit"><p>A free key of your own fixes this for good: it is yours alone, so nobody else can use it up. KC never adds a charge on top of it &mdash; you pay the provider directly, or nothing at all on their free tier.</p><p class="fixit-h">Free, no card needed: <b>Groq</b>, <b>Google Gemini</b>, <b>Cerebras</b>.</p><button class="btn" data-settings type="button">Add a free key</button> <button class="btn ghost" data-regen type="button">Try again</button></div>`:""}${m.trail&&m.trail.length?`<details class="trail" open><summary>What was tried</summary>${m.trail.map(t=>`<div>✗ ${esc(PROVIDERS[t.p]?.name||t.p)} · ${esc(t.m)} · ${esc(t.why||"")}</div>`).join("")}</details>`:""}`;
   else if(m.video) body=`<video class="genvid" src="${esc(m.video)}" controls playsinline preload="metadata"></video><a class="btn filedl" href="${esc(m.video)}" target="_blank" rel="noopener" download="kc-video.mp4"><span>Save video</span></a>${metaHtml(m)}`;
+  else if(m.logo) body=`<div class="b" dir="auto">${md(m.content)}</div><div class="klgslot" data-i="${i}"></div>`;
   else if(m.image) body=`<img class="genimg" loading="lazy" decoding="async" src="${m.image}" alt="${esc(m.prompt||"Generated image")}">${m.content?`<div class="b" dir="auto">${md(m.content)}</div>`:""}<button class="btn filedl" data-imgdl="${i}" type="button"><span>Download full size</span></button>${metaHtml(m)}`;
   else if(m.file) body=`<div class="b" dir="auto">${md(m.content)}</div>${m.file.b64?`<button class="btn filedl" data-dl="${i}" type="button" title="${esc(m.file.name)}"><span>Download ${esc(m.file.name)}</span></button>`:`<div class="muted">${esc(m.file.name)} was saved to your downloads.</div>`}${metaHtml(m)}`;
   else if(m.tool==="compare-models" && m.content){ const parts=m.content.split(/\n\n---\n\n/); body=parts.length>1?`<div class="compare-panel">${parts.map(p=>{const h=p.match(/^\*\*(.+?)\*\*/); return `<div class="compare-card"><h4>${h?esc(h[1]):"Model"}</h4><div class="b" dir="auto">${md(p.replace(/^\*\*.+?\*\*:?\s*/,""))}</div></div>`;}).join("")}</div>${metaHtml(m)}`:`<div class="b" dir="auto">${md(m.content)}</div>${metaHtml(m)}`; }
@@ -2138,7 +2154,7 @@ function renderThread(){
       </div><div class="status-note">${keyed.length?`Using: ${esc(keyed.join(", "))} + free no-key models.`:(window.kcPhone?.ready?`KC's own model is on this phone, so it answers even offline. Free shared models help when they are not busy.`:`Running on free shared models. For answers that never depend on them, get <a href="#" data-phoneget>KC's own model</a> (one download, then offline).`)}</div></div>`;
     return;
   }
-  thread.innerHTML=`<div class="col">${c.msgs.map((m,i)=>msgHtml(m,i,i===c.msgs.length-1&&m.role==="assistant")).join("")}</div>`;
+  thread.innerHTML=`<div class="col">${c.msgs.map((m,i)=>msgHtml(m,i,i===c.msgs.length-1&&m.role==="assistant")).join("")}</div>`; fillLogos(thread,c.msgs,logoHost());
   thread.querySelectorAll(".msg.ai .b").forEach(enhance);
   thread.scrollTop=thread.scrollHeight;
 }
@@ -2167,6 +2183,11 @@ async function send(override){
      background"; one from long ago must not block image generation for the whole chat */
   const before=(cur?cur.msgs.slice(0,old?editIdx:cur.msgs.length):[]).filter(m=>m.role==="user").pop();
   const hasImage=imageNow||!!(before&&(before.att||[]).some(isImg));
+  if(!compareMode&&!imageOn&&!att.length&&text&&(LOGO_WORD.test(text)||cur&&cur.msgs.slice(-7).some(m=>m.logo||m.logoWait))){ const past=cur?(old?cur.msgs.slice(0,editIdx):cur.msgs.slice()):[], T=(window.kcI18n&&window.kcI18n.t)||(x=>x); let c=null, u=null, ai=null;
+    const start=()=>{ if(c) return; c=ensureChat(text); if(old) c.msgs.splice(editIdx); cancelEdit(); u={role:"user",content:text,att:[],t:Date.now()}; ai={role:"assistant",content:T("Drawing your logos…"),t:Date.now()}; c.msgs.push(u,ai); $("#input").value=""; autosize(); renderAll(); };
+    const lg=await logoJob(text,past,false,null,start).catch(()=>null);
+    if(lg){ start(); ai.content=lg.say; if(lg.logo) ai.logo=lg.logo; if(lg.wait) ai.logoWait=lg.wait; c.updated=Date.now(); save(); renderAll(); return; }
+    if(c){ c.msgs=c.msgs.filter(m=>m!==u&&m!==ai); } }
   const want = compareMode ? {tool:"chat"} : (imageOn && text) ? {tool:"image",prompt:text}
              : (window.KCTools ? KCTools.intent(text,{hasImage,imageNow}) : {tool:"chat"});
   const kind=want.tool==="image"?"image":["pdf","docx","xlsx","csv","zip","pptx"].includes(want.tool)?"file":"chat";
@@ -3048,7 +3069,7 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("dragover",e=>e.preventDefault());
 document.addEventListener("drop",e=>{ e.preventDefault(); if(e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
 input.addEventListener("paste",e=>{ const f=[...(e.clipboardData?.files||[])]; if(f.length){ e.preventDefault(); addFiles(f); } });
-document.addEventListener("visibilitychange",()=>{ if(document.hidden){ flush(); if(rec) rec.stop(); } });
+document.addEventListener("visibilitychange",()=>{ if(document.hidden){ flush(); if(dict) dict.stop(); } });
 $("#dismissInstall").onclick=()=>{ S.noInstall=true; save(); $("#installBanner").classList.add("hidden"); };
 /* Free install, no store and no fee: Chrome, Edge and Samsung Internet hand KC their own install window; everyone else
    gets the steps for their phone on download.html. Hidden in the store apps and once KC is installed. */
@@ -3189,7 +3210,7 @@ Files now: ${Object.keys(F).join(", ")||"(empty project: do not use ls, read or 
 }
 /* A file as the model meant it: without the code fence, a second opening tag, leftover thinking marks, or the <script> / <style> wrapper that breaks a .js or .css file. */
 function clean(c,path){ c=String(c).replace(/^[\s\S]*<(?:write|append) path="[^"]*">/,"").replace(/^[\s\S]{0,40}<\/think>/,"").replace(/^\n/,""); const m=c.match(/^\s*```[\w-]*\n([\s\S]*?)\n```\s*$/); c=m?m[1]:c.replace(/\n$/,"");
-  if(/\.m?js$/i.test(path||"")) c=c.replace(/^\s*<script[^>]*>[ \t]*\n?/i,"").replace(/\n?[ \t]*<\/script>\s*$/i,""); else if(/\.css$/i.test(path||"")) c=c.replace(/^\s*<style[^>]*>[ \t]*\n?/i,"").replace(/\n?[ \t]*<\/style>\s*$/i,""); return c; }
+  if(/\.m?js$/i.test(path||"")) c=c.replace(/^\s*<script[^>]*>[ \t]*\n?/i,"").replace(/(?:\s*<\/(?:script|body|html)>)+\s*$/i,""); else if(/\.css$/i.test(path||"")) c=c.replace(/^\s*<style[^>]*>[ \t]*\n?/i,"").replace(/(?:\s*<\/(?:style|head)>)+\s*$/i,""); return c; }
 function runJS(code){ return new Promise(res=>{
   const f=document.createElement("iframe"), id=Math.random().toString(36).slice(2); f.sandbox="allow-scripts"; f.style.display="none";
   const done=r=>{ removeEventListener("message",h); f.remove(); res(r); };
@@ -3213,6 +3234,16 @@ function buildPage(a,name){
   for(const k of ks) if(isPhoto(F[k])&&h.includes(k)) h=h.split("./"+k).join(k).split("../"+k).join(k).split(k).join(F[k]);
   PAGE.name=name; PAGE.ks=ks; PAGE.vs=ks.map(k=>F[k]); PAGE.html=h; return h; }
 /* What is wrong with a page before it even runs: files it asks for that are not in the project, and a page that lost its design. */
+/* Buttons that call a function nobody wrote, and scripts that look for a part the page does not have. They only fail when a visitor taps, so look for them here. */
+function deadParts(a,h){ const F=a.files, T=(window.kcI18n&&window.kcI18n.t)||(x=>x), out=[]; let js="", all=true;
+  for(const m of h.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){ const u=(m[1].match(/src=["']([^"']+)["']/i)||[])[1]; if(!u){ if(!/type=["'](?!module|text\/javascript)/i.test(m[1])) js+="\n"+m[2]; } else if(/^(https?:)?\/\//i.test(u)) all=false; else js+="\n"+(F[pathFrom("index.html",u)]||""); }
+  const esc1=x=>x.replace(/[$]/g,"\\$&"), known=n=>new RegExp("(function\\s*\\*?\\s*|\\b(?:const|let|var|window\\.|globalThis\\.)\\s*|[,;{\\s])"+esc1(n)+"\\s*(\\(|=[^=])").test(js);
+  const dead=[]; for(const m of h.replace(/<script\b[\s\S]*?<\/script>/gi,"").matchAll(/\son\w+=["']\s*([A-Za-z_$][\w$]*)\s*\(/g)) if(!/^(if|alert|confirm|prompt|print|open|close|scrollTo|setTimeout|return|history|location|fetch|void|event|console)$/.test(m[1])&&!dead.includes(m[1])&&!known(m[1])) dead.push(m[1]);
+  if(dead.length&&all) out.push(T("A button calls {1}, but no script has it, so tapping it does nothing.",dead.slice(0,4).map(x=>x+"()").join(", ")));
+  const ids=new Set([...(h+js).matchAll(/\bid\s*=\s*\\?["'`]([\w-]+)/g)].map(m=>m[1])), made=/\bid\s*=\s*\\?["'`]?\$\{|\.id\s*=\s*[^"'`\s]|setAttribute\(\s*["']id["']/.test(js), gone=[];
+  if(!made) for(const m of js.matchAll(/(?:getElementById\(\s*["'`]|querySelector\(\s*["'`]#)([\w-]+)["'`]\s*\)(\?\.)?/g)) if(!m[2]&&!ids.has(m[1])&&!gone.includes(m[1])) gone.push(m[1]);
+  if(gone.length) out.push(T("The script looks for {1}, but the page has no part with that id.",gone.slice(0,5).map(x=>"#"+x).join(", ")));
+  return out; }
 function pageFaults(a,name){
   a=a||A(); name=name||"index.html"; const F=a.files, h=F[name], out=[]; if(typeof h!=="string") return out; const T=(window.kcI18n&&window.kcI18n.t)||(x=>x);
   const gone=(u)=>u&&!/^(https?:|data:|blob:|\/\/|#|mailto:|tel:|\{|\$)/i.test(u)&&F[pathFrom(name,u)]==null?pathFrom(name,u):"", miss=[];
@@ -3222,7 +3253,7 @@ function pageFaults(a,name){
   const page=(buildPage(a,name)||h).replace(/<style>\/\* KC placeholder[\s\S]*?<\/style>/g,""), css=[...page.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m=>m[1]).join("\n");
   if(!/<link[^>]+stylesheet[^>]+https?:(?!\/\/fonts\.)|tailwind|bootstrap/i.test(h)){ const used=[...new Set([...h.replace(/<script[\s\S]*?<\/script>/gi,"").matchAll(/\sclass=["']([^"']+)["']/gi)].flatMap(m=>m[1].trim().split(/\s+/)))].filter(c=>/^[a-z][\w-]*$/i.test(c)), bare=used.filter(c=>!css.includes("."+c));
     if(used.length>=6&&bare.length/used.length>.6) out.push(T("Most of the page has no design: there are no styles for {1}.",bare.slice(0,6).join(", "))); }
-  return out; }
+  if(name==="index.html"&&!a.site) out.push(...deadParts(a,h)); return out; }
 /* Runs inside the page on a phone-sized screen: can it be pushed sideways, and by what? */
 const WIDE_PROBE='function kcWide(){var d=document.documentElement,b=document.body;if(!b||innerWidth>480)return "";var o=getComputedStyle(b).overflowX+getComputedStyle(d).overflowX;if(/hidden|clip/.test(o)||d.scrollWidth<=innerWidth+4)return "";var w=0,n="";[].forEach.call(b.querySelectorAll("*"),function(e){var r=e.getBoundingClientRect();if(r.right>innerWidth+4&&r.right>w&&r.width){w=r.right;n=e.tagName.toLowerCase()+(e.className&&typeof e.className==="string"?"."+e.className.trim().split(/\\s+/)[0]:"")}});return d.scrollWidth+"|"+n}';
 /* ---- Website photos ----
@@ -3306,7 +3337,9 @@ async function execTools(text,a=A(),signal){
     else if(t==="append"){ if(F[p]==null||isPhoto(F[p])) out.push(`append ${p}: not found. Use <write> first.`); else { F[p]=joinCut(F[p].replace(/\n*$/,"\n"),clean(body||"",p)+"\n"); out.push(`added to ${p}, now ${F[p].split("\n").length} lines`); } }
     else if(t==="edit"){ const fd=((body||"").match(/<find>([\s\S]*?)<\/find>/)||[])[1], rp=((body||"").match(/<replace>([\s\S]*?)<\/replace>/)||[])[1];
       if(F[p]==null) out.push(`edit ${p}: not found`); else if(fd==null||rp==null) out.push(`edit ${p}: need <find> and <replace>`);
-      else{ const c=F[p].split(fd).length-1; if(c!==1) out.push(`edit ${p}: find text matched ${c} times, must be exactly 1${c?"; use a longer piece of text":""}. ${nearText(F[p],fd)}`);
+      else{ const c=F[p].split(fd).length-1, else1=c||fd.trim().length<12?[]:Object.keys(F).filter(k=>k!==p&&!isPhoto(F[k])&&F[k].split(fd).length===2);
+        if(else1.length===1&&!(/^(style\.css|app\.js)$/.test(else1[0])&&/\/\* KC Motion/.test(F[else1[0]]))){ F[else1[0]]=F[else1[0]].replace(fd,()=>rp); out.push(`edited ${else1[0]} (that text is there, not in ${p})`); }
+        else if(c!==1) out.push(`edit ${p}: find text matched ${c} times, must be exactly 1${c?"; use a longer piece of text":""}. ${nearText(F[p],fd)}`);
         else{ F[p]=F[p].replace(fd,()=>rp); out.push(`edited ${p}`); } } }
     else if(t==="delete"){ if(/^(style\.css|app\.js)$/.test(p)&&F[p]&&/\/\* KC Motion/.test(F[p])){ out.push(`delete ${p}: refused — KC Motion design file cannot be deleted`); } else if(F[p]!=null){ delete F[p]; out.push(`deleted ${p}`); } else out.push(`delete ${p}: not found`); }
     else if(t==="run"){ const r=await runJS(body||""); out.push("run result:\n"+(r.out||"")+(r.err?"\nERROR "+r.err:"")+(r.ret?"\n=> "+r.ret:"")); }
@@ -3349,6 +3382,12 @@ async function execTools(text,a=A(),signal){
   save(); return {out:out.join("\n\n"), n};
 }
 let aBusy=null;
+/* "Use it": into the website of this project, or into its files. */
+function codeLogoHost(a){ const T=(window.kcI18n&&window.kcI18n.t)||(x=>x), site=!!a.site, page=!!a.files["index.html"]; return logoHost({useText:site?"Use it on my website":"Add it to this project",useNote:site?"KC puts it at the top of your page":"Saved as logo.svg and logo.png in Files",
+  use(png,svg){ if(BUSY[a.id]){ toast(T("Code is still working. Try again when it has finished.")); return; } const before=snapFiles(a.files); let say="";
+    if(site&&window.kcSiteWork){ a.files["photos/logo.png"]=png; kcSiteWork.addPhotos(a,["photos/logo.png"],["logo.png"]); say=T("Your logo is at the top of your website now. Tap Preview to see it."); }
+    else { a.files["logo.svg"]=svg; a.files["logo.png"]=png; say=page?T("Your logo is in this project as logo.svg and logo.png. Say \"put the logo at the top of the page\" and I will do it."):T("Your logo is in this project as logo.svg and logo.png."); }
+    const ch=fileChanges(before,a.files); a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC added the logo.",changes:ch.length?ch:undefined},{role:"assistant",content:say,t:Date.now()}); save(); renderAgent(); }}); }
 function renderAgent(){
   const a=A(); $("#aMode").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===a.mode));
   const log=$("#aLog"); log.innerHTML=a.msgs.length?"":`<div class="am agentEmpty"><h3>Start a project</h3><p>Describe the result you want. Code already has three working modes; choose one above before you send.</p><div class="agentModeCards"><div class="agentModeCard"><b>Plan</b><small>Read-only. Inspects files and explains what it would change.</small></div><div class="agentModeCard"><b>Build</b><small>Creates and edits files, runs tests, and can prepare a preview.</small></div><div class="agentModeCard"><b>Spec</b><small>Writes requirements, design and tasks first, then waits for approval.</small></div></div></div>`;
@@ -3356,7 +3395,9 @@ function renderAgent(){
     if(m.role==="user"&&m.tool){ d.className="am t"; d.textContent=m.content.slice(0,1500); }
     else if(m.role==="user"){ d.className="am u"; d.textContent=m.content; }
     else { d.className="am"; d.innerHTML=md(m.content.replace(/\[\[do:\s*([a-z][\w-]*)\s*\|\s*([^\]]*)\]\]/gi,(x,t,g)=>"Using "+t.replace(/-/g," ")+": "+g.split("|")[0].trim().slice(0,90)).replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g,"Wrote `$1`").replace(/<append path="([^"]*)">[\s\S]*?(?:<\/append>|$)/g,"Added more to `$1`").replace(/<write path="([^"]*)">(?![\s\S]*?<\/write>)[\s\S]*$/,(x,p)=>BUSY[a.id]?"Writing `"+p+"`…":"Started `"+p+"` but the answer was cut off").replace(/<edit path="([^"]*)">[\s\S]*?<\/edit>/g,"Edited `$1`").replace(/<(ls|read|search|run|delete|todo|preview)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g,"")); }
+    if(m.logo) d.insertAdjacentHTML("beforeend",`<div class="klgslot" data-i="${a.msgs.indexOf(m)}"></div>`);
     log.appendChild(d); }
+  fillLogos(log,a.msgs,codeLogoHost(a));
   log.scrollTop=log.scrollHeight; renderStats(); renderFiles(); 
 }
 const dayKey=()=>new Date().toISOString().slice(0,10);
@@ -3389,9 +3430,14 @@ GOAL MODE: the user's message is a goal. First write a <todo> checklist. Then wo
 function snapFiles(F){ return Object.assign({},F); }
 function fileChanges(before,after){ const out=[]; new Set([...Object.keys(before),...Object.keys(after)]).forEach(p=>{ const b=before[p]??null, c=after[p]??null; if(b!==c) out.push(isPhoto(b)||isPhoto(c)?{p,photo:true,big:true}:{p,before:(b==null||b.length<80000)?b:undefined,after:(c==null||c.length<80000)?c:undefined,big:(b&&b.length>=80000)||(c&&c.length>=80000)}); }); return out; }
 /* "line 259" of the finished page means nothing to a person or to the AI: name the file, its own line and the words there. */
-function errPlace(html,line,a){ const t=String(String(html||"").split("\n")[line-1]||"").trim(); if(!t) return ""; const F=(a||A()).files;
+function errPlace(html,line,a){ const t=String(String(html||"").split("\n")[line-1]||"").replace(/<\\\/script/gi,"</"+"script").replace(/(.)<\/script>\s*$/i,"$1").trim(); if(!t) return ""; const F=(a||A()).files;
   for(const f of Object.keys(F).sort((x,y)=>/\.html?$/.test(x)-/\.html?$/.test(y))) if(!isPhoto(F[f])){ const i=F[f].split("\n").findIndex(l=>l.trim()===t); if(i>=0) return ` (${f}, line ${i+1}: ${t.slice(0,90)})`; }
   return ` (near: ${t.slice(0,90)})`; }
+/* The lines around each error go along with it, so the AI can repair them at once instead of spending a step on reading. */
+function errLines(errs,a){ const seen=[]; for(const e of errs){ const m=String(e).match(/ \(([^\s,()]+), line (\d+): /); if(!m||a.files[m[1]]==null||isPhoto(a.files[m[1]])) continue;
+    const L=a.files[m[1]].split("\n"), n=+m[2], from=Math.max(1,n-8), k=m[1]+":"+Math.round(n/8); if(seen.length>=3||seen.some(x=>x.k===k)) continue;
+    seen.push({k,t:`--- ${m[1]}, lines ${from}-${Math.min(L.length,n+8)} ---\n`+L.slice(from-1,n+8).map(x=>x.slice(0,200)).join("\n")}); }
+  return seen.length?"\n"+seen.map(x=>x.t).join("\n"):""; }
 const wideText=w=>{ const [px,el]=String(w).split("|"), T=(window.kcI18n&&window.kcI18n.t)||(x=>x); return T("On a phone the page is too wide ({1} px) and slides sideways. The widest part is {2}.",px,el||"body"); };
 function pageCheck(a){ return new Promise(res=>{ const h=buildPage(a); if(h==null){ res({errors:[],skipped:true}); return; }
   const f=document.createElement("iframe"), id=Math.random().toString(36).slice(2); f.sandbox="allow-scripts"; f.style.cssText="position:fixed;left:-9999px;width:390px;height:700px";
@@ -3406,13 +3452,22 @@ function agentHistory(msgs,budget=26000){
   const out=[]; let used=0;
   for(let i=msgs.length-1;i>=0&&out.length<30;i--){ const m=msgs[i]; let c=String(m.content||"");
     if(msgs.length-1-i>=4){
-      if(m.tool) c=c.length>600?c.slice(0,600)+"\n[older tool result shortened]":c;
+      if(m.tool) c=c.length>600&&!(msgs.length-1-i<8&&c.includes("\n--- "))?c.slice(0,600)+"\n[older tool result shortened]":c;
       else if(m.role==="assistant") c=c.replace(/<(write|append) path="([^"]*)">[\s\S]*?<\/\1>/g,'<$1 path="$2">[saved; read the file to see it]</$1>').slice(0,1500); }
     c=c.slice(0,9000); if(used+c.length>budget&&out.length) break;
     used+=c.length; out.unshift({role:m.role==="assistant"?"assistant":"user",content:c}); }
   const first=msgs.find(m=>m.role==="user"&&!m.tool);
   if(first&&!out.some(o=>o.content===String(first.content).slice(0,9000))) out.unshift({role:"user",content:"(The request) "+String(first.content).slice(0,2000)});
   return out; }
+/* Does this text parse as a script? It is only read, never run. */
+const jsOk=c=>{ try{ new Function(String(c).replace(/^\s*import\b[^;\n]*;?/gm,"").replace(/^\s*export\s+(default\s+)?/gm,"")); return true; }catch(e){ return !(e instanceof SyntaxError); } };
+/* Models sometimes close a file with the end tag of a script or style, or not at all, although the file itself is whole. Put the missing </write> where the file ends. */
+function mendTags(text){ return String(text).replace(/(<(write|append) path="([^"]*)">)([\s\S]*?)(<\/\2>|(?=\n<(?:write|append) path=")|$)/g,(all,open,tag,path,body,end)=>{
+  const shut="</"+tag+">", js=/\.m?js$/i.test(path), css=/\.css$/i.test(path);
+  if(js||css){ const x=body.search(js?/^[ \t]*<\/script>[ \t]*$/m:/^[ \t]*<\/style>[ \t]*$/m); if(x>0&&(css||jsOk(clean(body.slice(0,x),path)))) return open+body.slice(0,x)+shut+body.slice(x).replace(/^[ \t]*<\/(?:script|style)>/,""); }
+  if(end||tag!=="write") return all;
+  if(/\.html?$/i.test(path)){ const y=body.search(/<\/html>/i); return y>0?open+body.slice(0,y+7)+shut+body.slice(y+7):all; }
+  return js&&body.trim().length>40&&jsOk(clean(body,path))?open+body+shut:all; }); }
 /* A <write> the model started but never closed: its answer hit the length limit. */
 function cutWrites(text){ return [...String(text).matchAll(/<write path="([^"]*)">(?![\s\S]*?<\/write>)/g)].map(m=>m[1]); }
 /* What did arrive is kept, up to its last whole rule or line, so nothing already written is lost; the rest is added with <append>. */
@@ -3472,6 +3527,9 @@ function finishPage(a){ const F=a.files; if(a.mode==="plan"||F["index.html"]==nu
   if(!/<meta[^>]+viewport/i.test(h)&&/<head[^>]*>/i.test(h)){ h=h.replace(/<head[^>]*>/i,m=>m+'\n<meta name="viewport" content="width=device-width, initial-scale=1">'); notes.push("made it fit phones"); }
   F["index.html"]=h; const ch=fileChanges(before,F); if(!ch.length) return null;
   return {ch,added,notes}; }
+function finished(a,fp){ const T=(window.kcI18n&&window.kcI18n.t)||(x=>x);
+  a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC finished the page: "+[fp.added&&"added a starter style (style.css) because the page had no styling",...fp.notes].filter(Boolean).join(", ")+".",changes:fp.ch});
+  if(fp.added) a.msgs.push({role:"assistant",content:T("Your page had no styling yet, so I gave it KC's starter style. Ask for any look you want, for example \"dark and gold\" or \"bright and playful\"."),t:Date.now()}); }
 window.kcBaseCss=KC_BASE_CSS; window.kcHasCss=hasCss;
 async function agentSend(txt,proj){
   const a=proj||A(); a.id||=uid(); const inp=$("#aIn"), given=typeof txt==="string", text=(given?txt:inp.value).trim();
@@ -3480,6 +3538,8 @@ async function agentSend(txt,proj){
   if(Object.keys(BUSY).length>=3){ toast("3 Code tasks are already running. Wait for one to finish."); return; }
   if(!given) inp.value=""; await siteWork(); if(BUSY[a.id]){ (a.queue||=[]).push(text); renderAgent(); return; }
   a.msgs.push({role:"user",content:text}); const goal=!!a.goalNext; a.goalNext=false;
+  if(!goal){ const past=a.msgs.slice(0,-1); BUSY[a.id]=new AbortController(); renderAgent(); let lg=null; try{ lg=await logoJob(text,past,!!a.site,BUSY[a.id].signal); }catch(e){} const off=BUSY[a.id].signal.aborted; delete BUSY[a.id];
+    if(lg&&!off){ a.msgs.push({role:"assistant",content:lg.say,logo:lg.logo||undefined,logoWait:lg.wait||undefined,t:Date.now()}); (a.tasks||=[]).push({id:uid(),title:text.slice(0,80),status:lg.wait?"input":"done",at:Date.now()}); save(); renderAgent(); const next=(a.queue||[]).shift(); if(next) agentSend(next,a); return; } }
   /* Websites: KC decides in code what the message asks for (build from this page, redesign, colours, undo, preview, change
      these words) and does it. The AI only supplies words. What is not about a website goes to the code agent below. */
   const T=(window.kcI18n&&window.kcI18n.t)||(x=>x), SW=window.kcSiteWork, job=goal||!SW?null:SW.plan(a,text);
@@ -3516,7 +3576,7 @@ async function agentSend(txt,proj){
           if(ctl.signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true}); ai.content=""; } }
       if(r.text==="[[format]]"){ cancelAnimationFrame(raf); live=null; a.msgs.splice(a.msgs.indexOf(ai),1); if(++wrongTags>2) throw new Error(T("The model could not make this change. Your files are as they were. Say it in other words, or choose another model."));
         a.msgs.push({role:"user",tool:true,content:"Tool results:\nNothing was done: that tool format does not exist here. Write the change as plain text tags: <edit path=\"index.html\"><find>exact text from the file</find><replace>new text</replace></edit>"}); renderAgent(); continue; }
-      cancelAnimationFrame(raf); live=null; ai.content=r.text; ai.model=r.meta&&r.meta.model; addUse(api.reduce((n,m)=>n+m.content.length,0)+r.text.length); renderAgent();
+      cancelAnimationFrame(raf); live=null; if(a.mode!=="plan") r.text=mendTags(r.text); ai.content=r.text; ai.model=r.meta&&r.meta.model; addUse(api.reduce((n,m)=>n+m.content.length,0)+r.text.length); renderAgent();
       const dels=[...r.text.matchAll(/<delete path="([^"]*)"/g)].map(m=>m[1]);
       if(dels.length && S.agentApprove!=="me" && !await approve({tag:"Deletes files",who:"Code",title:`Code wants to delete ${dels.length} file${dels.length>1?"s":""}`,rows:dels.slice(0,5).map(d=>["File",d,""])})){ rejected=true; a.msgs.push({role:"user",tool:true,content:"Tool results:\nThe user rejected the delete. Do not delete files; ask what they want instead."}); break; }
       const before=snapFiles(a.files); const res=await execTools(r.text,a,ctl.signal);
@@ -3529,16 +3589,16 @@ async function agentSend(txt,proj){
       if(!res.n&&!changed&&!pushed&&a.mode==="build"&&Object.keys(a.files).length&&r.text.length>280&&/\b(make|change|add|remove|delete|put|move|replace|fix|update|redesign|build|create|insert|set|use|turn|give)\b/i.test(text)&&!/^\s*(how|what|why|when|where|which|who|is|are|does|do|should)\b/i.test(text)){ pushed=true;
         ai.content=ai.content.slice(0,240).replace(/\s+\S*$/,"")+"…"; a.msgs.push({role:"user",tool:true,content:"Tool results:\nNo file was changed: the answer only described the change. Make it now with <edit> or <write>, then say in one sentence what changed."}); renderAgent(); continue; }
       if(!res.n){
+        /* Files the page forgot to link are joined first: otherwise the check blames the styles and the AI rewrites a file that was fine. */
+        if(changed&&!ctl.signal.aborted){ const fp=finishPage(a); if(fp) finished(a,fp); }
         if(changed && a.mode!=="plan" && S.aCheck!==false && buildPage(a)!=null){ const pc=await pageCheck(a), bad=pc.errors&&pc.errors.length&&!ctl.signal.aborted;
-          if(bad&&checks<2&&step<maxSteps-1){ checks++; a.msgs.push({role:"user",tool:true,check:true,content:"Tool results:\nAutomatic page check found problems:\n"+pc.errors.join("\n")+"\nFix them, then give a short summary."}); renderAgent(); continue; }
+          if(bad&&checks<2&&step<maxSteps-1){ checks++; a.msgs.push({role:"user",tool:true,check:true,content:"Tool results:\nAutomatic page check found problems:\n"+pc.errors.join("\n")+"\nFix them, then give a short summary."+errLines(pc.errors,a)}); renderAgent(); continue; }
           if(bad) ai.content=ai.content.trimEnd()+"\n\n"+T("Still not right: {1}",pc.errors.slice(0,3).join(" ")); }
         break; }
       a.msgs.push({role:"user",tool:true,content:"Tool results:\n"+res.out,changes:ch.length?ch:undefined}); renderAgent();
       let k=0; for(let x=a.msgs.length-1;x>=0;x--){ if(a.msgs[x].changes&&++k>15) delete a.msgs[x].changes; }
     }
-    if(changed&&!ctl.signal.aborted){ const fp=finishPage(a); if(fp){ const T=(window.kcI18n&&window.kcI18n.t)||(x=>x);
-      a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC finished the page: "+[fp.added&&"added a starter style (style.css) because the page had no styling",...fp.notes].filter(Boolean).join(", ")+".",changes:fp.ch});
-      if(fp.added) a.msgs.push({role:"assistant",content:T("Your page had no styling yet, so I gave it KC's starter style. Ask for any look you want, for example \"dark and gold\" or \"bright and playful\"."),t:Date.now()}); } }
+    if(changed&&!ctl.signal.aborted){ const fp=finishPage(a); if(fp) finished(a,fp); }
     const last=[...a.msgs].reverse().find(m=>m.role==="assistant")?.content.replace(/<[^>]+>/g,"").trim()||"";
     task.status=ctl.signal.aborted?"stopped":(rejected||/\?\s*$/.test(last))?"input":"done";
   }catch(e){ task.status=ctl.signal.aborted||e.stopped?"stopped":"failed";
@@ -4077,7 +4137,7 @@ var homeGoal=false;
     /* A website change is one step: "undo" takes all of it back, so there is one line here, not a card for each file. */
     if(m.site) return `<details class="astep"><summary><b>${T2("Files changed: {1}",m.site.length)}</b></summary><pre data-noi18n>${esc(m.site.join("\n"))}</pre></details>`;
     const body=m.content.replace(/^Tool results:\n/,""); let h="";
-    if(m.check) h+=`<details class="astep chk" open><summary>⚠<b>Page check found problems</b></summary><pre>${esc(body.replace(/^Automatic page check found problems:\n/,"").replace(/\nFix them.*$/s,""))}</pre></details>`;
+    if(m.check) h+=`<details class="astep chk" open><summary>⚠<b>Page check found problems</b></summary><pre>${esc(body.replace(/^Automatic page check found problems:\n/,"").replace(/\nFix them[\s\S]*$/,""))}</pre></details>`;
     else body.split("\n\n").forEach(part=>{ const [first,...rest]=part.split("\n"), key=(first.split(/\s|:/)[0]||"").toLowerCase(), ic=ICON[key]||(first.startsWith("---")?"📄":"•");
       const title=first.startsWith("---")?"Read "+first.replace(/-/g,"").trim():first; h+=`<details class="astep"><summary>${ic}<b>${esc(title.slice(0,90))}</b></summary>${rest.length?`<pre>${esc(rest.join("\n").slice(0,4000))}</pre>`:""}</details>`; });
     (m.changes||[]).forEach((c,k)=>{ const d=c.photo?{rows:[["g","Photo"]],add:0,del:0}:c.big?{rows:[["g","Large file: no line view"]],add:0,del:0}:lineDiff(c.before,c.after);
