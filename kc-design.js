@@ -35,7 +35,7 @@ const pic=(n,art)=>`<i class="kd-pic" aria-hidden="true"${art?` data-art="${art}
 const scene=(n,w,words)=>`<div class="kd-scene kd-w-${w}">${words?`<p>${E(words)}</p>`:""}${pic(n)}</div>`;
 document.addEventListener("error",e=>{ const p=e.target.tagName==="IMG"&&e.target.closest(".kd-pic"); if(!p) return; p.classList.add("none"); p.innerHTML=ART[p.dataset.art]||""; },true);
 /* the two "what can KC do" pages are written elsewhere; their cards get the same colours and pictures here */
-const HELP=[["sun","payphone"],["coral","image"],["green","site"],["blue","research"],["pink","file"],["sun","study"],["coral","boombox"],["green","chest"]];
+const HELP=[["sun","postcards"],["coral","image"],["green","site"],["blue","research"],["pink","file"],["sun","study"],["coral","boombox"],["blue","clipboard"],["pink","payphone"],["green","chest"]];
 const CENTRE={model:["blue","laptop"],agents:["sun","megaphone"],files:["pink","file"],code:["green","site"],research:["blue","research"],tasks:["coral","clock"],skills:["sun","chess"],keys:["green","chest"]};
 /* pages with a first line of explanation: that line moves onto the picture. The others get the picture alone. */
 const TOPS={"#fileLibrary .bd":["pink","cabinet"],"#kcResourceCentre .bd":["sun","chess"]};

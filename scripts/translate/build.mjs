@@ -36,7 +36,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const k of quick) if (H[k]) out[k] = H[k];
     for (const k of all) { if (out[k] || raw[k] == null) continue; const [v, why] = check(code, k, raw[k]); if (why) { bad++; no[why.split(" ")[0]] = (no[why.split(" ")[0]] || 0) + 1; if (show) console.log("  " + why + " | " + k + " | " + v); } else out[k] = v; }
     const body = Object.keys(out).map(k => JSON.stringify(k) + ":" + JSON.stringify(out[k])).join(",\n");
-    fs.writeFileSync(path.join(root, "lang", code + ".js"), "/* KC in one more language. The " + Object.keys(H).length + " words people see most were written by hand; the others come from scripts/translate and passed its checks. */\nwindow.kcLang=window.kcLang||{};kcLang." + code + "={\n" + body + "\n};\nif(window.kcI18n)kcI18n.ready(\"" + code + "\");\n");
+    fs.writeFileSync(path.join(root, "lang", code + ".js"), "/* KC in one more language. The " + Object.keys(H).length + " words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */\nwindow.kcLang=window.kcLang||{};kcLang." + code + "={\n" + body + "\n};\nif(window.kcI18n)kcI18n.ready(\"" + code + "\");\n");
     console.log(code, "words", Object.keys(out).length + "/" + all.length, "turned away", bad, JSON.stringify(no));
   }
 }

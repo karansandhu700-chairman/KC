@@ -99,6 +99,7 @@ html:root body button.kd-card{cursor:pointer}
 html:root body button.kd-card:active{filter:brightness(.93)}
 html:root body .kd-card:focus-visible{outline:3px solid var(--kd-text)!important;outline-offset:2px}
 .kd-cards{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+html:root body #helpSheet .kd-card:is(:first-child,:last-child){grid-column:1/-1}
 /* Arabic and Urdu letters join up: never pull them together */
 html[dir=rtl]:root body :is(.hello h1,.kd-ask,.kd-card > b,.kd-scene :is(h2,b,p),#kcActivity h2){letter-spacing:0!important}
 /* one wide card: words on one side, the picture on the other */
@@ -215,6 +216,7 @@ html:root body .msg .btn.filedl[data-dl]:active::before{transform:translateY(-8p
   .kd-cards{gap:10px}
   html:root body :is(#agent .kc-starters,#kcAgents .kd-cards,#helpSheet .lx-bento){grid-template-columns:repeat(3,1fr)}
   html:root body #agent .kc-starters .kd-card:first-of-type{grid-column:span 2}
+  html:root body #helpSheet .kd-card:first-child{grid-column:auto}
   html:root body .kd-card{min-height:176px!important}
   html:root body .kd-card{padding-bottom:112px!important}
   .kd-card > .kd-pic{height:114px}

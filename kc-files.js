@@ -9,7 +9,7 @@
 if(window.kcFiles) return;
 const LIM=60000, MAXROWS=3000;
 const tr=s=>{ try{ return window.kcI18n?window.kcI18n.t(s):s; }catch(_){ return s; } };
-const say=m=>{ try{ toast(tr(m)); }catch(_){} };
+const say=(m,...a)=>{ try{ window.toast(a.length?(window.kcI18n?window.kcI18n.t(m,...a):m.replace(/\{(\d)\}/g,(x,i)=>a[i-1])):tr(m)); }catch(_){} };
 
 /* ---- zip ---- */
 const u16=(d,o)=>d[o]|d[o+1]<<8, u32=(d,o)=>(d[o]|d[o+1]<<8|d[o+2]<<16|d[o+3]<<24)>>>0;
@@ -73,7 +73,7 @@ async function pptxText(file){
 /* ---- voice recordings ---- */
 const AUDIO=/\.(mp3|m4a|wav|ogg|oga|opus|webm|aac|flac|amr|3gp)$/i;
 async function audioText(file){
-  say("Listening to "+file.name+"…");
+  say("Listening to {1}…",file.name);
   return await transcribe(file, (file.name.split(".").pop()||"m4a").toLowerCase());
 }
 
@@ -94,13 +94,13 @@ window.addFiles=async function(files){
   for(const f of Array.from(files||[])){
     const ext=(f.name.split(".").pop()||"").toLowerCase();
     try{
-      if(/^(xlsx|xlsm)$/.test(ext)){ say("Reading "+f.name+"…"); const t=await xlsxText(f); if(!t.replace(/---[^\n]*---/g,"").trim()) throw new Error("the sheets are empty"); pendingAtt.push({kind:"doc",name:f.name,text:cap(t)}); }
-      else if(ext==="pptx"){ say("Reading "+f.name+"…"); const t=await pptxText(f); if(!t.replace(/---[^\n]*---/g,"").trim()) throw new Error("the slides have no text (pictures only?)"); pendingAtt.push({kind:"doc",name:f.name,text:cap(t)}); }
-      else if(AUDIO.test(f.name)||/^audio\//.test(f.type)){ const t=await audioText(f); if(!t.trim()) throw new Error("no speech heard"); pendingAtt.push({kind:"doc",name:f.name,text:cap("Transcript of the voice recording:\n"+t)}); }
-      else if(OLD[ext]){ say(`${f.name} is an old ${OLD[ext]} format. Save it as .${ext}x and send it again.`); }
-      else if(!f.type.startsWith("image/") && !/\.(pdf|docx)$/i.test(f.name) && await looksBinary(f)){ say(`KC can't read ${f.name} yet. Send it as PDF, Word, Excel, PowerPoint, text or a photo.`); }
+      if(/^(xlsx|xlsm)$/.test(ext)){ say("Reading {1}…",f.name); const t=await xlsxText(f); if(!t.replace(/---[^\n]*---/g,"").trim()) throw new Error("The sheets are empty."); pendingAtt.push({kind:"doc",name:f.name,text:cap(t)}); }
+      else if(ext==="pptx"){ say("Reading {1}…",f.name); const t=await pptxText(f); if(!t.replace(/---[^\n]*---/g,"").trim()) throw new Error("The slides have no text, only pictures."); pendingAtt.push({kind:"doc",name:f.name,text:cap(t)}); }
+      else if(AUDIO.test(f.name)||/^audio\//.test(f.type)){ const t=await audioText(f); if(!t.trim()) throw new Error("No speech heard."); pendingAtt.push({kind:"doc",name:f.name,text:cap("Transcript of the voice recording:\n"+t)}); }
+      else if(OLD[ext]){ say("{1} is an old {2} file. Save it as .{3} and send it again.",f.name,OLD[ext],ext+"x"); }
+      else if(!f.type.startsWith("image/") && !/\.(pdf|docx)$/i.test(f.name) && await looksBinary(f)){ say("KC can't read {1} yet. Send it as PDF, Word, Excel, PowerPoint, text or a photo.",f.name); }
       else rest.push(f);
-    }catch(e){ say(e.plain?e.message:`Couldn't read ${f.name}: ${e.message}`); }
+    }catch(e){ if(e.plain) say(e.message); else say("Couldn't read {1}",f.name+": "+tr(e.message)); }
   }
   if(rest.length) return orig(rest);
   try{ renderPending(); updateSend(); }catch(_){}

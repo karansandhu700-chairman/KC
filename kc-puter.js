@@ -159,7 +159,7 @@ document.addEventListener("click",async ev=>{
   ev.preventDefault(); ev.stopPropagation();
   if(!(window.puter&&window.puter.auth)){
     b.disabled=true; const t=b.textContent; b.textContent=tr("Getting ready…");
-    try{ await load(); b.textContent=tr("Tap again to sign in"); }catch(_){ b.textContent=t; say("Puter couldn't be reached. Check your internet and try again."); }
+    try{ await load(); b.textContent=tr("Tap again to sign in"); }catch(_){ b.textContent=t; say("Couldn't reach Puter. Check your internet and try again."); }
     b.disabled=false; return;
   }
   try{ if(!signedIn()) await puter.auth.signIn(); }catch(_){ say("Puter sign-in was closed."); return; }

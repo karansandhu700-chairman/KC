@@ -8,11 +8,11 @@
 "use strict";
 if(window.kcI18n) return;
 
-/* The first fifteen were written and read by people. The others: the words seen most were written by hand, the longer
-   texts by a translation program (scripts/translate), which the picker says openly. */
+/* All of it was written by AI and no person has checked every word, which the picker says openly. The first fifteen were
+   written text by text; for the others that is true of the words seen most, and the longer texts come from scripts/translate. */
 const LANGS={en:"English",ar:"العربية",es:"Español",hi:"हिन्दी",fr:"Français",pt:"Português",de:"Deutsch",id:"Bahasa Indonesia",tr:"Türkçe",ru:"Русский",ur:"اردو",pa:"ਪੰਜਾਬੀ",bn:"বাংলা",zh:"简体中文",ja:"日本語",
 zht:"繁體中文",ko:"한국어",it:"Italiano",vi:"Tiếng Việt",th:"ไทย",fa:"فارسی",pl:"Polski",nl:"Nederlands",uk:"Українська",sw:"Kiswahili",fil:"Filipino",ta:"தமிழ்",te:"తెలుగు",mr:"मराठी",gu:"ગુજરાતી",kn:"ಕನ್ನಡ",ml:"മലയാളം",ro:"Română",hu:"Magyar",el:"Ελληνικά",cs:"Čeština",he:"עברית",sv:"Svenska",da:"Dansk",no:"Norsk",fi:"Suomi",bg:"Български",sr:"Српски",hr:"Hrvatski",sk:"Slovenčina",sl:"Slovenščina",lt:"Lietuvių",lv:"Latviešu",et:"Eesti",ca:"Català",is:"Íslenska",zu:"isiZulu",ms:"Bahasa Melayu",ne:"नेपाली",az:"Azərbaycanca",kk:"Қазақша",uz:"O‘zbekcha",af:"Afrikaans",sq:"Shqip",am:"አማርኛ",ha:"Hausa",so:"Soomaali",my:"မြန်မာ",km:"ខ្មែរ",si:"සිංහල",yo:"Yorùbá",ka:"ქართული",hy:"Հայերեն",mn:"Монгол",lo:"ລາວ",ig:"Igbo",xh:"isiXhosa",be:"Беларуская",mk:"Македонски",bs:"Bosanski",gl:"Galego"};
-const OWN=15; /* how many of them people wrote */
+const OWN=15; /* the languages that are complete: every text, written one by one */
 const RTL={ar:true,ur:true,fa:true,he:true};
 /* What voice typing listens for in each screen language. */
 const SPEECH={en:"en-US",ar:"ar-SA",es:"es-ES",hi:"hi-IN",fr:"fr-FR",pt:"pt-BR",de:"de-DE",id:"id-ID",tr:"tr-TR",ru:"ru-RU",ur:"ur-PK",pa:"pa-IN",bn:"bn-IN",zh:"zh-CN",ja:"ja-JP",
@@ -188,7 +188,7 @@ function rows(q){
 }
 function fill(){ const l=box.querySelector(".kl-list"), h=rows(box.querySelector("input").value); l.innerHTML=h; l.hidden=!h; box.querySelector(".kl-none").classList.toggle("on",!h); }
 function draw(){
-  const auto=Object.keys(LANGS).indexOf(lang)>=OWN, tell=auto&&typeof window.kcReportWord==="function";
+  const auto=lang!=="en", tell=auto&&typeof window.kcReportWord==="function";
   box.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-label="${t("Choose your language")}"><div class="hd"><b>${t("Choose your language")}</b><button type="button" class="iconbtn" data-x aria-label="${t("Close")}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`+
     `<div class="kl-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${t("Search languages")}" aria-label="${t("Search languages")}"></div>`+
     `<div class="kl-bd">${auto?`<p class="kl-auto">${t("A computer translated most of these texts. If a word is wrong, please tell us.")}${tell?` <button type="button" data-word>${t("Report a wrong word")}</button>`:""}</p>`:""}<div class="kl-list" role="listbox" aria-label="${t("Language")}"></div>`+

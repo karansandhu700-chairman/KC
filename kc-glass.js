@@ -21,10 +21,13 @@ function greeting(){ const h=new Date().getHours(), n=firstName();
 function startQuick(k){
   const inp=document.getElementById("input");
   if(k==="site"){ const b=document.getElementById("agentBtn"); if(b) b.click(); return; }
-  const pre={file:tr("Make a PDF: "),image:tr("Create an image of "),research:"/research ",study:"/study ",check:tr("Is this a scam?")+" ",letter:tr("Explain this letter and tell me what to do:")+" "}[k];
+  if(k==="voice"){ const b=document.getElementById("voiceBtn"); if(b) b.click(); return; }
+  const pre={file:tr("Make a PDF: "),image:tr("Create an image of "),research:"/research ",study:"/study ",check:tr("Is this a scam?")+" ",letter:tr("Explain this letter and tell me what to do:")+" ",form:tr("Help me fill in this form")+": "}[k]||"";
   if(inp){ inp.value=pre; inp.dispatchEvent(new Event("input",{bubbles:true})); inp.focus(); try{ inp.setSelectionRange(pre.length,pre.length); }catch(_){}
-    if((k==="check"||k==="letter")&&window.toast) toast(tr(k==="check"?"Paste the message, or add a photo of it with +":"Add a photo of the letter with +, or paste its words")); }
+    const how={check:"Paste the message, or add a photo of it with +",letter:"Add a photo of the letter with +, or paste its words",form:"Add a photo of the form with +, or paste its words"}[k]; if(how&&window.toast) toast(tr(how)); }
 }
+/* "What can KC do?": every tile starts the thing it names */
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#helpSheet [data-kcq]"); if(!b) return; document.getElementById("helpSheet").classList.remove("show"); startQuick(b.dataset.kcq); });
 function home(){
   const e=document.querySelector("#thread .empty"); if(!e) return;
   /* The greeting is written once per home screen; re-greet when the screen language changes. */

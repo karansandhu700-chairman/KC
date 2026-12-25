@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written by hand; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.so={
 "New chat":"Sheeko cusub",
 "Search chats":"Raadi sheekooyinka",
