@@ -250,7 +250,8 @@ html:root body .msg .b{text-align:start}
 html:root body .b pre{direction:ltr;text-align:left}
 /* code always sits on graphite: its colours are made for a dark ground */
 html[data-light]:root body .b pre{background:#17191e;border-color:#17191e;color:#f1ebdd}html[data-light]:root body .b pre .ph{color:#a9a392;border-color:#2e3138;background:#1c1f25}html[data-light]:root body .b pre :is(.ph button,.cp){color:#f1ebdd}
-html:root body .msg .acts button{width:40px;height:40px;padding:0!important;display:grid;place-items:center;border-radius:999px!important}
+html:root body .msg .acts{flex-wrap:nowrap} /* ten icons share one line on a small phone */
+html:root body .msg .acts button{flex:0 1 40px;min-width:0;width:40px;height:40px;padding:0!important;display:grid;place-items:center;border-radius:999px!important}
 html:root body .msg .acts{gap:0;margin-inline-start:-11px}
 html:root body .msg .acts svg{width:18px;height:18px}
 html:root body .msg .acts button[data-star].on svg{fill:currentColor}

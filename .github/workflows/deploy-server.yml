@@ -37,6 +37,7 @@ jobs:
           node server/cloudflare/stripe-test.mjs | tee -a /tmp/t.txt
           node server/cloudflare/native-test.mjs | tee -a /tmp/t.txt
           node server/cloudflare/security-test.mjs | tee -a /tmp/t.txt
+          node server/cloudflare/login-test.mjs | tee -a /tmp/t.txt
           node server/cloudflare/store-test.mjs | tee -a /tmp/t.txt
           node server/cloudflare/hear-test.mjs | tee -a /tmp/t.txt
           node server/cloudflare/fresh-test.mjs | tee -a /tmp/t.txt

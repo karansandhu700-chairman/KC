@@ -18,6 +18,7 @@
      RC_WEBHOOK_AUTH  optional secret: the Authorization value set on RevenueCat's webhook. Switches on App Store / Google Play purchases
      OWNER_SIGNUP     optional plain text "on": lets OWNER_EMAIL create its password account. Needed once on a brand-new
                       server; leave it off afterwards, because sign-up does not prove who owns an email address
+     The GitHub button needs nothing here: the owner switches it on inside KC (Account, Sign-in buttons), and so is the Google ID
      PHOTOS           optional R2 bucket binding (S3-compatible storage) for photos taken in the phone app */
 
 const SESSION_DAYS = 90;
@@ -35,10 +36,10 @@ async function ipLimit(req, env) {
   const row = await env.DB.prepare("INSERT INTO rate_limits(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n").bind(key, hour).first();
   if (row && row.n > AUTH_LIMIT) throw new Error("Too many requests. Try again in a few minutes.");
 }
-const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode"]);
+const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "8c9127c48b95";
+const KC_VERSION = "63d1ac1f5d16";
 export default {
   /* once a day (wrangler.toml): are KC's AI models still there, and is there a newer one that passes the exam? */
   async scheduled(ev, env, ctx) { ctx.waitUntil(upkeep(env)); },
@@ -51,7 +52,8 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/photo/")) return servePhoto(req, env, cors);
     if (req.method === "GET" && new URL(req.url).pathname === "/fresh") return freshFeed(env, ctx, cors);
-    if (req.method === "GET") return out({ ok: true, service: "kc-accounts", version: KC_VERSION, backupAI: !!env.AI, images: !!env.AI, voice: !!env.AI, photos: !!env.PHOTOS });
+    if (req.method === "GET" && new URL(req.url).pathname.startsWith("/auth/github")) return githubAuth(req, env, allowed);
+    if (req.method === "GET") return out({ ok: true, service: "kc-accounts", version: KC_VERSION, backupAI: !!env.AI, images: !!env.AI, voice: !!env.AI, photos: !!env.PHOTOS, logins: await loginsOn(env) });
     /* Stripe webhook: raw body, not JSON, verified by signature */
     const url = new URL(req.url);
     if (req.method === "POST" && url.pathname === "/stripe-webhook") {
@@ -146,7 +148,7 @@ const ACTIONS = {
        signs in with Google or Apple, and never create the owner's account (unless the owner switched OWNER_SIGNUP on). */
     const taken = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM passwords WHERE email=?1) AS pw, (SELECT signin FROM users WHERE email=?1) AS how").bind(email).first();
     if (taken?.pw || (isOwner(env, email) && env.OWNER_SIGNUP !== "on")) throw new Error("That email already has a KC account. Sign in instead.");
-    if (taken?.how) throw new Error("That email already has a KC account. Sign in with " + (/^(Google|Apple)$/.test(taken.how) ? taken.how : "the way you used before") + " instead.");
+    if (taken?.how) throw new Error("That email already has a KC account. Sign in with " + (/^(Google|Apple|GitHub)$/.test(taken.how) ? taken.how : "the way you used before") + " instead.");
     const code = recoveryCode(), salt = randHex(16);
     await env.DB.prepare("INSERT INTO passwords(email,salt,hash,rec_hash,fails,locked_until,created_at) VALUES(?,?,?,?,0,0,?)")
       .bind(email, salt, await pwHash(env, pw, salt), await sha("rec:" + email + ":" + normCode(code) + ":" + env.SECRET), Date.now()).run();
@@ -183,6 +185,7 @@ const ACTIONS = {
     await env.DB.prepare("UPDATE passwords SET salt=?, hash=?, rec_hash=?, fails=0, locked_until=0 WHERE email=?")
       .bind(salt, await pwHash(env, pw, salt), await sha("rec:" + email + ":" + normCode(code) + ":" + env.SECRET), email).run();
     await endSessions(env, await sha("user:" + email));
+    await dropPasskeys(env, email); /* whoever had the account before keeps no way in */
     const out = await signedIn(env, email, "", "Password", q);
     out.recovery = code;
     return out;
@@ -203,7 +206,7 @@ const ACTIONS = {
     const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(q.idToken));
     if (!r.ok) throw new Error("Google sign-in failed. Try again.");
     const t = await r.json();
-    const auds = String(env.GOOGLE_CLIENT_ID || "").split(",").map(s => s.trim()).filter(Boolean);
+    const auds = String(env.GOOGLE_CLIENT_ID || "").split(",").concat((await loginConf(env)).google || "").map(s => s.trim()).filter(Boolean);
     if (!auds.includes(t.aud)) throw new Error("Google sign-in is not set up for this app.");
     if (String(t.email_verified) !== "true") throw new Error("That Google email is not verified.");
     if (Number(t.exp || 0) * 1000 < Date.now()) throw new Error("Google sign-in expired. Try again.");
@@ -219,6 +222,70 @@ const ACTIONS = {
     if (t.email_verified === false || t.email_verified === "false") throw new Error("That Apple email is not verified.");
     await provedEmail(env, cleanEmail(t.email));
     return signedIn(env, cleanEmail(t.email), String(q.name || "").slice(0, 80), "Apple", q);
+  },
+  /* Passkeys: the phone's own fingerprint, face or screen lock signs a question from the server. No password, no other company,
+     nothing for the owner to set up. The phone keeps the private key; the server keeps only the public one. */
+  async passStart(q, env) { return { ok: true, challenge: await askOnce(env) }; },
+  async passAdd(q, env) {
+    const u = await session(env, q.session), host = await checkAsk(env, q.client, "webauthn.create");
+    await checkDevice(q.auth, host);
+    const id = String(q.id || ""), alg = Number(q.alg);
+    if (!/^[\w-]{16,1400}$/.test(id) || ![-7, -257].includes(alg)) throw new Error("This phone's lock can't be used for signing in.");
+    await passKey(String(q.key || ""), alg); /* must be a real public key */
+    await passTable(env);
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM passkeys WHERE email=?").bind(u.email).first();
+    if (n.n >= 10) throw new Error("You already have 10 devices. Remove one first.");
+    await env.DB.prepare("INSERT INTO passkeys(id,email,pub,alg,host,device,counter,created_at) VALUES(?,?,?,?,?,?,0,?) ON CONFLICT(id) DO NOTHING")
+      .bind(id, u.email, String(q.key), alg, host, String(q.device || "").replace(/[^\p{L}\p{N} .()-]/gu, "").slice(0, 40), Date.now()).run();
+    return { ok: true };
+  },
+  async passIn(q, env) {
+    const wrong = "That fingerprint or face isn't linked to a KC account. Sign in another way first.";
+    const host = await checkAsk(env, q.client, "webauthn.get"); await passTable(env);
+    const row = await env.DB.prepare("SELECT * FROM passkeys WHERE id=?").bind(String(q.id || "")).first();
+    if (!row || row.host !== host) throw new Error(wrong);
+    const auth = await checkDevice(q.auth, host), count = new DataView(auth.buffer, auth.byteOffset).getUint32(33);
+    const said = new Uint8Array([...auth, ...new Uint8Array(await crypto.subtle.digest("SHA-256", unb64url(String(q.client))))]);
+    const key = await passKey(row.pub, row.alg), sig = unb64url(String(q.sig || ""));
+    const fine = row.alg === -7 ? await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, rawSig(sig), said) : await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sig, said);
+    if (!fine) throw new Error(wrong);
+    if (count && count <= row.counter) throw new Error(wrong); /* an older copy of the key */
+    await env.DB.prepare("UPDATE passkeys SET counter=?, used_at=? WHERE id=?").bind(count, Date.now(), row.id).run();
+    return signedIn(env, row.email, "", "Passkey", q);
+  },
+  async passList(q, env) {
+    const u = await session(env, q.session); await passTable(env);
+    const { results } = await env.DB.prepare("SELECT id,device,created_at,used_at FROM passkeys WHERE email=? ORDER BY created_at DESC").bind(u.email).all();
+    return { ok: true, keys: results };
+  },
+  async passDrop(q, env) {
+    const u = await session(env, q.session); await passTable(env);
+    await env.DB.prepare("DELETE FROM passkeys WHERE id=? AND email=?").bind(String(q.id || ""), u.email).run();
+    return { ok: true };
+  },
+  /* The way back from GitHub: the app swaps the one-time ticket from the address bar for a session. Only the browser that
+     started the sign-in knows the secret behind it, so a copied link signs nobody in. */
+  async ticket(q, env) {
+    await onceTable(env);
+    const row = await env.DB.prepare("DELETE FROM once WHERE k=? RETURNING v,at").bind(await sha("ticket:" + String(q.ticket || ""))).first();
+    const old = "This sign-in has expired. Try again.";
+    if (!row || Date.now() - row.at > 5 * 60e3) throw new Error(old);
+    const t = JSON.parse(row.v); if (t.h !== await sha("mine:" + String(q.mine || ""))) throw new Error(old);
+    await provedEmail(env, t.email);
+    return signedIn(env, t.email, t.name, t.how, q);
+  },
+  /* Owner only: which sign-in buttons are on, and switching them on without touching code or Cloudflare. */
+  async loginSetup(q, env) {
+    const u = await session(env, q.session); if (!isOwner(env, u.email)) throw new Error("Only the owner can do this.");
+    const c = await loginConf(env, true), save = async (k, v) => { await stateTable(env); await env.DB.prepare("INSERT INTO kc_state(k,v,at) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at").bind(k, v, Date.now()).run(); };
+    if (q.google !== undefined) {
+      const id = String(q.google).trim();
+      if (id && !/^[\w-]{10,90}\.apps\.googleusercontent\.com$/.test(id)) throw new Error("That isn't a Google client ID. It ends in .apps.googleusercontent.com");
+      await save("login-google", id); c.google = id;
+    }
+    if (q.off === "github") { await env.DB.prepare("DELETE FROM kc_state WHERE k='login-github'").run(); c.github = null; }
+    loginMem = null;
+    return { ok: true, google: c.google || String(env.GOOGLE_CLIENT_ID || ""), github: !!c.github, state: await signedNote(env, { do: "make", o: String(q.origin || "") }, 60 * 60e3) };
   },
   /* Push notifications: the phone app sends its Expo push token for the signed-in account. */
   async pushRegister(q, env) {
@@ -336,6 +403,7 @@ const ACTIONS = {
     await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run();
     await env.DB.batch([env.DB.prepare("DELETE FROM sync WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(u.email),
       env.DB.prepare("DELETE FROM licences WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM ai_usage WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM codes WHERE email=?").bind(u.email)]);
+    await dropPasskeys(env, u.email);
     await endSessions(env, u.id, true);
     try { await pushTable(env); await env.DB.prepare("DELETE FROM push_tokens WHERE user_id=?").bind(u.id).run(); } catch (_) {}
     if (env.PHOTOS) { let cur; do { const l = await env.PHOTOS.list({ prefix: "u/" + u.id + "/", cursor: cur }); if (l.objects.length) await env.PHOTOS.delete(l.objects.map(o => o.key)); cur = l.truncated ? l.cursor : null; } while (cur); }
@@ -572,7 +640,102 @@ async function provedEmail(env, email) {
     await endSessions(env, id);
     steps.push(env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(email));
   }
+  await dropPasskeys(env, email); /* added before anyone proved the email was theirs */
   await env.DB.batch(steps);
+}
+/* ---------- signing in without a password ---------- */
+async function passTable(env) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS passkeys (id TEXT PRIMARY KEY, email TEXT NOT NULL, pub TEXT NOT NULL, alg INTEGER NOT NULL, host TEXT NOT NULL, device TEXT, counter INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, used_at INTEGER)").run(); }
+async function dropPasskeys(env, email) { await passTable(env); await env.DB.prepare("DELETE FROM passkeys WHERE email=?").bind(email).run(); }
+async function onceTable(env) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS once (k TEXT PRIMARY KEY, v TEXT, at INTEGER NOT NULL)").run(); if (Math.random() < 0.05) await env.DB.prepare("DELETE FROM once WHERE at<?").bind(Date.now() - 3600e3).run(); }
+async function stateTable(env) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS kc_state (k TEXT PRIMARY KEY, v TEXT, at INTEGER)").run(); }
+/* A short signed note: what it is for and until when. Nothing is stored, and nobody else can write one. */
+async function signedNote(env, o, ms) { const b = b64url(enc.encode(JSON.stringify({ ...o, r: randHex(12), x: Date.now() + ms }))); return b + "." + await hmac(env.SECRET, "note:" + b); }
+async function readNote(env, s) {
+  const [b, sig] = String(s || "").split("."), old = "This took too long. Try again.";
+  if (!b || !sig || sig !== await hmac(env.SECRET, "note:" + b)) throw new Error(old);
+  const o = JSON.parse(new TextDecoder().decode(unb64url(b))); if (o.x < Date.now()) throw new Error(old); return o;
+}
+const askOnce = env => signedNote(env, { do: "ask" }, 5 * 60e3);
+/* What the phone signed: our own question, used once, asked on one of KC's own addresses. Returns that address. */
+async function checkAsk(env, client, type) {
+  let c; try { c = JSON.parse(new TextDecoder().decode(unb64url(String(client || "")))); } catch { throw new Error("This took too long. Try again."); }
+  const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
+  if (c.type !== type || c.crossOrigin === true || !allowed.includes(c.origin)) throw new Error("This site may not use KC accounts.");
+  const ask = new TextDecoder().decode(unb64url(String(c.challenge || ""))), o = await readNote(env, ask);
+  if (o.do !== "ask") throw new Error("This took too long. Try again.");
+  await onceTable(env);
+  if (!await env.DB.prepare("INSERT INTO once(k,v,at) VALUES(?,'',?) ON CONFLICT(k) DO NOTHING RETURNING k").bind(await sha("ask:" + o.r), Date.now()).first()) throw new Error("This took too long. Try again.");
+  return new URL(c.origin).hostname;
+}
+/* The phone's own statement: made for this address, with the owner of the phone present (1) and checked by finger, face or PIN (4). */
+async function checkDevice(auth, host) {
+  const a = unb64url(String(auth || "")), want = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(host)));
+  if (a.length < 37 || want.some((v, i) => a[i] !== v) || (a[32] & 5) !== 5) throw new Error("Your phone didn't confirm it was you. Try again.");
+  return a;
+}
+const passKey = (spki, alg) => crypto.subtle.importKey("spki", unb64url(spki), alg === -7 ? { name: "ECDSA", namedCurve: "P-256" } : { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+/* Phones write an ES256 signature as DER (two numbers with lengths); WebCrypto wants the two numbers side by side, 32 bytes each. */
+function rawSig(der) {
+  const out = new Uint8Array(64); let at = der[1] & 128 ? 2 + (der[1] & 127) : 2;
+  for (const end of [32, 64]) { const n = der[at + 1]; let v = der.slice(at + 2, at + 2 + n); at += 2 + n; while (v.length > 32) v = v.slice(1); out.set(v, end - v.length); }
+  return out;
+}
+/* Sign-in keys the owner switched on from inside KC. The GitHub secret is locked with the server's own SECRET before it is stored. */
+let loginMem = null;
+const lockKey = async env => crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", enc.encode("logins:" + env.SECRET)), "AES-GCM", false, ["encrypt", "decrypt"]);
+async function lock(env, text) { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64url(iv) + "." + b64url(new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await lockKey(env), enc.encode(text)))); }
+async function unlock(env, s) { const [iv, b] = String(s).split("."); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64url(iv) }, await lockKey(env), unb64url(b))); }
+async function loginConf(env, now) {
+  if (loginMem && !now && Date.now() - loginMem.at < 60e3 && loginMem.db === env.DB) return loginMem.v;
+  const v = { google: "", github: null };
+  try {
+    const { results } = await env.DB.prepare("SELECT k,v FROM kc_state WHERE k IN ('login-google','login-github')").all();
+    for (const r of results) { if (r.k === "login-google") v.google = r.v || ""; else if (r.v) { const g = JSON.parse(r.v); v.github = { id: g.id, secret: await unlock(env, g.secret), page: g.page }; } }
+  } catch (_) { /* no table yet: nothing is switched on */ }
+  loginMem = { at: Date.now(), v, db: env.DB }; return v;
+}
+async function loginsOn(env) { const c = await loginConf(env); return { google: (c.google || String(env.GOOGLE_CLIENT_ID || "")).split(",")[0].trim(), github: !!c.github }; }
+/* GitHub sign-in.
+   /auth/github        the person leaves for GitHub
+   /auth/github/done   GitHub sends them back: read their verified email, hand the app a one-time ticket
+   /auth/github/made   once, for the owner: GitHub made KC's sign-in there and tells this server its keys */
+async function githubAuth(req, env, allowed) {
+  const u = new URL(req.url), me = u.origin, step = u.pathname.slice(12).replace(/\/$/, ""), gh = { Accept: "application/json", "User-Agent": "KC-sign-in" };
+  const home = o => { const b = allowed.includes(o) ? o : allowed[0]; return b.replace(/\/$/, "") + (/github\.io$/.test(b) ? "/KC/" : "/"); };
+  const go = to => new Response(null, { status: 302, headers: { Location: to, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+  let note = {};
+  try {
+    if (!step) {
+      const g = (await loginConf(env)).github, h = u.searchParams.get("h") || "", o = u.searchParams.get("o") || "";
+      if (!g || !allowed.includes(o) || !/^[0-9a-f]{32}$/.test(h)) return go(home(o) + "#kcin=off");
+      return go("https://github.com/login/oauth/authorize?" + new URLSearchParams({ client_id: g.id, redirect_uri: me + "/auth/github/done", state: await signedNote(env, { do: "github", o, h }, 15 * 60e3) }));
+    }
+    note = await readNote(env, u.searchParams.get("state"));
+    const code = u.searchParams.get("code") || "";
+    if (step === "/made" && note.do === "make") {
+      if (!/^[\w-]{10,120}$/.test(code)) return go(home(note.o) + "#kcmade=no");
+      const r = await fetch("https://api.github.com/app-manifests/" + code + "/conversions", { method: "POST", headers: gh }), j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.client_id || !j.client_secret) return go(home(note.o) + "#kcmade=no");
+      await stateTable(env);
+      await env.DB.prepare("INSERT INTO kc_state(k,v,at) VALUES('login-github',?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at").bind(JSON.stringify({ id: j.client_id, secret: await lock(env, j.client_secret), page: String(j.html_url || "") }), Date.now()).run();
+      loginMem = null;
+      return go(home(note.o) + "#kcmade=github");
+    }
+    if (step === "/done" && note.do === "github") {
+      const g = (await loginConf(env)).github;
+      if (!code || !g) return go(home(note.o) + "#kcin=" + (g ? "no" : "off")); /* pressed Cancel at GitHub */
+      const t = await (await fetch("https://github.com/login/oauth/access_token", { method: "POST", headers: { ...gh, "Content-Type": "application/json" }, body: JSON.stringify({ client_id: g.id, client_secret: g.secret, code, redirect_uri: me + "/auth/github/done" }) })).json();
+      if (!t.access_token) return go(home(note.o) + "#kcin=no");
+      const ask = p => fetch("https://api.github.com" + p, { headers: { ...gh, Authorization: "Bearer " + t.access_token } }).then(r => r.ok ? r.json() : null);
+      const [mails, who] = await Promise.all([ask("/user/emails"), ask("/user")]);
+      const list = (Array.isArray(mails) ? mails : []).filter(m => m.verified && !/@users\.noreply\.github\.com$/i.test(m.email)), mail = list.find(m => m.primary) || list[0];
+      if (!mail) return go(home(note.o) + "#kcin=mail");
+      const ticket = randHex(32); await onceTable(env);
+      await env.DB.prepare("INSERT INTO once(k,v,at) VALUES(?,?,?)").bind(await sha("ticket:" + ticket), JSON.stringify({ email: cleanEmail(mail.email), name: String((who && (who.name || who.login)) || "").slice(0, 80), how: "GitHub", h: note.h }), Date.now()).run();
+      return go(home(note.o) + "#kcin=" + ticket);
+    }
+  } catch (_) { /* an old or changed link */ }
+  return go(home(note.o) + (step === "/made" ? "#kcmade=no" : "#kcin=no"));
 }
 const isOwner = (env, e) => !!e && e === String(env.OWNER_EMAIL || "").trim().toLowerCase();
 function cleanEmail(e) {

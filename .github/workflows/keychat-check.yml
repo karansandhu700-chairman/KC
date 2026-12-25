@@ -58,6 +58,8 @@ jobs:
         run: node .github/voice-check.cjs
       - name: Ideas, the design gallery and the weekly list
         run: node .github/styles-check.cjs
+      - name: Signing in (fingerprint, GitHub, the owner's setup)
+        run: BASE=http://localhost:8765/ node .github/login-check.cjs
   buttons:
     name: Press every button
     runs-on: ubuntu-24.04
