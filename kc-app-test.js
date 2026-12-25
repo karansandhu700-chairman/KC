@@ -8,7 +8,7 @@
 if(window.kcAppTest) return;
 /* This function runs inside the frame. */
 function tester(id,wideSrc,use){
-  var W=window, D=document, E=[], acts=0, tap="", dead={}, low=[], reload=[], tapped=[], dark="";
+  var W=window, D=document, E=[], acts=0, tap="", dead={}, low=[], reload=[], tapped=[], blank=[], shown=[], dark="";
   function bump(){ acts++; }
   function say(m,line){ if(/ResizeObserver loop/.test(m)) return; var x=(tap?"Tapping \""+tap+"\": ":"")+m+(line?" @@"+line:""); if(E.indexOf(x)<0) E.push(x); }
   W.addEventListener("error",function(e){ var t=e.target,u=t&&t.getAttribute&&(t.getAttribute("src")||t.getAttribute("href"))||""; if(!e.message&&(t&&t.tagName==="LINK"&&/^(https?:)?\/\//.test(u)||!/^(https?:|data:|blob:|\/\/)/.test(u))) return; var at=e.lineno; if(/^https?:/.test(e.filename||"")){ var q=/about:srcdoc:(\d+)/.exec(e.error&&e.error.stack||""); at=q?+q[1]:0; }   /* inside a library: the line of the page that called it */
@@ -51,18 +51,26 @@ function tester(id,wideSrc,use){
       while(p&&p.nodeType===1){ var s=getComputedStyle(p), g=rgb(s.backgroundColor); if(+s.opacity<.95||s.filter!=="none"||s.position==="fixed"&&p!==x) return; if(g&&g[3]>.95){ b=g; break; } if(g&&g[3]>0) return; p=p.parentNode; } if(!b) b=[255,255,255];
       var l1=lum(f), l2=lum(b), k=(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05), t=own.nodeValue.replace(/\s+/g," ").trim().slice(0,40); if(k<1.75&&!low.some(function(q){ return q[0]===t; })) low.push([t,dark]); }); }
   function finish(){ tap=""; var t=(D.body&&D.body.innerText||"").trim(); var F=new Function(wideSrc+";return kcWide()"), w=""; try{ w=F(); }catch(_){}
-    parent.postMessage({id:id,errors:E.slice(0,8),text:first||t.slice(0,300),wide:w,dead:Object.keys(dead).filter(function(k){ return dead[k]>1; }).slice(0,4),low:low.slice(0,2),reload:reload.slice(0,2),tapped:tapped.slice(0,12)},"*"); }
+    parent.postMessage({id:id,errors:E.slice(0,8),text:first||t.slice(0,300),wide:w,dead:Object.keys(dead).filter(function(k){ return dead[k]>1; }).slice(0,4),low:low.slice(0,2),reload:reload.slice(0,2),tapped:tapped.slice(0,18),blank:blank.slice(0,2),unseen:full?unseen():[]},"*"); }
+  /* a form or a pop-up that no button ever brought up */
+  var full=false; function look(){ [].forEach.call(D.querySelectorAll("form,dialog"),function(f){ if(shown.indexOf(f.id||f)<0&&seen(f)) shown.push(f.id||f); }); }
+  function unseen(){ var o=[]; [].forEach.call(D.querySelectorAll("form,dialog"),function(f){ if(shown.indexOf(f.id||f)>=0||f.querySelector("form")||!f.querySelector("input,select,textarea")) return; o.push(((f.querySelector("h1,h2,h3,legend,label,button")||f).textContent||f.id).replace(/\s+/g," ").trim().slice(0,30)); }); return o.slice(0,2); }
+  /* a button with nothing on it: no words, no picture, no sign */
+  function bare(b){ if(/\S/.test(b.innerText||b.value||"")||b.querySelector("svg *,img,canvas,i,span[class]")) return; var ok=[null,"::before","::after"].some(function(q){ var c=getComputedStyle(b,q); return c.backgroundImage!=="none"||c.maskImage&&c.maskImage!=="none"||q&&c.content!=="none"&&c.content!=="normal"&&(c.content!=='""'||c.clipPath!=="none"||parseFloat(c.borderTopWidth)>0||(rgb(c.backgroundColor)||[0,0,0,0])[3]>0); }); var r=b.getBoundingClientRect(), n=name(b)||"button"; if(!ok&&r.width<90&&!b.closest("[class*=board],[class*=grid],[class*=cell]")&&!/cell|tile|square|swatch|color/i.test(b.className)&&blank.indexOf(n)<0) blank.push(n); }
   var first="", went=0, QUIET=/close|cancel|back|prev|next|home|stop|pause|reset|clear|undo|redo|delete|remove|play|start|today|\ball\b|^[=<>‹›«»←→↑↓×✕✖+\-−–.0-9\s]*$/i;
-  function buttons(){ var by={}, out=[]; [].forEach.call(D.querySelectorAll("button,[role=button],input[type=submit],input[type=button],[onclick]"),function(b){ if(b.disabled||!seen(b)||b.closest("a[href]")) return; var n=name(b)||"button "+(out.length+1); if(by[n]) return; by[n]=1; out.push([n,b]); });
-    var last=function(n){ return /delete|reset|clear|remove|erase|🗑|logout|sign out/i.test(n)?1:0; }; return out.sort(function(a,b){ return last(a[0])-last(b[0]); }).slice(0,14); }
+  function isTab(b){ return !!b.closest("nav,[role=tablist],.tabs,.tab-bar,.dock")||b.getAttribute("role")==="tab"||b.hasAttribute("data-tab"); }
+  var at="", home={};   /* the tab a button was found on: KC goes back there to tap it */
+  function buttons(){ var by={}, out=[], top=[].filter.call(D.querySelectorAll("dialog[open]"),seen).pop(); [].forEach.call((top||D).querySelectorAll("button,[role=button],input[type=submit],input[type=button],[onclick]"),function(b){ if(b.disabled||!seen(b)||b.closest("a[href]")) return; var n=name(b)||"button "+(out.length+1); if(by[n]) return; by[n]=1; bare(b); out.push([n,b]); });
+    var last=function(x){ return /delete|reset|clear|remove|erase|🗑|logout|sign out/i.test(x[0])?3:isTab(x[1])?2:/^(cancel|close|back|×|✕)/i.test(x[0])?1:0; }; return out.sort(function(a,b){ return last(a)-last(b); }).slice(0,14); }
   function go(){ if(went) return; went=1; var t=(D.body&&D.body.innerText||"").trim(); first=t.slice(0,300); if(!t&&!D.querySelector("canvas,img,svg,video")) E.push("The page shows nothing: no text or images");
     if(!use||E.length>4) return finish(); try{ faint(); var ls=W.localStorage; if(ls) count(ls,"setItem"); }catch(_){}
+    buttons().forEach(function(x){ if(isTab(x[1])){ if(!at||/\b(on|active|selected|current)\b/.test(x[1].className)) at=x[0]; } }); buttons().forEach(function(x){ if(!isTab(x[1])) home[x[0]]=at; });
     var round=0, list=buttons().map(function(x){ return x[0]; }), i=0, t0=Date.now();
-    (function step(){ if(Date.now()-t0>3200||E.length>5) return finish(); if(i>=list.length){ if(round++) return finish(); i=0; list=buttons().map(function(x){ return x[0]; }); if(!list.length) return finish(); }
-      var n=list[i++], b=(buttons().filter(function(x){ return x[0]===n; })[0]||[])[1]; if(!b) return step(); var form=b.closest("form"), was, a0;
+    (function step(){ if(Date.now()-t0>4200||E.length>5) return finish(); look(); if(i>=list.length){ var d=[].filter.call(D.querySelectorAll("dialog[open]"),seen).pop(); if(d){ try{ d.close(); }catch(_){} } if(round++){ full=true; return finish(); } i=0; list=buttons().map(function(x){ return x[0]; }); if(!list.length){ full=true; return finish(); } }
+      var n=list[i++], find=function(q){ return (buttons().filter(function(x){ return x[0]===q; })[0]||[])[1]; }, b=find(n), tb; if(!b&&home[n]&&home[n]!==at&&(tb=find(home[n]))){ at=home[n]; try{ tb.click(); }catch(_){} b=find(n); } if(!b) return step(); if(isTab(b)) at=n; var form=b.closest("form"), was, a0;
       try{ fill(form||D); }catch(_){} was=state(); a0=acts; tap=n; if(tapped.indexOf(n)<0) tapped.push(n); var e0=E.length;
       try{ b.click(); }catch(x){ say("Error: "+x.message); }
-      setTimeout(function(){ var same=acts===a0&&E.length===e0&&state()===was; if(same&&!QUIET.test(n)&&!/\b(active|selected|current|on)\b/.test(String(b.className))&&b.getAttribute("aria-pressed")!=="true"&&b.getAttribute("aria-selected")!=="true"&&!(form&&!form.checkValidity())) dead[n]=(dead[n]||0)+1;
+      setTimeout(function(){ look(); /* what this tap brought up (another tab, a pop-up) is tried next, before going on */ var more=buttons().map(function(x){ return x[0]; }).filter(function(q){ return list.indexOf(q)<0; }).slice(0,8); if(more.length&&list.length<40) list.splice.apply(list,[i,0].concat(more)); buttons().forEach(function(x){ if(!home[x[0]]&&!isTab(x[1])) home[x[0]]=at; }); var same=acts===a0&&E.length===e0&&state()===was; if(same&&!QUIET.test(n)&&!/\b(active|selected|current|on)\b/.test(String(b.className))&&b.getAttribute("aria-pressed")!=="true"&&b.getAttribute("aria-selected")!=="true"&&!(form&&!form.checkValidity())) dead[n]=(dead[n]||0)+1;
         if(/dark|light|theme|mode|night|🌙|☀|🌓|🌗/i.test(n+" "+b.id+" "+b.className)){ dark=n; setTimeout(function(){ try{ faint(); }catch(_){} tap=""; step(); },350); return; } tap=""; step(); },70); })(); }
   var wait=function(){ setTimeout(go,use?1100:2500); }; D.readyState==="complete"?wait():W.addEventListener("load",wait); setTimeout(go,4500);
 }

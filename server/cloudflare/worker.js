@@ -38,7 +38,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "ef6c106c1249";
+const KC_VERSION = "8e4347366973";
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
@@ -802,8 +802,10 @@ const KC_ANON_LIMIT = 30;    /* answers per day per network for people not signe
 /* Gemma answers first: it works with 4B of its 26B parameters at a time, so it writes fast, knows 35+ languages, reads photos and
    costs about a third of Llama 4 Scout, which took 26 to 36 s for one paragraph on 23 December 2026. */
 const KC_MAIN_MODEL = "@cf/google/gemma-4-26b-a4b-it";
-const KC_CODE_MODEL = "@cf/zai-org/glm-4.7-flash"; /* writes files for Code: made for coding and twice as fast there (measured 25 December 2026: 101 against 61 tokens a second). It cannot see photos */
-const KC_FIX_MODEL = "@cf/openai/gpt-oss-20b"; /* repairs what Code's test found: it thinks a few seconds first. Measured 25 December 2026 on three broken apps: 5 of 5 repaired in 9 to 20 seconds, where the fast coding model failed */
+/* Code: measured on 25 December 2026 with the same requests, through the whole app. gpt-oss-20b wrote a working app in about
+   10 seconds and repaired 5 of 5 broken ones; glm-4.7-flash, made for coding, took 40 to 53 seconds and left broken files. */
+const KC_CODE_MODEL = "@cf/openai/gpt-oss-20b"; /* thinks a few seconds before it writes. It cannot see photos */
+const KC_CODE_SPARE = "@cf/zai-org/glm-4.7-flash"; /* writes for Code when the first one is down */
 const KC_BACKUP_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"; /* takes over when the main model crawls or fails */
 const KC_SPARE_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";   /* answers when both of them fail */
 /* Seconds until the daily limits reset (midnight UTC), sent as Retry-After so the app stops asking until then. */
@@ -834,8 +836,8 @@ function kcMsgs(body, room) {
 }
 const kcHasImages = msgs => msgs.some(m => Array.isArray(m.content));
 const kcTextOnly = msgs => msgs.map(m => Array.isArray(m.content) ? { role: m.role, content: m.content.filter(x => x.type === "text").map(x => x.text).join("\n") + "\n\n[The user attached photos, but this answer could not read them. Say so briefly and ask them to try again.]" } : m);
-/* Code's jobs: "code" writes files, "fix" repairs them. A whole file must fit in one answer: one long answer costs less than two halves. */
-const kcTask = q => ({ code: /^(code|fix)$/.test(q.body?.task), fix: q.body?.task === "fix" });
+/* A job of Code: a whole file must fit in one answer, because one long answer costs less than two halves. */
+const kcCode = q => q.body?.task === "code";
 /* Read the start of an answer to see how fast it is written. slow = under 30 pieces (about 15 words a
    second) in the first 2 seconds, or nothing at all after 3.5 seconds. Whatever was read is kept and comes out again first.
    A model that is clearly quick (5 pieces at 25 a second or more) is let through at once, so its first words don't wait for the full check. */
@@ -863,8 +865,8 @@ async function paced(rd, onText) {
   return { res, slow: !done && !quick && letters < KC_PACE_LETTERS && lines < KC_PACE_PIECES };
 }
 /* Start one model. settled comes true once its pace is known (out) or it failed (err); text says whether words have come. */
-function launch(env, model, msgs, max_tokens, patient) {
-  const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens, ...(model === KC_MAIN_MODEL || model === KC_CODE_MODEL ? { chat_template_kwargs: { enable_thinking: false } } : model === KC_FIX_MODEL ? { reasoning: { effort: "low" } } : {}) })).getReader())();
+function launch(env, model, msgs, max_tokens, patient = model === KC_CODE_MODEL) {
+  const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens, ...(model === KC_MAIN_MODEL || model === KC_CODE_SPARE ? { chat_template_kwargs: { enable_thinking: false } } : model === KC_CODE_MODEL ? { reasoning: { effort: "low" } } : {}) })).getReader())();
   src.catch(() => {});
   const run = { model, text: false, out: null, err: null, cancel: () => { src.then(r => r.cancel()).catch(() => {}); } };
   /* patient: a model that thinks before it writes is not called slow */
@@ -874,14 +876,13 @@ function launch(env, model, msgs, max_tokens, patient) {
 /* KC's main model answers. If it has no words after 2 seconds, crawls or fails, the backup starts beside it and the first
    good one wins; the other is stopped. After a crawl the backup goes first for five minutes. The small spare one answers
    only when both fail. */
-const KC_HEDGE_MS = 2000, KC_STALL_MS = 12000;
+const KC_HEDGE_MS = 2000, KC_CODE_HEDGE_MS = 8000 /* a working app is worth a few seconds */, KC_STALL_MS = 12000;
 const kcSlow = {};   /* model -> do not start with it until then */
-async function runKC(env, msgs, max_tokens, code, fix) {
-  if (fix && !kcHasImages(msgs)) { const r = launch(env, KC_FIX_MODEL, msgs, max_tokens, true); await r.settled; if (r.out) return { res: steady(env, msgs, max_tokens, r), model: r.model }; }
-  const pair = code && !kcHasImages(msgs) ? [KC_CODE_MODEL, KC_MAIN_MODEL] : [KC_MAIN_MODEL, KC_BACKUP_MODEL];
+async function runKC(env, msgs, max_tokens, code) {
+  const pair = code && !kcHasImages(msgs) ? [KC_CODE_MODEL, KC_CODE_SPARE] : [KC_MAIN_MODEL, KC_BACKUP_MODEL];
   const good = r => r.out && !r.out.slow, [one, two] = Date.now() < (kcSlow[pair[0]] || 0) ? pair.reverse() : pair;
   const runs = [launch(env, one, msgs, max_tokens)];
-  await Promise.race([runs[0].settled, wait(KC_HEDGE_MS)]);
+  await Promise.race([runs[0].settled, wait(pair.includes(KC_CODE_MODEL) ? KC_CODE_HEDGE_MS : KC_HEDGE_MS)]);
   if (runs[0].text) await runs[0].settled;
   if (!good(runs[0])) runs.push(launch(env, two, msgs, max_tokens));
   let win = await new Promise(ok => { let left = runs.length; for (const r of runs) r.settled.then(() => { if (good(r)) ok(r); else if (!--left) ok(null); }); });
@@ -889,6 +890,7 @@ async function runKC(env, msgs, max_tokens, code, fix) {
   if (runs.length > 1 && !main.err && !good(main) && main.model !== KC_BACKUP_MODEL) kcSlow[main.model] = Date.now() + KC_SLOW_REST;
   win = win || runs.find(r => r.out && r.text) || runs.find(r => r.out);
   for (const r of runs) if (r !== win) r.cancel();
+  if (!win && code) { win = launch(env, KC_MAIN_MODEL, msgs, max_tokens); await win.settled; if (!win.out) win = null; }
   if (!win) { win = launch(env, KC_SPARE_MODEL, kcHasImages(msgs) ? kcTextOnly(msgs) : msgs, max_tokens); await win.settled; if (!win.out) throw win.err instanceof Error ? win.err : new Error("no answer"); }
   return { res: steady(env, msgs, max_tokens, win), model: win.model };
 }
@@ -910,7 +912,7 @@ function steady(env, msgs, max_tokens, run) {
         if (whole) return c.close();
         if (rescued) return c.error(new Error("The answer was cut off."));
         rescued = true;
-        const model = !text.trim() || run.model === KC_SPARE_MODEL ? KC_SPARE_MODEL : run.model === KC_MAIN_MODEL ? KC_BACKUP_MODEL : KC_MAIN_MODEL;
+        const model = run.model === KC_CODE_MODEL ? KC_CODE_SPARE : !text.trim() || run.model === KC_SPARE_MODEL ? KC_SPARE_MODEL : run.model === KC_MAIN_MODEL ? KC_BACKUP_MODEL : KC_MAIN_MODEL;
         const past = model === KC_SPARE_MODEL && kcHasImages(msgs) ? kcTextOnly(msgs) : msgs;
         const more = launch(env, model, text.trim() ? [...past, { role: "assistant", content: text }, { role: "user", content: KC_RESUME }] : past, max_tokens); await more.settled;
         if (!more.out) return c.error(new Error("The answer was cut off."));
@@ -1213,11 +1215,11 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
   const ip = req.headers.get("CF-Connecting-IP") || "unknown";
   const ipKey = "anon:" + ip;
-  const job = kcTask(q), msgs = kcMsgs(q.body, job.code ? KC_ROOM_CODE : KC_ROOM_ANON);
+  const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_ANON);
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
   if (await kcCount(env, ipKey, day) > KC_ANON_LIMIT) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
   let res;
-    try { res = await runKC(env, msgs, backupTokens(q, 800, job.code ? 8000 : 3000), job.code, job.fix); }
+    try { res = await runKC(env, msgs, backupTokens(q, 800, code ? 8000 : 3000), code); }
   catch (e) { await kcUncount(env, ipKey, day, ctx); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
@@ -1226,10 +1228,10 @@ async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
   if (used > KC_BACKUP_LIMIT && !isOwner(env, email)) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's " + KC_BACKUP_LIMIT + " free KC answers. They come back at midnight UTC." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
   /* photos on the latest message only, and a set amount of room: keeps the shared free allowance going further */
-  const job = kcTask(q), msgs = kcMsgs(q.body, job.code ? KC_ROOM_CODE : KC_ROOM_USER);
+  const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_USER);
   if (!msgs.length) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "Nothing to answer." }, 400); }
   let res;
-  try { res = await runKC(env, msgs, backupTokens(q, 1200, job.code ? 8000 : 4000), job.code, job.fix); }
+  try { res = await runKC(env, msgs, backupTokens(q, 1200, code ? 8000 : 4000), code); }
   catch (e) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
