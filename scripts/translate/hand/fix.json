@@ -154,7 +154,8 @@
   "Save {1}": "Säästät {1}"
  },
  "no": {
-  "Save {1}": "Spar {1}"
+  "Save {1}": "Spar {1}",
+  "{1} days left": "{1} dager igjen"
  },
  "lt": {
   "Save {1}": "Sutaupote {1}"
@@ -163,10 +164,13 @@
   "Save {1}": "{1} சேமிப்பு"
  },
  "kn": {
-  "Save {1}": "{1} ಉಳಿತಾಯ"
+  "Save {1}": "{1} ಉಳಿತಾಯ",
+  "Tap Share, then Add to Home Screen": "ಹಂಚಿಕೊಳ್ಳಿ ಒತ್ತಿ, ನಂತರ ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ ಆಯ್ಕೆಮಾಡಿ",
+  "Loading prices…": "ಬೆಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…"
  },
  "ne": {
-  "Save {1}": "{1} बचत"
+  "Save {1}": "{1} बचत",
+  "Tap Share, then Add to Home Screen": "सेयर थिच्नुहोस्, त्यसपछि होम स्क्रिनमा थप्नुहोस्"
  },
  "si": {
   "Save {1}": "{1} ක ඉතිරියක්"
@@ -178,7 +182,22 @@
   "Save {1}": "{1} သက်သာ"
  },
  "am": {
-  "Save {1}": "{1} ይቆጥባሉ"
+  "Save {1}": "{1} ይቆጥባሉ",
+  "Type or speak in any language. KC answers in yours.": "በማንኛውም ቋንቋ ይጻፉ ወይም ይናገሩ። KC በእርስዎ ቋንቋ ይመልሳል።",
+  "Create your KC account": "የKC መለያዎን ይፍጠሩ",
+  "Create account": "መለያ ፍጠር",
+  "Ask in any language. Get the finished file.": "በማንኛውም ቋንቋ ይጠይቁ። የተጠናቀቀ ፋይል ያግኙ።",
+  "Free. No card needed.": "ነጻ ነው። ካርድ አያስፈልግም።",
+  "Make a password (8+ characters)": "የይለፍ ቃል ይፍጠሩ (8+ ቁምፊዎች)",
+  "Already have an account? Sign in": "መለያ አለዎት? ይግቡ",
+  "Your messages go to an AI company so it can write the answer.": "መልሱን እንዲጽፍ መልእክቶችዎ ወደ AI ኩባንያ ይላካሉ።",
+  "Free models can make mistakes. Check important answers.": "ነጻ ሞዴሎች ሊሳሳቱ ይችላሉ። አስፈላጊ መልሶችን ያረጋግጡ።",
+  "Using KC without an account. Sign in any time in the menu.": "KCን ያለ መለያ እየተጠቀሙ ነው። በማንኛውም ጊዜ ከምናሌው መግባት ይችላሉ።",
+  "Build, code and run AI agents on your phone": "በስልክዎ ላይ የAI ረዳቶችን ይገንቡ እና ያስኪዱ",
+  "Free Pro trial, days left: {1}": "ነጻ የPro ሙከራ፣ የቀሩ ቀናት፦ {1}",
+  "Everything in Pro is on. After the trial KC stays free, with daily limits.": "የPro ሁሉም ነገር ክፍት ነው። ከሙከራው በኋላ KC በዕለታዊ ገደብ ነጻ ሆኖ ይቀጥላል።",
+  "year": "ዓመት",
+  "{1}/day": "{1}/ቀን"
  },
  "ha": {
   "Save {1}": "Ka tanadi {1}"
@@ -196,7 +215,22 @@
   "Save {1}": "Yonga {1}"
  },
  "mn": {
-  "Save {1}": "{1} хэмнэнэ"
+  "Save {1}": "{1} хэмнэнэ",
+  "Type or speak in any language. KC answers in yours.": "Аль ч хэлээр бичиж эсвэл ярина уу. KC таны хэлээр хариулна.",
+  "Create your KC account": "KC бүртгэлээ үүсгэнэ үү",
+  "Create account": "Бүртгэл үүсгэх",
+  "Ask in any language. Get the finished file.": "Аль ч хэлээр асуугаарай. Бэлэн файлаа аваарай.",
+  "Free. No card needed.": "Үнэгүй. Карт хэрэггүй.",
+  "Make a password (8+ characters)": "Нууц үг зохионо уу (8+ тэмдэгт)",
+  "Already have an account? Sign in": "Бүртгэлтэй юу? Нэвтрэх",
+  "Your messages go to an AI company so it can write the answer.": "Хариулт бичихийн тулд таны зурвасыг AI компани руу илгээдэг.",
+  "Free models can make mistakes. Check important answers.": "Үнэгүй загварууд алдаа гаргаж болно. Чухал хариултыг шалгаарай.",
+  "Using KC without an account. Sign in any time in the menu.": "KC-г бүртгэлгүй ашиглаж байна. Цэснээс хэзээ ч нэвтэрч болно.",
+  "Build, code and run AI agents on your phone": "Утсан дээрээ AI туслах бүтээж, код бичиж, ажиллуулаарай",
+  "Free Pro trial, days left: {1}": "Pro-гийн үнэгүй туршилт, үлдсэн хоног: {1}",
+  "Everything in Pro is on. After the trial KC stays free, with daily limits.": "Pro-гийн бүх боломж нээлттэй. Туршилтын дараа KC өдрийн хязгаартайгаар үнэгүй хэвээр байна.",
+  "year": "жил",
+  "{1}/day": "өдөрт {1}"
  },
  "kk": {
   "Save {1}": "{1} үнемдейсіз"
@@ -211,7 +245,8 @@
   "Save {1}": "Խնայում եք {1}"
  },
  "sq": {
-  "Save {1}": "Kurseni {1}"
+  "Save {1}": "Kurseni {1}",
+  "Tap Share, then Add to Home Screen": "Prekni Ndaj, pastaj Shto në ekranin bazë"
  },
  "mk": {
   "Save {1}": "Заштеда {1}"

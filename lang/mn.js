@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.mn={
 "New chat":"Шинэ чат",
 "Search chats":"Чатаас хайх",
@@ -202,6 +202,23 @@ window.kcLang=window.kcLang||{};kcLang.mn={
 "Choose your language":"Хэлээ сонгоно уу",
 "Search languages":"Хэл хайх",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"Эдгээр бичвэрийн ихэнхийг компьютер орчуулсан. Үг буруу байвал бидэнд хэлээрэй.",
-"Report a wrong word":"Буруу үгийг мэдээлэх"
+"Report a wrong word":"Буруу үгийг мэдээлэх",
+"Tap Share, then Add to Home Screen":"Хуваалцах (Share) дээр, дараа нь Нүүр дэлгэцэд нэмэх (Add to Home Screen) дээр дарна уу",
+"Save {1}":"{1} хэмнэнэ",
+"Type or speak in any language. KC answers in yours.":"Аль ч хэлээр бичиж эсвэл ярина уу. KC таны хэлээр хариулна.",
+"Create your KC account":"KC бүртгэлээ үүсгэнэ үү",
+"Create account":"Бүртгэл үүсгэх",
+"Ask in any language. Get the finished file.":"Аль ч хэлээр асуугаарай. Бэлэн файлаа аваарай.",
+"Free. No card needed.":"Үнэгүй. Карт хэрэггүй.",
+"Make a password (8+ characters)":"Нууц үг зохионо уу (8+ тэмдэгт)",
+"Already have an account? Sign in":"Бүртгэлтэй юу? Нэвтрэх",
+"Your messages go to an AI company so it can write the answer.":"Хариулт бичихийн тулд таны зурвасыг AI компани руу илгээдэг.",
+"Free models can make mistakes. Check important answers.":"Үнэгүй загварууд алдаа гаргаж болно. Чухал хариултыг шалгаарай.",
+"Using KC without an account. Sign in any time in the menu.":"KC-г бүртгэлгүй ашиглаж байна. Цэснээс хэзээ ч нэвтэрч болно.",
+"Build, code and run AI agents on your phone":"Утсан дээрээ AI туслах бүтээж, код бичиж, ажиллуулаарай",
+"Free Pro trial, days left: {1}":"Pro-гийн үнэгүй туршилт, үлдсэн хоног: {1}",
+"Everything in Pro is on. After the trial KC stays free, with daily limits.":"Pro-гийн бүх боломж нээлттэй. Туршилтын дараа KC өдрийн хязгаартайгаар үнэгүй хэвээр байна.",
+"year":"жил",
+"{1}/day":"өдөрт {1}"
 };
 if(window.kcI18n)kcI18n.ready("mn");

@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "7680a5cd76a1";
+const KC_VERSION = "239a4ea72e58";
 export default {
   /* once a day (wrangler.toml): are KC's AI models still there, and is there a newer one that passes the exam? */
   async scheduled(ev, env, ctx) { ctx.waitUntil(upkeep(env)); },
@@ -1455,7 +1455,7 @@ const LOOKS = {
   paint: "Turn this photo into a loose watercolour painting on rough white paper, with visible brush strokes and soft running colours.",
   knit: "Turn this photo into the same scene knitted from wool: the subject, the ground and the background are all made of thick yarn with clearly visible stitches. The pose stays exactly as it is in the photo.",
   pixel: "Turn this photo into 16-bit pixel art: crisp square pixels, a small set of colours, like an old video game.",
-  card: "Turn this photo into the same scene made of layered cut paper, with paper fireworks in a pale sky and only the number YEAR in large gold paper at the top."
+  card: "Turn this photo into the same picture made of layered cut paper. It shows exactly who is in the photo, once, in the same pose and place, with empty paper ground beside them. Behind: a pale paper sky with paper fireworks. At the top: only the number YEAR in large gold paper."
 };
 const LOOK_RULES = " Every person or animal in the photo appears exactly once, never twice, in the same place and pose, and is easy to recognise: same face, hair, colours and clothes. Animals stay animals on their own legs, with fur and without clothes they don't wear in the photo. People are fully dressed. Suitable for all ages.";
 const LOOK_SIZE = { square: [1024, 1024], tall: [832, 1216], wide: [1216, 832] };

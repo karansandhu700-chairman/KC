@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.am={
 "New chat":"አዲስ ውይይት",
 "Search chats":"ውይይቶችን ፈልግ",
@@ -202,6 +202,23 @@ window.kcLang=window.kcLang||{};kcLang.am={
 "Choose your language":"ቋንቋዎን ይምረጡ",
 "Search languages":"ቋንቋ ፈልግ",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"አብዛኛዎቹን ጽሑፎች የተረጎመው ኮምፒውተር ነው። ቃል ስህተት ከሆነ እባክዎ ይንገሩን።",
-"Report a wrong word":"የተሳሳተ ቃል ሪፖርት አድርግ"
+"Report a wrong word":"የተሳሳተ ቃል ሪፖርት አድርግ",
+"Tap Share, then Add to Home Screen":"ማጋራት (Share) የሚለውን ይንኩ፣ ከዚያ ወደ መነሻ ማያ ገጽ ጨምር (Add to Home Screen) የሚለውን ይንኩ",
+"Save {1}":"{1} ይቆጥባሉ",
+"Type or speak in any language. KC answers in yours.":"በማንኛውም ቋንቋ ይጻፉ ወይም ይናገሩ። KC በእርስዎ ቋንቋ ይመልሳል።",
+"Create your KC account":"የKC መለያዎን ይፍጠሩ",
+"Create account":"መለያ ፍጠር",
+"Ask in any language. Get the finished file.":"በማንኛውም ቋንቋ ይጠይቁ። የተጠናቀቀ ፋይል ያግኙ።",
+"Free. No card needed.":"ነጻ ነው። ካርድ አያስፈልግም።",
+"Make a password (8+ characters)":"የይለፍ ቃል ይፍጠሩ (8+ ቁምፊዎች)",
+"Already have an account? Sign in":"መለያ አለዎት? ይግቡ",
+"Your messages go to an AI company so it can write the answer.":"መልሱን እንዲጽፍ መልእክቶችዎ ወደ AI ኩባንያ ይላካሉ።",
+"Free models can make mistakes. Check important answers.":"ነጻ ሞዴሎች ሊሳሳቱ ይችላሉ። አስፈላጊ መልሶችን ያረጋግጡ።",
+"Using KC without an account. Sign in any time in the menu.":"KCን ያለ መለያ እየተጠቀሙ ነው። በማንኛውም ጊዜ ከምናሌው መግባት ይችላሉ።",
+"Build, code and run AI agents on your phone":"በስልክዎ ላይ የAI ረዳቶችን ይገንቡ እና ያስኪዱ",
+"Free Pro trial, days left: {1}":"ነጻ የPro ሙከራ፣ የቀሩ ቀናት፦ {1}",
+"Everything in Pro is on. After the trial KC stays free, with daily limits.":"የPro ሁሉም ነገር ክፍት ነው። ከሙከራው በኋላ KC በዕለታዊ ገደብ ነጻ ሆኖ ይቀጥላል።",
+"year":"ዓመት",
+"{1}/day":"{1}/ቀን"
 };
 if(window.kcI18n)kcI18n.ready("am");
