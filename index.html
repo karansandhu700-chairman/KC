@@ -2914,6 +2914,8 @@ function popMenu(items,right){
   const row=popMenu.from&&popMenu.from.isConnected&&popMenu.from.closest(".side .chatrow button");
   if(row&&innerWidth>=820){ const r=row.getBoundingClientRect(), z=innerWidth/document.documentElement.clientWidth||1; d.style.right="auto"; d.style.bottom="auto"; d.style.left=(r.right+12)/z+"px"; d.style.top=Math.max(12,Math.min(r.top,innerHeight-d.offsetHeight-12))/z+"px"; }
   if(from&&innerWidth>=760){ const r=from.getBoundingClientRect(), w=d.offsetWidth, z=innerWidth/document.documentElement.clientWidth||1; d.style.right="auto"; d.style.left=Math.max(12,Math.min(innerWidth-w-12,right?r.right-w:r.left))/z+"px"; d.style.bottom=(innerHeight-r.top+8)/z+"px"; }
+  /* it opens upwards: it may use all the room above it, so a short screen does not cut the last row */
+  if(!row||innerWidth<820){ const r=d.getBoundingClientRect(), z=innerWidth/document.documentElement.clientWidth||1; d.style.maxHeight=Math.max(160,Math.min(560,r.bottom-8))/z+"px"; }
   const close=()=>{ d.remove(); document.removeEventListener("pointerdown",outside,true); document.removeEventListener("keydown",escape,true); };
   const outside=e=>{if(!d.contains(e.target))close();};
   const escape=e=>{if(e.key==="Escape")close();};

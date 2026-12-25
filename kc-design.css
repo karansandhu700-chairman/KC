@@ -366,6 +366,7 @@ html:root body .popm button{border-radius:8px!important}
 html:root body .popm button.on{background:var(--kd-hover)!important}
 /* a row with a small picture on its colour */
 html:root body .popm .kd-row{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center;justify-items:start;padding:8px 10px}
+@media(max-height:600px){html:root body .popm .kd-row{padding-top:6px;padding-bottom:6px}}
 .popm .kd-row > .kd-pic{grid-row:1/3;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;overflow:hidden;background:var(--w)}
 .popm .kd-row > .kd-pic img{width:44px;height:42px;object-fit:contain}
 .popm .kd-row > b{align-self:end}.popm .kd-row > small{align-self:start}
