@@ -28,12 +28,14 @@ function look(text,seed){ const n=num(seed||text), a=ABOUT.find(x=>x[0].test(tex
 const hsl=(h,s,l)=>{ s/=100; l/=100; const f=n=>{ const k=(n+h/30)%12, c=l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)); return Math.round(255*c).toString(16).padStart(2,"0"); }; return "#"+f(0)+f(8)+f(4); };
 const lum=x=>{ const v=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4); return .2126*v[0]+.7152*v[1]+.0722*v[2]; }, con=(a,b)=>{ const x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
 function shade(h,s,l,on,want,step){ let x=hsl(h,s,l); for(let i=0;i<60&&con(x,on)<want;i++){ l+=step; if(l<2||l>98) break; x=hsl(h,s,l); } return x; }
-function tokens(L){ const [h,s,l]=HUES[L.hue]||HUES.blue, q=Math.min(s,34), lb=hsl(h,Math.min(q,26),96.5), db=hsl(h,Math.min(q,18),8), ds=hsl(h,Math.min(q,16),12.5);
+/* a colour can also be [hue, strength, lightness], letters [Google Fonts name, CSS name, tightness]: styles that arrive later (kc-styles.js) */
+const faceOf=L=>Array.isArray(L.face)?L.face:FACES[L.face]||FACES.plain, fontLink=F=>`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${F[0]}&display=swap">\n`;
+function tokens(L){ const [h,s,l]=Array.isArray(L.hue)?L.hue:HUES[L.hue]||HUES.blue, q=Math.min(s,34), lb=hsl(h,Math.min(q,26),96.5), db=hsl(h,Math.min(q,18),8), ds=hsl(h,Math.min(q,16),12.5);
   const a=shade(h,s,l,"#ffffff",4.6,-1.5), da=shade(h,Math.min(s,78),70,ds,7,1.5);
   const chart=(k,dark)=>[0,1,2,3,4,5].map(i=>i===0?(dark?da:a):shade((h+[0,48,150,205,265,310][i])%360,dark?62:66,dark?66:[0,50,38,48,44,52][i],dark?ds:"#ffffff",3.05,dark?1:-1));
   return {light:{bg:lb,card:"#ffffff",sunk:hsl(h,Math.min(q,24),94),ink:hsl(h,Math.min(q,30),11),mut:shade(h,Math.min(q,12),40,lb,5,-1),line:hsl(h,Math.min(q,20),88),accent:a,on:"#ffffff",tint:hsl(h,Math.min(s,70),93),deep:shade(h,s,Math.min(l,34),hsl(h,Math.min(s,70),93),5,-1),good:"#0b7a4b",warn:"#8f5600",bad:"#c22b35",c:chart(0)},
     dark:{bg:db,card:ds,sunk:hsl(h,Math.min(q,16),17),ink:hsl(h,14,95),mut:shade(h,Math.min(q,12),66,ds,5.2,1),line:hsl(h,Math.min(q,14),23),accent:da,on:hsl(h,40,9),tint:hsl(h,Math.min(q,30),20),deep:shade(h,Math.min(s,70),78,hsl(h,Math.min(q,30),20),6,1),good:"#5fd39b",warn:"#f0b455",bad:"#ff8f93",c:chart(0,1)}}; }
-function css(L){ const t=tokens(L), S=SHAPES[L.shape]||SHAPES.soft, F=FACES[L.face]||FACES.plain, vars=x=>Object.keys(x).filter(k=>k!=="c").map(k=>`--${k}:${x[k]}`).join(";")+";"+x.c.map((c,i)=>`--c${i+1}:${c}`).join(";"), up=F[0]?F[1]+","+FACES.plain[1]:FACES.plain[1];
+function css(L){ const t=tokens(L), S=SHAPES[L.shape]||SHAPES.soft, F=faceOf(L), vars=x=>Object.keys(x).filter(k=>k!=="c").map(k=>`--${k}:${x[k]}`).join(";")+";"+x.c.map((c,i)=>`--c${i+1}:${c}`).join(";"), up=F[0]?F[1]+","+FACES.plain[1]:FACES.plain[1];
 return `${MARK} the design of this app. Colours, corners and letters are set here; add your own rules at the end of the file. */
 :root{${vars(t.light)};--r:${S.r}px;--rb:${S.b}px;--pad:${S.p}px;--font:${up};--tight:${F[2]}em;color-scheme:light}
 [data-theme=dark]{${vars(t.dark)};color-scheme:dark}
@@ -259,11 +261,11 @@ function adopt(a,text,own){ const h=a.files["index.html"], mine=typeof own==="st
   const L=a.look||(a.look=look(text+" "+(/<title>([^<]*)/i.exec(h)||["",""])[1],a.id||text)), extra=mine?own.replace(LOOSE,"").trim():"";
   a.files["style.css"]=css(L)+(extra?extra+"\n":""); a.files["kit.js"]=js();
   let x=h.replace(/(<header class="bar">[\s\S]{0,600}?<\/header>)\s*(<main class="app[^"]*">)/,"$2\n$1"); if(!/<link[^>]+href=["']style\.css/i.test(x)) x=x.replace(/<\/head>/i,'<link rel="stylesheet" href="style.css">\n</head>'); if(!/<script[^>]+src=["']kit\.js/i.test(x)) x=/<script[^>]+src=["']script\.js/i.test(x)?x.replace(/<script[^>]+src=["']script\.js/i,m=>'<script src="kit.js"><\/script>\n'+m):x.replace(/<\/body>/i,'<script src="kit.js"><\/script>\n</body>');
-  const F=FACES[L.face]; if(F&&F[0]&&!/fonts\.googleapis/.test(x)) x=x.replace(/<link[^>]+href=["']style\.css/i,m=>`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${F[0]}&display=swap">\n`+m);
+  const F=faceOf(L); if(F[0]&&!/fonts\.googleapis/.test(x)) x=x.replace(/<link[^>]+href=["']style\.css/i,m=>fontLink(F)+m);
   if(!/name=["']viewport/i.test(x)) x=x.replace(/<head[^>]*>/i,m=>m+'\n<meta name="viewport" content="width=device-width,initial-scale=1">');
   a.files["index.html"]=x; return true; }
 /* the same app in another look: only the first lines of style.css change, the app's own rules stay */
 const restore=(a,own)=>{ a.files["style.css"]=css(a.look||(a.look=look("",a.id)))+String(own||"").replace(LOOSE,"").trim()+"\n"; };
-function relook(a,L){ const s=String(a.files["style.css"]||""), cut=CUT, i=s.indexOf(cut); if(!isKit(a)) return false; a.look=Object.assign({},a.look,L); a.files["style.css"]=css(a.look)+(i>=0?s.slice(i+cut.length):""); const F=FACES[a.look.face]; a.files["index.html"]=String(a.files["index.html"]).replace(/<link[^>]+fonts\.googleapis[^>]*>\n?/i,"").replace(/<link[^>]+href=["']style\.css/i,m=>(F&&F[0]?`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${F[0]}&display=swap">\n`:"")+m); return true; }
+function relook(a,L){ const s=String(a.files["style.css"]||""), cut=CUT, i=s.indexOf(cut); if(!isKit(a)) return false; a.look=Object.assign({},a.look,L); a.files["style.css"]=css(a.look)+(i>=0?s.slice(i+cut.length):""); const F=faceOf(a.look); a.files["index.html"]=String(a.files["index.html"]).replace(/<link[^>]+fonts\.googleapis[^>]*>\n?/i,"").replace(/<link[^>]+href=["']style\.css/i,m=>(F[0]?fontLink(F):"")+m); return true; }
 window.kcAppKit={HUES,SHAPES,FACES,look,tokens,css,js,BRIEF,LATER,wants,adopt,restore,relook,isKit,con};
 })();

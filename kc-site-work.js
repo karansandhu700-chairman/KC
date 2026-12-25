@@ -13,6 +13,7 @@
 const SST=window.kcSiteStarter, LK=window.kcSiteLooks; if(!SST||!LK||window.kcSiteWork) return;
 const T=(k,...v)=>{ const t=window.kcI18n&&window.kcI18n.t; if(t) return t(k,...v); return v.reduce((s,x,i)=>s.replace("{"+(i+1)+"}",()=>x),k); };
 const NAME={heritage:"Heritage",market:"Market",journal:"Journal",mosaic:"Mosaic",pulse:"Pulse",cinema:"Cinema"}, ALL=Object.keys(NAME);
+const styleName=s=>s.style&&s.style.name||NAME[s.look];
 const low=s=>String(s||"").toLowerCase(), uniq=l=>l.filter((x,i)=>x&&l.indexOf(x)===i);
 const hash=s=>{ let h=5381; s=String(s||"").replace(/\s+/g,""); for(let i=0;i<s.length;i++) h=(h*33^s.charCodeAt(i))>>>0; return h; };
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -39,6 +40,8 @@ const NEW_RE=new RegExp([
  "rediseñ|(cambi\\w+|otro|nuevo|mejor\\w*) (el |de )?diseño|diseño (nuevo|diferente)|refonte|(nouveau|autre|change\\w*|chang\\w+) (le |de )?design|(neues|anderes) design|design ändern|umgestalt|redesenh|(novo|outro|mud\\w+) (o )?design|yeniden tasarla|(yeni|farklı|başka) tasarım|tasarımı (değiş|yenile)|desain (ulang|baru|lain)|(ubah|ganti) desain",
  "डिज़?ाइन.{0,14}(बदल|नया|दूसर|अलग)|(नया|नई|दूसर\\S*|अलग|बदल\\S*).{0,10}डिज़?ाइन|ਡਿਜ਼ਾਈਨ.{0,14}(ਬਦਲ|ਨਵਾਂ|ਹੋਰ|ਵੱਖ)|(ਨਵਾਂ|ਹੋਰ|ਵੱਖਰਾ|ਬਦਲ\\S*).{0,10}ਡਿਜ਼ਾਈਨ|ڈیزائن.{0,14}(بدل|نیا|دوسر|الگ)|(نیا|دوسر\\S*|بدل\\S*).{0,10}ڈیزائن|ডিজাইন.{0,14}(বদল|নতুন|অন্য|পরিবর্তন|পাল্ট)|(নতুন|অন্য|আলাদা).{0,10}ডিজাইন",
  "(غي[ّ]?ر|تغيير|جد[ّ]?د|إعادة).{0,14}تصميم|(ال)?تصميم.{0,8}(جديد|آخر|مختلف)|редизайн|(нов|друг|измени|поменя|передела|смени).{0,14}дизайн|(换|換|改|新|重新|另).{0,6}(设计|設計|风格|風格|样式)|(别の|別の|新しい|違う|変え).{0,8}デザイン|デザイン.{0,6}(変|新|直)|リデザイン"].join("|"),"i");
+/* "show me other designs", "what is trending": people who want to look and choose, not one new design from KC */
+const LOOK_RE=/^(?!.*\b(add|write|change the (words?|text|price)|section)\b).{0,80}(\b(show|see|give|send|offer|suggest|any|all|which|what|choose|pick|compare|have|got|browse|look at|other|different|more|new(est)?|latest)\b.{0,30}\b(designs|styles|looks|themes|templates|layouts|design (options|ideas|previews|choices)|options)\b|\b(trending|trendy|latest|in fashion)\b.{0,24}\b(designs?|styles?|looks?|themes?|colou?rs?|websites?)\b|\bwhat('?s| is) (new|trending)\b)/i;
 const KEEP_RE=/\b(don'?t|do not|dont|without|not) (chang\w*|touch\w*|alter\w*) .{0,14}(design|look|style|layout)|\bkeep (the |this |my )?(same )?(design|look|style|layout)\b/i;
 const PREVIEW_RE=/^\W*((please )?(open|show|see|view)( me| us)?( it| (the |my |a )?(full |live |big |phone |laptop )?(preview|web ?site|site|page|result|browser))|(full |live |big )?preview( it| please| now| (the |my )?(site|website|page))?|(vista previa|vorschau|aperçu|önizleme|pratinjau|pré-?visualiza\S+|предпросмотр|预览|預覽|プレビュー|प्रीव्यू|ਪ੍ਰੀਵਿਊ|پریویو|معاينة|প্রিভিউ))\W*$/i;
 const UNDO_RE=/^\W*((please )?undo( (it|that|this|the last (change|one)|the design))?|go back( to .{0,24})?|put it back|revert( it| that)?|(bring|give me|show|use|i want)?( me)?( back)?( to)?( the| my)? ?(old|previous|last|first|earlier|original) (design|one|version|look|site|website)( back)?|deshacer|annuler|rückgängig|desfazer|geri al|batalkan|отмени(ть)?|撤销|撤銷|元に戻す|वापस करो|ਵਾਪਸ ਕਰੋ|واپس کرو|تراجع|আগেরটা)( please)?\W*$/i;
@@ -71,6 +74,7 @@ function plan(a,text){
   if(a.mode==="plan") return null;
   if(!mine) return web.length&&SITE_RE.test(rest)?{kind:"build",urls:web,request:text}:null;
   if(UNDO_RE.test(text)) return {kind:"undo"};
+  if(!urls.length&&window.kcStyles&&LOOK_RE.test(text)&&count(text)<=16&&!TECH_RE.test(text)) return {kind:"gallery"};
   const pending=unread(a), again=web.length?web:pending;
   const redo=o=>!web.length&&pending.length&&!(a.site&&a.site.url)?{kind:"build",urls:pending.slice(-1),request:said(a),look:o.look,hue:o.hue,again:true}:Object.assign({kind:"redesign"},o);
   if(urls.length){
@@ -81,7 +85,7 @@ function plan(a,text){
   const n=number(text); if(n){ const L=others(a); if(a.site&&L[n-1]) return {kind:"redesign",look:L[n-1]}; if(!a.site) return redo({look:offered(a,n)}); }
   if(YES_RE.test(text)){ const last=[...a.msgs].reverse().find(m=>m.role==="assistant"), before=a.msgs.filter(m=>m.role==="user"&&!m.tool).slice(-5).map(m=>m.content).join("\n");
     if(!a.site&&(NEW_RE.test(before)||pending.length||/\b(design|redesign|style|layout)\b/i.test(last&&last.content||""))) return redo({}); return a.site&&!/[?？؟]\s*$/.test(String(last&&last.content||"").trim())?{kind:"ready"}:ask(a); }
-  const nm=named(text); if(nm&&a.site){ if(nm===a.site.look) return {kind:"tone"}; if(allowed(a,nm)) return redo({look:nm}); }
+  const nm=named(text); if(nm&&a.site){ if(nm===a.site.look&&!a.site.style) return {kind:"tone"}; if(allowed(a,nm)) return redo({look:nm}); }
   const hue=colourIn(text), look=lookIn(text), short=count(text)<=14, words=WORDS_RE.test(text), mode=LIGHT_RE.test(text)?"light":DARK_RE.test(text)?"dark":"";
   if(NEW_RE.test(text)&&!KEEP_RE.test(text)){ if(MORE_RE.test(text)&&a.site) return ask(a,true); return redo({look,hue,mode}); }
   if(short&&!words&&!TECH_RE.test(text)&&!KEEP_RE.test(text)){
@@ -99,7 +103,7 @@ function offered(a,n){ const m=[...a.msgs].reverse().find(x=>x.role==="assistant
 /* ===== 2. The site KC keeps for each project ===== */
 const blankPics=()=>({logo:"",hero:"",story:"",gallery:[],offers:{},dim:[],ai:[]});
 const key=t=>low(t).replace(/[^\p{L}\p{M}\p{N}]+/gu," ").trim();
-const fresh=()=>({c:{},said:"",own:"",look:"",hue:"",brandHue:null,mode:"",pics:blankPics(),hide:{},extras:[],seen:[],hist:[],urls:[]});
+const fresh=()=>({c:{},said:"",own:"",look:"",hue:"",brandHue:null,mode:"",style:null,pics:blankPics(),hide:{},extras:[],seen:[],hist:[],urls:[]});
 const IDS=/^(offer|story|gallery|places|contact|top)$/;
 /* Sections somebody added to the page by hand or through the code agent: they stay when the design changes. */
 function added(h){ return (String(h||"").match(/<section\b[^>]*>[\s\S]*?<\/section>/g)||[]).filter(s=>{ const t=/<section\b[^>]*>/.exec(s)[0], id=(/\sid="([^"]*)"/.exec(t)||[])[1]||""; return id?!IDS.test(id):!/class="[^"]*\b(hero|marquee|section|sec)\b/.test(t); }); }
@@ -112,7 +116,7 @@ function sender(c){ const to=c.wa?`open("https://wa.me/${c.wa}?text="+b,"_blank"
   return to?`<script data-kc-send>(function(){var s=document.currentScript.parentNode;s.querySelectorAll("form").forEach(function(f){f.addEventListener("submit",function(e){e.preventDefault();var t=[];f.querySelectorAll("input,select,textarea").forEach(function(i){if(!i.value||/^(submit|button|hidden)$/.test(i.type)||(/^(checkbox|radio)$/.test(i.type)&&!i.checked))return;var l=i.closest("label")||(i.id&&s.querySelector('label[for="'+i.id+'"]')),n=l?[].map.call(l.childNodes,function(x){return x.nodeType===3?x.nodeValue:x.nodeType===1&&!/^(SELECT|INPUT|TEXTAREA)$/.test(x.tagName)?x.textContent:""}).join(" "):i.placeholder||i.name;n=String(n||"").replace(/[\\s:*]+/g," ").trim();t.push((n?n+": ":"")+i.value)});var b=encodeURIComponent(t.join("\\n"));${to}})})})()<\/script>`:""; }
 const without=h=>added(h).reduce((t,s)=>t.replace(s,()=>""),String(h||""));
 function handEdited(a){ const s=a.site; return !!s&&(hash(without(a.files["index.html"]))!==s.h||hash(a.files["style.css"])!==s.hc); }
-function snapshot(a){ const s=a.site, F=a.files; if(F["index.html"]==null) return; const was=s.extras; s.extras=added(F["index.html"]).map(plain); s.hist.push({c:copy(s.c),said:s.said,look:s.look,hue:s.hue,mode:s.mode,pics:copy(s.pics),hide:copy(s.hide),extras:was.slice(),url:s.url,h:s.h,hc:s.hc,html:F["index.html"],css:F["style.css"],js:F["app.js"]}); while(s.hist.length>8) s.hist.shift(); }
+function snapshot(a){ const s=a.site, F=a.files; if(F["index.html"]==null) return; const was=s.extras; s.extras=added(F["index.html"]).map(plain); s.hist.push({c:copy(s.c),said:s.said,look:s.look,hue:s.hue,mode:s.mode,style:s.style||null,pics:copy(s.pics),hide:copy(s.hide),extras:was.slice(),url:s.url,h:s.h,hc:s.hc,html:F["index.html"],css:F["style.css"],js:F["app.js"]}); while(s.hist.length>8) s.hist.shift(); }
 
 /* Put the page together from the kept content and the chosen design. */
 function render(a){
@@ -125,7 +129,7 @@ function render(a){
   let out;
   if(s.look==="cinema"){ const h=s.hue||s.brandHue, cold=Array.isArray(h)?h[0]>165&&h[0]<255:/blue|teal/.test(h||""); c.theme=s.mode==="light"?"ivory":s.mode==="dark"?(cold?"ocean":"noir"):cold&&c.theme==="noir"?"ocean":c.theme;
     out=SST.build(c); out["index.html"]=cinemaPhotos(out["index.html"],c); if(h){ const t=LK.tokens(h,c.theme==="ivory"?"light":"dark"); out["style.css"]+=`\n/* the colour chosen for this site */\nhtml[data-theme="${c.theme}"]{--accent:${t.accent};--accent2:${t.accent};--a1:${t.solid};--a3:${t.accent}}\n`; } }
-  else out=LK.page(c,s.look,s.hue||s.brandHue||hues(a)[0],s.mode);
+  else out=LK.page(c,s.look,s.hue||s.brandHue||hues(a)[0],s.mode,s.style);
   s.h=hash(out["index.html"]); s.hc=hash(out["style.css"]);
   if(s.extras.length) out["index.html"]=out["index.html"].replace('<section id="contact"',()=>s.extras.map(e=>dress(e,s.look,c)).join("\n")+'\n<section id="contact"');
   Object.assign(F,out); if(a.appStore) delete a.appStore.kcDayNight;
@@ -262,7 +266,7 @@ async function build(a,job,x){
 function hueOf(hex){ const cv=document.createElement("canvas"); cv.width=cv.height=1; const g=cv.getContext("2d"); g.fillStyle=hex; g.fillRect(0,0,1,1); return inspect(cv).hue; }
 const bullets=l=>l.filter(Boolean).map(t=>"- "+t).join("\n");
 const cut=(l,n)=>l.slice(0,n).join(", ")+(l.length>n?"…":"");
-const designLine=a=>T("Design: {1}. Tap another design or colour below: your words, prices and photos stay the same.",NAME[a.site.look]);
+const designLine=a=>T("Design: {1}. Tap another design or colour below: your words, prices and photos stay the same.",styleName(a.site));
 function fromPage(a,v,page,own){ const priced=v.offers.filter(o=>o.price).length;
   const on=bullets([T("Name: {1}",v.brand),v.offers.length&&v.offerWord+": "+cut(v.offers.map(o=>o.title),8),v.places.length&&v.U.places+": "+cut(v.places.map(p=>p.name),6),v.hours&&T("Hours: {1}",v.hours),own&&T("Your own photos: {1}",own),v.links.length&&T("Buttons: {1}",v.links.map((l,i)=>i?l.text:v.main.text).join(", "))]);
   const miss=[!priced&&v.offers.length&&T("prices"),!v.wa&&!v.tel&&T("a phone or WhatsApp number"),!own&&T("photos")].filter(Boolean);
@@ -283,18 +287,25 @@ function adopt(a){ const F=a.files, d=new DOMParser().parseFromString(F["index.h
   s.pics.hero=photo(d.querySelector(".hero-img")); s.pics.story=photo(d.querySelector("#story .ph")); s.pics.gallery=[...d.querySelectorAll("#gallery .ph")].map(photo).filter(Boolean); if(ai) s.pics.ai=[s.pics.hero,s.pics.story].filter(Boolean);
   s.look="cinema"; s.seen=["cinema"]; s.extras=added(F["index.html"]).map(plain); s.h=hash(without(F["index.html"])); s.hc=hash(F["style.css"]); return s; }
 
-function paint(a,o){ const s=a.site; if(o.look==="pulse"&&o.mode) o.mode=""; if(o.look) s.look=o.look; if(o.hue) s.hue=o.hue; if(o.mode!==undefined) s.mode=o.mode; if(s.look==="pulse"&&o.mode) s.look=o.mode==="light"?"market":"cinema"; return render(a); }
+function paint(a,o){ const s=a.site; if(o.look==="pulse"&&o.mode) o.mode=""; if(o.look) s.look=o.look;
+  /* a style is letters and movement on top of a design; choosing another design by itself takes that design's own letters */
+  if(o.style!==undefined) s.style=o.style; else if(o.look) s.style=null; if(o.hue) s.hue=o.hue; if(o.mode!==undefined) s.mode=o.mode; if(s.look==="pulse"&&o.mode) s.look=o.mode==="light"?"market":"cinema"; return render(a); }
 async function redesign(a,job,x){ if(!a.site) a.site=adopt(a); const s=a.site, by=handEdited(a); snapshot(a); const hue=job.hue||"";
   if(job.like){ x.say(T("Reading {1}…",hostOf(job.like))); const p=blocked()?{error:1}:await readSite(job.like,x.signal); const c=!p.error&&/^#[0-9a-f]{6}$/i.test(p.colour)&&hueOf(p.colour); if(c) job.hueList=c; }
-  const look=job.look&&job.look!==s.look&&allowed(a,job.look)?job.look:nextLook(a); if(!hue&&!s.brandHue&&!job.hueList){ const L=hues(a); s.hue=L[(L.indexOf(s.hue)+1)%L.length]; }
+  const look=job.look&&(job.look!==s.look||s.style)&&allowed(a,job.look)?job.look:nextLook(a); if(!hue&&!s.brandHue&&!job.hueList){ const L=hues(a); s.hue=L[(L.indexOf(s.hue)+1)%L.length]; }
   if(job.hueList) s.hue=job.hueList; paint(a,{look,hue,mode:job.mode||""});
-  return {changed:true,say:T("New design: {1}. Your words, prices and photos are the same.",NAME[s.look])+(job.like?" "+T("I can't copy another website's design, so this is KC's own in its colours."):"")+(by?"\n\n"+T("Changes made in the code itself are not part of the new design. Say \"undo\" to get them back."):"")+"\n\n"+T("Tap another design or colour below, or say \"undo\" to go back."),note:"New design: "+NAME[s.look]}; }
+  return {changed:true,say:T("New design: {1}. Your words, prices and photos are the same.",styleName(s))+(job.like?" "+T("I can't copy another website's design, so this is KC's own in its colours."):"")+(by?"\n\n"+T("Changes made in the code itself are not part of the new design. Say \"undo\" to get them back."):"")+"\n\n"+T("Tap another design or colour below, or say \"undo\" to go back."),note:"New design: "+styleName(s)}; }
+/* The same website in another style, on a copy: for the pictures in the gallery (kc-styles.js). Nothing of the project changes.
+   o: {look, hue, mode, style}. small: the photos in small, so twenty pictures do not weigh a phone down. */
+function preview(a,o,small){ const s=Object.assign({},a.site,{hist:[]}), b={id:"look-"+a.id,msgs:a.msgs,files:Object.assign({},a.files,small||{})}; b.site=copy(s); b.site.extras=added(a.files["index.html"]).map(plain); paint(b,copy(o));
+  return {html:(window.buildPageClean||window.buildPage)(b,"index.html"),look:b.site.look}; }
+function wear(a,o){ if(!a.site) a.site=adopt(a); const by=handEdited(a); snapshot(a); paint(a,copy(o)); return by; }
 function tone(a,job){ if(!a.site) a.site=adopt(a); snapshot(a); const was=a.site.look, css0=a.files["style.css"], html0=a.files["index.html"]; paint(a,job.mode?{hue:job.hue,mode:job.mode}:{hue:job.hue}); const s=a.site;
   if(a.files["style.css"]===css0&&a.files["index.html"]===html0){ s.hist.pop(); return {changed:false,say:T("The website already has these colours. Tap another design or colour below to see a different one.")}; }
-  return {changed:true,say:(s.look!==was?T("New design: {1}. Your words, prices and photos are the same.",NAME[s.look]):T("I changed the colours. Everything else is the same."))+"\n\n"+T("Tap another design or colour below, or say \"undo\" to go back."),note:"New colours"}; }
+  return {changed:true,say:(s.look!==was?T("New design: {1}. Your words, prices and photos are the same.",styleName(s)):T("I changed the colours. Everything else is the same."))+"\n\n"+T("Tap another design or colour below, or say \"undo\" to go back."),note:"New colours"}; }
 function undo(a){ const s=a.site, F=a.files; if(!s||(!s.hist.length&&!handEdited(a))) return {changed:false,say:T("There is no earlier version of the website to go back to.")};
   if(handEdited(a)){ s.extras=[]; render(a); return {changed:true,say:T("I went back to the version before the last change."),note:"Went back one version"}; }
-  const h=s.hist.pop(); ["c","said","look","hue","mode","pics","hide","extras","url","h","hc"].forEach(k=>{ s[k]=h[k]; }); F["index.html"]=h.html; if(h.css!=null) F["style.css"]=h.css; if(h.js!=null) F["app.js"]=h.js; SST.mend(F);
+  const h=s.hist.pop(); ["c","said","look","hue","mode","style","pics","hide","extras","url","h","hc"].forEach(k=>{ s[k]=h[k]; }); F["index.html"]=h.html; if(h.css!=null) F["style.css"]=h.css; if(h.js!=null) F["app.js"]=h.js; SST.mend(F);
   return {changed:true,say:T("I went back to the version before the last change."),note:"Went back one version"}; }
 
 /* ---- words, prices, contacts, photos ---- */
@@ -349,7 +360,7 @@ async function edit(a,job,x){
   if(d){ if(!p.done.length) snapshot(a); const hue=colourIn(String(d.colour||"")), look=NAME[d.look]&&allowed(a,d.look)&&d.look!==s.look?d.look:hue||d.mode?"":nextLook(a); paint(a,Object.assign({look,hue},/^(light|dark)$/.test(d.mode||"")?{mode:d.mode}:look?{mode:""}:{})); } else render(a);
   /* A form was waiting for a place to send its answers. */
   if(s.waits){ const v=SST.clean(s.c,s.said,s.own); if(v.wa||v.mail||v.tel){ const t=s.waits; delete s.waits; const f=await section(a,{},Object.assign({},x,{text:t})); if(f.changed) return Object.assign(f,{say:T("Done. I changed: {1}.",p.done.slice(0,10).join(", "))+"\n\n"+f.say}); } }
-  return {changed:true,model:r.model,say:(p.done.length?T("Done. I changed: {1}.",p.done.slice(0,10).join(", ")):"")+(d?(p.done.length?" ":"")+T("New design: {1}. Your words, prices and photos are the same.",NAME[s.look]).replace(/\..*$/,p.done.length?".":"$&"):"")+(p.out.length?"\n\n"+T("I did not change {1}, because that number or claim is not in what you told me. Send the exact words and I'll add them.",p.out.join(", ")):"")+(p.code?"\n\n"+T("WhatsApp needs the country code, for example +44 or +91. Send the number with it so the button works everywhere."):"")+"\n\n"+T("Say \"undo\" to go back."),note:"Changed: "+p.done.slice(0,10).join(", ")}; }
+  return {changed:true,model:r.model,say:(p.done.length?T("Done. I changed: {1}.",p.done.slice(0,10).join(", ")):"")+(d?(p.done.length?" ":"")+T("New design: {1}. Your words, prices and photos are the same.",styleName(s)).replace(/\..*$/,p.done.length?".":"$&"):"")+(p.out.length?"\n\n"+T("I did not change {1}, because that number or claim is not in what you told me. Send the exact words and I'll add them.",p.out.join(", ")):"")+(p.code?"\n\n"+T("WhatsApp needs the country code, for example +44 or +91. Send the number with it so the button works everywhere."):"")+"\n\n"+T("Say \"undo\" to go back."),note:"Changed: "+p.done.slice(0,10).join(", ")}; }
 
 /* ---- one new part of the page, or a change inside one ---- */
 const NEW_PART=/\b(faqs?|questions?( and|,| &) answers?|q ?(&|and) ?a|form|map|booking|appointments?|reservations?|countdown|timetable|schedule|team|calculator|newsletter|new section|(add|make|create|put) (an? |the )?(\w+ ){0,3}section)\b|फ़?ॉर्म|नक्शा|ਫਾਰਮ|ਨਕਸ਼ਾ|فارم|نقشہ|formular|formulaire|mapa|carte|karte|نموذج|خريطة|форм|карт|表单|地图|フォーム|地図/i;
@@ -382,6 +393,7 @@ async function section(a,o,x){ const s=a.site, now=added(a.files["index.html"]).
 async function run(a,job,x){
   if(job.kind==="preview"){ const ok=window.kcBrowser&&window.kcBrowser.open(); return {changed:false,say:ok===false?T("No page yet. Ask Code to build one."):T("The preview is open."),quiet:true}; }
   if(job.kind==="ready") return {changed:false,say:T("Your website is ready as you see it. Tell me what to change, for example a price, a photo or the headline, or tap Publish to put it online.")};
+  if(job.kind==="gallery"){ if(!a.site) a.site=adopt(a); setTimeout(()=>window.kcStyles.open(),60); return {changed:false,quiet:true,say:T("Here is your own website in every design. Tap one to see it large, then choose. Nothing changes before you tap \"Use this design\".")}; }
   if(job.kind==="undo") return undo(a);
   if(job.kind==="tone") return tone(a,job);
   if(job.kind==="redesign") return redesign(a,job,x);
@@ -407,14 +419,14 @@ const DOTS=["burgundy","red","orange","gold","green","teal","blue","purple","mag
 function chips(){ const a=A(), log=document.getElementById("aLog"), old=log&&log.querySelector(".kcd"); if(old) old.remove(); if(!log||!a.site||BUSY[a.id]||a.files["index.html"]==null||a.mode==="plan") return;
   const s=a.site, now=s.hue||s.brandHue, box=document.createElement("div"); box.className="kcd";
   const sw=l=>{ const t=LK.tokens(now||hues(a)[0],l==="cinema"||l==="heritage"?"dark":"light"); return l==="pulse"?[t.solid,"#fff",t.pop]:l==="market"?[t.bg2,t.solid,t.pop]:l==="heritage"?[t.bg,t.bg2,"#d9b765"]:l==="cinema"?["#0d0e11",t.accent,"#f1ece2"]:l==="mosaic"?["#fff",t.accent,t.solid]:["#fff","#1c1a18",t.accent]; };
-  box.innerHTML=`<div class="kcd-r" role="group"><b>Design</b>${order(a).filter(l=>allowed(a,l)).map(l=>{ const c=sw(l); return `<button class="kcd-l" data-look="${l}" aria-pressed="${l===s.look}"><i style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></i><span data-noi18n>${NAME[l]}</span></button>`; }).join("")}</div>
+  box.innerHTML=`<div class="kcd-r" role="group"><b>Design</b>${order(a).filter(l=>allowed(a,l)).map(l=>{ const c=sw(l); return `<button class="kcd-l" data-look="${l}" aria-pressed="${l===s.look&&!s.style}"><i style="--a:${c[0]};--b:${c[1]};--c:${c[2]}"></i><span data-noi18n>${NAME[l]}</span></button>`; }).join("")}</div>
   <div class="kcd-r" role="group"><b>Colour</b>${s.brandHue?`<button class="kcd-c" data-hue="own" aria-label="Your own colour" aria-pressed="${!s.hue}"><i style="--a:${LK.tokens(s.brandHue,"light").solid}"></i></button>`:""}${DOTS.map(h=>`<button class="kcd-c" data-hue="${h}" aria-label="${CAP(h)}" aria-pressed="${s.hue===h}"><i style="--a:${LK.tokens(h,"light").solid}"></i></button>`).join("")}</div>`;
   const q=log.querySelector(".aqueue"); log.insertBefore(box,q); }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".kcd button"); if(!b) return; const a=A(); if(!a.site||BUSY[a.id]) return; const row=b.parentNode.scrollLeft, which=b.dataset.look?0:1;
-  if(b.dataset.look?b.dataset.look===a.site.look:(b.dataset.hue==="own"?!a.site.hue:b.dataset.hue===a.site.hue)) return;
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".kcd button[data-look],.kcd button[data-hue]"); if(!b) return; const a=A(); if(!a.site||BUSY[a.id]) return; const row=b.parentNode.scrollLeft, which=b.dataset.look?0:1;
+  if(b.dataset.look?b.dataset.look===a.site.look&&!a.site.style:(b.dataset.hue==="own"?!a.site.hue:b.dataset.hue===a.site.hue)) return;
   snapshot(a);
   if(b.dataset.look) paint(a,{look:b.dataset.look,mode:""}); else { if(b.dataset.hue==="own") a.site.hue=""; paint(a,{hue:b.dataset.hue==="own"?"":b.dataset.hue}); }
   save(); renderAgent(); const r=document.querySelectorAll("#aLog .kcd-r")[which]; if(r) r.scrollLeft=row; });
 const before=renderAgent; renderAgent=function(){ const r=before.apply(this,arguments); try{ const a=A(); if(SST.mend(a.files)) save(); chips(); const log=document.getElementById("aLog"); if(log&&log.querySelector(".kcd")) log.scrollTop=log.scrollHeight; }catch(e){ console.warn("kc-site-work",e); } return r; };
-window.kcSiteWork={plan,run,addPhotos,codeBrief,adopt,render,others,handEdited,addresses,NAME};
+window.kcSiteWork={preview,wear,order,allowed,styleName,plan,run,addPhotos,codeBrief,adopt,render,others,handEdited,addresses,NAME};
 })();

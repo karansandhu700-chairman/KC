@@ -1,0 +1,517 @@
+{
+ "v": 1,
+ "made": "2026-12-25",
+ "week": 2973,
+ "styles": [
+  {
+   "id": "orchid-heritage-2973",
+   "name": "Orchid Heritage",
+   "look": "heritage",
+   "hue": [
+    304,
+    46
+   ],
+   "mode": "",
+   "font": [
+    "Libre Caslon Condensed",
+    "500",
+    "Archivo",
+    "400;500;600",
+    "serif",
+    0.522
+   ],
+   "move": "drift",
+   "since": "2026-12-25",
+   "week": 2973
+  },
+  {
+   "id": "indigo-pulse-2973",
+   "name": "Indigo Pulse",
+   "look": "pulse",
+   "hue": [
+    242,
+    52
+   ],
+   "mode": "",
+   "font": [
+    "Clarity City",
+    "800",
+    "Albert Sans",
+    "400;500;600",
+    "sans",
+    0.79
+   ],
+   "move": "open",
+   "since": "2026-12-25",
+   "week": 2973
+  },
+  {
+   "id": "brick-journal-2973",
+   "name": "Brick Journal",
+   "look": "journal",
+   "hue": [
+    10,
+    62
+   ],
+   "mode": "",
+   "font": [
+    "Libre Caslon Display",
+    "400",
+    "Public Sans",
+    "400;500;600",
+    "serif",
+    0.482
+   ],
+   "move": "zoom",
+   "since": "2026-12-25",
+   "week": 2973
+  },
+  {
+   "id": "lagoon-market-2973",
+   "name": "Lagoon Market",
+   "look": "market",
+   "hue": [
+    186,
+    62
+   ],
+   "mode": "",
+   "font": [
+    "Geomini",
+    "800",
+    "Libre Franklin",
+    "400;500;600",
+    "sans",
+    0.701
+   ],
+   "move": "drift",
+   "since": "2026-12-25",
+   "week": 2973
+  },
+  {
+   "id": "raspberry-mosaic-2973",
+   "name": "Raspberry Mosaic",
+   "look": "mosaic",
+   "hue": [
+    332,
+    66
+   ],
+   "mode": "",
+   "font": [
+    "REM",
+    "700",
+    "Epilogue",
+    "400;500;600",
+    "sans",
+    0.663
+   ],
+   "move": "open",
+   "since": "2026-12-25",
+   "week": 2973
+  },
+  {
+   "id": "moss-pulse-2973",
+   "name": "Moss Pulse",
+   "look": "pulse",
+   "hue": [
+    96,
+    34
+   ],
+   "mode": "",
+   "font": [
+    "Schibsted Grotesk",
+    "800",
+    "Schibsted Grotesk",
+    "400;500;600",
+    "sans",
+    0.774
+   ],
+   "move": "zoom",
+   "since": "2026-12-25",
+   "week": 2973
+  },
+  {
+   "id": "iris-market-2973",
+   "name": "Iris Market",
+   "look": "market",
+   "hue": [
+    258,
+    50
+   ],
+   "mode": "",
+   "font": [
+    "Scoutie Sans",
+    "800",
+    "Scoutie Sans",
+    "400;500;600",
+    "sans",
+    0.63
+   ],
+   "move": "drift",
+   "since": "2026-12-25",
+   "week": 2973
+  },
+  {
+   "id": "paprika-mosaic-2973",
+   "name": "Paprika Mosaic",
+   "look": "mosaic",
+   "hue": [
+    16,
+    78
+   ],
+   "mode": "",
+   "font": [
+    "Monda",
+    "700",
+    "Schibsted Grotesk",
+    "400;500;600",
+    "sans",
+    0.645
+   ],
+   "move": "open",
+   "since": "2026-12-25",
+   "week": 2973
+  },
+  {
+   "id": "slate-heritage-2973",
+   "name": "Slate Heritage",
+   "look": "heritage",
+   "hue": [
+    214,
+    18
+   ],
+   "mode": "",
+   "font": [
+    "Charis SIL",
+    "400",
+    "Archivo",
+    "400;500;600",
+    "serif",
+    0.581
+   ],
+   "move": "zoom",
+   "since": "2026-12-25",
+   "week": 2973
+  }
+ ],
+ "web": [
+  {
+   "n": "attr()",
+   "d": "The attr() CSS function, in the context of any property, returns the value of an attribute of an HTML element, with the option to return it as a specific type or unit. Yo",
+   "since": "2026-12-14"
+  },
+  {
+   "n": "<dialog closedby>",
+   "d": "The closedby HTML attribute for <dialog> sets which user actions close a dialog. For example, closedby=\"any\" allows the dialog to be closed by clicking outside of it.",
+   "since": "2026-12-14"
+  },
+  {
+   "n": "Font metric overrides",
+   "d": "The ascent-override, descent-override, and line-gap-override descriptors adjust the display of a font declared in an @font-face statement. This can help make fallback fon",
+   "since": "2026-12-14"
+  },
+  {
+   "n": "Hyphenate limit chars",
+   "d": "The hyphenate-limit-chars CSS property sets the number of characters in a word before it is hyphenated and the minimum number of characters on either side of the hyphen.",
+   "since": "2026-12-14"
+  },
+  {
+   "n": "::marker",
+   "d": "The ::marker CSS pseudo-element selects list item markers for styling numbers or bullets.",
+   "since": "2026-12-14"
+  },
+  {
+   "n": "popover=\"hint\"",
+   "d": "The popover=\"hint\" global HTML attribute creates a popover that is subordinate to popovers with a popover=\"auto\" attribute. You can use this to create tooltips that don't",
+   "since": "2026-12-14"
+  },
+  {
+   "n": "random()",
+   "d": "The random() CSS function chooses a random numeric value within a specified range. This allows for dynamic, randomized styling using CSS.",
+   "since": "2026-12-14"
+  },
+  {
+   "n": "at-rule()",
+   "d": "The at-rule() function, when used with @supports, checks if a CSS at-rule is supported. For example @supports at-rule(@starting-style) checks if the @starting-style at-ru",
+   "since": "2026-12-14"
+  },
+  {
+   "n": "user-select",
+   "d": "The user-select CSS property controls which elements can be selected by the user.",
+   "since": "2026-12-14"
+  },
+  {
+   "n": "Anchor positioning",
+   "d": "Anchor positioning places an element based on the position of another element. For example, you can place a tooltip next to the content it references.",
+   "since": "2026-12-08"
+  },
+  {
+   "n": "background-clip: border-area",
+   "d": "The background-clip: border-area CSS declaration draws the background underneath only the border of an element.",
+   "since": "2026-12-08"
+  },
+  {
+   "n": "blocking=\"render\"",
+   "d": "The blocking=\"render\" attribute for <link>, <script>, and <style> elements blocks rendering until the external script or stylesheet has been loaded. For <link rel=\"expect",
+   "since": "2026-12-08"
+  },
+  {
+   "n": "Cross-document view transitions",
+   "d": "The @view-transition CSS rule sets whether a document opts-in to transitions between documents in a multi-page application. Both the old and new document must opt-in for ",
+   "since": "2026-12-08"
+  },
+  {
+   "n": "Scroll-driven animations",
+   "d": "The animation-timeline, scroll-timeline, and view-timeline CSS properties advance animations based on the user's scroll position.",
+   "since": "2026-10-27"
+  },
+  {
+   "n": "alpha()",
+   "d": "The alpha() CSS function computes a relative color value by adjusting the opacity of an origin color.",
+   "since": "2026-09-14"
+  },
+  {
+   "n": "overflow-anchor",
+   "d": "The overflow-anchor CSS property sets an element as a possible scroll anchor, reducing unintended scrolling when document changes occur above the current scrollport. This",
+   "since": "2026-09-14"
+  },
+  {
+   "n": "progress()",
+   "d": "The progress() CSS function returns a ratio for the relative position of one value between two other values, clamped between 0 and 1. You can use it to interpolate a valu",
+   "since": "2026-09-01"
+  },
+  {
+   "n": "sibling-count() and sibling-index()",
+   "d": "The sibling-count() and sibling-index() CSS functions return integers that are useful to style elements based on their positions among siblings or on the number of siblin",
+   "since": "2026-08-18"
+  },
+  {
+   "n": "text-box",
+   "d": "The text-box CSS property sets the spacing above and below text based on a font's typographic features. For example, text-box: trim-both ex alphabetic trims the top to th",
+   "since": "2026-08-18"
+  },
+  {
+   "n": "alignment-baseline",
+   "d": "The alignment-baseline CSS property sets which baseline of an element is aligned with the corresponding baseline of its parent.",
+   "since": "2026-07-21"
+  },
+  {
+   "n": "field-sizing",
+   "d": "The field-sizing CSS property allows form controls such as <textarea> to be sized based on their content.",
+   "since": "2026-06-16"
+  },
+  {
+   "n": "Container style queries",
+   "d": "Container style queries with the @container at-rule apply styles to an element based on the values of custom properties of its container.",
+   "since": "2026-05-19"
+  },
+  {
+   "n": ":open",
+   "d": "The :open CSS pseudo-class matches elements that have open states, like <details>, <dialog>, or <select>, based on their state.",
+   "since": "2026-05-11"
+  },
+  {
+   "n": "Name-only container queries",
+   "d": "Name-only container queries with the @container … at-rule apply styles to an element based on the name of the element's container alone.",
+   "since": "2026-05-07"
+  },
+  {
+   "n": "text-decoration-skip-ink: all",
+   "d": "The text-decoration-skip-ink: all CSS declaration forces interruptions in underlines and overlines where the line would cross a glyph. This contrasts with auto, which doe",
+   "since": "2026-05-07"
+  },
+  {
+   "n": "contrast-color()",
+   "d": "The contrast-color() CSS function picks a color that has guaranteed contrast against a specified foreground or background color.",
+   "since": "2026-04-10"
+  },
+  {
+   "n": "baseline-shift",
+   "d": "The baseline-shift CSS property sets the position of an element relative to its dominant baseline.",
+   "since": "2026-03-24"
+  },
+  {
+   "n": "Math font family",
+   "d": "The font-family: math CSS declaration uses the browser default font face for displaying mathematical expressions.",
+   "since": "2026-03-24"
+  },
+  {
+   "n": "@scope",
+   "d": "The @scope CSS at-rule sets the scope for a group of rules.",
+   "since": "2026-03-24"
+  },
+  {
+   "n": "text-indent: hanging",
+   "d": "The text-indent: hanging CSS declaration indents all lines except the first.",
+   "since": "2026-03-13"
+  }
+ ],
+ "libs": [
+  {
+   "n": "three",
+   "v": "0.188.0",
+   "u": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+   "g": "module",
+   "d": "3D scenes"
+  },
+  {
+   "n": "chart.js",
+   "v": "4.6.4",
+   "u": "https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.js",
+   "g": "Chart",
+   "d": "charts"
+  },
+  {
+   "n": "d3",
+   "v": "7.9.2",
+   "u": "https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js",
+   "g": "d3",
+   "d": "data pictures"
+  },
+  {
+   "n": "gsap",
+   "v": "3.15.1",
+   "u": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js",
+   "g": "gsap",
+   "d": "animation"
+  },
+  {
+   "n": "leaflet",
+   "v": "1.9.4",
+   "u": "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js",
+   "g": "L",
+   "d": "maps (also needs dist/leaflet.css)"
+  },
+  {
+   "n": "phaser",
+   "v": "4.3.0",
+   "u": "https://cdn.jsdelivr.net/npm/phaser@4.3.0/dist/phaser.min.js",
+   "g": "Phaser",
+   "d": "2D games"
+  },
+  {
+   "n": "matter-js",
+   "v": "0.20.0",
+   "u": "https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js",
+   "g": "Matter",
+   "d": "physics"
+  },
+  {
+   "n": "p5",
+   "v": "2.4.0",
+   "u": "https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js",
+   "g": "p5",
+   "d": "creative drawing"
+  },
+  {
+   "n": "tone",
+   "v": "15.1.22",
+   "u": "https://cdn.jsdelivr.net/npm/tone@15.1.22/build/Tone.js",
+   "g": "Tone",
+   "d": "music and sound"
+  },
+  {
+   "n": "vue",
+   "v": "3.5.48",
+   "u": "https://cdn.jsdelivr.net/npm/vue@3.5.48/dist/vue.global.prod.js",
+   "g": "Vue",
+   "d": "reactive pages"
+  },
+  {
+   "n": "alpinejs",
+   "v": "3.17.6",
+   "u": "https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js",
+   "g": "Alpine",
+   "d": "small reactive pages"
+  },
+  {
+   "n": "sortablejs",
+   "v": "1.15.7",
+   "u": "https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js",
+   "g": "Sortable",
+   "d": "drag to sort"
+  },
+  {
+   "n": "swiper",
+   "v": "14.5.0",
+   "u": "https://cdn.jsdelivr.net/npm/swiper@14.5.0/swiper-bundle.min.js",
+   "g": "Swiper",
+   "d": "sliders (also needs swiper-bundle.min.css)"
+  },
+  {
+   "n": "jspdf",
+   "v": "4.2.1",
+   "u": "https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js",
+   "g": "jspdf",
+   "d": "PDF files"
+  },
+  {
+   "n": "marked",
+   "v": "18.4.4",
+   "u": "https://cdn.jsdelivr.net/npm/marked@18.4.4/lib/marked.umd.js",
+   "g": "marked",
+   "d": "Markdown"
+  },
+  {
+   "n": "dayjs",
+   "v": "1.11.23",
+   "u": "https://cdn.jsdelivr.net/npm/dayjs@1.11.23/dayjs.min.js",
+   "g": "dayjs",
+   "d": "dates"
+  },
+  {
+   "n": "canvas-confetti",
+   "v": "1.9.4",
+   "u": "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.js",
+   "g": "confetti",
+   "d": "confetti"
+  },
+  {
+   "n": "@tailwindcss/browser",
+   "v": "4.3.5",
+   "u": "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js",
+   "g": "",
+   "d": "Tailwind CSS without a build step"
+  }
+ ],
+ "used": [
+  "Libre Caslon Condensed",
+  "Clarity City",
+  "Libre Caslon Display",
+  "Geomini",
+  "REM",
+  "Schibsted Grotesk",
+  "Scoutie Sans",
+  "Monda",
+  "Charis SIL"
+ ],
+ "log": [
+  {
+   "on": "2026-12-25",
+   "styles": [
+    "Orchid Heritage",
+    "Indigo Pulse",
+    "Brick Journal",
+    "Lagoon Market",
+    "Raspberry Mosaic",
+    "Moss Pulse",
+    "Iris Market",
+    "Paprika Mosaic",
+    "Slate Heritage"
+   ],
+   "web": [
+    "attr()",
+    "<dialog closedby>",
+    "Font metric overrides",
+    "Hyphenate limit chars",
+    "::marker",
+    "popover=\"hint\"",
+    "random()",
+    "at-rule()",
+    "user-select",
+    "Anchor positioning",
+    "background-clip: border-area",
+    "blocking=\"render\""
+   ]
+  }
+ ]
+}

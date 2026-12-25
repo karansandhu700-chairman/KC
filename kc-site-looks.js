@@ -37,10 +37,24 @@ const vars=t=>Object.keys(t).map(k=>`--${k}:${t[k]}`).join(";");
 /* ---- type ---- the looks' own fonts for Latin letters; other scripts get fonts that have their letters */
 const LATIN={heritage:["Rozha One","400","Mukta","400;500;600"],market:["Bricolage Grotesque","700;800","Bricolage Grotesque","400;500;600"],journal:["Newsreader","400;500","Figtree","400;500;600"],mosaic:["Sora","600;700","Sora","400;500;600"],pulse:["Anton","400","Barlow","400;500;600"]};
 const SCRIPT={hi:["Rozha One","400","Mukta","400;600"],pa:["Noto Serif Gurmukhi","600;700","Mukta Mahee","400;600"],bn:["Noto Serif Bengali","600;700","Hind Siliguri","400;600"],ur:["Noto Nastaliq Urdu","600","Noto Naskh Arabic","400;600"],ar:["Amiri","700","Cairo","400;600"],ja:["Shippori Mincho","600;700","Zen Kaku Gothic New","400;500;700"],zh:["Noto Serif SC","600;700","Noto Sans SC","400;500;700"],ru:["Playfair Display","600;700","Golos Text","400;500;600"]};
-function fonts(look,lang){ const f=SCRIPT[lang]||LATIN[look], fam=(n,w)=>"family="+n.replace(/ /g,"+")+":wght@"+w;
+/* own: other letters for the same design, [headline font, its weights, text font, its weights, "serif" or "sans"] */
+const FONT_OK=f=>Array.isArray(f)&&[f[0],f[2]].every(n=>/^[A-Za-z][A-Za-z0-9 ]{1,40}$/.test(n))&&[f[1],f[3]].every(w=>/^[1-9]00(;[1-9]00)*$/.test(w));
+function fonts(look,lang,own){ const f=SCRIPT[lang]||(FONT_OK(own)?own:LATIN[look]), fam=(n,w)=>"family="+n.replace(/ /g,"+")+":wght@"+w;
   /* a one-weight font answers with an error when a weight range is asked for it */
   const one=n=>/^(Rozha One|Anton)$/.test(n), q=[one(f[0])?"family="+f[0].replace(/ /g,"+"):fam(f[0],f[0]===f[2]?[...new Set((f[1]+";"+f[3]).split(";"))].sort().join(";"):f[1]),...(f[0]===f[2]?[]:[fam(f[2],f[3])])];
-  return {link:`https://fonts.googleapis.com/css2?${q.join("&")}&display=swap`,display:`"${f[0]}",Georgia,serif`,body:`"${f[2]}",system-ui,-apple-system,"Segoe UI",sans-serif`,weight:f[1].split(";").pop(),latin:!SCRIPT[lang]||lang==="ru"}; }
+  return {link:`https://fonts.googleapis.com/css2?${q.join("&")}&display=swap`,display:`"${f[0]}",${f[4]==="sans"?'system-ui,-apple-system,"Segoe UI",sans-serif':"Georgia,serif"}`,body:`"${f[2]}",system-ui,-apple-system,"Segoe UI",sans-serif`,weight:f[1].split(";").pop(),latin:!SCRIPT[lang]||lang==="ru"}; }
+
+/* ---- long words in big headlines ---- "Neighbourhood" or "Veranstaltungsraum" must fit on a small phone in one piece.
+   So a headline is never larger than its longest word allows: letters counted by their width, times the width of the font. */
+const WIDE={heritage:.63,market:.64,journal:.56,mosaic:.68,pulse:.51,cinema:.61};
+const reach=t=>Math.max(4,...String(t||"").split(/[\s\u2010-\u2015-]+/).map(w=>[...w].reduce((n,c)=>n+(/[iljtfI.,:;'’!|]/.test(c)?.5:/[rs]/.test(c)?.76:/[mwMW@]/.test(c)?1.5:1),0)));
+const BOXES=".hero>.wrap,.hero-g>div:first-child,.b-main,.t-text,.band>.wrap";
+const fitted=css=>`${BOXES}{container-type:inline-size}.wrap>*,.wrap>*>*{min-width:0}.sec h2,.sec h3{hyphens:auto}
+.sec>.wrap{container-type:inline-size}.sec h2{font-size:min(clamp(34px,5vw,64px),var(--room,100cqi)/var(--reach,6))}
+.story-g:not(.solo),.tell-g,.say-g,.st-g:not(.solo){--room:44cqi}.essay-g{--room:33cqi}
+@media (max-width:820px){.sec>.wrap{--room:100cqi!important}}
+`+css.replace(".essay h2{margin:0;font-size:clamp(30px,3.4vw,46px)}",".essay h2{margin:0;font-size:min(clamp(30px,3.4vw,46px),var(--room)/var(--reach))}")
+  .replace(/((?:h1(?:\.long)?|\.band h2)\{(?:[^{}]*;)?)font-size:(clamp\([^()]*\))/g,(m,sel,size)=>`${sel}font-size:${size};font-size:min(${size},100cqi/var(--reach))`);
 
 /* ---- pieces every look uses ---- */
 /* a photo that is dark by itself is shown a little brighter; the picture file stays as it is */
@@ -283,14 +297,28 @@ pulse:{name:"Pulse",mode:"dark",br:"6px",r:"6px",
 @media (max-width:820px){.under{display:block}.bits{text-align:start;margin-top:28px}.hero figure img{height:92vw}.big-l li,.big-l li>h3:first-child{grid-column:auto}.big-l li{grid-template-columns:auto 1fr;gap:6px 16px}.big-l .pic{grid-row:1/4}.big-l li:not(:has(.pic)){grid-template-columns:1fr auto}.big-l li:not(:has(.pic)) .say{grid-column:1/-1;grid-row:2}.st-g{grid-template-columns:1fr}}`}
 };
 
+/* ---- movement ---- photos that move with the scroll. The browser itself does it (no script, nothing to slow a phone down);
+   an older browser simply shows the photos still, and so does a phone set to "reduce motion". */
+const FRAME=".shot-g>div,.cards .pic,.sec figure:not(.arch)", PHOTO=".shot-g>div>img,.cards .pic>img,.sec figure:not(.arch)>img,.arch-in>img";
+const moving=(k,sel,frames,range)=>`
+@supports (animation-timeline:view()){.sec figure:not(.arch){overflow:hidden;border-radius:var(--r)}
+${sel}{animation:kc-${k} linear both;animation-timeline:view();animation-range:${range}}
+@keyframes kc-${k}{${frames}}}`;
+const MOVES={still:"",
+ drift:moving("drift",PHOTO,"from{transform:translateY(-6%) scale(1.15)}to{transform:translateY(6%) scale(1.15)}","cover 0% cover 100%"),
+ zoom:moving("zoom",PHOTO,"from{transform:scale(1.32)}to{transform:scale(1)}","entry 0% cover 48%"),
+ open:moving("open",FRAME,"from{clip-path:inset(16% 13% 16% 13% round 26px)}to{clip-path:inset(0 round var(--r))}","entry 0% cover 42%")};
+
 /* ---- put a page together ---- */
-function page(c,look,hue,mode){
+/* x: {font:[…], move:"drift"} for a style that wears other letters or moves in another way */
+function page(c,look,hue,mode,x){
   DIM=new Set(c.pics.dim||[]);
-  const L=LOOKS[look], m=mode||L.mode, t=tokens(hue,m), o=tokens(hue,m==="dark"?"light":"dark"), f=fonts(look,c.lang), rtl=c.lang==="ar"||c.lang==="ur";
+  const L=LOOKS[look], m=mode||L.mode, t=tokens(hue,m), o=tokens(hue,m==="dark"?"light":"dark"), f=fonts(look,c.lang,x&&x.font), rtl=c.lang==="ar"||c.lang==="ur";
+  const w=x&&x.font&&x.font[5]>.3&&x.font[5]<1.2?x.font[5]:WIDE[look], big=v=>+(reach(look==="pulse"?String(v).toUpperCase():v)*w).toFixed(2);
   if(look==="pulse"){ t.pop=contrast(hsl(47,96,66),t.solid)>=4?hsl(47,96,66):hsl(44,100,92); t.popink="#17120c"; }
   const css=`/* KC Motion: the "${L.name}" look. Colours are the tokens on the next line; change them to change the mood. */
 :root{${vars(t)};--display:${f.display};--body:${f.body};--dw:${f.weight};--br:${L.br};--r:${L.r};color-scheme:${lum(t.bg)<.2?"dark":"light"}}
-${BASE}${L.css(t,o)}
+${BASE}${f.latin?`.hero h1{--reach:${big(c.headline)}}.band h2{--reach:${big(c.contactTitle||c.U.contact)}}#story h2{--reach:${big(c.storyTitle)}}#offer h2{--reach:${big(c.offerTitle)}}#places h2{--reach:${big(c.U.places)}}${fitted(L.css(t,o))}`:L.css(t,o)}${MOVES[x&&x.move]||""}
 ${c.lang==="ur"?".display,.brand,.sec h3{line-height:1.9!important;letter-spacing:0!important}.sec h2,.hero h1{padding-bottom:.22em}":f.latin?"":".display,.brand,.sec h3{letter-spacing:0!important;line-height:1.25!important}"}
 `;
   const html=`<!doctype html>
@@ -320,5 +348,5 @@ ${foot(c)}
 `;
   return {"index.html":html,"style.css":css,"app.js":JS};
 }
-window.kcSiteLooks={LOOKS,HUES,COLOUR_WORDS,page,tokens,contrast,hsl};
+window.kcSiteLooks={LOOKS,LATIN,WIDE,reach,MOVES,FONT_OK,HUES,COLOUR_WORDS,page,tokens,contrast,hsl};
 })();
