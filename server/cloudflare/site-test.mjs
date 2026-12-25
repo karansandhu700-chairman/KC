@@ -26,7 +26,15 @@ globalThis.fetch = async (u) => {
     });
   const f = files[path];
   return f
-    ? new Response(f[1], { headers: { "Content-Type": raw ? "text/plain" : f[0], ETag: '"abc-1"', "Cache-Control": "max-age=600", "x-timer": "1" } })
+    ? new Response(f[1], {
+        headers: {
+          "Content-Type": raw ? "text/plain" : f[0],
+          ETag: '"abc-1"',
+          "Last-Modified": "Fri, 25 Dec 2026 11:44:41 GMT",
+          "Cache-Control": "max-age=600",
+          "x-timer": "1",
+        },
+      })
     : new Response("gone", { status: 404 });
 };
 const go = (path, o, host = "kc-app.pages.dev") => W.fetch(new Request("https://" + host + path, o));
@@ -40,9 +48,20 @@ ok(
     /frame-ancestors 'self'/.test(r.headers.get("Content-Security-Policy")),
   "safety headers are there",
 );
-const tag = r.headers.get("ETag");
-r = await go("/", { headers: { "If-None-Match": tag } });
-ok(r.status === 304 && (await r.text()) === "", "a phone that has the page downloads nothing again");
+const date = r.headers.get("Last-Modified");
+r = await go("/", { headers: { "If-Modified-Since": date } });
+ok(date && r.status === 304 && (await r.text()) === "", "a phone that has the page downloads nothing again");
+r = await go("/", { headers: { "If-Modified-Since": "Thu, 01 Jan 2026 00:00:00 GMT" } });
+ok(r.status === 200 && (await r.text()).length > 2, "a phone with an older page gets the new one");
+for (const [path, ask, now, old] of [
+  ["/account.js?v=24", "If-Modified-Since", date, "Thu, 01 Jan 2026 00:00:00 GMT"],
+  ["/art/a.webp", "If-None-Match", 'W/"abc-1"', '"old-1"'],
+]) {
+  r = await go(path, { headers: { [ask]: now } });
+  ok(r.status === 304 && (await r.text()) === "" && r.headers.get("Cache-Control"), "nor the file it has: " + path);
+  r = await go(path, { headers: { [ask]: old } });
+  ok(r.status === 200 && (await r.text()).length > 2, "an older copy is replaced: " + path);
+}
 r = await go("/account.js?v=1a2b");
 ok(
   /max-age=600, stale-while-revalidate=604800/.test(r.headers.get("Cache-Control")),

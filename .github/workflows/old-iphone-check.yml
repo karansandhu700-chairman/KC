@@ -32,6 +32,7 @@ jobs:
       - name: KC in the engine of iOS ${{ matrix.ios }}
         run: |
           mkdir -p /tmp/pw
+          for i in 1 2 3; do docker pull -q mcr.microsoft.com/playwright:${{ matrix.image }} && break; sleep 15; done
           docker run --rm --ipc=host -v "$PWD:/kc" -v /tmp/pw:/pw -w /pw -e PW=/root/pw/node_modules/${{ matrix.module }} -e LIGHT=${{ matrix.light }} \
             mcr.microsoft.com/playwright:${{ matrix.image }} bash -c '
               if [ "${{ matrix.ios }}" = 13 ]; then export PLAYWRIGHT_BROWSERS_PATH=/root/pwb PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.playwright.dev; mkdir -p /root/pwb; else export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1; fi

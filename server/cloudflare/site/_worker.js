@@ -97,19 +97,21 @@ async function live(req, url) {
       });
   }
   if (up.ok) h.set("Cache-Control", keepFor(url));
-  const type = h.get("Content-Type") || "";
-  if (req.method === "GET" && up.ok && TEXT.test(type)) {
-    h.delete("Content-Length");
-    h.delete("ETag");
-    h.delete("Last-Modified");
-    /* the text is changed a little on the way, so it gets its own mark. A phone that still has it is told "no change" and downloads nothing. */
-    const mark = up.headers.get("ETag"),
-      tag = mark && 'W/"kc1-' + mark.replace(/^W\/|"/g, "") + '"';
-    if (tag) {
-      h.set("ETag", tag);
-      if ((req.headers.get("If-None-Match") || "").includes(tag.slice(2))) return new Response(null, { status: 304, headers: h });
+  /* a phone that still has the newest copy is told "no change" and downloads nothing: by the mark, or by the date, because Cloudflare
+     takes the mark off pages on the way out */
+  const text = TEXT.test(h.get("Content-Type") || ""),
+    tag = h.get("ETag"),
+    date = h.get("Last-Modified");
+  if (text) h.delete("ETag"); /* the words are changed a little below, so GitHub's mark is not right for them */
+  if (text) h.delete("Content-Length");
+  if (req.method === "GET" && up.ok) {
+    const mark = req.headers.get("If-None-Match") || "";
+    if (mark ? !text && tag && mark.includes(tag.replace(/^W\//, "")) : date && req.headers.get("If-Modified-Since") === date) {
+      h.delete("Content-Length");
+      if (up.body) await up.body.cancel();
+      return new Response(null, { status: 304, headers: h });
     }
-    return new Response(fix(await up.text(), url.origin), { status: up.status, headers: h });
+    if (text) return new Response(fix(await up.text(), url.origin), { status: up.status, headers: h });
   }
   return new Response(up.body, { status: up.status, headers: h });
 }
