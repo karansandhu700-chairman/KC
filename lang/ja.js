@@ -1389,6 +1389,16 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"プライベートモードがオンなので、写真はこのスマホから出ません。使うには設定でオフにしてください。",
 "Give your agent a name first.":"先にエージェントに名前を付けてください。",
 "Project deleted. Its chats are still in your chat list.":"プロジェクトを削除しました。チャットはチャット一覧に残っています。",
-"Deleting a project keeps its chats. You find them in your chat list.":"プロジェクトを削除してもチャットは残ります。チャット一覧にあります。"
+"Deleting a project keeps its chats. You find them in your chat list.":"プロジェクトを削除してもチャットは残ります。チャット一覧にあります。",
+"Turn this into a video":"これを動画にして",
+"Make an explainer video about {1}":"{1}についての解説動画を作って",
+"Make an explainer video instead":"代わりに解説動画を作る",
+"Watch video":"動画を見る",
+"Watch again":"もう一度見る",
+"Keep KC open until the video is ready.":"動画ができるまでKCを開いたままにしてください。",
+"Your video is ready. Tap Save video.":"動画ができました。「動画を保存」をタップしてください。",
+"The saved video shows the words on the screen. It has no voice.":"保存した動画には画面に文字が表示されます。音声はありません。",
+"Made with KC":"KCで作成",
+"Video":"動画"
 };
 if(window.kcI18n)kcI18n.ready("ja");

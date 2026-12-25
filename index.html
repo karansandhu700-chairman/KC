@@ -2558,7 +2558,7 @@ async function answer(c, want){
 async function suggestFollowUps(text, c){
   try{
     const T=(window.kcI18n&&window.kcI18n.t)||(x=>x), asked=c.msgs.filter(m=>m.role==="user").slice(-1).map(m=>m.content||"").join(""), kind=window.kcCards&&kcCards.wants(asked);
-    if(/```(quiz|cards|mindmap|form|podcast)/.test(text)||/```deadline/.test(text)&&kind!=="letter") return;
+    if(/```(quiz|cards|mindmap|form|podcast|film)/.test(text)||/```deadline/.test(text)&&kind!=="letter") return;
     const suggestions=[];
     if(kind==="check") suggestions.push("What do I do if I already paid?","How do I report it?");
     else if(kind==="letter") suggestions.push(...(/```deadline/.test(text)?[]:["Write my reply to this letter"]),"Help me fill in this form","Explain it more simply");
@@ -2566,7 +2566,7 @@ async function suggestFollowUps(text, c){
       if(/```/.test(text)) suggestions.push("Can you explain this code step by step?");
       if(text.length>400) suggestions.push("Summarise this in 3 bullet points");
       if(c.study||text.length>900) suggestions.push("Quiz me on this");
-      if(text.length>900&&!/```/.test(text)&&window.speechSynthesis) suggestions.push("Turn this into a podcast");
+      if(text.length>900&&!/```/.test(text)) suggestions.push(c.msgs.length%4===2&&window.speechSynthesis?"Turn this into a podcast":"Turn this into a video");
       if(suggestions.length<3) suggestions.push("Go deeper on this topic");
       if(suggestions.length<3) suggestions.push("Give me a practical example");
     }

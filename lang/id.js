@@ -1389,6 +1389,16 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"Mode pribadi aktif, jadi fotomu tidak pernah keluar dari ponsel ini. Matikan di Pengaturan untuk memakai ini.",
 "Give your agent a name first.":"Beri nama agen Anda dulu.",
 "Project deleted. Its chats are still in your chat list.":"Proyek dihapus. Obrolannya tetap ada di daftar obrolanmu.",
-"Deleting a project keeps its chats. You find them in your chat list.":"Menghapus proyek tidak menghapus obrolannya. Kamu menemukannya di daftar obrolan."
+"Deleting a project keeps its chats. You find them in your chat list.":"Menghapus proyek tidak menghapus obrolannya. Kamu menemukannya di daftar obrolan.",
+"Turn this into a video":"Ubah ini menjadi video",
+"Make an explainer video about {1}":"Buat video penjelasan tentang {1}",
+"Make an explainer video instead":"Buat video penjelasan saja",
+"Watch video":"Tonton video",
+"Watch again":"Tonton lagi",
+"Keep KC open until the video is ready.":"Biarkan KC terbuka sampai videonya siap.",
+"Your video is ready. Tap Save video.":"Video Anda sudah siap. Ketuk Simpan video.",
+"The saved video shows the words on the screen. It has no voice.":"Video yang disimpan menampilkan kata-kata di layar. Tidak ada suaranya.",
+"Made with KC":"Dibuat dengan KC",
+"Video":"Video"
 };
 if(window.kcI18n)kcI18n.ready("id");

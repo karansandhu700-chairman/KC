@@ -1389,6 +1389,16 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"隐私模式已开启，所以你的照片不会离开这部手机。要使用此功能，请在设置中关闭它。",
 "Give your agent a name first.":"请先给你的智能体起个名字。",
 "Project deleted. Its chats are still in your chat list.":"项目已删除。其中的对话仍在你的对话列表中。",
-"Deleting a project keeps its chats. You find them in your chat list.":"删除项目不会删除其中的对话。你可以在对话列表中找到它们。"
+"Deleting a project keeps its chats. You find them in your chat list.":"删除项目不会删除其中的对话。你可以在对话列表中找到它们。",
+"Turn this into a video":"把这个做成视频",
+"Make an explainer video about {1}":"做一个讲解视频,主题:{1}",
+"Make an explainer video instead":"改做讲解视频",
+"Watch video":"观看视频",
+"Watch again":"再看一次",
+"Keep KC open until the video is ready.":"视频做好之前,请不要关闭 KC。",
+"Your video is ready. Tap Save video.":"视频已做好。请点“保存视频”。",
+"The saved video shows the words on the screen. It has no voice.":"保存的视频会在屏幕上显示文字,没有配音。",
+"Made with KC":"用 KC 制作",
+"Video":"视频"
 };
 if(window.kcI18n)kcI18n.ready("zh");

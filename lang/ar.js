@@ -1454,6 +1454,16 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"الوضع الخاص مفعّل، لذلك لا تغادر صورتك هذا الهاتف أبدًا. أوقفه من الإعدادات لاستخدام هذا.",
 "Give your agent a name first.":"أعطِ وكيلك اسمًا أولًا.",
 "Project deleted. Its chats are still in your chat list.":"تم حذف المشروع. ما زالت محادثاته في قائمة محادثاتك.",
-"Deleting a project keeps its chats. You find them in your chat list.":"حذف المشروع لا يحذف محادثاته. تجدها في قائمة محادثاتك."
+"Deleting a project keeps its chats. You find them in your chat list.":"حذف المشروع لا يحذف محادثاته. تجدها في قائمة محادثاتك.",
+"Turn this into a video":"حوّل هذا إلى فيديو",
+"Make an explainer video about {1}":"اصنع فيديو يشرح {1}",
+"Make an explainer video instead":"اصنع فيديو شرح بدلًا من ذلك",
+"Watch video":"شاهد الفيديو",
+"Watch again":"شاهد مرة أخرى",
+"Keep KC open until the video is ready.":"أبقِ KC مفتوحًا حتى يجهز الفيديو.",
+"Your video is ready. Tap Save video.":"الفيديو جاهز. اضغط على حفظ الفيديو.",
+"The saved video shows the words on the screen. It has no voice.":"الفيديو المحفوظ يعرض الكلمات على الشاشة، وليس فيه صوت.",
+"Made with KC":"صُنع باستخدام KC",
+"Video":"فيديو"
 };
 if(window.kcI18n)kcI18n.ready("ar");

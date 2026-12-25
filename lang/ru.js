@@ -1389,6 +1389,16 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"Включён приватный режим, поэтому твоё фото не покидает этот телефон. Выключи его в настройках, чтобы пользоваться этим.",
 "Give your agent a name first.":"Сначала дайте агенту имя.",
 "Project deleted. Its chats are still in your chat list.":"Проект удалён. Его чаты остались в списке чатов.",
-"Deleting a project keeps its chats. You find them in your chat list.":"При удалении проекта чаты сохраняются. Они есть в списке чатов."
+"Deleting a project keeps its chats. You find them in your chat list.":"При удалении проекта чаты сохраняются. Они есть в списке чатов.",
+"Turn this into a video":"Сделай из этого видео",
+"Make an explainer video about {1}":"Сделай видео, объясняющее тему: {1}",
+"Make an explainer video instead":"Сделать видео с объяснением",
+"Watch video":"Смотреть видео",
+"Watch again":"Смотреть ещё раз",
+"Keep KC open until the video is ready.":"Не закрывайте KC, пока видео не будет готово.",
+"Your video is ready. Tap Save video.":"Видео готово. Нажмите «Сохранить видео».",
+"The saved video shows the words on the screen. It has no voice.":"В сохранённом видео слова показаны на экране. Голоса в нём нет.",
+"Made with KC":"Сделано в KC",
+"Video":"Видео"
 };
 if(window.kcI18n)kcI18n.ready("ru");

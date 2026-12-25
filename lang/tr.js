@@ -1389,6 +1389,16 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"Gizli mod açık, bu yüzden fotoğrafın bu telefondan çıkmaz. Bunu kullanmak için Ayarlar'dan kapat.",
 "Give your agent a name first.":"Önce ajanınıza bir ad verin.",
 "Project deleted. Its chats are still in your chat list.":"Proje silindi. Sohbetleri hâlâ sohbet listende.",
-"Deleting a project keeps its chats. You find them in your chat list.":"Bir projeyi silmek sohbetlerini silmez. Onları sohbet listende bulursun."
+"Deleting a project keeps its chats. You find them in your chat list.":"Bir projeyi silmek sohbetlerini silmez. Onları sohbet listende bulursun.",
+"Turn this into a video":"Bunu bir videoya dönüştür",
+"Make an explainer video about {1}":"{1} hakkında açıklayıcı video yap",
+"Make an explainer video instead":"Bunun yerine açıklayıcı video yap",
+"Watch video":"Videoyu izle",
+"Watch again":"Tekrar izle",
+"Keep KC open until the video is ready.":"Video hazır olana kadar KC'yi açık tut.",
+"Your video is ready. Tap Save video.":"Videon hazır. Videoyu kaydet'e dokun.",
+"The saved video shows the words on the screen. It has no voice.":"Kaydedilen video, sözleri ekranda gösterir. Sesi yoktur.",
+"Made with KC":"KC ile yapıldı",
+"Video":"Video"
 };
 if(window.kcI18n)kcI18n.ready("tr");

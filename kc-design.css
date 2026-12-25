@@ -268,7 +268,8 @@ html:root body .msg .acts button[data-star].on svg{fill:currentColor}
 html:root body .msg .err{border-radius:12px!important;background:var(--kd-plate)!important;border:1px solid var(--kd-rule)!important}
 html:root body .msg .fixit{border-radius:12px!important}
 html:root body .msg .fixit .btn,html:root body .msg .aschat,html:root body .btn.filedl{min-height:44px;border-radius:999px!important;background:var(--kd-raise)!important;color:var(--kd-text)!important;border:1px solid var(--kd-rule)!important;box-shadow:none!important}
-html:root body .msg .fixit .btn[data-regen],html:root body .msg .fixit .btn[data-kcsignup],html:root body .msg .fixit.kc-puter .btn[data-kcputer],html:root body .btn.filedl{background:var(--kd-gold)!important;color:var(--kd-ink)!important;border-color:transparent!important}
+html:root body .msg .fixit .btn[data-regen],html:root body .msg .fixit .btn[data-kcsignup],html:root body .msg .fixit.kc-puter .btn[data-kcputer],html:root body .btn.filedl,html:root body .msg .btn.kc-puter-edit:not([data-kcputer=image]){background:var(--kd-gold)!important;color:var(--kd-ink)!important;border-color:transparent!important;box-shadow:none!important}
+html:root body .msg .aschat,html:root body .msg .btn.kc-puter-edit{margin-inline-end:8px}
 
 html:root body .b pre .cp{min-width:44px;min-height:44px;margin:-12px -12px -12px 0}
 html:root body .chatrow .d{min-width:44px;min-height:44px}

@@ -1389,6 +1389,16 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"প্রাইভেট মোড চালু আছে, তাই আপনার ছবি এই ফোন থেকে বাইরে যায় না। এটি ব্যবহার করতে সেটিংসে বন্ধ করুন।",
 "Give your agent a name first.":"আগে আপনার এজেন্টের একটি নাম দিন।",
 "Project deleted. Its chats are still in your chat list.":"প্রজেক্ট মুছে ফেলা হয়েছে। এর চ্যাটগুলো এখনও আপনার চ্যাট তালিকায় আছে।",
-"Deleting a project keeps its chats. You find them in your chat list.":"প্রজেক্ট মুছলে এর চ্যাট মোছে না। আপনার চ্যাট তালিকায় সেগুলো পাবেন।"
+"Deleting a project keeps its chats. You find them in your chat list.":"প্রজেক্ট মুছলে এর চ্যাট মোছে না। আপনার চ্যাট তালিকায় সেগুলো পাবেন।",
+"Turn this into a video":"এটিকে একটি ভিডিওতে বদলে দাও",
+"Make an explainer video about {1}":"{1} নিয়ে একটি ব্যাখ্যামূলক ভিডিও বানাও",
+"Make an explainer video instead":"বদলে একটি ব্যাখ্যামূলক ভিডিও বানান",
+"Watch video":"ভিডিও দেখুন",
+"Watch again":"আবার দেখুন",
+"Keep KC open until the video is ready.":"ভিডিও তৈরি না হওয়া পর্যন্ত KC খোলা রাখুন।",
+"Your video is ready. Tap Save video.":"আপনার ভিডিও তৈরি। ভিডিও সেভ করুন-এ ট্যাপ করুন।",
+"The saved video shows the words on the screen. It has no voice.":"সেভ করা ভিডিওতে কথাগুলো স্ক্রিনে দেখা যায়। এতে কোনো কণ্ঠ নেই।",
+"Made with KC":"KC দিয়ে তৈরি",
+"Video":"ভিডিও"
 };
 if(window.kcI18n)kcI18n.ready("bn");
