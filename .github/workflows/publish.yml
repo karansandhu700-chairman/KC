@@ -1,0 +1,67 @@
+name: KC publish
+# A push to main goes live by itself: first the server (database steps, then the code), then the site (squeezed and locked to KC's
+# address, scripts/publish/build.mjs). A push to a claude/ branch goes to the test site staging.kc-app.pages.dev and its own test server.
+# Needs one secret in GitHub (Settings, Secrets and variables, Actions): CLOUDFLARE_API_TOKEN, a Cloudflare token that may edit
+# "Cloudflare Pages", "Workers Scripts" and "D1". Without it nothing is published and this job only looks whether the live server is current.
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths-ignore: ["docs/**", "mobile/**", "android/**", "marketing/**", "**.md"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  CLOUDFLARE_ACCOUNT_ID: e753ad62fe5d3cc739f72a71e5e71e6d
+  WRANGLER_SEND_METRICS: "false"
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Is there a key to publish with?
+        id: key
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/main ]; then echo "to=main" >> "$GITHUB_OUTPUT"; else echo "to=staging" >> "$GITHUB_OUTPUT"; fi
+          if [ -n "$TOKEN" ]; then echo "has=true" >> "$GITHUB_OUTPUT"; else echo "has=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No secret CLOUDFLARE_API_TOKEN in GitHub yet, so nothing is published from here."; fi
+      - name: Server tests
+        run: node scripts/test-server.mjs
+      - name: Without a key, is the live server current?
+        if: steps.key.outputs.has == 'false' && steps.key.outputs.to == 'main'
+        run: |
+          WANT=$(node server/cloudflare/version.mjs)
+          for i in $(seq 1 30); do
+            LIVE=$(curl -s -m 10 https://kc-accounts.kc-84c38e03.workers.dev/ | jq -r '.version // "older than 23 December"' || echo "no answer")
+            if [ "$LIVE" = "$WANT" ]; then echo "The live server runs this code ($WANT)."; exit 0; fi
+            sleep 25
+          done
+          echo "::error::The live server is NOT updated. Live: $LIVE. This code: $WANT."
+          exit 1
+      - name: Server
+        if: steps.key.outputs.has == 'true'
+        working-directory: server/cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WHERE: ${{ steps.key.outputs.to == 'staging' && '--env staging' || '' }}
+        run: |
+          npx --yes wrangler@4 d1 migrations apply DB --remote $WHERE
+          npx --yes wrangler@4 deploy $WHERE
+      - name: Site
+        if: steps.key.outputs.has == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          npm install --no-save --no-audit --no-fund esbuild@0.25 acorn@8 | tail -1
+          bash server/cloudflare/site/publish.sh ${{ steps.key.outputs.to }}
+      - name: Look at what is online now
+        if: steps.key.outputs.has == 'true'
+        run: node scripts/publish/after.mjs ${{ steps.key.outputs.to }}
