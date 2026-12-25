@@ -9,7 +9,7 @@
 if(window.kcStyles||typeof A!=="function") return;
 const T=(t,...v)=>window.kcI18n&&kcI18n.t?kcI18n.t(t,...v):v.reduce((s,x,i)=>s.split("{"+(i+1)+"}").join(x),t);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const LK=window.kcSiteLooks, KEY="kc_fresh", HALF_DAY=432e5, LOOKS=["heritage","market","journal","mosaic","pulse"];
+const LK=window.kcSiteLooks, KEY="kc_fresh", HALF_DAY=432e5, LOOKS=["heritage","market","journal","mosaic","pulse","archive","pixel","craft","riot"];
 const today=()=>new Date().toISOString().slice(0,10), quiet=()=>typeof S!=="undefined"&&S.platinum&&S.platinum.profile==="private"||!!(window.KeyChatLocalOnly&&KeyChatLocalOnly.enabled);
 
 /* ---------- 1. what is new ---------- every value is checked: a broken or strange file changes nothing */
@@ -50,7 +50,9 @@ function cards(a,mine){
   const fresh=feed.styles.filter(x=>W.allowed(a,x.look)&&!(s.style&&s.style.id===x.id)).map(x=>({id:x.id,name:x.name,fresh:isNew(a,x),job:{look:x.look,hue:h||x.hue,mode:x.mode,style:{id:x.id,name:x.name,font:x.font,move:x.move}}}));
   /* the newest first, and among those the ones that suit this kind of business; never the same design twice in a row */
   const left=fresh.sort((x,y)=>y.fresh-x.fresh||at(x.job.look)-at(y.job.look)), mix=[]; while(left.length){ const i=left.findIndex(x=>!mix.length||x.job.look!==mix[mix.length-1].job.look); mix.push(left.splice(i<0?0:i,1)[0]); }
-  return [{id:"now",now:true,name:W.styleName(s),job:{look:s.look,hue:ownHue(a),mode:s.mode,style:s.style||null}},...mix,...rank.filter(l=>W.allowed(a,l)&&(l!==s.look||s.style)).map(l=>({id:"look-"+l,name:W.NAME[l],job:{look:l,hue:h,mode:"",style:null}}))]; }
+  const own=rank.filter(l=>W.allowed(a,l)&&(l!==s.look||s.style)).map(l=>({id:"look-"+l,name:W.NAME[l],fresh:!!(LK.LOOKS[l]&&LK.LOOKS[l].since)&&isNew(a,LK.LOOKS[l]),job:{look:l,hue:h,mode:"",style:null}}));
+  /* a whole new design is a bigger thing than new letters: those come first */
+  return [{id:"now",now:true,name:W.styleName(s),job:{look:s.look,hue:ownHue(a),mode:s.mode,style:s.style||null}},...own.filter(x=>x.fresh),...mix,...own.filter(x=>!x.fresh)]; }
 /* How the project looks in that style, as one page. Apps run in it with the same data, on a copy that cannot save over the real one. */
 function picture(a,job,small){ if(kindOf(a)==="site") return SW().preview(a,job,small).html;
   const b={id:"look-"+a.id,msgs:[],files:Object.assign({},a.files,small||{}),look:Object.assign({},a.look),appStore:a.appStore}; KIT().relook(b,job); return window.buildPage(b,"index.html"); }

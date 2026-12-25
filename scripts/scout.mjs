@@ -62,7 +62,7 @@ function faults(fonts){ const bad=[], W=innerWidth, H=innerHeight, wide=document
 async function styles(browser){
   if(!process.env.FORCE&&feed.styles.some(s=>s.week===week)){ note("This week's styles are there already."); return; }
   const all=(await get("https://fonts.google.com/metadata/fonts")).familyMetadataList, pg=await browser.newPage();
-  await pg.setContent("<!doctype html><title>scout</title>"); for(const f of ["kc-site-starter.js","kc-site-looks.js"]) await pg.addScriptTag({path:path.join(ROOT,f)});
+  await pg.setContent("<!doctype html><title>scout</title>"); for(const f of ["kc-site-starter.js","kc-site-looks.js","kc-site-trends.js"]) await pg.addScriptTag({path:path.join(ROOT,f)});
   const mine=new Set(await pg.evaluate(()=>Object.values(window.kcSiteLooks.LATIN).flatMap(f=>[f[0],f[2]])));
   const latin=all.filter(f=>SUITS[f.category]&&f.subsets.includes("latin-ext")&&!f.isNoto&&!f.isBrandFont&&f.isOpenSource!==false&&!BRANDS.test(f.family)&&/^[A-Za-z][A-Za-z0-9 ]{1,40}$/.test(f.family)&&!f.primaryScript);
   /* newcomers of the last half year first, then what climbs fastest */

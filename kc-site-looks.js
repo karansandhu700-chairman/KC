@@ -41,7 +41,7 @@ const SCRIPT={hi:["Rozha One","400","Mukta","400;600"],pa:["Noto Serif Gurmukhi"
 const FONT_OK=f=>Array.isArray(f)&&[f[0],f[2]].every(n=>/^[A-Za-z][A-Za-z0-9 ]{1,40}$/.test(n))&&[f[1],f[3]].every(w=>/^[1-9]00(;[1-9]00)*$/.test(w));
 function fonts(look,lang,own){ const f=SCRIPT[lang]||(FONT_OK(own)?own:LATIN[look]), fam=(n,w)=>"family="+n.replace(/ /g,"+")+":wght@"+w;
   /* a one-weight font answers with an error when a weight range is asked for it */
-  const one=n=>/^(Rozha One|Anton)$/.test(n), q=[one(f[0])?"family="+f[0].replace(/ /g,"+"):fam(f[0],f[0]===f[2]?[...new Set((f[1]+";"+f[3]).split(";"))].sort().join(";"):f[1]),...(f[0]===f[2]?[]:[fam(f[2],f[3])])];
+  const one=n=>/^(Rozha One|Anton|Caprasimo|Dela Gothic One)$/.test(n), q=[one(f[0])?"family="+f[0].replace(/ /g,"+"):fam(f[0],f[0]===f[2]?[...new Set((f[1]+";"+f[3]).split(";"))].sort().join(";"):f[1]),...(f[0]===f[2]?[]:[fam(f[2],f[3])])];
   return {link:`https://fonts.googleapis.com/css2?${q.join("&")}&display=swap`,display:`"${f[0]}",${f[4]==="sans"?'system-ui,-apple-system,"Segoe UI",sans-serif':"Georgia,serif"}`,body:`"${f[2]}",system-ui,-apple-system,"Segoe UI",sans-serif`,weight:f[1].split(";").pop(),latin:!SCRIPT[lang]||lang==="ru"}; }
 
 /* ---- long words in big headlines ---- "Neighbourhood" or "Veranstaltungsraum" must fit on a small phone in one piece.
@@ -316,6 +316,7 @@ function page(c,look,hue,mode,x){
   const L=LOOKS[look], m=mode||L.mode, t=tokens(hue,m), o=tokens(hue,m==="dark"?"light":"dark"), f=fonts(look,c.lang,x&&x.font), rtl=c.lang==="ar"||c.lang==="ur";
   const w=x&&x.font&&x.font[5]>.3&&x.font[5]<1.2?x.font[5]:WIDE[look], big=v=>+(reach(look==="pulse"?String(v).toUpperCase():v)*w).toFixed(2);
   if(look==="pulse"){ t.pop=contrast(hsl(47,96,66),t.solid)>=4?hsl(47,96,66):hsl(44,100,92); t.popink="#17120c"; }
+  if(L.colours) L.colours(t,hue);
   const css=`/* KC Motion: the "${L.name}" look. Colours are the tokens on the next line; change them to change the mood. */
 :root{${vars(t)};--display:${f.display};--body:${f.body};--dw:${f.weight};--br:${L.br};--r:${L.r};color-scheme:${lum(t.bg)<.2?"dark":"light"}}
 ${BASE}${f.latin?`.hero h1{--reach:${big(c.headline)}}.band h2{--reach:${big(c.contactTitle||c.U.contact)}}#story h2{--reach:${big(c.storyTitle)}}#offer h2{--reach:${big(c.offerTitle)}}#places h2{--reach:${big(c.U.places)}}${fitted(L.css(t,o))}`:L.css(t,o)}${MOVES[x&&x.move]||""}
@@ -330,7 +331,7 @@ ${c.lang==="ur"?".display,.brand,.sec h3{line-height:1.9!important;letter-spacin
 <meta name="description" content="${esc(c.seo)}">
 <meta property="og:title" content="${esc(c.brand)}">
 <meta property="og:description" content="${esc(c.seo)}">
-<meta name="theme-color" content="${look==="pulse"?t.solid:t.bg}">
+<meta name="theme-color" content="${look==="pulse"?t.solid:L.tint?L.tint(t):t.bg}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="${esc(f.link)}" rel="stylesheet">
@@ -346,7 +347,8 @@ ${foot(c)}
 </body>
 </html>
 `;
-  return {"index.html":html,"style.css":css,"app.js":JS};
+  return {"index.html":html,"style.css":css,"app.js":JS+(L.js||"")};
 }
-window.kcSiteLooks={LOOKS,LATIN,WIDE,reach,MOVES,FONT_OK,HUES,COLOUR_WORDS,page,tokens,contrast,hsl};
+window.kcSiteLooks={LOOKS,LATIN,WIDE,reach,MOVES,FONT_OK,HUES,COLOUR_WORDS,page,tokens,contrast,hsl,
+  part:{img,ext,btn,heroText,price,words,offer,reasons,gallery,places,facts,contact,mix,readable,inkOn,uri,vars}}; /* for the looks in kc-site-trends.js */
 })();

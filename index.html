@@ -1283,7 +1283,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="account.js?v=25"></script>
+<script src="account.js?v=26"></script>
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
 <script src="kc-tools.js?v=14"></script>
@@ -3344,7 +3344,7 @@ const kitOn=a=>!!(window.kcAppKit&&kcAppKit.isKit(a));
 function useKit(a,text,before){ if(!window.kcAppKit||a.site) return; const was=before&&String(before["style.css"]||"").startsWith("/* App kit:");
   if(was){ if(!kitOn(a)) kcAppKit.restore(a,a.files["style.css"]); if(before["kit.js"]&&a.files["kit.js"]!==before["kit.js"]) a.files["kit.js"]=before["kit.js"]; return; }
   if(a.kit&&a.files["index.html"]&&!kitOn(a)&&kcAppKit.adopt(a,text,a.files["style.css"])) delete a.kit; }
-function siteWork(){ return siteReady||(siteReady=loadScript("kc-site-looks.js?v=2").then(()=>loadScript("kc-site-work.js?v=2")).then(()=>loadScript("kc-styles.js?v=1").catch(()=>{})).then(()=>window.kcSiteWork).catch(()=>{ siteReady=null; return null; })); }
+function siteWork(){ return siteReady||(siteReady=loadScript("kc-site-looks.js?v=3").then(()=>loadScript("kc-site-trends.js?v=1")).then(()=>loadScript("kc-site-work.js?v=3")).then(()=>loadScript("kc-styles.js?v=2").catch(()=>{})).then(()=>window.kcSiteWork).catch(()=>{ siteReady=null; return null; })); }
 /* AI photos from KC's own server (Workers AI). Each description becomes one photo; it stops quietly at
    the first failure (daily limit, busy) so the website is never left waiting. */
 async function aiPhotos(a,ideas,onStep){
@@ -4374,7 +4374,7 @@ var homeGoal=false;
 <script src="charts.js?v=4"></script>
 <script src="study.js?v=2"></script>
 <script src="kc-cards.js?v=1"></script>
-<script src="kc-links.js?v=1"></script>
+<script src="kc-links.js?v=2"></script>
 <script src="kc-looks.js?v=1"></script>
 <script src="tasks.js?v=8"></script>
 <script src="live-video.js?v=3"></script>

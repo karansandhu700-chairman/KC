@@ -5626,7 +5626,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="legacy/account.js?v=25"></script>
+<script src="legacy/account.js?v=26"></script>
 <script src="legacy/vendor/marked.min.js"></script>
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/kc-tools.js?v=14"></script>
@@ -10020,7 +10020,7 @@ function useKit(a, text, before) {
   if (a.kit && a.files["index.html"] && !kitOn(a) && kcAppKit.adopt(a, text, a.files["style.css"])) delete a.kit;
 }
 function siteWork() {
-  return siteReady || (siteReady = loadScript("legacy/kc-site-looks.js?v=2").then(() => loadScript("legacy/kc-site-work.js?v=2")).then(() => loadScript("legacy/kc-styles.js?v=1").catch(() => {
+  return siteReady || (siteReady = loadScript("legacy/kc-site-looks.js?v=3").then(() => loadScript("legacy/kc-site-trends.js?v=1")).then(() => loadScript("legacy/kc-site-work.js?v=3")).then(() => loadScript("legacy/kc-styles.js?v=2").catch(() => {
   })).then(() => window.kcSiteWork).catch(() => {
     siteReady = null;
     return null;
@@ -13133,7 +13133,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/charts.js?v=4"></script>
 <script src="legacy/study.js?v=2"></script>
 <script src="legacy/kc-cards.js?v=1"></script>
-<script src="legacy/kc-links.js?v=1"></script>
+<script src="legacy/kc-links.js?v=2"></script>
 <script src="legacy/kc-looks.js?v=1"></script>
 <script src="legacy/tasks.js?v=8"></script>
 <script src="legacy/live-video.js?v=3"></script>
