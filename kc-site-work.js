@@ -405,7 +405,7 @@ function codeBrief(a){ if(!a.site) return ""; const h=a.files["index.html"]||"",
 
 /* ===== 6. The designs and colours under the chat: one tap, no AI, no waiting ===== */
 const css=document.createElement("style"); css.textContent=`
-.kcd{margin:2px 0 12px;display:grid;gap:10px;max-width:640px}
+.kcd{margin:2px 0 12px;display:grid;gap:10px;max-width:1100px}
 .kcd-r{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.kcd-r::-webkit-scrollbar{display:none}
 .kcd-r>b{font-size:14px;font-weight:600;flex:none;min-width:56px;color:var(--muted,inherit)}
 .kcd button{font:inherit;color:var(--text);cursor:pointer;flex:none}

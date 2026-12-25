@@ -90,7 +90,7 @@ function draw(d,png){
 }
 const names=d=>d.type==="pie"?parts(d).map(x=>x.l):d.series.length>1?d.series.map(s=>s.name):[];
 const about=d=>(d.title||tr("Chart"))+": "+(d.type==="pie"?parts(d).map(x=>x.l+" "+fmt(x.v,d.unit)):d.labels.map((l,i)=>l+" "+d.series.map(s=>fmt(s.values[i],d.unit)).join(", "))).join("; ");
-function svgFor(d){ const x=draw(d,false); return `<svg viewBox="0 0 ${x.W} ${Math.ceil(x.H)}" role="img" aria-label="${E(about(d))}">${x.g}</svg>`; }
+function svgFor(d){ const x=draw(d,false); return `<svg viewBox="0 0 ${x.W} ${Math.ceil(x.H)}" style="max-width:${Math.round(x.W*1.12)}px" role="img" aria-label="${E(about(d))}">${x.g}</svg>`; }
 function legend(d){ const p=d.type==="pie"&&parts(d), tot=p&&p.reduce((a,x)=>a+x.v,0)||1, N=names(d); return N.length?`<div class="lg${p?" rows":""}">${N.map((l,i)=>`<span><i style="background:var(--k${i})"></i>${E(l)}${p?`<b>${E(fmt(p[i].v,d.unit))}${d.unit==="%"?"":" ("+Math.round(p[i].v/tot*100)+"%)"}</b>`:""}</span>`).join("")}</div>`:""; }
 function tableFor(d){
   return `<table><thead><tr><th></th>${d.series.map(s=>`<th>${E(s.name)}</th>`).join("")}</tr></thead><tbody>${d.labels.map((l,i)=>`<tr><td>${E(l)}</td>${d.series.map(s=>`<td>${E(fmt(s.values[i],d.unit))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;

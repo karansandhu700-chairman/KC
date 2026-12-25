@@ -161,7 +161,7 @@ html:root body .msg.ai .b .kcChart :is(td,th){padding:8px 0 8px 14px;text-align:
   const about = (d) => (d.title || tr("Chart")) + ": " + (d.type === "pie" ? parts(d).map((x) => x.l + " " + fmt(x.v, d.unit)) : d.labels.map((l, i) => l + " " + d.series.map((s) => fmt(s.values[i], d.unit)).join(", "))).join("; ");
   function svgFor(d) {
     const x = draw(d, false);
-    return `<svg viewBox="0 0 ${x.W} ${Math.ceil(x.H)}" role="img" aria-label="${E(about(d))}">${x.g}</svg>`;
+    return `<svg viewBox="0 0 ${x.W} ${Math.ceil(x.H)}" style="max-width:${Math.round(x.W * 1.12)}px" role="img" aria-label="${E(about(d))}">${x.g}</svg>`;
   }
   function legend(d) {
     const p = d.type === "pie" && parts(d), tot = p && p.reduce((a, x) => a + x.v, 0) || 1, N = names(d);
