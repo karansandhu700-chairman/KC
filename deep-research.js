@@ -22,7 +22,7 @@ const cleanUrl=u=>u.replace(/[.,;:]+$/,"");
 async function run(input){
   let question=String(input||"").trim(), quick=false;
   const qm=/^quick\b\s*(.*)$/i.exec(question); if(qm){ quick=true; question=qm[1].trim(); }
-  if(!question){ try{ toast(tr("Type a question after /research, e.g. /research sweet shop marketing ideas in Punjab")); }catch(_){} return; }
+  if(!question){ try{ toast(tr("Type a question after /research, e.g. /research how small bakeries win customers")); }catch(_){} return; }
   if(typeof routeChat!=="function"||typeof ensureChat!=="function") return;
   const c=ensureChat("Research: "+question);
   c.msgs.push({role:"user",content:"/research "+(quick?"quick ":"")+question});

@@ -20,12 +20,16 @@ const ASK={
 };
 const OTHER=/\b(?:pdf|word|docx|excel|xlsx|csv|pptx?|powerpoint|slides?|essay|article|blog|poem|story|html|website|web ?page|app|code|javascript|python)\b/i;
 const START={check:"Is this a scam?",letter:"Explain this letter and tell me what to do:"};
+/* KC's own buttons send these. They are known by the exact words on the button, in whatever language the screen is, so a new language works without a new pattern. */
+const PROMPTS=[["Quiz me on this","quiz"],["Make me a new quiz on the same topic with different questions","quiz"],["Make me a quiz about {1}","quiz"],["Quiz","quiz"],["Flashcards","cards"]];
+const has=(t,w)=>w.length>2&&t.toLowerCase().includes(w.toLowerCase());
+const pressed=(t,k)=>PROMPTS.some(p=>p[1]===k&&T(p[0])!==p[0]&&(p[0]==="Quiz"||p[0]==="Flashcards"?has(t,T(p[0])):T(p[0]).split("{1}").every(x=>!x.trim()||has(t,x.trim()))));
 const starts=(t,k)=>{ const s=T(START[k]); return t.startsWith(s)||t.startsWith(START[k]); };
 function wants(text){ const t=String(text||"").trim(); if(!t) return null;
   if(starts(t,"check")) return "check"; if(starts(t,"letter")) return "letter";
   const head=t.slice(0,160), tail=t.length>160?t.slice(-160):""; if(ASK.check.test(head)||ASK.check.test(tail)) return OTHER.test(head)&&!linksIn(t).length&&t.length<200?null:"check";
   if(OTHER.test(head)) return null;
-  for(const k of ["mindmap","cards","quiz"]) if(ASK[k].test(head)) return k;
+  for(const k of ["mindmap","cards","quiz"]) if(ASK[k].test(head)||pressed(head,k)) return k;
   return ASK.letter.test(head)?"letter":null; }
 
 /* ---------- is this a scam? The first look, on the phone ---------- */
