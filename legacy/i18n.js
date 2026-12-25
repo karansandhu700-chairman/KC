@@ -44,7 +44,7 @@
     no: "Norsk",
     fi: "Suomi",
     bg: "\u0411\u044A\u043B\u0433\u0430\u0440\u0441\u043A\u0438",
-    sr: "\u0421\u0440\u043F\u0441\u043A\u0438",
+    sr: "Srpski",
     hr: "Hrvatski",
     sk: "Sloven\u010Dina",
     sl: "Sloven\u0161\u010Dina",

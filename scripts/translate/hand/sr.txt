@@ -1,204 +1,204 @@
-Нови чет
-Претражи четове
-Пријава
-Пројекти
-Заказано
-Апликације
-Активност
-Инсталирај KC
-Подешавања и AI провајдери
-Ваш налог
-Отвори бочну траку
-Чет
-Код
-Политика приватности
-Пишите KC-у
-Приложи слику или фајл
-Модел и брзина
-Уравнотежено
-Гласовни унос
-Разговарај са KC-ом
-Шта KC уме?
-Још нема четова.
-Привремени чет
-Добро јутро
-Шта данас правимо?
-Направи документ
-Понуда, фактура, CV или писмо
-Направи слику
-Направи сајт
-Истражи тему
-Научи нешто
-Да ли је ово превара?
-Објасни писмо
-Затвори
-Копирај
-Додај
-Сви четови Кода
-Нови чет Кода
-Још
-Недавно
-Опције чета
-Прочитај наглас
-Подели
-Обележивач
-Пријави овај одговор
-Покушај поново
-Диктирај
-Пошаљи
-Одобрења
-Питај даље
-Уреди у Canvas
-Отвори у Canvas
-AI модели
-Пакети
-Претражи веб
-Направи фајл
-Агенти
-Ништа
-Брзина
-Одмах
-Добри одговори добром брзином.
-Детаљно
-Подешавања
-Аутоматски
-Израда CV
-Шта KC уме
-Вештине
-Преглед
-Слике и фајлови
-Слике, PDF, Word, Excel, PowerPoint, гласовне поруке
-Свежи одговори са изворима
-Опиши и KC црта
-PDF, Word, слајдови или табела
-Направи апликацију или сајт
-Гледај уживо како KC прави
-Бесплатно, без кључа
-Најбрже, кратки одговори.
-Спорије. Размишља корак по корак.
-Модели и кључеви
-Користи свој API кључ
-Дубоко размишљање
-AI на овом телефону (офлајн)
-Како KC одговара
-Библиотека вештина
-Меморија
-Празно
-Личност
-Подразумевано
-Опште
-Глас
-Безбедност и пријава
-Искључено
-Складиште
-AI провајдери
-Подели KC
-Пређи на Pro
-Услови коришћења
-Назад на KC
-Претражи четове Кода
-Шта да направимо?
-Рачунар није потребан. Пробај:
-Сајт продавнице
-Портфолио
-Квиз
-Листа обавеза
-Позивница
-Још идеја
-Лого
-Страница са линковима
-Праћење трошкова
-Израда фактура
-Књига термина
-Праћење навика
-Листа залиха
-Калкулатор цена
-Изабери режим
-Нови задатак
-Започни пројекат
-Направи
-Имате KC Pro
-Месечно
-/ месец
-Годишње
-Функције
-Бесплатно
-AI чет
-Неограничено
-Извоз фајлова (PDF, Word, Excel)
-Прављење слика уз AI
-Сајтови и апликације у Коду
-AI агенти
-Сопствени API кључеви, без додатка на цену
-1 дизајн
-Сви дизајни
-Прилагоди CV послу
-Студио: план, израда и опис
-Ко плаћа AI?
-Бесплатни модели
-Бесплатни кључеви
-Плаћени модели
-Имате код? KC-…
-Код лиценце
-Активирај
-Пријава на KC
-Ваш имејл
-Ваша лозинка
-Прикажи
-Пробај без налога
-Нови на KC? Направите налог
-Заборављена лозинка?
-Шта KC чува о вама
-Изабери формат
-Word документ
-Презентација
-Табела
-Веб-сајт
-Пројекат кода
-Слика
-Наслов фајла
-Напишите или налепите садржај овде…
-Садржај фајла
-Спремно
-Пројекат без имена
-Направљено уз KC.
-Направи и преузми
-Заустави
-Откажи
-Сачувај
-Обриши
-Уреди
-Даље
-Назад
-Опозови
-Учитавање…
-Радим…
-Размишља
-Извори
-Слушам…
-Данас
-Преузми
-Објави
-Поново учитај
-Уклони
-Повежи
-Повезано
-Налог
-Фајлови
-Слике
-Фотографије
-Камера
-Квиз
-Картице
-Испитај ме о овоме
-Ово личи на превару
-Будите опрезни
-Упозори моју породицу
-Лаки режим
-Налепи поруку или линк
-Шта пише, шта да радиш
-Изаберите језик
-Претражи језике
-Већину ових текстова превео је рачунар. Ако је нека реч погрешна, јавите нам.
-Пријави погрешну реч
-Додирните Дели (Share), па Додај на почетни екран (Add to Home Screen)
+Novi čet
+Pretraži četove
+Prijava
+Projekti
+Zakazano
+Aplikacije
+Aktivnost
+Instaliraj KC
+Podešavanja i AI provajderi
+Vaš nalog
+Otvori bočnu traku
+Čet
+Kod
+Politika privatnosti
+Pišite KC-u
+Priloži sliku ili fajl
+Model i brzina
+Uravnoteženo
+Glasovni unos
+Razgovaraj sa KC-om
+Šta KC ume?
+Još nema četova.
+Privremeni čet
+Dobro jutro
+Šta danas pravimo?
+Napravi dokument
+Ponuda, faktura, CV ili pismo
+Napravi sliku
+Napravi sajt
+Istraži temu
+Nauči nešto
+Da li je ovo prevara?
+Objasni pismo
+Zatvori
+Kopiraj
+Dodaj
+Svi četovi Koda
+Novi čet Koda
+Još
+Nedavno
+Opcije četa
+Pročitaj naglas
+Podeli
+Obeleživač
+Prijavi ovaj odgovor
+Pokušaj ponovo
+Diktiraj
+Pošalji
+Odobrenja
+Pitaj dalje
+Uredi u Canvas
+Otvori u Canvas
+AI modeli
+Paketi
+Pretraži veb
+Napravi fajl
+Agenti
+Ništa
+Brzina
+Odmah
+Dobri odgovori dobrom brzinom.
+Detaljno
+Podešavanja
+Automatski
+Izrada CV
+Šta KC ume
+Veštine
+Pregled
+Slike i fajlovi
+Slike, PDF, Word, Excel, PowerPoint, glasovne poruke
+Sveži odgovori sa izvorima
+Opiši i KC crta
+PDF, Word, slajdovi ili tabela
+Napravi aplikaciju ili sajt
+Gledaj uživo kako KC pravi
+Besplatno, bez ključa
+Najbrže, kratki odgovori.
+Sporije. Razmišlja korak po korak.
+Modeli i ključevi
+Koristi svoj API ključ
+Duboko razmišljanje
+AI na ovom telefonu (oflajn)
+Kako KC odgovara
+Biblioteka veština
+Memorija
+Prazno
+Ličnost
+Podrazumevano
+Opšte
+Glas
+Bezbednost i prijava
+Isključeno
+Skladište
+AI provajderi
+Podeli KC
+Pređi na Pro
+Uslovi korišćenja
+Nazad na KC
+Pretraži četove Koda
+Šta da napravimo?
+Računar nije potreban. Probaj:
+Sajt prodavnice
+Portfolio
+Kviz
+Lista obaveza
+Pozivnica
+Još ideja
+Logo
+Stranica sa linkovima
+Praćenje troškova
+Izrada faktura
+Knjiga termina
+Praćenje navika
+Lista zaliha
+Kalkulator cena
+Izaberi režim
+Novi zadatak
+Započni projekat
+Napravi
+Imate KC Pro
+Mesečno
+/ mesec
+Godišnje
+Funkcije
+Besplatno
+AI čet
+Neograničeno
+Izvoz fajlova (PDF, Word, Excel)
+Pravljenje slika uz AI
+Sajtovi i aplikacije u Kodu
+AI agenti
+Sopstveni API ključevi, bez dodatka na cenu
+1 dizajn
+Svi dizajni
+Prilagodi CV poslu
+Studio: plan, izrada i opis
+Ko plaća AI?
+Besplatni modeli
+Besplatni ključevi
+Plaćeni modeli
+Imate kod? KC-…
+Kod licence
+Aktiviraj
+Prijava na KC
+Vaš imejl
+Vaša lozinka
+Prikaži
+Probaj bez naloga
+Novi na KC? Napravite nalog
+Zaboravljena lozinka?
+Šta KC čuva o vama
+Izaberi format
+Word dokument
+Prezentacija
+Tabela
+Veb-sajt
+Projekat koda
+Slika
+Naslov fajla
+Napišite ili nalepite sadržaj ovde…
+Sadržaj fajla
+Spremno
+Projekat bez imena
+Napravljeno uz KC.
+Napravi i preuzmi
+Zaustavi
+Otkaži
+Sačuvaj
+Obriši
+Uredi
+Dalje
+Nazad
+Opozovi
+Učitavanje…
+Radim…
+Razmišlja
+Izvori
+Slušam…
+Danas
+Preuzmi
+Objavi
+Ponovo učitaj
+Ukloni
+Poveži
+Povezano
+Nalog
+Fajlovi
+Slike
+Fotografije
+Kamera
+Kviz
+Kartice
+Ispitaj me o ovome
+Ovo liči na prevaru
+Budite oprezni
+Upozori moju porodicu
+Laki režim
+Nalepi poruku ili link
+Šta piše, šta da radiš
+Izaberite jezik
+Pretraži jezike
+Većinu ovih tekstova preveo je računar. Ako je neka reč pogrešna, javite nam.
+Prijavi pogrešnu reč
+Dodirnite Deli (Share), pa Dodaj na početni ekran (Add to Home Screen)
