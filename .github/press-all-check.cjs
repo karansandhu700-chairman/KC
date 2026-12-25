@@ -23,7 +23,9 @@ const SCENES = {
     steps: [step({ do: 'Make the price list', use: 'write', make: 'pdf', out: '# Price list\n\n| Item | EUR |\n|---|---|\n| Flour | 20 |\n| Total | 20 |' }), step({ do: 'Write the email', use: 'write', make: 'email', out: 'Subject: Your offer\n\nHello,\n\nhere is our price list.\n\nSample Bakes' }), step({ do: 'Write the message', use: 'write', make: 'message', out: 'Our new prices are here.' })] };
     S.chats.unshift({ id: 'ka', title: job.title, kcAgent: 1, updated: Date.now(), msgs: [{ role: 'user', content: job.goal, att: [], t: 1 }, { role: 'assistant', content: 'Subject: Your offer\n\nHello,\n\nhere is our price list.', model: 'KC agent', agent: job, t: 2 }] }); S.cur = 'ka';
     S.kcAgent = { lessons: [{ id: 'l1', when: 'price lists', do: 'Name the currency.', by: 'you', on: true, used: 2, ok: 1, at: Date.now() }], recipes: [], past: [] }; save(); await kcAgentLoad(); renderAll(); },
-  agent: async () => { await SC.agentjob(); await kcAgentOpen(); }
+  agent: async () => { await SC.agentjob(); await kcAgentOpen(); },
+  examples: () => kcExamplesOpen(), exquote: async () => { await (await kcExLoad()).open('quote'); }, exslides: async () => { await (await kcExLoad()).open('slides'); }, exchart: async () => { await (await kcExLoad()).open('chart'); }, exstudy: async () => { await (await kcExLoad()).open('study'); },
+  exfilm: async () => { await (await kcExLoad()).open('film'); }, exapp: async () => { await (await kcExLoad()).open('app'); }
 };
 /* runs in the page */
 const HELP = () => {

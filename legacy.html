@@ -7736,6 +7736,7 @@ Write the whole ${WHAT} again with that change made. Keep everything the change 
 }
 async function answer(c, want) {
   var _a2, _b, _c, _d, _e, _f;
+  if (c.ex) c.exN = -1;
   const W = want && typeof want === "object" ? want : want ? { tool: "image", prompt: want } : { tool: "chat" };
   const imagePrompt2 = W.tool === "image" ? W.prompt || "" : "";
   const LABELS = {

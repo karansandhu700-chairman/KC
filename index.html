@@ -2455,6 +2455,7 @@ Write the CV itself and nothing else: no preamble, no notes.${userText&&!/^\s*(?
 }
 
 async function answer(c, want){
+  if(c.ex) c.exN=-1; /* a finished example becomes the person's own chat */
   const W = (want && typeof want === "object") ? want
           : (want ? {tool:"image", prompt:want} : {tool:"chat"});
   const imagePrompt = W.tool === "image" ? (W.prompt || "") : "";
