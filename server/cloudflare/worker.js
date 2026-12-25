@@ -1213,7 +1213,7 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   if (await kcCount(env, ipKey, day) > KC_ANON_LIMIT) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
   let res;
   /* Code's Build mode asks for longer answers so a whole file fits. One longer answer costs less than two halves. */
-  try { res = await runKC(env, msgs, backupTokens(q, 800, 3000), q.body?.task === "code"); }
+  try { res = await runKC(env, msgs, backupTokens(q, 800, q.body?.task === "code" ? 8000 : 3000), q.body?.task === "code"); }
   catch (e) { await kcUncount(env, ipKey, day, ctx); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
@@ -1225,7 +1225,7 @@ async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
   const msgs = kcMsgs(q.body, KC_ROOM_USER);
   if (!msgs.length) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "Nothing to answer." }, 400); }
   let res;
-  try { res = await runKC(env, msgs, backupTokens(q, 1200, 4000), q.body?.task === "code"); }
+  try { res = await runKC(env, msgs, backupTokens(q, 1200, q.body?.task === "code" ? 8000 : 4000), q.body?.task === "code"); }
   catch (e) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }

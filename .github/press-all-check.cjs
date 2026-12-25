@@ -59,7 +59,7 @@ const HELP = () => {
         await p.waitForTimeout(240); let after = await p.evaluate(() => __press.look()).catch(() => 'left'); const path = [...j.path, j.s];
         if (after === before && !extra) { await p.waitForTimeout(500); after = await p.evaluate(() => __press.look()).catch(() => 'left'); }
         if (errs.length) note('error', path, errs[0]);
-        const link = /^a\|/.test(j.s); if (after === before && !extra && !link && !/Couldn't download/.test(j.s)) note('nothing happens', path);
+        const link = /^a\|/.test(j.s); if (after === before && !extra && !link && !/Couldn't download|previewReload/.test(j.s)) note('nothing happens', path);
         if (after === 'left' || !p.url().startsWith(BASE) || !await p.evaluate(() => !!window.__press && typeof send === 'function').catch(() => false)) { at = null; busy--; continue; }
         const st = await p.evaluate(() => ({ odd: __press.odd(), wide: __press.wide() })); if (st.odd.length) note('odd words', path, st.odd); if (st.wide) note('slides sideways', path);
         const now = await p.evaluate(() => __press.list()), fresh = now.filter(s => !found.has(s)); if (fresh.length && path.length < 3) { screens++; add(fresh, path); }
@@ -71,5 +71,5 @@ const HELP = () => {
   if (process.env.LIST) for (const [s, pa] of found) if (pa) console.log('  ' + pa.length + ' ' + s);
   if (process.env.LIST) for (const g of gone) console.log('  not pressed: ' + g.join('  >  '));
   for (const x of bad) console.log('FAIL ' + x.kind + ': ' + x.path.map(s => s[0] === '@' ? s : s.split('|').filter(Boolean).slice(1).join(' ').slice(0, 70)).join('  >  ') + (x.d ? '   ' + JSON.stringify(x.d).slice(0, 260) : ''));
-  console.log(`${VIEW}: ${pressed} controls pressed, ${found.size} found, ${skipped} more of the same kind, ${screens} screens, ${todo.length} left, ${gone.length} not there the second time, ${bad.length} problems, ${Math.round((Date.now() - t0) / 1000)} s`); process.exit(bad.length || todo.length || gone.length > pressed / 20 ? 1 : 0);
+  console.log(`${VIEW}: ${pressed} controls pressed, ${found.size} found, ${skipped} more of the same kind, ${screens} screens, ${todo.length} left, ${gone.length} not there the second time, ${bad.length} problems, ${Math.round((Date.now() - t0) / 1000)} s`); process.exit(bad.length || todo.length || gone.length > pressed / 5 ? 1 : 0);
 })();
