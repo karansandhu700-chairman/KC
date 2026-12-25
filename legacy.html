@@ -7079,7 +7079,7 @@ function renderList() {
   for (const [name, chats] of groups) {
     h += "<h6>" + esc(name) + "</h6>";
     for (const c of chats) {
-      h += `<div class="chatrow ${c.id === S.cur ? "active" : ""}"><button class="t" data-open="${esc(c.id)}">${esc(c.title || "New chat")}</button><button class="d" data-chatmenu="${esc(c.id)}" aria-label="Chat options">\u22EF</button></div>`;
+      h += `<div class="chatrow ${c.id === S.cur ? "active" : ""}"><button class="t" data-open="${esc(c.id)}"${c.id === S.cur ? ' aria-current="true"' : ""}>${esc(c.title || "New chat")}</button><button class="d" data-chatmenu="${esc(c.id)}" aria-label="Chat options">\u22EF</button></div>`;
     }
   }
   $("#chats").innerHTML = h + (items.length ? "" : '<div class="hint" style="padding:10px">No chats yet.</div>');

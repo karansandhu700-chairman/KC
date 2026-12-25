@@ -2119,7 +2119,7 @@ function renderList(){
  /* the archive link shows once there is something in the archive */
  const hasArchive=showArchivedChats||S.chats.some(c=>c.archived);
  let h='<button class="navitem" id="archiveView" type="button"'+(hasArchive?'':' hidden')+'>'+(showArchivedChats?'Show active chats':'Show archived chats')+'</button>';
- for(const [name,chats] of groups){h+='<h6>'+esc(name)+'</h6>';for(const c of chats){h+=`<div class="chatrow ${c.id===S.cur?"active":""}"><button class="t" data-open="${esc(c.id)}">${esc(c.title||"New chat")}</button><button class="d" data-chatmenu="${esc(c.id)}" aria-label="Chat options">⋯</button></div>`}}
+ for(const [name,chats] of groups){h+='<h6>'+esc(name)+'</h6>';for(const c of chats){h+=`<div class="chatrow ${c.id===S.cur?"active":""}"><button class="t" data-open="${esc(c.id)}"${c.id===S.cur?' aria-current="true"':""}>${esc(c.title||"New chat")}</button><button class="d" data-chatmenu="${esc(c.id)}" aria-label="Chat options">⋯</button></div>`}}
  $("#chats").innerHTML=h+(items.length?"":'<div class="hint" style="padding:10px">No chats yet.</div>');
 }
 
