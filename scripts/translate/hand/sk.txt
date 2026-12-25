@@ -1,0 +1,199 @@
+Nový chat
+Hľadať v chatoch
+Prihlásiť sa
+Projekty
+Naplánované
+Aplikácie
+Aktivita
+Nainštalovať KC
+Nastavenia a poskytovatelia AI
+Váš účet
+Otvoriť bočný panel
+Chat
+Kód
+Zásady ochrany súkromia
+Napíšte KC
+Pridať fotku alebo súbor
+Model a rýchlosť
+Vyvážený
+Písanie hlasom
+Hovoriť s KC
+Čo KC dokáže?
+Zatiaľ žiadne chaty.
+Dočasný chat
+Dobré ráno
+Čo dnes vytvoríme?
+Vytvoriť dokument
+Ponuka, faktúra, životopis alebo list
+Vytvoriť obrázok
+Vytvoriť web
+Preskúmať tému
+Niečo sa naučiť
+Je to podvod?
+Vysvetliť list
+Zavrieť
+Kopírovať
+Pridať
+Všetky chaty Kódu
+Nový chat Kódu
+Viac
+Nedávne
+Možnosti chatu
+Prečítať nahlas
+Zdieľať
+Záložka
+Nahlásiť túto odpoveď
+Skúsiť znova
+Diktovať
+Odoslať
+Schválenia
+Pokračovať
+Upraviť v Canvas
+Otvoriť v Canvas
+Modely AI
+Tarify
+Hľadať na webe
+Vytvoriť súbor
+Agenti
+Žiadny
+Rýchlosť
+Okamžite
+Dobré odpovede v dobrom tempe.
+Do hĺbky
+Nastavenia
+Automaticky
+Tvorba životopisu
+Čo KC dokáže
+Zručnosti
+Náhľad
+Fotky a súbory
+Fotky, PDF, Word, Excel, PowerPoint, hlasové poznámky
+Čerstvé odpovede so zdrojmi
+Opíšte to a KC to nakreslí
+PDF, Word, snímky alebo tabuľka
+Vytvoriť aplikáciu alebo web
+Sledujte naživo, ako KC stavia
+Zadarmo, bez kľúča
+Najrýchlejšie, krátke odpovede.
+Pomalšie. Premýšľa krok za krokom.
+Modely a kľúče
+Použiť vlastný kľúč API
+Hlboké premýšľanie
+AI v tomto telefóne (offline)
+Ako KC odpovedá
+Knižnica zručností
+Pamäť
+Prázdne
+Osobnosť
+Predvolené
+Všeobecné
+Hlas
+Zabezpečenie a prihlásenie
+Vypnuté
+Úložisko
+Poskytovatelia AI
+Zdieľať KC
+Prejsť na Pro
+Podmienky služby
+Späť do KC
+Hľadať v chatoch Kódu
+Čo postavíme?
+Počítač nie je potrebný. Skúste jedno:
+Web obchodu
+Portfólio
+Kvíz
+Zoznam úloh
+Pozvánka
+Ďalšie nápady
+Logo
+Stránka s odkazmi
+Prehľad výdavkov
+Tvorba faktúr
+Kniha termínov
+Sledovanie návykov
+Zoznam zásob
+Kalkulačka cien
+Vybrať režim
+Nová úloha
+Začať projekt
+Postaviť
+Máte KC Pro
+Mesačne
+/ mesiac
+Ročne
+Funkcie
+Zadarmo
+AI chat
+Neobmedzene
+Export súborov (PDF, Word, Excel)
+Tvorba obrázkov AI
+Weby a aplikácie v Kóde
+AI agenti
+Vlastné kľúče API, bez prirážky
+1 dizajn
+Všetky dizajny
+Prispôsobiť životopis práci
+Štúdio: plán, stavba a opis
+Kto platí za AI?
+Bezplatné modely
+Bezplatné kľúče
+Platené modely
+Máte kód? KC-…
+Licenčný kód
+Aktivovať
+Prihlásiť sa do KC
+Váš e-mail
+Vaše heslo
+Zobraziť
+Vyskúšať bez účtu
+Ste v KC noví? Vytvorte si účet
+Zabudli ste heslo?
+Čo o vás KC uchováva
+Vybrať formát
+Dokument Word
+Prezentácia
+Tabuľka
+Web
+Projekt kódu
+Obrázok
+Názov súboru
+Sem napíšte alebo vložte obsah…
+Obsah súboru
+Hotovo
+Projekt bez názvu
+Vytvorené v KC.
+Vytvoriť a stiahnuť
+Zastaviť
+Zrušiť
+Uložiť
+Vymazať
+Upraviť
+Ďalej
+Späť
+Vrátiť
+Načítava sa…
+Pracujem…
+Premýšľa
+Zdroje
+Počúvam…
+Dnes
+Stiahnuť
+Zverejniť
+Načítať znova
+Odstrániť
+Pripojiť
+Pripojené
+Účet
+Súbory
+Obrázky
+Fotky
+Fotoaparát
+Kvíz
+Kartičky
+Vyskúšaj ma z toho
+Vyzerá to ako podvod
+Buďte opatrní
+Varovať moju rodinu
+Jednoduchý režim
+Vložte správu alebo odkaz
+Čo v ňom stojí, čo robiť

@@ -1,0 +1,199 @@
+Ny chat
+Søg i chats
+Log ind
+Projekter
+Planlagt
+Apps
+Aktivitet
+Installer KC
+Indstillinger og AI-udbydere
+Din konto
+Åbn sidebjælken
+Chat
+Kode
+Privatlivspolitik
+Skriv til KC
+Vedhæft foto eller fil
+Model og hastighed
+Balanceret
+Stemmeindtastning
+Tal med KC
+Hvad kan KC?
+Ingen chats endnu.
+Midlertidig chat
+Godmorgen
+Hvad skal vi lave i dag?
+Lav et dokument
+Tilbud, faktura, CV eller brev
+Lav et billede
+Byg en hjemmeside
+Undersøg et emne
+Lær noget
+Er det her svindel?
+Forklar et brev
+Luk
+Kopiér
+Tilføj
+Alle kodechats
+Ny kodechat
+Mere
+Seneste
+Chatindstillinger
+Læs højt
+Del
+Bogmærke
+Rapportér svaret
+Prøv igen
+Diktér
+Send
+Godkendelser
+Spørg videre
+Redigér i Canvas
+Åbn i Canvas
+AI-modeller
+Abonnementer
+Søg på nettet
+Lav en fil
+Agenter
+Ingen
+Hastighed
+Straks
+Gode svar i et godt tempo.
+Dyb
+Indstillinger
+Automatisk
+CV-bygger
+Hvad KC kan
+Færdigheder
+Forhåndsvisning
+Fotos og filer
+Fotos, PDF, Word, Excel, PowerPoint, talebeskeder
+Friske svar med kilder
+Beskriv det, så tegner KC
+PDF, Word, slides eller regneark
+Byg en app eller hjemmeside
+Se live, mens KC bygger
+Gratis, ingen nøgle
+Hurtigst, med korte svar.
+Langsommere. Tænker trin for trin.
+Modeller og nøgler
+Brug din egen API-nøgle
+Dyb tænkning
+AI på denne telefon (offline)
+Sådan svarer KC
+Færdighedsbibliotek
+Hukommelse
+Tom
+Personlighed
+Standard
+Generelt
+Stemme
+Sikkerhed og login
+Fra
+Lager
+AI-udbydere
+Del KC
+Opgrader til Pro
+Servicevilkår
+Tilbage til KC
+Søg i kodechats
+Hvad skal vi bygge?
+Ingen computer nødvendig. Prøv en:
+Butikshjemmeside
+Portfolio
+Quizspil
+To do-app
+Invitation
+Flere idéer
+Logo
+Linkside
+Udgiftsoversigt
+Fakturalaver
+Aftalebog
+Vanetæller
+Lagerliste
+Prisberegner
+Vælg tilstand
+Ny opgave
+Start et projekt
+Byg det
+Du har KC Pro
+Månedligt
+/ måned
+Årligt
+Funktioner
+Gratis
+AI-chat
+Ubegrænset
+Fileksport (PDF, Word, Excel)
+Lav billeder med AI
+Hjemmesider og apps i Kode
+AI-agenter
+Dine egne API-nøgler, uden tillæg
+1 design
+Alle designs
+Tilpas dit CV til et job
+Studio: planlæg, byg og beskriv
+Hvem betaler for AI'en?
+Gratis modeller
+Gratis nøgler
+Betalte modeller
+Har du en kode? KC-…
+Licenskode
+Aktivér
+Log ind på KC
+Din e-mail
+Din adgangskode
+Vis
+Prøv uden konto
+Ny hos KC? Opret en konto
+Glemt adgangskode?
+Hvad KC gemmer om dig
+Vælg format
+Word-dokument
+Præsentation
+Tabel
+Hjemmeside
+Kodeprojekt
+Billede
+Filens titel
+Skriv eller indsæt dit indhold her…
+Filens indhold
+Klar
+Unavngivet projekt
+Lavet med KC.
+Lav og hent
+Stop
+Annuller
+Gem
+Slet
+Redigér
+Næste
+Tilbage
+Fortryd
+Indlæser…
+Arbejder…
+Tænker
+Kilder
+Lytter…
+I dag
+Hent
+Udgiv
+Genindlæs
+Fjern
+Forbind
+Forbundet
+Konto
+Filer
+Billeder
+Fotos
+Kamera
+Quiz
+Flashcards
+Quiz mig i det her
+Det ligner svindel
+Vær forsigtig med det her
+Advar min familie
+Nem tilstand
+Indsæt en besked eller et link
+Hvad der står, hvad du skal gøre

@@ -1,0 +1,199 @@
+Ny chatt
+Sök i chattar
+Logga in
+Projekt
+Schemalagt
+Appar
+Aktivitet
+Installera KC
+Inställningar och AI-leverantörer
+Ditt konto
+Öppna sidofältet
+Chatt
+Kod
+Integritetspolicy
+Skriv till KC
+Bifoga foto eller fil
+Modell och hastighet
+Balanserad
+Röstinmatning
+Prata med KC
+Vad kan KC göra?
+Inga chattar än.
+Tillfällig chatt
+God morgon
+Vad ska vi göra idag?
+Skapa ett dokument
+Offert, faktura, cv eller brev
+Skapa en bild
+Bygg en webbplats
+Undersök ett ämne
+Lär dig något
+Är det här ett bedrägeri?
+Förklara ett brev
+Stäng
+Kopiera
+Lägg till
+Alla kodchattar
+Ny kodchatt
+Mer
+Senaste
+Chattalternativ
+Läs upp
+Dela
+Bokmärke
+Rapportera svaret
+Försök igen
+Diktera
+Skicka
+Godkännanden
+Fråga vidare
+Redigera i Canvas
+Öppna i Canvas
+AI-modeller
+Abonnemang
+Sök på webben
+Skapa en fil
+Agenter
+Ingen
+Hastighet
+Direkt
+Bra svar i bra tempo.
+Djup
+Inställningar
+Automatiskt
+Cv-byggare
+Vad KC kan göra
+Färdigheter
+Förhandsvisning
+Foton och filer
+Foton, PDF, Word, Excel, PowerPoint, röstmemon
+Färska svar med källor
+Beskriv så ritar KC
+PDF, Word, bildspel eller kalkylblad
+Bygg en app eller webbplats
+Se live när KC bygger
+Gratis, ingen nyckel behövs
+Snabbast, med korta svar.
+Långsammare. Tänker steg för steg.
+Modeller och nycklar
+Använd din egen API-nyckel
+Djupt tänkande
+AI på den här telefonen (offline)
+Så svarar KC
+Färdighetsbibliotek
+Minne
+Tomt
+Personlighet
+Standard
+Allmänt
+Röst
+Säkerhet och inloggning
+Av
+Lagring
+AI-leverantörer
+Dela KC
+Uppgradera till Pro
+Användarvillkor
+Tillbaka till KC
+Sök i kodchattar
+Vad ska vi bygga?
+Ingen dator behövs. Prova en:
+Butikswebbplats
+Portfolio
+Frågespel
+Att göra-app
+Inbjudan
+Fler idéer
+Logotyp
+Länksida
+Utgiftskoll
+Fakturaskapare
+Bokningsbok
+Vanespårare
+Lagerlista
+Priskalkylator
+Välj läge
+Ny uppgift
+Starta ett projekt
+Bygg det
+Du har KC Pro
+Månadsvis
+/ månad
+Årsvis
+Funktioner
+Gratis
+AI-chatt
+Obegränsat
+Filexport (PDF, Word, Excel)
+Skapa bilder med AI
+Webbplatser och appar i Kod
+AI-agenter
+Dina egna API-nycklar, utan påslag
+1 design
+Alla designer
+Anpassa ditt cv till ett jobb
+Studio: planera, bygg och beskriv
+Vem betalar för AI:n?
+Gratismodeller
+Gratisnycklar
+Betalmodeller
+Har du en kod? KC-…
+Licenskod
+Aktivera
+Logga in på KC
+Din e-post
+Ditt lösenord
+Visa
+Prova utan konto
+Ny på KC? Skapa ett konto
+Glömt lösenordet?
+Vad KC sparar om dig
+Välj format
+Word-dokument
+Presentation
+Tabell
+Webbplats
+Kodprojekt
+Bild
+Filens titel
+Skriv eller klistra in ditt innehåll här…
+Filens innehåll
+Klar
+Namnlöst projekt
+Skapat med KC.
+Skapa och ladda ner
+Stoppa
+Avbryt
+Spara
+Ta bort
+Redigera
+Nästa
+Tillbaka
+Ångra
+Laddar…
+Arbetar…
+Tänker
+Källor
+Lyssnar…
+Idag
+Ladda ner
+Publicera
+Ladda om
+Ta bort från listan
+Anslut
+Ansluten
+Konto
+Filer
+Bilder
+Foton
+Kamera
+Frågesport
+Flashkort
+Förhör mig på det här
+Det här ser ut som ett bedrägeri
+Var försiktig med det här
+Varna min familj
+Enkelt läge
+Klistra in ett meddelande eller en länk
+Vad det säger, vad du ska göra

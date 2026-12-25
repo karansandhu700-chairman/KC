@@ -1,0 +1,199 @@
+Uusi keskustelu
+Hae keskusteluista
+Kirjaudu
+Projektit
+Ajastetut
+Sovellukset
+Toiminta
+Asenna KC
+Asetukset ja tekoälypalvelut
+Tilisi
+Avaa sivupalkki
+Keskustelu
+Koodi
+Tietosuojakäytäntö
+Viesti KC:lle
+Liitä kuva tai tiedosto
+Malli ja nopeus
+Tasapainoinen
+Puhesyöte
+Puhu KC:n kanssa
+Mitä KC osaa?
+Ei vielä keskusteluja.
+Väliaikainen keskustelu
+Hyvää huomenta
+Mitä tehdään tänään?
+Tee asiakirja
+Tarjous, lasku, ansioluettelo tai kirje
+Luo kuva
+Tee verkkosivusto
+Tutki aihetta
+Opi jotain
+Onko tämä huijaus?
+Selitä kirje
+Sulje
+Kopioi
+Lisää
+Kaikki koodikeskustelut
+Uusi koodikeskustelu
+Lisää valintoja
+Viimeisimmät
+Keskustelun valinnat
+Lue ääneen
+Jaa
+Kirjanmerkki
+Ilmoita vastauksesta
+Yritä uudelleen
+Sanele
+Lähetä
+Hyväksynnät
+Jatka
+Muokkaa Canvasissa
+Avaa Canvasissa
+Tekoälymallit
+Tilaukset
+Hae verkosta
+Luo tiedosto
+Agentit
+Ei mitään
+Nopeus
+Heti
+Hyviä vastauksia hyvällä vauhdilla.
+Syvällinen
+Asetukset
+Automaattinen
+Ansioluettelon teko
+Mitä KC osaa
+Taidot
+Esikatselu
+Kuvat ja tiedostot
+Kuvat, PDF, Word, Excel, PowerPoint, ääniviestit
+Tuoreita vastauksia lähteineen
+Kuvaile, niin KC piirtää
+PDF, Word, diat tai taulukko
+Tee sovellus tai verkkosivusto
+Katso livenä, kun KC rakentaa
+Ilmainen, avainta ei tarvita
+Nopein, lyhyet vastaukset.
+Hitaampi. Ajattelee vaihe vaiheelta.
+Mallit ja avaimet
+Käytä omaa API-avainta
+Syvä ajattelu
+Tekoäly tässä puhelimessa (offline)
+Miten KC vastaa
+Taitokirjasto
+Muisti
+Tyhjä
+Persoonallisuus
+Oletus
+Yleiset
+Ääni
+Turvallisuus ja kirjautuminen
+Pois
+Tallennustila
+Tekoälypalvelut
+Jaa KC
+Päivitä Prohon
+Käyttöehdot
+Takaisin KC:hen
+Hae koodikeskusteluista
+Mitä rakennetaan?
+Tietokonetta ei tarvita. Kokeile:
+Kaupan verkkosivusto
+Portfolio
+Tietovisa
+Tehtävälista
+Kutsu
+Lisää ideoita
+Logo
+Linkkisivu
+Menojen seuranta
+Laskujen teko
+Ajanvarauskirja
+Tapojen seuranta
+Varastolista
+Hintalaskuri
+Valitse tila
+Uusi tehtävä
+Aloita projekti
+Rakenna
+Sinulla on KC Pro
+Kuukausittain
+/ kk
+Vuosittain
+Ominaisuudet
+Ilmainen
+Tekoälykeskustelu
+Rajaton
+Tiedostojen vienti (PDF, Word, Excel)
+Kuvien luonti tekoälyllä
+Sivustot ja sovellukset Koodissa
+Tekoälyagentit
+Omat API-avaimet ilman lisähintaa
+1 malli
+Kaikki mallit
+Sovita ansioluettelo työpaikkaan
+Studio: suunnittele, rakenna ja kuvaa
+Kuka maksaa tekoälyn?
+Ilmaiset mallit
+Ilmaiset avaimet
+Maksulliset mallit
+Onko sinulla koodi? KC-…
+Lisenssikoodi
+Aktivoi
+Kirjaudu KC:hen
+Sähköpostisi
+Salasanasi
+Näytä
+Kokeile ilman tiliä
+Uusi KC:ssä? Luo tili
+Unohditko salasanan?
+Mitä KC säilyttää sinusta
+Valitse muoto
+Word-asiakirja
+Esitys
+Taulukko
+Verkkosivusto
+Koodiprojekti
+Kuva
+Tiedoston otsikko
+Kirjoita tai liitä sisältö tähän…
+Tiedoston sisältö
+Valmis
+Nimetön projekti
+Tehty KC:llä.
+Luo ja lataa
+Pysäytä
+Peruuta
+Tallenna
+Poista
+Muokkaa
+Seuraava
+Takaisin
+Kumoa
+Ladataan…
+Työstetään…
+Ajattelee
+Lähteet
+Kuuntelen…
+Tänään
+Lataa
+Julkaise
+Lataa uudelleen
+Poista listalta
+Yhdistä
+Yhdistetty
+Tili
+Tiedostot
+Kuvat
+Valokuvat
+Kamera
+Visa
+Muistikortit
+Kysele minulta tästä
+Tämä näyttää huijaukselta
+Ole varovainen tämän kanssa
+Varoita perhettäni
+Helppo tila
+Liitä viesti tai linkki
+Mitä siinä sanotaan, mitä tehdä

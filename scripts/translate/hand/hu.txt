@@ -1,0 +1,199 @@
+Új csevegés
+Keresés a csevegésekben
+Bejelentkezés
+Projektek
+Ütemezett
+Alkalmazások
+Tevékenység
+KC telepítése
+Beállítások és MI-szolgáltatók
+Fiókod
+Oldalsáv megnyitása
+Csevegés
+Kód
+Adatvédelmi irányelvek
+Üzenet a KC-nek
+Fotó vagy fájl csatolása
+Modell és sebesség
+Kiegyensúlyozott
+Hangbevitel
+Beszélgetés a KC-vel
+Mit tud a KC?
+Még nincsenek csevegések.
+Ideiglenes csevegés
+Jó reggelt
+Mit készítsünk ma?
+Dokumentum készítése
+Ajánlat, számla, önéletrajz vagy levél
+Kép készítése
+Weboldal készítése
+Téma kutatása
+Tanulj valamit
+Ez csalás?
+Levél elmagyarázása
+Bezárás
+Másolás
+Hozzáadás
+Összes Kód-csevegés
+Új Kód-csevegés
+Továbbiak
+Legutóbbi
+Csevegés beállításai
+Felolvasás
+Megosztás
+Könyvjelző
+Válasz jelentése
+Próbáld újra
+Diktálás
+Küldés
+Jóváhagyások
+További kérdés
+Szerkesztés a Canvasban
+Megnyitás a Canvasban
+MI-modellek
+Csomagok
+Keresés a weben
+Fájl készítése
+Ügynökök
+Nincs
+Sebesség
+Azonnali
+Jó válaszok jó sebességgel.
+Alapos
+Beállítások
+Automatikus
+Önéletrajz-készítő
+Mit tud a KC
+Készségek
+Előnézet
+Fotók és fájlok
+Fotók, PDF, Word, Excel, PowerPoint, hangjegyzetek
+Friss válaszok forrásokkal
+Írd le, és a KC megrajzolja
+PDF, Word, diák vagy táblázat
+Alkalmazás vagy weboldal készítése
+Nézd élőben, ahogy a KC építi
+Ingyenes, kulcs nem kell
+A leggyorsabb, rövid válaszokkal.
+Lassabb. Lépésről lépésre gondolkodik.
+Modellek és kulcsok
+Saját API-kulcs használata
+Mély gondolkodás
+MI ezen a telefonon (offline)
+Hogyan válaszol a KC
+Készségtár
+Memória
+Üres
+Személyiség
+Alapértelmezett
+Általános
+Hang
+Biztonság és bejelentkezés
+Kikapcsolva
+Tárhely
+MI-szolgáltatók
+KC megosztása
+Váltás Pro csomagra
+Szolgáltatási feltételek
+Vissza a KC-hez
+Keresés a Kód-csevegésekben
+Mit építsünk?
+Nem kell számítógép. Próbálj ki egyet:
+Bolt weboldala
+Portfólió
+Kvízjáték
+Teendőlista
+Meghívó
+További ötletek
+Logó
+Linkoldal
+Kiadások követése
+Számlakészítő
+Időpontnapló
+Szokáskövető
+Készletlista
+Árkalkulátor
+Mód kiválasztása
+Új feladat
+Projekt indítása
+Készítsd el
+KC Pro csomagod van
+Havi
+/ hó
+Éves
+Funkciók
+Ingyenes
+MI-csevegés
+Korlátlan
+Fájlexport (PDF, Word, Excel)
+MI-képkészítés
+Weboldalak és alkalmazások a Kódban
+MI-ügynökök
+Saját API-kulcsok, felár nélkül
+1 terv
+Minden terv
+Önéletrajz igazítása egy álláshoz
+Stúdió: tervezés, építés és leírás
+Ki fizeti az MI-t?
+Ingyenes modellek
+Ingyenes kulcsok
+Fizetős modellek
+Van kódod? KC-…
+Licenckód
+Aktiválás
+Bejelentkezés a KC-be
+E-mail-címed
+Jelszavad
+Megjelenítés
+Kipróbálás fiók nélkül
+Új vagy a KC-ben? Hozz létre fiókot
+Elfelejtetted a jelszavad?
+Mit tárol rólad a KC
+Formátum kiválasztása
+Word-dokumentum
+Bemutató
+Táblázat
+Weboldal
+Kódprojekt
+Kép
+Fájl címe
+Írd vagy illeszd be ide a tartalmat…
+Fájl tartalma
+Kész
+Névtelen projekt
+A KC-vel készült.
+Elkészítés és letöltés
+Leállítás
+Mégse
+Mentés
+Törlés
+Szerkesztés
+Tovább
+Vissza
+Visszavonás
+Betöltés…
+Folyamatban…
+Gondolkodik
+Források
+Hallgatlak…
+Ma
+Letöltés
+Közzététel
+Újratöltés
+Eltávolítás
+Csatlakoztatás
+Csatlakoztatva
+Fiók
+Fájlok
+Képek
+Fotók
+Kamera
+Kvíz
+Tanulókártyák
+Kérdezz ki ebből
+Ez csalásnak tűnik
+Légy óvatos ezzel
+Figyelmeztesd a családomat
+Egyszerű mód
+Illessz be üzenetet vagy linket
+Mit ír, mi a teendő

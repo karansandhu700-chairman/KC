@@ -1,0 +1,199 @@
+Nový chat
+Hledat v chatech
+Přihlásit se
+Projekty
+Naplánované
+Aplikace
+Aktivita
+Nainstalovat KC
+Nastavení a poskytovatelé AI
+Váš účet
+Otevřít postranní panel
+Chat
+Kód
+Zásady ochrany soukromí
+Napište KC
+Přidat fotku nebo soubor
+Model a rychlost
+Vyvážený
+Psaní hlasem
+Mluvit s KC
+Co KC umí?
+Zatím žádné chaty.
+Dočasný chat
+Dobré ráno
+Co dnes vytvoříme?
+Vytvořit dokument
+Nabídka, faktura, životopis nebo dopis
+Vytvořit obrázek
+Vytvořit web
+Prozkoumat téma
+Něco se naučit
+Je to podvod?
+Vysvětlit dopis
+Zavřít
+Kopírovat
+Přidat
+Všechny chaty Kódu
+Nový chat Kódu
+Více
+Nedávné
+Možnosti chatu
+Přečíst nahlas
+Sdílet
+Záložka
+Nahlásit tuto odpověď
+Zkusit znovu
+Diktovat
+Odeslat
+Schválení
+Pokračovat
+Upravit v Canvas
+Otevřít v Canvas
+Modely AI
+Tarify
+Hledat na webu
+Vytvořit soubor
+Agenti
+Žádný
+Rychlost
+Okamžitě
+Dobré odpovědi v dobrém tempu.
+Do hloubky
+Nastavení
+Automaticky
+Tvorba životopisu
+Co KC umí
+Dovednosti
+Náhled
+Fotky a soubory
+Fotky, PDF, Word, Excel, PowerPoint, hlasové poznámky
+Čerstvé odpovědi se zdroji
+Popište to a KC to nakreslí
+PDF, Word, snímky nebo tabulka
+Vytvořit aplikaci nebo web
+Sledujte živě, jak KC staví
+Zdarma, bez klíče
+Nejrychlejší, krátké odpovědi.
+Pomalejší. Přemýšlí krok za krokem.
+Modely a klíče
+Použít vlastní klíč API
+Hluboké přemýšlení
+AI v tomto telefonu (offline)
+Jak KC odpovídá
+Knihovna dovedností
+Paměť
+Prázdné
+Osobnost
+Výchozí
+Obecné
+Hlas
+Zabezpečení a přihlášení
+Vypnuto
+Úložiště
+Poskytovatelé AI
+Sdílet KC
+Přejít na Pro
+Podmínky služby
+Zpět do KC
+Hledat v chatech Kódu
+Co postavíme?
+Počítač není potřeba. Zkuste jedno:
+Web obchodu
+Portfolio
+Kvíz
+Seznam úkolů
+Pozvánka
+Další nápady
+Logo
+Stránka s odkazy
+Přehled výdajů
+Tvorba faktur
+Kniha schůzek
+Sledování návyků
+Seznam zásob
+Kalkulačka cen
+Vybrat režim
+Nový úkol
+Začít projekt
+Postavit
+Máte KC Pro
+Měsíčně
+/ měsíc
+Ročně
+Funkce
+Zdarma
+AI chat
+Neomezeně
+Export souborů (PDF, Word, Excel)
+Tvorba obrázků AI
+Weby a aplikace v Kódu
+AI agenti
+Vlastní klíče API, bez přirážky
+1 design
+Všechny designy
+Přizpůsobit životopis práci
+Studio: plán, stavba a popis
+Kdo platí za AI?
+Bezplatné modely
+Bezplatné klíče
+Placené modely
+Máte kód? KC-…
+Licenční kód
+Aktivovat
+Přihlásit se do KC
+Váš e-mail
+Vaše heslo
+Zobrazit
+Vyzkoušet bez účtu
+Jste v KC noví? Vytvořte si účet
+Zapomněli jste heslo?
+Co o vás KC uchovává
+Vybrat formát
+Dokument Word
+Prezentace
+Tabulka
+Web
+Projekt kódu
+Obrázek
+Název souboru
+Sem napište nebo vložte obsah…
+Obsah souboru
+Hotovo
+Projekt bez názvu
+Vytvořeno v KC.
+Vytvořit a stáhnout
+Zastavit
+Zrušit
+Uložit
+Smazat
+Upravit
+Další
+Zpět
+Vrátit
+Načítání…
+Pracuji…
+Přemýšlí
+Zdroje
+Poslouchám…
+Dnes
+Stáhnout
+Zveřejnit
+Načíst znovu
+Odebrat
+Připojit
+Připojeno
+Účet
+Soubory
+Obrázky
+Fotky
+Fotoaparát
+Kvíz
+Kartičky
+Vyzkoušej mě z toho
+Vypadá to jako podvod
+Buďte opatrní
+Varovat moji rodinu
+Snadný režim
+Vložte zprávu nebo odkaz
+Co v něm stojí, co dělat

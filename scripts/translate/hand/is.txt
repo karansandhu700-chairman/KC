@@ -1,0 +1,199 @@
+Nýtt spjall
+Leita í spjöllum
+Skrá inn
+Verkefni
+Tímasett
+Forrit
+Virkni
+Setja upp KC
+Stillingar og gervigreindarveitur
+Reikningurinn þinn
+Opna hliðarstiku
+Spjall
+Kóði
+Persónuverndarstefna
+Skrifaðu til KC
+Bæta við mynd eða skrá
+Líkan og hraði
+Jafnvægi
+Raddinnsláttur
+Tala við KC
+Hvað getur KC gert?
+Engin spjöll enn.
+Tímabundið spjall
+Góðan daginn
+Hvað eigum við að gera í dag?
+Búa til skjal
+Tilboð, reikningur, ferilskrá eða bréf
+Búa til mynd
+Smíða vefsíðu
+Rannsaka efni
+Læra eitthvað
+Er þetta svindl?
+Útskýra bréf
+Loka
+Afrita
+Bæta við
+Öll Kóðaspjöll
+Nýtt Kóðaspjall
+Meira
+Nýlegt
+Valkostir spjalls
+Lesa upphátt
+Deila
+Bókamerki
+Tilkynna þetta svar
+Reyna aftur
+Lesa fyrir
+Senda
+Samþykki
+Spyrja áfram
+Breyta í Canvas
+Opna í Canvas
+Gervigreindarlíkön
+Áskriftir
+Leita á vefnum
+Búa til skrá
+Fulltrúar
+Ekkert
+Hraði
+Strax
+Góð svör á góðum hraða.
+Ítarlegt
+Stillingar
+Sjálfvirkt
+Ferilskrárgerð
+Hvað KC getur gert
+Færni
+Forskoðun
+Myndir og skrár
+Myndir, PDF, Word, Excel, PowerPoint, raddskilaboð
+Ný svör með heimildum
+Lýstu og KC teiknar
+PDF, Word, glærur eða töflureiknir
+Smíða forrit eða vefsíðu
+Sjáðu KC smíða í beinni
+Ókeypis, enginn lykill
+Hraðast, stutt svör.
+Hægara. Hugsar skref fyrir skref.
+Líkön og lyklar
+Nota eigin API-lykil
+Djúp hugsun
+Gervigreind í þessum síma (án nets)
+Hvernig KC svarar
+Færnisafn
+Minni
+Tómt
+Persónuleiki
+Sjálfgefið
+Almennt
+Rödd
+Öryggi og innskráning
+Slökkt
+Geymsla
+Gervigreindarveitur
+Deila KC
+Uppfæra í Pro
+Þjónustuskilmálar
+Aftur í KC
+Leita í Kóðaspjöllum
+Hvað eigum við að smíða?
+Engin tölva nauðsynleg. Prófaðu:
+Vefsíða verslunar
+Verkmappa
+Spurningaleikur
+Verkefnalisti
+Boðskort
+Fleiri hugmyndir
+Merki
+Tenglasíða
+Útgjaldaskrá
+Reikningagerð
+Tímabókanir
+Venjuskrá
+Birgðalisti
+Verðreiknivél
+Velja ham
+Nýtt verk
+Byrja verkefni
+Smíða
+Þú ert með KC Pro
+Mánaðarlega
+/ mánuð
+Árlega
+Eiginleikar
+Ókeypis
+Gervigreindarspjall
+Ótakmarkað
+Útflutningur skráa (PDF, Word, Excel)
+Myndagerð með gervigreind
+Vefsíður og forrit í Kóða
+Gervigreindarfulltrúar
+Eigin API-lyklar, án álags
+1 hönnun
+Öll hönnun
+Laga ferilskrá að starfi
+Stúdíó: skipuleggja, smíða og lýsa
+Hver borgar fyrir gervigreindina?
+Ókeypis líkön
+Ókeypis lyklar
+Greidd líkön
+Áttu kóða? KC-…
+Leyfiskóði
+Virkja
+Skrá inn í KC
+Netfangið þitt
+Lykilorðið þitt
+Sýna
+Prófa án reiknings
+Ný(r) í KC? Stofnaðu reikning
+Gleymt lykilorð?
+Hvað KC geymir um þig
+Velja snið
+Word-skjal
+Kynning
+Tafla
+Vefsíða
+Kóðaverkefni
+Mynd
+Titill skráar
+Skrifaðu eða límdu efnið hér…
+Efni skráar
+Tilbúið
+Ónefnt verkefni
+Búið til með KC.
+Búa til og sækja
+Stöðva
+Hætta við
+Vista
+Eyða
+Breyta
+Áfram
+Til baka
+Afturkalla
+Hleð…
+Vinn…
+Hugsar
+Heimildir
+Hlusta…
+Í dag
+Sækja
+Birta
+Endurhlaða
+Fjarlægja
+Tengja
+Tengt
+Reikningur
+Skrár
+Myndir
+Ljósmyndir
+Myndavél
+Spurningakeppni
+Minniskort
+Spyrðu mig út úr þessu
+Þetta lítur út eins og svindl
+Farðu varlega með þetta
+Vara fjölskylduna mína við
+Einfaldur hamur
+Límdu skilaboð eða tengil
+Hvað stendur, hvað á að gera
