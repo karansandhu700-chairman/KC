@@ -1770,7 +1770,7 @@ async function carryOn(messages,opts,got,onToken,signal,e,long){
 function kcSession(){ try{ return window.kcAccount?.user?.()?.session||""; }catch(_){ return ""; } }
 async function routeChat(messages, opts, onToken, signal){
   const cl=candidates(opts), privateMode=S.platinum?.profile==="private", pinAllowed=opts.pin&&configured(opts.pin.p)&&(!privateMode||PROVIDERS[opts.pin.p]?.tier==="local"), list=pinAllowed?[opts.pin,...cl.filter(e=>!(e.p===opts.pin.p&&e.m===opts.pin.m))]:cl, trail=[], t0=performance.now();
-  if(!list.length) throw Object.assign(new Error(S.platinum?.profile==="private" ? "Private profile needs an active local provider. Open Settings, then AI models." : opts.search ? "Search needs a free Groq key. Add one in Settings." :
+  if(!list.length) throw Object.assign(new Error(S.platinum?.profile==="private" ? "Private profile needs an active local provider. Open Settings, then AI models." : opts.search ? "Web search did not answer just now. Try again in a minute." :
     opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." :
     (window.KeyChatLocalOnly?.enabled ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Centres → AI Model Centre → KC model to download it." : "No model is free to take this right now. The no-key models are shared by everyone, so they run out.")),{trail,fix:window.KeyChatLocalOnly?.enabled?undefined:"key"});
   if(!pinAllowed && !privateMode && S.kcPro!==false && window.kcPlan?.pro?.() && !window.kcPlan?.inTrial?.() && kcSession() && !opts.search) list.unshift({p:"kcpro",m:"kc-pro",on:true});
@@ -1998,7 +1998,7 @@ function dataUrlParts(u){ const m=/^data:([^;,]+);base64,(.*)$/.exec(u||""); if(
 async function editPhoto(pic, instruction, signal){
   const trail=[], t0=performance.now(), {mime,b64}=dataUrlParts(pic);
   const routes=EDIT_ROUTES.filter(r=>configured(r.p));
-  if(!routes.length) throw Object.assign(new Error("To edit photos, add a Google Gemini key (free from Google AI Studio) or an OpenAI key in Settings, AI providers. Background changes work without one."),{soft:true,nokey:true});
+  if(!routes.length) throw Object.assign(new Error("KC can change the background of a photo for free: say which background you want. Changing anything else in a photo is done by Google or OpenAI and needs your own key from them (Settings, AI providers)."),{soft:true,nokey:true});
   for(const r of routes) for(const m of r.models){
     try{
       let out;
@@ -2130,7 +2130,7 @@ function msgHtml(m,i,last){
   else if(m.tool==="compare-models" && m.content){ const parts=m.content.split(/\n\n---\n\n/); body=parts.length>1?`<div class="compare-panel">${parts.map(p=>{const h=p.match(/^\*\*(.+?)\*\*/); return `<div class="compare-card"><h4>${h?esc(h[1]):"Model"}</h4><div class="b" dir="auto">${md(p.replace(/^\*\*.+?\*\*:?\s*/,""))}</div></div>`;}).join("")}</div>${metaHtml(m)}`:`<div class="b" dir="auto">${md(m.content)}</div>${metaHtml(m)}`; }
   else body=`<div class="b" dir="auto">${md(m.content)}</div>${mailBtns(m)}${metaHtml(m)}`;
   const asChat = (m.tool && m.tool!=="chat" && !m.error) ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
-  const canvasBtn=m.content&&m.content.length>50?`<button data-canvas="${i}" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>`:"";
+  const canvasBtn=m.content&&m.content.length>50&&!m.logo?`<button data-canvas="${i}" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>`:"";
   const acts=`<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content?`<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>`:""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred?"on":""}">${I.star}</button>${brainRated(m)?`<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate>0}" class="${m.rate>0?"on":""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate<0}" class="${m.rate<0?"on":""}">${I.down}</button>`:""}${m.content&&!m.error?`<button data-report="${i}" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>`:""}${last?`<button data-regen aria-label="Try again">${I.regen}</button>`:""}</div>`;
   return `<div class="msg ai" data-i="${i}">${body}${asChat}${m.error?"":artCards(m,i)}${acts}</div>`;
 }
@@ -3094,7 +3094,7 @@ function openCanvas(i){
   const m=c.msgs[i];
   canvasIdx=i;
   $("#canvasEdit").innerText=m.content||"";
-  $("#canvasTitle").textContent=m.tool==="chat"?"Canvas":"Canvas — "+m.tool;
+  $("#canvasTitle").textContent=!m.tool||m.tool==="chat"?"Canvas":"Canvas: "+m.tool;
   openSheet("#canvas");
 }
 $("#canvasCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText($("#canvasEdit").innerText); toast("Copied"); }catch{} };
@@ -3430,8 +3430,10 @@ GOAL MODE: the user's message is a goal. First write a <todo> checklist. Then wo
 function snapFiles(F){ return Object.assign({},F); }
 function fileChanges(before,after){ const out=[]; new Set([...Object.keys(before),...Object.keys(after)]).forEach(p=>{ const b=before[p]??null, c=after[p]??null; if(b!==c) out.push(isPhoto(b)||isPhoto(c)?{p,photo:true,big:true}:{p,before:(b==null||b.length<80000)?b:undefined,after:(c==null||c.length<80000)?c:undefined,big:(b&&b.length>=80000)||(c&&c.length>=80000)}); }); return out; }
 /* "line 259" of the finished page means nothing to a person or to the AI: name the file, its own line and the words there. */
-function errPlace(html,line,a){ const t=String(String(html||"").split("\n")[line-1]||"").replace(/<\\\/script/gi,"</"+"script").replace(/(.)<\/script>\s*$/i,"$1").trim(); if(!t) return ""; const F=(a||A()).files;
-  for(const f of Object.keys(F).sort((x,y)=>/\.html?$/.test(x)-/\.html?$/.test(y))) if(!isPhoto(F[f])){ const i=F[f].split("\n").findIndex(l=>l.trim()===t); if(i>=0) return ` (${f}, line ${i+1}: ${t.slice(0,90)})`; }
+function errPlace(html,line,a){ const F=(a||A()).files, all=String(String(html||"").split("\n")[line-1]||"").replace(/<\\\/script/gi,"</"+"script").trim(); if(!all) return ""; let t=all;
+  /* KC puts the script files inside the page: the first and last line of a file share their line with the page around it */
+  for(const x of new Set([all,all.replace(/(.)<\/script>.*$/i,"$1").trim(),all.replace(/^.*<script[^>]*>(?=.)/i,"").replace(/<\/script>.*$/i,"").trim()])) if(x){ t=x;
+    for(const f of Object.keys(F).sort((x,y)=>/\.html?$/.test(x)-/\.html?$/.test(y))) if(!isPhoto(F[f])){ const i=F[f].split("\n").findIndex(l=>l.trim()===t); if(i>=0) return ` (${f}, line ${i+1}: ${t.slice(0,90)})`; } }
   return ` (near: ${t.slice(0,90)})`; }
 /* The lines around each error go along with it, so the AI can repair them at once instead of spending a step on reading. */
 function errLines(errs,a){ const seen=[]; for(const e of errs){ const m=String(e).match(/ \(([^\s,()]+), line (\d+): /); if(!m||a.files[m[1]]==null||isPhoto(a.files[m[1]])) continue;

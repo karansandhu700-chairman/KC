@@ -4,7 +4,7 @@
           reads them in full, then writes a long structured report with numbered citations,
           a "What is uncertain" section and a Sources list.
    Quick: 4 searches and a short report.
-   Uses KC's router: searching needs a search-capable model (KC Pro, or a free Groq key).
+   Uses KC's router: searching needs a search-capable model or KC's own search (kc-search.js), which needs no key.
    The report can be saved with /pdf or /docx like any other answer. */
 (function(){
 "use strict";
@@ -31,7 +31,7 @@ async function run(input){
   const steps=[]; const title="🔎 **"+tr(quick?"Quick research":"Deep research")+"**";
   const show=()=>{ ai.content=title+"\n\n"+steps.map(s=>"- "+s).join("\n"); try{ renderAll(); }catch(_){} };
   const ask=(msgs,search,onTok)=>routeChat(msgs,{vision:false,search},onTok||(()=>{}),ctl.signal);
-  const findings=[], sources=[]; let keyProblem=false, failedPages=0;
+  const findings=[], sources=[]; let failedPages=0;
   const addSources=text=>{ for(const u of (String(text).match(URL_RE)||[]).map(cleanUrl)) if(!sources.includes(u)) sources.push(u); };
 
   async function searchOne(q){
@@ -41,7 +41,6 @@ async function run(input){
       const text=(r.text||"").slice(0,6000); addSources(text); findings.push({q,text}); steps[i]="✓ "+q;
     }catch(e){
       if(ctl.signal.aborted) throw e;
-      if(e.fix==="key"||/key/i.test(e.message||"")) keyProblem=true;
       steps[i]="✗ "+q+" — "+tr("no result");
     }
     show();
@@ -62,9 +61,7 @@ async function run(input){
     /* 2. search round 1 */
     await batch(qs);
     if(!findings.length){
-      ai.content=keyProblem
-        ? "🔑 **"+tr("Deep research needs web search")+"**\n\n"+tr("Turn it on with KC Pro, or add a free Groq key in Settings → AI providers, then try again.")
-        : "⚠️ "+tr("None of the searches returned results right now. Try again in a minute.");
+      ai.content="⚠️ "+tr("None of the searches returned results right now. Try again in a minute.");
       return;
     }
 

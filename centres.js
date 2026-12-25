@@ -62,7 +62,7 @@
    action:"Open the studio",run:()=>{if(window.kcPlan&&!kcPlan.need("studio"))return;closeSidebar();location.assign("kc29-studio.html")}},
   {n:"research",name:"Research",
    what:"KC reads several websites and writes a report with its sources.",
-   note:"Needs KC Pro or a free Groq key for web search.",
+   note:"A full report takes a few minutes. Keep KC open while it works.",
    action:"Research a topic",run:()=>{closeSidebar();const i=document.getElementById("input");if(!i)return false;i.value="/research ";i.dispatchEvent(new Event("input",{bubbles:true}));setTimeout(()=>i.focus(),60);return true}},
   {n:"tasks",name:"Scheduled tasks",
    what:"Ask once, and KC does it every day or every week.",

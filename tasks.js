@@ -109,7 +109,7 @@ function form(){
    <div id="tkDayBox" hidden><label for="tkDay">${tr("Day")}</label><select id="tkDay">${DAYS.map((d,i)=>`<option value="${i}">${tr(d)}</option>`).join("")}</select></div>
    <div id="tkDateBox" hidden><label for="tkDate">${tr("Date")}</label><input type="date" id="tkDate" value="${today}"></div>
    <label for="tkTime">${tr("Time")}</label><input type="time" id="tkTime" value="08:00">
-   <label class="chk"><input type="checkbox" id="tkSearch"> ${tr("Use web search (needs KC Pro or a free Groq key)")}</label>
+   <label class="chk"><input type="checkbox" id="tkSearch"> ${tr("Use web search")}</label>
    <div class="err" id="tkErr"></div>
    <div class="row"><button class="b2 main" data-a="save">${tr("Save task")}</button><button class="b2" data-a="back">${tr("Cancel")}</button></div>`;
   freqVis();
