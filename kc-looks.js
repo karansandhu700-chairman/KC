@@ -55,7 +55,7 @@ const CSS=`#kcLooks .card{max-width:720px}
 @media (max-width:520px){#kcLooks .kl-grid{grid-template-columns:1fr 1fr}}`;
 function open(){
   let s=$("#kcLooks"); if(!s){ const c=document.createElement("style"); c.textContent=CSS; document.head.append(c); s=document.createElement("div"); s.className="sheet"; s.id="kcLooks"; document.body.append(s);
-    s.addEventListener("click",e=>{ const b=e.target.closest("[data-kl],[data-ki],[data-kg]"); if(!b) return; if(b.dataset.kl) photo(b.dataset.kl); else if(b.dataset.ki) write(T(IDEAS[+b.dataset.ki][1])+" "); else write(T("Create an image of ")); }); }
+    s.addEventListener("click",e=>{ if(e.target===s||e.target.closest("[data-close]")) return shut(); const b=e.target.closest("[data-kl],[data-ki],[data-kg]"); if(!b) return; if(b.dataset.kl) photo(b.dataset.kl); else if(b.dataset.ki) write(T(IDEAS[+b.dataset.ki][1])+" "); else write(T("Create an image of ")); }); }
   s.innerHTML=`<div class="card"><div class="hd"><b>${E(T("Create an image"))}</b><button class="iconbtn" data-close aria-label="${E(T("Close"))}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="bd">
     <button type="button" class="kl-go" data-kg>${E(T("Describe a picture"))}</button>
     <h3>${E(T("Or turn your photo into"))}</h3><div class="kl-grid">${shown().map(([id,n])=>`<button type="button" data-kl="${id}"><img src="art/look-${id}.webp" alt="" width="240" height="240" loading="lazy">${E(T(n))}</button>`).join("")}</div>

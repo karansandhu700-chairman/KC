@@ -100,6 +100,7 @@
       s.id = "kcLooks";
       document.body.append(s);
       s.addEventListener("click", (e) => {
+        if (e.target === s || e.target.closest("[data-close]")) return shut();
         const b = e.target.closest("[data-kl],[data-ki],[data-kg]");
         if (!b) return;
         if (b.dataset.kl) photo(b.dataset.kl);
