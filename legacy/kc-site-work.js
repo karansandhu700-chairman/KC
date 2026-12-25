@@ -7,7 +7,7 @@
     if (t) return t(k, ...v);
     return v.reduce((s, x, i) => s.replace("{" + (i + 1) + "}", () => x), k);
   };
-  const NAME = { heritage: "Heritage", market: "Market", journal: "Journal", mosaic: "Mosaic", pulse: "Pulse", cinema: "Cinema" }, ALL = Object.keys(NAME);
+  const NAME = { heritage: "Heritage", market: "Market", journal: "Journal", mosaic: "Mosaic", pulse: "Pulse", cinema: "Cinema", archive: "Archive", pixel: "Pixel", craft: "Craft", riot: "Riot" }, ALL = Object.keys(NAME);
   const styleName = (s) => s.style && s.style.name || NAME[s.look];
   const low = (s) => String(s || "").toLowerCase(), uniq = (l) => l.filter((x, i) => x && l.indexOf(x) === i);
   const hash = (s) => {
@@ -72,7 +72,7 @@
     m = /^\W*(?:i (?:want|like|choose|pick) )?(?:the )?(first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th)( one| design| option| style)?\W*$/i.exec(t);
     return m ? ORD[low(m[1])] : 0;
   }
-  const LOOK_WORDS = [["heritage", /\b(heritage|tradition\w*|royal|ethnic|classic\w*|elegant|festive|palace|mughal|desi)\b/i], ["pulse", /\b(pulse|bold|strong|energetic|sporty|poster|loud|powerful)\b/i], ["market", /\b(market|colou?rful|playful|fun|bright|friendly|vibrant|cheerful|happy)\b/i], ["journal", /\b(journal|minimal\w*|clean|simple|editorial|magazine|calm|plain)\b/i], ["mosaic", /\b(mosaic|photo grid|pictures? grid|more photos|big photos|gallery style|instagram style)\b/i], ["cinema", /\b(cinema\w*|luxur\w*|moody|apple style|glass|film)\b/i]];
+  const LOOK_WORDS = [["pixel", /\b(pixel\w*|8-?bit|arcade|retro ?gam\w+|terminal|hacker|gam(?:er|ing) (?:style|look))\b/i], ["craft", /\b(craft\w*|hand-?made|hand-?crafted|stitch\w*|sew(?:n|ing)|embroider\w*|kraft|scrapbook|cosy|cozy|rustic|homely)\b/i], ["archive", /\b(archiv\w*|vintage|retro|typewriter|library|museum|catalogue|catalog|index cards?|collected|nostalgi\w*)\b/i], ["riot", /\b(riot|rebel\w*|punk|y2k|brutalis[tm]|neo-?brutalis[tm]|maximalis[tm]|crazy|wild|streetwear|sticker\w*|gen ?z|neon|acid)\b/i], ["heritage", /\b(heritage|tradition\w*|royal|ethnic|classic\w*|elegant|festive|palace|mughal|desi)\b/i], ["pulse", /\b(pulse|bold|strong|energetic|sporty|poster|loud|powerful)\b/i], ["market", /\b(market|colou?rful|playful|fun|bright|friendly|vibrant|cheerful|happy)\b/i], ["journal", /\b(journal|minimal\w*|clean|simple|editorial|magazine|calm|plain)\b/i], ["mosaic", /\b(mosaic|photo grid|pictures? grid|more photos|big photos|gallery style|instagram style)\b/i], ["cinema", /\b(cinema\w*|luxur\w*|moody|apple style|glass|film)\b/i]];
   const lookIn = (t) => (LOOK_WORDS.find(([, re]) => re.test(t)) || [""])[0];
   const colourIn = (t) => (LK.COLOUR_WORDS.find(([, re]) => re.test(t)) || [""])[0];
   const LIGHT_RE = /\b(light(er)?( (mode|theme|colou?rs?|background|version))?|white (background|theme)|brighter|day mode)\b|(हल्का|ਹਲਕਾ|ہلکا|فاتح|más claro|plus clair|heller|mais claro|daha açık|lebih terang|светлее|浅色|明るく)/i;
@@ -142,7 +142,7 @@
     return ask(a);
   }
   function named(t) {
-    const m = /^\W*(?:(?:the|a|an|to|in|with|use|try|show me|choose|pick|take|give me|make it|i (?:want|like|love|prefer|choose)|change|switch|go for|please|design|style|theme|look)\W+)*(heritage|market|journal|mosaic|pulse|cinema)(?:\W+(?:one|design|style|theme|look|please|now|version))*\W*$/i.exec(t);
+    const m = /^\W*(?:(?:the|a|an|to|in|with|use|try|show me|choose|pick|take|give me|make it|i (?:want|like|love|prefer|choose)|change|switch|go for|please|design|style|theme|look)\W+)*(heritage|market|journal|mosaic|pulse|cinema|archive|pixel|craft|riot)(?:\W+(?:one|design|style|theme|look|please|now|version))*\W*$/i.exec(t);
     if (m) return m[1].toLowerCase();
     return count(t) <= 4 && /dise[ñn]o|design|डिज|ਡਿਜ਼|ڈیزائن|تصميم|дизайн|tasar[ıi]m|desain|ডিজাইন|デザイン|设计|設計/i.test(t) ? ALL.find((l) => new RegExp("(^|[^\\p{L}])" + NAME[l] + "([^\\p{L}]|$)", "u").test(t)) || "" : "";
   }
@@ -242,14 +242,14 @@ html[data-theme="${c.theme}"]{--accent:${t.accent};--accent2:${t.accent};--a1:${
     return h;
   }
   const KINDS = [
-    [/sweet|mithai|halwai|jewel|wedding|bridal|sar(ee|i)\b|ethnic|punjabi|indian|royal|perfume|\btea\b|spice|temple|restaurant|dhaba|मिठाई|ਮਿਠਾਈ|مٹھائی|حلويات|مطعم/i, ["heritage", "mosaic", "market", "journal", "cinema", "pulse"], ["burgundy", "green", "saffron", "purple"]],
-    [/gym|fitness|box(ing)?\b|barber|garage|repair|mechanic|tattoo|sport|\bcars?\b|bike|event|music|\bdj\b|club|security|plumb|electric|construct|removal|cleaning/i, ["pulse", "market", "cinema", "journal", "mosaic", "heritage"], ["red", "black", "blue", "orange"]],
-    [/clinic|dent|doctor|law|solicitor|account|consult|architect|interior|photograph|portfolio|design|writer|coach|tutor|school|salon|\bspa\b|beauty|yoga|skin|estate|propert|therap/i, ["journal", "mosaic", "market", "cinema", "heritage", "pulse"], ["teal", "burgundy", "blue", "green"]],
-    [/caf[eé]|coffee|baker|shop|store|food|pizza|burger|grocer|toy|\bpet|flower|florist|juice|cloth|fashion|boutique/i, ["market", "mosaic", "heritage", "journal", "cinema", "pulse"], ["magenta", "orange", "green", "blue"]]
+    [/sweet|mithai|halwai|jewel|wedding|bridal|sar(ee|i)\b|ethnic|punjabi|indian|royal|perfume|\btea\b|spice|temple|restaurant|dhaba|मिठाई|ਮਿਠਾਈ|مٹھائی|حلويات|مطعم/i, ["heritage", "mosaic", "market", "craft", "archive", "journal", "cinema", "riot", "pulse", "pixel"], ["burgundy", "green", "saffron", "purple"]],
+    [/gym|fitness|box(ing)?\b|barber|garage|repair|mechanic|tattoo|sport|\bcars?\b|bike|event|music|\bdj\b|club|security|plumb|electric|construct|removal|cleaning/i, ["pulse", "market", "riot", "pixel", "cinema", "journal", "archive", "mosaic", "craft", "heritage"], ["red", "black", "blue", "orange"]],
+    [/clinic|dent|doctor|law|solicitor|account|consult|architect|interior|photograph|portfolio|design|writer|coach|tutor|school|salon|\bspa\b|beauty|yoga|skin|estate|propert|therap/i, ["journal", "mosaic", "archive", "market", "craft", "cinema", "heritage", "pixel", "riot", "pulse"], ["teal", "burgundy", "blue", "green"]],
+    [/caf[eé]|coffee|baker|shop|store|food|pizza|burger|grocer|toy|\bpet|flower|florist|juice|cloth|fashion|boutique/i, ["market", "mosaic", "craft", "heritage", "archive", "journal", "riot", "pixel", "cinema", "pulse"], ["magenta", "orange", "green", "blue"]]
   ];
   const group = (a) => {
     const k = String(a.site && a.site.c && a.site.c.kind || ""), t = k + " " + String(a.site && (a.site.own || a.site.said) || "").slice(0, 400);
-    return KINDS.find((g) => g[0].test(k)) || KINDS.find((g) => g[0].test(t)) || [0, ["journal", "market", "pulse", "cinema", "mosaic", "heritage"], ["blue", "orange", "green", "purple"]];
+    return KINDS.find((g) => g[0].test(k)) || KINDS.find((g) => g[0].test(t)) || [0, ["journal", "market", "archive", "pixel", "craft", "riot", "pulse", "cinema", "mosaic", "heritage"], ["blue", "orange", "green", "purple"]];
   };
   const order = (a) => group(a)[1], hues = (a) => group(a)[2];
   function photoCount(a) {
@@ -787,7 +787,7 @@ ${bullets([...miss.map((m) => T(m)), photo])}` : "") + "\n\n" + designLine(a);
 1. Words, prices, products, contacts, branches, photos or parts of the page:
 {"do":"content","set":{"headline":"only the fields that change"},"items":[{"title":"name of the product now, or a new one","newTitle":"","text":"","price":""}],"removeItems":["name"],"reasons":["full new list, only if it changes"],"places":[{"name":"","address":"","hours":""}],"hide":["offers|story|reasons|gallery|places or the id of an added part"],"show":[],"photos":{"hero":"photos/kc-1.jpg","story":""}}
 Leave out every part that does not change. Fields for "set": brand, eyebrow, headline, lead, cta, offerTitle, storyTitle, story, contactTitle, contactText, whatsapp, phone, email, address, hours, since (whatsapp: only digits, with the code of the country the business is in), order (a https link for the order button), orderText.
-2. Another design or other colours: {"do":"design","look":"heritage|market|journal|mosaic|pulse|cinema or empty for a new one","colour":"one colour name or empty","mode":"light|dark or empty"}. It may be sent together with 1 by adding "design":{...} to it.
+2. Another design or other colours: {"do":"design","look":"heritage|market|journal|mosaic|pulse|cinema|archive|pixel|craft|riot or empty for a new one","colour":"one colour name or empty","mode":"light|dark or empty"}. It may be sent together with 1 by adding "design":{...} to it.
 3. A new part on the page that these fields cannot hold (questions and answers, a booking or contact form, a map, a timetable, a team, a countdown), or a change inside a part listed under "added": {"do":"section","section":"new, or the id of the added part"}
 4. How existing parts look or move, spacing, or a second page: {"do":"code"}
 5. Only when the message is a question and asks for no change: {"do":"talk","say":"the answer in one to three short sentences"}
@@ -1104,7 +1104,9 @@ Use only the facts below. Never make up prices, numbers, delivery, opening days,
     box.className = "kcd";
     const sw = (l) => {
       const t = LK.tokens(now || hues(a)[0], l === "cinema" || l === "heritage" ? "dark" : "light");
-      return l === "pulse" ? [t.solid, "#fff", t.pop] : l === "market" ? [t.bg2, t.solid, t.pop] : l === "heritage" ? [t.bg, t.bg2, "#d9b765"] : l === "cinema" ? ["#0d0e11", t.accent, "#f1ece2"] : l === "mosaic" ? ["#fff", t.accent, t.solid] : ["#fff", "#1c1a18", t.accent];
+      const x = LK.LOOKS[l];
+      if (x && x.colours) x.colours(t, now || hues(a)[0]);
+      return x && x.colours ? [l === "pixel" ? t.solid : t.bg, l === "riot" ? "#fff" : t.bg2, l === "archive" ? t.accent : t.pop] : l === "pulse" ? [t.solid, "#fff", t.pop] : l === "market" ? [t.bg2, t.solid, t.pop] : l === "heritage" ? [t.bg, t.bg2, "#d9b765"] : l === "cinema" ? ["#0d0e11", t.accent, "#f1ece2"] : l === "mosaic" ? ["#fff", t.accent, t.solid] : ["#fff", "#1c1a18", t.accent];
     };
     box.innerHTML = `<div class="kcd-r" role="group"><b>Design</b>${order(a).filter((l) => allowed(a, l)).map((l) => {
       const c = sw(l);

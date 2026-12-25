@@ -96,6 +96,29 @@ const CASES = [
   ["change the text to say hello", 0, 1, "chat"],
   ["make the button blue", 0, 1, "chat"],
   // builds a file
+  /* the format in front of the thing: the most natural way to ask */
+  ["make an excel budget", 0, 0, "xlsx"],
+  ["make a monthly household budget spreadsheet", 0, 0, "xlsx"],
+  ["build me an excel inventory tracker for my shop", 0, 0, "xlsx"],
+  ["make a spreadsheet of my subscriptions", 0, 0, "xlsx"],
+  ["create an excel work schedule for 5 employees", 0, 0, "xlsx"],
+  ["make a pdf quote for 40 cupcakes", 0, 0, "pdf"],
+  ["create a pdf invoice for Dana", 0, 0, "pdf"],
+  ["make me a pdf business plan", 0, 0, "pdf"],
+  ["generate a pdf price list in euros", 0, 0, "pdf"],
+  ["create a pdf to send to customers", 0, 0, "pdf"],
+  ["make a powerpoint sales pitch", 0, 0, "pptx"],
+  ["make a powerpoint about opening on Sundays", 0, 0, "pptx"],
+  ["make a 5 slide presentation on climate change", 0, 0, "pptx"],
+  ["make a word document contract", 0, 0, "docx"],
+  ["make a pdf viewer app", 0, 0, "chat"],
+  ["build a pdf converter website", 0, 0, "chat"],
+  ["write code to generate a pdf invoice", 0, 0, "chat"],
+  ["make a website with a pdf download button", 0, 0, "chat"],
+  ["build a react app that makes pdf invoices", 0, 0, "chat"],
+  ["make a button that opens the pdf", 0, 0, "chat"],
+  ["how do I make an excel budget?", 0, 0, "chat"],
+  ["write a function that creates a pdf", 0, 0, "chat"],
   ["make a pdf of our pricing", 0, 0, "pdf"],
   ["can you make me a pdf", 0, 0, "pdf"],
   ["export this as a pdf", 0, 0, "pdf"],
@@ -201,6 +224,21 @@ const pdfStr = Buffer.from(pdfBytes).toString("latin1");
 ok(pdfStr.startsWith("%PDF-"), "pdf has a %PDF header");
 ok(pdfStr.trimEnd().endsWith("%%EOF"), "pdf ends with %%EOF");
 ok(/\/Type \/Page[ \/]/.test(pdfStr) && pdfStr.includes("startxref"), "pdf has a page object and an xref");
+
+/* ---------- a message right after a made file: change it, turn it into another kind, or just answer ---------- */
+{ const Y=[["change the price to 50","pdf"],["can you make it shorter?","docx"],["please translate it to Spanish","pdf"],["Ändere den Preis auf 50","pdf"],["mach es kürzer","pdf"],["cambia el precio a 50","pdf"],["remplace Dana par Tom","docx"],["mude o preço para 50","pdf"],["ubah harganya jadi 50","pdf"],["fiyatı 50 olarak değiştir","pdf"],["измени цену на 50","pdf"],["غير السعر إلى 50","pdf"],["قیمت 50 کر دو اور نام تبدیل کرو","pdf"],["कीमत 50 में बदल दो","pdf"],["price badal do 50","pdf"],["ਕੀਮਤ 50 ਵਿੱਚ ਬਦਲ ਦਿਓ","pdf"],["দাম 50 এ বদলে দাও","pdf"],["把价格改成50","pdf"],["価格を50に変更して","pdf"],["add a row for April","xlsx"],["update the total","xlsx"]];
+  const C=[["make it a word file","pdf","docx"],["as pdf please","docx","pdf"],["now as a PowerPoint","pdf","pptx"],["export as excel","pdf","xlsx"],["als Word-Datei bitte","pdf","docx"],["en Excel por favor","pdf","xlsx"],["इसे पीडीएफ बना दो","docx","pdf"],["把它做成PDF","docx","pdf"],["ملف وورد من فضلك","pdf","docx"]];
+  const N=[["thanks!","pdf"],["what is the capital of France?","pdf"],["make a pdf of our menu","docx"],["make a pdf about cats","docx"],["what should I change?","pdf"],["Who is Dana?","pdf"],["danke","pdf"],["how do I open a pdf?","docx"],["Write a poem about the sea","pdf"],["draw a cat","pdf"],["make a website for my bakery","pdf"]];
+  for (const [q, k] of Y) ok((T.fileFollow(q, k) || {}).change === true, "changes the last file: " + q);
+  for (const [q, k, to] of C) ok((T.fileFollow(q, k) || {}).to === to, "turns the last file into " + to + ": " + q);
+  for (const [q, k] of N) ok(T.fileFollow(q, k) === null, "leaves the last file alone: " + q);
+}
+/* ---------- sums in a spreadsheet ---------- */
+{ const rows = T.mendSums([["Item", "Qty", "Price", "Total"], ["A", "2", "3.5", "=B2*C2"], ["B", "3", "10", "=ROUND(B3*C3*1.1,1)"], ["Sum", "=SUM(B2:B4)", "", "=SUM(D2:D9)"]]), c = T.sums(rows);
+  ok(rows[3][1] === "=SUM(B2:B3)" && rows[3][3] === "=SUM(D2:D3)" && c(3, 3) === 40 && c(1, 3) === 7, "sums: a total never counts itself and stops at the row above", rows[3]);
+  const bad = T.sums([["=A1", "=XLOOKUP(1,2)", "=1/0", "=(1+2)*3-4/2", "=5%*200", "=-3+A9"]]); ok([0, 1, 2].every(i => bad(0, i) === null) && bad(0, 3) === 7 && bad(0, 4) === 10 && bad(0, 5) === -3, "sums: circles and unknown functions give nothing instead of an error, the rest is right");
+  const x = Buffer.from(T.xlsx({ sheets: [{ name: "S", rows: [["When", "Share", "Made", "Odd"], ["2026-12-25", "12.5%", "1240", "=NOPE(1)"]] }] })).toString("utf8"); ok(x.includes('<v>46381</v>') && x.includes("<v>0.125</v>") && x.includes("<v>1240</v>") && !x.includes("<f>NOPE") && x.includes('state="frozen"') && x.includes("<cols>"), "xlsx: real dates and percentages, a header that stays, columns wide enough, no broken formula");
+}
 
 /* ---------- ZIP, read back with zlib ---------- */
 function zipEntries(buf) {

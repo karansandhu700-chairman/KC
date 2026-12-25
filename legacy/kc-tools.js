@@ -1,6 +1,35 @@
 (function(root) {
   "use strict";
-  const WINANSI = { "\u2018": "'", "\u2019": "'", "\u201C": '"', "\u201D": '"', "\u2013": "-", "\u2014": "--", "\u2026": "...", "\xA0": " ", "\u2022": "-", "\u20B9": "Rs." };
+  const WINANSI = {
+    "\u20AC": "\x80",
+    "\u201A": "\x82",
+    "\u201E": "\x84",
+    "\u2026": "\x85",
+    "\u2030": "\x89",
+    "\u0160": "\x8A",
+    "\u0152": "\x8C",
+    "\u017D": "\x8E",
+    "\u2018": "\x91",
+    "\u2019": "\x92",
+    "\u201C": "\x93",
+    "\u201D": "\x94",
+    "\u2022": "\x95",
+    "\u2013": "\x96",
+    "\u2014": "\x97",
+    "\u2122": "\x99",
+    "\u0161": "\x9A",
+    "\u0153": "\x9C",
+    "\u017E": "\x9E",
+    "\u0178": "\x9F",
+    "\xA0": " ",
+    "\u202F": " ",
+    "\u2009": " ",
+    "\u200B": "",
+    "\u2011": "-",
+    "\u2212": "\x96",
+    "\u20B9": "Rs."
+  };
+  const WIDE = { "\x82": 222, "\x84": 333, "\x85": 1e3, "\x89": 1e3, "\x8C": 1e3, "\x91": 222, "\x92": 222, "\x93": 333, "\x94": 333, "\x95": 350, "\x97": 1e3, "\x99": 1e3, "\x9C": 944 };
   function toWinAnsi(s) {
     let out = "";
     for (const ch of String(s)) {
@@ -22,7 +51,7 @@
     let w = 0;
     for (const ch of toWinAnsi(str)) {
       const c = ch.charCodeAt(0);
-      w += c >= 32 && c <= 126 ? t[c - 32] : bold ? 556 : 556;
+      w += c >= 32 && c <= 126 ? t[c - 32] : WIDE[ch] || (c === 183 ? 278 : c >= 192 && c <= 221 ? 700 : 556);
     }
     return w * size / 1e3;
   }
@@ -76,7 +105,8 @@
         for (const l of s.split("\n")) if (l) out.push({ t: "p", s: l });
         return;
       }
-      out.push({ t: "table", s, rows, head: sep === 1, align });
+      const strong = cells.filter((r) => !isSep(r)).map((r) => /^\*\*[^*]+\*\*$/.test(r[0] || ""));
+      out.push({ t: "table", s, rows, head: sep === 1, align, strong });
     };
     for (const raw of String(md).replace(/\r/g, "").split("\n")) {
       const line = raw.replace(/\t/g, "    ");
@@ -104,19 +134,19 @@
       }
       const b = /^\s*[-*+]\s+(.*)$/.exec(line);
       if (b) {
-        out.push({ t: "li", s: strip(b[1]) });
+        out.push({ t: "li", s: strip(b[1]), r: rich(b[1]) });
         continue;
       }
       const n = /^\s*(\d+)[.)]\s+(.*)$/.exec(line);
       if (n) {
-        out.push({ t: "li", s: strip(n[2]), n: n[1] });
+        out.push({ t: "li", s: strip(n[2]), n: n[1], r: rich(n[2]) });
         continue;
       }
       if (!line.trim()) {
         out.push({ t: "gap" });
         continue;
       }
-      out.push({ t: "p", s: strip(line) });
+      out.push({ t: "p", s: strip(line), r: rich(line) });
     }
     endTable();
     if (inCode && code.length) out.push({ t: "code", s: code.join("\n") });
@@ -143,6 +173,22 @@
     if (sm >= maxW) return min.map((w) => w * maxW / sm);
     return min.map((w, c) => w + (nat[c] - w) * (maxW - sm) / (sn - sm));
   }
+  const rich = (s) => {
+    if (!/\*\*[^*]+\*\*/.test(s)) return null;
+    const out = [];
+    String(s).split(/(\*\*[^*]+\*\*)/).forEach((x) => {
+      if (!x) return;
+      const b = /^\*\*[^*]+\*\*$/.test(x), t = b ? strip(x) : strip("" + x + "").replace(/\u0002/g, "");
+      if (t) out.push([t, b]);
+    });
+    return out;
+  };
+  const TONES = [["1F3FBF", "FFFFFF", "FFC247"], ["0E5A41", "FFFFFF", "FFC247"], ["8E2430", "FFFFFF", "FFCF66"], ["5B2A86", "FFFFFF", "FFB26B"], ["0B5566", "FFFFFF", "FF9C73"], ["1D2433", "FFFFFF", "F2B84B"]];
+  const tone = (t) => {
+    let h = 7;
+    for (const c of String(t || "")) h = h * 31 + c.charCodeAt(0) >>> 0;
+    return TONES[h % TONES.length];
+  };
   const strip = (s) => String(s).replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/__([^_]+)__/g, "$1").replace(/(^|\W)\*([^*]+)\*/g, "$1$2").replace(/`([^`]+)`/g, "$1").trim();
   function pdf(opts) {
     const o = opts || {};
@@ -156,8 +202,49 @@
       cur = [];
       y = PH - M;
     };
-    function put(text, size, bold, gapBefore, indent, mono) {
-      const lead = size * 1.42;
+    const rgb = (h) => [0, 2, 4].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(" "), acc = tone(title)[0], INK = "0.09 0.1 0.13", SOFT2 = "0.38 0.4 0.45";
+    function putRich(parts2, size, gapBefore, indent, first) {
+      const lead = size * 1.5, avail = maxW - indent, words = [];
+      parts2.forEach(([t, b]) => t.split(/(\s+)/).forEach((x2) => {
+        if (x2) words.push([/^\s+$/.test(x2) ? " " : x2, b]);
+      }));
+      if (gapBefore && y < PH - M) y -= gapBefore;
+      let line = [], w = 0, mark = first;
+      const flush = () => {
+        while (line.length && line[line.length - 1][0] === " ") line.pop();
+        if (!line.length) return;
+        if (y - lead < M) newPage();
+        y -= lead;
+        if (mark) {
+          cur.push({ x: M + indent - 13, y, s: mark, size, bold: false, c: acc });
+          mark = "";
+        }
+        let x2 = M + indent, run = "", rb = line[0][1], x0 = x2;
+        for (const [t, b] of line) {
+          if (b !== rb) {
+            cur.push({ x: x0, y, s: run, size, bold: rb });
+            x0 = x2;
+            run = "";
+            rb = b;
+          }
+          run += t;
+          x2 += widthOf(t, size, b);
+        }
+        if (run) cur.push({ x: x0, y, s: run, size, bold: rb });
+        line = [];
+        w = 0;
+      };
+      for (const [t, b] of words) {
+        const n2 = widthOf(t, size, b);
+        if (w + n2 > avail && t !== " ") flush();
+        if (t === " " && !line.length) continue;
+        line.push([t, b]);
+        w += n2;
+      }
+      flush();
+    }
+    function put(text, size, bold, gapBefore, indent, mono, colour) {
+      const lead = size * (size > 18 ? 1.18 : size > 12 ? 1.3 : 1.5);
       if (gapBefore && y < PH - M) y -= gapBefore;
       const avail = maxW - (indent || 0);
       for (const ln of wrap(text, size, bold, avail)) {
@@ -165,22 +252,22 @@
           newPage();
         }
         y -= lead;
-        if (ln) cur.push({ x: M + (indent || 0), y, s: ln, size, bold, mono: !!mono });
+        if (ln) cur.push({ x: M + (indent || 0), y, s: ln, size, bold, mono: !!mono, c: colour });
       }
     }
     function table(b) {
-      const size = 9.5, lead = 13.5, pad = 6, w = colWidths(b.rows, maxW, (t, h) => widthOf(t, size, h && b.head), pad);
-      const lay = b.rows.map((r, i) => r.map((c, k) => wrap(c, size, i === 0 && b.head, w[k] - pad * 2)));
+      const size = 9.8, lead = 13.6, pad = 5, thick = (i) => i === 0 && b.head || !!(b.strong && b.strong[i]), w = colWidths(b.rows, maxW, (t, h) => widthOf(t, size, h && b.head || !!b.strong && b.strong.includes(true)), pad);
+      const lay = b.rows.map((r, i) => r.map((c, k) => wrap(c, size, thick(i), w[k] - pad * 2)));
       const high = (r) => Math.max(...r.map((c) => c.length)) * lead + 8;
       if (lay.some((r) => high(r) > (PH - M * 2) / 2)) {
         for (const l of b.s.split("\n")) put(l, 10.5, false, 4, 0);
         return;
       }
-      const line = (at) => cur.push({ g: `0.82 G 0.6 w ${M} ${at.toFixed(2)} m ${(PW - M).toFixed(2)} ${at.toFixed(2)} l S` });
+      const line = (at, strong) => cur.push({ g: `${strong ? rgb(acc) + " RG 1.4 w" : "0.86 G 0.6 w"} ${M} ${at.toFixed(2)} m ${(PW - M).toFixed(2)} ${at.toFixed(2)} l S` });
       const row = (i) => {
-        const h = high(lay[i]), bold = i === 0 && b.head;
+        const h = high(lay[i]), head = i === 0 && b.head, bold = thick(i);
         let x2 = M;
-        if (bold) cur.push({ g: `0.94 g ${M} ${(y - h).toFixed(2)} ${maxW.toFixed(2)} ${h.toFixed(2)} re f 0 g` });
+        if (bold && !head) cur.push({ g: `0.955 0.96 0.97 rg ${M} ${(y - h).toFixed(2)} ${maxW.toFixed(2)} ${h.toFixed(2)} re f` });
         lay[i].forEach((c, k) => {
           c.forEach((s, l) => {
             if (!s) return;
@@ -190,25 +277,26 @@
           x2 += w[k];
         });
         y -= h;
-        line(y);
+        line(y, head);
       };
       if (y < PH - M) y -= 8;
       if (y - high(lay[0]) - (lay[1] ? high(lay[1]) : 0) < M) newPage();
-      line(y);
+      if (!b.head) line(y);
       lay.forEach((r, i) => {
         if (y - high(r) < M) {
           newPage();
-          line(y);
           if (b.head) row(0);
+          else line(y);
         }
         row(i);
       });
       y -= 8;
     }
-    put(title, 20, true, 0, 0);
-    y -= 6;
-    if (o.subtitle) put(o.subtitle, 10, false, 2, 0);
-    y -= 10;
+    cur.push({ g: `${rgb(acc)} rg ${M} ${(y - 5).toFixed(2)} 34 5 re f` });
+    y -= 20;
+    put(title, title.length > 60 ? 21 : 26, true, 0, 0);
+    if (o.subtitle) put(o.subtitle, 10.5, false, 5, 0, false, SOFT2);
+    y -= 8;
     for (const b of bodyBlocks(title, o.text)) {
       if (b.t === "gap") {
         y -= 5;
@@ -218,16 +306,22 @@
         table(b);
         continue;
       }
-      if (b.t === "h1") put(b.s, 17, true, 14, 0);
-      else if (b.t === "h2") put(b.s, 14, true, 12, 0);
-      else if (b.t === "h3") put(b.s, 12, true, 10, 0);
-      else if (b.t === "h4") put(b.s, 11, true, 8, 0);
-      else if (b.t === "li") put((b.n ? b.n + ". " : "- ") + b.s, 10.5, false, 2, 14);
+      if (/^h/.test(b.t) && y < M + 74) newPage();
+      if (b.t === "h1") put(b.s, 19, true, 16, 0);
+      else if (b.t === "h2") put(b.s, 14.5, true, 14, 0);
+      else if (b.t === "h3") put(b.s, 11.5, true, 9, 0, false, acc);
+      else if (b.t === "h4") put(b.s, 10.5, true, 8, 0);
+      else if (b.t === "li") putRich(b.r || [[b.s, false]], 10.5, 2.5, 15, b.n ? b.n + "." : "\u2022");
       else if (b.t === "code") put(b.s, 9, false, 6, 14, true);
+      else if (b.r) putRich(b.r, 10.5, 4, 0);
       else put(b.s, 10.5, false, 4, 0);
     }
     newPage();
     if (!pages.length) pages.push([]);
+    if (pages.length > 1) pages.forEach((p2, i) => {
+      const n2 = i + 1 + " / " + pages.length;
+      p2.push({ x: PW - M - widthOf(n2, 8.5, false), y: 30, s: n2, size: 8.5, bold: false, c: SOFT2 });
+    });
     const objs = [];
     const FONT = 3, FONTB = 4, FONTM = 5;
     objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
@@ -241,10 +335,14 @@
       const pid = firstPage + i * 2, cid = pid + 1;
       objs[pid] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}] /Resources << /Font << /F1 ${FONT} 0 R /F2 ${FONTB} 0 R /F3 ${FONTM} 0 R >> >> /Contents ${cid} 0 R >>`;
       let s = items.filter((it) => it.g).map((it) => it.g + "\n").join("") + "BT\n";
-      let lastFont = "", lastSize = 0;
+      let lastFont = "", lastSize = 0, lastC = "";
       for (const it of items) {
         if (it.g) continue;
-        const f = it.mono ? "/F3" : it.bold ? "/F2" : "/F1";
+        const f = it.mono ? "/F3" : it.bold ? "/F2" : "/F1", c = it.c ? /^[0-9A-F]{6}$/.test(it.c) ? rgb(it.c) : it.c : INK;
+        if (c !== lastC) {
+          s += c + " rg\n";
+          lastC = c;
+        }
         if (f !== lastFont || it.size !== lastSize) {
           s += `${f} ${it.size} Tf
 `;
@@ -514,6 +612,13 @@ ${xref}
   const AFTER = "(?=\\s*(?:$|[.,;:!?]|of\\b|about\\b|for\\b|with\\b|from\\b|on\\b|containing\\b|listing\\b|showing\\b|summari[sz]ing\\b|that\\b|which\\b|please\\b|using\\b|based\\b))";
   const LEAD = "(?:me\\s+|us\\s+)?(?:a|an|the|one|some)?\\s*(?:\\w+\\s+){0,2}?";
   const objectOf = (low, noun) => new RegExp(`\\b${MAKE}\\s+${LEAD}${noun}\\b${TAIL}${AFTER}`).test(low) || new RegExp(`\\b(?:export|save|download|output)\\s+(?:this|it|that)?\\s*(?:as|to|in)\\s+${LEAD}${noun}\\b${TAIL}`).test(low) || new RegExp(`\\bconvert\\s+(?:this|it|that)\\s+(?:in)?to\\s+${LEAD}${noun}\\b`).test(low);
+  const SOFT = "(?:formulas?|macros?|functions?|viewers?|readers?|converters?|generators?|editors?|makers?|apps?|tools?|websites?|sites?|pages?|scripts?|code|plugins?|parsers?|exports?|uploads?|downloads?|buttons?|links?|librar(?:y|ies))";
+  const DOC_NOUN = "(?:files?|sheets?|docs?|documents?|versions?|copy|copies|format|lists?|reports?|menus?|invoices?|brochures?|flyers?|guides?|plans?|planners?|summary|letters?|presentations?|decks?|tables?|trackers?|catalog(?:ue)?s?|handouts?|notes|budgets?|quotes?|quotations?|offers?|estimates?|contracts?|agreements?|schedules?|timetables?|calendars?|checklists?|templates?|workbooks?|proposals?|statements?|receipts?|certificates?|worksheets?|rosters?|rotas?|logs?|itinerar(?:y|ies)|pitch(?:es)?|handbooks?|manuals?|polic(?:y|ies)|forms?|programs?|programmes?|ebooks?|e-books?|books?|booklets?|leaflets?|articles?|essays?|stor(?:y|ies)|recipes?|overviews?|analys[ei]s|comparisons?|forecasts?|ledgers?|inventor(?:y|ies)|orders?|bills?|cards?|posters?|tickets?|agendas?|minutes|resumes?|cvs?|syllabus|quiz(?:zes)?|exams?|tests?|slides?)";
+  const DOC_LEAD = "(?:me\\s+|us\\s+)?(?:a|an|the|one|some)?\\s*(?:(?!(?:that|which|who|to|in|into|for|from|with|about|and|or|the|my|this|of|on|as|by|using|" + SOFT + ")\\b)[\\w'%-]+\\s+){0,4}?";
+  const DOC_TAIL = `(?:\\s+(?!${SOFT}\\b)(?:(?!(?:that|which|to|in|for|from|with|about|and|of|on|${SOFT})\\b)[\\w'-]+\\s+){0,2}?${DOC_NOUN})?`;
+  const DOC_AFTER = "(?=\\s*(?:$|[.,;:!?(]|(?:of|about|for|with|from|on|containing|listing|showing|summari[sz]ing|comparing|covering|explaining|titled|called|named|including|that|which|please|using|based|where|so|and|now|today|asap)\\b|to\\s+(?:send|show|give|print|hand|share|explain|help|track|compare|present|keep|plan|use)\\b|in\\s+(?:euros?|dollars?|pounds?|rupees?|usd|eur|gbp|inr|a4|plain|simple|english|spanish|french|german|portuguese|italian|hindi|punjabi|urdu|arabic|russian|turkish|chinese|japanese|bengali)\\b))";
+  const FOR_CODE = new RegExp(`^[^.?!\\n]*?\\b(?:write|make|create|build|need|want|give me|develop|design)\\s+(?:me\\s+)?(?:(?:a|an|the|some)\\s+)?(?:(?!pdf\\b|excel\\b|word\\b|power)[\\w'-]+\\s+){0,3}?(?:${SOFT}|program|snippet|component|class|api|endpoint|bot|service)\\b.*\\b(?:to|that|which|for|with|and|as|exports?|generat\\w*|creat\\w*|mak\\w*)\\b`);
+  const docOf = (low, noun) => !FOR_CODE.test(low) && (objectOf(low, noun) || new RegExp(`\\b${MAKE}\\s+${DOC_LEAD}${noun}\\b${DOC_TAIL}${DOC_AFTER}`).test(low));
   const SLASH = {
     pdf: "pdf",
     xlsx: "xlsx",
@@ -621,11 +726,11 @@ ${xref}
       return { tool: "chat" };
     if (/\b(?:cv|resume|résumé|curriculum vitae|cover letter|biodata)\b/.test(low) && /\b(?:make|create|build|write|redesign|design|upgrade|improve|update|rewrite|redo|fix|polish|format|prepare|generate|draft|modernize|modernise|refresh)\b/.test(low) && !objectOf(low, "(?:\\.?xlsx|excel|spread ?sheet|workbook|\\.?csv)"))
       return { tool: /\bpdf\b/.test(low) ? "pdf" : "docx", prompt: t, doc: "cv" };
-    if (objectOf(low, "(?:\\.?xlsx|excel|spread ?sheet|workbook)")) return { tool: "xlsx", prompt: t };
-    if (objectOf(low, "(?:\\.?csv)")) return { tool: "csv", prompt: t };
-    if (objectOf(low, "(?:\\.?pptx|power ?point|ppt|slides?|slide ?deck|deck|presentation)")) return { tool: "pptx", prompt: t };
-    if (objectOf(low, "(?:\\.?docx|word\\s+(?:document|doc|file))")) return { tool: "docx", prompt: t };
-    if (objectOf(low, "(?:\\.?pdf)")) return { tool: "pdf", prompt: t };
+    if (docOf(low, "(?:\\.?xlsx|excel|spread ?sheet|workbook)")) return { tool: "xlsx", prompt: t };
+    if (docOf(low, "(?:\\.?csv)")) return { tool: "csv", prompt: t };
+    if (docOf(low, "(?:\\.?pptx|power ?point|ppt|slides?|slide ?deck|deck|presentation)")) return { tool: "pptx", prompt: t };
+    if (docOf(low, "(?:\\.?docx|word\\s+(?:document|doc|file))")) return { tool: "docx", prompt: t };
+    if (docOf(low, "(?:\\.?pdf)")) return { tool: "pdf", prompt: t };
     const as = !CODE_CTX.test(low) && !NOT_FILE.test(low) && AS_FILE.exec(low);
     if (as) return { tool: { pdf: "pdf", excel: "xlsx", csv: "csv" }[as[1]] || (/^word/.test(as[1]) ? "docx" : "pptx"), prompt: t };
     if (objectOf(low, "(?:\\.?zip|zip file|zip archive|archive)") || /^\s*zip\b/.test(low) && !/\bzip\s*code/.test(low))
@@ -679,35 +784,175 @@ ${xref}
     return s;
   };
   const isNum = (v) => typeof v === "number" ? Number.isFinite(v) : typeof v === "string" && v.trim() !== "" && /^-?\d+(\.\d+)?$/.test(v.trim());
+  const isFormula = (v) => typeof v === "string" && /^=\s*[-+(A-Za-z0-9]/.test(v.trim()), FN = { SUM: (a) => a.reduce((x, y) => x + y, 0), AVERAGE: (a) => a.length ? FN.SUM(a) / a.length : NaN, MIN: (a) => a.length ? Math.min(...a) : 0, MAX: (a) => a.length ? Math.max(...a) : 0, COUNT: (a) => a.length, ROUND: (a) => {
+    const p = Math.pow(10, a[1] || 0);
+    return Math.round(a[0] * p) / p;
+  }, ABS: (a) => Math.abs(a[0]) };
+  function sums(rows) {
+    const memo = {}, busy = {}, at = (ref) => {
+      const m = /^\$?([A-Z]{1,2})\$?(\d{1,5})$/.exec(ref.toUpperCase());
+      let c = 0;
+      for (const ch of m[1]) c = c * 26 + ch.charCodeAt(0) - 64;
+      return [+m[2] - 1, c - 1];
+    };
+    const val = (r, c) => {
+      const v = (rows[r] || [])[c];
+      if (isFormula(v)) {
+        const x = calc(r, c);
+        if (typeof x !== "number") throw new Error("ref");
+        return x;
+      }
+      const t = String(v === void 0 || v === null ? "" : v).trim();
+      return isNum(t) ? +t : /^-?\d+(?:\.\d+)?\s?%$/.test(t) ? parseFloat(t) / 100 : null;
+    };
+    function calc(r, c) {
+      const k = r + "," + c;
+      if (k in memo) return memo[k];
+      if (busy[k]) return memo[k] = null;
+      busy[k] = 1;
+      try {
+        const src = String(rows[r][c]).trim().slice(1), tk = src.match(/\$?[A-Za-z]{1,2}\$?\d{1,5}(?::\$?[A-Za-z]{1,2}\$?\d{1,5})?|[A-Za-z]+|\d+(?:\.\d+)?%?|[-+*/(),;]|\S/g) || [];
+        let i = 0;
+        const need = (x2) => {
+          if (tk[i++] !== x2) throw new Error("syntax");
+        };
+        const list = () => {
+          const out = [];
+          do {
+            const m = /^([^:]+):([^:]+)$/.exec(tk[i] || "");
+            if (m) {
+              i++;
+              const a = at(m[1]), b = at(m[2]);
+              if (Math.abs(b[0] - a[0]) > 5e3) throw new Error("big");
+              for (let y = Math.min(a[0], b[0]); y <= Math.max(a[0], b[0]); y++) for (let x2 = Math.min(a[1], b[1]); x2 <= Math.max(a[1], b[1]); x2++) {
+                if (y === r && x2 === c) throw new Error("circle");
+                const v = val(y, x2);
+                if (v !== null) out.push(v);
+              }
+            } else out.push(sum());
+          } while ((tk[i] === "," || tk[i] === ";") && ++i);
+          return out;
+        };
+        const one = () => {
+          const t = tk[i++];
+          if (t === void 0) throw new Error("end");
+          if (t === "-") return -one();
+          if (t === "+") return one();
+          if (t === "(") {
+            const x2 = sum();
+            need(")");
+            return x2;
+          }
+          if (/^\d/.test(t)) return /%$/.test(t) ? parseFloat(t) / 100 : +t;
+          if (/^\$?[A-Za-z]{1,2}\$?\d/.test(t) && !t.includes(":")) return val(...at(t)) || 0;
+          const f = FN[t.toUpperCase()];
+          if (!f) throw new Error("name");
+          need("(");
+          const a = list();
+          need(")");
+          return f(a);
+        };
+        const times = () => {
+          let x2 = one();
+          while (tk[i] === "*" || tk[i] === "/") {
+            const y = tk[i++] === "*";
+            const z = one();
+            x2 = y ? x2 * z : x2 / z;
+          }
+          return x2;
+        };
+        const sum = () => {
+          let x2 = times();
+          while (tk[i] === "+" || tk[i] === "-") {
+            const y = tk[i++] === "+";
+            const z = times();
+            x2 = y ? x2 + z : x2 - z;
+          }
+          return x2;
+        };
+        const x = sum();
+        if (i < tk.length || !Number.isFinite(x)) throw new Error("rest");
+        memo[k] = x;
+      } catch (_) {
+        memo[k] = null;
+      }
+      busy[k] = 0;
+      return memo[k];
+    }
+    return calc;
+  }
+  function mendSums(rows) {
+    return rows.map((r, i) => r.map((v, c) => {
+      if (!isFormula(v)) return v;
+      const m = /^=\s*SUM\(\s*\$?([A-Z])\$?(\d+)\s*:\s*\$?([A-Z])\$?(\d+)\s*\)$/i.exec(v.trim());
+      if (!m || m[1].toUpperCase() !== m[3].toUpperCase() || i < 2 || i < rows.length - 1) return v;
+      const col = m[1].toUpperCase();
+      return colName(c) === col && (+m[4] !== i || +m[2] > 2 && +m[2] > i) ? `=SUM(${col}${Math.min(2, +m[2])}:${col}${i})` : v;
+    }));
+  }
+  const bigNumber = (b) => b.length && b.length < 5 ? /^((?:[€$£₹]\s?)?\d[\d.,]*(?:\s?(?:%|x|k|m|bn|[€$£₹]))?)\s+(\S.{2,})$/i.exec(b[0]) : null;
+  function sheetLook(rows, calc) {
+    const n = Math.max(1, ...rows.map((r) => r.length)), isPct = (t) => /^-?\d+(?:\.\d+)?\s?%$/.test(t), some = (f) => rows.some((r, i) => i && f(r, i));
+    const cents = Array.from({ length: n }, (_, c) => some((r) => isNum(r[c]) && /\.\d/.test(String(r[c]))) || some((r, i) => isFormula(r[c]) && typeof calc(i, c) === "number" && Math.abs(calc(i, c) % 1) > 1e-9));
+    const head = rows.length > 1 && rows[0].filter((v) => v !== "" && v !== null && v !== void 0).length > 1 && rows[0].every((v) => !isNum(v) && !isFormula(v));
+    const out = rows.map((r, i) => ({
+      total: i > 0 && r.some((v, c) => {
+        const m = isFormula(v) && /^=\s*(?:SUM|SUBTOTAL)\(\s*\$?([A-Z]+)\$?\d+:\$?([A-Z]+)\$?(\d+)/i.exec(String(v).trim());
+        return m && m[1].toUpperCase() === m[2].toUpperCase() && +m[3] <= i;
+      }),
+      cells: r.map((v, c) => {
+        const t = String(v === null || v === void 0 ? "" : v).trim(), f = isFormula(v) ? calc(i, c) : void 0, x = f !== void 0 ? f : isNum(t) ? +t : null;
+        if (typeof x !== "number") return { s: f === null ? t.slice(1) : t, num: isPct(t) || i === 0 && head && some((q, k) => isNum(q[c]) || isFormula(q[c]) && typeof calc(k, c) === "number") };
+        const year = f === void 0 && /^(?:19|20)\d\d$/.test(t);
+        return { s: year ? t : cents[c] ? x.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") : String(+x.toFixed(6)).replace(/^(-?\d+)/, (d) => d.replace(/\B(?=(\d{3})+(?!\d))/g, ",")), num: true, x, f: f !== void 0, year };
+      })
+    }));
+    out.head = head;
+    out.cents = cents;
+    out.n = n;
+    return out;
+  }
   function xlsx(opts) {
     const o = opts || {};
     const sheets = (o.sheets && o.sheets.length ? o.sheets : [{ name: "Sheet1", rows: o.rows || [] }]).map((s, i) => ({
       // Excel rejects these characters in a sheet name, and caps it at 31
       name: String(s.name || `Sheet${i + 1}`).replace(/[\\\/\?\*\[\]:]/g, " ").slice(0, 31) || `Sheet${i + 1}`,
-      rows: s.rows || []
+      rows: mendSums((s.rows || []).map((r) => Array.isArray(r) ? r : [r]))
     }));
     const sheetXml = (sh) => {
       let rowsXml = "";
-      sh.rows.forEach((row, r) => {
-        const cells = (Array.isArray(row) ? row : [row]).map((v, c) => {
-          const ref = colName(c) + (r + 1);
-          if (v === null || v === void 0 || v === "") return "";
-          return isNum(v) ? `<c r="${ref}"><v>${xmlEsc(String(v).trim())}</v></c>` : `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+      const rows = sh.rows.map((r) => Array.isArray(r) ? r : [r]), calc = sums(rows), look = sheetLook(rows, calc), { head, cents, n } = look, wide = Array(n).fill(0);
+      rows.forEach((row, r) => {
+        const total = look[r].total;
+        const cells = row.map((v, c) => {
+          const ref = colName(c) + (r + 1), x = look[r].cells[c];
+          if (v === null || v === void 0 || v === "") return total ? `<c r="${ref}" s="6"/>` : "";
+          const t = String(v).trim(), date = /^(\d{4})-(\d\d)-(\d\d)$/.exec(t), pct = /^-?\d+(?:\.\d+)?\s?%$/.test(t), number = typeof x.x === "number";
+          wide[c] = Math.max(wide[c], Math.min(46, x.s.length * (r === 0 || total ? 1.12 : 1)));
+          const style = r === 0 && head ? x.num ? 8 : 1 : total ? cents[c] ? 5 : 6 : date ? 4 : pct ? 3 : number && cents[c] ? 2 : number && Math.abs(x.x) >= 1e3 && !x.year ? 7 : 0, st = head || style ? ` s="${style}"` : "";
+          if (isFormula(v)) return number ? `<c r="${ref}"${st}><f>${xmlEsc(t.slice(1))}</f><v>${+x.x.toFixed(10)}</v></c>` : `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(x.s)}</t></is></c>`;
+          if (date) return `<c r="${ref}"${st}><v>${Math.round(Date.UTC(+date[1], date[2] - 1, +date[3]) / 864e5) + 25569}</v></c>`;
+          if (pct) return `<c r="${ref}"${st}><v>${+(parseFloat(t) / 100).toFixed(8)}</v></c>`;
+          return number ? `<c r="${ref}"${st}><v>${xmlEsc(t)}</v></c>` : `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
         }).join("");
-        rowsXml += `<row r="${r + 1}">${cells}</row>`;
+        rowsXml += `<row r="${r + 1}"${r === 0 && head ? ' ht="24" customHeight="1"' : ""}>${cells}</row>`;
       });
+      const rtl = isRtl(rows.slice(0, 3).map((r) => r.join(" ")).join(" "));
       return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rowsXml}</sheetData></worksheet>`;
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"${rtl ? ' rightToLeft="1"' : ""}${head ? ' showGridLines="0"' : ""}>${head ? '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' : ""}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="18" customHeight="1"/><cols>${wide.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.max(9, w + 3).toFixed(1)}" customWidth="1"/>`).join("")}</cols><sheetData>${rowsXml}</sheetData></worksheet>`;
     };
     const files = [
       { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` + sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("") + `</Types>` },
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` + sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("") + `</Types>` },
       { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
       { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>` + sheets.map((s, i) => `<sheet name="${xmlEsc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("") + `</sheets></workbook>` },
       { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` + sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("") + `</Relationships>` }
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` + sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("") + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      /* 0 plain, 1 header, 2 cents, 3 percent, 4 date, 5 total with cents, 6 total, 7 thousands, 8 header above numbers */
+      { name: "xl/styles.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/><numFmt numFmtId="165" formatCode="0.##%"/></numFmts><fonts count="3"><font><sz val="11"/><color rgb="FF16181D"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FF16181D"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF${tone(sheets[0].name)[0]}"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFE1E4EA"/></bottom><diagonal/></border><border><left/><right/><top style="medium"><color rgb="FF16181D"/></top><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9">` + [[0, 0, 0, 1], [0, 1, 2, 0], [4, 0, 0, 1], [165, 0, 0, 1], [164, 0, 0, 1], [4, 2, 0, 2], [3, 2, 0, 2], [3, 0, 0, 1], [0, 1, 2, 0]].map(([n, f, l, d], i) => `<xf numFmtId="${n}" fontId="${f}" fillId="${l}" borderId="${d}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"${i === 1 || i === 8 ? ' wrapText="1"' : ""}${i === 8 ? ' horizontal="right"' : ""}/></xf>`).join("") + `</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` }
     ];
     sheets.forEach((s, i) => files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s) }));
     return zip(files);
@@ -732,40 +977,54 @@ ${xref}
       const r = !mono && isRtl(t);
       return `<w:r><w:rPr>${mono ? `<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>` : ""}${bold ? "<w:b/><w:bCs/>" : ""}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>${r ? `<w:rtl/><w:lang w:bidi="${rtlLang(t)}"/>` : ""}</w:rPr><w:t xml:space="preserve">${xmlEsc(t)}</w:t></w:r>`;
     };
-    const para = (t, sz, bold, mono, indent) => {
+    const acc = tone(strip(o.title || ""))[0];
+    const para = (t, sz, bold, mono, indent, x) => {
       const r = !mono && isRtl(t);
-      return `<w:p><w:pPr>${r ? "<w:bidi/>" : ""}<w:spacing w:after="120"/>${indent ? `<w:ind w:${r ? "right" : "left"}="${indent}"/>` : ""}</w:pPr>${t ? run(t, sz, bold, mono) : ""}</w:p>`;
+      x = x || {};
+      const parts = x.rich && !r ? x.rich : null;
+      return `<w:p><w:pPr>${x.style ? `<w:pStyle w:val="${x.style}"/>` : ""}${x.list && !r ? `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${x.list}"/></w:numPr>` : ""}${r ? "<w:bidi/>" : ""}${x.style ? "" : `<w:spacing w:before="${x.before || 0}" w:after="${x.after || 120}" w:line="276" w:lineRule="auto"/>`}${indent && !(x.list && !r) ? `<w:ind w:${r ? "right" : "left"}="${indent}"/>` : ""}</w:pPr>${parts ? parts.map(([s, b]) => run(s, sz, b, mono)).join("") : t ? run(t, sz, bold, mono) : ""}</w:p>`;
     };
     const table = (b) => {
       const r = isRtl(b.s), n = b.rows[0].length, W2 = 9638, w = colWidths(b.rows, W2, (t) => widthOf(t, 11, true) * 20, 100).map(Math.round);
-      const edge = ["top", "left", "bottom", "right", "insideH", "insideV"].map((k) => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>`).join("");
+      const edge = ["bottom", "insideH"].map((k) => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="D5D9E0"/>`).join("");
       const cell = (t, k, head) => {
         const rt = isRtl(t), a = b.align[k], jc = a === "center" ? "center" : a === "right" && !r ? "right" : "";
-        return `<w:tc><w:tcPr><w:tcW w:w="${w[k]}" w:type="dxa"/>${head ? `<w:shd w:val="clear" w:color="auto" w:fill="F0F0F0"/>` : ""}</w:tcPr><w:p><w:pPr>${rt || r && !/[A-Za-z]/.test(t) ? "<w:bidi/>" : ""}<w:spacing w:before="40" w:after="40"/>${jc ? `<w:jc w:val="${jc}"/>` : ""}</w:pPr>${t ? run(t, 21, head) : ""}</w:p></w:tc>`;
+        return `<w:tc><w:tcPr><w:tcW w:w="${w[k]}" w:type="dxa"/>${head === true ? `<w:tcBorders><w:bottom w:val="single" w:sz="12" w:space="0" w:color="${acc}"/></w:tcBorders>` : head ? `<w:shd w:val="clear" w:color="auto" w:fill="F2F4F7"/>` : ""}</w:tcPr><w:p><w:pPr>${rt || r && !/[A-Za-z]/.test(t) ? "<w:bidi/>" : ""}<w:spacing w:before="70" w:after="70"/>${jc ? `<w:jc w:val="${jc}"/>` : ""}</w:pPr>${t ? run(t, 21, !!head) : ""}</w:p></w:tc>`;
       };
       return `<w:tbl><w:tblPr>${r ? "<w:bidiVisual/>" : ""}<w:tblW w:w="${W2}" w:type="dxa"/><w:tblBorders>${edge}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${w.map((x) => `<w:gridCol w:w="${x}"/>`).join("")}</w:tblGrid>` + b.rows.map((row, i) => {
         const head = i === 0 && b.head;
-        return `<w:tr><w:trPr><w:cantSplit/>${head ? "<w:tblHeader/>" : ""}</w:trPr>${row.map((t, k) => cell(t, k, head)).join("")}</w:tr>`;
+        return `<w:tr><w:trPr><w:cantSplit/>${head ? "<w:tblHeader/>" : ""}</w:trPr>${row.map((t, k) => cell(t, k, head ? true : b.strong && b.strong[i] ? "total" : false)).join("")}</w:tr>`;
       }).join("") + `</w:tbl><w:p><w:pPr><w:spacing w:after="60"/></w:pPr></w:p>`;
     };
     let body = "";
-    if (o.title) body += para(strip(o.title), 40, true);
-    if (o.subtitle) body += para(o.subtitle, 18, false);
+    if (o.title) body += para(strip(o.title), strip(o.title).length > 60 ? 42 : 52, true, false, 0, { style: "Title" });
+    if (o.subtitle) body += para(o.subtitle, 21, false, false, 0, { after: 240 });
     for (const b of bodyBlocks(o.title, o.text)) {
       if (b.t === "gap") continue;
       else if (b.t === "table") body += table(b);
-      else if (b.t === "h1") body += para(b.s, 34, true);
-      else if (b.t === "h2") body += para(b.s, 28, true);
-      else if (b.t === "h3") body += para(b.s, 25, true);
-      else if (b.t === "h4") body += para(b.s, 23, true);
-      else if (b.t === "li") body += para((b.n ? b.n + ". " : "\u2022 ") + b.s, 22, false, false, 360);
-      else if (b.t === "code") for (const ln of String(b.s).split("\n")) body += para(ln, 18, false, true, 360);
-      else body += para(b.s, 22, false);
+      else if (b.t === "h1") body += para(b.s, 36, true, false, 0, { style: "Heading1" });
+      else if (b.t === "h2") body += para(b.s, 29, true, false, 0, { style: "Heading2" });
+      else if (b.t === "h3") body += para(b.s, 24, true, false, 0, { style: "Heading3" });
+      else if (b.t === "h4") body += para(b.s, 22, true, false, 0, { before: 120, after: 60 });
+      else if (b.t === "li") {
+        const real = !b.n && !isRtl(b.s);
+        body += para(real ? b.s : (b.n ? b.n + ". " : "\u2022 ") + b.s, 22, false, false, 360, real ? { list: "1", rich: b.r, after: 60 } : { after: 60, rich: b.r && [[b.n ? b.n + ". " : "\u2022 ", false], ...b.r] });
+      } else if (b.t === "code") for (const ln of String(b.s).split("\n")) body += para(ln, 18, false, true, 360);
+      else body += para(b.s, 22, false, false, 0, { rich: b.r });
     }
     if (!body) body = para("", 22, false);
+    const st = (id, name, sz, color, before, after, lvl, extra) => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/>${extra || ""}<w:spacing w:before="${before}" w:after="${after}" w:line="${sz > 40 ? 252 : 264}" w:lineRule="auto"/>${lvl === "" ? "" : `<w:outlineLvl w:val="${lvl}"/>`}</w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="${color}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:style>`;
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:color w:val="16181D"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>` + st("Title", "Title", 52, "16181D", 0, 160, "", `<w:pBdr><w:top w:val="single" w:sz="36" w:space="14" w:color="${acc}"/></w:pBdr>`) + st("Heading1", "heading 1", 36, "16181D", 320, 100, 0) + st("Heading2", "heading 2", 29, "16181D", 300, 90, 1) + st("Heading3", "heading 3", 24, acc, 200, 60, 2) + `</w:styles>`;
+    const numbering = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="\u2022"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="360" w:hanging="270"/></w:pPr><w:rPr><w:color w:val="${acc}"/></w:rPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>`;
     return zip([
       { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>` },
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>` },
+      { name: "word/_rels/document.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>` },
+      { name: "word/styles.xml", data: styles },
+      { name: "word/numbering.xml", data: numbering },
       { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>` },
       { name: "word/document.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -827,33 +1086,37 @@ ${xref}
     if (o.title) deck.title = o.title;
     if (o.subtitle && !deck.subtitle) deck.subtitle = o.subtitle;
     const W2 = 12192e3, H = 6858e3, M = 640080;
-    const C = { ink: "151823", muted: "5E6472", indigo: "3D4FD6", deep: "1E2A78", teal: "22A699", saffron: "F2A93B", mist: "F4F6FB", white: "FFFFFF" };
+    const [BG, ON, POP] = tone(deck.title), C = { ink: "14161B", soft: "3A3F4A", muted: "7A808C", white: "FFFFFF" };
     const NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
     const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
     let shapeId = 1;
     const rect = (x, y, w, h, fill) => `<p:sp><p:nvSpPr><p:cNvPr id="${++shapeId}" name="Shape ${shapeId}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>`;
     const para = (t, sz, color, bold, bullet) => {
       const r = isRtl(t);
-      const pPr = `<a:pPr${r ? ' rtl="1" algn="r"' : ""}${bullet ? ` marL="342900" indent="-342900"` : ""}><a:spcBef><a:spcPts val="${bullet ? 1400 : 0}"/></a:spcBef>${bullet ? `<a:buClr><a:srgbClr val="${C.indigo}"/></a:buClr><a:buFont typeface="Arial"/><a:buChar char="&#8226;"/>` : "<a:buNone/>"}</a:pPr>`;
+      const pPr = `<a:pPr${r ? ' rtl="1" algn="r"' : ""}${bullet ? ` marL="342900" indent="-342900"` : ""}><a:lnSpc><a:spcPct val="${sz > 3e3 ? 92e3 : 105e3}"/></a:lnSpc><a:spcBef><a:spcPts val="${bullet ? 1500 : 0}"/></a:spcBef>${bullet ? `<a:buClr><a:srgbClr val="${bullet === true ? BG : bullet}"/></a:buClr><a:buFont typeface="Arial"/><a:buChar char="&#8226;"/>` : "<a:buNone/>"}</a:pPr>`;
       return `<a:p>${pPr}<a:r><a:rPr lang="${r ? rtlLang(t) || "ar-SA" : "en-US"}" sz="${sz}"${bold ? ' b="1"' : ""} dirty="0"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill></a:rPr><a:t>${xmlEsc(t)}</a:t></a:r></a:p>`;
     };
     const box = (x, y, w, h, paras, anchor) => `<p:sp><p:nvSpPr><p:cNvPr id="${++shapeId}" name="Text ${shapeId}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${anchor || "t"}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
     const slideXml = (bg, shapes) => `${HEAD}<p:sld ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${bg}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${shapes}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
     const slides = [];
     shapeId = 1;
+    const long = (t, a, b, c) => t.length > 70 ? c : t.length > 38 ? b : a;
     slides.push(slideXml(
-      C.deep,
-      rect(0, H - 182880, W2, 182880, C.saffron) + rect(M, 2286e3, 1097280, 54864, C.teal) + box(M, 2468880, W2 - 2 * M, 1645920, para(deck.title, deck.title.length > 60 ? 3600 : 4800, C.white, true), "t") + (deck.subtitle ? box(M, 4206240, W2 - 2 * M, 914400, para(deck.subtitle, 2200, "C9CEF2", false), "t") : "")
+      BG,
+      box(M, 914400, W2 - 2 * M, 3337560, para(deck.title, long(deck.title, 6600, 5400, 4200), ON, true), "b") + (deck.subtitle ? box(M + (isRtl(deck.subtitle) ? 1828800 : 0), 4434840, W2 - 2 * M - 1828800, 1280160, para(deck.subtitle, 2400, ON, false), "t") : "") + rect(isRtl(deck.title) ? 0 : W2 - 1463040, H - 1463040, 1463040, 1463040, POP)
     ));
     deck.slides.forEach((sl, i) => {
       shapeId = 1;
-      const words = sl.bullets.join(" ").length, nb = sl.bullets.length;
-      const sz = words > 420 ? 1800 : words > 300 ? 2e3 : words > 180 ? 2200 : nb <= 3 ? 2800 : 2400;
-      const rt = isRtl(sl.title + " " + sl.bullets.join(" "));
-      slides.push(slideXml(
-        C.mist,
-        rect(rt ? W2 - 91440 : 0, 0, 91440, H, C.indigo) + box(M, 457200, W2 - 2 * M, 914400, para(sl.title, sl.title.length > 55 ? 2800 : 3400, C.ink, true), "b") + rect(rt ? W2 - M - 731520 : M, 1463040, 731520, 45720, C.saffron) + box(M, 1737360, W2 - 2 * M, H - 1737360 - 731520, sl.bullets.map((b) => para(b, sz, "2B2F3A", false, true)).join(""), "t") + box(W2 - M - 1828800, H - 548640, 1828800, 274320, `<a:p><a:pPr algn="r"/><a:r><a:rPr lang="en-US" sz="1100" dirty="0"><a:solidFill><a:srgbClr val="${C.muted}"/></a:solidFill></a:rPr><a:t>${i + 2}</a:t></a:r></a:p>`, "b")
-      ));
+      const words = sl.bullets.join(" ").length, nb = sl.bullets.length, last = i === deck.slides.length - 1 && i > 0, rt = isRtl(sl.title + " " + sl.bullets.join(" "));
+      const sz = words > 420 ? 1800 : words > 300 ? 2e3 : words > 180 ? 2400 : 3e3, fg = last ? ON : C.ink;
+      const num = !last && nb ? bigNumber(sl.bullets) : null, no = (c) => box(rt ? M : W2 - M - 1828800, H - 594360, 1828800, 274320, `<a:p><a:pPr algn="${rt ? "l" : "r"}"/><a:r><a:rPr lang="en-US" sz="1200" dirty="0"><a:solidFill><a:srgbClr val="${c}"/></a:solidFill></a:rPr><a:t>${i + 2}</a:t></a:r></a:p>`, "b");
+      const head = para(sl.title, long(sl.title, 4400, 3600, 3e3), fg, true), half = Math.round(W2 * 0.42);
+      if (num) {
+        const big = num[1], bs = big.length > 7 ? 7200 : big.length > 4 ? 9600 : 13800;
+        slides.push(slideXml(C.white, rect(rt ? W2 - half : 0, 0, half, H, BG) + box(rt ? W2 - half + 228600 : 228600, 1371600, half - 457200, 2743200, `<a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="en-US" sz="${bs}" b="1" dirty="0"><a:solidFill><a:srgbClr val="${POP}"/></a:solidFill></a:rPr><a:t>${xmlEsc(big)}</a:t></a:r></a:p>`, "ctr") + box(rt ? W2 - half + 411480 : 411480, 4206240, half - 822960, 1737360, `<a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="${rt ? rtlLang(num[2]) : "en-US"}" sz="2000" dirty="0"><a:solidFill><a:srgbClr val="${ON}"/></a:solidFill></a:rPr><a:t>${xmlEsc(num[2])}</a:t></a:r></a:p>`, "t") + box(rt ? M : half + 548640, 731520, W2 - half - 548640 - M, 2286e3, para(sl.title, long(sl.title, 3600, 3e3, 2600), C.ink, true), "t") + (nb > 1 ? box(rt ? M : half + 548640, 3108960, W2 - half - 548640 - M, 2834640, sl.bullets.slice(1).map((b) => para(b, Math.min(sz, 2400), C.soft, false, true)).join(""), "t") : "") + no(C.muted)));
+        return;
+      }
+      slides.push(slideXml(last ? BG : C.white, box(M, 594360, W2 - 2 * M, 1600200, head, "t") + (nb ? box(M + (rt ? 914400 : 0), 2377440, W2 - 2 * M - 914400, H - 2377440 - 777240, sl.bullets.map((b) => para(b, sz, last ? ON : C.soft, false, last ? POP : true)).join(""), "t") : "") + no(last ? ON : C.muted)));
     });
     const n = slides.length;
     const ct = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>` + slides.map((_, i) => `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join("") + `</Types>`;
@@ -862,14 +1125,14 @@ ${xref}
     const OD = "officeDocument/2006/relationships/";
     const fontScheme = `<a:fontScheme name="KC"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme>`;
     const solid = (v) => `<a:solidFill><a:schemeClr val="${v}"/></a:solidFill>`;
-    const theme = `${HEAD}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="KC"><a:themeElements><a:clrScheme name="KC"><a:dk1><a:srgbClr val="${C.ink}"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="${C.deep}"/></a:dk2><a:lt2><a:srgbClr val="${C.mist}"/></a:lt2><a:accent1><a:srgbClr val="${C.indigo}"/></a:accent1><a:accent2><a:srgbClr val="${C.teal}"/></a:accent2><a:accent3><a:srgbClr val="${C.saffron}"/></a:accent3><a:accent4><a:srgbClr val="C2417A"/></a:accent4><a:accent5><a:srgbClr val="5E6472"/></a:accent5><a:accent6><a:srgbClr val="2B2F3A"/></a:accent6><a:hlink><a:srgbClr val="${C.indigo}"/></a:hlink><a:folHlink><a:srgbClr val="${C.deep}"/></a:folHlink></a:clrScheme>${fontScheme}<a:fmtScheme name="KC"><a:fillStyleLst>${solid("phClr")}${solid("phClr")}${solid("phClr")}</a:fillStyleLst><a:lnStyleLst><a:ln w="6350">${solid("phClr")}</a:ln><a:ln w="12700">${solid("phClr")}</a:ln><a:ln w="19050">${solid("phClr")}</a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst>${solid("phClr")}${solid("phClr")}${solid("phClr")}</a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>`;
+    const theme = `${HEAD}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="KC"><a:themeElements><a:clrScheme name="KC"><a:dk1><a:srgbClr val="${C.ink}"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="${BG}"/></a:dk2><a:lt2><a:srgbClr val="F4F5F7"/></a:lt2><a:accent1><a:srgbClr val="${BG}"/></a:accent1><a:accent2><a:srgbClr val="${POP}"/></a:accent2><a:accent3><a:srgbClr val="22A699"/></a:accent3><a:accent4><a:srgbClr val="C2417A"/></a:accent4><a:accent5><a:srgbClr val="5E6472"/></a:accent5><a:accent6><a:srgbClr val="2B2F3A"/></a:accent6><a:hlink><a:srgbClr val="${BG}"/></a:hlink><a:folHlink><a:srgbClr val="5E6472"/></a:folHlink></a:clrScheme>${fontScheme}<a:fmtScheme name="KC"><a:fillStyleLst>${solid("phClr")}${solid("phClr")}${solid("phClr")}</a:fillStyleLst><a:lnStyleLst><a:ln w="6350">${solid("phClr")}</a:ln><a:ln w="12700">${solid("phClr")}</a:ln><a:ln w="19050">${solid("phClr")}</a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst>${solid("phClr")}${solid("phClr")}${solid("phClr")}</a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>`;
     const emptyTree = `<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree>`;
     const master = `${HEAD}<p:sldMaster ${NS}><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>${emptyTree}</p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>`;
     const layout = `${HEAD}<p:sldLayout ${NS} type="blank" preserve="1"><p:cSld name="Blank">${emptyTree}</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
     const pres = `${HEAD}<p:presentation ${NS} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${slides.map((_, i) => `<p:sldId id="${256 + i}" r:id="rId${i + 3}"/>`).join("")}</p:sldIdLst><p:sldSz cx="${W2}" cy="${H}"/><p:notesSz cx="6858000" cy="9144000"/><p:defaultTextStyle/></p:presentation>`;
     const now = (/* @__PURE__ */ new Date()).toISOString().replace(/\.\d+Z$/, "Z");
-    const core = `${HEAD}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEsc(deck.title)}</dc:title><dc:creator>KeyChat</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;
-    const app = `${HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>KeyChat</Application><Slides>${n}</Slides></Properties>`;
+    const core = `${HEAD}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEsc(deck.title)}</dc:title><dc:creator>KC</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;
+    const app = `${HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>KC</Application><Slides>${n}</Slides></Properties>`;
     const files = [
       { name: "[Content_Types].xml", data: ct },
       { name: "_rels/.rels", data: rels(rel("rId1", OD + "officeDocument", "ppt/presentation.xml") + rel("rId2", "package/2006/relationships/metadata/core-properties", "docProps/core.xml") + rel("rId3", OD + "extended-properties", "docProps/app.xml")) },
@@ -981,6 +1244,17 @@ ${xref}
     }
     return false;
   }
+  const F_CHANGE = new RegExp("^\\W*(?:(?:please|pls|now|ok(?:ay)?|and|also|can you|could you|bitte|por favor|s'il (?:te|vous) pla[i\xEE]t|l\xFCtfen|\u043F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430|tolong)[\\s,]+)*(?:change|replace|add|remove|delete|update|shorten|translate|fix|correct|rename|swap|include|leave out|put|set|increase|decrease|raise|lower|move|make (?:it|the|this|them|all|every)|write it|use (?:an? )?(?:more|less|bigger|other|another)|\xE4nder\\w*|ersetz\\w*|f\xFCg\\w*|entfern\\w*|l\xF6sch\\w*|k\xFCrz\\w*|\xFCbersetz\\w*|korrigier\\w*|setz\\w*|mach(?:e)? (?:es|das|die|den|daraus)|cambia\\w*|reemplaza\\w*|sustituye|a\xF1ad\\w*|agreg\\w*|quita\\w*|elimina\\w*|borra\\w*|hazl[oa]|haz (?:el|la|los|las)|traduc\\w*|corr[ie]g\\w*|pon(?:er|le)?|chang\\w*|modifi\\w*|remplac\\w*|ajout\\w*|enl[e\xE8]v\\w*|supprim\\w*|retir\\w*|fais|tradui\\w*|mets|raccourci\\w*|mud[ae]\\w*|alter[ae]\\w*|troqu?[ea]\\w*|substitu\\w*|adicion\\w*|acrescent\\w*|remov[ae]\\w*|tir[ea]\\w*|apagu?[ea]\\w*|fa\xE7a|traduz\\w*|coloqu?[ea]\\w*|ubah\\w*|ganti\\w*|tambah\\w*|hapus\\w*|terjemah\\w*|perbaiki|buat(?:lah)? (?:lebih|jadi|menjadi)|\u0438\u0437\u043C\u0435\u043D\u0438\\w*|\u043F\u043E\u043C\u0435\u043D\u044F\\w*|\u0437\u0430\u043C\u0435\u043D\u0438\\w*|\u0434\u043E\u0431\u0430\u0432\\w*|\u0443\u0434\u0430\u043B\u0438\\w*|\u0443\u0431\u0435\u0440\u0438\\w*|\u0441\u0434\u0435\u043B\u0430\u0439 (?:\u0435\u0433\u043E|\u044D\u0442\u043E|\u0435\u0451|\u0442\u0435\u043A\u0441\u0442|\u043A\u043E\u0440\u043E\u0447\u0435|\u0446\u0435\u043D\\w*)|\u043F\u0435\u0440\u0435\u0432\u0435\u0434\\w*|\u0438\u0441\u043F\u0440\u0430\u0432\\w*|\u0441\u043E\u043A\u0440\u0430\u0442\u0438\\w*|\u063A\u064A[\u0651]?\u0631|\u0628\u062F[\u0651]?\u0644|[\u0623\u0627]\u0636\u0641|\u0627\u062D\u0630\u0641|[\u0623\u0627]\u0632\u0644|\u0627\u062C\u0639\u0644|\u062A\u0631\u062C\u0645|\u0635\u062D[\u0651]?\u062D|\u0627\u062E\u062A\u0635\u0631)(?=$|[\\s,.:!\u060C])", "iu"), F_CHANGE2 = /(?:değiştir|ekle|sil(?:in)?|çıkar|kaldır|kısalt|çevir|düzelt|yap)[.!\s]*$|(?:बदल|जोड़|हटा|मिटा|निकाल|अनुवाद|ठीक कर|छोटा कर|बढ़ा|घटा)|(?:ਬਦਲ|ਜੋੜ|ਹਟਾ|ਮਿਟਾ|ਅਨੁਵਾਦ|ਠੀਕ ਕਰ)|(?:বদল|পরিবর্তন|যোগ কর|সরা|মুছ|অনুবাদ|ঠিক কর)|(?:بدل|تبدیل|شامل کر|ہٹا|نکال|ترجمہ|درست کر|مختصر کر)|(?:badal|jod|hata|nikal|kar) (?:do|de|dijiye)\b|[改换換]|替换|添加|加上|加入|删除|删掉|去掉|翻译|缩短|変更|変えて|替えて|追加|削除|消して|翻訳|修正|短く/iu, F_KIND = [["pptx", /\b(?:power ?point|pptx?|slides?|slide ?deck|presentation|folien|präsentation|presentaci[oó]n|présentation|apresenta[cç][aã]o|презентаци\w*|sunum|presentasi)\b|презентаци|عرض تقديمي|پریزنٹیشن|प्रेजेंटेशन|प्रस्तुति|ਪੇਸ਼ਕਾਰੀ|প্রেজেন্টেশন|幻灯片|演示|スライド|パワポ/iu], ["docx", /\b(?:word|docx?)\b|ворд|وورد|ورڈ|वर्ड|ਵਰਡ|ওয়ার্ড|ワード/iu], ["xlsx", /\b(?:excel|xlsx?|spreadsheet|tabelle|planilha|tableur|hoja de c[aá]lculo)\b|эксель|[إا]كسل|ایکسل|एक्सेल|ਐਕਸਲ|এক্সেল|エクセル|表格/iu], ["csv", /\bcsv\b/i], ["pdf", /\bpdf\b|بي دي إف|پی ڈی ایف|पीडीएफ|ਪੀਡੀਐਫ|পিডিএফ/iu]];
+  function fileFollow(text, kind) {
+    const t = String(text || "").trim();
+    if (!t || t.length > 600 || /```/.test(t)) return null;
+    const to = F_KIND.find((k) => k[1].test(t)), short = t.length < 60, about = /\b(?:about|on|for|of(?!\s+(?:it|this|that|these|them)\b)|über|sobre|sur|pour|para|про|о|об|tentang|hakkında)\s+\S/iu.test(t);
+    if (to && short && !about && !/[?？؟]$/.test(t)) return to[0] === kind ? null : { to: to[0] };
+    if (to && to[0] !== kind) return null;
+    const ask = /[?？؟]\s*$/.test(t) && !/^\W*(?:can|could|would|will|kannst|können|puedes|podrías|peux|pouvez|pode|можешь|можете|bisa)\b/iu.test(t);
+    if (ask) return null;
+    return F_CHANGE.test(t.replace(/^\W*(?:can|could|would|will) you (?:please )?/i, "")) || F_CHANGE2.test(t) ? { change: true } : null;
+  }
   const ADDR = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
   function emailOf(text) {
     const low = String(text || "").toLowerCase().trim();
@@ -1039,7 +1313,7 @@ ${xref}
     while (/.-(?:and|or|the|of|for|with|a|an|to|in|on|at|by|&)$/.test(n)) n = n.replace(/-[^-]+$/, "");
     return n || "document";
   }
-  const api = { fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, inflateJS, inflateRaw, blocks, bodyBlocks, colWidths, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
+  const api = { fileFollow, tone, sums, mendSums, isFormula, bigNumber, sheetLook, fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, inflateJS, inflateRaw, blocks, bodyBlocks, colWidths, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.KCTools = api;
 })(typeof window !== "undefined" ? window : globalThis);

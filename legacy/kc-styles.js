@@ -3,7 +3,7 @@
   if (window.kcStyles || typeof A !== "function") return;
   const T = (t, ...v) => window.kcI18n && kcI18n.t ? kcI18n.t(t, ...v) : v.reduce((s, x, i) => s.split("{" + (i + 1) + "}").join(x), t);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const LK = window.kcSiteLooks, KEY = "kc_fresh", HALF_DAY = 432e5, LOOKS = ["heritage", "market", "journal", "mosaic", "pulse"];
+  const LK = window.kcSiteLooks, KEY = "kc_fresh", HALF_DAY = 432e5, LOOKS = ["heritage", "market", "journal", "mosaic", "pulse", "archive", "pixel", "craft", "riot"];
   const today = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), quiet = () => typeof S !== "undefined" && S.platinum && S.platinum.profile === "private" || !!(window.KeyChatLocalOnly && KeyChatLocalOnly.enabled);
   let feed = { styles: [], web: [], libs: [], log: [] };
   const txt = (v, n) => typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "", list = (v, n) => Array.isArray(v) ? v.slice(0, n) : [], num = (v, a, b) => typeof v === "number" && v >= a && v <= b, day = (v) => /^\d{4}-\d\d-\d\d$/.test(v) ? v : "";
@@ -73,7 +73,8 @@
       const i = left.findIndex((x) => !mix.length || x.job.look !== mix[mix.length - 1].job.look);
       mix.push(left.splice(i < 0 ? 0 : i, 1)[0]);
     }
-    return [{ id: "now", now: true, name: W.styleName(s), job: { look: s.look, hue: ownHue(a), mode: s.mode, style: s.style || null } }, ...mix, ...rank.filter((l) => W.allowed(a, l) && (l !== s.look || s.style)).map((l) => ({ id: "look-" + l, name: W.NAME[l], job: { look: l, hue: h, mode: "", style: null } }))];
+    const own = rank.filter((l) => W.allowed(a, l) && (l !== s.look || s.style)).map((l) => ({ id: "look-" + l, name: W.NAME[l], fresh: !!(LK.LOOKS[l] && LK.LOOKS[l].since) && isNew(a, LK.LOOKS[l]), job: { look: l, hue: h, mode: "", style: null } }));
+    return [{ id: "now", now: true, name: W.styleName(s), job: { look: s.look, hue: ownHue(a), mode: s.mode, style: s.style || null } }, ...own.filter((x) => x.fresh), ...mix, ...own.filter((x) => !x.fresh)];
   }
   function picture(a, job2, small2) {
     if (kindOf(a) === "site") return SW().preview(a, job2, small2).html;

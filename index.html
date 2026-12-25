@@ -699,7 +699,7 @@ html[data-light] #plugList,html[data-light] #memList{background:#fff}
 #memList{background:var(--raise2);border-radius:20px}
 /* composer: one row */
 .composer .box{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;padding:8px 8px 8px 6px}
-.composer .box>#vbar,.composer .box>#editing,.composer .box>#pending{flex:1 1 100%;order:-3}
+.composer .box>#vbar,.composer .box>#editing,.composer .box>#changing,.composer .box>#pending{flex:1 1 100%;order:-3}
 .composer .box>.row{display:contents}
 .composer .box>textarea{order:1;flex:1 1 0;min-width:0;padding:9px 4px!important;margin:0!important;align-self:center}
 #attachBtn{order:0}#micBtn{order:2}#voiceBtn{order:3}#sendBtn{order:4}.composer .row .pill{order:5}
@@ -1025,6 +1025,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
       <div class="box">
         <div id="vbar" class="hidden"><span class="dot"></span><span id="vtxt">Listening…</span><button class="go hidden" id="vsend">Send</button><button id="vend">End voice</button></div>
         <div class="editing hidden" id="editing">Editing a message: sending replaces it and everything after it. <button id="cancelEdit">Cancel</button></div>
+        <div class="editing hidden" id="changing"><span data-noi18n></span> <button id="cancelChange">Cancel</button></div>
         <div class="pending hidden" id="pending"></div>
         <textarea id="input" rows="1" placeholder="Message KC" enterkeyhint="send"></textarea>
         <div class="row">
@@ -1286,7 +1287,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="account.js?v=26"></script>
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
-<script src="kc-tools.js?v=14"></script>
+<script src="kc-tools.js?v=15"></script>
 <script src="kc-brain.js?v=1"></script>
 <script src="credential-vault.js?v=2"></script>
 <script>
@@ -1579,6 +1580,11 @@ const logoEls=new WeakMap();
 function fillLogos(root,msgs,host){ const slots=root.querySelectorAll(".klgslot:empty"); if(!slots.length) return; const T=(window.kcI18n&&window.kcI18n.t)||(x=>x);
   slots.forEach(el=>{ const m=msgs[+el.dataset.i]; if(!m||!m.logo) return; const old=logoEls.get(m); if(old&&old.logo===m.logo){ el.appendChild(old.el); return; }
     logoMaker().then(K=>{ if(!K){ el.textContent=T("The logos could not be loaded. Check your connection and open this chat again."); return; } if(el.firstChild&&el.firstChild.className==="klg") return; const c=K.card(m,host); logoEls.set(m,{el:c,logo:m.logo}); el.textContent=""; el.appendChild(c); }); }); }
+/* A made file is shown in the chat as its page, slides or table (kc-fileview.js), drawn from its own words. */
+let paperReady=null; const paperEls=new WeakMap();
+function kcPaperLoad(){ return paperReady||(paperReady=loadScript("kc-fileview.js?v=1").then(()=>window.kcFileView).catch(()=>{ paperReady=null; return null; })); }
+function fillFiles(root,msgs,o){ root.querySelectorAll(".kpv:empty").forEach(el=>{ const m=msgs[+el.dataset.pv]; if(!m||!m.file||!m.file.text) return; const old=paperEls.get(m); if(old&&old.t===m.file.text){ el.appendChild(old.el); return; }
+    kcPaperLoad().then(P=>{ if(!P||el.firstChild) return; const v=P.view(m.file,o||{change:true}); paperEls.set(m,{el:v,t:m.file.text}); el.appendChild(v); }); }); }
 /* KC agent (kc-agent.js): gets a goal, plans, does the work, checks it, fixes it. Loaded the first time someone uses it. */
 let agentReady=null;
 let modelsReady=null; function kcModelsLoad(){ return modelsReady||(modelsReady=loadScript("kc-models.js?v=1").then(()=>window.kcModels).catch(e=>{ modelsReady=null; throw e; })); }
@@ -2076,7 +2082,7 @@ function toApi(msgs, ocr){
   const out=[]; out.push({role:"system",content:chiefSystem(msgs)+spd().sys});
   const conv=[];
   for(const m of msgs){
-    if(m.role==="assistant"){ if(m.video) conv.push({role:"assistant",content:"[I made a short video of: "+(m.prompt||"")+"]"}); else if(m.image) conv.push({role:"assistant",content:"[I created an image for: "+(m.prompt||"")+"]"}); else if(m.content) conv.push({role:"assistant",content:m.content.replace(/<details class="thinking-block">[\s\S]*?<\/details>\s*/g,"")}); continue; }
+    if(m.role==="assistant"){ if(m.video) conv.push({role:"assistant",content:"[I made a short video of: "+(m.prompt||"")+"]"}); else if(m.image) conv.push({role:"assistant",content:"[I created an image for: "+(m.prompt||"")+"]"}); else if(m.file&&m.file.text) conv.push({role:"assistant",content:"[I made the file \""+m.file.name+"\". Everything in it:]\n\n"+m.file.text.slice(0,12000)}); else if(m.content) conv.push({role:"assistant",content:m.content.replace(/<details class="thinking-block">[\s\S]*?<\/details>\s*/g,"")}); continue; }
     let text=m.content||""; const docs=(m.att||[]).filter(a=>a.kind==="doc");
     if(docs.length) text=docs.map(d=>`[Attached file: ${d.name}]\n${d.text}`).join("\n\n")+"\n\n"+text;
     const imgs=(m.att||[]).filter(a=>a.kind==="img"&&a.data);
@@ -2133,7 +2139,7 @@ function metaHtml(m){
   if(!m.meta) return ""; const x=m.meta, t=x.trail||[], shown=t.slice(-10), more=t.length-shown.length;
   const tried = x.failovers ? `<span class="tag">tried ${x.failovers+1} models</span>` : "";
   const tr = x.failovers ? `<details class="trail"><summary>Details</summary>${more>0?`<div>…${more} earlier attempts</div>`:""}${shown.map(r=>`<div>${r.ok?"✓":"✗"} ${esc(PROVIDERS[r.p]?.name||r.p)} · ${esc(r.m)}${r.ok?" · "+fmtMs(r.ms):" · "+esc(r.why)}</div>`).join("")}</details>`:"";
-  return `<div class="meta">${x.ocr?`<span class="tag" title="No photo-reading model was free, so KC read the text in your photo on this phone">Photo read on phone</span>`:""}${x.deep?`<span class="tag" title="Deep thinking: ${esc(x.deep.join(", "))} answered on their own, then ${esc(x.model)} compared them and wrote this">${x.deep.length} models + judge</span>`:""}<span class="tag"${x.base?` title="${esc(x.base)}"`:""}>${esc(x.model)}</span>${(m.skills||[]).map(n=>`<span class="tag" title="Skill used for this reply">Skill: ${esc(n)}</span>`).join("")}<span class="tag">${fmtMs(x.ms)}</span>${tried}${x.fallback?`<span class="tag" title="Your chosen model was busy, so another model answered">${esc(String(x.fallback).split("/").pop())} was busy</span>`:""}${x.partial?'<span class="tag">cut off</span>':""}${x.stopped?'<span class="tag">stopped</span>':""}</div>${tr}`;
+  return `<div class="meta">${x.ocr?`<span class="tag" title="No photo-reading model was free, so KC read the text in your photo on this phone">Photo read on phone</span>`:""}${x.deep?`<span class="tag" title="Deep thinking: ${esc(x.deep.join(", "))} answered on their own, then ${esc(x.model)} compared them and wrote this">${x.deep.length} models + judge</span>`:""}<span class="tag"${x.base?` title="${esc(x.base)}"`:""}>${esc(x.model==="keychat"?kcName(x.p)||"KC 1":x.model)}</span>${(m.skills||[]).map(n=>`<span class="tag" title="Skill used for this reply">Skill: ${esc(n)}</span>`).join("")}<span class="tag">${fmtMs(x.ms)}</span>${tried}${x.fallback?`<span class="tag" title="Your chosen model was busy, so another model answered">${esc(String(x.fallback).split("/").pop())} was busy</span>`:""}${x.partial?'<span class="tag">cut off</span>':""}${x.stopped?'<span class="tag">stopped</span>':""}</div>${tr}`;
 }
 function msgHtml(m,i,last){
   if(m.role==="user"){
@@ -2146,7 +2152,7 @@ function msgHtml(m,i,last){
   else if(m.video) body=`<video class="genvid" src="${esc(m.video)}" controls playsinline preload="metadata"></video><a class="btn filedl" href="${esc(m.video)}" target="_blank" rel="noopener" download="kc-video.mp4"><span>Save video</span></a>${metaHtml(m)}`;
   else if(m.logo) body=`<div class="b" dir="auto">${md(m.content)}</div><div class="klgslot" data-i="${i}"></div>`;
   else if(m.image) body=`<img class="genimg" loading="lazy" decoding="async" src="${m.image}" alt="${esc(m.prompt||"Generated image")}">${m.content?`<div class="b" dir="auto">${md(m.content)}</div>`:""}<button class="btn filedl" data-imgdl="${i}" type="button"><span>Download full size</span></button>${metaHtml(m)}`;
-  else if(m.file) body=`<div class="b" dir="auto">${md(m.content)}</div>${m.file.b64?`<button class="btn filedl" data-dl="${i}" type="button" title="${esc(m.file.name)}"><span>Download ${esc(m.file.name)}</span></button>`:`<div class="muted">${esc(m.file.name)} was saved to your downloads.</div>`}${metaHtml(m)}`;
+  else if(m.file) body=`<div class="b" dir="auto">${md(m.content)}</div>${m.file.text?`<div class="kpv" data-pv="${i}"></div>`:""}${m.file.b64||m.file.text?`<button class="btn filedl" data-dl="${i}" type="button" title="${esc(m.file.name)}"><span data-noi18n>${esc(((window.kcI18n&&window.kcI18n.t)||((x,a)=>x.replace("{1}",a)))("Download {1}",m.file.name))}</span></button>`:`<div class="muted">${esc(m.file.name)} was saved to your downloads.</div>`}${metaHtml(m)}`;
   else if(m.tool==="compare-models" && m.content){ const parts=m.content.split(/\n\n---\n\n/); body=parts.length>1?`<div class="compare-panel">${parts.map(p=>{const h=p.match(/^\*\*(.+?)\*\*/); return `<div class="compare-card"><h4>${h?esc(h[1]):"Model"}</h4><div class="b" dir="auto">${md(p.replace(/^\*\*.+?\*\*:?\s*/,""))}</div></div>`;}).join("")}</div>${metaHtml(m)}`:`<div class="b" dir="auto">${md(m.content)}</div>${metaHtml(m)}`; }
   else body=`<div class="b" dir="auto">${md(m.content)}</div>${mailBtns(m)}${metaHtml(m)}`;
   const asChat = (m.tool && m.tool!=="chat" && !m.error) ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
@@ -2174,7 +2180,7 @@ function renderThread(){
       </div><div class="status-note">${keyed.length?`Using: ${esc(keyed.join(", "))} + free no-key models.`:(window.kcPhone?.ready?`KC's own model is on this phone, so it answers even offline. Free shared models help when they are not busy.`:`Running on free shared models. For answers that never depend on them, get <a href="#" data-phoneget>KC's own model</a> (one download, then offline).`)}</div></div>`;
     return;
   }
-  thread.innerHTML=`<div class="col">${c.msgs.map((m,i)=>msgHtml(m,i,i===c.msgs.length-1&&m.role==="assistant")).join("")}</div>`; fillLogos(thread,c.msgs,logoHost()); fillAgents(thread,c.msgs);
+  thread.innerHTML=`<div class="col">${c.msgs.map((m,i)=>msgHtml(m,i,i===c.msgs.length-1&&m.role==="assistant")).join("")}</div>`; fillLogos(thread,c.msgs,logoHost()); fillFiles(thread,c.msgs); fillAgents(thread,c.msgs);
   thread.querySelectorAll(".msg.ai .b").forEach(enhance);
   thread.scrollTop=thread.scrollHeight;
 }
@@ -2190,7 +2196,8 @@ let busy=null, pendingAtt=[], searchOn=false, imageOn=false, editIdx=null, wake=
 async function keepAwake(on){ try{ if(on && navigator.wakeLock && !wake) wake=await navigator.wakeLock.request("screen"); if(!on && wake){ await wake.release(); wake=null; } }catch{ wake=null; } }
 function setBusy(b){ busy=b; document.querySelector(".composer .box")?.classList.toggle("busy",!!b); $("#sendIco").innerHTML=b?'<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/>':'<path d="M12 19V5M5 12l7-7 7 7"/>'; $("#sendBtn").setAttribute("aria-label",b?"Stop":"Send"); updateSend(); keepAwake(!!b); }
 function updateSend(){ $("#sendBtn").disabled = !busy && !$("#input").value.trim() && !pendingAtt.length; document.querySelector(".composer .box")?.classList.toggle("ready",!$("#sendBtn").disabled); }
-function cancelEdit(){ editIdx=null; $("#editing").classList.add("hidden"); }
+let changing=null; /* the message whose file the next words change */
+function cancelEdit(){ editIdx=null; $("#editing").classList.add("hidden"); if(changing){ changing=null; $("#changing").classList.add("hidden"); $("#input").placeholder=window.kcI18n?kcI18n.t("Message KC"):"Message KC"; } }
 async function send(override){
   if(busy){ busy.abort(); return; }
   const text=(override ?? $("#input").value).trim();
@@ -2214,7 +2221,10 @@ async function send(override){
     const lg=await logoJob(text,past,false,null,start).catch(()=>null);
     if(lg){ start(); ai.content=lg.say; if(lg.logo) ai.logo=lg.logo; if(lg.wait) ai.logoWait=lg.wait; c.updated=Date.now(); save(); renderAll(); return; }
     if(c){ c.msgs=c.msgs.filter(m=>m!==u&&m!==ai); } }
-  const want = compareMode ? {tool:"chat"} : (imageNow && window.kcLooks && kcLooks.find(text)) ? {tool:"edit-image",prompt:text}
+  /* words after a made file: "change the price to 50" changes the file, "make it a Word file" turns it into one */
+  const past=cur?cur.msgs.slice(0,old?editIdx:cur.msgs.length):[], lastA=past[past.length-1], fm=changing&&past.includes(changing)?changing:!compareMode&&!imageOn&&!searchOn&&!att.length&&lastA&&lastA.file&&lastA.file.text?lastA:null;
+  const ff=fm&&text&&window.KCTools&&KCTools.fileFollow?KCTools.fileFollow(text,fm.file.kind)||(fm===changing?{change:true}:null):null;
+  const want = ff ? {tool:ff.to||fm.file.kind,prompt:text,from:fm.file,to:ff.to} : compareMode ? {tool:"chat"} : (imageNow && window.kcLooks && kcLooks.find(text)) ? {tool:"edit-image",prompt:text}
              : (imageOn && text) ? {tool:"image",prompt:text}
              : (window.kcCards && kcCards.wants(text)) ? {tool:"chat"} /* a scam check, a letter, a quiz: answered in the chat, whatever words the pasted message holds */
              : (window.KCTools ? KCTools.intent(text,{hasImage,imageNow}) : {tool:"chat"});
@@ -2339,9 +2349,9 @@ async function pdfAnyScript({title, subtitle, text}){
   return KCTools.pdfImages({pages});
 }
 /* Turns finished text into the file itself. makeFile asks a model for the text first; KC agent brings text it has already checked. */
-async function buildFile(kind, text, safe, topic){
+async function buildFile(kind, text, safe, topic, day){
   let bytes, name, mime;
-  const today = new Date().toISOString().slice(0,10);
+  const today = day==null ? new Date().toISOString().slice(0,10) : day;
   const titleOf = () => (/^#\s+(.+)$/m.exec(text)||[])[1] || (topic||"").slice(0,80) || "Document";
   let swapped = "";
   if(kind === "pptx"){
@@ -2381,22 +2391,25 @@ async function buildFile(kind, text, safe, topic){
   }
   return {bytes, name, mime, swapped};
 }
-async function makeFile(kind, userText, c, signal, onStage){
+/* the bytes of a file already made: kept ones, or written again from its words */
+async function fileBytes(f){ if(f.b64){ const bin=atob(f.b64), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i); return u8; } return (await buildFile(f.kind,f.text,f.name.replace(/\.\w+$/,""),f.topic||"",f.day||"")).bytes; }
+/* o.from: the file this message changes ({change:true}) or turns into another kind ({to:kind}, done here without any AI) */
+async function makeFile(kind, userText, c, signal, onStage, o){
   const topic = KCTools.topicOf(userText);
   const fromChat = !String(userText || "").trim();   /* bare "/pdf": no subject given */
   const ASKS = {
     pdf:  `Write the full contents of a document about: ${topic}\n\nUse markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
     docx: `Write the full contents of a document about: ${topic}\n\nUse markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
-    xlsx: `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no currency symbols, commas or units, so they stay numeric in a spreadsheet; put the unit in the column header instead.`,
+    xlsx: `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no currency symbols, commas or units, so they stay numeric in a spreadsheet; put the unit in the column header instead. Never work out a total or a product yourself: write it as an Excel formula, like =SUM(B2:B6) or =B2*C2 (the header is row 1, the first row of data is row 2). End with a total row where a total makes sense.`,
     csv:  `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no symbols or thousands separators.`,
-    pptx: `Write a slide deck about: ${topic}\n\nUse markdown: one # title for the deck, then one short line under it as the subtitle; then each slide as ## Slide title followed by 3-5 short - bullets (under 12 words each, no full stops). Make the number of slides the user asked for, otherwise 6 to 8. End with a slide that sums up or gives next steps. Write in the language the request is written in. Write the deck itself and nothing else: no preamble, no notes, no "Slide 1:" labels.`,
+    pptx: `Write a slide deck about: ${topic}\n\nUse markdown: one # title for the deck, then one short line under it as the subtitle; then each slide as ## Slide title followed by 3-5 short - bullets (under 12 words each, no full stops). Every slide title says the point of that slide as a short sentence, never just "Overview" or "Costs". If a slide is about one number, start its first bullet with that number. Never invent figures: use the user's, or leave numbers out. Make the number of slides the user asked for, otherwise 6 to 8. End with a slide that sums up or gives next steps. Write in the language the request is written in. Write the deck itself and nothing else: no preamble, no notes, no "Slide 1:" labels.`,
     zip:  `Produce the files for: ${topic}\n\nGive every file as a fenced code block. On the line directly above each block write only the file name, like path/name.ext. No preamble and no explanation between blocks.`
   };
   const ask = (fromChat
     ? (kind === "xlsx" || kind === "csv"
         ? "Turn the conversation so far into one markdown table and nothing else. First row is the header. Keep numbers bare."
         : kind === "pptx"
-        ? "Turn the conversation so far into a slide deck. Use markdown: one # title for the deck, then one short line under it as the subtitle; then each slide as ## Slide title followed by 3-5 short - bullets (under 12 words each, no full stops). Make the number of slides the user asked for, otherwise 6 to 8. End with a slide that sums up or gives next steps. Write the deck itself and nothing else."
+        ? "Turn the conversation so far into a slide deck. Use markdown: one # title for the deck, then one short line under it as the subtitle; then each slide as ## Slide title followed by 3-5 short - bullets (under 12 words each, no full stops). Every slide title says the point of that slide as a short sentence. Make the number of slides the user asked for, otherwise 6 to 8. End with a slide that sums up or gives next steps. Write the deck itself and nothing else."
         : kind === "zip"
         ? "Turn the conversation so far into files. Give every file as a fenced code block with its file name on the line directly above. No preamble."
         : "Turn the conversation so far into a document. Use markdown: one # title, ## sections, short paragraphs. Write the document itself and nothing else.")
@@ -2408,10 +2421,13 @@ async function makeFile(kind, userText, c, signal, onStage){
 Keep every real fact exactly: names, contact details, employers, job titles, dates, places, numbers. Never invent a job, date, degree, skill or result; if something is missing, leave it out.
 Use markdown: # Full name, then the job title and contact on the next lines, then ## Profile (3 lines), ## Experience (each role: **Title, Company** · dates, then 2-4 bullets starting with a strong verb and the result), ## Skills, ## Education, ## Languages, and any other section the original had.
 Write the CV itself and nothing else: no preamble, no notes.${userText&&!/^\s*(?:redesign|upgrade|improve|make|update)\s+(?:my\s+)?(?:cv|resume)\s*$/i.test(userText)?"\nAlso follow this request: "+userText:""}` : ask;
+  const from=o&&o.from, table=k=>k==="xlsx"||k==="csv", ready=from&&o.to&&(kind==="docx"||kind==="pdf"?from.kind!=="zip":table(kind)&&(table(from.kind)||/^\s*\|.*\|\s*$/m.test(from.text)))||false;
+  const WHAT={pptx:"slide deck",xlsx:"table",csv:"table",zip:"set of files"}[kind]||"document", RULES=ask.split("\n\n").slice(1).join("\n\n");
+  const redo=from&&!ready ? (o.to?`Turn this into a ${WHAT}. Keep every fact and number.\n\n${from.text}\n\n---\n\n${RULES}`:`This is the whole text of a ${WHAT}:\n\n${from.text}\n\n---\n\nThe user wants this change: ${userText}\n\nWrite the whole ${WHAT} again with that change made. Keep everything the change does not touch word for word, in the same language and the same markdown. If the change affects a total or another number, work it out again. Reply with the ${WHAT} only: no preamble and no remark about what you changed.`) : "";
   onStage(STAGE[kind] || STAGE.pdf);
-  const vision = c.msgs.some(m=>(m.att||[]).some(a=>a.kind==="img"&&a.data));
+  const vision = !from && c.msgs.some(m=>(m.att||[]).some(a=>a.kind==="img"&&a.data));
   let r;
-  try{ r = await routeChat(toApi(c.msgs.slice(0,-1)).concat([{role:"user",content:ask2}]), {vision, search:false}, ()=>{}, signal); }
+  try{ r = ready ? {text:from.text,meta:null} : await routeChat(from ? toApi([{role:"user",content:redo}]) : toApi(c.msgs.slice(0,-1)).concat([{role:"user",content:ask2}]), {vision, search:false}, ()=>{}, signal); }
   catch(e){ /* no photo model free: read the photo on this phone, then any model (KC's own included) writes it */
     if(!vision || e.stopped || signal?.aborted) throw e;
     onStage("Reading your photo on this phone…");
@@ -2421,16 +2437,17 @@ Write the CV itself and nothing else: no preamble, no notes.${userText&&!/^\s*(?
     r = await routeChat(toApi(c.msgs.slice(0,-1), ocr).concat([{role:"user",content:ask2}]), {vision:false, search:false}, ()=>{}, signal);
     r.meta = {...r.meta, ocr:true};
   }
-  const text = (r.text||"").trim();
+  let text = (r.text||"").trim();
+  const wrap=/^```(?:markdown|md)?\s*\n([\s\S]*?)\n```$/.exec(text); if(wrap&&kind!=="zip") text=wrap[1].trim();
   if(!text) throw new Error("The model returned nothing to put in the file.");
   onStage(BUILD[kind] || BUILD.pdf);
   /* A short, readable name: the document's own title (or the CV owner's name), else the topic; letters of every language kept. */
   const heading = ((/^#\s+(.+)$/m.exec(text)||[])[1]||"").replace(/\[[^\]]*\]/g,"").replace(/[*_`#]/g,"").replace(/\s+(?:for|to|of|by)\s*$/i,"").trim();
-  const safe = KCTools.fileName(CV ? (heading||"my")+" cv" : kind!=="xlsx"&&kind!=="csv"&&kind!=="zip"&&heading ? heading : fromChat ? "chat" : topic);
-  const {bytes, name, mime, swapped} = await buildFile(kind, text, safe, topic);
-  let bin=""; for(let i=0;i<bytes.length;i+=0x8000) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
-  const b64 = bytes.length <= 300_000 ? btoa(bin) : null;   /* keep well clear of the localStorage quota */
-  return {name, mime, size:bytes.length, b64, bytes, meta:r.meta, swapped};
+  const safe = from ? from.name.replace(/\.\w+$/,"") : KCTools.fileName(CV ? (heading||"my")+" cv" : kind!=="xlsx"&&kind!=="csv"&&kind!=="zip"&&heading ? heading : fromChat ? "chat" : topic);
+  const day = from ? from.day : new Date().toISOString().slice(0,10), subject = from ? from.topic : topic;
+  const {bytes, name, mime, swapped} = await buildFile(kind, text, safe, subject, day);
+  /* the words are kept, not the bytes: smaller, KC can show and change them, and the file is written again from them when it is saved */
+  return {file:{name, mime, size:bytes.length, kind, text, topic:subject, day}, bytes, meta:r.meta, swapped};
 }
 
 async function answer(c, want){
@@ -2489,11 +2506,13 @@ async function answer(c, want){
       }
     }
     else if(W.tool === "pdf" || W.tool === "zip" || W.tool === "xlsx" || W.tool === "docx" || W.tool === "csv" || W.tool === "pptx"){
-      const f = await makeFile(W.tool, W.prompt || "", c, ctl.signal, stage);
-      ai.file = {name:f.name, size:f.size, mime:f.mime, b64:f.b64};
-      if(!f.b64) saveBlob(f.bytes, f.name, f.mime);   /* too large to keep: hand it over now */
-      ai.content = `Made **${f.name}** (${Math.max(1,Math.round(f.size/1024))} KB).`
-        + (f.swapped === "pictured" ? "\n\nThe pages are drawn as pictures so every letter shows correctly, which means the text in this PDF can't be selected or searched. Ask for a Word file if you need to edit it." : "");
+      const f = await makeFile(W.tool, W.prompt || "", c, ctl.signal, stage, W);
+      ai.file = f.file;
+      if(W.from){ ai.fileOf = c.msgs.findIndex(m=>m.file===W.from); if(W.to) ai.fileTo = W.to; }
+      if(f.file.text.length > 60000){ ai.file = {...f.file, text:undefined}; saveBlob(f.bytes, f.file.name, f.file.mime); }   /* too large to keep: hand it over now */
+      const T = (window.kcI18n&&window.kcI18n.t)||((x,...a)=>x.replace(/\{(\d)\}/g,(m,i)=>a[i-1]));
+      ai.content = T(W.from ? "Updated {1} ({2} KB)." : "Made {1} ({2} KB).", "**"+f.file.name+"**", Math.max(1,Math.round(f.file.size/1024)))
+        + (f.swapped === "pictured" ? "\n\n" + T("The pages are drawn as pictures so every letter shows correctly, which means the text in this PDF can't be selected or searched. Ask for a Word file if you need to edit it.") : "");
       ai.meta = f.meta;
     }
     else if(W.tool && (W.tool.startsWith("web-") || W.tool.startsWith("instagram-") || W.tool.startsWith("youtube-") || W.tool === "compare" || W.tool === "analyse")){
@@ -2963,6 +2982,7 @@ function setToggle(which,on){
 $("#searchBtn").onclick=()=>setToggle("search",!searchOn);
 $("#imageBtn").onclick=()=>setToggle("image",!imageOn);
 $("#cancelEdit").onclick=()=>{ cancelEdit(); input.value=""; autosize(); updateSend(); };
+$("#cancelChange").onclick=()=>cancelEdit();
 const app=$("#app");
 function closeSide(){ app.classList.remove("open"); }
 $("#menu").onclick=()=>{ if(innerWidth>820) app.classList.toggle("closed"); else app.classList.add("open"); };
@@ -3103,10 +3123,9 @@ document.addEventListener("click",async e=>{
   const pv=t.closest(".pv"); if(pv){ $("#previewFrame").srcdoc=pv.closest("pre").querySelector("code").innerText; openSheet("#preview"); return; }
   const idl=t.closest("[data-imgdl]"); if(idl){ const m=curChat()?.msgs[+idl.dataset.imgdl]; if(m?.image){ fetch(m.image).then(r=>r.blob()).then(async b=>saveBlob(new Uint8Array(await b.arrayBuffer()),"kc-image-"+Date.now()+(/png/.test(b.type)?".png":".jpg"),b.type||"image/jpeg")).catch(e=>toast("Couldn't save: {1}",e.message)); } return; }
   const dlBtn=t.closest("[data-dl]");
-  if(dlBtn){ const m=curChat()?.msgs[+dlBtn.dataset.dl]; if(!m?.file?.b64) return;
-    const bin=atob(m.file.b64), u8=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
-    saveBlob(u8, m.file.name, m.file.mime); return; }
+  if(dlBtn){ const m=curChat()?.msgs[+dlBtn.dataset.dl]; if(!m?.file||!m.file.b64&&!m.file.text) return;
+    fileBytes(m.file).then(u8=>saveBlob(u8, m.file.name, m.file.mime)).catch(e=>toast("Couldn't save: {1}",e.message)); return; }
+  const chg=t.closest(".kpv .chg"); if(chg){ cancelEdit(); changing=curChat()?.msgs[+chg.closest(".kpv").dataset.pv]||null; if(!changing) return; const T=window.kcI18n?kcI18n.t:(x,a)=>x.replace("{1}",a); $("#changing span").textContent=T("Changing {1}",changing.file.name); $("#changing").classList.remove("hidden"); input.placeholder=T("What should change?"); input.focus(); return; }
   const ac=t.closest("[data-aschat]");
   if(ac){ if(busy) return; const c=curChat(); if(!c) return;
     const i=+ac.dataset.aschat; c.msgs.splice(i); answer(c,{tool:"chat"}); return; }
@@ -3123,7 +3142,7 @@ document.addEventListener("click",async e=>{
     if(last?.role==="assistant" && !last.rate && brainRated(last)){ const w=brainWho(last); KCBrain.vote(S.brain=KCBrain.fix(S.brain), last.kind||"general", w.p, w.m, -0.5); }
     const lastUser=[...c.msgs].reverse().find(m=>m.role==="user");
     /* regenerate with the tool that produced it, or the essay comes back */
-    const again = last?.tool && last.tool!=="chat" ? {tool:last.tool, prompt:last.toolPrompt||lastUser?.content||""}
+    const again = last?.tool && last.tool!=="chat" ? {tool:last.tool, prompt:last.toolPrompt||lastUser?.content||"", from:last.fileOf>=0?c.msgs[last.fileOf]?.file:undefined, to:last.fileTo}
                 : last?.image ? {tool:"image", prompt:(last.prompt||lastUser?.content||"")}
                 : {tool:"chat"};
     answer(c, again); }
