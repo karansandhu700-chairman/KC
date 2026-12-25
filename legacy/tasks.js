@@ -51,6 +51,23 @@
   async function runTask(t, manual) {
     if (typeof routeChat !== "function") return;
     const label = "\u23F0 " + t.title;
+    if (t.agent) {
+      try {
+        const text = await (await kcAgentLoad()).runTask(t);
+        t.lastOk = true;
+        t.lastErr = "";
+        note(tr("Scheduled task finished: ") + t.title, text.slice(0, 120));
+      } catch (e) {
+        t.lastOk = false;
+        t.lastErr = String(e && e.message || e).slice(0, 200);
+        note(tr("Scheduled task couldn't run: ") + t.title, tr(t.lastErr));
+      }
+      t.last = Date.now();
+      if (!manual) t.next = nextRun(t, Date.now());
+      persist();
+      if (el && !el.hidden) home();
+      return;
+    }
     try {
       const s0 = st();
       let sys = [(s0.system || "").trim(), (s0.memory || []).length ? "WHAT YOU KNOW ABOUT THE USER:\n- " + s0.memory.join("\n- ") : "", typeof LANG_RULE === "string" ? LANG_RULE : ""].filter(Boolean).join("\n\n");
@@ -93,7 +110,7 @@
     running = true;
     try {
       const now = Date.now();
-      for (const t of list()) if (t.on && t.next && t.next <= now) await runTask(t, false);
+      for (const t of list()) if (t.on && !t.away && t.next && t.next <= now) await runTask(t, false);
     } finally {
       running = false;
     }
@@ -115,7 +132,7 @@
 #kcTasks .chk{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:12px}
 #kcTasks .err{color:var(--danger,#d93025);font-size:14px;min-height:18px;margin-top:8px}
 #kcTasks .ok{color:var(--ok,#1a7f37)}#kcTasks .bad{color:var(--danger,#d93025)}
-#tasksNav{display:flex!important}`;
+#tasksNav,#kagNav{display:flex!important}`;
   document.head.appendChild(css);
   function ui() {
     if (el) return;
@@ -264,12 +281,34 @@
       }
     };
     anchor.parentNode.insertBefore(b, anchor.nextSibling);
+    const k = document.createElement("button");
+    k.className = "navitem";
+    k.id = "kagNav";
+    k.type = "button";
+    k.style.setProperty("display", "flex", "important");
+    k.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg>${tr("KC agent")}`;
+    k.onclick = () => {
+      kcAgentOpen();
+      try {
+        closeSide();
+      } catch (_) {
+      }
+    };
+    anchor.parentNode.insertBefore(k, document.getElementById("projNav") || b);
   }
   function boot() {
     if (!(window.__keychat && window.__keychat.ready)) return setTimeout(boot, 200);
     setTimeout(nav, 300);
     tick();
     setInterval(tick, 3e4);
+    setTimeout(() => {
+      const s = st();
+      if (s && ((s.chats || []).some((c) => {
+        const m = c.kcAgent && c.msgs[c.msgs.length - 1];
+        return m && m.agent && m.agent.status === "running";
+      }) || list().some((t) => t.away) || (s.dropAway || []).length)) kcAgentLoad().then((A) => A.wake()).catch(() => {
+      });
+    }, 2500);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) tick();
     });

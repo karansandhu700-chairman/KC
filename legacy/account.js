@@ -811,7 +811,7 @@
     const s = sheetEl("kcParts", tr("Parts of KC")), bd = q(".bd", s);
     bd.innerHTML = SKEL();
     s.classList.add("show");
-    const ask = (o) => call("switches", Object.assign({ session: A.session }, o || {})), P = [["ai", tr("Free AI answers")], ["images", tr("Making pictures")], ["looks", tr("Photo looks")], ["voice", tr("Voice")], ["read", tr("Reading web pages")]];
+    const ask = (o) => call("switches", Object.assign({ session: A.session }, o || {})), P = [["ai", tr("Free AI answers")], ["images", tr("Making pictures")], ["looks", tr("Photo looks")], ["voice", tr("Voice")], ["read", tr("Reading web pages")], ["agent", tr("KC agent while KC is closed")]];
     const draw = (j) => {
       bd.innerHTML = `<p style="color:var(--muted);font-size:14px;max-width:560px">${tr("If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.")}</p>` + P.map(([k, n]) => {
         const on = !j.off.includes(k);

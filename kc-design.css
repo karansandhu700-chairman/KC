@@ -219,7 +219,7 @@ html:root body .kc-centre > .kd-scene{min-height:132px;margin:-14px -14px 14px;p
 /* Settings and the menu: the small pictures get a colour, so a row is found by eye; in the menu it is the colour of the page it opens */
 html:root body .side .snav .navitem{gap:14px;padding:8px 12px}
 html:root body .side .snav .navitem svg{box-sizing:border-box;width:30px;height:30px;padding:6px;border-radius:8px;background:var(--w,#2b5be0);color:var(--wi,#fff)}
-#projNav{--w:#ff704e;--wi:#14110a}#tasksNav{--w:#f0b942;--wi:#14110a}#appsNav{--w:#0f7444;--wi:#fff}#kdNav{--w:#ff8ba4;--wi:#14110a}
+#kagNav{--w:#cda650;--wi:#14110a}#projNav{--w:#ff704e;--wi:#14110a}#tasksNav{--w:#f0b942;--wi:#14110a}#appsNav{--w:#0f7444;--wi:#fff}#kdNav{--w:#ff8ba4;--wi:#14110a}
 html:root body #settings .sgrp .srow{padding-inline:12px}
 html:root body #settings .sgrp .srow .sic{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--w);color:var(--wi)}
 html:root body #settings .sgrp .srow .sic svg{width:18px;height:18px;color:inherit;stroke:currentColor}
@@ -328,7 +328,7 @@ html:root body .kc-ask button.n{border-radius:999px;min-height:44px;font-size:14
 html:root body .kc-ask label{display:flex;align-items:center;gap:12px;min-height:44px}
 html:root body .kc-ask input[type=radio]{margin:0;flex:none;accent-color:var(--kd-gold)}
 
-:is(#kcTasks,#kcProj,#kcApps) .err:empty{display:none!important}
+:is(#kcTasks,#kcProj,#kcApps,#kcAgent) .err:empty{display:none!important}
 html:root body #kcCreateHub #kcExportFile{background:var(--kd-gold);color:var(--kd-ink);border:0;border-radius:999px;min-height:44px;box-shadow:none}
 .kc-localai-card .hd .iconbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #routeSummary{display:none}
@@ -424,39 +424,39 @@ html:root body #agent .apill:focus-within{border-color:var(--kd-rule)!important;
 @media (max-width:340px){html:root body #agent .apill{width:calc(100% - 12px);padding:4px;gap:0}html:root body #agent .apill textarea{padding-inline:2px!important}}
 
 /* ---------- one header, one column, for every page ---------- */
-html:root body :is(.sheet .card > .hd,#kcTasks .ph,#kcProj .ph,#kcApps .ph,.kd-top){display:flex;align-items:center;gap:4px;min-height:60px;box-sizing:border-box;padding:8px 8px 8px 20px;border:0!important;background:none}
-html[dir=rtl]:root body :is(.sheet .card > .hd,#kcTasks .ph,#kcProj .ph,#kcApps .ph,.kd-top){padding:8px 20px 8px 8px}
-html:root body :is(#kcTasks .ph,#kcProj .ph,#kcApps .ph,.kd-top){padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+html:root body :is(.sheet .card > .hd,#kcTasks .ph,#kcProj .ph,#kcApps .ph,#kcAgent .ph,.kd-top){display:flex;align-items:center;gap:4px;min-height:60px;box-sizing:border-box;padding:8px 8px 8px 20px;border:0!important;background:none}
+html[dir=rtl]:root body :is(.sheet .card > .hd,#kcTasks .ph,#kcProj .ph,#kcApps .ph,#kcAgent .ph,.kd-top){padding:8px 20px 8px 8px}
+html:root body :is(#kcTasks .ph,#kcProj .ph,#kcApps .ph,#kcAgent .ph,.kd-top){padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
 html:root body :is(.card > .hd,.ph,.kd-top) > :is(b,h2,div:first-child){flex:1;min-width:0;text-align:start}
-html:root body :is(.sheet .card > .hd,#kcTasks .ph,#kcProj .ph,#kcApps .ph,.kd-top) :is(b,h2){margin:0;font-size:18px;font-weight:600;line-height:1.3;font-family:inherit;letter-spacing:-.01em;color:var(--kd-text)}
-html:root body :is(.sheet .card > .hd .iconbtn,#kcTasks .ph .ib,#kcProj .ph .ib,#kcApps .ph .ib,.kd-x){flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:999px;background:none;color:var(--kd-text);cursor:pointer}
+html:root body :is(.sheet .card > .hd,#kcTasks .ph,#kcProj .ph,#kcApps .ph,#kcAgent .ph,.kd-top) :is(b,h2){margin:0;font-size:18px;font-weight:600;line-height:1.3;font-family:inherit;letter-spacing:-.01em;color:var(--kd-text)}
+html:root body :is(.sheet .card > .hd .iconbtn,#kcTasks .ph .ib,#kcProj .ph .ib,#kcApps .ph .ib,#kcAgent .ph .ib,.kd-x){flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:999px;background:none;color:var(--kd-text);cursor:pointer}
 html:root body :is(.card > .hd,.ph,.kd-top) button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media (hover:hover){html:root body :is(.sheet .card > .hd .iconbtn,#kcTasks .ph .ib,#kcProj .ph .ib,#kcApps .ph .ib,.kd-x):hover{background:var(--kd-hover)}}
+@media (hover:hover){html:root body :is(.sheet .card > .hd .iconbtn,#kcTasks .ph .ib,#kcProj .ph .ib,#kcApps .ph .ib,#kcAgent .ph .ib,.kd-x):hover{background:var(--kd-hover)}}
 /* a Back button hangs into the margin, so every title starts on the same line as the page */
 html:root body :is(.card > .hd,.ph) > button:first-child{margin-inline-start:-12px}
 html[dir=rtl]:root body :is(.hd,.ph) :is(#setBack,#tsBack,#artBack,[data-a=back]) svg{transform:scaleX(-1)}
 @media (min-width:760px){
-  html:root body :is(#plans .card > .hd,#kcResume .card > .hd,.kc-acc .card > .hd,#settings .card > .hd,#kcTasks .ph,#kcProj .ph,#kcApps .ph,.kd-top){padding-inline:max(16px,calc((100% - var(--kd-col))/2)) max(8px,calc((100% - var(--kd-col))/2 - 11px))}
+  html:root body :is(#plans .card > .hd,#kcResume .card > .hd,.kc-acc .card > .hd,#settings .card > .hd,#kcTasks .ph,#kcProj .ph,#kcApps .ph,#kcAgent .ph,.kd-top){padding-inline:max(16px,calc((100% - var(--kd-col))/2)) max(8px,calc((100% - var(--kd-col))/2 - 11px))}
 }
-html:root body :is(#kcTasks .pb,#kcProj .pb,#kcApps .pb,#plans .card > .bd,#kcResume .card > .bd,.kc-acc .card > .bd,#settings .card > .bd){padding:8px max(16px,calc((100% - var(--kd-col))/2)) calc(env(safe-area-inset-bottom,0px) + 32px)}
+html:root body :is(#kcTasks .pb,#kcProj .pb,#kcApps .pb,#kcAgent .pb,#plans .card > .bd,#kcResume .card > .bd,.kc-acc .card > .bd,#settings .card > .bd){padding:8px max(16px,calc((100% - var(--kd-col))/2)) calc(env(safe-area-inset-bottom,0px) + 32px)}
 
 /* ---------- Projects, Scheduled tasks, Apps ---------- */
-:is(#kcTasks,#kcProj,#kcApps,#kcActivity){background:var(--kd-ground)!important;color:var(--kd-text)!important}
-:is(#kcTasks,#kcProj,#kcApps) :is(.b2,.btn2){min-height:44px;padding:0 18px;border-radius:999px!important;border:1px solid var(--kd-rule)!important;background:var(--kd-raise)!important;font-size:14px;font-weight:600}
-:is(#kcTasks,#kcProj,#kcApps) :is(.b2,.btn2).main,#kcProj .new{background:var(--kd-gold)!important;color:var(--kd-ink)!important;border-color:transparent!important}
+:is(#kcTasks,#kcProj,#kcApps,#kcAgent,#kcActivity){background:var(--kd-ground)!important;color:var(--kd-text)!important}
+:is(#kcTasks,#kcProj,#kcApps,#kcAgent) :is(.b2,.btn2){min-height:44px;padding:0 18px;border-radius:999px!important;border:1px solid var(--kd-rule)!important;background:var(--kd-raise)!important;font-size:14px;font-weight:600}
+:is(#kcTasks,#kcProj,#kcApps,#kcAgent) :is(.b2,.btn2).main,#kcProj .new{background:var(--kd-gold)!important;color:var(--kd-ink)!important;border-color:transparent!important}
 #kcProj .new{width:auto;min-height:44px;padding:0 18px;border:0;border-radius:999px;font-size:14px;font-weight:600;margin-bottom:16px}
-:is(#kcTasks,#kcProj,#kcApps) :is(.b2,.btn2).danger{color:var(--kd-bad)!important}
+:is(#kcTasks,#kcProj,#kcApps,#kcAgent) :is(.b2,.btn2).danger{color:var(--kd-bad)!important}
 :is(#kcResourceCentre,#kcCentres) :is(.kc-gh-row button,.kc-resource-item button){min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--kd-rule);background:var(--kd-raise);color:var(--kd-text);font-size:14px;font-weight:600}
 #kcResourceCentre .kc-gh-row button{background:var(--kd-gold);border-color:transparent;color:var(--kd-ink)}
-:is(#kcTasks,#kcApps) .note{background:none!important;color:var(--kd-soft)!important;padding:0 0 4px!important;font-size:14px!important}
+:is(#kcTasks,#kcApps,#kcAgent) .note{background:none!important;color:var(--kd-soft)!important;padding:0 0 4px!important;font-size:14px!important}
 
-:is(#kcTasks .tk,#kcApps .ap,#kcProj .pcard){border:1px solid var(--kd-line)!important;border-radius:12px!important;background:var(--kd-plate)!important}
-:is(#kcTasks,#kcProj,#kcApps) :is(input:not([type=checkbox]),textarea,select){min-height:44px;border:1px solid var(--kd-rule)!important;border-radius:12px;background:var(--kd-plate)!important;font-size:16px}
+:is(#kcTasks .tk,#kcAgent .tk,#kcApps .ap,#kcProj .pcard){border:1px solid var(--kd-line)!important;border-radius:12px!important;background:var(--kd-plate)!important}
+:is(#kcTasks,#kcProj,#kcApps,#kcAgent) :is(input:not([type=checkbox]),textarea,select){min-height:44px;border:1px solid var(--kd-rule)!important;border-radius:12px;background:var(--kd-plate)!important;font-size:16px}
 
 html:root body .srow input[type=checkbox]{margin-inline-start:auto}
 #vbar button,.kcCamBtn{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .kcCamBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
-:is(#kcTasks,#kcProj,#kcApps) :is(.b2,.btn2,.new){display:inline-flex;align-items:center;justify-content:center}
+:is(#kcTasks,#kcProj,#kcApps,#kcAgent) :is(.b2,.btn2,.new){display:inline-flex;align-items:center;justify-content:center}
 
 /* ---------- switches: every on/off choice looks and works the same ---------- */
 html:root body input[type=checkbox]:not(.tog){-webkit-appearance:none;appearance:none;position:relative;flex:none;width:44px;height:26px;margin:0;border:0;border-radius:999px;background:var(--kd-rule);cursor:pointer;transition:background-color .18s ease}
@@ -518,3 +518,48 @@ html.kc-easy:root body :is(.kcc,.kcc .btn,.suggest-row button){font-size:18px!im
   html:root body .kd-home .sugg{grid-template-columns:repeat(3,1fr)}
   html:root body .kd-home .kd-tile[data-kcq=file]{grid-column:1/-1;min-height:150px!important}
 }
+/* KC agent: a job in the chat, and its page (kc-agent.js) */
+.kag-now{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+html:root body .kagslot .btn{min-height:44px}
+.kagslot :is(ol,ul){list-style:none;margin:8px 0 0;padding:0}
+.kagslot :is(ol,ul):not(.plain):not(.kag-open) > li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;line-height:1.45;color:var(--kd-soft)}
+.kagslot li > i,.kag-how summary > i{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:999px;color:var(--kd-soft)}
+.kagslot li > i svg,.kag-how summary > i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.kagslot li.done > i,.kag-how.done summary > i{background:#0f7444;color:#fff}
+.kagslot li.fail > i,.kag-how.partly summary > i{background:#f0b942;color:#14110a}
+.kagslot li.wait > i svg{fill:currentColor;stroke:none;opacity:.55}
+.kagslot li.run{color:var(--kd-text)!important;font-weight:600}
+.kagslot li.run > i{box-sizing:border-box;border:2px solid var(--kd-gold)}
+.kagslot li small{display:block;font-size:12px;font-weight:400;color:var(--kd-soft);overflow-wrap:anywhere}
+.kagslot li > span{min-width:0;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){.kagslot li.run > i{border-top-color:transparent;animation:kagTurn 1s linear infinite}@keyframes kagTurn{to{transform:rotate(1turn)}}}
+.kag-end.bad p{margin:6px 0;color:var(--kd-soft);font-size:14px;line-height:1.45}.kag-end .btn{margin-top:10px}
+.kag-how{margin:0 0 14px;border:1px solid var(--kd-line);border-radius:12px;background:var(--kd-plate)}
+.kag-how summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px;cursor:pointer;list-style:none;font-size:14px}
+.kag-how summary::-webkit-details-marker{display:none}
+.kag-how summary > b{flex:1;min-width:0;font-weight:600}.kag-how summary small{font-size:12px;color:var(--kd-soft);font-variant-numeric:tabular-nums}
+.kag-how summary::after,.kag-in summary::after{content:"";flex:none;width:7px;height:7px;border:solid var(--kd-soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px;transition:transform .15s var(--kd-ease)}
+.kag-how[open] summary::after,.kag-in[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.kag-how > :is(ol,ul,h4){margin-inline:14px}.kag-how > :last-child{margin-bottom:12px}
+.kag-how h4{margin:10px 14px 0;font-size:12px;font-weight:600;color:var(--kd-soft)}
+.kag-how ul.plain li{padding:4px 0;font-size:14px;line-height:1.45;color:var(--kd-soft)}
+.kag-open{margin:-4px 0 14px!important;border-inline-start:3px solid #f0b942;padding-inline-start:12px!important;font-size:14px;line-height:1.5}
+.kag-in{margin:8px 0 12px;border:1px solid var(--kd-line);border-radius:12px}
+.kag-in summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;font-size:14px;cursor:pointer;list-style:none}.kag-in summary::-webkit-details-marker{display:none}
+.kag-in > .b{padding:0 14px 12px;overflow-x:auto}
+.kag-note{margin:12px 0 0;font-size:14px;line-height:1.5;color:var(--kd-soft)}.kag-note b{color:var(--kd-text);font-weight:600}
+.kag-ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}.kag-ask > span{font-size:14px;color:var(--kd-soft);margin-inline-end:4px}
+.kag-next{display:block;width:100%;margin-top:12px;min-height:44px;padding:10px 14px;border:1px dashed var(--kd-rule);border-radius:12px;background:none;color:var(--kd-text);font:inherit;font-size:14px;line-height:1.45;text-align:start;cursor:pointer}
+@media (hover:hover){.kag-next:hover{background:var(--kd-hover)}}
+#kcAgent{position:fixed;inset:0;z-index:9998;display:flex;flex-direction:column}#kcAgent[hidden],#kcAgent [hidden]{display:none!important}
+#kcAgent .pb{flex:1;overflow:auto}#kcAgent .kd-scene{margin-bottom:8px}
+#kcAgent label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}#kcAgent label.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;margin:12px 0 0}
+#kcAgent :is(textarea,select,input[type=time]){width:100%;box-sizing:border-box;padding:12px;font:inherit;font-size:16px;color:inherit}#kcAgent textarea{line-height:1.45;resize:vertical}
+#kcAgent h3{margin:28px 0 10px;font-size:16px;font-weight:600}
+#kcAgent .row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}html:root body #kcAgent .row > .b2{flex:1 1 auto}html:root body #kcAgent .row > .b2.main{flex:999 1 auto}/* too long for one line in some languages: two full buttons, not one squeezed */#kcAgent .note{line-height:1.5;margin:0}
+#kcAgent .tk{padding:12px 14px;margin-bottom:8px}#kcAgent .tk b{display:block;font-size:14px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}#kcAgent .tk small{display:block;margin-top:2px;font-size:12px;line-height:1.45;color:var(--kd-soft)}#kcAgent .tk .row{margin:10px 0 0}#kcAgent .bad{color:var(--kd-bad)!important}
+#kcAgent button.tk{display:block;width:100%;min-height:44px;font:inherit;color:inherit;text-align:start;cursor:pointer}
+#kcAgent .les{display:flex;align-items:center;gap:8px}#kcAgent .les > div{flex:1;min-width:0}#kcAgent .les.off b{color:var(--kd-soft);font-weight:400}
+#kcAgent .les .ib{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:999px;background:none;color:var(--kd-soft);cursor:pointer}#kcAgent svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#kcAgent .kag-try{display:flex;flex-direction:column;gap:8px;margin-top:20px}#kcAgent .kag-try .b2{justify-content:flex-start;height:auto;padding:10px 16px;text-align:start;font-weight:400;line-height:1.4;border-radius:12px!important}
+#kcAgent .kag-rec{margin:0 0 10px;font-size:14px;line-height:1.5}#kcAgent .err{min-height:18px;margin-top:8px;font-size:14px;line-height:1.45;color:var(--kd-bad)}

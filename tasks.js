@@ -3,8 +3,8 @@
    When a task is due it runs through KC's normal router and the answer is saved as a new chat
    (marked ⏰), with a toast and, if allowed, a phone notification.
    HONEST LIMIT: a web page cannot run while it is closed. Tasks run while KC is open, or the next
-   time it is opened (missed runs are caught up once). Running with the phone locked needs a server,
-   which KC does not have yet; the screen says so. Data: S.tasks. */
+   time it is opened (missed runs are caught up once). Only a job for KC agent can also run while KC is
+   closed: then KC's server does it (kc-agent.js, "Also when KC is closed"). Data: S.tasks. */
 (function(){
 "use strict";
 if(window.__kcTasks) return; window.__kcTasks=true;
@@ -33,6 +33,11 @@ function when(t){
 async function runTask(t,manual){
   if(typeof routeChat!=="function") return;
   const label="⏰ "+t.title;
+  if(t.agent){ /* a KC agent job: planned, checked and learned from (kc-agent.js) */
+    try{ const text=await (await kcAgentLoad()).runTask(t); t.lastOk=true; t.lastErr=""; note(tr("Scheduled task finished: ")+t.title,text.slice(0,120)); }
+    catch(e){ t.lastOk=false; t.lastErr=String(e&&e.message||e).slice(0,200); note(tr("Scheduled task couldn't run: ")+t.title,tr(t.lastErr)); }
+    t.last=Date.now(); if(!manual) t.next=nextRun(t,Date.now()); persist(); if(el&&!el.hidden) home(); return;
+  }
   try{
     /* the task's own context only: the user's instructions and memory, never the chat that happens to be open */
     const s0=st(); let sys=[(s0.system||"").trim(),(s0.memory||[]).length?"WHAT YOU KNOW ABOUT THE USER:\n- "+s0.memory.join("\n- "):"",typeof LANG_RULE==="string"?LANG_RULE:""].filter(Boolean).join("\n\n");
@@ -54,7 +59,7 @@ function note(title,body){
 }
 async function tick(){
   if(running||!st()) return; running=true;
-  try{ const now=Date.now(); for(const t of list()) if(t.on&&t.next&&t.next<=now) await runTask(t,false); }
+  try{ const now=Date.now(); for(const t of list()) if(t.on&&!t.away&&t.next&&t.next<=now) await runTask(t,false);   /* away: KC's server does it (kc-agent.js) */ }
   finally{ running=false; }
 }
 
@@ -76,7 +81,7 @@ css.textContent=`#kcTasks{position:fixed;inset:0;z-index:9998;background:var(--b
 #kcTasks .chk{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:12px}
 #kcTasks .err{color:var(--danger,#d93025);font-size:14px;min-height:18px;margin-top:8px}
 #kcTasks .ok{color:var(--ok,#1a7f37)}#kcTasks .bad{color:var(--danger,#d93025)}
-#tasksNav{display:flex!important}`;
+#tasksNav,#kagNav{display:flex!important}`;
 document.head.appendChild(css);
 
 function ui(){
@@ -148,10 +153,17 @@ function nav(){
   b.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>${tr("Scheduled")}`;
   b.onclick=()=>{ open(); try{ closeSide(); }catch(_){} };
   anchor.parentNode.insertBefore(b,anchor.nextSibling);
+  /* KC agent goes first: it is the shortest way to finished work */
+  const k=document.createElement("button"); k.className="navitem"; k.id="kagNav"; k.type="button"; k.style.setProperty("display","flex","important");
+  k.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg>${tr("KC agent")}`;
+  k.onclick=()=>{ kcAgentOpen(); try{ closeSide(); }catch(_){} };
+  anchor.parentNode.insertBefore(k,document.getElementById("projNav")||b);
 }
 function boot(){
   if(!(window.__keychat&&window.__keychat.ready)) return setTimeout(boot,200);
   setTimeout(nav,300); tick(); setInterval(tick,30000);
+  /* a KC agent job that was cut off carries on, and what was done while KC was closed arrives */
+  setTimeout(()=>{ const s=st(); if(s&&((s.chats||[]).some(c=>{ const m=c.kcAgent&&c.msgs[c.msgs.length-1]; return m&&m.agent&&m.agent.status==="running"; })||list().some(t=>t.away)||(s.dropAway||[]).length)) kcAgentLoad().then(A=>A.wake()).catch(()=>{}); },2500);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) tick(); });
 }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&el&&!el.hidden&&!document.querySelector(".sheet.show")) close(); });

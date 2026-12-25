@@ -24,6 +24,8 @@ jobs:
         run: node .github/decisions-guard.cjs
       - name: Router and file-builder tests
         run: node .github/kc-tools-test.cjs
+      - name: KC agent (plan, work, check, repair, lessons)
+        run: node .github/agent-test.cjs
       - name: KC Brain (learning and daily self-upgrade) tests
         run: node .github/kc-brain-test.cjs
       - name: Every name the app uses is defined
@@ -62,6 +64,8 @@ jobs:
         run: BASE=http://localhost:8765/ node .github/login-check.cjs
       - name: Quizzes, cards, mind maps, scam check and letters
         run: node .github/cards-check.cjs
+      - name: KC agent on the screen, from the goal to the finished files
+        run: node .github/agent-screen-check.cjs
       - name: Every language, and the list to choose one
         run: node .github/lang-check.cjs
   buttons:

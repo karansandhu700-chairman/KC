@@ -390,7 +390,7 @@ async function twoRows(box){
 /* Owner: turn one part of KC off at once when it breaks or costs too much. The server refuses it too, so nobody can go around it. */
 async function openParts(){
   const s=sheetEl("kcParts",tr("Parts of KC")), bd=q(".bd",s); bd.innerHTML=SKEL(); s.classList.add("show");
-  const ask=o=>call("switches",Object.assign({session:A.session},o||{})), P=[["ai",tr("Free AI answers")],["images",tr("Making pictures")],["looks",tr("Photo looks")],["voice",tr("Voice")],["read",tr("Reading web pages")]];
+  const ask=o=>call("switches",Object.assign({session:A.session},o||{})), P=[["ai",tr("Free AI answers")],["images",tr("Making pictures")],["looks",tr("Photo looks")],["voice",tr("Voice")],["read",tr("Reading web pages")],["agent",tr("KC agent while KC is closed")]];
   const draw=j=>{ bd.innerHTML=`<p style="color:var(--muted);font-size:14px;max-width:560px">${tr("If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.")}</p>`+P.map(([k,n])=>{ const on=!j.off.includes(k); return `<div class="kc-part"><span>${n}</span><button type="button" class="kc-sw" role="switch" aria-checked="${on}" aria-label="${esc(n)}" data-part="${k}"><i></i></button></div>`; }).join("");
     bd.querySelectorAll("[data-part]").forEach(b=>{ b.onclick=async()=>{ const on=b.getAttribute("aria-checked")!=="true"; b.setAttribute("aria-checked",String(on)); b.disabled=true;
       try{ draw(await ask({part:b.dataset.part,on:on})); }catch(e){ say(e.message); draw(j); } }; }); };

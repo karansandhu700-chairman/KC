@@ -8,7 +8,7 @@
 </script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=3"></script>
-<script src="legacy/i18n.js?v=46"></script>
+<script src="legacy/i18n.js?v=47"></script>
 <script src="legacy/kc-config.js?v=4"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
@@ -5256,7 +5256,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="keychat-v28.css?v=2">
 <link rel="stylesheet" href="native.css?v=39">
 <link rel="stylesheet" href="kc-glass.css?v=31">
-<link rel="stylesheet" href="kc-design.css?v=6">
+<link rel="stylesheet" href="kc-design.css?v=7">
 <style>.kc-premium-tools {
   display: none !important;
 }
@@ -5626,7 +5626,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="legacy/account.js?v=24"></script>
+<script src="legacy/account.js?v=25"></script>
 <script src="legacy/vendor/marked.min.js"></script>
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/kc-tools.js?v=14"></script>
@@ -6153,6 +6153,23 @@ function fillLogos(root, msgs, host) {
     });
   });
 }
+let agentReady = null;
+function kcAgentLoad() {
+  return agentReady || (agentReady = loadScript("legacy/kc-agent-core.js?v=1").then(() => loadScript("legacy/kc-agent.js?v=1")).then(() => window.kcAgent).catch((e) => {
+    agentReady = null;
+    throw e;
+  }));
+}
+function kcAgentOpen() {
+  kcAgentLoad().then((A) => A.open()).catch((e) => toast(e.message));
+}
+function kcAgentStart(goal, o) {
+  return kcAgentLoad().then((A) => A.start(goal, o)).catch((e) => toast(e.message));
+}
+function fillAgents(root, msgs) {
+  if (root.querySelector(".kagslot:empty")) kcAgentLoad().then((A) => A.fill(root, msgs)).catch(() => {
+  });
+}
 const logoHost = (extra) => Object.assign({ save, toast, file: (b, n, t) => saveBlob(b, n, t) }, extra || {});
 if (window.DOMPurify) DOMPurify.addHook("afterSanitizeAttributes", (n) => {
   if (n.tagName === "A") {
@@ -6373,7 +6390,7 @@ function brainWho(m) {
   const t = (((_a2 = m == null ? void 0 : m.meta) == null ? void 0 : _a2.trail) || []).find((x) => x.ok);
   return t ? { p: t.p, m: t.m } : null;
 }
-const brainRated = (m) => !!(window.KCBrain && m && !m.error && !m.image && m.content && brainWho(m));
+const brainRated = (m) => !!(window.KCBrain && m && !m.agent && !m.error && !m.image && m.content && brainWho(m));
 function brainRate(m, dir) {
   const w = brainWho(m);
   if (!w || !window.KCBrain) return;
@@ -7075,6 +7092,7 @@ function msgHtml(m, i, last) {
     var _a3;
     return `<div>\u2717 ${esc(((_a3 = PROVIDERS[t.p]) == null ? void 0 : _a3.name) || t.p)} \xB7 ${esc(t.m)} \xB7 ${esc(t.why || "")}</div>`;
   }).join("")}</details>` : ""}`;
+  else if (m.agent) body = `<div class="kagslot" data-i="${i}" data-job="${esc(m.agent.id)}" data-part="top"></div>${m.content ? `<div class="b" dir="auto">${md(m.content)}</div>` : ""}<div class="kagslot" data-i="${i}" data-job="${esc(m.agent.id)}" data-part="end"></div>${m.content ? metaHtml(m) : ""}`;
   else if (m.video) body = `<video class="genvid" src="${esc(m.video)}" controls playsinline preload="metadata"></video><a class="btn filedl" href="${esc(m.video)}" target="_blank" rel="noopener" download="kc-video.mp4"><span>Save video</span></a>${metaHtml(m)}`;
   else if (m.logo) body = `<div class="b" dir="auto">${md(m.content)}</div><div class="klgslot" data-i="${i}"></div>`;
   else if (m.image) body = `<img class="genimg" loading="lazy" decoding="async" src="${m.image}" alt="${esc(m.prompt || "Generated image")}">${m.content ? `<div class="b" dir="auto">${md(m.content)}</div>` : ""}<button class="btn filedl" data-imgdl="${i}" type="button"><span>Download full size</span></button>${metaHtml(m)}`;
@@ -7088,8 +7106,8 @@ function msgHtml(m, i, last) {
   } else body = `<div class="b" dir="auto">${md(m.content)}</div>${mailBtns(m)}${metaHtml(m)}`;
   const asChat = m.tool && m.tool !== "chat" && !m.error ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
   const canvasBtn = m.content && m.content.length > 50 && !m.logo ? `<button data-canvas="${i}" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>` : "";
-  const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred ? "on" : ""}">${I.star}</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : ""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : ""}">${I.down}</button>` : ""}${m.content && !m.error ? `<button data-report="${i}" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>` : ""}${last ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}</div>`;
-  return `<div class="msg ai" data-i="${i}">${m.check && window.kcCards ? kcCards.checkHtml(m.check) : ""}${body}${asChat}${m.error ? "" : artCards(m, i)}${acts}</div>`;
+  const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred ? "on" : ""}">${I.star}</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : ""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : ""}">${I.down}</button>` : ""}${m.content && !m.error ? `<button data-report="${i}" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>` : ""}${last && !m.agent ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}</div>`;
+  return `<div class="msg ai" data-i="${i}">${m.check && window.kcCards ? kcCards.checkHtml(m.check) : ""}${body}${asChat}${m.error || m.agent && !m.content ? "" : artCards(m, i)}${m.agent && !m.content ? "" : acts}</div>`;
 }
 function mailBtns(m) {
   var _a2;
@@ -7116,6 +7134,7 @@ function renderThread() {
   }
   thread.innerHTML = `<div class="col">${c.msgs.map((m, i) => msgHtml(m, i, i === c.msgs.length - 1 && m.role === "assistant")).join("")}</div>`;
   fillLogos(thread, c.msgs, logoHost());
+  fillAgents(thread, c.msgs);
   thread.querySelectorAll(".msg.ai .b").forEach(enhance);
   thread.scrollTop = thread.scrollHeight;
 }
@@ -7181,6 +7200,12 @@ async function send(override) {
     window.kcStudy.handle(text);
     return;
   }
+  if (/^\/agent\b/i.test(text)) {
+    $("#input").value = "";
+    autosize();
+    const g = text.replace(/^\/agent\s*/i, "");
+    return void (g ? kcAgentStart(g) : kcAgentOpen());
+  }
   if (/^\/research\b/i.test(text) && window.kcDeepResearch) {
     $("#input").value = "";
     autosize();
@@ -7191,6 +7216,24 @@ async function send(override) {
   const isImg = (a) => a.kind === "img" && a.data, imageNow = att.some(isImg);
   const before = (cur ? cur.msgs.slice(0, old ? editIdx : cur.msgs.length) : []).filter((m) => m.role === "user").pop();
   const hasImage = imageNow || !!(before && (before.att || []).some(isImg));
+  if (cur && cur.kcAgent && !att.some(isImg)) {
+    const A = await kcAgentLoad().catch((e) => {
+      toast(e.message);
+      return null;
+    });
+    if (!A) return;
+    if (A.running(cur)) {
+      A.follow(cur, text);
+      return;
+    }
+    if (old) cur.msgs.splice(editIdx);
+    cancelEdit();
+    pendingAtt = [];
+    renderPending();
+    $("#input").value = "";
+    autosize();
+    return void A.follow(cur, text || att[0].name, att.filter((a) => a.text));
+  }
   if (!compareMode && !imageOn && !att.length && text && (LOGO_WORD.test(text) || cur && cur.msgs.slice(-7).some((m) => m.logo || m.logoWait))) {
     const past = cur ? old ? cur.msgs.slice(0, editIdx) : cur.msgs.slice() : [], T = window.kcI18n && window.kcI18n.t || ((x) => x);
     let c2 = null, u = null, ai = null;
@@ -7475,6 +7518,58 @@ async function pdfAnyScript({ title, subtitle, text }) {
   }
   return KCTools.pdfImages({ pages });
 }
+async function buildFile(kind, text, safe, topic) {
+  let bytes, name, mime;
+  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const titleOf = () => (/^#\s+(.+)$/m.exec(text) || [])[1] || (topic || "").slice(0, 80) || "Document";
+  let swapped = "";
+  if (kind === "pptx") {
+    if (!KCTools.slidesFrom(text).slides.length) throw new Error("The model did not return any slides. Try again.");
+    bytes = KCTools.pptx({ text });
+    name = safe + ".pptx";
+    mime = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+  } else if (kind === "pdf" && KCTools.pdfWouldLose(text)) {
+    bytes = await pdfAnyScript({ title: titleOf(), subtitle: today, text });
+    name = safe + ".pdf";
+    mime = "application/pdf";
+    swapped = "pictured";
+  } else if (kind === "pdf") {
+    bytes = KCTools.pdf({ title: titleOf(), subtitle: today, text });
+    name = safe + ".pdf";
+    mime = "application/pdf";
+  } else if (kind === "docx") {
+    bytes = KCTools.docx({ title: titleOf(), subtitle: today, text });
+    name = safe + ".docx";
+    mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  } else if (kind === "xlsx") {
+    const rows = KCTools.rowsFrom(text);
+    if (!rows.length) throw new Error("The model did not return a table to put in the spreadsheet.");
+    bytes = KCTools.xlsx({ sheets: [{ name: (topic || "Sheet1").slice(0, 31), rows }] });
+    name = safe + ".xlsx";
+    mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  } else if (kind === "csv") {
+    const rows = KCTools.rowsFrom(text);
+    if (!rows.length) throw new Error("The model did not return a table to put in the CSV.");
+    bytes = new TextEncoder().encode(KCTools.csv(rows));
+    name = safe + ".csv";
+    mime = "text/csv";
+  } else {
+    const files = [];
+    const re = /(?:^|\n)[ \t]*(?:[#/*\-\s]*)([\w./-]+\.[A-Za-z0-9]{1,8})[ \t]*\n+```[\w.+-]*\n([\s\S]*?)```/g;
+    let m;
+    while (m = re.exec(text)) files.push({ name: m[1], data: m[2] });
+    if (!files.length) {
+      const re2 = /```([\w.+-]*)\n([\s\S]*?)```/g;
+      let k = 1, g;
+      while (g = re2.exec(text)) files.push({ name: `file${k++}.${(g[1] || "txt").toLowerCase()}`, data: g[2] });
+    }
+    if (!files.length) files.push({ name: "notes.md", data: text });
+    bytes = KCTools.zip(files);
+    name = safe + ".zip";
+    mime = "application/zip";
+  }
+  return { bytes, name, mime, swapped };
+}
 async function makeFile(kind, userText, c, signal, onStage) {
   const topic = KCTools.topicOf(userText);
   const fromChat = !String(userText || "").trim();
@@ -7527,55 +7622,7 @@ Write the CV itself and nothing else: no preamble, no notes.${userText && !/^\s*
   onStage(BUILD[kind] || BUILD.pdf);
   const heading = ((/^#\s+(.+)$/m.exec(text) || [])[1] || "").replace(/\[[^\]]*\]/g, "").replace(/[*_`#]/g, "").replace(/\s+(?:for|to|of|by)\s*$/i, "").trim();
   const safe = KCTools.fileName(CV ? (heading || "my") + " cv" : kind !== "xlsx" && kind !== "csv" && kind !== "zip" && heading ? heading : fromChat ? "chat" : topic);
-  let bytes, name, mime;
-  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-  const titleOf = () => (/^#\s+(.+)$/m.exec(text) || [])[1] || (topic || "").slice(0, 80) || "Document";
-  let swapped = "";
-  if (kind === "pptx") {
-    if (!KCTools.slidesFrom(text).slides.length) throw new Error("The model did not return any slides. Try again.");
-    bytes = KCTools.pptx({ text });
-    name = safe + ".pptx";
-    mime = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
-  } else if (kind === "pdf" && KCTools.pdfWouldLose(text)) {
-    bytes = await pdfAnyScript({ title: titleOf(), subtitle: today, text });
-    name = safe + ".pdf";
-    mime = "application/pdf";
-    swapped = "pictured";
-  } else if (kind === "pdf") {
-    bytes = KCTools.pdf({ title: titleOf(), subtitle: today, text });
-    name = safe + ".pdf";
-    mime = "application/pdf";
-  } else if (kind === "docx") {
-    bytes = KCTools.docx({ title: titleOf(), subtitle: today, text });
-    name = safe + ".docx";
-    mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-  } else if (kind === "xlsx") {
-    const rows = KCTools.rowsFrom(text);
-    if (!rows.length) throw new Error("The model did not return a table to put in the spreadsheet.");
-    bytes = KCTools.xlsx({ sheets: [{ name: (topic || "Sheet1").slice(0, 31), rows }] });
-    name = safe + ".xlsx";
-    mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-  } else if (kind === "csv") {
-    const rows = KCTools.rowsFrom(text);
-    if (!rows.length) throw new Error("The model did not return a table to put in the CSV.");
-    bytes = new TextEncoder().encode(KCTools.csv(rows));
-    name = safe + ".csv";
-    mime = "text/csv";
-  } else {
-    const files = [];
-    const re = /(?:^|\n)[ \t]*(?:[#/*\-\s]*)([\w./-]+\.[A-Za-z0-9]{1,8})[ \t]*\n+```[\w.+-]*\n([\s\S]*?)```/g;
-    let m;
-    while (m = re.exec(text)) files.push({ name: m[1], data: m[2] });
-    if (!files.length) {
-      const re2 = /```([\w.+-]*)\n([\s\S]*?)```/g;
-      let k = 1, g;
-      while (g = re2.exec(text)) files.push({ name: `file${k++}.${(g[1] || "txt").toLowerCase()}`, data: g[2] });
-    }
-    if (!files.length) files.push({ name: "notes.md", data: text });
-    bytes = KCTools.zip(files);
-    name = safe + ".zip";
-    mime = "application/zip";
-  }
+  const { bytes, name, mime, swapped } = await buildFile(kind, text, safe, topic);
   let bin = "";
   for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
   const b64 = bytes.length <= 3e5 ? btoa(bin) : null;
@@ -8775,6 +8822,17 @@ function popMenu(items, right) {
 $("#attachBtn").onclick = () => popMenu([
   { label: "Add photo or file", sub: "Photos, PDF, text, code", fn: () => $("#file").click() },
   ...window.kcNativeMenu ? window.kcNativeMenu() : [],
+  { label: "KC agent", sub: "Give it a goal, it does the whole job", fn: () => {
+    const t = input.value.trim();
+    if (t) {
+      const files = pendingAtt.filter((a) => a.text);
+      pendingAtt = pendingAtt.filter((a) => !a.text);
+      renderPending();
+      input.value = "";
+      autosize();
+      kcAgentStart(t, { files });
+    } else kcAgentOpen();
+  } },
   { label: "Agents", sub: "Make your own AI agent", fn: () => window.KCAgents && KCAgents.open() },
   { label: "Web search", sub: searchOn ? "On, tap to turn off" : "Answer with live web results", on: searchOn, fn: () => setToggle("search", !searchOn) },
   { label: "Create image", sub: imageOn ? "On, tap to turn off" : "Describe a picture to make", on: imageOn, fn: () => setToggle("image", !imageOn) },
@@ -13034,11 +13092,11 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 }
 </script>
 <script src="legacy/resume.js?v=4"></script>
-<script src="legacy/plans.js?v=24"></script>
+<script src="legacy/plans.js?v=25"></script>
 <script src="legacy/two-sections.js?v=10"></script>
 <script src="legacy/phone-build.js?v=6"></script>
 <script src="legacy/kc-site-starter.js?v=7"></script>
-<script src="legacy/agents.js?v=7"></script>
+<script src="legacy/agents.js?v=8"></script>
 <script src="legacy/live-preview.js?v=6"></script>
 <script src="legacy/kc-browser.js?v=10"></script>
 <script src="legacy/open-routes.js?v=2"></script>
@@ -13049,7 +13107,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-cards.js?v=1"></script>
 <script src="legacy/kc-links.js?v=1"></script>
 <script src="legacy/kc-looks.js?v=1"></script>
-<script src="legacy/tasks.js?v=7"></script>
+<script src="legacy/tasks.js?v=8"></script>
 <script src="legacy/live-video.js?v=3"></script>
 <script src="legacy/connected-apps.js?v=6"></script>
 <script src="legacy/kc-design.js?v=3"></script>

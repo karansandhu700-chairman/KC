@@ -85,16 +85,18 @@ function need(feature){
   say(tr("{1} is part of KC Pro.",tr(GATED[feature]||"This")));
   open(); return false;
 }
-function bump(kind){ const d=today(); if(D.used.d!==d) D.used={d:d}; D.used[kind]=(D.used[kind]||0)+1; save(); return D.used[kind]; }
+function bump(kind,n){ const d=today(); if(D.used.d!==d) D.used={d:d}; D.used[kind]=(D.used[kind]||0)+(n||1); save(); return D.used[kind]; }
 /* the AI did not answer, so today's count goes back */
-function giveBack(kind){ if(D.used.d===today()&&D.used[kind]>0){ D.used[kind]--; save(); } }
+function giveBack(kind,n){ if(D.used.d===today()&&D.used[kind]>0){ D.used[kind]=Math.max(0,D.used[kind]-(n||1)); save(); } }
 function usedToday(kind){ return D.used.d===today()?(D.used[kind]||0):0; }
 function limitLeft(kind){ if(D.pro) return Infinity; const cap=FREE_LIMITS[kind]; if(!cap) return Infinity; return Math.max(0,cap-usedToday(kind)); }
-function useOrWall(kind){
-  if(D.pro){ bump(kind); return true; }
+/* n: a KC agent job counts as several messages */
+function useOrWall(kind,n){
+  if(D.pro){ bump(kind,n); return true; }
   const cap=FREE_LIMITS[kind]; if(!cap){ bump(kind); return true; }
   const left=cap-usedToday(kind);
-  if(left>0){ bump(kind); return true; }
+  if(left>=(n||1)){ bump(kind,n); return true; }
+  if(left>0){ say(tr("A job for KC agent uses {1} messages, and you have {2} left today.",n,left)); if(!N||STORE) open(); return false; }
   showUpgradeWall(kind,cap);
   return false;
 }
@@ -218,6 +220,7 @@ const ROWS=[
  ["AI image generation","3/day","Unlimited"],
  ["Websites and apps in Code",true,true],
  ["AI agents",true,true],
+ ["KC agent while KC is closed","1 job","5 jobs"],
  ["Your own API keys, no markup",true,true],
  ["CV builder","1 design","All designs"],
  ["Match your CV to a job",false,true],

@@ -218,38 +218,12 @@ RULES: Quality over quantity. 10 perfect leads beat 100 random ones. Every lead 
   s:["Find 10 serious buyers for my AI consulting service","Research who's buying [competitor]'s product","Find Instagram business owners in [city] who need marketing help","Build me a prospect list with personalised DMs for each"]}
 ];
 
-/* ========== AUTO-RUN: agent breaks goals into steps ========== */
-const AUTO_PROMPT=`You are an autonomous agent inside KC. The user gave you a goal. Break it into 2-6 concrete steps, then execute each one.
-
-RULES:
-- Each step must produce something: text, a file, a list, a draft. No "research" steps that produce nothing.
-- After completing each step, write [[step done: N]] on its own line (N = step number).
-- After ALL steps, write [[task complete]] on its own line.
-- If a step needs a file, use KC's tools: [[do: pdf | ...]], [[do: docx | ...]], [[do: xlsx | ...]], [[do: pptx | ...]]. After the tag, write everything the file must contain (names, items, prices, totals) in plain words; KC builds the real file. Make each file once, in the step where it is finished, not a draft per step. Never write PDF, Word or spreadsheet code or markup yourself.
-- Use only facts the user gave. If something needed is missing (a customer name, a business name, a currency), use a clear placeholder like [Customer name] and say so at the end; never invent it.
-- If a step needs an image, use: [[do: image | ...]].
-- If a step needs research, use web tools: [[do: web-search | query]], [[do: web-read | URL]], [[do: compare | A vs B]], [[do: analyse | topic]].
-- Never ask for confirmation between steps. Just do them all.
-- At the start, list all steps as a numbered plan, then begin step 1 immediately.
-
-FORMAT:
-Step plan:
-1. ...
-2. ...
-
-Then for each step:
---- Step N ---
-[content/output]
-[[step done: N]]
-
-After the last step:
-[[task complete]]`;
-
 /* ========== STYLES ========== */
 const css=mk("style"); css.textContent=`
 #kcAgents .card{max-width:640px}
 #kcAgents .bd{display:flex;flex-direction:column;gap:12px;overflow:auto}
 .kca-intro{color:var(--muted);font-size:14px;line-height:1.45;margin:0}
+.kca-kc{display:block;width:100%;padding:0;border:0;background:none;font:inherit;text-align:start;cursor:pointer}
 .kca-list{display:flex;flex-direction:column;gap:8px}
 .kca-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);position:relative}
 .kca-av{flex:none;width:42px;height:42px;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px}
@@ -309,6 +283,7 @@ function renderList(){
   const b=body(); b.innerHTML="";
   b.appendChild(mk("p","kca-intro",t("Your AI agents work for you. Give them a goal and they do it — files, posts, plans, everything. Create your own or start from a template.")));
 
+  if(window.kcDesign){ const k=mk("button","kca-kc"); k.type="button"; k.innerHTML=kcDesign.scene("compass","sun",t("KC agent")+": "+t("Give it a goal, it does the whole job")); k.onclick=()=>{ sheet.classList.remove("show"); kcAgentOpen(); }; b.appendChild(k); }
   const list=st();
   if(list.length){
     b.appendChild(mk("div","kca-h",t("Your agents")));
@@ -400,14 +375,8 @@ function renderRunGoal(a){
   inp.focus();
 }
 
-/* ========== RUN AGENT AUTONOMOUSLY ========== */
-function runAgent(a, goal){
-  const c={id:uid(),title:a.name+": "+goal.slice(0,40),msgs:[],updated:Date.now(),agentId:a.id,autoRun:true,goal};
-  S.chats.unshift(c); S.cur=c.id; persist();
-  try{ renderAll(); }catch(_){}
-
-  try{ send(goal); }catch(_){}
-}
+/* ========== RUN: the KC agent engine does the job in this agent's role ========== */
+function runAgent(a, goal){ sheet.classList.remove("show"); return kcAgentStart(goal,{agentId:a.id,name:a.name,role:a.instructions||a.role||"",title:a.name+": "+goal}); }
 
 /* ========== FORM ========== */
 function renderForm(a){
@@ -448,10 +417,8 @@ if(typeof chiefSystem==="function"){
   const orig=chiefSystem;
   chiefSystem=function(msgs){ const base=orig(msgs); let a=null; try{ a=agentOf(curChat()); }catch(_){}
     if(!a) return base;
-    const c=curChat();
-    const autoInstructions=c&&c.autoRun?"\n\n"+AUTO_PROMPT:"";
     return `YOU ARE "${a.name}", A PERSONAL AI AGENT THE USER MADE IN KC.${a.role?" Your job: "+a.role+".":""}
-${a.instructions||""}${autoInstructions}
+${a.instructions||""}
 Stay in this role for the whole chat. You can make real PDF, Word and Excel files, search the web when the user turns it on, create images, and build web pages with the Code section.
 
 `+base; };
@@ -484,9 +451,6 @@ function decorate(){
     const h=empty.querySelector(".hello h1"); if(h) h.textContent=a.name;
     const sg=empty.querySelector(".sugg"); if(sg&&a.starters&&a.starters.length){ sg.innerHTML=""; for(const s of a.starters){ const b=mk("button",null,s); b.dataset.sug=s; sg.appendChild(b); } }
     const p=mk("div","status-note",a.role||""); empty.querySelector(".hello")?.after(p);
-    if(c&&c.autoRun){
-      const auto=mk("div","status-note"); auto.textContent=t("Auto-run mode: this agent will execute every step automatically"); empty.querySelector(".hello")?.after(auto);
-    }
   }
   if(empty&&!a&&!empty.querySelector(".kc-agent-entry")){
     const b=mk("button","kc-agent-entry"); b.type="button"; b.append(document.createTextNode(t("Make your own AI agent"))); b.onclick=open;
@@ -495,7 +459,6 @@ function decorate(){
   const col=document.querySelector("#thread .col");
   if(col&&a&&!document.getElementById("kcAgentTag")){
     const tag=mk("div"); tag.id="kcAgentTag"; tag.append(avatar(a),document.createTextNode(a.name));
-    if(c&&c.autoRun){ const auto=mk("span"); auto.style.cssText="color:#6b2fe0;font-weight:600;margin-left:4px"; auto.textContent="▶ Auto"; tag.appendChild(auto); }
     col.prepend(tag);
   }
 }

@@ -127,16 +127,16 @@
     open();
     return false;
   }
-  function bump(kind) {
+  function bump(kind, n) {
     const d = today();
     if (D.used.d !== d) D.used = { d };
-    D.used[kind] = (D.used[kind] || 0) + 1;
+    D.used[kind] = (D.used[kind] || 0) + (n || 1);
     save();
     return D.used[kind];
   }
-  function giveBack(kind) {
+  function giveBack(kind, n) {
     if (D.used.d === today() && D.used[kind] > 0) {
-      D.used[kind]--;
+      D.used[kind] = Math.max(0, D.used[kind] - (n || 1));
       save();
     }
   }
@@ -149,9 +149,9 @@
     if (!cap) return Infinity;
     return Math.max(0, cap - usedToday(kind));
   }
-  function useOrWall(kind) {
+  function useOrWall(kind, n) {
     if (D.pro) {
-      bump(kind);
+      bump(kind, n);
       return true;
     }
     const cap = FREE_LIMITS[kind];
@@ -160,9 +160,14 @@
       return true;
     }
     const left = cap - usedToday(kind);
-    if (left > 0) {
-      bump(kind);
+    if (left >= (n || 1)) {
+      bump(kind, n);
       return true;
+    }
+    if (left > 0) {
+      say(tr("A job for KC agent uses {1} messages, and you have {2} left today.", n, left));
+      if (!N || STORE) open();
+      return false;
     }
     showUpgradeWall(kind, cap);
     return false;
@@ -339,6 +344,7 @@
     ["AI image generation", "3/day", "Unlimited"],
     ["Websites and apps in Code", true, true],
     ["AI agents", true, true],
+    ["KC agent while KC is closed", "1 job", "5 jobs"],
     ["Your own API keys, no markup", true, true],
     ["CV builder", "1 design", "All designs"],
     ["Match your CV to a job", false, true],
