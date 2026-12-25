@@ -2961,7 +2961,7 @@ $("#voiceSel").onchange=e=>{ S.voice=e.target.value; save(); };
 $("#relaySave").onclick=testRelay;
 $("#provList").addEventListener("toggle",e=>{ const g=e.target.closest?.(".grp"); if(g&&e.target===g){ g.open?openGroups.add(g.dataset.g):openGroups.delete(g.dataset.g); } },true);
 $("#addProv").onchange=fillModelOptions;
-$("#addModelBtn").onclick=()=>{ const p=$("#addProv").value, m=$("#addModel").value.trim(); if(!p||!m) return; if(!S.chain.some(e=>e.p===p&&e.m===m)) S.chain.unshift({p,m,on:true}); $("#addModel").value=""; save(); renderRouting(); };
+$("#addModelBtn").onclick=()=>{ const p=$("#addProv").value, m=$("#addModel").value.trim(); if(!p||!m){ $(m?"#addProv":"#addModel").focus(); return; } if(!S.chain.some(e=>e.p===p&&e.m===m)) S.chain.unshift({p,m,on:true}); $("#addModel").value=""; save(); renderRouting(); };
 $("#speedSeg").onclick=e=>{ const b=e.target.closest("button"); if(b) setSpeed(b.dataset.speed); };
 $("#perfSeg").onclick=e=>{ const b=e.target.closest("button"); if(b) setPerf(b.dataset.perf==="battery"); };
 /* Text size: small, safe adjustments that never break the mobile layout. */

@@ -8909,7 +8909,10 @@ $("#provList").addEventListener("toggle", (e) => {
 $("#addProv").onchange = fillModelOptions;
 $("#addModelBtn").onclick = () => {
   const p = $("#addProv").value, m = $("#addModel").value.trim();
-  if (!p || !m) return;
+  if (!p || !m) {
+    $(m ? "#addProv" : "#addModel").focus();
+    return;
+  }
   if (!S.chain.some((e) => e.p === p && e.m === m)) S.chain.unshift({ p, m, on: true });
   $("#addModel").value = "";
   save();
