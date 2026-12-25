@@ -38,7 +38,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "9c41b0fbde86";
+const KC_VERSION = "d8001f0c9a0e";
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
@@ -876,6 +876,11 @@ function launch(env, model, msgs, max_tokens, patient = model === KC_CODE_MODEL)
 /* KC's main model answers. If it has no words after 2 seconds, crawls or fails, the backup starts beside it and the first
    good one wins; the other is stopped. After a crawl the backup goes first for five minutes. The small spare one answers
    only when both fail. */
+/* Workers AI gives the whole account a set amount a day for free. When that is gone every model refuses until midnight UTC:
+   say so at once, instead of trying the others and calling it "busy". */
+const spentToday = e => /\b4006\b|daily free allocation/i.test(String(e && e.message || e));
+const KC_SPENT = "KC's free AI is used up for today, for everyone. It comes back at midnight UTC.";
+const spentOut = cors => new Response(JSON.stringify({ ok: false, limit: true, shared: true, error: KC_SPENT }), { status: 429, headers: { ...cors, "Content-Type": "application/json", "Retry-After": String(untilMidnight()) } });
 const KC_HEDGE_MS = 2000, KC_CODE_HEDGE_MS = 8000 /* a working app is worth a few seconds */, KC_STALL_MS = 12000;
 const kcSlow = {};   /* model -> do not start with it until then */
 async function runKC(env, msgs, max_tokens, code) {
@@ -883,6 +888,7 @@ async function runKC(env, msgs, max_tokens, code) {
   const good = r => r.out && !r.out.slow, [one, two] = Date.now() < (kcSlow[pair[0]] || 0) ? pair.reverse() : pair;
   const runs = [launch(env, one, msgs, max_tokens)];
   await Promise.race([runs[0].settled, wait(pair.includes(KC_CODE_MODEL) ? KC_CODE_HEDGE_MS : KC_HEDGE_MS)]);
+  if (runs[0].err && spentToday(runs[0].err)) throw runs[0].err;
   if (runs[0].text) await runs[0].settled;
   if (!good(runs[0])) runs.push(launch(env, two, msgs, max_tokens));
   let win = await new Promise(ok => { let left = runs.length; for (const r of runs) r.settled.then(() => { if (good(r)) ok(r); else if (!--left) ok(null); }); });
@@ -890,6 +896,7 @@ async function runKC(env, msgs, max_tokens, code) {
   if (runs.length > 1 && !main.err && !good(main) && main.model !== KC_BACKUP_MODEL) kcSlow[main.model] = Date.now() + KC_SLOW_REST;
   win = win || runs.find(r => r.out && r.text) || runs.find(r => r.out);
   for (const r of runs) if (r !== win) r.cancel();
+  { const gone = !win && runs.find(r => r.err && spentToday(r.err)); if (gone) throw gone.err; }
   if (!win && code) { win = launch(env, KC_MAIN_MODEL, msgs, max_tokens); await win.settled; if (!win.out) win = null; }
   if (!win) { win = launch(env, KC_SPARE_MODEL, kcHasImages(msgs) ? kcTextOnly(msgs) : msgs, max_tokens); await win.settled; if (!win.out) throw win.err instanceof Error ? win.err : new Error("no answer"); }
   return { res: steady(env, msgs, max_tokens, win), model: win.model };
@@ -1114,7 +1121,7 @@ async function makeImage(req, env, corsHeaders) {
   if (used >= limit) return out({ ok: false, error: "That's today's " + limit + " free photos. More tomorrow, or send your own photos." }, 429);
   let res;
   try { res = await env.AI.run(IMG_MODEL, { prompt }); }
-  catch (e) { return out({ ok: false, error: "KC's photo maker is busy. Try again in a moment." }, 503); }
+  catch (e) { return spentToday(e) ? out({ ok: false, limit: true, shared: true, error: KC_SPENT }, 429) : out({ ok: false, error: "KC's photo maker is busy. Try again in a moment." }, 503); }
   if (!res || !res.image) return out({ ok: false, error: "No photo came back. Try again." }, 502);
   await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'img',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1").bind(who, day).run();
   return out({ ok: true, image: "data:image/jpeg;base64," + res.image, left: limit - used - 1 });
@@ -1149,7 +1156,7 @@ async function hear(req, env, corsHeaders) {
       res = model.endsWith("turbo") ? await env.AI.run(model, { audio, vad_filter: true, initial_prompt: "KC", ...lang })
         : await env.AI.run(model, { audio: [...Uint8Array.from(atob(audio.slice(0, 1.4e6 - 1.4e6 % 4)), c => c.charCodeAt(0))] });
       if (res) break;
-    } catch (_) { res = null; }
+    } catch (e) { res = null; if (spentToday(e)) return out({ ok: false, limit: true, shared: true, error: KC_SPENT + " You can still type." }, 429); }
   }
   if (!res) return out({ ok: false, error: "KC's voice is busy. Try again in a moment." }, 503);
   /* an answer without a length is counted from its size, so it is never free */
@@ -1232,7 +1239,7 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   if (await kcCount(env, ipKey, day) > KC_ANON_LIMIT) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
   let res;
     try { res = await runKC(env, msgs, backupTokens(q, 800, code ? 8000 : 3000), code); }
-  catch (e) { await kcUncount(env, ipKey, day, ctx); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
+  catch (e) { await kcUncount(env, ipKey, day, ctx); if (spentToday(e)) return spentOut(corsHeaders); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
 
@@ -1244,7 +1251,7 @@ async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
   if (!msgs.length) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "Nothing to answer." }, 400); }
   let res;
   try { res = await runKC(env, msgs, backupTokens(q, 1200, code ? 8000 : 4000), code); }
-  catch (e) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
+  catch (e) { await kcUncount(env, email, day, ctx); if (spentToday(e)) return spentOut(corsHeaders); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
 

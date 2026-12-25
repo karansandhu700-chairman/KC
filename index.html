@@ -1898,8 +1898,10 @@ async function routeChat(messages, opts, onToken, signal){
     if (rejFree.length) parts.push(`${joinList(rejFree)} turned the request away, which usually means it now wants a key`);
     if (wasBusy) parts.push("some models were busy");
     /* KC's own AI said today's free answers are used: say that plainly, with the one step that helps */
-    const kcLimit = bad.find(t => t.p === "kc" && code(t) === 429 && /today/i.test(t.why || "")) || (S.kcLimit && S.kcLimit.until > Date.now() && (kcSession() ? !/account/i.test(S.kcLimit.why) : /account/i.test(S.kcLimit.why)) ? S.kcLimit : null);   /* the limit seen earlier, if it was for the same signed-in or signed-out state */
-    if (kcLimit) throw Object.assign(new Error(String(kcLimit.why).replace(/^429\s*/, "")), { trail, fix: kcSession() ? "" : "signup" });
+    const kcLimit = bad.find(t => t.p === "kc" && code(t) === 429 && /today/i.test(t.why || "")) || (S.kcLimit && S.kcLimit.until > Date.now() && (/for everyone/i.test(S.kcLimit.why) || kcSession() ? !/account/i.test(S.kcLimit.why) : /account/i.test(S.kcLimit.why)) ? S.kcLimit : null);   /* the limit seen earlier, if it was for the same signed-in or signed-out state */
+    /* used up for everybody: an account does not help, the time does */
+    if (kcLimit && /for everyone/i.test(kcLimit.why)) { const n=new Date(), back=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1)); throw Object.assign(new Error(T3("KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.", back.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}))), { trail, fix: "key", limit: true }); }
+    if (kcLimit) throw Object.assign(new Error(String(kcLimit.why).replace(/^429\s*/, "")), { trail, fix: kcSession() ? "" : "signup", limit: true });
     let msg;
     if (!parts.length) msg = "No model answered. Open What was tried below to see what each one said.";
     else if (parts.length === 1 && wasBusy) msg = "Every free model I tried is busy, even after waiting. The no-key models are shared by everyone, so this happens most at peak times.";
@@ -2597,7 +2599,7 @@ let srBad=false, vCtx=null, dict=null;
 if(!canRecord && !SR) $("#micBtn").classList.add("hidden");
 const voicePrivate=()=>!!(window.KeyChatLocalOnly?.enabled||S.platinum?.profile==="private");
 const micBlocked=()=>toast(T3("The microphone is blocked. Allow it for KC in your browser or phone settings, then try again."));
-const T3=t=>window.kcI18n?kcI18n.t(t):t;
+const T3=(t,...v)=>window.kcI18n?kcI18n.t(t,...v):t.replace(/\{(\d)\}/g,(m,n)=>v[n-1]??m);
 /* Called inside a tap: phones only allow sound measuring and reading aloud that starts from a tap. */
 function voiceWake(){ try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC&&!vCtx) vCtx=new AC(); vCtx?.resume?.(); }catch(_){}
   try{ if(window.speechSynthesis&&!voiceWake.said){ voiceWake.said=true; const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); } }catch(_){} }
@@ -3617,7 +3619,7 @@ async function agentSend(txt,proj){
       /* The shared free models get busy in waves: one more try after a short wait before giving up. */
       for(let att=0;!r;att++){
         try{ r=await routeChat(api,opts,t=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ ai.content=t; renderAgent(); }); },ctl.signal); }
-        catch(e){ cancelAnimationFrame(raf); if(ctl.signal.aborted||e.stopped||att>=1||!(e.trail&&e.trail.length)) throw e;
+        catch(e){ cancelAnimationFrame(raf); if(ctl.signal.aborted||e.stopped||e.limit||att>=1||!(e.trail&&e.trail.length)) throw e;
           for(let w=30;w>0&&!ctl.signal.aborted;w--){ ai.content=T("The free models are busy. Trying again in {1} s…",w); renderAgent(); await new Promise(z=>setTimeout(z,1000)); }
           if(ctl.signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true}); ai.content=""; } }
       if(r.text==="[[format]]"){ cancelAnimationFrame(raf); live=null; a.msgs.splice(a.msgs.indexOf(ai),1); if(++wrongTags>2) throw new Error(T("The model could not make this change. Your files are as they were. Say it in other words, or choose another model."));
@@ -3661,7 +3663,7 @@ async function agentSend(txt,proj){
       /* Work already done stays: say so, and let the user carry on with one word. */
       if(changed){ task.status="input"; const T=(window.kcI18n&&window.kcI18n.t)||(x=>x);
         const fp=finishPage(a); if(fp) a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC finished the page so far: "+[fp.added&&"added a starter style (style.css)",...fp.notes].filter(Boolean).join(", ")+".",changes:fp.ch});
-        a.msgs.push({role:"assistant",content:T("I saved what I built so far ({1}), but the free models stopped answering before I finished: {2}",Object.keys(a.files).filter(k=>!isPhoto(a.files[k])).slice(0,6).join(", "),e.message)+"\n\n"+T("Send \"continue\" in a minute and I'll pick up where I stopped."),t:Date.now()}); }
+        a.msgs.push({role:"assistant",content:T("I saved what I built so far ({1}), but the free models stopped answering before I finished: {2}",Object.keys(a.files).filter(k=>!isPhoto(a.files[k])).slice(0,6).join(", "),e.message)+(e.limit?"":"\n\n"+T("Send \"continue\" in a minute and I'll pick up where I stopped.")),t:Date.now()}); }
       else a.msgs.push({role:"assistant",content:"Error: "+e.message}); } }
   delete BUSY[a.id]; save(); renderAgent();
   /* What the person sent while KC was working is done next, by the same rules. */
