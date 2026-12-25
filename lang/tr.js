@@ -1346,6 +1346,12 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "KC can't read {1} yet. Send it as PDF, Word, Excel, PowerPoint, text or a photo.":"KC henüz {1} dosyasını okuyamıyor. PDF, Word, Excel, PowerPoint, metin ya da fotoğraf olarak gönder.",
 "The sheets are empty.":"Sayfalar boş.",
 "The slides have no text, only pictures.":"Slaytlarda yazı yok, yalnızca resim var.",
-"No speech heard.":"Konuşma duyulmadı."
+"No speech heard.":"Konuşma duyulmadı.",
+"Listen":"Dinle",
+"Listen again":"Tekrar dinle",
+"Podcast":"Podcast",
+"Turn this into a podcast":"Bunu bir podcast'e dönüştür",
+"This device has no voice for this language. You can read it here.":"Bu cihazda bu dil için ses yok. Buradan okuyabilirsin.",
+"{1} min":"{1} dk"
 };
 if(window.kcI18n)kcI18n.ready("tr");

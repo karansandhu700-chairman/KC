@@ -2552,7 +2552,7 @@ async function answer(c, want){
 async function suggestFollowUps(text, c){
   try{
     const T=(window.kcI18n&&window.kcI18n.t)||(x=>x), asked=c.msgs.filter(m=>m.role==="user").slice(-1).map(m=>m.content||"").join(""), kind=window.kcCards&&kcCards.wants(asked);
-    if(/```(quiz|cards|mindmap|form)/.test(text)||/```deadline/.test(text)&&kind!=="letter") return;
+    if(/```(quiz|cards|mindmap|form|podcast)/.test(text)||/```deadline/.test(text)&&kind!=="letter") return;
     const suggestions=[];
     if(kind==="check") suggestions.push("What do I do if I already paid?","How do I report it?");
     else if(kind==="letter") suggestions.push(...(/```deadline/.test(text)?[]:["Write my reply to this letter"]),"Help me fill in this form","Explain it more simply");
@@ -2560,6 +2560,7 @@ async function suggestFollowUps(text, c){
       if(/```/.test(text)) suggestions.push("Can you explain this code step by step?");
       if(text.length>400) suggestions.push("Summarise this in 3 bullet points");
       if(c.study||text.length>900) suggestions.push("Quiz me on this");
+      if(text.length>900&&!/```/.test(text)&&window.speechSynthesis) suggestions.push("Turn this into a podcast");
       if(suggestions.length<3) suggestions.push("Go deeper on this topic");
       if(suggestions.length<3) suggestions.push("Give me a practical example");
     }
@@ -2683,8 +2684,11 @@ if(window.speechSynthesis){ speechSynthesis.onvoiceschanged=fillVoices; } else $
 /* Speech helper: keeps each utterance alive until it ends, resumes a paused queue,
    and waits briefly after cancel() before speaking (WebKit drops utterances queued right after cancel). */
 const uttKeep=new Set();
-function say(text, onDone){
-  const ss=window.speechSynthesis;
+/* Apple's joke voices, never picked by KC itself */
+const JOKE=/^(?:Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/;
+/* opt.other: a second person speaks (another voice of the same language, or a deeper one); opt.rate: speed */
+function say(text, onDone, opt){
+  const ss=window.speechSynthesis; say.n=(say.n||0)+1;
   if(!ss){ toast("Read aloud isn't available here"); return false; }
   if(ss.speaking||ss.pending) ss.cancel();
   ss.resume();
@@ -2693,9 +2697,11 @@ function say(text, onDone){
   const want=window.kcI18n?.textLang(text)||"", two=l=>l.replace("_","-").split("-")[0].toLowerCase(), base=two(want), vs=ss.getVoices();
   let v=vs.find(v=>v.name===S.voice);
   if(base&&(!v||two(v.lang)!==base)){ const m=vs.find(x=>x.lang.replace("_","-").toLowerCase()===want.toLowerCase())||vs.find(x=>two(x.lang)===base); if(m) v=m; u.lang=want; }
+  if(opt&&opt.other){ const l=two((v&&v.lang)||want||document.documentElement.lang||"en"), same=vs.filter(x=>two(x.lang)===l&&x!==v&&!(v&&x.name===v.name)&&!JOKE.test(x.name)), w=same.find(x=>v&&x.lang===v.lang)||same[0]; if(w&&v){ v=w; u.lang=w.lang; } else u.pitch=.7; }
+  if(opt&&opt.rate) u.rate=opt.rate;
   if(v) u.voice=v;
   uttKeep.add(u);
-  const finish=e=>{ uttKeep.delete(u); onDone&&onDone(); if(e&&e.error&&!["canceled","interrupted"].includes(e.error)) toast("Read aloud isn't available here"); };
+  const finish=e=>{ uttKeep.delete(u); onDone&&onDone(e&&e.error); if(e&&e.error&&!["canceled","interrupted"].includes(e.error)) toast("Read aloud isn't available here"); };
   u.onend=()=>finish(null); u.onerror=finish;
   setTimeout(()=>{ try{ ss.speak(u); }catch(err){ finish({error:"speak-failed"}); } },120);
   return true;

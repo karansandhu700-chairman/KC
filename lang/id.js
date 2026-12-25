@@ -1346,6 +1346,12 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "KC can't read {1} yet. Send it as PDF, Word, Excel, PowerPoint, text or a photo.":"KC belum bisa membaca {1}. Kirim sebagai PDF, Word, Excel, PowerPoint, teks, atau foto.",
 "The sheets are empty.":"Lembarnya kosong.",
 "The slides have no text, only pictures.":"Slide tidak punya teks, hanya gambar.",
-"No speech heard.":"Tidak terdengar suara orang."
+"No speech heard.":"Tidak terdengar suara orang.",
+"Listen":"Dengarkan",
+"Listen again":"Dengarkan lagi",
+"Podcast":"Podcast",
+"Turn this into a podcast":"Ubah ini menjadi podcast",
+"This device has no voice for this language. You can read it here.":"Perangkat ini tidak punya suara untuk bahasa ini. Anda bisa membacanya di sini.",
+"{1} min":"{1} mnt"
 };
 if(window.kcI18n)kcI18n.ready("id");

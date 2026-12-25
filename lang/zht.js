@@ -1346,6 +1346,12 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "KC can't read {1} yet. Send it as PDF, Word, Excel, PowerPoint, text or a photo.":"KC 還不能讀取 {1}。請以 PDF、Word、Excel、PowerPoint、文本或照片傳送。",
 "The sheets are empty.":"表格是空的。",
 "The slides have no text, only pictures.":"幻燈片裡沒有文字，只有圖片。",
-"No speech heard.":"沒有聽到說話聲。"
+"No speech heard.":"沒有聽到說話聲。",
+"Listen":"收聽",
+"Listen again":"再聽一遍",
+"Podcast":"播客",
+"Turn this into a podcast":"把這個做成播客",
+"This device has no voice for this language. You can read it here.":"這臺裝置沒有這種語言的語音，你可以在這裡閱讀。",
+"{1} min":"{1} 分鐘"
 };
 if(window.kcI18n)kcI18n.ready("zht");

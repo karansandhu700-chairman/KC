@@ -1346,6 +1346,12 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "KC can't read {1} yet. Send it as PDF, Word, Excel, PowerPoint, text or a photo.":"KCはまだ {1} を読めません。PDF、Word、Excel、PowerPoint、テキスト、写真で送ってください。",
 "The sheets are empty.":"シートが空です。",
 "The slides have no text, only pictures.":"スライドに文字がなく、画像だけです。",
-"No speech heard.":"話し声が聞こえませんでした。"
+"No speech heard.":"話し声が聞こえませんでした。",
+"Listen":"聞く",
+"Listen again":"もう一度聞く",
+"Podcast":"ポッドキャスト",
+"Turn this into a podcast":"これをポッドキャストにして",
+"This device has no voice for this language. You can read it here.":"この端末にはこの言語の音声がありません。ここで読むことができます。",
+"{1} min":"{1}分"
 };
 if(window.kcI18n)kcI18n.ready("ja");

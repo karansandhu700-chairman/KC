@@ -1346,6 +1346,12 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "KC can't read {1} yet. Send it as PDF, Word, Excel, PowerPoint, text or a photo.":"KC пока не может прочитать {1}. Отправьте как PDF, Word, Excel, PowerPoint, текст или фото.",
 "The sheets are empty.":"Листы пустые.",
 "The slides have no text, only pictures.":"На слайдах нет текста, только картинки.",
-"No speech heard.":"Речь не слышна."
+"No speech heard.":"Речь не слышна.",
+"Listen":"Слушать",
+"Listen again":"Слушать ещё раз",
+"Podcast":"Подкаст",
+"Turn this into a podcast":"Преврати это в подкаст",
+"This device has no voice for this language. You can read it here.":"На этом устройстве нет голоса для этого языка. Можно прочитать здесь.",
+"{1} min":"{1} мин"
 };
 if(window.kcI18n)kcI18n.ready("ru");

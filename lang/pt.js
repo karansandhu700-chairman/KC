@@ -1346,6 +1346,12 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "KC can't read {1} yet. Send it as PDF, Word, Excel, PowerPoint, text or a photo.":"O KC ainda não consegue ler {1}. Envie em PDF, Word, Excel, PowerPoint, texto ou foto.",
 "The sheets are empty.":"As planilhas estão vazias.",
 "The slides have no text, only pictures.":"Os slides não têm texto, só imagens.",
-"No speech heard.":"Nenhuma fala ouvida."
+"No speech heard.":"Nenhuma fala ouvida.",
+"Listen":"Ouvir",
+"Listen again":"Ouvir de novo",
+"Podcast":"Podcast",
+"Turn this into a podcast":"Transforme isto em um podcast",
+"This device has no voice for this language. You can read it here.":"Este aparelho não tem voz para este idioma. Você pode ler aqui.",
+"{1} min":"{1} min"
 };
 if(window.kcI18n)kcI18n.ready("pt");

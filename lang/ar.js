@@ -1411,6 +1411,12 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "KC can't read {1} yet. Send it as PDF, Word, Excel, PowerPoint, text or a photo.":"لا يستطيع KC قراءة {1} بعد. أرسله بصيغة PDF أو Word أو Excel أو PowerPoint أو نص أو صورة.",
 "The sheets are empty.":"الجداول فارغة.",
 "The slides have no text, only pictures.":"لا يوجد نص في الشرائح، بل صور فقط.",
-"No speech heard.":"لم يُسمع أي كلام."
+"No speech heard.":"لم يُسمع أي كلام.",
+"Listen":"استمع",
+"Listen again":"استمع مرة أخرى",
+"Podcast":"بودكاست",
+"Turn this into a podcast":"حوّل هذا إلى بودكاست",
+"This device has no voice for this language. You can read it here.":"لا يوجد في هذا الجهاز صوت لهذه اللغة. يمكنك قراءته هنا.",
+"{1} min":"{1} د"
 };
 if(window.kcI18n)kcI18n.ready("ar");

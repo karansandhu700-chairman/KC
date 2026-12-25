@@ -1390,6 +1390,12 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "KC can't read {1} yet. Send it as PDF, Word, Excel, PowerPoint, text or a photo.":"KC अभी {1} नहीं पढ़ सकता। इसे PDF, Word, Excel, PowerPoint, टेक्स्ट या फ़ोटो के रूप में भेजें।",
 "The sheets are empty.":"शीट खाली हैं।",
 "The slides have no text, only pictures.":"स्लाइड में टेक्स्ट नहीं, सिर्फ़ तस्वीरें हैं।",
-"No speech heard.":"कोई आवाज़ सुनाई नहीं दी।"
+"No speech heard.":"कोई आवाज़ सुनाई नहीं दी।",
+"Listen":"सुनें",
+"Listen again":"फिर से सुनें",
+"Podcast":"पॉडकास्ट",
+"Turn this into a podcast":"इसे पॉडकास्ट में बदल दो",
+"This device has no voice for this language. You can read it here.":"इस डिवाइस में इस भाषा की आवाज़ नहीं है। आप इसे यहाँ पढ़ सकते हैं।",
+"{1} min":"{1} मिनट"
 };
 if(window.kcI18n)kcI18n.ready("hi");
