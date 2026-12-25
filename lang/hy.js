@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.hy={
 "New chat":"Նոր զրույց",
 "Search chats":"Որոնել զրույցներում",
@@ -202,6 +202,8 @@ window.kcLang=window.kcLang||{};kcLang.hy={
 "Choose your language":"Ընտրեք ձեր լեզուն",
 "Search languages":"Որոնել լեզու",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"Այս տեքստերի մեծ մասը թարգմանել է համակարգիչը։ Եթե որևէ բառ սխալ է, ասեք մեզ։",
-"Report a wrong word":"Հայտնել սխալ բառի մասին"
+"Report a wrong word":"Հայտնել սխալ բառի մասին",
+"Tap Share, then Add to Home Screen":"Հպեք Կիսվել (Share), ապա Ավելացնել հիմնական էկրանին (Add to Home Screen)",
+"Save {1}":"Խնայում եք {1}"
 };
 if(window.kcI18n)kcI18n.ready("hy");

@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.yo={
 "New chat":"Ìjíròrò tuntun",
 "Search chats":"Wá ìjíròrò",
@@ -202,6 +202,8 @@ window.kcLang=window.kcLang||{};kcLang.yo={
 "Choose your language":"Yan èdè rẹ",
 "Search languages":"Wá èdè",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"Kọ̀ǹpútà ló túmọ̀ ọ̀pọ̀ nínú àwọn ọ̀rọ̀ yìí. Bí ọ̀rọ̀ kan kò bá tọ̀nà, jọ̀wọ́ sọ fún wa.",
-"Report a wrong word":"Fi ọ̀rọ̀ tí kò tọ̀nà sùn"
+"Report a wrong word":"Fi ọ̀rọ̀ tí kò tọ̀nà sùn",
+"Tap Share, then Add to Home Screen":"Tẹ Share, lẹ́yìn náà tẹ Add to Home Screen",
+"Save {1}":"Fi {1} pamọ́"
 };
 if(window.kcI18n)kcI18n.ready("yo");

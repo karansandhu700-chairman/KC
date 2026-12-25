@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.si={
 "New chat":"නව කතාබහ",
 "Search chats":"කතාබහ සොයන්න",
@@ -202,6 +202,8 @@ window.kcLang=window.kcLang||{};kcLang.si={
 "Choose your language":"ඔබේ භාෂාව තෝරන්න",
 "Search languages":"භාෂා සොයන්න",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"මෙම පෙළ බොහොමයක් පරිගණකයක් පරිවර්තනය කළේය. වචනයක් වැරදි නම් අපට කියන්න.",
-"Report a wrong word":"වැරදි වචනයක් වාර්තා කරන්න"
+"Report a wrong word":"වැරදි වචනයක් වාර්තා කරන්න",
+"Tap Share, then Add to Home Screen":"Share තට්ටු කර, පසුව Add to Home Screen තට්ටු කරන්න",
+"Save {1}":"{1} ක ඉතිරියක්"
 };
 if(window.kcI18n)kcI18n.ready("si");

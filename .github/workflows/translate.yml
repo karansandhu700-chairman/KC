@@ -22,7 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: l
-        run: echo "langs=$(jq -c . scripts/translate/list.json)" >> "$GITHUB_OUTPUT"
+        # languages the model writes badly (hand/only.json) are left out: their texts would be turned away anyway
+        run: echo "langs=$(jq -c --slurpfile o scripts/translate/hand/only.json 'map(select(.code as $c | $o[0] | index($c) | not))' scripts/translate/list.json)" >> "$GITHUB_OUTPUT"
   translate:
     needs: list
     runs-on: ubuntu-24.04

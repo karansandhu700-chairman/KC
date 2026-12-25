@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.my={
 "New chat":"စကားဝိုင်းအသစ်",
 "Search chats":"စကားဝိုင်းများ ရှာရန်",
@@ -202,6 +202,8 @@ window.kcLang=window.kcLang||{};kcLang.my={
 "Choose your language":"သင့်ဘာသာစကားကို ရွေးပါ",
 "Search languages":"ဘာသာစကား ရှာရန်",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"ဤစာသားအများစုကို ကွန်ပျူတာက ဘာသာပြန်ထားသည်။ စကားလုံးမှားနေပါက ကျွန်ုပ်တို့ကို ပြောပါ။",
-"Report a wrong word":"မှားနေသော စကားလုံးကို တိုင်ကြားရန်"
+"Report a wrong word":"မှားနေသော စကားလုံးကို တိုင်ကြားရန်",
+"Tap Share, then Add to Home Screen":"Share ကို နှိပ်ပြီးနောက် Add to Home Screen ကို နှိပ်ပါ",
+"Save {1}":"{1} သက်သာ"
 };
 if(window.kcI18n)kcI18n.ready("my");

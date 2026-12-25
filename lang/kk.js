@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.kk={
 "New chat":"Жаңа чат",
 "Search chats":"Чаттардан іздеу",
@@ -202,6 +202,8 @@ window.kcLang=window.kcLang||{};kcLang.kk={
 "Choose your language":"Тіліңізді таңдаңыз",
 "Search languages":"Тіл іздеу",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"Бұл мәтіндердің көбін компьютер аударды. Қате сөз болса, бізге айтыңыз.",
-"Report a wrong word":"Қате сөз туралы хабарлау"
+"Report a wrong word":"Қате сөз туралы хабарлау",
+"Tap Share, then Add to Home Screen":"Бөлісу (Share) түймесін, содан кейін Негізгі экранға қосу (Add to Home Screen) түймесін түртіңіз",
+"Save {1}":"{1} үнемдейсіз"
 };
 if(window.kcI18n)kcI18n.ready("kk");

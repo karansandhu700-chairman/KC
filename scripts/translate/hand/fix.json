@@ -145,10 +145,18 @@
   "Save {1}": "Економія {1}"
  },
  "cs": {
-  "Save {1}": "Ušetříte {1}"
+  "Save {1}": "Ušetříte {1}",
+  "Auto model": "Automatický model",
+  "Tapping {1} does nothing.": "Klepnutí na {1} nic neudělá.",
+  "Time": "Čas",
+  "Read": "Přečteno"
  },
  "sk": {
-  "Save {1}": "Ušetríte {1}"
+  "Save {1}": "Ušetríte {1}",
+  "Read": "Prečítané",
+  "Time": "Čas",
+  "Reasons": "Dôvody",
+  "That did not work. Try again.": "Nepodarilo sa to. Skúste to znova."
  },
  "fi": {
   "Save {1}": "Säästät {1}"
@@ -237,7 +245,12 @@
   "Save {1}": "{1} үнемдейсіз"
  },
  "az": {
-  "Save {1}": "{1} qənaət"
+  "Save {1}": "{1} qənaət",
+  "Don't tap the link, pay or reply. Call the company or the person on a number you already have.": "Linkə toxunmayın, pul göndərməyin və cavab yazmayın. Şirkətə və ya həmin şəxsə sizdə əvvəldən olan nömrədən zəng edin.",
+  "It asks for a code, a password or bank details": "Sizdən kod, parol və ya bank məlumatları istəyir",
+  "Delete your KC account? This cannot be undone.": "KC hesabınız silinsin? Bunu geri qaytarmaq mümkün deyil.",
+  "Tap Share, then Add to Home Screen": "“Paylaş” düyməsinə, sonra “Əsas ekrana əlavə et” seçiminə toxunun",
+  "Study mode": "Öyrənmə rejimi"
  },
  "ka": {
   "Save {1}": "დაზოგავთ {1}"
@@ -253,7 +266,9 @@
   "Save {1}": "Заштеда {1}"
  },
  "bs": {
-  "Save {1}": "Ušteda {1}"
+  "Save {1}": "Ušteda {1}",
+  "Fingerprint or face": "Otisak prsta ili lice",
+  "Check": "Provjeri"
  },
  "be": {
   "Save {1}": "Эканомія {1}"

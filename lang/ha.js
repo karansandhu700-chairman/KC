@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.ha={
 "New chat":"Sabuwar hira",
 "Search chats":"Nemo hirarraki",
@@ -202,6 +202,8 @@ window.kcLang=window.kcLang||{};kcLang.ha={
 "Choose your language":"Zaɓi harshenka",
 "Search languages":"Nemo harshe",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"Kwamfuta ce ta fassara yawancin waɗannan rubutun. Idan wata kalma ba daidai ba ce, ka gaya mana.",
-"Report a wrong word":"Kai rahoton kalmar da ba daidai ba"
+"Report a wrong word":"Kai rahoton kalmar da ba daidai ba",
+"Tap Share, then Add to Home Screen":"Taɓa Share, sannan ka taɓa Add to Home Screen",
+"Save {1}":"Ka tanadi {1}"
 };
 if(window.kcI18n)kcI18n.ready("ha");
