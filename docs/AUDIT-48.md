@@ -41,7 +41,7 @@ Run everything at once: `npm ci`, then `npm run check`.
 | 29 | GitHub Actions | Present | New "KC code quality" check | `.github/workflows/quality.yml` | GitHub, Actions |
 | 30 | Settings on the host | Present | Unchanged | Cloudflare | |
 | 31 | Domain and SSL | Partial | SSL is on. An own domain costs money every year | | |
-| 32 | Uptime check | Present | The hourly robot also asks `/health` | `.github/live-robot.cjs` | GitHub, Actions, live robot |
+| 32 | Uptime check | Present | KC's server opens the site every hour and writes a failure into App errors; the robot walks through the app four times a day | `siteWatch` in `worker.js`, `.github/live-robot.cjs` | KC, Account, App errors |
 
 ## Part 2
 
@@ -59,7 +59,7 @@ Run everything at once: `npm ci`, then `npm run check`.
 | Error tracking | Present | Also catches server errors | `worker.js` |
 | Feature flags | Partial | Owner: Account, Parts of KC | `account.js` |
 | Health check | Partial | `/health` | `worker.js` |
-| Staging site | Missing | staging.kc-app.pages.dev with its own server and database | `site/publish.sh`, `wrangler.toml` |
+| Staging site | Missing | staging.kc-app.pages.dev with its own server and database | `.github/workflows/publish.yml`, `wrangler.toml` |
 
 ## Honest notes
 

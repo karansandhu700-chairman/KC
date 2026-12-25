@@ -7,7 +7,7 @@ Keys and passwords go only into the Stripe, Cloudflare and store websites named 
 | Way to pay | State |
 |---|---|
 | Revolut link, on the website | On. The customer types the amount, gets 7 days of Pro at once, and you confirm the money in KC > Account > Payments |
-| Card, Apple Pay, Google Pay, on the website (Stripe) | Written and tested with a stand-in for Stripe. **Off until you add two secrets** (below, about 15 minutes) |
+| Card, Apple Pay, Google Pay, on the website (Stripe) | Written and tested with a stand-in for Stripe. **Off until you paste one live key into KC** (below) |
 | App Store and Google Play subscriptions, in the phone apps | Written and tested with a stand-in. Off until your store accounts exist: `mobile/LAUNCH.md`, step 8 |
 
 Card payment is the one to do first. A customer on Revolut has to leave KC, type the amount and a note, and pay again every month
@@ -29,22 +29,23 @@ KC's server speaks only to Stripe today: Dodo needs its own connection written a
 
 ## Switch on card payments with Stripe
 
+One key, pasted once. KC does the rest: it tests the key, tells Stripe where to report payments, opens the page where customers cancel
+or change their card, and stores the key locked. Nothing has to be entered in Cloudflare.
+
 1. https://dashboard.stripe.com/register: open an account, with the country your bank account is in. Stripe can pay out to a Revolut
-   account too. Stay in **test mode** (Stripe also calls it a sandbox) for now.
-2. Stripe > Developers > API keys: copy the **secret key** (`sk_test_…`).
-   In Cloudflare > Workers & Pages > kc-accounts > Settings > Variables and Secrets > Add: type **Secret**, name `STRIPE_SECRET`, paste, Deploy.
-   Nothing changes for customers yet: the card button needs step 4 as well.
-3. Stripe > Developers > Webhooks > Add endpoint (Stripe may call it an event destination):
-   - address: `https://kc-accounts.kc-84c38e03.workers.dev/stripe-webhook`
-   - events: `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`, `customer.subscription.deleted`
-4. Copy the endpoint's **signing secret** (`whsec_…`) and add it in Cloudflare in the same way as `STRIPE_WEBHOOK`.
-5. Stripe > Settings > Billing > Customer portal: switch it on, so customers can cancel and change their card.
-6. With a test key only the owner can pay, because anyone can type Stripe's public test card. Open KC and make an account with your own
-   address plus "+test" (name+test@gmail.com): your normal account has Pro for life, so it never shows the pay button.
-   Choose Plans > Upgrade > Card and pay with `4242 4242 4242 4242`, any future date and any three digits.
-   Check that Pro turns on. Then refund it in Stripe and check that Pro turns off.
-7. Switch Stripe to live mode, repeat steps 2 to 5 with the live key and a live endpoint, and make one real payment yourself.
-   From then on every customer sees the card button.
+   account too.
+2. Finish Stripe's own form: who you are, what you sell, your ID and your bank account. Until that is done Stripe takes no money for
+   anybody, whatever is set up in KC.
+3. Leave test mode (Stripe also calls it a sandbox). Then open https://dashboard.stripe.com/apikeys and copy the **secret key**. It
+   starts with `sk_live_`. A key that starts with `sk_test_` only makes test payments.
+4. KC > Account > Card payments: paste it and tap "Switch on card payments". KC says there whether customers can pay now.
+
+To try it first without real money, paste the `sk_test_` key. Then only the owner sees the card button, because anyone can type Stripe's
+public test card. Your normal account has Pro for life and never shows the pay button, so make an account with your own address plus
+"+test" (name+test@gmail.com) and pay with `4242 4242 4242 4242`, any future date and any three digits.
+
+If Stripe ever pauses the account, KC notices within a day, hides the card button from customers and brings it back when Stripe says yes.
+"Switch off" on the same page takes KC's connection away at Stripe as well.
 
 You don't create products in Stripe. The server sends the price: US$5 or US$49, ₹299 or ₹2,999, €5 or €49, £4 or £39, AED 19 or AED 179.
 
@@ -58,5 +59,5 @@ by 30 days and make sure it is well under US$5.
 
 ## Hosting
 
-GitHub Pages does not allow running a paid online service from it. The same site is already on Cloudflare Pages
-(`kc-app.pages.dev`), so send customers there, or to your own domain connected to it, before you advertise.
+GitHub Pages does not allow running a paid online service from it. KC is served by Cloudflare Pages at https://kc-app.pages.dev/, which
+is free for files without a limit on visits. Send customers there.

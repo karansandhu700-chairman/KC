@@ -68,6 +68,8 @@ jobs:
         run: node .github/styles-check.cjs
       - name: Signing in (fingerprint, GitHub, the owner's setup)
         run: BASE=http://localhost:8765/ node .github/login-check.cjs
+      - name: The owner's payment and copy-alarm pages
+        run: BASE=http://localhost:8765/ node .github/owner-check.cjs
       - name: Quizzes, cards, mind maps, scam check and letters
         run: node .github/cards-check.cjs
       - name: KC agent on the screen, from the goal to the finished files

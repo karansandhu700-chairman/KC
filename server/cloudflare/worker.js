@@ -49,11 +49,11 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "08ad68af433f";
+const KC_VERSION = "b3c49bd2e1ac";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
-  async scheduled(ev, env, ctx) { if (ev && ev.cron === AGENT_CRON) { ctx.waitUntil(agentTick(env)); ctx.waitUntil(siteWatch(env)); } else ctx.waitUntil(upkeep(env)); },
+  async scheduled(ev, env, ctx) { if (ev && ev.cron === AGENT_CRON) { ctx.waitUntil(agentTick(env)); ctx.waitUntil(siteWatch(env)); } else { ctx.waitUntil(upkeep(env)); ctx.waitUntil(payWatch(env)); } },
   async fetch(req, env, ctx) {
     const t = Date.now(), note = { action: "" }, path = "/" + new URL(req.url).pathname.split("/")[1];
     let res;
@@ -401,8 +401,7 @@ const ACTIONS = {
       payMem = null;
     }
     const c = await payConf(env, true), key = c ? c.key : env.STRIPE_SECRET && env.STRIPE_WEBHOOK ? env.STRIPE_SECRET : "";
-    /* may the account take money yet? A key with few rights can't say, and that is no problem */
-    const a = key ? await stripeAsk(key, "account").catch(() => null) : null;
+    const a = await payWatch(env, key);
     return { ok: true, on: !!key, live: /_live_/.test(key), here: !!c, ready: a ? !!a.charges_enabled : null, payout: a ? !!a.payouts_enabled : null };
   },
   /* Owner only: addresses where a copy of KC was opened. They come from the copies themselves, so look before you accuse. */
@@ -661,7 +660,7 @@ const ACTIONS = {
   /* Which ways to pay are switched on (the app shows the card button only when Stripe is fully set up). */
   async payConfig(q, env) {
     const pp = AI_PROVIDERS[String(env.PRO_PROVIDER || "openrouter")];
-    let card = !!(env.STRIPE_SECRET && env.STRIPE_WEBHOOK);
+    let card = !!(env.STRIPE_SECRET && env.STRIPE_WEBHOOK && !env.STRIPE_WAITS);
     if (card && stripeTestKey(env)) { let u = null; try { u = q.session ? await session(env, q.session) : null; } catch (_) {} card = !!u && mayTestPay(env, u.email); }
     return { ok: true, card, proAI: !!env.AI || !!(pp && env[pp.envKey] && env.PRO_MODEL), proLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || (pp && env[pp.envKey] && env.PRO_MODEL ? 60 : KC_MAX_PRO)) };
   },
@@ -937,10 +936,18 @@ async function payConf(env, now) {
   if (c && c.key) try { v = { ...c, key: await unlock(env, c.key), hook: await unlock(env, c.hook) }; } catch (_) { /* the server's SECRET changed: the owner types the key again */ }
   payMem = { at: Date.now(), v, db: env.DB }; return v;
 }
+/* May the account take money? Asked on the owner's page and once a day. While Stripe says no, customers don't see the card button.
+   A key with few rights can't say, and that is no problem. */
+async function payWatch(env, key) {
+  const c = await payConf(env, true); key = key || (c && c.key); if (!key) return null;
+  const a = await stripeAsk(key, "account").catch(() => null);
+  if (a && c && typeof a.charges_enabled === "boolean" && c.ready !== a.charges_enabled) { await statePut(env, "pay-stripe", { ...await stateGet(env, "pay-stripe"), ready: a.charges_enabled }); payMem = null; }
+  return a;
+}
 async function withPay(env) {
   if (env.STRIPE_SECRET && env.STRIPE_WEBHOOK) return env;
   const c = await payConf(env);
-  return c ? Object.assign(Object.create(env), { STRIPE_SECRET: c.key, STRIPE_WEBHOOK: c.hook, STRIPE_PORTAL: c.portal }) : env;
+  return c ? Object.assign(Object.create(env), { STRIPE_SECRET: c.key, STRIPE_WEBHOOK: c.hook, STRIPE_PORTAL: c.portal, STRIPE_WAITS: c.live && c.ready === false }) : env;
 }
 async function stripeAsk(key, path, body, method) {
   const r = await fetch("https://api.stripe.com/v1/" + path, { method: method || (body ? "POST" : "GET"), headers: { Authorization: "Basic " + btoa(key + ":"), ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) }, ...(body ? { body: new URLSearchParams(body).toString() } : {}), signal: AbortSignal.timeout(12000) });

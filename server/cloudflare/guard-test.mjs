@@ -75,6 +75,10 @@ const made = stripeCalls.find((x) => x[0] === "POST" && x[1] === "webhook_endpoi
 ok("KC's old report address is taken away, nobody else's", stripeCalls.some((x) => x[0] === "DELETE" && x[1] === "webhook_endpoints/we_old") && !stripeCalls.some((x) => x[1].includes("we_theirs")));
 const kept = db.prepare("SELECT v FROM kc_state WHERE k='pay-stripe'").get().v; ok("in the database the key is locked", !kept.includes("a1B2") && !kept.includes("whsec_new"));
 ok("customers see the card button", (await act({ action: "payConfig" })).card === true);
+/* Stripe pauses the account: the once-a-day look hides the card button, and brings it back later */
+const daily = async () => { const all = []; await W.scheduled({ cron: "17 1 * * *" }, env, { waitUntil: (p) => all.push(p) }); await Promise.all(all); };
+stripeSays = (p) => p === "account" && Response.json({ charges_enabled: false, payouts_enabled: false }); await daily(); ok("no card button while Stripe can't take money", (await act({ action: "payConfig" })).card === false);
+stripeSays = null; await daily(); ok("and it comes back by itself", (await act({ action: "payConfig" })).card === true);
 stripeCalls.length = 0; const buy = await act({ action: "checkout", session: other.session, plan: "month", cur: "eur", origin: HOME }); ok("and can pay with it", buy.ok && stripeCalls[0][3] === KEY + ":" && stripeCalls[0][2]["adaptive_pricing[enabled]"] === "false", buy);
 db.prepare("INSERT INTO stripe_subs(email,customer,status,updated_at) VALUES('cust@example.com','cus_1','active',1)").run(); stripeCalls.length = 0; await act({ action: "billingPortal", session: other.session, origin: HOME }); ok("their own page uses KC's settings", stripeCalls[0][2].configuration === "bpc_1", stripeCalls);
 await set({ off: true }); ok("switched off again", (await act({ action: "payConfig" })).card === false && !db.prepare("SELECT 1 FROM kc_state WHERE k='pay-stripe'").get());
