@@ -2,7 +2,7 @@
   "use strict";
   if (window.kcLinks) return;
   const T = (s, ...a) => window.kcI18n && kcI18n.t ? kcI18n.t(s, ...a) : s.replace(/\{(\d)\}/g, (m, i) => a[i - 1]);
-  const KNOWN = /^(?:check|letter|form|file|image|site|research|study)$/, $ = (s) => document.querySelector(s);
+  const KNOWN = /^(?:check|letter|form|file|image|video|site|research|study)$/, $ = (s) => document.querySelector(s);
   const fresh = () => {
     try {
       if (typeof newChat === "function") newChat();

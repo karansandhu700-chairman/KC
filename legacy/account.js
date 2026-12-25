@@ -101,6 +101,8 @@
 #kcGate .g-lang .kc-langbtn{border:0;background:rgba(15,17,21,.82);color:var(--ivory);font-size:14px;font-weight:600;padding:6px 14px}
 @media (min-width:900px) and (min-height:560px){#kcGate .g-lang{left:auto;right:16px;top:16px}[dir=rtl] #kcGate .g-lang{right:auto;left:16px}#kcGate .g-x~.g-lang{right:60px}[dir=rtl] #kcGate .g-x~.g-lang{right:auto;left:60px}#kcGate .g-lang .kc-langbtn{border:1px solid var(--rule);background:none}}
 [dir=rtl] #kcGate h1{letter-spacing:0}
+#kcGate:lang(am) h1,#kcGate:lang(bn) h1,#kcGate:lang(gu) h1,#kcGate:lang(hi) h1,#kcGate:lang(hy) h1,#kcGate:lang(ja) h1,#kcGate:lang(ka) h1,#kcGate:lang(km) h1,#kcGate:lang(kn) h1,#kcGate:lang(ko) h1,#kcGate:lang(lo) h1,#kcGate:lang(ml) h1,#kcGate:lang(mr) h1,#kcGate:lang(my) h1,#kcGate:lang(ne) h1,#kcGate:lang(pa) h1,#kcGate:lang(si) h1,#kcGate:lang(ta) h1,#kcGate:lang(te) h1,#kcGate:lang(th) h1,#kcGate:lang(zh) h1{letter-spacing:0}
+#kcGate:lang(bn) h1,#kcGate:lang(gu) h1,#kcGate:lang(hi) h1,#kcGate:lang(km) h1,#kcGate:lang(kn) h1,#kcGate:lang(lo) h1,#kcGate:lang(ml) h1,#kcGate:lang(mr) h1,#kcGate:lang(my) h1,#kcGate:lang(ne) h1,#kcGate:lang(pa) h1,#kcGate:lang(si) h1,#kcGate:lang(ta) h1,#kcGate:lang(te) h1,#kcGate:lang(th) h1{line-height:1.25}
 #kcGate .g-x svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #kcGate h1{font:800 34px/1.02 var(--kc-display,system-ui);letter-spacing:-.045em;margin:0;text-align:center;text-wrap:balance}
 #kcGate .g-sub{color:var(--soft);margin:6px 0 20px;font-size:16px;line-height:1.45;text-align:center;text-wrap:balance}

@@ -28,6 +28,7 @@
     const g = h < 5 ? tr("Up late") : h < 12 ? tr("Good morning") : h < 17 ? tr("Good afternoon") : tr("Good evening");
     return n ? g + ", " + n : g;
   }
+  const HOW = { check: "Paste the message, or add a photo of it with +", letter: "Add a photo of the letter with +, or paste its words", form: "Add a photo of the form with +, or paste its words", video: "Write the topic, or add your notes with +" };
   function startQuick(k) {
     const inp = document.getElementById("input");
     if (k === "site") {
@@ -44,17 +45,28 @@
       if (b) b.click();
       return;
     }
-    const pre = { file: tr("Make a PDF: "), image: tr("Create an image of "), research: "/research ", study: "/study ", check: tr("Is this a scam?") + " ", letter: tr("Explain this letter and tell me what to do:") + " ", form: tr("Help me fill in this form") + ": " }[k] || "";
+    const film = k === "video" ? tr("Make an explainer video about {1}").split("{1}") : null;
+    const pre = film ? film.join("") : { file: tr("Make a PDF: "), image: tr("Create an image of "), research: "/research ", study: "/study ", check: tr("Is this a scam?") + " ", letter: tr("Explain this letter and tell me what to do:") + " ", form: tr("Help me fill in this form") + ": " }[k] || "";
     if (inp) {
       inp.value = pre;
       inp.dispatchEvent(new Event("input", { bubbles: true }));
+      const at = film ? film[0].length : pre.length;
       inp.focus();
       try {
-        inp.setSelectionRange(pre.length, pre.length);
+        inp.setSelectionRange(at, at);
       } catch (_) {
       }
-      const how = { check: "Paste the message, or add a photo of it with +", letter: "Add a photo of the letter with +, or paste its words", form: "Add a photo of the form with +, or paste its words" }[k];
-      if (how && window.toast) toast(tr(how));
+      const how = HOW[k];
+      if (!how || !window.toast) return;
+      const busy = () => document.querySelector("#kcGate,#cookieBanner:not(.hidden)");
+      if (!busy()) return toast(tr(how));
+      const until = Date.now() + 3e5, w = setInterval(() => {
+        if (Date.now() > until || inp.value !== pre) return clearInterval(w);
+        if (!busy()) {
+          clearInterval(w);
+          toast(tr(how));
+        }
+      }, 400);
     }
   }
   document.addEventListener("click", (e) => {

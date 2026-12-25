@@ -376,7 +376,8 @@
     show(st);
   }
   function play(st) {
-    const f = st.f, run = ++st.run, talk = voice(f);
+    const f = st.f, run = ++st.run;
+    let talk = voice(f);
     st.on = true;
     st.end = false;
     show(st);
@@ -392,6 +393,11 @@
       if (talk) {
         const ok = window.say(s.say, (err) => {
           if (run !== st.run || done) return;
+          if (err && !/cancel|interrupt/.test(err) && window.say.n === mine) {
+            talk = false;
+            done = true;
+            return;
+          }
           if (err || window.say.n !== mine) {
             st.on = false;
             st.run++;
@@ -409,6 +415,10 @@
         if (!st.el.isConnected) return stop(st);
         const now = performance.now(), t = (now - t0) / 1e3, len = s.len * (talk ? st.k : 1);
         st.t = t;
+        if (talk && !done && t > len + 3 && !speechSynthesis.speaking) {
+          talk = false;
+          done = true;
+        }
         frame(st.g, f, st.i, t, Math.min(done && talk ? 1 : 0.985, t / len));
         if (done && (next ? now >= next : t >= s.len)) {
           if (st.i + 1 < f.scenes.length) {
