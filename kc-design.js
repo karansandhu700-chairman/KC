@@ -43,12 +43,12 @@ function dress(){
   document.querySelectorAll("#kcCentres .kc-centre[data-centre]").forEach(t=>{ const h=CENTRE[t.dataset.centre]; if(h&&!$(".kd-scene",t)) t.insertAdjacentHTML("afterbegin",scene(h[1],h[0])); });
 }
 document.addEventListener("DOMContentLoaded",dress); dress();
-const TILES=[["file","Make a document","Quotation, invoice, CV or letter","pink"],["image","Create an image","Posters, logos, photos","coral"],["site","Build a website","See it live as it's made","green"],["research","Research a topic","A report with sources","blue"],["study","Learn something","Step by step, with quizzes","sun"]];
+const TILES=[["file","Make a document","Quotation, invoice, CV or letter","pink"],["image","Create an image","Posters, logos, photos","coral"],["site","Build a website","See it live as it's made","green"],["research","Research a topic","A report with sources","blue"],["study","Learn something","Step by step, with quizzes","sun"],["check","Is this a scam?","Paste a message or a link","pink","payphone"],["letter","Explain a letter","What it says, what to do","coral","clipboard"]];
 function home(e,hi){
   const h=$(".hello",e), sg=$(".sugg",e); if(!h||!sg) return; e.classList.add("kd-home");
   const plate=document.createElement("section"); plate.className="kd-plate"; plate.innerHTML='<img class="kd-mark" src="kc-mark-192.png" alt="" draggable="false">';
   e.insertBefore(plate,h); plate.appendChild(h); h.innerHTML=`<h1>${E(hi)}</h1><p class="kc-sub">${E(tr("What are we making today?"))}</p>`;
-  sg.innerHTML=TILES.map(([k,t,s,w])=>`<button type="button" class="kd-tile kd-card kd-w-${w}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(k,k)}</button>`).join("");
+  sg.innerHTML=TILES.map(([k,t,s,w,art])=>`<button type="button" class="kd-tile kd-card kd-w-${w}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(art||k,k)}</button>`).join("");
   const d=days(14), w=week(); if(w) sg.insertAdjacentHTML("afterend",`<button type="button" class="kd-week" data-kdopen><span class="kd-spark" aria-hidden="true">${d.map(x=>`<i style="height:${Math.max(8,Math.round(100*x.n/Math.max(1,...d.map(y=>y.n))))}%"${x.n?"":" class=\"z\""}></i>`).join("")}</span><b>${num(w)}</b><span>${E(tr("Questions this week"))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`);
 }
 

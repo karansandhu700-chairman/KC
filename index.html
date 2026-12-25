@@ -163,9 +163,9 @@ header{display:flex;align-items:center;justify-content:space-between;padding:cal
 .qopt b{display:block;font-size:14px;margin-bottom:2px}.qopt small{color:var(--muted);font-size:12px}
 .helplink{background:none;border:none;color:var(--accent);font:inherit;cursor:pointer;padding:6px 8px;margin:-6px -8px;text-decoration:underline;border-radius:8px;min-height:32px}
 .helpg{margin-bottom:14px}.helpg b{display:block;margin-bottom:2px}
-.suggest-row{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 4px}
-.suggest-row button{font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel);cursor:pointer;transition:border-color .15s;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
-.suggest-row button:hover{border-color:var(--accent);color:var(--accent)}
+.suggest-row{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0 8px}
+.suggest-row button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:14px;text-align:start;cursor:pointer}
+@media (hover:hover){.suggest-row button:hover{border-color:var(--text)}}
 .compare-panel{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
 .compare-card{flex:0 0 280px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);max-height:400px;overflow-y:auto;font-size:14px}
 .compare-card h4{margin:0 0 6px;font-size:14px;color:var(--accent)}
@@ -1160,6 +1160,8 @@ html[data-light] #kcCreateHub .kc-create-shell {
   <div class="bd">
     <div class="hint" style="margin:8px 0 16px;text-align:center;font-size:16px;color:var(--text)">The whole screen and its text adjust to the size you choose below.</div>
     <div class="tsbox"><span class="tsA">A</span><input type="range" id="tsRange" min="0" max="4" step="1" value="2" aria-label="Screen size"><span class="tsA big">A</span></div>
+    <div class="sgrp" style="margin-top:20px"><button type="button" class="srow" id="easyRow" aria-pressed="false"><span>Easy mode</span><em id="easyOn"></em></button></div>
+    <div class="hint">Bigger words, short answers, and KC reads each answer aloud.</div>
     <div class="msg ai" style="margin:24px 0 0"><div class="b" id="tsSample">This is how your messages will look.</div></div>
   </div>
 </div></div>
@@ -2058,6 +2060,7 @@ function trimContext(msgs){
   return [summary,...keep];
 }
 const DOC_QA="The user attached pages or files and asked something specific. Step 1: read every page and pick out only the lines that directly answer the question, including related words (for a spouse: visa, sponsor, dependents, family, marriage certificate, staff travel, insurance). General facts about the country or the company (values, language, currency, plugs, shopping, working days) do not answer it: never list them. Step 2: did you find such lines? If YES: answer straight away with clear numbered steps built from them, quoting the key ones briefly, and do not say the pages lack anything. If NO: start with \"Your pages don't cover this.\" and give the standard answer you know under the heading \"Generally (check with HR or the official source)\". Never make up what a page says. No filler, no pep talk, no closing wishes.";
+const addNear=(m,x)=>{ if(typeof m.content==="string") m.content+=x; else if(Array.isArray(m.content)){ const t=m.content.find(y=>y.type==="text"); if(t) t.text+=x; } };
 function toApi(msgs, ocr){
   const out=[]; out.push({role:"system",content:chiefSystem(msgs)+spd().sys});
   const conv=[];
@@ -2077,9 +2080,9 @@ function toApi(msgs, ocr){
   const lastU=[...msgs].reverse().find(m=>m.role==="user");
   if(last && last.role==="user" && (lastU?.att||[]).some(a=>a.kind==="doc"||(a.kind==="img"&&a.data))){
     const qa="\n\n(KC: "+DOC_QA+")";
-    if(typeof last.content==="string") last.content+=qa;
-    else if(Array.isArray(last.content)){ const t=last.content.find(x=>x.type==="text"); if(t) t.text+=qa; }
+    addNear(last,qa);
   }
+  if(last && last.role==="user" && window.kcCards){ const k=kcCards.near(lastU?.content,!!(lastU?.att||[]).length); if(k) addNear(last,"\n\n"+k); }
   return out.concat(trimContext(conv));
 }
 
@@ -2137,7 +2140,7 @@ function msgHtml(m,i,last){
   const asChat = (m.tool && m.tool!=="chat" && !m.error) ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
   const canvasBtn=m.content&&m.content.length>50&&!m.logo?`<button data-canvas="${i}" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>`:"";
   const acts=`<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content?`<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>`:""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred?"on":""}">${I.star}</button>${brainRated(m)?`<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate>0}" class="${m.rate>0?"on":""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate<0}" class="${m.rate<0?"on":""}">${I.down}</button>`:""}${m.content&&!m.error?`<button data-report="${i}" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>`:""}${last?`<button data-regen aria-label="Try again">${I.regen}</button>`:""}</div>`;
-  return `<div class="msg ai" data-i="${i}">${body}${asChat}${m.error?"":artCards(m,i)}${acts}</div>`;
+  return `<div class="msg ai" data-i="${i}">${m.check&&window.kcCards?kcCards.checkHtml(m.check):""}${body}${asChat}${m.error?"":artCards(m,i)}${acts}</div>`;
 }
 /* Email replies: open the phone's own mail app (or Gmail) with the message filled in. The user sends it. */
 function mailBtns(m){
@@ -2194,6 +2197,7 @@ async function send(override){
     if(lg){ start(); ai.content=lg.say; if(lg.logo) ai.logo=lg.logo; if(lg.wait) ai.logoWait=lg.wait; c.updated=Date.now(); save(); renderAll(); return; }
     if(c){ c.msgs=c.msgs.filter(m=>m!==u&&m!==ai); } }
   const want = compareMode ? {tool:"chat"} : (imageOn && text) ? {tool:"image",prompt:text}
+             : (window.kcCards && kcCards.wants(text)) ? {tool:"chat"} /* a scam check, a letter, a quiz: answered in the chat, whatever words the pasted message holds */
              : (window.KCTools ? KCTools.intent(text,{hasImage,imageNow}) : {tool:"chat"});
   const kind=want.tool==="image"?"image":["pdf","docx","xlsx","csv","zip","pptx"].includes(want.tool)?"file":"chat";
   if(window.kcPlan && !kcPlan.useOrWall(kind)) return;
@@ -2411,10 +2415,10 @@ async function answer(c, want){
   const imagePrompt = W.tool === "image" ? (W.prompt || "") : "";
   const LABELS = {image:"Creating image…", video:"Making your video…", pptx:"Writing the slides…", pdf:"Writing the document…", docx:"Writing the document…",
                   xlsx:"Working out the rows…", csv:"Working out the rows…", zip:"Writing the files…"};
-  const ai={role:"assistant",content:"",tool:W.tool,toolPrompt:W.prompt||"",t:Date.now()}; c.msgs.push(ai); c.updated=Date.now(); renderAll();
+  const ai={role:"assistant",content:"",tool:W.tool,toolPrompt:W.prompt||"",t:Date.now()}; { const lu=c.msgs[c.msgs.length-1]; if(W.tool==="chat"&&window.kcCards&&lu&&lu.role==="user"&&kcCards.wants(lu.content)==="check") ai.check=kcCards.look(lu.content); } c.msgs.push(ai); c.updated=Date.now(); renderAll();
   const node=thread.querySelector(".msg.ai:last-child"); const KD=window.kcDesign, wait=t=>KD?KD.thinking(t,W.tool):`<span class="thinking" role="status">${esc(t||"Thinking")}</span>`, THINK=wait(LABELS[W.tool]);
   const stage = t => { const e=node.querySelector(".b"), s=e&&e.querySelector(".kd-say"); if(s) KD.say(s,t); else if(e) e.innerHTML=wait(t); };
-  node.innerHTML=`<div class="b" dir="auto">${THINK}</div>`;
+  node.innerHTML=(ai.check?kcCards.checkHtml(ai.check):"")+`<div class="b" dir="auto">${THINK}</div>`;
   const bEl=node.querySelector(".b"); const ctl=new AbortController(); setBusy(ctl); let raf=0;
   try{
     if(W.tool === "video"){
@@ -2535,6 +2539,8 @@ async function answer(c, want){
     const list=(ai.acts||[ai.act]).filter(a=>T[a.tool]).filter((a,i,all)=>!FILE.test(a.tool)||!all.slice(i+1).some(b=>T[b.tool]===T[a.tool])); delete ai.act; delete ai.acts; save();
     for(const a of list){ const n=c.msgs.length; await answer(c,{tool:T[a.tool],prompt:a.prompt,fromAct:true}); if(c.msgs.length===n) break; } }
   if(ai.content && !ai.error && W.tool==="chat") suggestFollowUps(ai.content, c);
+  if(ai.check&&curChat()===c){ const e=[...thread.querySelectorAll(".kcc-check")].pop(); if(e) thread.scrollTop+=e.getBoundingClientRect().top-thread.getBoundingClientRect().top-12; } /* the verdict first, not the end of the answer */
+  if(S.easy && ai.content && !ai.error && curChat()===c && c.msgs[c.msgs.length-1]===ai) speak(c.msgs.length-1);
   /* Soft upgrade nudge when running low */
   const _p=window.kcPlan;
   if(_p&&!_p.pro()){
@@ -2545,18 +2551,21 @@ async function answer(c, want){
 }
 async function suggestFollowUps(text, c){
   try{
-    const last3=c.msgs.filter(m=>m.role==="user").slice(-2).map(m=>m.content).join(" ");
-    const topics=(text.match(/\b[A-Z][a-z]{3,}\b/g)||[]).slice(0,5);
+    const T=(window.kcI18n&&window.kcI18n.t)||(x=>x), asked=c.msgs.filter(m=>m.role==="user").slice(-1).map(m=>m.content||"").join(""), kind=window.kcCards&&kcCards.wants(asked);
+    if(/```(quiz|cards|mindmap|deadline)/.test(text)) return;
     const suggestions=[];
-    if(/\b(steps?|how to|guide|tutorial)\b/i.test(text)) suggestions.push("Can you give me a detailed example?");
-    if(/\b(benefit|advantage|pro|con|compare)\b/i.test(text)) suggestions.push("What are the alternatives?");
-    if(/\b(code|function|class|api|endpoint)\b/i.test(text)) suggestions.push("Can you explain this code step by step?");
-    if(topics.length>1) suggestions.push("Tell me more about "+topics[0]);
-    if(text.length>400) suggestions.push("Summarise this in 3 bullet points");
-    if(suggestions.length<2) suggestions.push("Go deeper on this topic","Give me a practical example");
+    if(kind==="check") suggestions.push("What do I do if I already paid?","How do I report it?");
+    else if(kind==="letter") suggestions.push("Write my reply to this letter","Explain it more simply");
+    else{
+      if(/```/.test(text)) suggestions.push("Can you explain this code step by step?");
+      if(text.length>400) suggestions.push("Summarise this in 3 bullet points");
+      if(c.study||text.length>900) suggestions.push("Quiz me on this");
+      if(suggestions.length<3) suggestions.push("Go deeper on this topic");
+      if(suggestions.length<3) suggestions.push("Give me a practical example");
+    }
     const picks=suggestions.slice(0,3);
     const row=document.createElement("div"); row.className="suggest-row";
-    picks.forEach(s=>{ const b=document.createElement("button"); b.textContent=s; b.onclick=()=>{ row.remove(); send(s); }; row.appendChild(b); });
+    picks.forEach(s=>{ const b=document.createElement("button"); const say=T(s); b.textContent=say; b.onclick=()=>{ row.remove(); send(say); }; row.appendChild(b); });
     const last=thread.querySelector(".msg.ai:last-child");
     if(last) last.querySelector(".acts")?.before(row);
   }catch(_){}
@@ -2667,7 +2676,7 @@ $("#micBtn").onclick=()=>dictate($("#micBtn"),$("#input"),()=>{ autosize(); upda
 
 /* ============ Voice out: read aloud ============ */
 let speakingIdx=null;
-function plain(md){ return md.replace(/```[\s\S]*?```/g," (code block) ").replace(/[`*_#>|~]/g,"").replace(/\[([^\]]+)\]\([^)]+\)/g,"$1"); }
+function plain(md){ if(window.kcCards) md=kcCards.text(md); return md.replace(/```[\s\S]*?```/g," (code block) ").replace(/[`*_#>|~]/g,"").replace(/\[([^\]]+)\]\([^)]+\)/g,"$1"); }
 function fillVoices(){ if(!window.speechSynthesis) return; const vs=speechSynthesis.getVoices(); if(!vs.length){ if(!$("#voiceSel").options.length) $("#voiceSel").innerHTML=`<option value="">Default voice</option>`; return; }
   $("#voiceSel").innerHTML=`<option value="">Default voice</option>`+vs.map(v=>`<option value="${esc(v.name)}" ${v.name===S.voice?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join(""); }
 if(window.speechSynthesis){ speechSynthesis.onvoiceschanged=fillVoices; } else $("#voiceSel").innerHTML=`<option>Read aloud isn't available on this device</option>`;
@@ -2720,7 +2729,7 @@ async function shareMsg(i){
   try{
     if(m.image){ const blob=await (await fetch(m.image)).blob(); const file=new File([blob],"kc-image.jpg",{type:blob.type||"image/jpeg"});
       if(navigator.canShare?.({files:[file]})){ await navigator.share({files:[file],title:"Image from KC"}); return; } }
-    const text=m.content||m.prompt||m.error||"";
+    const text=(window.kcCards&&m.content?kcCards.text(m.content):m.content)||m.prompt||m.error||"";
     if(navigator.share){ await navigator.share({text}); return; }
     await navigator.clipboard.writeText(text); toast("Copied (sharing isn't available here)");
   }catch(e){ if(e.name!=="AbortError") toast("Couldn't share. Copy the answer instead."); }
@@ -2971,6 +2980,9 @@ setTS(Number.isInteger(S.tsi)&&S.tsi>=0&&S.tsi<TS_STEPS.length?S.tsi:2);
 $("#openTextSize").onclick=()=>{ $("#settings").classList.remove("show"); openSheet("#textsize"); };
 $("#tsBack").onclick=()=>{ $("#textsize").classList.remove("show"); openSheet("#settings"); };
 $("#tsRange").oninput=e=>setTS(+e.target.value);
+/* Easy mode: bigger words, short plain answers, each one read aloud */
+function setEasy(on){ S.easy=!!on; save(); document.documentElement.classList.toggle("kc-easy",S.easy); $("#easyRow").setAttribute("aria-pressed",S.easy?"true":"false"); $("#easyOn").textContent=((window.kcI18n&&kcI18n.t)||(x=>x))(S.easy?"On":"Off"); if(!S.easy) window.speechSynthesis?.cancel(); }
+$("#easyRow").onclick=()=>setEasy(!S.easy); setEasy(S.easy); window.kcEasy=setEasy;
 /* long-press the send arrow: pick Instant / Balanced / Deep, like the ChatGPT app */
 (function(){ const btn=$("#sendBtn"); let tm=0, did=false, pop=null;
   const close=()=>{ if(pop){ pop.remove(); pop=null; document.removeEventListener("pointerdown",away,true); } };
@@ -3027,7 +3039,7 @@ document.addEventListener("click",async e=>{
     input.focus(); autosize(); updateSend(); return; }
   if(t.closest("[data-settings]")){ e.preventDefault(); $("#openSettings").click(); return; }
   const rm=t.closest("[data-rm]"); if(rm){ pendingAtt.splice(+rm.dataset.rm,1); renderPending(); updateSend(); return; }
-  const cp=t.closest("[data-copy]"); if(cp){ const m=curChat()?.msgs[+cp.dataset.copy]; try{ await navigator.clipboard.writeText(m.content||m.prompt||m.error||""); toast("Copied"); }catch{ toast("Couldn't copy"); } return; }
+  const cp=t.closest("[data-copy]"); if(cp){ const m=curChat()?.msgs[+cp.dataset.copy]; try{ await navigator.clipboard.writeText((window.kcCards&&m.content?kcCards.text(m.content):m.content)||m.prompt||m.error||""); toast("Copied"); }catch{ toast("Couldn't copy"); } return; }
   const ar=t.closest("[data-art]"); if(ar){ const [ai,ak]=ar.dataset.art.split(":"); openArtifact(+ai,+ak); return; }
   const sp=t.closest("[data-speak]"); if(sp){ speak(+sp.dataset.speak); return; }
   const st2=t.closest("[data-star]"); if(st2){ const m=curChat()?.msgs[+st2.dataset.star]; if(m){m.starred=!m.starred;save();renderAll();toast(m.starred?"Bookmarked":"Unbookmarked");} return; }
@@ -3893,7 +3905,8 @@ $("#helpBtn").onclick=()=>openSheet("#helpSheet");
    so no model answers "I can't" for something KC itself does. */
 const SHARPEN="HOW TO WORK: Before answering, work out silently what the person actually wants (the goal), what you already know from this chat (context), what to leave alone (scope) and what a finished answer looks like (done). Then give that finished answer. Do only what was asked, completely. If one missing fact truly blocks you, ask one short question; otherwise make a sensible assumption and say it in one line. Never invent facts, figures or sources.";
 const LENGTH_RULES={short:"BREVITY: Keep every reply under 3 sentences unless the user asked for a list or detailed explanation. No filler.",normal:"",detailed:"DETAIL: Give thorough, comprehensive answers. Include examples, edge cases, and nuances. Explain your reasoning."};
-function lengthRule(){ return LENGTH_RULES[S.responseLength||"normal"]||""; }
+const EASY_RULE="EASY MODE: The person finds long or difficult text hard. Use short sentences and everyday words a 10 year old knows. At most 6 short sentences or 5 steps. One idea per sentence. No tables, no jargon, no abbreviations. Offer to say more.";
+function lengthRule(){ if(S.easy) return EASY_RULE; return LENGTH_RULES[S.responseLength||"normal"]||""; }
 const TOOL_RULE="KC TOOLS: You are running inside KC, which has its own tools. Never say you cannot edit photos, make images, make files, search the web, or research websites: KC can. To use a tool, write one short sentence and then, on its own line, exactly [[do: TOOL | details]]. The app runs it and shows the result. Tools:\n- photo: edit the user's most recent photo on this phone. Details say what to do with the background: 'remove', 'white' (or any colour), 'blur', or a scene such as 'beach at sunset'. It changes backgrounds only; it cannot change faces, bodies or clothes.\n- image: create a new picture. Details = a full description.\n- pdf, docx, xlsx, csv, zip: make that file. Details = what it should contain.\n- pptx: make a PowerPoint slide deck. Details = the topic and how many slides.\n- web-search: search the web for anything. Details = search query.\n- web-read: read and summarise a webpage. Details = the URL.\n- web-scrape: extract specific data from a webpage. Details = URL | what to extract.\n- instagram-search: find Instagram accounts or content. Details = username or keyword.\n- instagram-profile: analyse an Instagram profile. Details = username.\n- youtube-search: find YouTube videos. Details = search query.\n- youtube-channel: analyse a YouTube channel. Details = channel name or URL.\n- youtube-video: analyse a specific YouTube video. Details = video URL or ID.\n- compare: make a detailed comparison. Details = thing A vs thing B.\n- analyse: extract insights from a URL or text. Details = what to analyse.\nUse a tool only when the user wants that result. If the user's wish is unclear, ask one short question instead. For code, write the code in your reply; for a whole project, tell the user to open Code.";
 const ACT_RE=/\[\[do:\s*([a-z][\w-]*)\s*\|\s*((?:[^\]]|\](?!\]))*)\]\]/i;   /* details may hold [placeholders] */
 const actStrip=t=>(t||"").replace(/\n?\[\[do:\s*[a-z][\w-]*[^\]]*\]\]/gi,"").replace(/\n?\[\[do:?\s*[a-z][\w-]*[^\]]*$/i,"");
@@ -4311,6 +4324,7 @@ var homeGoal=false;
 <script src="deep-research.js?v=5"></script>
 <script src="charts.js?v=4"></script>
 <script src="study.js?v=2"></script>
+<script src="kc-cards.js?v=1"></script>
 <script src="tasks.js?v=7"></script>
 <script src="live-video.js?v=3"></script>
 <script src="connected-apps.js?v=5"></script>

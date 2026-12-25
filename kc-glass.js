@@ -21,8 +21,9 @@ function greeting(){ const h=new Date().getHours(), n=firstName();
 function startQuick(k){
   const inp=document.getElementById("input");
   if(k==="site"){ const b=document.getElementById("agentBtn"); if(b) b.click(); return; }
-  const pre={file:tr("Make a PDF: "),image:tr("Create an image of "),research:"/research ",study:"/study "}[k];
-  if(inp){ inp.value=pre; inp.dispatchEvent(new Event("input",{bubbles:true})); inp.focus(); try{ inp.setSelectionRange(pre.length,pre.length); }catch(_){} }
+  const pre={file:tr("Make a PDF: "),image:tr("Create an image of "),research:"/research ",study:"/study ",check:tr("Is this a scam?")+" ",letter:tr("Explain this letter and tell me what to do:")+" "}[k];
+  if(inp){ inp.value=pre; inp.dispatchEvent(new Event("input",{bubbles:true})); inp.focus(); try{ inp.setSelectionRange(pre.length,pre.length); }catch(_){}
+    if((k==="check"||k==="letter")&&window.toast) toast(tr(k==="check"?"Paste the message, or add a photo of it with +":"Add a photo of the letter with +, or paste its words")); }
 }
 function home(){
   const e=document.querySelector("#thread .empty"); if(!e) return;

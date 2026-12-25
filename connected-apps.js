@@ -74,7 +74,8 @@ async function callTool(a,tool,args){
 /* ---------- run tool calls that appear in answers ---------- */
 let busyTools=false;
 async function afterAnswer(c){
-  if(busyTools||!c) return; busyTools=true;
+  const now=c&&c.msgs[c.msgs.length-1]; if(busyTools||!now||now.role!=="assistant"||!now.content||now.content.search(TAG_RE)<0) return; /* nothing to run: the chat is not drawn again, so what stands under the answer stays */
+  busyTools=true;
   try{
     for(let step=0;step<3;step++){
       const m=c.msgs[c.msgs.length-1]; if(!m||m.role!=="assistant"||!m.content) break;
