@@ -7,10 +7,11 @@
   const D = window.kcLang = window.kcLang || {};
   const PAT = {};
   function patterns(l) {
-    return PAT[l] || (PAT[l] = Object.keys(D[l]).filter((k) => k.includes("{1}")).map((k) => {
+    return PAT[l] || (PAT[l] = Object.keys(D[l]).filter((k) => k.includes("{1}")).sort((x, y) => y.length - x.length).map((k) => {
       const [a, b] = k.split("{1}");
       const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return { re: new RegExp("^" + esc(a) + "(.+?)" + esc(b) + "$"), to: D[l][k] };
+      const f = a + b, short = f.replace(/[^A-Za-z]/g, "").length < 20 && !/[:.?!…]/.test(f);
+      return { re: new RegExp("^" + esc(a) + (short ? "([^\\d.]{0,6}[\\d.].*?)" : "(.+?)") + esc(b) + "$"), to: D[l][k] };
     }));
   }
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

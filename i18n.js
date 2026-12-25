@@ -16,9 +16,11 @@ const SPEECH={en:"en-US",ar:"ar-SA",es:"es-ES",hi:"hi-IN",fr:"fr-FR",pt:"pt-BR",
 const D=window.kcLang=window.kcLang||{};
 /* Keys with {1}: compiled once into a regex per language. */
 const PAT={};
-function patterns(l){ return PAT[l]||(PAT[l]=Object.keys(D[l]).filter(k=>k.includes("{1}")).map(k=>{
+function patterns(l){ return PAT[l]||(PAT[l]=Object.keys(D[l]).filter(k=>k.includes("{1}")).sort((x,y)=>y.length-x.length).map(k=>{
   const [a,b]=k.split("{1}"); const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  return {re:new RegExp("^"+esc(a)+"(.+?)"+esc(b)+"$"), to:D[l][k]}; })); }
+  /* "Save {1}" was made for a price. A short pattern takes only a number or a file name, or it would also turn "Save a branch" into half a sentence. */
+  const f=a+b, short=f.replace(/[^A-Za-z]/g,"").length<20&&!/[:.?!…]/.test(f);
+  return {re:new RegExp("^"+esc(a)+(short?"([^\\d.]{0,6}[\\d.].*?)":"(.+?)")+esc(b)+"$"), to:D[l][k]}; })); }
 
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function pick(){

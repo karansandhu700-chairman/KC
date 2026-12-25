@@ -695,7 +695,7 @@
   function preview() {
     var _a, _b;
     const title = ((_a = $("#kcFileTitle")) == null ? void 0 : _a.value) || "Untitled", body = ((_b = $("#kcFileBody")) == null ? void 0 : _b.value) || "Start writing\u2026";
-    $("#kcPaper").innerHTML = "<span>" + x(TYPES[type].label) + "</span><h1>" + x(title) + "</h1><div>" + x(body).replace(/\n/g, "<br>") + "</div>";
+    $("#kcPaper").innerHTML = "<span>" + x(window.kcI18n ? window.kcI18n.t(TYPES[type].label) : TYPES[type].label) + "</span><h1>" + x(title) + "</h1><div>" + x(body).replace(/\n/g, "<br>") + "</div>";
   }
   function mount() {
     if ($("#kcCreateHub")) return;
@@ -715,7 +715,7 @@
     const hub = document.createElement("div");
     hub.id = "kcCreateHub";
     hub.className = "kc-create-hub";
-    hub.innerHTML = '<div class="kc-create-shell"><header><div><b>Create a file</b></div><button id="kcCreateClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="kc-create-grid"><aside><p>Choose output</p><div id="kcTypeList">' + Object.entries(TYPES).map(([k, v]) => '<button data-type="' + k + '"><i>' + { docx: "W", pdf: "P", pptx: "S", xlsx: "X", html: "\u2318", zip: "{}", png: "\u25C7" }[k] + "</i><span>" + v.label + "<small>." + v.ext + "</small></span></button>").join("") + '</div></aside><main><div class="kc-create-fields"><input id="kcFileTitle" value="Untitled project" aria-label="File title"><textarea id="kcFileBody" aria-label="File content" placeholder="Write or paste your content here\u2026">Created with KC.\n\nEdit this content, preview it, then export a genuine file.</textarea></div><div class="kc-create-preview"><div class="kc-preview-bar"><span>Preview</span><em id="kcExportState">Ready</em></div><article id="kcPaper"></article></div></main></div><footer><span>Stored on this device until you export.</span><button class="btn" id="kcExportFile">Create & download</button></footer></div>';
+    hub.innerHTML = '<div class="kc-create-shell"><header><div><b>Create a file</b></div><button id="kcCreateClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="kc-create-grid"><aside><p>Choose output</p><div id="kcTypeList">' + Object.entries(TYPES).map(([k, v]) => '<button data-type="' + k + '"><i>' + { docx: "W", pdf: "P", pptx: "S", xlsx: "X", html: "\u2318", zip: "{}", png: "\u25C7" }[k] + "</i><span>" + v.label + "<small>." + v.ext + "</small></span></button>").join("") + '</div></aside><main><div class="kc-create-fields"><input id="kcFileTitle" value="Untitled project" aria-label="File title"><textarea id="kcFileBody" aria-label="File content" placeholder="Write or paste your content here\u2026">Created with KC.\n\nEdit this content, preview it, then export a genuine file.</textarea></div><div class="kc-create-preview"><div class="kc-preview-bar"><span>Preview</span><em id="kcExportState">Ready</em></div><article id="kcPaper" data-noi18n></article></div></main></div><footer><span>Stored on this device until you export.</span><button class="btn" id="kcExportFile">Create & download</button></footer></div>';
     document.body.appendChild(hub);
     $("#kcCreateClose").onclick = () => hub.classList.remove("show");
     hub.onclick = (e) => {
@@ -734,8 +734,18 @@
     $("#kcTypeList button").classList.add("on");
     preview();
   }
+  const START = ["Untitled project", "Created with KC.\n\nEdit this content, preview it, then export a genuine file."];
+  let started = START;
+  function startText() {
+    const a = $("#kcFileTitle"), b = $("#kcFileBody");
+    if (a.value !== started[0] || b.value !== started[1]) return;
+    started = START.map((x2) => x2.split("\n\n").map((y) => window.kcI18n ? window.kcI18n.t(y) : y).join("\n\n"));
+    a.value = started[0];
+    b.value = started[1];
+  }
   function open() {
     $("#kcCreateHub").classList.add("show");
+    startText();
     preview();
   }
   window.KeyChatCreate = { build, types: Object.keys(TYPES), open };

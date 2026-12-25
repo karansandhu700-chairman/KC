@@ -28,13 +28,13 @@
     if (!P) return "";
     if (P.ready) return `<div class="su-ok">\u2713 KC's own model is on this phone</div>`;
     const mb = (((_a = P.SIZES) == null ? void 0 : _a[P.size]) || {}).mb || "";
-    return `<button class="btn ghost" id="suPhone" type="button">Download KC's own model${mb ? ` (${mb} MB, once)` : ""}</button>`;
+    return `<button class="btn ghost" id="suPhone" type="button">${mb ? `Download (${mb} MB, once)` : "Download"}</button>`;
   }
   function render() {
     const done = STEPS.filter((s) => ok(s.p)).length;
     el.querySelector(".su-body").innerHTML = `
     <h2>Make KC answer every time</h2>
-    <p class="su-lead">The free shared models get busy when everyone uses them. A free key gives you <b>your own</b> allowance. It takes about a minute, needs no card, and the key stays on this phone.</p>
+    <p class="su-lead">The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.</p>
     ${STEPS.map((s) => `<div class="su-step" data-p="${s.p}">
       <div class="su-t">${ok(s.p) ? "\u2713 " : ""}${esc(s.title)}</div><div class="su-n">${esc(s.note)}</div>
       ${ok(s.p) ? `<div class="su-ok">Connected</div>` : `

@@ -2817,11 +2817,16 @@ html[data-light] .composer .box {
 }
 #vbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
   padding: 8px 14px 0;
   font-size: 14px;
   color: var(--muted);
+}
+#vtxt {
+  flex: 1 1 0;
+  min-width: 0;
 }
 #vbar .dot {
   width: 9px;
@@ -2837,15 +2842,22 @@ html[data-light] .composer .box {
   background: var(--muted);
 }
 #vbar button {
-  margin-left: auto;
+  margin: 0;
+  white-space: nowrap;
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 4px 12px;
   font-size: 14px;
 }
-#vbar .go {
-  margin-left: 0;
+@media (max-width: 640px) {
+  #vtxt {
+    flex-basis: calc(100% - 24px);
+  }
+  #vbar button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
 @keyframes vpulse {
   50% {
@@ -4255,6 +4267,10 @@ html[data-light] #memList {
 }
 .composer #routeBtn span {
   font-size: 14px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1000;
 }
 #micBtn {
   order: 3 !important;
@@ -6422,6 +6438,15 @@ function joinCut(a, b) {
   const lead = c.slice(0, 60), tail = a.slice(-2500), i = lead.length >= 30 ? tail.lastIndexOf(lead) : -1;
   return i >= 0 ? a.slice(0, a.length - tail.length + i) + c : a + b;
 }
+const nap = (ms, signal) => new Promise((ok) => {
+  if (signal.aborted) return ok();
+  const end = () => {
+    clearTimeout(t);
+    signal.removeEventListener("abort", end);
+    ok();
+  }, t = setTimeout(end, ms);
+  signal.addEventListener("abort", end);
+});
 const backOnline = (signal) => navigator.onLine !== false ? Promise.resolve() : new Promise((ok) => {
   const end = () => {
     clearTimeout(t);
@@ -6483,8 +6508,8 @@ async function routeChat(messages, opts, onToken, signal) {
       const soon = Math.min(...left.map((e) => Math.max(st(e.p, e.m).cool, S.pcool[e.p] || 0)));
       let wait = Math.max(3e3, Math.min(2e4, soon - Date.now()));
       while (wait > 0 && !signal.aborted) {
-        onToken(`_Every free model is busy. Trying again in ${Math.ceil(wait / 1e3)} s\u2026_`);
-        await new Promise((r) => setTimeout(r, 1e3));
+        onToken("_" + T3("Every free model is busy. Trying again in {1} s\u2026", Math.ceil(wait / 1e3)) + "_");
+        await nap(1e3, signal);
         wait -= 1e3;
       }
       onToken("");
@@ -10630,7 +10655,7 @@ function finished(a, fp) {
 window.kcBaseCss = KC_BASE_CSS;
 window.kcHasCss = hasCss;
 async function agentSend(txt, proj) {
-  var _a;
+  var _a, _b;
   const a = proj || A();
   a.id || (a.id = uid());
   const inp = $("#aIn"), given = typeof txt === "string", text = (given ? txt : inp.value).trim();
@@ -10659,6 +10684,8 @@ async function agentSend(txt, proj) {
     await Promise.all([siteWork(), appKit()]);
     delete BUSY[a.id];
     if (c.signal.aborted) {
+      a.msgs.push({ role: "assistant", content: T3("Stopped."), t: Date.now() });
+      save();
       renderAgent();
       return;
     }
@@ -10676,7 +10703,13 @@ async function agentSend(txt, proj) {
     }
     const off = BUSY[a.id].signal.aborted;
     delete BUSY[a.id];
-    if (lg && !off) {
+    if (off) {
+      a.msgs.push({ role: "assistant", content: T3("Stopped."), t: Date.now() });
+      save();
+      renderAgent();
+      return;
+    }
+    if (lg) {
       a.msgs.push({ role: "assistant", content: lg.say, logo: lg.logo || void 0, logoWait: lg.wait || void 0, t: Date.now() });
       (a.tasks || (a.tasks = [])).push({ id: uid(), title: text.slice(0, 80), status: lg.wait ? "input" : "done", at: Date.now() });
       save();
@@ -10753,12 +10786,14 @@ async function agentSend(txt, proj) {
         } catch (e) {
           cancelAnimationFrame(raf);
           if (ctl.signal.aborted || e.stopped || e.limit || att >= 1 || !(e.trail && e.trail.length)) throw e;
+          ai.waiting = true;
           for (let w = 30; w > 0 && !ctl.signal.aborted; w--) {
             ai.content = T("The free models are busy. Trying again in {1} s\u2026", w);
             renderAgent();
-            await new Promise((z) => setTimeout(z, 1e3));
+            await nap(1e3, ctl.signal);
           }
           if (ctl.signal.aborted) throw Object.assign(new Error("Stopped."), { stopped: true });
+          delete ai.waiting;
           ai.content = "";
         }
       }
@@ -10906,8 +10941,9 @@ Add the rest now with <append path="${kept.p}">\u2026</append>. Start with the l
     task.status = ctl.signal.aborted || e.stopped ? "stopped" : "failed";
     if (live) {
       const i = a.msgs.indexOf(live);
-      if (i >= 0 && (live.work || !live.content || /Trying again in|_Every free model/.test(live.content))) a.msgs.splice(i, 1);
+      if (i >= 0 && (live.work || !live.content || live.waiting || /^_[^_]*_$/.test(live.content))) a.msgs.splice(i, 1);
     }
+    if (task.status === "stopped" && ((_b = a.msgs.at(-1)) == null ? void 0 : _b.role) === "user") a.msgs.push({ role: "assistant", content: T("Stopped."), t: Date.now() });
     if (!e.stopped && !ctl.signal.aborted) {
       if (changed) {
         task.status = "input";
@@ -12894,7 +12930,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
   });
 })();
 </script>
-<script src="legacy/premium-features.js?v=38"></script><script src="legacy/keychat-v28.js?v=3"></script>
+<script src="legacy/premium-features.js?v=39"></script><script src="legacy/keychat-v28.js?v=3"></script>
 <script src="legacy/native.js?v=41"></script>
 <script src="legacy/local-ai.js?v=3"></script>
 <script src="legacy/photo-edit.js?v=2"></script>
@@ -12904,7 +12940,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 } catch (e) {
 }
 </script>
-<script src="legacy/resume.js?v=3"></script>
+<script src="legacy/resume.js?v=4"></script>
 <script src="legacy/plans.js?v=24"></script>
 <script src="legacy/two-sections.js?v=10"></script>
 <script src="legacy/phone-build.js?v=5"></script>
@@ -12933,7 +12969,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-micro.js?v=2"></script>
 <script src="legacy/kc-polish.js?v=3"></script>
 <script src="legacy/kc-p0.js?v=2"></script>
-<script src="legacy/setup.js?v=1"></script>
+<script src="legacy/setup.js?v=2"></script>
 </body>
 </html>
 

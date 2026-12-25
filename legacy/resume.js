@@ -486,6 +486,7 @@ textarea.rs-f{min-height:70px;resize:vertical}
 .rs-2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .rs-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .rs-chip{min-height:44px;border:1px solid var(--line,#ddd);background:transparent;color:inherit;border-radius:999px;padding:0 16px;font-family:inherit;font-weight:600;font-size:14px}
+.rs-row1:not(:has(.rs-f:not(:placeholder-shown)))>.rs-chip{display:none}
 .rs-chip.on{border-color:var(--accent,#2b59c3);box-shadow:0 0 0 1.5px var(--accent,#2b59c3) inset}
 .rs-sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent}
 .rs-sw.on{border-color:var(--text,#111)}
@@ -514,16 +515,16 @@ textarea.rs-f{min-height:70px;resize:vertical}
     <textarea class="rs-f" id="rsSrc" placeholder="${esc(tr("Paste here"))}"></textarea><div class="rs-row"><button class="btn" data-act="fill">${busy ? tr("Working\u2026") : tr("Fill my resume")}</button></div></div>
   <div class="rs-card"><h4>${tr("About you")}</h4>${F("name", "Full name")}${F("title", "Job title, for example Sales Manager")}<div class="rs-2">${F("email", "Email", { type: "email" })}${F("phone", "Phone", { type: "tel" })}</div>${F("location", "City, country")}${F("links", "Links, one per line (LinkedIn, portfolio)", { area: 1 })}</div>
   <div class="rs-card"><h4>${tr("Summary")}</h4>${F("summary", "2\u20133 sentences: who you are and what you're best at", { area: 1 })}</div>
-  <div class="rs-card"><h4>${tr("Experience")}</h4>${R.exp.map((e, i) => `<div data-list="exp" data-i="${i}" style="${i ? "border-top:1px dashed var(--line,#ddd);padding-top:8px;margin-top:8px" : ""}">
+  <div class="rs-card"><h4>${tr("Experience")}</h4>${R.exp.map((e, i) => `<div data-list="exp" data-i="${i}" class="${R.exp.length < 2 ? "rs-row1" : ""}" style="${i ? "border-top:1px dashed var(--line,#ddd);padding-top:8px;margin-top:8px" : ""}">
     <div class="rs-2"><input class="rs-f" data-f="role" placeholder="${esc(tr("Role"))}" value="${esc(e.role)}"><input class="rs-f" data-f="org" placeholder="${esc(tr("Company"))}" value="${esc(e.org)}"></div>
     <div class="rs-2"><input class="rs-f" data-f="start" placeholder="${esc(tr("Start, e.g. 2021"))}" value="${esc(e.start)}"><input class="rs-f" data-f="end" placeholder="${esc(tr("End, or Present"))}" value="${esc(e.end)}"></div>
     <input class="rs-f" data-f="place" placeholder="${esc(tr("City (optional)"))}" value="${esc(e.place)}">
     <textarea class="rs-f" data-f="bullets" placeholder="${esc(tr("What you achieved, one per line"))}">${esc(e.bullets)}</textarea>
     <button class="rs-chip" data-act="del" data-list="exp" data-i="${i}">${tr("Remove")}</button></div>`).join("")}
     <div class="rs-row"><button class="btn ghost" data-act="add" data-list="exp">+ ${tr("Add a job")}</button></div></div>
-  <div class="rs-card"><h4>${tr("Education")}</h4>${R.edu.map((e, i) => `<div data-list="edu" data-i="${i}" style="${i ? "border-top:1px dashed var(--line,#ddd);padding-top:8px;margin-top:8px" : ""}">
+  <div class="rs-card"><h4>${tr("Education")}</h4>${R.edu.map((e, i) => `<div data-list="edu" data-i="${i}" class="${R.edu.length < 2 ? "rs-row1" : ""}" style="${i ? "border-top:1px dashed var(--line,#ddd);padding-top:8px;margin-top:8px" : ""}">
     <div class="rs-2"><input class="rs-f" data-f="degree" placeholder="${esc(tr("Degree or course"))}" value="${esc(e.degree)}"><input class="rs-f" data-f="school" placeholder="${esc(tr("School or university"))}" value="${esc(e.school)}"></div>
-    <div class="rs-2"><input class="rs-f" data-f="start" placeholder="${esc(tr("Start"))}" value="${esc(e.start)}"><input class="rs-f" data-f="end" placeholder="${esc(tr("End"))}" value="${esc(e.end)}"></div>
+    <div class="rs-2"><input class="rs-f" data-f="start" placeholder="${esc(tr("Start date"))}" value="${esc(e.start)}"><input class="rs-f" data-f="end" placeholder="${esc(tr("End date"))}" value="${esc(e.end)}"></div>
     <input class="rs-f" data-f="notes" placeholder="${esc(tr("Grade, awards (optional)"))}" value="${esc(e.notes)}">
     <button class="rs-chip" data-act="del" data-list="edu" data-i="${i}">${tr("Remove")}</button></div>`).join("")}
     <div class="rs-row"><button class="btn ghost" data-act="add" data-list="edu">+ ${tr("Add education")}</button></div></div>

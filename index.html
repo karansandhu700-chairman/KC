@@ -486,11 +486,12 @@ html[data-light] .composer .box{box-shadow:0 8px 26px rgba(40,50,80,.14)}
 .sidechips button svg{width:15px;height:15px;color:var(--muted)}
 .sidechips button:active{background:var(--hover)}
 /* voice in chat */
-#vbar{display:flex;align-items:center;gap:10px;padding:8px 14px 0;font-size:14px;color:var(--muted)}
+#vbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 14px 0;font-size:14px;color:var(--muted)}#vtxt{flex:1 1 0;min-width:0}
 #vbar .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:vpulse 1.2s var(--eMove) infinite}
 #vbar[data-st="speaking"] .dot{background:var(--ok)}#vbar[data-st="thinking"] .dot{background:var(--muted)}
-#vbar button{margin-left:auto;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
-#vbar .go{margin-left:0}
+#vbar button{margin:0;white-space:nowrap;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+/* on a phone the words get their own line, and the buttons share the next one */
+@media (max-width:640px){#vtxt{flex-basis:calc(100% - 24px)}#vbar button{flex:1 1 auto;justify-content:center}}
 @keyframes vpulse{50%{transform:scale(1.5);opacity:.5}}
 #vfull{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:var(--bg);padding:calc(var(--safeT) + 20px) 24px calc(var(--safeB) + 30px)}
 #vfull.show{display:flex}
@@ -708,7 +709,7 @@ html[data-light] #plugList,html[data-light] #memList{background:#fff}
 .composer .box>textarea{order:-1!important;flex:1 1 100%!important;padding:10px 12px 2px!important}
 #attachBtn{order:1!important}
 .composer #routeBtn{order:2!important;flex:0 1 auto!important;margin:0 0 0 auto!important;padding:8px 10px;border-radius:999px;font-size:14px;display:inline-flex;align-items:center;gap:5px;align-self:flex-end;max-width:52%;min-width:0}
-.composer #routeBtn span{font-size:14px}
+.composer #routeBtn span{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;flex-shrink:1000}
 #micBtn{order:3!important}#voiceBtn{order:4!important}#sendBtn{order:5!important}.composer .row .pill{order:6!important}
 /* drawer */
 :root{--sidebg:#0a0907}html[data-light]{--sidebg:var(--bg)}
@@ -1755,6 +1756,8 @@ function joinCut(a,b){
   const c=b.replace(/^\s+/,""); for(let k=Math.min(800,a.length,c.length);k>=12;k--) if(a.trimEnd().endsWith(c.slice(0,k).trimEnd())) return a.trimEnd()+c.slice(k);
   const lead=c.slice(0,60), tail=a.slice(-2500), i=lead.length>=30?tail.lastIndexOf(lead):-1;   /* it went back a few lines */
   return i>=0?a.slice(0,a.length-tail.length+i)+c:a+b; }
+/* a wait that ends the moment someone presses Stop */
+const nap=(ms,signal)=>new Promise(ok=>{ if(signal.aborted) return ok(); const end=()=>{ clearTimeout(t); signal.removeEventListener("abort",end); ok(); }, t=setTimeout(end,ms); signal.addEventListener("abort",end); });
 const backOnline=signal=>navigator.onLine!==false?Promise.resolve():new Promise(ok=>{ const end=()=>{ clearTimeout(t); removeEventListener("online",end); signal.removeEventListener("abort",end); ok(); }, t=setTimeout(end,20_000); addEventListener("online",end); signal.addEventListener("abort",end); });
 async function carryOn(messages,opts,got,onToken,signal,e,long){
   await new Promise(r=>setTimeout(r,long?0:400)); await backOnline(signal); if(signal.aborted) return null;
@@ -1780,7 +1783,7 @@ async function routeChat(messages, opts, onToken, signal){
     const left=list.filter(e=>(S.pcool[e.p]||0)<=Date.now()+60_000); if(!left.length) break;
     const soon=Math.min(...left.map(e=>Math.max(st(e.p,e.m).cool,S.pcool[e.p]||0)));
     let wait=Math.max(3000,Math.min(20_000,soon-Date.now()));
-    while(wait>0 && !signal.aborted){ onToken(`_Every free model is busy. Trying again in ${Math.ceil(wait/1000)} s…_`); await new Promise(r=>setTimeout(r,1000)); wait-=1000; }
+    while(wait>0 && !signal.aborted){ onToken("_"+T3("Every free model is busy. Trying again in {1} s…",Math.ceil(wait/1000))+"_"); await nap(1000,signal); wait-=1000; }
     onToken(""); if(signal.aborted) break; pfail={}; tries=0;
   }
   for(const e of list){
@@ -3586,10 +3589,11 @@ async function agentSend(txt,proj){
   if(!text){ if(!given&&inp.offsetParent) inp.focus(); return; }
   if(Object.keys(BUSY).length>=3){ toast("3 Code tasks are already running. Wait for one to finish."); return; }
   if(!given) inp.value="";
-  a.msgs.push({role:"user",content:text}); { const c=BUSY[a.id]=new AbortController(); renderAgent(); await Promise.all([siteWork(),appKit()]); delete BUSY[a.id]; if(c.signal.aborted){ renderAgent(); return; } }
+  a.msgs.push({role:"user",content:text}); { const c=BUSY[a.id]=new AbortController(); renderAgent(); await Promise.all([siteWork(),appKit()]); delete BUSY[a.id]; if(c.signal.aborted){ a.msgs.push({role:"assistant",content:T3("Stopped."),t:Date.now()}); save(); renderAgent(); return; } }
   const goal=!!a.goalNext; a.goalNext=false;
   if(!goal){ const past=a.msgs.slice(0,-1); BUSY[a.id]=new AbortController(); renderAgent(); let lg=null; try{ lg=await logoJob(text,past,!!a.site,BUSY[a.id].signal); }catch(e){} const off=BUSY[a.id].signal.aborted; delete BUSY[a.id];
-    if(lg&&!off){ a.msgs.push({role:"assistant",content:lg.say,logo:lg.logo||undefined,logoWait:lg.wait||undefined,t:Date.now()}); (a.tasks||=[]).push({id:uid(),title:text.slice(0,80),status:lg.wait?"input":"done",at:Date.now()}); save(); renderAgent(); const next=(a.queue||[]).shift(); if(next) agentSend(next,a); return; } }
+    if(off){ a.msgs.push({role:"assistant",content:T3("Stopped."),t:Date.now()}); save(); renderAgent(); return; }
+    if(lg){ a.msgs.push({role:"assistant",content:lg.say,logo:lg.logo||undefined,logoWait:lg.wait||undefined,t:Date.now()}); (a.tasks||=[]).push({id:uid(),title:text.slice(0,80),status:lg.wait?"input":"done",at:Date.now()}); save(); renderAgent(); const next=(a.queue||[]).shift(); if(next) agentSend(next,a); return; } }
   /* Websites: KC decides in code what the message asks for (build from this page, redesign, colours, undo, preview, change
      these words) and does it. The AI only supplies words. What is not about a website goes to the code agent below. */
   const T=(window.kcI18n&&window.kcI18n.t)||(x=>x), SW=window.kcSiteWork, job=goal||!SW?null:SW.plan(a,text);
@@ -3625,8 +3629,8 @@ async function agentSend(txt,proj){
       for(let att=0;!r;att++){
         try{ r=await routeChat(api,opts,t=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ ai.content=t; renderAgent(); }); },ctl.signal); }
         catch(e){ cancelAnimationFrame(raf); if(ctl.signal.aborted||e.stopped||e.limit||att>=1||!(e.trail&&e.trail.length)) throw e;
-          for(let w=30;w>0&&!ctl.signal.aborted;w--){ ai.content=T("The free models are busy. Trying again in {1} s…",w); renderAgent(); await new Promise(z=>setTimeout(z,1000)); }
-          if(ctl.signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true}); ai.content=""; } }
+          ai.waiting=true; for(let w=30;w>0&&!ctl.signal.aborted;w--){ ai.content=T("The free models are busy. Trying again in {1} s…",w); renderAgent(); await nap(1000,ctl.signal); }
+          if(ctl.signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true}); delete ai.waiting; ai.content=""; } }
       if(r.text==="[[format]]"){ cancelAnimationFrame(raf); live=null; a.msgs.splice(a.msgs.indexOf(ai),1); if(++wrongTags>2) throw new Error(T("The model could not make this change. Your files are as they were. Say it in other words, or choose another model."));
         a.msgs.push({role:"user",tool:true,content:"Tool results:\nNothing was done: that tool format does not exist here. Write the change as plain text tags: <edit path=\"index.html\"><find>exact text from the file</find><replace>new text</replace></edit>"}); renderAgent(); continue; }
       cancelAnimationFrame(raf); live=null; r.text=r.text.replace(/^\s*(?:<\/(?:ls|preview|read|write|edit|append|run|todo|search)\s*\/?>\s*)+/,""); if(a.mode!=="plan") r.text=mendTags(r.text); ai.content=r.text; ai.model=r.meta&&r.meta.model; addUse(api.reduce((n,m)=>n+m.content.length,0)+r.text.length); renderAgent();
@@ -3663,7 +3667,8 @@ async function agentSend(txt,proj){
     const last=[...a.msgs].reverse().find(m=>m.role==="assistant")?.content.replace(/<[^>]+>/g,"").trim()||"";
     task.status=ctl.signal.aborted?"stopped":(rejected||/\?\s*$/.test(last))?"input":"done";
   }catch(e){ task.status=ctl.signal.aborted||e.stopped?"stopped":"failed";
-    if(live){ const i=a.msgs.indexOf(live); if(i>=0&&(live.work||!live.content||/Trying again in|_Every free model/.test(live.content))) a.msgs.splice(i,1); }
+    if(live){ const i=a.msgs.indexOf(live); if(i>=0&&(live.work||!live.content||live.waiting||/^_[^_]*_$/.test(live.content))) a.msgs.splice(i,1); }
+    if(task.status==="stopped"&&a.msgs.at(-1)?.role==="user") a.msgs.push({role:"assistant",content:T("Stopped."),t:Date.now()});
     if(!e.stopped&&!ctl.signal.aborted){
       /* Work already done stays: say so, and let the user carry on with one word. */
       if(changed){ task.status="input"; const T=(window.kcI18n&&window.kcI18n.t)||(x=>x);
@@ -4287,13 +4292,13 @@ var homeGoal=false;
  });
 })();
 </script>
-<script src="premium-features.js?v=38"></script><script src="keychat-v28.js?v=3"></script>
+<script src="premium-features.js?v=39"></script><script src="keychat-v28.js?v=3"></script>
 <script src="native.js?v=41"></script>
 <script src="local-ai.js?v=3"></script>
 <script src="photo-edit.js?v=2"></script>
 <script src="centres.js?v=8"></script>
 <script>/* the owner's own desk: other people never download it */try{ if(localStorage.getItem("kc-owner")==="1"||location.hash==="#owner") document.write('<script src="earn.js?v=3"><\/script>'); }catch(e){}</script>
-<script src="resume.js?v=3"></script>
+<script src="resume.js?v=4"></script>
 <script src="plans.js?v=24"></script>
 <script src="two-sections.js?v=10"></script>
 <script src="phone-build.js?v=5"></script>
@@ -4322,7 +4327,7 @@ var homeGoal=false;
 <script src="kc-micro.js?v=2"></script>
 <script src="kc-polish.js?v=3"></script>
 <script src="kc-p0.js?v=2"></script>
-<script src="setup.js?v=1"></script>
+<script src="setup.js?v=2"></script>
 </body>
 </html>
 
