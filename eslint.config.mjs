@@ -62,5 +62,8 @@ export default [
   { files: ["**/*.html"], processor: pages },
   { files: ["**/*.js"], languageOptions: { sourceType: "script" } },
   { files: ["**/*.cjs"], languageOptions: { sourceType: "commonjs" } },
-  { files: ["**/*.mjs", "server/**/*.js", "relay-worker.js", "scripts/orb-entry.js"], languageOptions: { sourceType: "module" } },
+  {
+    files: ["**/*.mjs", "server/**/*.js", "relay-worker.js", "scripts/orb-entry.js", "scripts/publish/pages-worker.js"],
+    languageOptions: { sourceType: "module" },
+  },
 ];

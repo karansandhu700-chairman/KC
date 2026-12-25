@@ -38,7 +38,22 @@ function open(){
   ["do","new","agent"].forEach(x=>q.delete(x)); const rest=q.toString(); try{ history.replaceState(null,"",location.pathname+(rest?"?"+rest:"")+location.hash); }catch(_){}
   if(k==="shared") return shared();
   if(k==="chat") return fresh();
+  if(k==="movein") return moveIn();
   if(KNOWN.test(k)&&window.kcGlass&&kcGlass.start){ fresh(); kcGlass.start(k); } }
+
+/* The person comes from KC's old address (scripts/publish/moved) and brings the chats that were only on this device. That page opened this
+   window; nobody else is listened to. Chats that are here already stay as they are. */
+function moveIn(){
+  const OLD="https://karansandhu700-chairman.github.io", from=window.opener; if(!from) return;
+  const good=c=>c&&typeof c.id==="string"&&Array.isArray(c.msgs), some=(v,n)=>Array.isArray(v)?v.slice(0,n):[];
+  addEventListener("message",function on(e){
+    if(e.origin!==OLD||e.source!==from||!e.data||e.data.kc!=="chats") return; removeEventListener("message",on);
+    const list=S.agentList||(S.agentList=[]), here=new Set(S.chats.concat(list,S.agent||[]).map(x=>x&&x.id));
+    const add=(v,n)=>some(v,n).filter(x=>good(x)&&!here.has(x.id)&&here.add(x.id)), chats=add(e.data.chats,5000), work=add(e.data.projects,500);
+    S.chats.push(...chats); list.push(...work.map(a=>Object.assign(a,{gh:{}})));
+    const know=new Set(S.memory||[]); S.memory=(S.memory||[]).concat(some(e.data.memory,300).filter(x=>typeof x==="string"&&!know.has(x)).map(x=>x.slice(0,300)));
+    save(); renderAll(); from.postMessage({kc:"done"},OLD); toast("Added {1} chats. The ones you had are still here.",chats.length+work.length); });
+  from.postMessage({kc:"ready"},OLD); }
 
 window.kcLinks={open,arrive};
 /* after every script has run, and after the languages have loaded */

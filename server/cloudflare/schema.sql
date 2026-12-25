@@ -96,3 +96,5 @@ CREATE TABLE IF NOT EXISTS idem (k TEXT PRIMARY KEY, res TEXT, at INTEGER NOT NU
 CREATE TABLE IF NOT EXISTS agent_jobs (user_id TEXT NOT NULL, id TEXT NOT NULL, email TEXT NOT NULL, body TEXT NOT NULL, tz TEXT, every INTEGER NOT NULL, next_at INTEGER NOT NULL, wait_until INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, id));
 CREATE INDEX IF NOT EXISTS agent_jobs_next ON agent_jobs(next_at);
 CREATE TABLE IF NOT EXISTS agent_results (user_id TEXT NOT NULL, job TEXT NOT NULL, at INTEGER NOT NULL, ok INTEGER NOT NULL, body TEXT NOT NULL, PRIMARY KEY (user_id, job, at));
+-- addresses where a copy of KC was opened; only the address, never who (worker.js, copySeen)
+CREATE TABLE IF NOT EXISTS copies (host TEXT PRIMARY KEY, first INTEGER NOT NULL, last INTEGER NOT NULL, hits INTEGER NOT NULL DEFAULT 1, done INTEGER NOT NULL DEFAULT 0);

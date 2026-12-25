@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "a635bee8e460";
+const KC_VERSION = "45b0dece15aa";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed. */
@@ -111,10 +111,14 @@ async function answer(req, env, ctx, note) {
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/auth/github")) return githubAuth(req, env, allowed);
     if (req.method === "GET") { const off = await switchedOff(env), on = k => !!env.AI && !off.includes(k); return out({ ok: true, service: "kc-accounts", version: KC_VERSION, backupAI: on("ai"), images: on("images"), looks: on("looks"), voice: on("voice"), photos: !!env.PHOTOS, logins: await loginsOn(env) }); }
     const url = new URL(req.url), part = req.method === "POST" && SWITCHES[url.pathname];
+    /* A copy of KC on somebody else's address: it tells its address (home-lock.js), and nothing here answers it. */
+    if (req.method === "POST" && url.pathname === "/copy") return copySeen(req, env, cors);
+    if (req.method === "POST" && url.pathname === "/fresh") return freshPut(req, env, out);
+    if (origin && allowed.length && !allowed.includes(origin) && !/^\/(stripe|store)-webhook$/.test(url.pathname)) return out({ ok: false, error: "This site may not use KC." }, 403);
     if (part && (await switchedOff(env)).includes(part)) return out({ ok: false, off: true, error: "This part of KC is switched off for now. Please try again later." }, 503);
     /* Stripe webhook: raw body, not JSON, verified by signature */
     if (req.method === "POST" && url.pathname === "/stripe-webhook") {
-      return stripeWebhook(req, env, cors);
+      return stripeWebhook(req, await withPay(env), cors);
     }
     /* App Store and Google Play purchases, reported by RevenueCat */
     if (req.method === "POST" && url.pathname === "/store-webhook") {
@@ -154,7 +158,6 @@ async function answer(req, env, ctx, note) {
       return aiProxy(req, env, cors, ctx);
     }
     if (req.method !== "POST") return out({ ok: false, error: "Use POST" }, 405);
-    if (allowed.length && origin && !allowed.includes(origin)) return out({ ok: false, error: "This site may not use KC accounts." }, 403);
     let q;
     try { q = JSON.parse(await req.text() || "{}"); } catch { q = null; }
     if (!q || typeof q !== "object" || Array.isArray(q)) return out({ ok: false, error: "Bad request" }, 400);
@@ -164,7 +167,8 @@ async function answer(req, env, ctx, note) {
     for (const k of Object.keys(q)) if (q[k] !== null && typeof q[k] === "object") return out({ ok: false, error: "Bad request" }, 400);
     note.action = q.action;
     if (AUTH_ACTIONS.has(q.action)) await ipLimit(req, env);
-    const res = await idempotent(env, q.action, q, () => fn(q, env));
+    if (PAY_ACTIONS.has(q.action)) env = await withPay(env);
+    const res = await idempotent(env, q.action, q, () => fn(q, env, url.origin));
     return out(res, res.ok === false && res.error ? (res.error === SORRY ? 500 : codeFor(res.error)) : 200);
 }
 
@@ -370,6 +374,44 @@ const ACTIONS = {
     if (q.off === "github") { await env.DB.prepare("DELETE FROM kc_state WHERE k='login-github'").run(); c.github = null; }
     loginMem = null;
     return { ok: true, google: c.google || String(env.GOOGLE_CLIENT_ID || ""), github: !!c.github, state: await signedNote(env, { do: "make", o: String(q.origin || "") }, 60 * 60e3) };
+  },
+  /* Owner only: card payments. The owner types the Stripe key once in KC's own page; KC checks it, sets up everything at Stripe
+     (where payments are reported, the page where customers cancel) and keeps the key locked. It is never shown again. */
+  async stripeSetup(q, env, me) {
+    const u = await session(env, q.session); if (!isOwner(env, u.email)) throw new Error("Only the owner can do this.");
+    const old = await payConf(env, true);
+    if (q.off) {
+      if (old && old.hookId) await stripeAsk(old.key, "webhook_endpoints/" + old.hookId, null, "DELETE").catch(() => {});
+      await stateTable(env); await env.DB.prepare("DELETE FROM kc_state WHERE k='pay-stripe'").run(); payMem = null;
+    } else if (q.key !== undefined) {
+      const key = String(q.key).trim();
+      if (/^pk_/.test(key)) throw new Error("That is the publishable key. KC needs the secret one: it starts with sk_ or rk_.");
+      if (!/^(sk|rk)_(live|test)_[A-Za-z0-9]{10,240}$/.test(key)) throw new Error("That isn't a Stripe key. It starts with sk_live_ or rk_live_.");
+      const address = me + "/stripe-webhook", listen = ["checkout.session.completed", "invoice.paid", "invoice.payment_failed", "charge.refunded", "customer.subscription.deleted"];
+      /* 1. does it work, and may it sell? A payment page is opened and closed again. */
+      const page = await stripeAsk(key, "checkout/sessions", { mode: "subscription", success_url: "https://kc-app.pages.dev/", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": "500", "line_items[0][price_data][recurring][interval]": "month", "line_items[0][price_data][product_data][name]": "KC Pro Monthly", "line_items[0][quantity]": "1" });
+      await stripeAsk(key, "checkout/sessions/" + page.id + "/expire", {}).catch(() => {});
+      /* 2. where customers cancel and change their card */
+      const portal = await stripeAsk(key, "billing_portal/configurations", { "features[customer_update][enabled]": "true", "features[customer_update][allowed_updates][0]": "email", "features[invoice_history][enabled]": "true", "features[payment_method_update][enabled]": "true", "features[subscription_cancel][enabled]": "true", "features[subscription_cancel][mode]": "at_period_end", "business_profile[privacy_policy_url]": "https://kc-app.pages.dev/privacy.html", "business_profile[terms_of_service_url]": "https://kc-app.pages.dev/terms.html" });
+      /* 3. Stripe reports payments here. An older report of KC's is taken away: its secret can't be read a second time. */
+      const had = await stripeAsk(key, "webhook_endpoints?limit=100");
+      const hook = await stripeAsk(key, "webhook_endpoints", { url: address, description: "KC", "metadata[kc]": "1", ...Object.fromEntries(listen.map((e, i) => ["enabled_events[" + i + "]", e])) });
+      for (const h of had.data || []) if (h.url === address) await stripeAsk(key, "webhook_endpoints/" + h.id, null, "DELETE").catch(() => {});
+      await statePut(env, "pay-stripe", { key: await lock(env, key), hook: await lock(env, hook.secret), hookId: hook.id, portal: portal.id, live: /_live_/.test(key), at: Date.now() });
+      payMem = null;
+    }
+    const c = await payConf(env, true), key = c ? c.key : env.STRIPE_SECRET && env.STRIPE_WEBHOOK ? env.STRIPE_SECRET : "";
+    /* may the account take money yet? A key with few rights can't say, and that is no problem */
+    const a = key ? await stripeAsk(key, "account").catch(() => null) : null;
+    return { ok: true, on: !!key, live: /_live_/.test(key), here: !!c, ready: a ? !!a.charges_enabled : null, payout: a ? !!a.payouts_enabled : null };
+  },
+  /* Owner only: addresses where a copy of KC was opened. They come from the copies themselves, so look before you accuse. */
+  async copies(q, env) {
+    const u = await session(env, q.session); if (!isOwner(env, u.email)) throw new Error("Only the owner can do this.");
+    await copyTable(env);
+    if (q.drop) await env.DB.prepare("UPDATE copies SET done=1 WHERE host=?").bind(String(q.drop).slice(0, 120)).run();
+    const { results } = await env.DB.prepare("SELECT host, first, last, hits FROM copies WHERE done=0 ORDER BY last DESC LIMIT 100").all();
+    return { ok: true, copies: results };
   },
   /* Push notifications: the phone app sends its Expo push token for the signed-in account. */
   async pushRegister(q, env) {
@@ -642,7 +684,7 @@ const ACTIONS = {
     /* A customer made while testing does not exist once the live key is in: forget it and start a fresh checkout. */
     const gone = async e => { if (!/no such customer/i.test(String(e && e.message))) throw e; await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run(); sub = null; };
     if (sub?.customer && ["active", "trialing", "past_due"].includes(sub.status)) {
-      try { const j = await stripe(env, "/v1/billing_portal/sessions", new URLSearchParams({ customer: sub.customer, return_url: back })); return { ok: true, url: j.url, portal: true }; }
+      try { const j = await stripe(env, "/v1/billing_portal/sessions", new URLSearchParams({ customer: sub.customer, return_url: back, ...(env.STRIPE_PORTAL ? { configuration: env.STRIPE_PORTAL } : {}) })); return { ok: true, url: j.url, portal: true }; }
       catch (e) { await gone(e); }
     }
     const params = new URLSearchParams();
@@ -654,6 +696,7 @@ const ACTIONS = {
     params.set("line_items[0][price_data][recurring][interval]", plan);
     params.set("line_items[0][price_data][product_data][name]", "KC Pro " + (plan === "year" ? "Yearly" : "Monthly"));
     params.set("line_items[0][quantity]", "1");
+    params.set("adaptive_pricing[enabled]", "false"); /* the customer pays the price KC showed, never one converted by Stripe with 4% on top */
     params.set("client_reference_id", u.id);
     params.set("metadata[email]", u.email);
     params.set("metadata[plan]", plan);
@@ -682,6 +725,7 @@ const ACTIONS = {
     const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
     const origin = allowed.includes(String(q.origin || "")) ? String(q.origin) : (allowed[0] || "https://karansandhu700-chairman.github.io");
     const params = new URLSearchParams({ customer: sub.customer, return_url: origin.replace(/\/$/, "") + (/github\.io$/.test(origin) ? "/KC/" : "/") });
+    if (env.STRIPE_PORTAL) params.set("configuration", env.STRIPE_PORTAL);
     const j = await stripe(env, "/v1/billing_portal/sessions", params);
     return { ok: true, url: j.url };
   },
@@ -882,6 +926,41 @@ async function githubAuth(req, env, allowed) {
     }
   } catch (_) { /* an old or changed link */ }
   return go(home(note.o) + (step === "/made" ? "#kcmade=no" : "#kcin=no"));
+}
+/* Card payments switched on from KC's own owner page (action stripeSetup). Keys set in Cloudflare by hand still count first. */
+const PAY_ACTIONS = new Set(["payConfig", "checkout", "billingPortal", "deleteAccount"]);
+let payMem = null;
+async function payConf(env, now) {
+  if (payMem && !now && Date.now() - payMem.at < 60e3 && payMem.db === env.DB) return payMem.v;
+  let v = null;
+  const c = await stateGet(env, "pay-stripe");
+  if (c && c.key) try { v = { ...c, key: await unlock(env, c.key), hook: await unlock(env, c.hook) }; } catch (_) { /* the server's SECRET changed: the owner types the key again */ }
+  payMem = { at: Date.now(), v, db: env.DB }; return v;
+}
+async function withPay(env) {
+  if (env.STRIPE_SECRET && env.STRIPE_WEBHOOK) return env;
+  const c = await payConf(env);
+  return c ? Object.assign(Object.create(env), { STRIPE_SECRET: c.key, STRIPE_WEBHOOK: c.hook, STRIPE_PORTAL: c.portal }) : env;
+}
+async function stripeAsk(key, path, body, method) {
+  const r = await fetch("https://api.stripe.com/v1/" + path, { method: method || (body ? "POST" : "GET"), headers: { Authorization: "Basic " + btoa(key + ":"), ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) }, ...(body ? { body: new URLSearchParams(body).toString() } : {}), signal: AbortSignal.timeout(12000) });
+  const j = await r.json().catch(() => ({}));
+  if (r.ok) return j;
+  if (r.status === 401) throw new Error("Stripe does not know this key. Copy it again, all of it.");
+  /* Stripe's own words name the missing right or the unfinished step; they never hold the whole key */
+  throw new Error("Stripe says: " + String(j.error && j.error.message || "try again in a minute").replace(/\b(sk|rk)_\w+/g, "the key").slice(0, 300));
+}
+/* Copies of KC on other addresses (scripts/publish/home-lock.js). Only the address is kept, never who opened it. */
+async function copyTable(env) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS copies (host TEXT PRIMARY KEY, first INTEGER NOT NULL, last INTEGER NOT NULL, hits INTEGER NOT NULL DEFAULT 1, done INTEGER NOT NULL DEFAULT 0)").run(); }
+async function copySeen(req, env, cors) {
+  const end = () => new Response(null, { status: 204, headers: cors }), host = (await req.text()).slice(0, 130).trim().toLowerCase();
+  if (host.length > 120 || !/^(?=.*[a-z])[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) || allowedSites(env).some(o => host === new URL(o).hostname || host.endsWith("." + new URL(o).hostname))) return end();
+  try {
+    await ipLimit(req, env); await copyTable(env);
+    const t = Date.now(), known = await env.DB.prepare("UPDATE copies SET hits=hits+1, last=? WHERE host=? RETURNING host").bind(t, host).first();
+    if (!known && (await env.DB.prepare("SELECT COUNT(*) AS n FROM copies").first()).n < 500) await env.DB.prepare("INSERT OR IGNORE INTO copies(host,first,last) VALUES(?,?,?)").bind(host, t, t).run();
+  } catch (_) { /* never worth an error */ }
+  return end();
 }
 const isOwner = (env, e) => !!e && e === String(env.OWNER_EMAIL || "").trim().toLowerCase();
 function cleanEmail(e) {
@@ -1483,13 +1562,30 @@ async function agentWork(env, job, tz, now) {
    own server for them, never another company. Something that is not a proper list is not passed on. */
 const FRESH_URL = "https://raw.githubusercontent.com/karansandhu700-chairman/KC/fresh/fresh.json", FRESH_MAX = 120000;
 let freshKept = "", freshAt = 0;
+const freshGood = t => { try { const j = t && t.length < FRESH_MAX ? JSON.parse(t) : null; return j && j.v === 1 && Array.isArray(j.styles) && j.styles.length ? JSON.stringify(j) : ""; } catch (_) { return ""; } };
+/* The robot hands the list over itself, so this works when KC's code is private. GitHub signs who is asking (OpenID Connect): only the
+   workflow scout.yml on this repository's main branch gets in, and there is no password that could leak. */
+const ROBOT_REPOS = ["karansandhu700-chairman/KC", "karansandhu700-chairman/key-chat"], ROBOT_ISS = "https://token.actions.githubusercontent.com";
+async function robotOk(req) {
+  const t = (req.headers.get("Authorization") || "").replace(/^Bearer /, "").split("."); if (t.length !== 3) return false;
+  const part = i => JSON.parse(new TextDecoder().decode(unb64url(t[i]))), h = part(0), c = part(1), s = Date.now() / 1000;
+  if (h.alg !== "RS256" || c.iss !== ROBOT_ISS || c.aud !== "kc-accounts" || !(c.exp > s) || c.nbf > s + 60 || c.ref !== "refs/heads/main" || !ROBOT_REPOS.includes(c.repository) || !String(c.workflow_ref || "").startsWith(c.repository + "/.github/workflows/scout.yml@")) return false;
+  const k = (await (await fetch(ROBOT_ISS + "/.well-known/jwks", { signal: AbortSignal.timeout(6000) })).json()).keys.find(x => x.kid === h.kid && x.kty === "RSA"); if (!k) return false;
+  const key = await crypto.subtle.importKey("jwk", { kty: "RSA", n: k.n, e: k.e }, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  return crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, unb64url(t[2]), new TextEncoder().encode(t[0] + "." + t[1]));
+}
+async function freshPut(req, env, out) {
+  if (!await robotOk(req).catch(() => false)) return out({ ok: false, error: "Not allowed" }, 403);
+  const good = freshGood(await req.text()); if (!good) return out({ ok: false, error: "The list is not complete." }, 400);
+  await statePut(env, "fresh", good); freshKept = ""; return out({ ok: true, size: good.length });
+}
 async function freshFeed(env, ctx, cors) {
   const give = (t, age) => new Response(t, { headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=" + age } });
   if (freshKept && Date.now() - freshAt < 36e5) return give(freshKept, 3600);
+  const handed = freshGood(await stateGet(env, "fresh")); if (handed) { freshKept = handed; freshAt = Date.now(); return give(handed, 3600); }
   try {
-    const r = await fetch(FRESH_URL, { signal: AbortSignal.timeout(6000), cf: { cacheTtl: 3600, cacheEverything: true } }), t = r.ok ? await r.text() : "";
-    const j = t && t.length < FRESH_MAX ? JSON.parse(t) : null;
-    if (j && j.v === 1 && Array.isArray(j.styles) && j.styles.length) { freshKept = JSON.stringify(j); freshAt = Date.now(); return give(freshKept, 3600); }
+    const r = await fetch(FRESH_URL, { signal: AbortSignal.timeout(6000), cf: { cacheTtl: 3600, cacheEverything: true } }), good = freshGood(r.ok ? await r.text() : "");
+    if (good) { freshKept = good; freshAt = Date.now(); return give(good, 3600); }
   } catch (_) {}
   if (freshKept) return give(freshKept, 600);
   return new Response("{\"ok\":false}", { status: 404, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } });

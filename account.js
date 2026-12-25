@@ -127,7 +127,7 @@ css.textContent=`
 .kc-sw{flex:none;width:52px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.kc-sw i{display:block;width:48px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background-color .15s}.kc-sw i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:var(--text)}
 .kc-sw[aria-checked=true] i{background:#cda650}.kc-sw[aria-checked=true] i:after{inset-inline-start:23px;background:#14110a}
 .kc-way{max-width:560px;padding:16px 0 20px;border-bottom:1px solid var(--line)}.kc-way:last-child{border:0}.kc-way h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;font-size:18px}.kc-way h3 small{font-size:14px;font-weight:500;color:var(--muted)}.kc-way h3 small.on{color:var(--accent)}
-.kc-way p,.kc-way ol{margin:0 0 12px;font-size:14px;line-height:1.5}.kc-way ol{padding-inline-start:20px}.kc-way li{margin:0 0 6px}.kc-way code{font-size:12px;word-break:break-all}.kc-way .field{width:100%;box-sizing:border-box;margin:0 0 10px}
+.kc-way p,.kc-way ol{margin:0 0 12px;font-size:14px;line-height:1.5}.kc-way ol{padding-inline-start:20px}.kc-way li{margin:0 0 6px}.kc-way code{font-size:12px;word-break:break-all}.kc-way .field{width:100%;box-sizing:border-box;margin:0 0 10px}.kc-way label{display:block;font-size:14px;margin:0 0 6px}.kc-lead{max-width:560px;font-size:15px;line-height:1.5;color:var(--muted)}
 .kc-sk{display:grid;gap:10px;padding:6px 0}
 .kc-sk div{height:34px;border-radius:12px;background:linear-gradient(90deg,var(--raise2,rgba(127,127,127,.12)) 25%,rgba(127,127,127,.22) 50%,var(--raise2,rgba(127,127,127,.12)) 75%);background-size:300% 100%;animation:kcSk 1.3s ease-in-out infinite}
 .kc-sk div:first-child{width:45%;height:26px}
@@ -343,7 +343,7 @@ function openAccount(){
   passRows(q("#kcKeys",s)); twoRows(q("#kcTwo",s));
   if(A.owner){ /* the menu shows only Chat things, so the owner's own screens open from here */
     const own=document.createElement("div"); own.className="row"; own.id="kcOwner";
-    [[tr("Payments"),()=>openPayments("pending")],[tr("Customers"),openCustomers],[tr("App errors"),()=>openErrors("open")],[tr("Sign-in buttons"),openLogins],[tr("Parts of KC"),openParts]].concat([[tr("Earn (owner only)"),openEarn]])
+    [[tr("Payments"),()=>openPayments("pending")],[tr("Card payments"),openCards],[tr("Customers"),openCustomers],[tr("App errors"),()=>openErrors("open")],[tr("Sign-in buttons"),openLogins],[tr("Parts of KC"),openParts],[tr("Copies of KC"),openCopies]].concat([[tr("Earn (owner only)"),openEarn]])
       .forEach(([t,f])=>{ const b=document.createElement("button"); b.type="button"; b.className="btn ghost"; b.textContent=t; b.onclick=()=>{ s.classList.remove("show"); f(); }; own.append(b); });
     q(".bd",s).append(own);
   }
@@ -412,6 +412,43 @@ async function openLogins(){
     act("[data-git]",async()=>{ const f=document.createElement("form"), i=document.createElement("input"), at=location.origin+location.pathname.replace(/[^/]*$/,""); f.method="post"; f.action="https://github.com/settings/apps/new?state="+encodeURIComponent(j.state); i.type="hidden"; i.name="manifest";
       i.value=JSON.stringify({name:"KC AI chat app",url:at,description:"Sign in to KC with GitHub. KC reads your confirmed email and your name, nothing else.",hook_attributes:{url:CFG.url+"/auth/github/hook",active:false},redirect_url:CFG.url+"/auth/github/made",callback_urls:[CFG.url+"/auth/github/done"],public:true,default_permissions:{emails:"read"},default_events:[]});
       f.append(i); document.body.append(f); f.submit(); }); };
+  try{ draw(await ask()); }catch(e){ bd.innerHTML=`<p>${esc(e.message)}</p>`; }
+}
+/* Owner: card payments. One key, typed here once; the server sets up the rest at Stripe, locks the key and never shows it again. */
+async function openCards(){
+  const s=sheetEl("kcCards",tr("Card payments")), bd=q(".bd",s), at='<b data-noi18n>dashboard.stripe.com/apikeys</b>'; bd.innerHTML=SKEL(); s.classList.add("show");
+  const ask=o=>call("stripeSetup",Object.assign({session:A.session},o||{}));
+  const draw=j=>{ const how=!j.on?"":!j.live?tr("This is a test key: only you can try it, with Stripe's test card. No real money moves."):j.ready===false?tr("Stripe can't take money for you yet. Finish the form about you and your bank at {1}.",'<b data-noi18n>dashboard.stripe.com</b>'):j.payout===false?tr("Customers can pay. To send the money to your bank, Stripe still needs something from you: look at {1}.",'<b data-noi18n>dashboard.stripe.com</b>'):tr("Everything works. Customers can pay by card, Apple Pay and Google Pay.");
+    bd.innerHTML=`<section class="kc-way"><h3><span>${tr("Card, Apple Pay, Google Pay")}</span><small class="${j.on&&j.live&&j.ready!==false?"on":""}">${j.on?(j.live?tr("On"):tr("Test")):tr("Off")}</small></h3>${how?`<p>${how}</p>`:`<p>${tr("Opening a Stripe account costs nothing. Stripe keeps a small part of each payment.")}</p>`}
+      ${j.on&&j.live&&j.ready!==false?"":`<ol><li>${tr("Open {1} and sign in.",at)}</li><li>${tr("Finish the form about you and your bank, if Stripe asks for it.")}</li><li>${tr("Leave test mode (the sandbox). Then copy the secret key: it starts with {1}.",'<b data-noi18n>sk_live_</b>')}</li><li>${tr("Paste it here. KC does the rest, locks the key away and never shows it again.")}</li></ol>
+      <label for="kcSk">${tr("Secret key")}</label><input class="field" id="kcSk" type="password" autocomplete="off" spellcheck="false" placeholder="sk_live_…"><button type="button" class="btn" data-on>${tr("Switch on card payments")}</button>`}
+      ${j.here?`<button type="button" class="btn ghost" data-off>${tr("Switch off")}</button>`:""}</section>`;
+    const act=(sel,fn)=>{ const b=q(sel,bd); if(b) b.onclick=async()=>{ b.disabled=true; const was=b.textContent; b.textContent=tr("One moment…"); try{ await fn(); }catch(e){ say(e.message); b.disabled=false; b.textContent=was; } }; };
+    act("[data-on]",async()=>{ const f=q("#kcSk",bd), v=f.value.trim(); if(!v){ f.focus(); throw new Error(tr("Paste the secret key first.")); } const r=await ask({key:v}); f.value=""; draw(r); say(tr("Card payments are on.")); });
+    act("[data-off]",async()=>draw(await ask({off:true}))); };
+  try{ draw(await ask()); }catch(e){ bd.innerHTML=`<p>${esc(e.message)}</p>`; }
+}
+/* Owner: addresses where a copy of KC was opened (scripts/publish/home-lock.js), with a letter for the company that hosts it. */
+async function openCopies(){
+  const s=sheetEl("kcCopies",tr("Copies of KC")), bd=q(".bd",s); bd.innerHTML=SKEL(); s.classList.add("show");
+  const ask=o=>call("copies",Object.assign({session:A.session},o||{})), day=t=>new Date(t).toLocaleDateString(document.documentElement.lang||undefined,{day:"numeric",month:"long",year:"numeric"});
+  const letter=h=>`Subject: Copyright infringement notice, ${h}
+
+I am the owner of the copyright in the software, texts and design of KC (https://kc-app.pages.dev/).
+
+This address publishes a copy of it without my permission: https://${h}/
+Please remove it, or disable access to it.
+
+I have a good faith belief that this use is not authorised by the copyright owner, its agent or the law. The information in this notice is accurate and, under penalty of perjury, I am the owner of the copyright described above.
+
+Name and signature: ${A.name||""}
+Email: ${A.email}
+Date: ${new Date().toISOString().slice(0,10)}`;
+  const draw=j=>{ bd.innerHTML=j.copies.length?`<p class="kc-lead">${tr("Look at the address first: is it really KC? Then send the letter to the company that hosts it.")}</p>`+j.copies.map(c=>`<section class="kc-way"><h3><span data-noi18n>${esc(c.host)}</span><small>${tr("Opened {1} times, last on {2}",c.hits,day(c.last))}</small></h3><div class="row"><button type="button" class="btn" data-letter="${esc(c.host)}">${tr("Copy the letter")}</button><button type="button" class="btn ghost" data-drop="${esc(c.host)}">${tr("Done")}</button></div></section>`).join("")
+      :`<p class="kc-lead">${tr("No copy has been seen. If someone puts KC on another address, visitors there see a message and a button to the real KC, and the address appears here.")}</p>`; };
+  bd.onclick=async e=>{ const b=e.target.closest("[data-letter],[data-drop]"); if(!b) return;
+    if(b.dataset.letter){ try{ await navigator.clipboard.writeText(letter(b.dataset.letter)); say(tr("Copied")); }catch(_){ say(tr("Couldn't copy")); } return; }
+    b.disabled=true; try{ draw(await ask({drop:b.dataset.drop})); }catch(err){ say(err.message); b.disabled=false; } };
   try{ draw(await ask()); }catch(e){ bd.innerHTML=`<p>${esc(e.message)}</p>`; }
 }
 /* The server sends owner lists 100 at a time */
@@ -580,5 +617,5 @@ function start(){
 }
 backFrom(); fromLink(); gate(); loaded(start);
 
-window.kcAccount={on:true, user:()=>A, open:openAccount, customers:openCustomers, errors:openErrors, payments:openPayments, logins:openLogins, context:context, finish:done};
+window.kcAccount={on:true, user:()=>A, open:openAccount, customers:openCustomers, errors:openErrors, payments:openPayments, cards:openCards, copies:openCopies, logins:openLogins, context:context, finish:done};
 })();

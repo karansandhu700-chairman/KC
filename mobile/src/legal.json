@@ -31,6 +31,10 @@
         "When KC searches the web for you, only the search words are sent, to Groq's browser search or to free sources: GDELT (news), Wikipedia and Open-Meteo (weather)."
       ],
       [
+        "KC agent",
+        "KC agent works on your phone or computer, and the short rules it learns are kept there too; you can read and delete each one. Its questions to the AI are handled like your chat messages. To add things up it runs small sums on your device. Only if you switch on \"Also when KC is closed\" for a repeated job, KC's server keeps that job: the goal, the rules that fit it, what KC remembers about you, your time zone and the time it should run, until you delete the job or your account. It opens the web pages you name in the goal, asks the AI on KC's own server (Cloudflare Workers AI), and keeps the result for 14 days so your app can collect it. These words are stored locked. KC agent never sends, pays or deletes anything for you."
+      ],
+      [
         "Photos in the phone app",
         "When you take or pick a photo in the KC phone app while signed in, a copy is stored in KC's photo storage, linked to your account, so it can be shown in your chat. It is deleted when you delete your account."
       ],
@@ -107,6 +111,10 @@
       [
         "Your content",
         "What you write and make with KC is yours. You give KC only the permission it needs to run the service, such as sending your message to an AI model to answer it."
+      ],
+      [
+        "KC belongs to its maker",
+        "KC's name, code, texts and design are the property of Karandeep Singh Sandhu and are protected by copyright. You may use KC as it is offered. You may not copy it, put it on another website or in another app, sell it, remove its copyright notices, or use its code or design to make a product that competes with it, without written permission. What you make with KC is yours. The free software parts inside KC keep their own licences, which are listed under Licences and thanks."
       ],
       [
         "Plans and payments",

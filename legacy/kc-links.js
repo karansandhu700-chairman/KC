@@ -36,13 +36,13 @@
     const go2 = (words) => () => {
       inp.value = "";
       window.send(words + (text ? "\n\n" + text : ""));
-    }, S = window.kcCards && kcCards.START || {}, lang = window.kcI18n && kcI18n.langs[kcI18n.lang] || "English";
+    }, S2 = window.kcCards && kcCards.START || {}, lang = window.kcI18n && kcI18n.langs[kcI18n.lang] || "English";
     const items = [
       { head: true, label: T("What should KC do with this?") },
-      { label: T("Is this a scam?"), art: ["pink", "payphone"], fn: go2(T(S.check)) },
-      { label: T("Explain it and tell me what to do"), art: ["coral", "clipboard"], fn: go2(T(S.letter)) }
+      { label: T("Is this a scam?"), art: ["pink", "payphone"], fn: go2(T(S2.check)) },
+      { label: T("Explain it and tell me what to do"), art: ["coral", "clipboard"], fn: go2(T(S2.letter)) }
     ];
-    if (files.length) items.push({ label: T("Fill in a form"), art: ["blue", "file"], fn: go2(T(S.form)) });
+    if (files.length) items.push({ label: T("Fill in a form"), art: ["blue", "file"], fn: go2(T(S2.form)) });
     items.push(
       { label: T("Translate it"), sub: lang, art: ["green", "postcards"], fn: go2(T("Translate this into {1}:", lang)) },
       { label: T("Write a reply"), art: ["sun", "megaphone"], fn: go2(T("Write a short, polite reply to this:")) },
@@ -73,10 +73,31 @@
     }
     if (k === "shared") return shared();
     if (k === "chat") return fresh();
+    if (k === "movein") return moveIn();
     if (KNOWN.test(k) && window.kcGlass && kcGlass.start) {
       fresh();
       kcGlass.start(k);
     }
+  }
+  function moveIn() {
+    const OLD = "https://karansandhu700-chairman.github.io", from = window.opener;
+    if (!from) return;
+    const good = (c) => c && typeof c.id === "string" && Array.isArray(c.msgs), some = (v, n) => Array.isArray(v) ? v.slice(0, n) : [];
+    addEventListener("message", function on(e) {
+      if (e.origin !== OLD || e.source !== from || !e.data || e.data.kc !== "chats") return;
+      removeEventListener("message", on);
+      const list = S.agentList || (S.agentList = []), here = new Set(S.chats.concat(list, S.agent || []).map((x) => x && x.id));
+      const add = (v, n) => some(v, n).filter((x) => good(x) && !here.has(x.id) && here.add(x.id)), chats = add(e.data.chats, 5e3), work = add(e.data.projects, 500);
+      S.chats.push(...chats);
+      list.push(...work.map((a) => Object.assign(a, { gh: {} })));
+      const know = new Set(S.memory || []);
+      S.memory = (S.memory || []).concat(some(e.data.memory, 300).filter((x) => typeof x === "string" && !know.has(x)).map((x) => x.slice(0, 300)));
+      save();
+      renderAll();
+      from.postMessage({ kc: "done" }, OLD);
+      toast("Added {1} chats. The ones you had are still here.", chats.length + work.length);
+    });
+    from.postMessage({ kc: "ready" }, OLD);
   }
   window.kcLinks = { open, arrive };
   const go = () => setTimeout(open, 60);
