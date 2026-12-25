@@ -120,7 +120,7 @@ const DO={quiz:drawQuiz,cards:drawCards,mindmap:drawMap,deadline:drawDate,form:d
 /* videos live in their own file, loaded when the first one is seen. Until then, or without it, the words are here to read */
 let filmFile=null; function drawFilm(d,box,st){ if(window.kcFilm) return kcFilm.draw(d,box,st,{T,E}); const L=(Array.isArray(d.scenes)?d.scenes:[]).filter(s=>s&&s.say); if(L.length<2) return false;
   box.innerHTML=`<h4><span dir="auto">${E(S(d.title,120)||T("Video"))}</span></h4><div class="kcc-talk" tabindex="0">${L.map(s=>`<p dir="auto"><b>${E(S(s.head,90))}</b> ${E(S(s.say,700))}</p>`).join("")}</div>`;
-  (filmFile||(filmFile=new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="kc-film.js?v=1"; s.onload=ok; s.onerror=no; document.head.appendChild(s); }))).then(()=>{ if(box.isConnected&&window.kcFilm) kcFilm.draw(d,box,st,{T,E}); }).catch(()=>{ filmFile=null; }); return true; }
+  (filmFile||(filmFile=loadScript("kc-film.js?v=1"))).then(()=>{ if(box.isConnected&&window.kcFilm) kcFilm.draw(d,box,st,{T,E}); }).catch(()=>{ filmFile=null; }); return true; }
 /* Small models cut JSON off or leave a comma too many: mend it if that is all */
 function loose(s){ s=String(s||"").trim(); const tries=[s,s.replace(/[“”]/g,'"').replace(/,\s*([\]}])/g,"$1")];
   const open=[]; let str=false, esc=false, cut=0; for(let i=0;i<s.length;i++){ const c=s[i]; if(esc){ esc=false; continue; } if(c==="\\"){ esc=true; continue; } if(c==='"'){ str=!str; continue; } if(str) continue; if(c==="{"||c==="[") open.push(c==="{"?"}":"]"); else if(c==="}"||c==="]"){ open.pop(); if(c==="}"&&open.length===2) cut=i+1; } }

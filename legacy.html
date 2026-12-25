@@ -5255,7 +5255,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 </style>
 <link rel="stylesheet" href="keychat-v28.css?v=2">
 <link rel="stylesheet" href="native.css?v=39">
-<link rel="stylesheet" href="kc-glass.css?v=30">
+<link rel="stylesheet" href="kc-glass.css?v=31">
 <link rel="stylesheet" href="kc-design.css?v=4">
 <style>.kc-premium-tools {
   display: none !important;
@@ -5580,7 +5580,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <div class="ahd"><button class="gbtn" id="aMenuBtn" aria-label="Back to KC"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h9"/></svg></button><button class="atitle" id="aTitleBtn">Code <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button class="gbtn" id="aSearchBtn" aria-label="Search Code chats"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
     <label class="search hidden" id="aSearchBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="aQ" placeholder="Search Code chats" autocomplete="off"></label>
     <div id="aHist"></div>
-    <div class="apill"><button class="round" id="aHPlus" aria-label="Choose mode"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="aHIn" rows="1" placeholder="What should we build?"></textarea><button class="round amic" data-for="aHIn" aria-label="Dictate"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="asend" id="aHGo" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+    <div class="apill"><button class="round" id="aHPlus" aria-label="Choose mode"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="aHIn" rows="1" placeholder="Message KC"></textarea><button class="round amic" data-for="aHIn" aria-label="Dictate"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="asend" id="aHGo" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
   </div>
   <div class="ahd achd"><button class="gbtn" id="aBackBtn" aria-label="All Code chats"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="actitle"><b id="aCTitle">New task</b><small id="aCSub"></small></div><div class="apair"><button id="aNewBtn" aria-label="New Code chat"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button id="aMoreBtn" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button></div></div>
     <div class="hd agentHd"><div class="agentHeading"><b>Code</b><small>Plan, build, inspect files, preview and deploy from one project surface.</small></div>
@@ -7897,7 +7897,7 @@ async function suggestFollowUps(text, c) {
   var _a2;
   try {
     const T = window.kcI18n && window.kcI18n.t || ((x) => x), asked = c.msgs.filter((m) => m.role === "user").slice(-1).map((m) => m.content || "").join(""), kind = window.kcCards && kcCards.wants(asked);
-    if (/```(quiz|cards|mindmap|form|podcast)/.test(text) || /```deadline/.test(text) && kind !== "letter") return;
+    if (/```(quiz|cards|mindmap|form|podcast|film)/.test(text) || /```deadline/.test(text) && kind !== "letter") return;
     const suggestions = [];
     if (kind === "check") suggestions.push("What do I do if I already paid?", "How do I report it?");
     else if (kind === "letter") suggestions.push(.../```deadline/.test(text) ? [] : ["Write my reply to this letter"], "Help me fill in this form", "Explain it more simply");
@@ -7905,7 +7905,7 @@ async function suggestFollowUps(text, c) {
       if (/```/.test(text)) suggestions.push("Can you explain this code step by step?");
       if (text.length > 400) suggestions.push("Summarise this in 3 bullet points");
       if (c.study || text.length > 900) suggestions.push("Quiz me on this");
-      if (text.length > 900 && !/```/.test(text) && window.speechSynthesis) suggestions.push("Turn this into a podcast");
+      if (text.length > 900 && !/```/.test(text)) suggestions.push(c.msgs.length % 4 === 2 && window.speechSynthesis ? "Turn this into a podcast" : "Turn this into a video");
       if (suggestions.length < 3) suggestions.push("Go deeper on this topic");
       if (suggestions.length < 3) suggestions.push("Give me a practical example");
     }
@@ -13038,7 +13038,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/live-preview.js?v=6"></script>
 <script src="legacy/kc-browser.js?v=10"></script>
 <script src="legacy/open-routes.js?v=2"></script>
-<script src="legacy/projects.js?v=8"></script>
+<script src="legacy/projects.js?v=9"></script>
 <script src="legacy/deep-research.js?v=6"></script>
 <script src="legacy/charts.js?v=4"></script>
 <script src="legacy/study.js?v=2"></script>

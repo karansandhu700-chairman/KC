@@ -227,7 +227,7 @@
       let block = "";
       if (m.error && m.fix === "puter") block = `<div class="fixit kc-puter"><p>${esc(tr("Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy."))}</p><button class="btn" data-kcputer="chat" type="button">${esc(tr("Continue for free"))}</button></div>`;
       else if (m.image && !m.noEdit && m.meta && m.meta.p === "ovh" && !signedIn()) block = `<button class="btn kc-puter-edit" data-kcputer="image" type="button">${esc(tr("Sharper image, free"))}</button>`;
-      else if (m.needVideo) block = `<button class="btn kc-puter-edit" data-kcputer="video" type="button">${esc(tr("Make video for free"))}</button>`;
+      else if (m.needVideo) block = `<button class="btn kc-puter-edit" data-kcputer="video" type="button">${esc(tr("Make video for free"))}</button><button class="btn ghost" data-kcfilm type="button" style="margin:10px 0 2px">${esc(tr("Make an explainer video instead"))}</button>`;
       else if (m.noEdit && /Puter/.test(m.content || "")) block = `<button class="btn kc-puter-edit" data-kcputer="edit" type="button">${esc(tr("Edit for free"))}</button>`;
       if (block) {
         if (m.error || m.noEdit || m.needVideo) load().catch(() => {

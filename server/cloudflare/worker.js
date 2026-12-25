@@ -39,7 +39,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "a0f35693ddf8";
+const KC_VERSION = "1ba655afb73f";
 export default {
   /* once a day (wrangler.toml): are KC's AI models still there, and is there a newer one that passes the exam? */
   async scheduled(ev, env, ctx) { ctx.waitUntil(upkeep(env)); },
@@ -1429,7 +1429,7 @@ const LOOKS = {
   comic: "Turn this photo into a comic book drawing: bold black ink lines, halftone dots, bright flat colours, no speech bubbles and no words.",
   globe: "Turn this photo into one snow globe: the subject stands or sits as a single figure that fills most of a glass ball on a wooden base, snow falling inside, warm window light behind it.",
   paint: "Turn this photo into a loose watercolour painting on rough white paper, with visible brush strokes and soft running colours.",
-  knit: "Turn this photo into a photo of one knitted wool doll of the subject: every part is knitted, stitches clearly visible, button eyes, on a wooden shelf.",
+  knit: "Turn this photo into a photo of one hand-knitted wool toy in the shape of the subject, in the same pose: stitches clearly visible, button eyes, on a wooden shelf. A person wears the clothes of the photo, knitted. A pet sits or stands on four paws and its whole body is knitted fur in its own colours, with nothing on it but its collar or scarf.",
   pixel: "Turn this photo into 16-bit pixel art: crisp square pixels, a small set of colours, like an old video game.",
   card: "Turn this photo into a New Year greeting card made of layered cut paper: the subject in the middle, paper fireworks behind it, and only the number YEAR in gold paper at the top."
 };

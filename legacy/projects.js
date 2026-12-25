@@ -160,7 +160,7 @@ This chat is inside the user's project "` + p.name + '".';
     <label>${tr("Chats")}</label>
     <ul class="cl">${cs.length ? cs.map((c) => `<li data-chat="${c.id}"><span>${E(c.title || tr("Chat"))}</span></li>`).join("") : `<li style="cursor:default"><span style="color:var(--muted)">${tr("No chats yet")}</span></li>`}</ul>
     <div class="row" style="margin-top:24px"><button class="btn2 danger" data-a="del">${tr("Delete project")}</button></div>
-    <p class="hint">${tr("Deleting a project keeps its chats; they move to Unfiled.")}</p>`;
+    <p class="hint">${tr("Deleting a project keeps its chats. You find them in your chat list.")}</p>`;
   }
   async function onFiles(e) {
     const p = byId(openId);
@@ -258,7 +258,7 @@ This chat is inside the user's project "` + p.name + '".';
       }
       home();
       (window.kcUndoToast || function() {
-      })(tr("Project deleted. Its chats moved to Unfiled."), () => {
+      })(tr("Project deleted. Its chats are still in your chat list."), () => {
         st().projects = prev;
         for (const [c, name] of moved) {
           c.projectId = p.id;
