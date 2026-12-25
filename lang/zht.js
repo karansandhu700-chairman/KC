@@ -1352,6 +1352,13 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "Podcast":"播客",
 "Turn this into a podcast":"把這個做成播客",
 "This device has no voice for this language. You can read it here.":"這臺裝置沒有這種語言的語音，你可以在這裡閱讀。",
-"{1} min":"{1} 分鐘"
+"{1} min":"{1} 分鐘",
+"What should KC do with this?":"要 KC 用它做什麼？",
+"Explain it and tell me what to do":"解釋內容並告訴我該怎麼做",
+"Translate it":"翻譯",
+"Translate this into {1}:":"把這個翻譯成{1}：",
+"Write a reply":"寫回復",
+"Write a short, polite reply to this:":"為它寫一個簡短禮貌的回覆：",
+"This PDF is a scan. KC reads the first {1} pages of it.":"這個 PDF 是掃描件，KC 會讀取前 {1} 頁。"
 };
 if(window.kcI18n)kcI18n.ready("zht");

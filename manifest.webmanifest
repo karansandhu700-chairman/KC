@@ -1,40 +1,103 @@
 {
+  "id": "./",
   "name": "KC — AI chat and code",
   "short_name": "KC",
-  "description": "Free AI assistant with 40+ models, 15 agents, file creation, image generation, voice chat, and web search. Your chats stay on your device.",
+  "description": "An AI assistant for everyday life: ask anything, check a message for scams, understand a letter, fill in a form, make documents, pictures and websites. In 76 languages.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0f1115",
   "theme_color": "#0f1115",
-  "categories": ["productivity", "utilities", "business"],
+  "categories": [
+    "productivity",
+    "education",
+    "utilities"
+  ],
   "lang": "en",
   "dir": "auto",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "screenshots": [],
   "shortcuts": [
     {
-      "name": "New Chat",
-      "url": "./?new",
-      "description": "Start a new conversation"
+      "name": "New chat",
+      "url": "./?do=chat",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
-      "name": "Workspace",
-      "url": "./?agent",
-      "description": "Open the AI workspace"
+      "name": "Is this a scam?",
+      "url": "./?do=check",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Explain a letter",
+      "url": "./?do=letter",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Build a website",
+      "url": "./?do=site",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
-  ]
+  ],
+  "share_target": {
+    "action": "share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "image/*",
+            "application/pdf",
+            ".pdf",
+            "text/plain"
+          ]
+        }
+      ]
+    }
+  }
 }

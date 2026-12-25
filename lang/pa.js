@@ -1326,6 +1326,13 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Podcast":"ਪੌਡਕਾਸਟ",
 "Turn this into a podcast":"ਇਸਨੂੰ ਪੌਡਕਾਸਟ ਵਿੱਚ ਬਦਲ ਦਿਓ",
 "This device has no voice for this language. You can read it here.":"ਇਸ ਡਿਵਾਈਸ ਵਿੱਚ ਇਸ ਭਾਸ਼ਾ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ। ਤੁਸੀਂ ਇਸਨੂੰ ਇੱਥੇ ਪੜ੍ਹ ਸਕਦੇ ਹੋ।",
-"{1} min":"{1} ਮਿੰਟ"
+"{1} min":"{1} ਮਿੰਟ",
+"What should KC do with this?":"KC ਇਸ ਦਾ ਕੀ ਕਰੇ?",
+"Explain it and tell me what to do":"ਸਮਝਾਓ ਅਤੇ ਦੱਸੋ ਕਿ ਕੀ ਕਰਨਾ ਹੈ",
+"Translate it":"ਅਨੁਵਾਦ ਕਰੋ",
+"Translate this into {1}:":"ਇਸ ਦਾ ਅਨੁਵਾਦ {1} ਵਿੱਚ ਕਰੋ:",
+"Write a reply":"ਜਵਾਬ ਲਿਖੋ",
+"Write a short, polite reply to this:":"ਇਸ ਦਾ ਛੋਟਾ ਤੇ ਨਿਮਰ ਜਵਾਬ ਲਿਖੋ:",
+"This PDF is a scan. KC reads the first {1} pages of it.":"ਇਹ PDF ਸਕੈਨ ਹੈ। KC ਇਸ ਦੇ ਪਹਿਲੇ {1} ਪੰਨੇ ਪੜ੍ਹਦਾ ਹੈ।"
 };
 if(window.kcI18n)kcI18n.ready("pa");

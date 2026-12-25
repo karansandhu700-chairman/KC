@@ -408,7 +408,7 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Report this answer":"Пожаловаться на ответ",
 "Harmful or offensive":"Вредный или оскорбительный",
 "Wrong or misleading":"Неверный или вводит в заблуждение",
-"Something else":"Другое",
+"Something else":"Что-то другое",
 "Only this answer is sent to KC, not the rest of your chat.":"В KC отправится только этот ответ, а не весь чат.",
 "Send report":"Отправить жалобу",
 "Cancel":"Отмена",
@@ -1352,6 +1352,13 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Podcast":"Подкаст",
 "Turn this into a podcast":"Преврати это в подкаст",
 "This device has no voice for this language. You can read it here.":"На этом устройстве нет голоса для этого языка. Можно прочитать здесь.",
-"{1} min":"{1} мин"
+"{1} min":"{1} мин",
+"What should KC do with this?":"Что KC сделать с этим?",
+"Explain it and tell me what to do":"Объясни и скажи, что мне делать",
+"Translate it":"Перевести",
+"Translate this into {1}:":"Переведи это на {1}:",
+"Write a reply":"Написать ответ",
+"Write a short, polite reply to this:":"Напиши короткий вежливый ответ на это:",
+"This PDF is a scan. KC reads the first {1} pages of it.":"Этот PDF — скан. KC читает первые страницы: {1}."
 };
 if(window.kcI18n)kcI18n.ready("ru");

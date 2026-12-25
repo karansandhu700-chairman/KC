@@ -127,5 +127,5 @@ document.addEventListener("click",e=>{ const h=e.target.closest&&e.target.closes
 
 boot();
 plainWords();
-window.kcGlass={pass,plain};
+window.kcGlass={pass,plain,start:startQuick};
 })();

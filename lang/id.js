@@ -408,7 +408,7 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Report this answer":"Laporkan jawaban ini",
 "Harmful or offensive":"Berbahaya atau menyinggung",
 "Wrong or misleading":"Salah atau menyesatkan",
-"Something else":"Lainnya",
+"Something else":"Hal lain",
 "Only this answer is sent to KC, not the rest of your chat.":"Hanya jawaban ini yang dikirim ke KC, bukan seluruh chat Anda.",
 "Send report":"Kirim laporan",
 "Cancel":"Batal",
@@ -1352,6 +1352,13 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Podcast":"Podcast",
 "Turn this into a podcast":"Ubah ini menjadi podcast",
 "This device has no voice for this language. You can read it here.":"Perangkat ini tidak punya suara untuk bahasa ini. Anda bisa membacanya di sini.",
-"{1} min":"{1} mnt"
+"{1} min":"{1} mnt",
+"What should KC do with this?":"Apa yang harus KC lakukan dengan ini?",
+"Explain it and tell me what to do":"Jelaskan dan beri tahu apa yang harus saya lakukan",
+"Translate it":"Terjemahkan",
+"Translate this into {1}:":"Terjemahkan ini ke {1}:",
+"Write a reply":"Tulis balasan",
+"Write a short, polite reply to this:":"Tulis balasan singkat dan sopan untuk ini:",
+"This PDF is a scan. KC reads the first {1} pages of it.":"PDF ini hasil pindaian. KC membaca {1} halaman pertama."
 };
 if(window.kcI18n)kcI18n.ready("id");

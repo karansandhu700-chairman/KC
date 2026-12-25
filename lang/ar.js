@@ -546,7 +546,7 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Report this answer":"الإبلاغ عن هذه الإجابة",
 "Harmful or offensive":"ضارة أو مسيئة",
 "Wrong or misleading":"خاطئة أو مضللة",
-"Something else":"سبب آخر",
+"Something else":"شيء آخر",
 "Only this answer is sent to KC, not the rest of your chat.":"تُرسل هذه الإجابة فقط إلى KC، وليس بقية محادثتك.",
 "Send report":"إرسال البلاغ",
 "Cancel":"إلغاء",
@@ -1417,6 +1417,13 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Podcast":"بودكاست",
 "Turn this into a podcast":"حوّل هذا إلى بودكاست",
 "This device has no voice for this language. You can read it here.":"لا يوجد في هذا الجهاز صوت لهذه اللغة. يمكنك قراءته هنا.",
-"{1} min":"{1} د"
+"{1} min":"{1} د",
+"What should KC do with this?":"ماذا يفعل KC بهذا؟",
+"Explain it and tell me what to do":"اشرحه وأخبرني ماذا أفعل",
+"Translate it":"ترجمته",
+"Translate this into {1}:":"ترجم هذا إلى {1}:",
+"Write a reply":"كتابة رد",
+"Write a short, polite reply to this:":"اكتب ردًا قصيرًا ومهذبًا على هذا:",
+"This PDF is a scan. KC reads the first {1} pages of it.":"هذا الملف ممسوح ضوئيًا. يقرأ KC أول {1} صفحات منه."
 };
 if(window.kcI18n)kcI18n.ready("ar");

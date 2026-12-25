@@ -2585,6 +2585,13 @@ async function pdfText(file){
   for(let p=1;p<=pdf.numPages&&out.length<120000;p++){ const tc=await (await pdf.getPage(p)).getTextContent(); out+=`\n--- page ${p} ---\n`+tc.items.map(i=>i.str).join(" "); }
   return out;
 }
+/* A scanned PDF holds pictures, not text: its first pages go along as photos, so KC can read them (KC's server takes four) */
+async function pdfPages(file){
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise, pages=[], most=Math.max(1,4-pendingAtt.filter(a=>a.kind==="img").length);
+  for(let p=1;p<=Math.min(most,pdf.numPages);p++){ const page=await pdf.getPage(p), v=page.getViewport({scale:1}), view=page.getViewport({scale:1500/Math.max(v.width,v.height)}), c=document.createElement("canvas"); c.width=Math.round(view.width); c.height=Math.round(view.height);
+    await page.render({canvasContext:c.getContext("2d"),viewport:view}).promise; pages.push(c.toDataURL("image/jpeg",.82)); c.width=c.height=0; }
+  return {pages,all:pdf.numPages};
+}
 async function docxText(file){ if(!window.mammoth) await loadScript("vendor/mammoth.browser.min.js"); return (await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value; }
 const LIMIT=60000;
 async function addFiles(files){
@@ -2594,7 +2601,8 @@ async function addFiles(files){
       else{ toast("Reading {1}…",f.name);
         let t=/\.pdf$/i.test(f.name)?await pdfText(f):/\.docx$/i.test(f.name)?await docxText(f):await f.text();
         const cut=t.length>LIMIT; t=t.slice(0,LIMIT)+(cut?`\n[…file truncated: only the first ${LIMIT.toLocaleString()} characters were sent]`:"");
-        if(!t.trim()) throw new Error("no readable text (for a scanned PDF, attach a photo instead)");
+        if(/\.pdf$/i.test(f.name)&&t.replace(/--- page \d+ ---|\s/g,"").length<40){ const s=await pdfPages(f); s.pages.forEach((d,i)=>pendingAtt.push({kind:"img",name:f.name+" "+(i+1),data:d})); if(s.all>s.pages.length) toast("This PDF is a scan. KC reads the first {1} pages of it.",s.pages.length); continue; }
+        if(!t.trim()) throw new Error("no readable text");
         pendingAtt.push({kind:"doc",name:f.name,text:t}); }
     }catch(e){ toast("Couldn't read {1}",f.name+": "+e.message); }
   }
@@ -4331,6 +4339,7 @@ var homeGoal=false;
 <script src="charts.js?v=4"></script>
 <script src="study.js?v=2"></script>
 <script src="kc-cards.js?v=1"></script>
+<script src="kc-links.js?v=1"></script>
 <script src="tasks.js?v=7"></script>
 <script src="live-video.js?v=3"></script>
 <script src="connected-apps.js?v=5"></script>

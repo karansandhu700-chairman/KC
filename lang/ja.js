@@ -408,7 +408,7 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Report this answer":"この回答を報告",
 "Harmful or offensive":"有害または不快",
 "Wrong or misleading":"誤りまたは誤解を招く",
-"Something else":"その他",
+"Something else":"ほかのこと",
 "Only this answer is sent to KC, not the rest of your chat.":"KC に送られるのはこの回答だけです。チャットの他の内容は送られません。",
 "Send report":"報告を送る",
 "Cancel":"キャンセル",
@@ -1352,6 +1352,13 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Podcast":"ポッドキャスト",
 "Turn this into a podcast":"これをポッドキャストにして",
 "This device has no voice for this language. You can read it here.":"この端末にはこの言語の音声がありません。ここで読むことができます。",
-"{1} min":"{1}分"
+"{1} min":"{1}分",
+"What should KC do with this?":"KCにこれをどうしてほしいですか？",
+"Explain it and tell me what to do":"説明して、何をすればいいか教えて",
+"Translate it":"翻訳する",
+"Translate this into {1}:":"これを{1}に翻訳して：",
+"Write a reply":"返事を書く",
+"Write a short, polite reply to this:":"これに短くていねいな返事を書いて：",
+"This PDF is a scan. KC reads the first {1} pages of it.":"このPDFはスキャン画像です。KCは最初の{1}ページを読みます。"
 };
 if(window.kcI18n)kcI18n.ready("ja");

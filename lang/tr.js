@@ -1352,6 +1352,13 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Podcast":"Podcast",
 "Turn this into a podcast":"Bunu bir podcast'e dönüştür",
 "This device has no voice for this language. You can read it here.":"Bu cihazda bu dil için ses yok. Buradan okuyabilirsin.",
-"{1} min":"{1} dk"
+"{1} min":"{1} dk",
+"What should KC do with this?":"KC bununla ne yapsın?",
+"Explain it and tell me what to do":"Açıkla ve ne yapmam gerektiğini söyle",
+"Translate it":"Çevir",
+"Translate this into {1}:":"Bunu şu dile çevir: {1}.",
+"Write a reply":"Yanıt yaz",
+"Write a short, polite reply to this:":"Buna kısa ve nazik bir yanıt yaz:",
+"This PDF is a scan. KC reads the first {1} pages of it.":"Bu PDF bir tarama. KC ilk {1} sayfasını okur."
 };
 if(window.kcI18n)kcI18n.ready("tr");

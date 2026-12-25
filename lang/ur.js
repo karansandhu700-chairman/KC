@@ -1352,6 +1352,13 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "Podcast":"پوڈکاسٹ",
 "Turn this into a podcast":"اسے پوڈکاسٹ میں بدل دیں",
 "This device has no voice for this language. You can read it here.":"اس آلے میں اس زبان کی آواز نہیں۔ آپ اسے یہاں پڑھ سکتے ہیں۔",
-"{1} min":"{1} منٹ"
+"{1} min":"{1} منٹ",
+"What should KC do with this?":"KC اس کا کیا کرے؟",
+"Explain it and tell me what to do":"سمجھائیں اور بتائیں کہ کیا کرنا ہے",
+"Translate it":"ترجمہ کریں",
+"Translate this into {1}:":"اس کا ترجمہ {1} میں کریں:",
+"Write a reply":"جواب لکھیں",
+"Write a short, polite reply to this:":"اس کا مختصر اور شائستہ جواب لکھیں:",
+"This PDF is a scan. KC reads the first {1} pages of it.":"یہ PDF اسکین ہے۔ KC اس کے پہلے {1} صفحے پڑھتا ہے۔"
 };
 if(window.kcI18n)kcI18n.ready("ur");

@@ -1352,6 +1352,13 @@ window.kcLang=window.kcLang||{};kcLang.fr={
 "Podcast":"Podcast",
 "Turn this into a podcast":"Transforme ceci en podcast",
 "This device has no voice for this language. You can read it here.":"Cet appareil n'a pas de voix pour cette langue. Tu peux le lire ici.",
-"{1} min":"{1} min"
+"{1} min":"{1} min",
+"What should KC do with this?":"Que doit faire KC avec ceci ?",
+"Explain it and tell me what to do":"Explique-le et dis-moi quoi faire",
+"Translate it":"Traduire",
+"Translate this into {1}:":"Traduis ceci en {1} :",
+"Write a reply":"Écrire une réponse",
+"Write a short, polite reply to this:":"Écris une réponse courte et polie à ceci :",
+"This PDF is a scan. KC reads the first {1} pages of it.":"Ce PDF est un scan. KC en lit les {1} premières pages."
 };
 if(window.kcI18n)kcI18n.ready("fr");

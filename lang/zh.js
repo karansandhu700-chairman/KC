@@ -1352,6 +1352,13 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Podcast":"播客",
 "Turn this into a podcast":"把这个做成播客",
 "This device has no voice for this language. You can read it here.":"这台设备没有这种语言的语音，你可以在这里阅读。",
-"{1} min":"{1} 分钟"
+"{1} min":"{1} 分钟",
+"What should KC do with this?":"要 KC 用它做什么？",
+"Explain it and tell me what to do":"解释内容并告诉我该怎么做",
+"Translate it":"翻译",
+"Translate this into {1}:":"把这个翻译成{1}：",
+"Write a reply":"写回复",
+"Write a short, polite reply to this:":"为它写一个简短礼貌的回复：",
+"This PDF is a scan. KC reads the first {1} pages of it.":"这个 PDF 是扫描件，KC 会读取前 {1} 页。"
 };
 if(window.kcI18n)kcI18n.ready("zh");

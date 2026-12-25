@@ -1417,6 +1417,13 @@ window.kcLang=window.kcLang||{};kcLang.es={
 "Podcast":"Pódcast",
 "Turn this into a podcast":"Convierte esto en un pódcast",
 "This device has no voice for this language. You can read it here.":"Este dispositivo no tiene voz para este idioma. Puedes leerlo aquí.",
-"{1} min":"{1} min"
+"{1} min":"{1} min",
+"What should KC do with this?":"¿Qué debe hacer KC con esto?",
+"Explain it and tell me what to do":"Explícalo y dime qué hacer",
+"Translate it":"Traducirlo",
+"Translate this into {1}:":"Traduce esto a {1}:",
+"Write a reply":"Escribir una respuesta",
+"Write a short, polite reply to this:":"Escribe una respuesta corta y amable a esto:",
+"This PDF is a scan. KC reads the first {1} pages of it.":"Este PDF es un escaneo. KC lee las primeras {1} páginas."
 };
 if(window.kcI18n)kcI18n.ready("es");
