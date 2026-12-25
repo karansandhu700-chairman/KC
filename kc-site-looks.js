@@ -134,7 +134,7 @@ addEventListener("scroll",function(){ var y=scrollY; if(n) n.classList.toggle("h
 var r=d.querySelectorAll(".rv");
 if(still||!("IntersectionObserver" in window)) return;
 d.documentElement.classList.add("js");
-var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }); },{rootMargin:"0px 0px -4% 0px"});
+var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }); },{rootMargin:"99999px 0px -4% 0px"});
 r.forEach(function(e){ io.observe(e); });
 })();
 `;

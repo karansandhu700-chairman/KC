@@ -197,7 +197,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:cal
 .pill.on{background:var(--hover);color:var(--text);border-color:transparent}
 .round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
 .round:hover{background:var(--hover);color:var(--text)}
-.round.listening{background:var(--danger);color:#fff;animation:pulse 1.2s infinite}
+.round.listening{background:var(--danger);color:#fff;animation:pulse 1.2s infinite}.round.busy{opacity:.55;animation:pulse 1.2s infinite}
 .send{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--accentText);display:grid;place-items:center;margin-left:auto}
 .send:disabled{opacity:.3}
 .send svg{width:18px;height:18px;stroke-width:2.4}
@@ -1400,7 +1400,7 @@ const IMAGE_ROUTES = [
   {p:"pollinationsnk", kind:"pollinations", models:["flux"]},
   {p:"ovh",      kind:"plain",    models:["stable-diffusion-xl-base-v10"]}
 ];
-const STT_ROUTES = [{p:"ovh", m:"whisper-large-v3-turbo"},{p:"groq", m:"whisper-large-v3-turbo"}];
+const STT_ROUTES = [{p:"groq", m:"whisper-large-v3-turbo"}];   /* only with the person's own key; everyone else uses KC's server */
 const VISION_RE = /(gemini|gemma-?[34]|vision|-vl|vl-|llama-4|scout|maverick|pixtral|mistral-(small|medium)|omni|gpt-4o|gpt-4\.1|gpt-5|qwen.*vl|nemotron.*vl|grok-4|claude)/i;
 const isVision = m => VISION_RE.test(m) || m==="keychat";   /* KC Cloud AI reads photos */
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -1730,15 +1730,27 @@ function renderBrain(){
    Nothing they typed goes with it, and nothing happens in private or local-only mode. */
 let warmAt=0;
 function warmUp(){ if(Date.now()-warmAt<60_000||window.KeyChatLocalOnly?.enabled||S.platinum?.profile==="private"||!PROVIDERS.kc?.base) return; warmAt=Date.now(); fetch(PROVIDERS.kc.base+"/").catch(()=>{}); }
-/* The phone lost its signal in the middle of an answer: wait for it (up to 20 s) and carry on from the same place, once. */
-const RESUME="A fault cut your last message off. Continue it from the exact point where it stopped. Do not repeat any of it, do not start again and do not mention this.";
-function joinCut(a,b){ for(let k=Math.min(200,a.length,b.length);k>=8;k--) if(a.endsWith(b.slice(0,k))) return a+b.slice(k); return a+b; }
+/* The phone lost its signal in the middle of an answer: wait for it (up to 20 s) and carry on from the same place.
+   An answer longer than the AI can write in one go is carried on the same way, piece by piece, until it is finished:
+   KC keeps it up to its last whole line, shows the AI the end of it and asks for the line that comes next. */
+const RESUME="Your last message was cut off. It is saved up to this point:\n{end}\n\nGo on with exactly what comes next. Do not repeat anything that is already there, do not start again, do not open a new code block, and do not mention this.";
+function joinCut(a,b){
+  b=b.replace(/^\s*```[\w-]*[ \t]*\n/,""); if(/<(write|append) path="[^"]*">(?![\s\S]*<\/\1>)/.test(a)) b=b.replace(/^\s*<(?:write|append) path="[^"]*">\n?/,"");
+  for(let k=Math.min(800,a.length,b.length);k>=8;k--) if(a.endsWith(b.slice(0,k))) return a+b.slice(k);
+  const c=b.replace(/^\s+/,""); for(let k=Math.min(800,a.length,c.length);k>=12;k--) if(a.trimEnd().endsWith(c.slice(0,k).trimEnd())) return a.trimEnd()+c.slice(k);
+  const lead=c.slice(0,60), tail=a.slice(-2500), i=lead.length>=30?tail.lastIndexOf(lead):-1;   /* it went back a few lines */
+  return i>=0?a.slice(0,a.length-tail.length+i)+c:a+b; }
 const backOnline=signal=>navigator.onLine!==false?Promise.resolve():new Promise(ok=>{ const end=()=>{ clearTimeout(t); removeEventListener("online",end); signal.removeEventListener("abort",end); ok(); }, t=setTimeout(end,20_000); addEventListener("online",end); signal.addEventListener("abort",end); });
-async function carryOn(messages,opts,got,onToken,signal,e){
-  await new Promise(r=>setTimeout(r,400)); await backOnline(signal); if(signal.aborted) return null;
+async function carryOn(messages,opts,got,onToken,signal,e,long){
+  await new Promise(r=>setTimeout(r,long?0:400)); await backOnline(signal); if(signal.aborted) return null;
   st(e.p,e.m).cool=0; delete S.pcool[e.p];   /* the line failed, not the model: it may answer again at once */
-  try{ const r=await routeChat([...messages,{role:"assistant",content:got},{role:"user",content:RESUME}],{...opts,resumed:true,noWait:true},t=>{ if(t&&!/^_.*_$/.test(t)) onToken(joinCut(got,t)); },signal); return r?.text?{...r,text:joinCut(got,r.text)}:null; }catch(_){ return null; }
-}
+  const sys=messages.filter(m=>m.role==="system"), rest=messages.filter(m=>m.role!=="system").slice(-3); let r=null, out=null;
+  for(let n=0;n<(long?7:2)&&!signal.aborted;n++){
+    const nl=got.lastIndexOf("\n"); if(long&&nl>0&&got.length-nl<400) got=got.slice(0,nl+1);   /* join at a line end: safe for code */
+    const open=[...got.matchAll(/<(write|append) path="[^"]*">/g)].pop(), tail=got.length>7000?(open&&open.index<got.length-7000?open[0]+"\n…\n":"…")+got.slice(-7000):got, end=got.trimEnd().split("\n").slice(-3).join("\n").slice(-400), had=got;
+    try{ r=await routeChat([...sys,...rest,{role:"assistant",content:tail},{role:"user",content:RESUME.replace("{end}",()=>end)}],{...opts,resumed:true,noWait:true},t=>{ if(t&&!/^_.*_$/.test(t)) onToken(joinCut(had,t)); },signal); }catch(_){ break; }
+    if(!r||!r.text) break; got=joinCut(had,r.text); out=r; if(!(r.meta&&(r.meta.cut||r.meta.partial))||got.length-had.length<40) break; }
+  if(!out) return null; const left=!!(out.meta&&(out.meta.cut||out.meta.partial)); return {...out,text:got.trimEnd().replace(/\n+_\(answer was cut off by the provider\)_$/,""),meta:{...out.meta,cut:left||undefined}}; }
 /* The signed-in KC account's session (account.js keeps it), so the server knows who is asking. */
 function kcSession(){ try{ return window.kcAccount?.user?.()?.session||""; }catch(_){ return ""; } }
 async function routeChat(messages, opts, onToken, signal){
@@ -1770,7 +1782,7 @@ async function routeChat(messages, opts, onToken, signal){
       let fetchUrl, fetchBody;
       if(e.p==="kc"||e.p==="kcpro"){
         fetchUrl=PROVIDERS.kc.base+"/ai";
-        fetchBody=JSON.stringify({provider:e.p==="kcpro"?"pro":"kc",session:kcSession()||"",body:{messages,stream:true,max_tokens:e.p==="kcpro"?Math.max(2000,opts.maxTokens||0):(opts.maxTokens||1200)}});
+        fetchBody=JSON.stringify({provider:e.p==="kcpro"?"pro":"kc",session:kcSession()||"",body:{messages,stream:true,max_tokens:e.p==="kcpro"?Math.max(2000,opts.maxTokens||0):(opts.maxTokens||1200),...(opts.whole?{task:"code"}:{})}});
       } else {
         fetchUrl=endpoint(e.p,"/chat/completions");
         fetchBody=JSON.stringify(e.tools?{model:e.m,messages,tools:e.tools,stream:false}:{model:e.m,messages,stream:true});
@@ -1826,9 +1838,9 @@ async function routeChat(messages, opts, onToken, signal){
       const ms=Math.round(performance.now()-tStart); s.ok++; s.lat=s.lat?Math.round(s.lat*.7+ms*.3):ms; s.last="ok";
       trail.push({p:e.p,m:e.m,ok:true,ms});
       /* The model stopped at its length limit, or the line closed with no ending mark in the middle of a sentence.
-         Where a half answer is no use (opts.whole), KC asks once for the rest and joins the two. */
+         KC asks for the rest and joins the pieces, so nobody gets half an answer or half a file. */
       const cut=fin==="length"||(!e.tools&&!fin&&!resp.kcDone&&!/[.!?…:;)\]}>"'`*_|।。！？؟]\s*$/.test(got));
-      if(cut&&opts.whole&&!opts.resumed&&!signal.aborted){ const r=await carryOn(messages,opts,got,onToken,signal,e); if(r) return {...r,text:toolText(r.text)}; }
+      if(cut&&!opts.resumed&&!signal.aborted&&(opts.whole||(opts.maxTokens||1200)>=1000)&&got!=="[[format]]"){ const r=await carryOn(messages,opts,opts.whole?raw.trimStart():got,onToken,signal,e,fin==="length"); if(r) return {...r,text:toolText(r.text)}; }
       const fallback = S.mode==="fixed" && S.fixed && !(e.p===S.fixed.p && e.m===S.fixed.m) && !pinAllowed ? S.fixed.m : null;
       return {text:got, meta:{p:e.p,provider:PROVIDERS[e.p].name,model,ms:Math.round(performance.now()-t0),failovers:trail.length-1,trail,fallback,...(cut?{cut:true}:{})}};
     }catch(err){
@@ -2555,47 +2567,72 @@ async function addFiles(files){
 function renderPending(){ const el=$("#pending"); el.classList.toggle("hidden",!pendingAtt.length);
   el.innerHTML=pendingAtt.map((a,i)=>`<div class="pa">${a.kind==="img"?`<img src="${a.data}" alt="">`:`<span class="filepill">${I.file}${esc(a.name)}</span>`}<button class="x" data-rm="${i}" aria-label="Remove">×</button></div>`).join(""); }
 
-/* ============ Voice in: record + Whisper (works in the installed app) ============ */
+/* ============ Voice in: works for everyone, in every browser, with no key ============
+   The browser's own speech recognition is used where it exists (words appear while you speak). Where it is missing or
+   refused (Chrome on iPhone, the installed app, Firefox) KC records and its own server turns the sound into words. */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const canRecord=!!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
-let rec=null, recStream=null, recChunks=[], recTimer=null, sr=null;
+let srBad=false, vCtx=null, dict=null;
 if(!canRecord && !SR) $("#micBtn").classList.add("hidden");
+const voicePrivate=()=>!!(window.KeyChatLocalOnly?.enabled||S.platinum?.profile==="private");
+const micBlocked=()=>toast(T3("The microphone is blocked. Allow it for KC in your browser or phone settings, then try again."));
+const T3=t=>window.kcI18n?kcI18n.t(t):t;
+/* Called inside a tap: phones only allow sound measuring and reading aloud that starts from a tap. */
+function voiceWake(){ try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC&&!vCtx) vCtx=new AC(); vCtx?.resume?.(); }catch(_){}
+  try{ if(window.speechSynthesis&&!voiceWake.said){ voiceWake.said=true; const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); } }catch(_){} }
 async function transcribe(blob, ext){
-  const tried=[];
-  for(const r of STT_ROUTES.filter(r=>configured(r.p))){
+  if(voicePrivate()) throw Object.assign(new Error(T3("Private mode is on, so your voice never leaves this phone. Turn it off in Settings to use voice.")),{plain:true});
+  if(!blob||blob.size<800) return "";
+  if(blob.size>4.4e6) throw Object.assign(new Error(T3("That recording is too long. KC can hear about 10 minutes at a time.")),{plain:true});
+  let why="";
+  for(const r of STT_ROUTES.filter(r=>configured(r.p))){   /* the person's own key first, if they have one */
     try{ const fd=new FormData(); fd.append("file",blob,"voice."+ext); fd.append("model",r.m);
       const resp=await fetch(endpoint(r.p,"/audio/transcriptions"),{method:"POST",headers:authHeaders(r.p,false),body:fd});
-      if(!resp.ok) throw new Error(resp.status+" "+await errText(resp));
-      const j=await resp.json(); return (j.text||"").trim();
-    }catch(e){ tried.push(PROVIDERS[r.p].name+": "+(e.message||e)); }
-  }
-  throw new Error("couldn't turn speech into text ("+tried.join("; ")+")");
+      if(!resp.ok) throw new Error(resp.status); const j=await resp.json(); return (j.text||"").trim(); }catch(_){} }
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),60_000);
+  try{ const audio=await new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(String(f.result).replace(/^[^,]*,/,"")); f.onerror=()=>no(f.error); f.readAsDataURL(blob); });
+    const l=(window.kcI18n?.speechLang()||"").slice(0,2), lang=/^(pa|bn|ur)$/.test(l)?l:"";   /* languages it mixes up when it has to guess */
+    const r=await fetch(PROVIDERS.kc.base+"/hear",{method:"POST",body:JSON.stringify({audio,session:kcSession(),lang}),signal:ctl.signal});
+    const j=await r.json().catch(()=>({})); if(j.ok) return String(j.text||"").trim(); why=j.error||""; }
+  catch(_){ why=navigator.onLine===false?"You're offline. Voice needs the internet.":""; } finally{ clearTimeout(to); }
+  throw Object.assign(new Error(T3(why||"KC couldn't hear that. Try again.")),{plain:true});
 }
-function stopStream(){ recStream?.getTracks().forEach(t=>t.stop()); recStream=null; } // release the mic every time (iOS home-screen apps can lose it otherwise)
-$("#micBtn").onclick=async()=>{
-  const btn=$("#micBtn");
-  if(rec){ rec.stop(); return; }
-  if(sr){ sr.stop(); return; }
-  if(canRecord){
-    try{ recStream=await navigator.mediaDevices.getUserMedia({audio:true}); }
-    catch(e){ toast(e.name==="NotAllowedError"?"Microphone blocked. Allow it in Settings › Safari › Microphone.":"Microphone unavailable: "+e.message); return; }
-    const mime=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported?.(t))||"";
-    rec=new MediaRecorder(recStream, mime?{mimeType:mime}:{}); recChunks=[];
-    rec.ondataavailable=e=>e.data.size&&recChunks.push(e.data);
-    rec.onstop=async()=>{ clearTimeout(recTimer); stopStream(); btn.classList.remove("listening"); const type=rec.mimeType||mime||"audio/mp4"; rec=null;
-      const blob=new Blob(recChunks,{type}); if(blob.size<800){ toast("Didn't catch that. Tap the mic, speak, then tap again."); return; }
-      toast("Turning speech into text…");
-      try{ const t=await transcribe(blob, type.includes("webm")?"webm":"m4a"); if(!t){ toast("No speech heard"); return; }
-        $("#input").value=($("#input").value?$("#input").value+" ":"")+t; autosize(); updateSend(); $("#input").focus(); }
-      catch(e){ toast("Voice: "+e.message); } };
-    rec.start(); btn.classList.add("listening"); toast("Listening… tap the mic again to finish");
-    recTimer=setTimeout(()=>rec&&rec.stop(),120000); return;
-  }
-  sr=new SR(); sr.interimResults=true; sr.lang=(window.kcI18n?.speechLang()||navigator.language||"en-US"); const start=$("#input").value; btn.classList.add("listening");
-  sr.onresult=e=>{ $("#input").value=(start?start+" ":"")+[...e.results].map(r=>r[0].transcript).join(""); autosize(); updateSend(); };
-  sr.onerror=e=>toast("Voice: "+e.error); sr.onend=()=>{ sr=null; btn.classList.remove("listening"); };
-  try{ sr.start(); }catch{ sr=null; btn.classList.remove("listening"); }
-};
+/* Records until stop() is called, or until the person has finished speaking (o.auto). Gives back the sound, or null when nobody spoke.
+   The microphone is let go every time: installed iPhone apps can lose it otherwise. */
+async function recordVoice(o){
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true}), mime=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported?.(t))||"";
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{}), chunks=[]; let timer=0, node=null, spoke=false, silent=false, dead=false;
+  const free=()=>{ clearInterval(timer); clearTimeout(limit); try{ node?.disconnect(); }catch(_){} stream.getTracks().forEach(t=>t.stop()); };
+  const stop=()=>{ if(rec.state!=="inactive") rec.stop(); }, limit=setTimeout(stop,o.max||120_000);
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=()=>{ free(); if(dead) return; const type=rec.mimeType||mime||"audio/mp4", blob=new Blob(chunks,{type}); o.done((o.auto?spoke:!silent)&&blob.size>=800?blob:null,/webm/.test(type)?"webm":/ogg/.test(type)?"ogg":"m4a"); };
+  if(vCtx&&vCtx.state==="running") try{   /* is someone speaking, over the noise of the room? and the pause after the last word */
+    node=vCtx.createMediaStreamSource(stream); const an=vCtx.createAnalyser(); an.fftSize=1024; node.connect(an); const buf=new Uint8Array(an.fftSize), last=[]; let loud=0, quiet=0, idle=0, peak=0;
+    timer=setInterval(()=>{ an.getByteTimeDomainData(buf); let x=0; for(const v of buf){ const d=(v-128)/128; x+=d*d; } const rms=Math.sqrt(x/buf.length); last.push(rms); if(last.length>25) last.shift(); peak=Math.max(peak,rms); silent=peak<.006;
+      if(rms>Math.max(.012,Math.min(...last)*2)){ quiet=0; if(++loud>=2) spoke=true; } else { quiet++; idle++; if(!spoke) loud=0; }
+      if(o.auto&&(spoke&&quiet>=14||!spoke&&idle>=120)) stop(); },100);
+  }catch(_){ spoke=true; }
+  else spoke=true;
+  rec.start(); return {stop,send:()=>{ if(!silent) spoke=true; stop(); },cancel:()=>{ dead=true; stop(); free(); }};
+}
+/* Dictation into any text box: tap, speak, tap again. */
+async function dictate(btn,ta,done){
+  if(dict){ dict.stop(); return; } voiceWake();
+  if(voicePrivate()&&!(SR&&!srBad)){ toast(T3("Private mode is on, so your voice never leaves this phone. Turn it off in Settings to use voice.")); return; }
+  const start=ta.value, off=()=>{ dict=null; btn.classList.remove("listening"); }, put=t=>{ ta.value=(start?start.replace(/\s+$/,"")+" ":"")+t; done(); };
+  if(SR&&!srBad){ const s=new SR(); let heard=false, bad=false; s.interimResults=true; s.lang=(window.kcI18n?.speechLang()||navigator.language||"en-US"); dict=s; btn.classList.add("listening");
+    s.onresult=e=>{ heard=true; put([...e.results].map(r=>r[0].transcript).join("")); };
+    s.onerror=e=>{ if(heard||/aborted|no-speech/.test(e.error)) return; bad=true; };
+    s.onend=()=>{ off(); if(bad&&canRecord){ srBad=true; dictate(btn,ta,done); } else if(bad) micBlocked(); };
+    try{ s.start(); return; }catch(_){ off(); srBad=true; } }
+  if(!canRecord){ toast(T3("This browser can't record sound. Use the microphone on your keyboard instead.")); return; }
+  btn.classList.add("listening");
+  try{ dict={stop(){}}; dict=await recordVoice({max:120_000,done:async(blob,ext)=>{ off(); if(!blob){ toast(T3("KC didn't hear anything. Tap the microphone, speak, then tap again.")); return; }
+      btn.classList.add("busy"); toast(T3("Turning speech into text…")); try{ const t=await transcribe(blob,ext); if(t){ put(t); ta.focus(); } else toast(T3("KC didn't hear anything. Tap the microphone, speak, then tap again.")); }catch(e){ toast(e.message); } btn.classList.remove("busy"); }});
+    toast(T3("Listening… tap the mic again to finish")); }
+  catch(e){ off(); if(/NotAllowed|Security/.test(e.name)) micBlocked(); else toast(T3("KC can't find a microphone on this device.")); }
+}
+$("#micBtn").onclick=()=>dictate($("#micBtn"),$("#input"),()=>{ autosize(); updateSend(); });
 
 /* ============ Voice out: read aloud ============ */
 let speakingIdx=null;
@@ -3136,9 +3173,10 @@ function agentSystem(a=A()){
   return `You are Key Agent, a careful coding agent inside a phone app. No shell exists. Project files live in a virtual folder.
 ${AMODES[a.mode]}
 Use XML tags; one or more per reply; then wait for results:
-<ls/>   <read path="x"/>   <search q="text"/>
+<ls/>   <read path="x"/>   <read path="x" lines="200-400"/>   <search q="text"/>
 <write path="x">full file content</write>
 <edit path="x"><find>exact unique text</find><replace>new text</replace></edit>
+<append path="x">more lines for the end of a file that exists</append>
 <delete path="x"/>   <run>javascript to test logic; use console.log</run>   <preview/>   <todo>short list</todo>
 Web tools — use [[do: tool | args]] on its own line to search the web, research competitors, or gather real data:
   [[do: web-search | search query]]  [[do: web-read | URL]]  [[do: web-scrape | URL | what to extract]]
@@ -3146,10 +3184,12 @@ Web tools — use [[do: tool | args]] on its own line to search the web, researc
   [[do: youtube-search | query]]  [[do: youtube-channel | name]]  [[do: youtube-video | URL]]
   [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
 Use web tools to get REAL data before writing content. Research first, then create files with real facts.
-Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. Write style.css FIRST, then index.html with <link rel="stylesheet" href="style.css">, then script.js if needed: one file per reply, so no reply gets cut off and the page never shows unstyled. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When the user asks for a change, make it in this reply with the tags above: never answer with a plan, a wireframe, a list of styles to choose from, marketing text, or advice to use Shopify, Wix, Squarespace or any other builder. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
-Files now: ${Object.keys(F).join(", ")||"(empty)"}${rules}${window.kcSiteStarter&&!(a.site&&a.site.look!=="cinema")&&/^\/\* KC Motion/.test(F["style.css"]||"")?"\n\n"+window.kcSiteStarter.brief+"\nIMPORTANT: style.css and app.js already contain the KC Motion design. NEVER overwrite them. Only edit index.html using the existing CSS classes. Use <edit> to change specific text in index.html, not <write> to rewrite it.":""}${a.site&&window.kcSiteWork?"\n\n"+window.kcSiteWork.codeBrief(a):""}`;
+Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. For a new page write index.html FIRST with <link rel="stylesheet" href="style.css"> and <script src="script.js"><\/script> at the end if needed, then style.css (compact: under 150 lines) with a rule for every class you used in index.html, then script.js using exactly the ids that are in index.html. Every button, key or gesture you mention must really exist and work on a phone. If the user pasted code to fix or asks for a snippet or an explanation, answer with the full corrected code in one code block and one line for each thing that was wrong; make files only for a project. <run> only runs JavaScript: for Python or any other language write the file, show how to run it, and say it was not run here. Do exactly what was asked and nothing else: no extra files, no invented products, prices or facts. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When the user asks for a change, make it in this reply with the tags above: never answer with a plan, a wireframe, a list of styles to choose from, marketing text, or advice to use Shopify, Wix, Squarespace or any other builder. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
+Files now: ${Object.keys(F).join(", ")||"(empty project: do not use ls, read or search)"}${rules}${window.kcSiteStarter&&!(a.site&&a.site.look!=="cinema")&&/^\/\* KC Motion/.test(F["style.css"]||"")?"\n\n"+window.kcSiteStarter.brief+"\nIMPORTANT: style.css and app.js already contain the KC Motion design. NEVER overwrite them. Only edit index.html using the existing CSS classes. Use <edit> to change specific text in index.html, not <write> to rewrite it.":""}${a.site&&window.kcSiteWork?"\n\n"+window.kcSiteWork.codeBrief(a):""}`;
 }
-function clean(c){ c=c.replace(/^\n/,""); const m=c.match(/^```[\w-]*\n([\s\S]*?)\n```\s*$/); return m?m[1]:c.replace(/\n$/,""); }
+/* A file as the model meant it: without the code fence, a second opening tag, leftover thinking marks, or the <script> / <style> wrapper that breaks a .js or .css file. */
+function clean(c,path){ c=String(c).replace(/^[\s\S]*<(?:write|append) path="[^"]*">/,"").replace(/^[\s\S]{0,40}<\/think>/,"").replace(/^\n/,""); const m=c.match(/^\s*```[\w-]*\n([\s\S]*?)\n```\s*$/); c=m?m[1]:c.replace(/\n$/,"");
+  if(/\.m?js$/i.test(path||"")) c=c.replace(/^\s*<script[^>]*>[ \t]*\n?/i,"").replace(/\n?[ \t]*<\/script>\s*$/i,""); else if(/\.css$/i.test(path||"")) c=c.replace(/^\s*<style[^>]*>[ \t]*\n?/i,"").replace(/\n?[ \t]*<\/style>\s*$/i,""); return c; }
 function runJS(code){ return new Promise(res=>{
   const f=document.createElement("iframe"), id=Math.random().toString(36).slice(2); f.sandbox="allow-scripts"; f.style.display="none";
   const done=r=>{ removeEventListener("message",h); f.remove(); res(r); };
@@ -3167,10 +3207,24 @@ function buildPage(a,name){
   const ks=Object.keys(F); if(PAGE.name===name&&PAGE.ks.length===ks.length&&ks.every((k,i)=>PAGE.ks[i]===k&&PAGE.vs[i]===F[k])) return PAGE.html;
   const file=p=>{ if(!p||/^(https?:|data:|\/\/)/i.test(p)) return null; const f=pathFrom(name,p); return F[f]!=null?F[f]:null; };
   let h=F[name];
-  h=h.replace(/<link[^>]*>/g,m=>{ const f=file((m.match(/href=["']([^"']+)["']/)||[])[1]); return f!=null&&/stylesheet/.test(m)?`<style>${f}</style>`:m; });
+  h=h.replace(/<link[^>]*>/g,m=>{ if(!/stylesheet/.test(m)) return m; const u=(m.match(/href=["']([^"']+)["']/)||[])[1], f=file(u); if(f!=null) return `<style>${f}</style>`;
+    return u&&!/^(https?:|data:|\/\/)/i.test(u)?`<style>/* KC placeholder until ${u.replace(/[^\w./-]/g,"")} is written */${KC_BASE_CSS}</style>`:m; });
   h=h.replace(/<script([^>]*)><\/script>/g,(m,at)=>{ const f=file((at.match(/src=["']([^"']+)["']/)||[])[1]); return f!=null?`<script${at.replace(/src=["'][^"']+["']/,"")}>${f.replace(/<\/script/gi,"<\\/script")}<\/script>`:m; });
   for(const k of ks) if(isPhoto(F[k])&&h.includes(k)) h=h.split("./"+k).join(k).split("../"+k).join(k).split(k).join(F[k]);
   PAGE.name=name; PAGE.ks=ks; PAGE.vs=ks.map(k=>F[k]); PAGE.html=h; return h; }
+/* What is wrong with a page before it even runs: files it asks for that are not in the project, and a page that lost its design. */
+function pageFaults(a,name){
+  a=a||A(); name=name||"index.html"; const F=a.files, h=F[name], out=[]; if(typeof h!=="string") return out; const T=(window.kcI18n&&window.kcI18n.t)||(x=>x);
+  const gone=(u)=>u&&!/^(https?:|data:|blob:|\/\/|#|mailto:|tel:|\{|\$)/i.test(u)&&F[pathFrom(name,u)]==null?pathFrom(name,u):"", miss=[];
+  for(const m of h.matchAll(/<link\b[^>]*>/gi)) if(/stylesheet/i.test(m[0])) miss.push(gone((m[0].match(/href=["']([^"']+)["']/i)||[])[1]));
+  for(const m of h.matchAll(/<(?:script|img)\b[^>]*?\ssrc=["']([^"']+)["']/gi)) miss.push(gone(m[1]));
+  new Set(miss.filter(Boolean)).forEach(f=>out.push(T("The page needs {1}, but that file does not exist.",f)));
+  const page=(buildPage(a,name)||h).replace(/<style>\/\* KC placeholder[\s\S]*?<\/style>/g,""), css=[...page.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m=>m[1]).join("\n");
+  if(!/<link[^>]+stylesheet[^>]+https?:(?!\/\/fonts\.)|tailwind|bootstrap/i.test(h)){ const used=[...new Set([...h.replace(/<script[\s\S]*?<\/script>/gi,"").matchAll(/\sclass=["']([^"']+)["']/gi)].flatMap(m=>m[1].trim().split(/\s+/)))].filter(c=>/^[a-z][\w-]*$/i.test(c)), bare=used.filter(c=>!css.includes("."+c));
+    if(used.length>=6&&bare.length/used.length>.6) out.push(T("Most of the page has no design: there are no styles for {1}.",bare.slice(0,6).join(", "))); }
+  return out; }
+/* Runs inside the page on a phone-sized screen: can it be pushed sideways, and by what? */
+const WIDE_PROBE='function kcWide(){var d=document.documentElement,b=document.body;if(!b||innerWidth>480)return "";var o=getComputedStyle(b).overflowX+getComputedStyle(d).overflowX;if(/hidden|clip/.test(o)||d.scrollWidth<=innerWidth+4)return "";var w=0,n="";[].forEach.call(b.querySelectorAll("*"),function(e){var r=e.getBoundingClientRect();if(r.right>innerWidth+4&&r.right>w&&r.width){w=r.right;n=e.tagName.toLowerCase()+(e.className&&typeof e.className==="string"?"."+e.className.trim().split(/\\s+/)[0]:"")}});return d.scrollWidth+"|"+n}';
 /* ---- Website photos ----
    Photos live in the project as photos/kc-N.jpg (stored as compressed JPEG data URLs, so they work
    offline and in Preview) and are published to GitHub as real image files. */
@@ -3216,6 +3270,7 @@ function toolTag(name,args){
   const n=String(name||"").toLowerCase().replace(/^.*[.:]/,"").replace(/_/g,"-"), v=k=>{ for(const x of k) if(args[x]!=null) return String(args[x]); return ""; }, all=Object.values(args).map(x=>typeof x==="string"?x:JSON.stringify(x)).join(" | ");
   const path=v(["path","file","filename","file_path","filePath"]).replace(/"/g,"");
   if(/^(write|write-file|create-file|create|save-file)$/.test(n)&&path) return `<write path="${path}">${v(["content","contents","text","code"])}</write>`;
+  if(/^(append|append-file|add-to-file)$/.test(n)&&path) return `<append path="${path}">${v(["content","contents","text","code"])}</append>`;
   if(/^(edit|edit-file|str-replace|str-replace-editor|replace|update-file)$/.test(n)&&path) return `<edit path="${path}"><find>${v(["find","old_str","old_string","old","search"])}</find><replace>${v(["replace","new_str","new_string","new"])}</replace></edit>`;
   if(/^(read|read-file|open-file|cat)$/.test(n)&&path) return `<read path="${path}"/>`;
   if(/^(ls|list|list-files)$/.test(n)) return "<ls/>"; if(n==="preview") return "<preview/>"; if(n==="run") return `<run>${v(["code","script"])||all}</run>`;
@@ -3235,18 +3290,20 @@ function toolText(t,live){
 function nearText(file,want){ const lines=want.split("\n").map(l=>l.trim()).filter(l=>l.length>5), words=want.replace(/<[^>]*>/g,"\n").split("\n").map(l=>l.trim()).filter(l=>l.length>3); let at=-1; for(const l of lines.concat(words)){ at=file.indexOf(l); if(at>=0) break; }
   const from=at<0?Math.max(0,file.search(/<body|^/i)):Math.max(0,file.lastIndexOf("\n",Math.max(0,at-500))+1); return `This is what the file really has there; copy <find> from it exactly:\n${file.slice(from,from+1600)}`; }
 async function execTools(text,a=A(),signal){
-  const F=a.files, out=[], re=/<(write|edit|read|delete|ls|search|run|todo|preview)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g; let m, n=0;
+  const F=a.files, out=[], re=/<(write|append|edit|read|delete|ls|search|run|todo|preview)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g; let m, n=0;
   const ro=a.mode==="plan";
   while((m=re.exec(text))&&n<12){ n++; const [,t,at,body]=m, p=((at.match(/path="([^"]*)"/)||[])[1]||"").replace(/^(\.\/|\/)+/,"");
-    if(["write","edit","delete"].includes(t)){
+    if(["write","append","edit","delete"].includes(t)){
       if(ro){ out.push(`${t} ${p}: refused, Plan mode is read-only (ask the user to switch to Build)`); continue; }
       if(!p||/\.\./.test(p)){ out.push(`${t}: bad path`); continue; } }
     if(t==="ls") out.push("files: "+(Object.keys(F).map(k=>isPhoto(F[k])?`${k} (photo)`:`${k} (${F[k].length}b)`).join(", ")||"(none)"));
     else if(t==="read"&&isPhoto(F[p])) out.push(`read ${p}: this is a photo. Use it by its path, e.g. <img src="${p}" alt=""> or style="background-image:url('${p}')".`);
-    else if(t==="read") out.push(F[p]!=null?`--- ${p} ---\n${F[p].slice(0,12000)}${F[p].length>12000?"\n[truncated]":""}`:`read ${p}: not found`);
+    else if(t==="read"){ if(F[p]==null){ out.push(`read ${p}: not found`); continue; } const L=F[p].split("\n"), w=/lines="(\d+)\s*-\s*(\d+)"/.exec(at), from=w?Math.max(1,+w[1]):1; let to=from-1, k=0; while(to<L.length&&(!w||to<+w[2])&&(k+=L[to].length+1)<8600) to++; if(to<from) to=from;
+      const part=L.slice(from-1,to).join("\n").slice(0,8600); out.push(`--- ${p}${from>1||to<L.length?` (lines ${from}-${to} of ${L.length})`:""} ---\n${part}${to<L.length?`\n[more: <read path="${p}" lines="${to+1}-${Math.min(L.length,to+200)}"/>]`:""}`); }
     else if(t==="search"){ const q=((at.match(/q="([^"]*)"/)||[])[1]||"").toLowerCase(), hits=[];
       for(const k in F) if(!isPhoto(F[k])) F[k].split("\n").forEach((l,i)=>{ if(q&&l.toLowerCase().includes(q)&&hits.length<30) hits.push(`${k}:${i+1}: ${l.trim().slice(0,120)}`); }); out.push(hits.join("\n")||"no matches"); }
-    else if(t==="write"){ if(/^(style\.css|app\.js)$/.test(p)&&F[p]&&/\/\* KC Motion/.test(F[p])){ out.push(`write ${p}: refused — this file contains the KC Motion design system. Use <edit> to change specific parts instead of rewriting it.`); continue; } if(a.site&&p==="index.html"&&F[p]!=null){ out.push("write index.html: refused, KC designed this page. Use <edit path=\"index.html\"> to add or change one part of it."); continue; } F[p]=clean(body||""); a.sel=p; out.push(`wrote ${p} (${F[p].length} chars)`); }
+    else if(t==="write"){ if(/^(style\.css|app\.js)$/.test(p)&&F[p]&&/\/\* KC Motion/.test(F[p])){ out.push(`write ${p}: refused — this file contains the KC Motion design system. Use <edit> to change specific parts instead of rewriting it.`); continue; } if(a.site&&p==="index.html"&&F[p]!=null){ out.push("write index.html: refused, KC designed this page. Use <edit path=\"index.html\"> to add or change one part of it."); continue; } F[p]=clean(body||"",p); a.sel=p; out.push(`wrote ${p} (${F[p].length} chars)`+(/\.(html?|css|m?js|json|md|txt|svg|csv|xml|ya?ml)$/i.test(p)?"":". It was NOT run or tested: KC can only run JavaScript. Say that to the user, and how to run it.")); }
+    else if(t==="append"){ if(F[p]==null||isPhoto(F[p])) out.push(`append ${p}: not found. Use <write> first.`); else { F[p]=joinCut(F[p].replace(/\n*$/,"\n"),clean(body||"",p)+"\n"); out.push(`added to ${p}, now ${F[p].split("\n").length} lines`); } }
     else if(t==="edit"){ const fd=((body||"").match(/<find>([\s\S]*?)<\/find>/)||[])[1], rp=((body||"").match(/<replace>([\s\S]*?)<\/replace>/)||[])[1];
       if(F[p]==null) out.push(`edit ${p}: not found`); else if(fd==null||rp==null) out.push(`edit ${p}: need <find> and <replace>`);
       else{ const c=F[p].split(fd).length-1; if(c!==1) out.push(`edit ${p}: find text matched ${c} times, must be exactly 1${c?"; use a longer piece of text":""}. ${nearText(F[p],fd)}`);
@@ -3298,7 +3355,7 @@ function renderAgent(){
   for(const m of a.msgs){ const d=document.createElement("div");
     if(m.role==="user"&&m.tool){ d.className="am t"; d.textContent=m.content.slice(0,1500); }
     else if(m.role==="user"){ d.className="am u"; d.textContent=m.content; }
-    else { d.className="am"; d.innerHTML=md(m.content.replace(/\[\[do:\s*([a-z][\w-]*)\s*\|\s*([^\]]*)\]\]/gi,(x,t,g)=>"Using "+t.replace(/-/g," ")+": "+g.split("|")[0].trim().slice(0,90)).replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g,"Wrote `$1`").replace(/<write path="([^"]*)">(?![\s\S]*?<\/write>)[\s\S]*$/,(x,p)=>BUSY[a.id]?"Writing `"+p+"`…":"Started `"+p+"` but the answer was cut off").replace(/<edit path="([^"]*)">[\s\S]*?<\/edit>/g,"Edited `$1`").replace(/<(ls|read|search|run|delete|todo|preview)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g,"")); }
+    else { d.className="am"; d.innerHTML=md(m.content.replace(/\[\[do:\s*([a-z][\w-]*)\s*\|\s*([^\]]*)\]\]/gi,(x,t,g)=>"Using "+t.replace(/-/g," ")+": "+g.split("|")[0].trim().slice(0,90)).replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g,"Wrote `$1`").replace(/<append path="([^"]*)">[\s\S]*?(?:<\/append>|$)/g,"Added more to `$1`").replace(/<write path="([^"]*)">(?![\s\S]*?<\/write>)[\s\S]*$/,(x,p)=>BUSY[a.id]?"Writing `"+p+"`…":"Started `"+p+"` but the answer was cut off").replace(/<edit path="([^"]*)">[\s\S]*?<\/edit>/g,"Edited `$1`").replace(/<(ls|read|search|run|delete|todo|preview)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g,"")); }
     log.appendChild(d); }
   log.scrollTop=log.scrollHeight; renderStats(); renderFiles(); 
 }
@@ -3331,12 +3388,17 @@ const GOAL_RULES=`
 GOAL MODE: the user's message is a goal. First write a <todo> checklist. Then work through it step by step without stopping to chat. After each change, check your work (read the file back, use <run> for logic, <preview/> for pages). Stop and ask the user only at a real decision point or before anything risky. When every item is done, reply with a short summary that starts with "GOAL DONE".`;
 function snapFiles(F){ return Object.assign({},F); }
 function fileChanges(before,after){ const out=[]; new Set([...Object.keys(before),...Object.keys(after)]).forEach(p=>{ const b=before[p]??null, c=after[p]??null; if(b!==c) out.push(isPhoto(b)||isPhoto(c)?{p,photo:true,big:true}:{p,before:(b==null||b.length<80000)?b:undefined,after:(c==null||c.length<80000)?c:undefined,big:(b&&b.length>=80000)||(c&&c.length>=80000)}); }); return out; }
+/* "line 259" of the finished page means nothing to a person or to the AI: name the file, its own line and the words there. */
+function errPlace(html,line,a){ const t=String(String(html||"").split("\n")[line-1]||"").trim(); if(!t) return ""; const F=(a||A()).files;
+  for(const f of Object.keys(F).sort((x,y)=>/\.html?$/.test(x)-/\.html?$/.test(y))) if(!isPhoto(F[f])){ const i=F[f].split("\n").findIndex(l=>l.trim()===t); if(i>=0) return ` (${f}, line ${i+1}: ${t.slice(0,90)})`; }
+  return ` (near: ${t.slice(0,90)})`; }
+const wideText=w=>{ const [px,el]=String(w).split("|"), T=(window.kcI18n&&window.kcI18n.t)||(x=>x); return T("On a phone the page is too wide ({1} px) and slides sideways. The widest part is {2}.",px,el||"body"); };
 function pageCheck(a){ return new Promise(res=>{ const h=buildPage(a); if(h==null){ res({errors:[],skipped:true}); return; }
   const f=document.createElement("iframe"), id=Math.random().toString(36).slice(2); f.sandbox="allow-scripts"; f.style.cssText="position:fixed;left:-9999px;width:390px;height:700px";
-  const done=r=>{ removeEventListener("message",hm); f.remove(); res(r); };
-  const hm=e=>{ if(e.source===f.contentWindow&&e.data&&e.data.id===id) done({errors:e.data.errors||[],text:e.data.text||""}); }; addEventListener("message",hm);
-  const probe=`<script>(function(){var E=[];window.addEventListener("error",function(e){E.push("Error: "+(e.message||"resource failed to load")+(e.filename?" ("+e.filename.split("/").pop()+":"+e.lineno+")":""))},true);window.addEventListener("unhandledrejection",function(e){E.push("Unhandled promise: "+(e.reason&&e.reason.message||e.reason))});var ce=console.error;console.error=function(){E.push("console.error: "+[].map.call(arguments,String).join(" "));ce.apply(console,arguments)};setTimeout(function(){var t=(document.body&&document.body.innerText||"").trim();if(!t&&!document.querySelector("canvas,img,svg,video"))E.push("The page shows nothing: no text or images");parent.postMessage({id:${JSON.stringify(id)},errors:E.slice(0,10),text:t.slice(0,300)},"*")},2500)})()<\/script>`;
-  f.srcdoc=h.includes("<head>")?h.replace("<head>","<head>"+probe):probe+h; document.body.appendChild(f); setTimeout(()=>done({errors:[],timedOut:true}),6000); }); }
+  const done=r=>{ removeEventListener("message",hm); f.remove(); r.errors=[...pageFaults(a),...(r.wide?[wideText(r.wide)]:[]),...r.errors.map(x=>x.replace(/ @@(\d+)$/,(m,n)=>errPlace(page,+n,a)))]; res(r); };
+  const hm=e=>{ if(e.source===f.contentWindow&&e.data&&e.data.id===id) done({errors:e.data.errors||[],text:e.data.text||"",wide:e.data.wide||""}); }; addEventListener("message",hm);
+  const probe=`<script>(function(){${WIDE_PROBE};var E=[];window.addEventListener("error",function(e){var t=e.target,u=t&&t.getAttribute&&(t.getAttribute("src")||t.getAttribute("href"))||"";if(!e.message&&(t&&t.tagName==="LINK"&&/^(https?:)?\\/\\//.test(u)||!/^(https?:|data:|blob:|\\/\\/)/.test(u)))return;E.push("Error: "+(e.message||"could not load "+u.slice(0,120))+(e.lineno?" @@"+e.lineno:""))},true);window.addEventListener("unhandledrejection",function(e){E.push("Unhandled promise: "+(e.reason&&e.reason.message||e.reason))});var ce=console.error;console.error=function(){E.push("console.error: "+[].map.call(arguments,String).join(" "));ce.apply(console,arguments)};setTimeout(function(){var t=(document.body&&document.body.innerText||"").trim();if(!t&&!document.querySelector("canvas,img,svg,video"))E.push("The page shows nothing: no text or images");parent.postMessage({id:${JSON.stringify(id)},errors:E.slice(0,10),text:t.slice(0,300),wide:kcWide()},"*")},2500)})()<\/script>`;
+  const page=h.includes("<head>")?h.replace("<head>","<head>"+probe):probe+h; f.srcdoc=page; document.body.appendChild(f); setTimeout(()=>done({errors:[],timedOut:true}),6000); }); }
 /* What the model sees of the task so far. Resending every step's full text made each request
    huge, and the shared free models then timed out or refused it ("every model is busy"). The newest
    turns go in whole; older tool results and file bodies shrink; the first request always rides along. */
@@ -3345,7 +3407,7 @@ function agentHistory(msgs,budget=26000){
   for(let i=msgs.length-1;i>=0&&out.length<30;i--){ const m=msgs[i]; let c=String(m.content||"");
     if(msgs.length-1-i>=4){
       if(m.tool) c=c.length>600?c.slice(0,600)+"\n[older tool result shortened]":c;
-      else if(m.role==="assistant") c=c.replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g,'<write path="$1">[saved; read the file to see it]</write>').slice(0,1500); }
+      else if(m.role==="assistant") c=c.replace(/<(write|append) path="([^"]*)">[\s\S]*?<\/\1>/g,'<$1 path="$2">[saved; read the file to see it]</$1>').slice(0,1500); }
     c=c.slice(0,9000); if(used+c.length>budget&&out.length) break;
     used+=c.length; out.unshift({role:m.role==="assistant"?"assistant":"user",content:c}); }
   const first=msgs.find(m=>m.role==="user"&&!m.tool);
@@ -3353,9 +3415,14 @@ function agentHistory(msgs,budget=26000){
   return out; }
 /* A <write> the model started but never closed: its answer hit the length limit. */
 function cutWrites(text){ return [...String(text).matchAll(/<write path="([^"]*)">(?![\s\S]*?<\/write>)/g)].map(m=>m[1]); }
+/* What did arrive is kept, up to its last whole rule or line, so nothing already written is lost; the rest is added with <append>. */
+function saveCut(text,a){ const m=/<write path="([^"]*)">(?![\s\S]*?<\/write>)([\s\S]*)$/.exec(String(text)); if(!m) return null; const p=m[1].replace(/^(\.\/|\/)+/,""), F=a.files; let b=clean(m[2],p);
+  if(!p||/\.\./.test(p)||b.length<200||(/^(style\.css|app\.js)$/.test(p)&&/\/\* KC Motion/.test(F[p]||""))||a.site&&p==="index.html"&&F[p]!=null) return null;
+  if(/\.css$/i.test(p)){ let d=0, at=0; for(let i=0;i<b.length;i++){ if(b[i]==="{") d++; else if(b[i]==="}"&&--d<=0){ d=0; at=i+1; } } b=b.slice(0,at); } else b=b.slice(0,b.lastIndexOf("\n")+1);
+  if(b.length<200) return null; F[p]=b.trimEnd()+"\n"; a.sel=p; return {p,end:b.trimEnd().split("\n").slice(-3).join("\n").slice(-300)}; }
 /* Weak free models sometimes answer with markdown code blocks instead of <write> tags. In Build
    mode that code is the page they meant to write, so KC saves it into the files. */
-function fenceFiles(text){ if(/<(write|edit)\b/.test(text)) return null; const w=[], re=/```(html|css|javascript|js)[^\n]*\n([\s\S]*?)```/gi; let m;
+function fenceFiles(text,a){ if(/<(write|append|edit)\b/.test(text)||a&&!Object.keys(a.files).length&&!/```html/i.test(text)) return null;   /* a snippet in an empty project is an answer, not a file */ const w=[], re=/```(html|css|javascript|js)[^\n]*\n([\s\S]*?)```/gi; let m;
   while((m=re.exec(text))){ const l=m[1].toLowerCase(), b=m[2].trim(); const p=l==="html"?(/<html|<body|<!doctype/i.test(b)?"index.html":null):l==="css"?"style.css":"script.js";
     if(p&&b.length>20&&!w.some(x=>x.p===p)) w.push({p,body:b}); }
   return w.length?w:null; }
@@ -3393,7 +3460,7 @@ table{border-collapse:collapse;width:100%}
 th,td{padding:10px;border-bottom:1px solid #e6e3dc;text-align:left}
 footer{color:#6b7080;font-size:14px}
 `;
-function hasCss(a){ const h=buildPage(a)||""; return /<style[\s>][\s\S]*?\S[\s\S]*?<\/style>/i.test(h)||/style="[^"]*:[^"]*;[^"]*:/i.test(h)||/<link[^>]+stylesheet[^>]+https?:/i.test(h)||/cdn\.tailwindcss|tailwind/i.test(h); }
+function hasCss(a){ const h=(buildPage(a)||"").replace(/<style>\/\* KC placeholder[\s\S]*?<\/style>/g,""); return /<style[\s>][\s\S]*?\S[\s\S]*?<\/style>/i.test(h)||/style="[^"]*:[^"]*;[^"]*:/i.test(h)||/<link[^>]+stylesheet[^>]+https?:/i.test(h)||/cdn\.tailwindcss|tailwind/i.test(h); }
 /* At the end of every Build task: link style.css / script.js the page forgot, and give a page with
    no styling KC's starter style. Returns what changed, or null. */
 function finishPage(a){ const F=a.files; if(a.mode==="plan"||F["index.html"]==null||isPhoto(F["index.html"])) return null;
@@ -3418,8 +3485,8 @@ async function agentSend(txt,proj){
   const T=(window.kcI18n&&window.kcI18n.t)||(x=>x), SW=window.kcSiteWork, job=goal||!SW?null:SW.plan(a,text);
   if(job&&job.kind==="build"&&a.mode==="plan") a.mode="build";
   const task={id:uid(),title:text.slice(0,80),status:"running",at:Date.now(),goal}; (a.tasks||=[]).push(task); if(a.tasks.length>30) a.tasks.splice(0,a.tasks.length-30);
-  const ctl=new AbortController(); BUSY[a.id]=ctl; renderAgent(); let rejected=false, changed=false, checked=false, pushed=false, wrongTags=0, live=null;
-  let maxSteps=goal?(S.goalSteps||30):8;
+  const ctl=new AbortController(); BUSY[a.id]=ctl; renderAgent(); let rejected=false, changed=false, checks=0, pushed=false, wrongTags=0, live=null;
+  let maxSteps=goal?(S.goalSteps||30):12;
   try{
     /* Code also draws on KC's own library: the best-matching coding skill or rule rides along for this task */
     let codeLib=null; try{ await Promise.race([libPrime(a.msgs),new Promise(r=>setTimeout(r,2500))]); codeLib=libAuto; libAuto=null; }catch(_){}
@@ -3439,7 +3506,7 @@ async function agentSend(txt,proj){
       while(a.queue&&a.queue.length) a.msgs.push({role:"user",content:"(Sent while you were working) "+a.queue.shift()});
       const ai={role:"assistant",content:"",t:Date.now()}; a.msgs.push(ai); renderAgent();
       const api=[{role:"system",content:agentSystem(a)+(goal?GOAL_RULES:"")+"\n"+(S.system||"")+(codeLib?"\n\nSKILL FROM KC'S LIBRARY ("+codeLib.name+"). Follow it where it fits:\n"+codeLib.text:"")}, ...agentHistory(a.msgs.slice(0,-1))];
-      const opts={vision:false,search:false,noAuto:true,maxTokens:3000,whole:true}; if(a.model) opts.pin=a.model;
+      const opts={vision:false,search:false,noAuto:true,maxTokens:4000,whole:true}; if(a.model) opts.pin=a.model;
       let raf=0, r=null; live=ai;
       /* The shared free models get busy in waves: one more try after a short wait before giving up. */
       for(let att=0;!r;att++){
@@ -3453,17 +3520,18 @@ async function agentSend(txt,proj){
       const dels=[...r.text.matchAll(/<delete path="([^"]*)"/g)].map(m=>m[1]);
       if(dels.length && S.agentApprove!=="me" && !await approve({tag:"Deletes files",who:"Code",title:`Code wants to delete ${dels.length} file${dels.length>1?"s":""}`,rows:dels.slice(0,5).map(d=>["File",d,""])})){ rejected=true; a.msgs.push({role:"user",tool:true,content:"Tool results:\nThe user rejected the delete. Do not delete files; ask what they want instead."}); break; }
       const before=snapFiles(a.files); const res=await execTools(r.text,a,ctl.signal);
-      const cut=a.mode==="plan"?[]:cutWrites(r.text), fen=a.mode==="plan"?null:fenceFiles(r.text);
+      const cut=a.mode==="plan"?[]:cutWrites(r.text), fen=a.mode==="plan"?null:fenceFiles(r.text,a);
       if(fen){ res.out=(res.out?res.out+"\n\n":"")+saveFences(fen,a); res.n++; save();
         ai.content=ai.content.replace(/```(html|css|javascript|js)[^\n]*\n[\s\S]*?```/gi,(x,l)=>{ l=l.toLowerCase(); const q=l==="html"?"index.html":l==="css"?"style.css":"script.js"; return fen.some(f=>f.p===q)?"Wrote `"+q+"`":x; }); }
-      if(cut.length){ res.out=(res.out?res.out+"\n\n":"")+cut.map(p=>`write ${p}: cut off, your answer hit its length limit before </write>, so nothing was saved. Write ${p} again, shorter: move CSS to style.css and JS to script.js, one file per reply.`).join("\n"); res.n++; }
+      if(cut.length){ const kept=saveCut(r.text,a); if(kept) save(); res.out=(res.out?res.out+"\n\n":"")+(kept?`write ${kept.p}: too long for one reply. The first part is saved and ends with:\n${kept.end}\nAdd the rest now with <append path="${kept.p}">…</append>. Start with the line that comes next.`:cut.map(p=>`write ${p}: too long for one reply, so it was not saved. Write it again in two parts: <write path="${p}"> with the first half, then <append path="${p}"> with the second half.`).join("\n")); res.n++; }
       const ch=fileChanges(before,a.files); if(ch.length) changed=true;
       /* Asked for a change and got a talk instead: say so once, and the work gets done. */
       if(!res.n&&!changed&&!pushed&&a.mode==="build"&&Object.keys(a.files).length&&r.text.length>280&&/\b(make|change|add|remove|delete|put|move|replace|fix|update|redesign|build|create|insert|set|use|turn|give)\b/i.test(text)&&!/^\s*(how|what|why|when|where|which|who|is|are|does|do|should)\b/i.test(text)){ pushed=true;
         ai.content=ai.content.slice(0,240).replace(/\s+\S*$/,"")+"…"; a.msgs.push({role:"user",tool:true,content:"Tool results:\nNo file was changed: the answer only described the change. Make it now with <edit> or <write>, then say in one sentence what changed."}); renderAgent(); continue; }
       if(!res.n){
-        if(!checked && changed && a.mode!=="plan" && S.aCheck!==false && buildPage(a)!=null && step<maxSteps-1){ checked=true; const pc=await pageCheck(a);
-          if(pc.errors&&pc.errors.length){ a.msgs.push({role:"user",tool:true,check:true,content:"Tool results:\nAutomatic page check found problems:\n"+pc.errors.join("\n")+"\nFix them, then give a short summary."}); renderAgent(); continue; } }
+        if(changed && a.mode!=="plan" && S.aCheck!==false && buildPage(a)!=null){ const pc=await pageCheck(a), bad=pc.errors&&pc.errors.length&&!ctl.signal.aborted;
+          if(bad&&checks<2&&step<maxSteps-1){ checks++; a.msgs.push({role:"user",tool:true,check:true,content:"Tool results:\nAutomatic page check found problems:\n"+pc.errors.join("\n")+"\nFix them, then give a short summary."}); renderAgent(); continue; }
+          if(bad) ai.content=ai.content.trimEnd()+"\n\n"+T("Still not right: {1}",pc.errors.slice(0,3).join(" ")); }
         break; }
       a.msgs.push({role:"user",tool:true,content:"Tool results:\n"+res.out,changes:ch.length?ch:undefined}); renderAgent();
       let k=0; for(let x=a.msgs.length-1;x>=0;x--){ if(a.msgs[x].changes&&++k>15) delete a.msgs[x].changes; }
@@ -3530,33 +3598,33 @@ document.querySelector(".snav").onclick=e=>{ const b=e.target.closest("[data-sc]
 $("#searchToggle").onclick=()=>{ const b=$("#searchBox"); b.classList.toggle("hidden"); if(!b.classList.contains("hidden")) $("#q").focus(); else { $("#q").value=""; renderList(); } };
 updateSend();
 renderSpeedChip();
-/* ---- v17: talk mode (voice inside the chat, or full screen) ---- */
-let vOn=false, vSR=null, vRec=null, vStream=null, vChunks=[];
+/* ---- Talk mode: speak, KC answers out loud, and listens again. No key, in every browser. ---- */
+let vOn=false, vSR=null, vRec=null, vMiss=0;
 const vSet=(st,txt)=>{ $("#vbar").dataset.st=st; $("#vtxt").textContent=txt; $("#vfull").dataset.st=st; $("#vfullTxt").textContent=txt; };
-function vStop(){ vOn=false; try{ vSR?.abort(); }catch{} vSR=null; if(vRec&&vRec.state!=="inactive"){ vRec.onstop=null; vRec.stop(); } vRec=null; vStream?.getTracks().forEach(t=>t.stop()); vStream=null;
-  window.speechSynthesis?.cancel(); $("#vbar").classList.add("hidden"); $("#vfull").classList.remove("show"); $("#voiceBtn").classList.remove("on"); }
-async function vTurn(text){ if(!vOn) return; if(!text){ vListen(); return; }
-  vSet("thinking","Thinking…"); await send(text); if(!vOn) return;
+function vStop(){ vOn=false; try{ vSR?.abort(); }catch{} vSR=null; vRec?.cancel(); vRec=null;
+  window.speechSynthesis?.cancel(); $("#vsend").classList.add("hidden"); $("#vbar").classList.add("hidden"); $("#vfull").classList.remove("show"); $("#voiceBtn").classList.remove("on"); }
+async function vTurn(text){ if(!vOn) return;
+  if(!text){ if(++vMiss>=3){ toast(T3("Talk mode is off: KC didn't hear anyone speaking.")); vStop(); return; } vListen(); return; }
+  vMiss=0; vSet("thinking",T3("Thinking…")); await send(text); if(!vOn) return;
   const m=curChat()?.msgs.at(-1); if(!m?.content||!window.speechSynthesis){ vListen(); return; }
-  vSet("speaking","Speaking… tap here to interrupt"); if(!say(plain(m.content), ()=>{ if(vOn) vListen(); })) vListen(); }
+  vSet("speaking",T3("Speaking… tap here to interrupt")); if(!say(plain(m.content), ()=>{ if(vOn) vListen(); })) vListen(); }
 async function vListen(){ if(!vOn) return; $("#vsend").classList.add("hidden");
-  if(SR){ vSet("listening","Listening…"); let said=""; vSR=new SR(); vSR.interimResults=true; vSR.lang=(window.kcI18n?.speechLang()||navigator.language||"en-US");
-    vSR.onresult=e=>{ said=[...e.results].map(r=>r[0].transcript).join(""); vSet("listening",said||"Listening…"); };
-    vSR.onerror=e=>{ if(e.error==="not-allowed"){ toast("Microphone blocked. Allow it in Settings › Safari › Microphone."); vStop(); } };
-    vSR.onend=()=>{ vSR=null; if(vOn) vTurn(said.trim()); };
-    try{ vSR.start(); }catch{ vStop(); } return; }
-  try{ vStream=await navigator.mediaDevices.getUserMedia({audio:true}); }catch{ toast("Microphone blocked. Allow it in Settings › Safari › Microphone."); vStop(); return; }
-  const mime=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported?.(t))||"";
-  vRec=new MediaRecorder(vStream,mime?{mimeType:mime}:{}); vChunks=[]; vRec.ondataavailable=e=>e.data.size&&vChunks.push(e.data);
-  vRec.onstop=async()=>{ vStream?.getTracks().forEach(t=>t.stop()); vStream=null; const type=vRec?.mimeType||mime||"audio/mp4"; vRec=null; if(!vOn) return;
-    vSet("thinking","Turning speech into text…"); try{ vTurn(await transcribe(new Blob(vChunks,{type}),type.includes("webm")?"webm":"m4a")); }catch(e){ toast("Voice: "+e.message); vStop(); } };
-  vRec.start(); vSet("listening","Listening… tap Send when you finish"); $("#vsend").classList.remove("hidden"); }
+  if(SR&&!srBad){ vSet("listening",T3("Listening…")); let said="", bad=""; vSR=new SR(); vSR.interimResults=true; vSR.lang=(window.kcI18n?.speechLang()||navigator.language||"en-US");
+    vSR.onresult=e=>{ said=[...e.results].map(r=>r[0].transcript).join(""); vSet("listening",said||T3("Listening…")); };
+    vSR.onerror=e=>{ if(!/aborted|no-speech/.test(e.error)) bad=e.error; };
+    vSR.onend=()=>{ vSR=null; if(!vOn) return; if(bad&&!said){ srBad=true; if(canRecord) vListen(); else { micBlocked(); vStop(); } return; } vTurn(said.trim()); };
+    try{ vSR.start(); return; }catch{ vSR=null; srBad=true; } }
+  if(voicePrivate()){ toast(T3("Private mode is on, so your voice never leaves this phone. Turn it off in Settings to use voice.")); vStop(); return; }
+  try{ const r=await recordVoice({auto:true,max:60_000,done:async(blob,ext)=>{ vRec=null; $("#vsend").classList.add("hidden"); if(!vOn) return; if(!blob){ vTurn(""); return; }
+      vSet("thinking",T3("Turning speech into text…")); try{ const t=await transcribe(blob,ext); vTurn(t); }catch(e){ toast(e.message); vStop(); } }});
+    if(!vOn){ r.cancel(); return; } vRec=r; vSet("listening",T3("Listening… stop speaking, or tap Send")); $("#vsend").classList.remove("hidden"); }
+  catch(e){ if(/NotAllowed|Security/.test(e.name)) micBlocked(); else toast(T3("KC can't find a microphone on this device.")); vStop(); } }
 $("#voiceBtn").onclick=()=>{ if(vOn){ vStop(); return; }
-  if(!SR && !(canRecord && STT_ROUTES.some(r=>configured(r.p)))){ toast("Talk mode needs speech recognition. Add a free Groq key in Settings to use it on this phone."); return; }
-  vOn=true; $("#voiceBtn").classList.add("on"); if(S.voiceFull) $("#vfull").classList.add("show"); else $("#vbar").classList.remove("hidden"); vListen(); };
+  if(!SR&&!canRecord){ toast(T3("This browser can't record sound. Use the microphone on your keyboard instead.")); return; }
+  voiceWake(); vMiss=0; vOn=true; $("#voiceBtn").classList.add("on"); if(S.voiceFull) $("#vfull").classList.add("show"); else $("#vbar").classList.remove("hidden"); vListen(); };
 $("#vend").onclick=vStop; $("#vfullEnd").onclick=vStop;
 /* Interrupt: tap the status (or the orb) while KC is speaking; it stops talking and listens again. */
-["#vtxt","#vfullTxt","#vfull .orb"].forEach(q=>{ const el=document.querySelector(q); if(el) el.addEventListener("click",e=>{ if(vOn&&$("#vbar").dataset.st==="speaking"){ e.stopPropagation(); window.speechSynthesis?.cancel(); } }); }); $("#vsend").onclick=()=>{ if(vRec&&vRec.state!=="inactive") vRec.stop(); };
+["#vtxt","#vfullTxt","#vfull .orb"].forEach(q=>{ const el=document.querySelector(q); if(el) el.addEventListener("click",e=>{ if(vOn&&$("#vbar").dataset.st==="speaking"){ e.stopPropagation(); window.speechSynthesis?.cancel(); } }); }); $("#vsend").onclick=()=>vRec?.send();
 $("#voiceFull").onchange=e=>{ S.voiceFull=e.target.checked; save(); };
 /* ---- Approval card (replaces browser confirm) ---- */
 function approve(o){ return new Promise(res=>{
@@ -3970,13 +4038,8 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
   $("#aFSeg").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; fMode=b.dataset.f; $("#aFSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); renderFiles(); };
   $("#aFQ").oninput=()=>renderFiles();
   $("#aFilesX").onclick=()=>aTab("chat");
-  // dictation (Safari speech recognition)
-  const SRc=window.SpeechRecognition||window.webkitSpeechRecognition; let rc=null;
-  document.querySelectorAll(".amic").forEach(btn=>{ if(!SRc){ btn.classList.add("hidden"); return; }
-    btn.onclick=()=>{ if(rc){ rc.stop(); return; } const ta=$("#"+btn.dataset.for); rc=new SRc(); rc.lang=(window.kcI18n?.speechLang()||navigator.language||"en-US"); rc.interimResults=false;
-      rc.onresult=e=>{ const t=[...e.results].map(r=>r[0].transcript).join(" ").trim(); if(t){ ta.value=(ta.value?ta.value+" ":"")+t; autosz(ta); } };
-      rc.onerror=e=>toast(e.error==="not-allowed"?"Microphone blocked. Allow it in Settings › Safari › Microphone.":"Voice: "+e.error);
-      rc.onend=()=>{ btn.classList.remove("listening"); rc=null; }; btn.classList.add("listening"); rc.start(); }; });
+  // dictation, in every browser
+  document.querySelectorAll(".amic").forEach(btn=>{ if(!SR&&!canRecord){ btn.classList.add("hidden"); return; } const ta=$("#"+btn.dataset.for); btn.onclick=()=>dictate(btn,ta,()=>autosz(ta)); });
   // Code settings
   function renderASet(){ const g=A().gh||{}; $("#aSetGhSt").textContent=g.repo?g.repo:"Not connected"; $("#aSetApSt").textContent=S.agentApprove==="me"?"Approve for me":"Ask for approval";
     $("#aOptDismiss").checked=S.aDismiss!==false; $("#aOptUse").checked=!!S.aShowUse; $("#aOptWrap").checked=S.aWrap!==false; }
