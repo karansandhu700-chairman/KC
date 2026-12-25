@@ -38,7 +38,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "8e4347366973";
+const KC_VERSION = "9c41b0fbde86";
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
@@ -897,19 +897,31 @@ async function runKC(env, msgs, max_tokens, code) {
 /* An answer that stops halfway (the model died, or went silent for 12 seconds) is finished by the other model, once.
    If that fails too, the stream breaks, so the app knows the answer is not complete. */
 const KC_RESUME = "A fault cut your last message off. Continue it from the exact point where it stopped. Do not repeat any of it, do not start again and do not mention this.";
+const KC_DO_IT = "That was your plan; the person has not seen it and nothing has been written yet. Do it now: give the whole answer, with the files in <write> tags where files are needed.";
+const KC_BEAT = "data: {\"choices\":[{\"index\":0,\"delta\":{}}]}\n\n";
 function steady(env, msgs, max_tokens, run) {
-  let rd = run.out.res.getReader(), dec = new TextDecoder(), buf = "", text = "", whole = false, rescued = false;
+  let rd = run.out.res.getReader(), dec = new TextDecoder(), buf = "", text = "", thought = "", whole = false, rescued = false;
+  const thinks = () => run.model === KC_CODE_MODEL && !rescued && !text.trim(); /* nothing written yet, only thoughts */
   const see = chunk => { buf += dec.decode(chunk, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
     for (const l of ls) { const d = l.replace(/^data:/, "").trim(); if (d === "[DONE]") whole = true; if (d[0] !== "{") continue;
-      try { const j = JSON.parse(d), c = j.choices?.[0]; text += c?.delta?.content || (typeof j.response === "string" ? j.response : "") || ""; if (c?.finish_reason) whole = true; } catch (_) {} } };
+      try { const j = JSON.parse(d), c = j.choices?.[0]; text += c?.delta?.content || (typeof j.response === "string" ? j.response : "") || ""; thought += c?.delta?.reasoning_content || ""; if (c?.finish_reason) whole = true; } catch (_) {} } };
   return new ReadableStream({
     async pull(c) {
       for (;;) {
         let r = null, timer;
         try { r = await Promise.race([rd.read(), new Promise(ok => { timer = setTimeout(ok, KC_STALL_MS); })]); } catch (_) {} finally { clearTimeout(timer); }
-        if (r && !r.done) { see(r.value); return c.enqueue(r.value); }
+        if (r && !r.done) {
+          const held = buf, quiet = thinks(); see(r.value);
+          if (quiet && thinks()) { c.enqueue(enc.encode(KC_BEAT)); return; }   /* the thoughts stay here; the app only hears that work goes on */
+          if (quiet) c.enqueue(enc.encode(held)); return c.enqueue(r.value);
+        }
         rd.cancel().catch(() => {});
-        if (whole) return c.close();
+        if (whole && !thinks()) return c.close();
+        if (whole && thought) {   /* it made a plan and stopped: hand the plan back and let it do the work */
+          rescued = true; whole = false;
+          const go = launch(env, KC_CODE_MODEL, [...msgs, { role: "assistant", content: thought.slice(-9000) }, { role: "user", content: KC_DO_IT }], max_tokens); await go.settled;
+          if (go.out) { rd = go.out.res.getReader(); dec = new TextDecoder(); buf = ""; continue; }
+        }
         if (rescued) return c.error(new Error("The answer was cut off."));
         rescued = true;
         const model = run.model === KC_CODE_MODEL ? KC_CODE_SPARE : !text.trim() || run.model === KC_SPARE_MODEL ? KC_SPARE_MODEL : run.model === KC_MAIN_MODEL ? KC_BACKUP_MODEL : KC_MAIN_MODEL;

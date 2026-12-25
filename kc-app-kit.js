@@ -59,7 +59,9 @@ small,.muted{color:var(--mut);font-size:14px}
 a{color:var(--deep)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--pad);display:grid;gap:14px}
 .card.hero{background:var(--accent);color:var(--on);border-color:transparent}
-.card.hero :is(small,.muted,.stat span){color:inherit;opacity:.86}
+.card.hero{--mut:currentColor}
+.card.hero :is(small,.muted,.stat span){opacity:.86}
+.card.hero a:not(.btn){color:inherit}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .big{font-size:clamp(38px,12vw,56px);font-weight:700;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .center{text-align:center;justify-items:center}
@@ -193,7 +195,7 @@ function runtime(){
   K.toast=function(text,undo){ var t=D.querySelector(".ktoast"); if(t) t.remove(); t=D.createElement("div"); t.className="ktoast"; t.setAttribute("role","status"); t.textContent=text; if(typeof undo==="function"){ var b=D.createElement("button"); b.type="button"; b.textContent="Undo"; b.onclick=function(){ t.remove(); undo(); }; t.appendChild(b); } D.body.appendChild(t); clearTimeout(tm); tm=setTimeout(function(){ t.remove(); },undo?5000:2600); };
   K.open=function(d){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; if(d&&!d.open) d.showModal?d.showModal():d.setAttribute("open",""); return d; };
   K.close=function(d){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; if(d&&d.open) d.close?d.close():d.removeAttribute("open"); };
-  K.ask=function(text,yes,no){ return new Promise(function(done){ var d=D.createElement("dialog"); d.className="sheet"; d.innerHTML='<div><h2></h2><div class="actions"><button type="button" class="btn ghost"></button><button type="button" class="btn"></button></div></div>'; d.querySelector("h2").textContent=text; var b=d.querySelectorAll("button"); b[0].textContent=no||"Cancel"; b[1].textContent=yes||"Yes"; var end=function(v){ K.close(d); d.remove(); done(v); }; b[0].onclick=function(){ end(false); }; b[1].onclick=function(){ end(true); }; d.addEventListener("cancel",function(){ end(false); }); D.body.appendChild(d); K.open(d); }); };
+  K.ask=function(text,yes,then,no){ if(typeof then==="string"){ no=then; then=null; } return new Promise(function(done){ var d=D.createElement("dialog"); d.className="sheet"; d.innerHTML='<div><h2></h2><div class="actions"><button type="button" class="btn ghost"></button><button type="button" class="btn"></button></div></div>'; d.querySelector("h2").textContent=text; var b=d.querySelectorAll("button"); b[0].textContent=no||"Cancel"; b[1].textContent=yes||"Yes"; var end=function(v){ K.close(d); d.remove(); if(v&&typeof then==="function") then(); done(v); }; b[0].onclick=function(){ end(false); }; b[1].onclick=function(){ end(true); }; d.addEventListener("cancel",function(){ end(false); }); D.body.appendChild(d); K.open(d); }); };
   /* charts: el is an element or its id. list is [{label:"Food",value:12}] */
   var box=function(el){ el=typeof el==="string"?D.getElementById(el.replace(/^#/,"")):el; if(el) el.classList.add("chart"); return el; }, clean=function(l){ return (l||[]).map(function(x){ return Array.isArray(x)?{label:x[0],value:+x[1]||0}:{label:x.label,value:+x.value||0,color:x.color}; }); }, tint=function(x,i){ return x.color||"var(--c"+(i%6+1)+")"; }, none=function(el,t){ el.innerHTML='<p class="empty">'+K.esc(t||"Nothing to show yet.")+"</p>"; };
   K.bars=function(el,list,format,empty){ el=box(el); if(!el) return; list=clean(list); var top=Math.max.apply(null,list.map(function(x){ return x.value; }).concat(0)); if(!(top>0)) return none(el,empty); format=format||K.number; el.innerHTML=list.map(function(x,i){ return '<div class="kbar"><span>'+K.esc(x.label)+'</span><i style="width:'+Math.max(1,x.value/top*100)+"%;background:"+tint(x,i)+'"></i><b>'+K.esc(format(x.value))+"</b></div>"; }).join(""); };
@@ -236,7 +238,15 @@ The thing people do most (add an entry, start the game) is on the first screen: 
 Screens: <nav class="tabs"> or a bottom bar <nav class="dock"> with <button data-tab="history">History</button>, and <section class="view" id="history">. kit.js switches them.
 Pop-ups: <dialog class="sheet" id="edit"><form class="form">…</form></dialog>, opened with data-open="edit" on a button or kit.open("edit"), closed with data-close or kit.close("edit").
 Quiz: .answers > button.answer (.right .wrong), never .board. Board games: .board (set its columns in script.js with style.gridTemplateColumns), button.cell (.on). Other games: a <canvas> in a .card.
-In script.js use: kit.load("key", startValue) and kit.save("key", value) for everything that must be remembered; kit.money(12.5), kit.number(n), kit.date("2026-01-31"), kit.today(), kit.month(), kit.id(), kit.esc(text) for every text a person typed; kit.toast("Saved") or kit.toast("Deleted", undoFunction); await kit.ask("Delete all entries?", "Delete"); kit.bars("chartId", [{label,value}], kit.money), kit.donut(...), kit.line(...) (they show their own empty state), kit.meter("meterId", spent, budget) returns the percent; kit.csv("name.csv", rows); kit.sound("good"|"bad").
+In script.js use these helpers. What each gives back is after the arrow; all dates and money are TEXT, never a Date or a number:
+kit.load("key", startValue) → the saved value; kit.save("key", value) for everything that must be remembered
+kit.today() → "2026-01-31"; kit.month() → "2026-01"; kit.date("2026-01-31") → "31 Jan", only to show it
+kit.money(12.5) → "$12.50"; kit.number(1234.5) → "1,234.5", both only to show it; kit.id() → a new id; kit.esc(text) → safe text, for everything a person typed
+kit.toast("Saved"); kit.toast("Deleted", undoFunction); kit.ask("Delete all entries?", "Delete", () => {…}) asks first and runs the function after a yes (do not use await)
+kit.bars("chartId", [{label:"Food", value:12}], kit.money); kit.donut(…) and kit.line(…) work the same way; they draw into <div id="chartId"></div> and show their own text while empty
+kit.meter("meterId", spent, budget) → percent (0 to 100 and more), draws into <div id="meterId"></div>
+kit.csv("name.csv", [["Date","Amount"],["2026-01-31",12]]); kit.sound("good"); kit.sound("bad")
+Save a date as the text of its input ("2026-01-31") and an amount as a number (+input.value). This month: list.filter(e => e.date.startsWith(kit.month())). Sort by date: a.date < b.date ? 1 : -1. For counting days make a real date: new Date(e.date + "T12:00"). Style elements with classes; show and hide with the hidden attribute.
 Keep the data in ONE list in script.js, change the list, save it, and draw the page again from the list with one render() function. Never read data back out of the page. Handle taps with one listener on the list (event.target.closest), not with onclick text.
 For a rule the kit does not have, add it with <append path="style.css">, using var(--accent), var(--card), var(--ink), var(--mut), var(--line), var(--tint).`;
 const LATER=`This project uses KC's app kit: style.css (the design) and kit.js (helpers) are finished. Never rewrite them; add rules at the end with <append path="style.css">. To change the colour of the whole app append :root{--accent:#…;--tint:#…;--deep:#…} and the same for [data-theme=dark].\n`+BRIEF.slice(BRIEF.indexOf("Build the page only"));
