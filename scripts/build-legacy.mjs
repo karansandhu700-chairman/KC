@@ -17,7 +17,8 @@ const srcs = [...html.matchAll(/<script src="([^"?]+\.js)(\?[^"]*)?"/g)].map(m =
 const vendorLocal = [...html.matchAll(/<script src="(vendor\/[^"?]+\.js)(\?[^"]*)?"/g)].map(m => m[1]);
 for (const s of srcs) { const code = fs.readFileSync(path.join(root, s), "utf8"); hash.update(code); fs.writeFileSync(path.join(out, s), lowerJs(code, s)); }
 /* scripts of KC's own that load on first use (the website builder) */
-const laterOwn = [...html.matchAll(/loadScript\("(kc-[^"?\/]+\.js)/g)].map(m => m[1]);
+const LATER_OWN = /loadScript\("(kc-[^"?\/]+\.js)/g, later = code => [...code.matchAll(LATER_OWN)].map(m => m[1]);
+const laterOwn = [...new Set(later(html).concat(...srcs.map(s => later(fs.readFileSync(path.join(root, s), "utf8")))))];
 for (const s of laterOwn) { const code = fs.readFileSync(path.join(root, s), "utf8"); hash.update(code); fs.writeFileSync(path.join(out, s), lowerJs(code, s)); }
 /* libraries the page loads at start: marked's own build uses syntax Safari 12 can't read, which left answers without any formatting */
 fs.mkdirSync(path.join(out, "vendor"));
@@ -25,7 +26,8 @@ const vendorLater = ["vendor/pdf.min.js", "vendor/pdf.worker.min.js", "vendor/hi
 for (const s of vendorLocal.concat(vendorLater)) fs.writeFileSync(path.join(out, s), esbuild.transformSync(fs.readFileSync(path.join(root, s), "utf8"), { ...T, loader: "js", minify: true, legalComments: "inline" }).code);
 html = html.replace(/<script src="(vendor\/[^"?]+\.js)/g, '<script src="legacy/$1');
 html = html.replace(/<script src="([^"?]+\.js)(\?[^"]*)?"/g, (m, s, q) => srcs.includes(s) ? `<script src="legacy/${s}${q || ""}"` : m);
-html = html.replace(/loadScript\("(kc-[^"?\/]+\.js)/g, 'loadScript("legacy/$1');
+html = html.replace(LATER_OWN, 'loadScript("legacy/$1');
+for (const s of srcs) { const f = path.join(out, s), code = fs.readFileSync(f, "utf8"); if (later(code).length) fs.writeFileSync(f, code.replace(LATER_OWN, 'loadScript("legacy/$1')); }
 /* 2. inline scripts and styles */
 html = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => "<script>" + lowerJs(code, "inline script") + "</script>");
 for (const s of vendorLater) html = html.split('"' + s + '"').join('"legacy/' + s + '"');

@@ -36,3 +36,50 @@ jobs:
         run: node .github/site-builder-check.cjs
       - name: App Store and Google Play rules, plans, and the screens people pay on
         run: node .github/store-rules-check.cjs
+  making:
+    name: Coding, logos, voice and new designs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser test tools
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install chromium
+          python3 -m http.server 8765 > /tmp/keychat-server.log 2>&1 &
+      - name: Real coding jobs, long files, and the check that finds broken pages
+        run: node .github/code-check.cjs
+      - name: A logo is a logo
+        run: node .github/logo-check.cjs
+      - name: Voice works with no key
+        run: node .github/voice-check.cjs
+      - name: Ideas, the design gallery and the weekly list
+        run: node .github/styles-check.cjs
+  buttons:
+    name: Press every button
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [phone, desktop]
+        part: ["1/3", "2/3", "3/3"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser test tools
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install chromium
+          python3 -m http.server 8765 > /tmp/keychat-server.log 2>&1 &
+      - name: Press everything a customer can press (${{ matrix.view }}, ${{ matrix.part }})
+        run: node .github/press-all-check.cjs
+        env:
+          VIEW: ${{ matrix.view }}
+          PART: ${{ matrix.part }}
+          TIME: "400"
