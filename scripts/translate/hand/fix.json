@@ -1,13 +1,16 @@
 {
  "ko": {
   "{1}/day": "하루 {1}회",
-  "You have KC Pro": "KC Pro 이용 중"
+  "You have KC Pro": "KC Pro 이용 중",
+  "Save {1}": "{1} 절약"
  },
  "fa": {
-  "{1}/day": "روزی {1}"
+  "{1}/day": "روزی {1}",
+  "Save {1}": "صرفه‌جویی {1}"
  },
  "vi": {
-  "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí"
+  "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
+  "Save {1}": "Tiết kiệm {1}"
  },
  "so": {
   "Create your KC account": "Samee akoonkaaga KC",
@@ -42,5 +45,184 @@
   "Save {1}": "ປະຢັດ {1}",
   "year": "ປີ",
   "{1}/day": "{1}/ມື້"
+ },
+ "sw": {
+  "It asks for a code, a password or bank details": "Inaomba msimbo, nenosiri au maelezo ya benki",
+  "Quiz me on world capitals": "Niulize maswali kuhusu miji mikuu ya dunia",
+  "AI permission": "Ruhusa ya AI",
+  "Address": "Anwani",
+  "Save {1}": "Okoa {1}"
+ },
+ "fil": {
+  "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
+  "Study mode": "Study mode",
+  "Running…": "Tumatakbo…",
+  "Checking…": "Sinusuri…",
+  "Save {1}": "Makatipid ng {1}"
+ },
+ "ml": {
+  "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
+  "A report with sources": "ഉറവിടങ്ങൾ സഹിതം ഒരു റിപ്പോർട്ട്",
+  "Save {1}": "{1} ലാഭം",
+  "Build, code and run AI agents on your phone": "ഫോണിൽ തന്നെ നിർമ്മിക്കൂ, കോഡ് എഴുതൂ, AI ഏജന്റുകൾ ഉപയോഗിക്കൂ"
+ },
+ "gu": {
+  "KC's own model": "KCનું પોતાનું મોડેલ",
+  "Save {1}": "{1} ની બચત"
+ },
+ "it": {
+  "Save {1}": "Risparmi {1}"
+ },
+ "pl": {
+  "Save {1}": "Oszczędzasz {1}"
+ },
+ "nl": {
+  "Save {1}": "Bespaar {1}"
+ },
+ "te": {
+  "Save {1}": "{1} ఆదా"
+ },
+ "hu": {
+  "Save {1}": "{1} megtakarítás"
+ },
+ "el": {
+  "Save {1}": "Κερδίζετε {1}"
+ },
+ "sv": {
+  "Save {1}": "Spara {1}"
+ },
+ "da": {
+  "Save {1}": "Spar {1}"
+ },
+ "bg": {
+  "Save {1}": "Спестявате {1}"
+ },
+ "sr": {
+  "Save {1}": "Ušteda {1}"
+ },
+ "hr": {
+  "Save {1}": "Ušteda {1}"
+ },
+ "lv": {
+  "Save {1}": "Ietaupi {1}"
+ },
+ "ca": {
+  "Save {1}": "Estalvies {1}"
+ },
+ "is": {
+  "Save {1}": "Sparaðu {1}"
+ },
+ "uz": {
+  "Save {1}": "{1} tejaysiz"
+ },
+ "af": {
+  "Save {1}": "Spaar {1}"
+ },
+ "mr": {
+  "Save {1}": "{1} बचत"
+ },
+ "he": {
+  "Save {1}": "חיסכון של {1}"
+ },
+ "sl": {
+  "Save {1}": "Prihranek {1}"
+ },
+ "et": {
+  "Save {1}": "Säästad {1}"
+ },
+ "th": {
+  "Save {1}": "ประหยัด {1}",
+  "Free Pro trial, days left: {1}": "ทดลองใช้ Pro ฟรี เหลืออีก {1} วัน",
+  "Everything in Pro is on. After the trial KC stays free, with daily limits.": "ใช้ทุกอย่างใน Pro ได้แล้ว หลังหมดช่วงทดลอง KC ยังใช้ฟรี แต่มีจำนวนจำกัดต่อวัน"
+ },
+ "ms": {
+  "Save {1}": "Jimat {1}"
+ },
+ "ro": {
+  "Save {1}": "Economisești {1}"
+ },
+ "uk": {
+  "Save {1}": "Економія {1}"
+ },
+ "cs": {
+  "Save {1}": "Ušetříte {1}"
+ },
+ "sk": {
+  "Save {1}": "Ušetríte {1}"
+ },
+ "fi": {
+  "Save {1}": "Säästät {1}"
+ },
+ "no": {
+  "Save {1}": "Spar {1}"
+ },
+ "lt": {
+  "Save {1}": "Sutaupote {1}"
+ },
+ "ta": {
+  "Save {1}": "{1} சேமிப்பு"
+ },
+ "kn": {
+  "Save {1}": "{1} ಉಳಿತಾಯ"
+ },
+ "ne": {
+  "Save {1}": "{1} बचत"
+ },
+ "si": {
+  "Save {1}": "{1} ක ඉතිරියක්"
+ },
+ "km": {
+  "Save {1}": "សន្សំ {1}"
+ },
+ "my": {
+  "Save {1}": "{1} သက်သာ"
+ },
+ "am": {
+  "Save {1}": "{1} ይቆጥባሉ"
+ },
+ "ha": {
+  "Save {1}": "Ka tanadi {1}"
+ },
+ "yo": {
+  "Save {1}": "Fi {1} pamọ́"
+ },
+ "ig": {
+  "Save {1}": "Chekwaa {1}"
+ },
+ "zu": {
+  "Save {1}": "Yonga {1}"
+ },
+ "xh": {
+  "Save {1}": "Yonga {1}"
+ },
+ "mn": {
+  "Save {1}": "{1} хэмнэнэ"
+ },
+ "kk": {
+  "Save {1}": "{1} үнемдейсіз"
+ },
+ "az": {
+  "Save {1}": "{1} qənaət"
+ },
+ "ka": {
+  "Save {1}": "დაზოგავთ {1}"
+ },
+ "hy": {
+  "Save {1}": "Խնայում եք {1}"
+ },
+ "sq": {
+  "Save {1}": "Kurseni {1}"
+ },
+ "mk": {
+  "Save {1}": "Заштеда {1}"
+ },
+ "bs": {
+  "Save {1}": "Ušteda {1}"
+ },
+ "be": {
+  "Save {1}": "Эканомія {1}"
+ },
+ "gl": {
+  "Save {1}": "Aforras {1}"
  }
 }
