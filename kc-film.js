@@ -93,10 +93,11 @@ function show(st){ const T=st.h.T,E=st.h.E,b=st.el, w=T(st.on?"Pause":st.end?"Wa
   const v=b.querySelector('[data-kcc="vsave"]'), n=b.querySelector(".kcf-note"); if(v) v.textContent=st.rec!=null?T("Stop")+" · "+st.rec+"%":T("Save video");
   n.textContent=st.rec!=null?T("Keep KC open until the video is ready."):st.file?T("Your video is ready. Tap Save video."):v?T("The saved video shows the words on the screen. It has no voice."):""; }
 function stop(st){ if(st.on&&window.speechSynthesis) speechSynthesis.cancel(); st.on=false; st.run++; show(st); }
-function play(st){ const f=st.f, run=++st.run, talk=voice(f); st.on=true; st.end=false; show(st); try{ st.el.querySelector(".kcf").scrollIntoView({block:"nearest",behavior:still()?"auto":"smooth"}); }catch(_){}
+function play(st){ const f=st.f, run=++st.run; let talk=voice(f); st.on=true; st.end=false; show(st); try{ st.el.querySelector(".kcf").scrollIntoView({block:"nearest",behavior:still()?"auto":"smooth"}); }catch(_){}
   const go=()=>{ if(run!==st.run) return; const s=f.scenes[st.i]; let done=!talk, t0=performance.now(), next=0; st.t=0;
-    if(talk){ const ok=window.say(s.say,err=>{ if(run!==st.run||done) return; if(err||window.say.n!==mine){ st.on=false; st.run++; return st.el.isConnected?(show(st),still0(st)):0; } const took=(performance.now()-t0)/1000; if(took>1) st.k=Math.max(.55,Math.min(1.9,took/s.len)); done=true; next=performance.now()+260; }), mine=window.say.n; if(!ok) done=true; }
-    const tick=()=>{ if(run!==st.run) return; if(!st.el.isConnected) return stop(st); const now=performance.now(), t=(now-t0)/1000, len=s.len*(talk?st.k:1); st.t=t; frame(st.g,f,st.i,t,Math.min(done&&talk?1:.985,t/len));
+    if(talk){ const ok=window.say(s.say,err=>{ if(run!==st.run||done) return; if(err&&!/cancel|interrupt/.test(err)&&window.say.n===mine){ talk=false; done=true; return; } /* no voice on this device: the words carry it */
+      if(err||window.say.n!==mine){ st.on=false; st.run++; return st.el.isConnected?(show(st),still0(st)):0; } const took=(performance.now()-t0)/1000; if(took>1) st.k=Math.max(.55,Math.min(1.9,took/s.len)); done=true; next=performance.now()+260; }), mine=window.say.n; if(!ok) done=true; }
+    const tick=()=>{ if(run!==st.run) return; if(!st.el.isConnected) return stop(st); const now=performance.now(), t=(now-t0)/1000, len=s.len*(talk?st.k:1); st.t=t; if(talk&&!done&&t>len+3&&!speechSynthesis.speaking){ talk=false; done=true; } /* a voice that never starts and never says so */ frame(st.g,f,st.i,t,Math.min(done&&talk?1:.985,t/len));
       if(done&&(next?now>=next:t>=s.len)){ if(st.i+1<f.scenes.length){ st.i++; return go(); } st.on=false; st.end=true; st.run++; st.i=0; st.t=0; show(st); return still0(st); } requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
   ready(f).then(go); }
 

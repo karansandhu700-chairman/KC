@@ -18,14 +18,19 @@ function greeting(){ const h=new Date().getHours(), n=firstName();
   const g=h<5?tr("Up late"):h<12?tr("Good morning"):h<17?tr("Good afternoon"):tr("Good evening");
   return n?g+", "+n:g; }
 
+const HOW={check:"Paste the message, or add a photo of it with +",letter:"Add a photo of the letter with +, or paste its words",form:"Add a photo of the form with +, or paste its words",video:"Write the topic, or add your notes with +"};
 function startQuick(k){
   const inp=document.getElementById("input");
   if(k==="site"){ const b=document.getElementById("agentBtn"); if(b) b.click(); return; }
   if(k==="image"&&window.kcLooks){ kcLooks.open(); return; }
   if(k==="voice"){ const b=document.getElementById("voiceBtn"); if(b) b.click(); return; }
-  const pre={file:tr("Make a PDF: "),image:tr("Create an image of "),research:"/research ",study:"/study ",check:tr("Is this a scam?")+" ",letter:tr("Explain this letter and tell me what to do:")+" ",form:tr("Help me fill in this form")+": "}[k]||"";
-  if(inp){ inp.value=pre; inp.dispatchEvent(new Event("input",{bubbles:true})); inp.focus(); try{ inp.setSelectionRange(pre.length,pre.length); }catch(_){}
-    const how={check:"Paste the message, or add a photo of it with +",letter:"Add a photo of the letter with +, or paste its words",form:"Add a photo of the form with +, or paste its words"}[k]; if(how&&window.toast) toast(tr(how)); }
+  const film=k==="video"?tr("Make an explainer video about {1}").split("{1}"):null; // some languages put the topic first: the cursor waits where it belongs
+  const pre=film?film.join(""):{file:tr("Make a PDF: "),image:tr("Create an image of "),research:"/research ",study:"/study ",check:tr("Is this a scam?")+" ",letter:tr("Explain this letter and tell me what to do:")+" ",form:tr("Help me fill in this form")+": "}[k]||"";
+  if(inp){ inp.value=pre; inp.dispatchEvent(new Event("input",{bubbles:true})); const at=film?film[0].length:pre.length; inp.focus(); try{ inp.setSelectionRange(at,at); }catch(_){}
+    const how=HOW[k]; if(!how||!window.toast) return;
+    /* someone who came from a link still has the sign-in screen or the privacy note in front: the hint waits for its turn */
+    const busy=()=>document.querySelector("#kcGate,#cookieBanner:not(.hidden)"); if(!busy()) return toast(tr(how));
+    const until=Date.now()+3e5, w=setInterval(()=>{ if(Date.now()>until||inp.value!==pre) return clearInterval(w); if(!busy()){ clearInterval(w); toast(tr(how)); } },400); }
 }
 /* "What can KC do?": every tile starts the thing it names */
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#helpSheet [data-kcq]"); if(!b) return; document.getElementById("helpSheet").classList.remove("show"); startQuick(b.dataset.kcq); });

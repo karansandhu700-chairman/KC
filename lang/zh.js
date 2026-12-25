@@ -1399,6 +1399,7 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Your video is ready. Tap Save video.":"视频已做好。请点“保存视频”。",
 "The saved video shows the words on the screen. It has no voice.":"保存的视频会在屏幕上显示文字,没有配音。",
 "Made with KC":"用 KC 制作",
-"Video":"视频"
+"Video":"视频",
+"Write the topic, or add your notes with +":"写下主题，或用 + 添加你的笔记"
 };
 if(window.kcI18n)kcI18n.ready("zh");

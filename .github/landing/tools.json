@@ -340,5 +340,69 @@
     "Yes. The free plan has 25 chats a day, and you don't need an account."
    ]
   ]
+ },
+ "notes-to-video": {
+  "link": "Turn notes into a video",
+  "open": "do=video",
+  "title": "Turn your notes into a short explainer video: free | KC",
+  "desc": "Write a topic or add your notes. KC writes the scenes, draws them with your phone's own voice, and gives you a video file you can post. Free, no account needed.",
+  "h1": "Turn your notes into a short video",
+  "lead": "Write a topic or add your notes. KC makes a short video with moving words, pictures and captions.",
+  "cta": "Make a video free",
+  "b": [
+   "Start from one line, a PDF, a photo of your notes, or a chat you already had",
+   "Six to eight short scenes with one idea in each, so people can follow",
+   "Your phone reads it aloud while you watch",
+   "Save it as a tall video file for Instagram, WhatsApp or a class",
+   "A small \"Made with KC\" shows in the last scene only"
+  ],
+  "shot": {
+   "src": "../shots/phone-video.jpg",
+   "alt": "A KC explainer video about rain playing in a chat",
+   "w": 720,
+   "h": 1370,
+   "note": "A sample video about rain, playing in KC."
+  },
+  "more": [
+   {
+    "h": "How to use it",
+    "ol": [
+     "Open KC and write: make an explainer video about, then your topic. To use your own notes, add them with +",
+     "Press play and watch it once. Ask KC in the chat to change anything",
+     "Tap Save video"
+    ]
+   },
+   {
+    "h": "Good for",
+    "p": [
+     "A lesson for a class, how a product works, steps for a new worker, or a post that explains one thing about your business."
+    ]
+   },
+   {
+    "h": "What it is not",
+    "p": [
+     "It is not a filmed scene or a talking person. KC draws the scenes with words, pictures and colours. The file you save shows the words as captions and has no voice, so add your own voice or music in your phone's video editor if you want sound."
+    ]
+   }
+  ],
+  "price": "Free plan: 25 chats a day. Pro is $5 a month or $49 a year.",
+  "faq": [
+   [
+    "How long is the video?",
+    "Usually under a minute and a half: six to eight scenes."
+   ],
+   [
+    "Does the saved file have sound?",
+    "No. In KC your phone reads the video aloud, but the saved file has captions only."
+   ],
+   [
+    "Which languages work?",
+    "KC writes the video in the language you ask in. The spoken voice depends on which voices your phone has."
+   ],
+   [
+    "Should I check the facts?",
+    "Yes. AI can be wrong. Watch the video once and compare numbers and names with your notes before you share it."
+   ]
+  ]
  }
 }

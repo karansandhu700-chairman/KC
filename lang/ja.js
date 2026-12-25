@@ -1399,6 +1399,7 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Your video is ready. Tap Save video.":"動画ができました。「動画を保存」をタップしてください。",
 "The saved video shows the words on the screen. It has no voice.":"保存した動画には画面に文字が表示されます。音声はありません。",
 "Made with KC":"KCで作成",
-"Video":"動画"
+"Video":"動画",
+"Write the topic, or add your notes with +":"テーマを書くか、+ でノートを追加してください"
 };
 if(window.kcI18n)kcI18n.ready("ja");

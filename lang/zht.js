@@ -1399,6 +1399,7 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "Your video is ready. Tap Save video.":"影片已做好。請點“儲存影片”。",
 "The saved video shows the words on the screen. It has no voice.":"儲存的影片會在螢幕上顯示文字,沒有配音。",
 "Made with KC":"用 KC 製作",
-"Video":"影片"
+"Video":"影片",
+"Write the topic, or add your notes with +":"寫下主題，或用 + 新增你的筆記"
 };
 if(window.kcI18n)kcI18n.ready("zht");

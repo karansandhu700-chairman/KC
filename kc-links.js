@@ -1,5 +1,5 @@
 /* KC links: three ways into a tool without looking for it.
-   - a link: kc-app.pages.dev/?do=check opens the scam check (also letter, form, file, image, site, research, study, chat)
+   - a link: kc-app.pages.dev/?do=check opens the scam check (also letter, form, file, image, video, site, research, study, chat)
    - the icon's long-press menu on a phone (manifest.webmanifest, shortcuts) uses the same links
    - Android's share menu: a message, photo or PDF from any app comes to KC, which asks what to do with it. The service worker
      holds it on this device until this page has picked it up; it is never in an address and never sent anywhere by itself. */
@@ -7,7 +7,7 @@
 "use strict";
 if(window.kcLinks) return;
 const T=(s,...a)=>window.kcI18n&&kcI18n.t?kcI18n.t(s,...a):s.replace(/\{(\d)\}/g,(m,i)=>a[i-1]);
-const KNOWN=/^(?:check|letter|form|file|image|site|research|study)$/, $=s=>document.querySelector(s);
+const KNOWN=/^(?:check|letter|form|file|image|video|site|research|study)$/, $=s=>document.querySelector(s);
 const fresh=()=>{ try{ if(typeof newChat==="function") newChat(); }catch(_){} };
 
 async function shared(){

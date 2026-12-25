@@ -1464,6 +1464,7 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Your video is ready. Tap Save video.":"الفيديو جاهز. اضغط على حفظ الفيديو.",
 "The saved video shows the words on the screen. It has no voice.":"الفيديو المحفوظ يعرض الكلمات على الشاشة، وليس فيه صوت.",
 "Made with KC":"صُنع باستخدام KC",
-"Video":"فيديو"
+"Video":"فيديو",
+"Write the topic, or add your notes with +":"اكتب الموضوع، أو أضف ملاحظاتك بزر +"
 };
 if(window.kcI18n)kcI18n.ready("ar");

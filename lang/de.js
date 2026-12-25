@@ -1399,6 +1399,7 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "Your video is ready. Tap Save video.":"Dein Video ist fertig. Tippe auf „Video speichern“.",
 "The saved video shows the words on the screen. It has no voice.":"Das gespeicherte Video zeigt die Worte auf dem Bildschirm. Es hat keine Stimme.",
 "Made with KC":"Mit KC gemacht",
-"Video":"Video"
+"Video":"Video",
+"Write the topic, or add your notes with +":"Schreib das Thema oder füge deine Notizen mit + hinzu"
 };
 if(window.kcI18n)kcI18n.ready("de");

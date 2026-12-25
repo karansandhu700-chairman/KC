@@ -1399,6 +1399,7 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Your video is ready. Tap Save video.":"Видео готово. Нажмите «Сохранить видео».",
 "The saved video shows the words on the screen. It has no voice.":"В сохранённом видео слова показаны на экране. Голоса в нём нет.",
 "Made with KC":"Сделано в KC",
-"Video":"Видео"
+"Video":"Видео",
+"Write the topic, or add your notes with +":"Напишите тему или добавьте свои заметки через +"
 };
 if(window.kcI18n)kcI18n.ready("ru");

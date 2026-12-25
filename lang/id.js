@@ -1399,6 +1399,7 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Your video is ready. Tap Save video.":"Video Anda sudah siap. Ketuk Simpan video.",
 "The saved video shows the words on the screen. It has no voice.":"Video yang disimpan menampilkan kata-kata di layar. Tidak ada suaranya.",
 "Made with KC":"Dibuat dengan KC",
-"Video":"Video"
+"Video":"Video",
+"Write the topic, or add your notes with +":"Tulis topiknya, atau tambahkan catatanmu dengan +"
 };
 if(window.kcI18n)kcI18n.ready("id");

@@ -1399,6 +1399,7 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Your video is ready. Tap Save video.":"Videon hazır. Videoyu kaydet'e dokun.",
 "The saved video shows the words on the screen. It has no voice.":"Kaydedilen video, sözleri ekranda gösterir. Sesi yoktur.",
 "Made with KC":"KC ile yapıldı",
-"Video":"Video"
+"Video":"Video",
+"Write the topic, or add your notes with +":"Konuyu yaz ya da notlarını + ile ekle"
 };
 if(window.kcI18n)kcI18n.ready("tr");

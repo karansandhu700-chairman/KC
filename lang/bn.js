@@ -1399,6 +1399,7 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "Your video is ready. Tap Save video.":"আপনার ভিডিও তৈরি। ভিডিও সেভ করুন-এ ট্যাপ করুন।",
 "The saved video shows the words on the screen. It has no voice.":"সেভ করা ভিডিওতে কথাগুলো স্ক্রিনে দেখা যায়। এতে কোনো কণ্ঠ নেই।",
 "Made with KC":"KC দিয়ে তৈরি",
-"Video":"ভিডিও"
+"Video":"ভিডিও",
+"Write the topic, or add your notes with +":"বিষয় লিখুন, অথবা + দিয়ে আপনার নোট যোগ করুন"
 };
 if(window.kcI18n)kcI18n.ready("bn");

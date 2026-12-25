@@ -1373,6 +1373,7 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Your video is ready. Tap Save video.":"ਤੁਹਾਡੀ ਵੀਡੀਓ ਤਿਆਰ ਹੈ। ਵੀਡੀਓ ਸੇਵ ਕਰੋ 'ਤੇ ਟੈਪ ਕਰੋ।",
 "The saved video shows the words on the screen. It has no voice.":"ਸੇਵ ਕੀਤੀ ਵੀਡੀਓ ਵਿੱਚ ਸ਼ਬਦ ਸਕ੍ਰੀਨ 'ਤੇ ਦਿਸਦੇ ਹਨ। ਇਸ ਵਿੱਚ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ।",
 "Made with KC":"KC ਨਾਲ ਬਣਾਈ ਗਈ",
-"Video":"ਵੀਡੀਓ"
+"Video":"ਵੀਡੀਓ",
+"Write the topic, or add your notes with +":"ਵਿਸ਼ਾ ਲਿਖੋ, ਜਾਂ + ਨਾਲ ਆਪਣੇ ਨੋਟਸ ਜੋੜੋ"
 };
 if(window.kcI18n)kcI18n.ready("pa");
