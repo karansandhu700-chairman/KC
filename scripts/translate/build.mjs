@@ -6,6 +6,8 @@ import fs from "node:fs"; import path from "node:path"; import { fileURLToPath }
 import { phrases, hand } from "./words.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, "..", ".."); const args = process.argv.slice(2), show = args.includes("--show");
 /* hand/fix.json: single texts the model got wrong, corrected by hand: {"ko":{"English":"right text"}} */
+/* hand/only.json: languages the model writes too badly (more than one text in ten was wrong when read). They keep the texts written one by one; the rest stays English */
+const ONLY = JSON.parse(fs.readFileSync(path.join(here, "hand", "only.json"), "utf8"));
 const CLEAR = JSON.parse(fs.readFileSync(path.join(here, "clear.json"), "utf8")); /* null: stays English */
 const FIX = JSON.parse(fs.readFileSync(path.join(here, "hand", "fix.json"), "utf8"));
 const LIST = JSON.parse(fs.readFileSync(path.join(here, "list.json"), "utf8")), codes = args.filter(a => !a.startsWith("-"));
@@ -47,7 +49,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const { code } of LIST) { if (codes.length && !codes.includes(code)) continue;
     const H = hand(code), rf = path.join(here, "raw", code + ".json"), raw = fs.existsSync(rf) ? JSON.parse(fs.readFileSync(rf, "utf8")) : {}, out = {}, no = {}; let bad = 0;
     for (const k of quick) if (H[k]) out[k] = H[k]; Object.assign(out, FIX[code] || {});
-    for (const k of all) { if (out[k] || raw[k] == null || CLEAR[k] === null) continue; const [v, why] = check(code, k, raw[k]); if (why) { bad++; no[why.split(" ")[0]] = (no[why.split(" ")[0]] || 0) + 1; if (show) console.log("  " + why + " | " + k + " | " + v); } else out[k] = v; }
+    if (!ONLY.includes(code)) for (const k of all) { if (out[k] || raw[k] == null || CLEAR[k] === null) continue; const [v, why] = check(code, k, raw[k]); if (why) { bad++; no[why.split(" ")[0]] = (no[why.split(" ")[0]] || 0) + 1; if (show) console.log("  " + why + " | " + k + " | " + v); } else out[k] = v; }
     const body = Object.keys(out).map(k => JSON.stringify(k) + ":" + JSON.stringify(out[k])).join(",\n");
     fs.writeFileSync(path.join(root, "lang", code + ".js"), "/* KC in one more language. The " + Object.keys(H).length + " words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */\nwindow.kcLang=window.kcLang||{};kcLang." + code + "={\n" + body + "\n};\nif(window.kcI18n)kcI18n.ready(\"" + code + "\");\n");
     console.log(code, "words", Object.keys(out).length + "/" + all.length, "turned away", bad, JSON.stringify(no));

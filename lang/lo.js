@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.lo={
 "New chat":"ການສົນທະນາໃໝ່",
 "Search chats":"ຄົ້ນຫາການສົນທະນາ",
@@ -202,6 +202,7 @@ window.kcLang=window.kcLang||{};kcLang.lo={
 "Choose your language":"ເລືອກພາສາຂອງທ່ານ",
 "Search languages":"ຄົ້ນຫາພາສາ",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"ຄອມພິວເຕີແປຂໍ້ຄວາມເຫຼົ່ານີ້ເປັນສ່ວນໃຫຍ່. ຖ້າມີຄຳໃດຜິດ, ກະລຸນາບອກພວກເຮົາ.",
-"Report a wrong word":"ລາຍງານຄຳທີ່ຜິດ"
+"Report a wrong word":"ລາຍງານຄຳທີ່ຜິດ",
+"Tap Share, then Add to Home Screen":"ແຕະ Share ແລ້ວແຕະ Add to Home Screen"
 };
 if(window.kcI18n)kcI18n.ready("lo");

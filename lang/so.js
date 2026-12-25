@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.so={
 "New chat":"Sheeko cusub",
 "Search chats":"Raadi sheekooyinka",
@@ -202,6 +202,7 @@ window.kcLang=window.kcLang||{};kcLang.so={
 "Choose your language":"Dooro luqaddaada",
 "Search languages":"Raadi luqad",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"Kombiyuutar ayaa turjumay inta badan qoraalladan. Haddii eray khaldan yahay, fadlan noo sheeg.",
-"Report a wrong word":"Ka warbixi eray khaldan"
+"Report a wrong word":"Ka warbixi eray khaldan",
+"Tap Share, then Add to Home Screen":"Taabo Share, kadibna taabo Add to Home Screen"
 };
 if(window.kcI18n)kcI18n.ready("so");
