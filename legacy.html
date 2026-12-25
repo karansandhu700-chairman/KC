@@ -12353,7 +12353,10 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
   } })));
   function homeSend() {
     const t = $("#aHIn").value.trim();
-    if (!t) return;
+    if (!t) {
+      $("#aHIn").focus();
+      return;
+    }
     if (Object.keys(BUSY).length >= 3) {
       toast("3 Code tasks are already running. Wait for one to finish.");
       return;
@@ -12552,8 +12555,9 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
     autosz($("#aIn"));
   }
   $("#aGo").onclick = () => {
+    const some = $("#aIn").value.trim() || BUSY[A().id];
     agentSend();
-    afterSend();
+    if (some) afterSend();
   };
   let fMode = "all";
   function modified() {

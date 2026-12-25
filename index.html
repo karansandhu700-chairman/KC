@@ -4100,7 +4100,7 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
   ["aHIn","aIn"].forEach(id=>$("#"+id).addEventListener("input",e=>autosz(e.target)));
   let homeMode=null;
   $("#aHPlus").onclick=()=>popMenu(["plan","build","spec"].map(m=>({label:MODE[m]+" mode",sub:{plan:"Read-only. Explains what it would change.",build:"Creates and edits files, can preview.",spec:"Writes requirements, design and tasks first, then waits."}[m],on:(homeMode||A().mode)===m,fn:()=>{ homeMode=m; toast(MODE[m]+" mode for the next chat"); }})));
-  function homeSend(){ const t=$("#aHIn").value.trim(); if(!t) return; if(Object.keys(BUSY).length>=3){ toast("3 Code tasks are already running. Wait for one to finish."); return; } if(!newChat(window.__homeMode||homeMode)) return; window.__homeMode=null; if(homeGoal){ A().goalNext=true; homeGoal=false; } homeMode=null; $("#aHIn").value=""; autosz($("#aHIn")); showChat(); $("#aIn").value=t; agentSend(); afterSend(); }
+  function homeSend(){ const t=$("#aHIn").value.trim(); if(!t){ $("#aHIn").focus(); return; } if(Object.keys(BUSY).length>=3){ toast("3 Code tasks are already running. Wait for one to finish."); return; } if(!newChat(window.__homeMode||homeMode)) return; window.__homeMode=null; if(homeGoal){ A().goalNext=true; homeGoal=false; } homeMode=null; $("#aHIn").value=""; autosz($("#aHIn")); showChat(); $("#aIn").value=t; agentSend(); afterSend(); }
   $("#aHGo").onclick=homeSend;
   $("#aHIn").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!/iPhone|iPad|Android/.test(navigator.userAgent)){ e.preventDefault(); homeSend(); } });
   // chat header
@@ -4154,7 +4154,7 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
     if(card.classList.contains("home")) renderHist(); };
   $("#aLog").addEventListener("click",async e=>{ const b=e.target.closest("[data-acopy]"); if(!b) return; const m=A().msgs[+b.dataset.acopy]; try{ await navigator.clipboard.writeText((m.content||"").replace(/<[^>]+>/g,"").trim()); toast("Copied"); }catch{ toast("Copy blocked by browser"); } });
   function afterSend(){ if(S.aDismiss!==false) $("#aIn").blur(); autosz($("#aIn")); }
-  $("#aGo").onclick=()=>{ agentSend(); afterSend(); };
+  $("#aGo").onclick=()=>{ const some=$("#aIn").value.trim()||BUSY[A().id]; agentSend(); if(some) afterSend(); };   /* an empty box: the cursor goes there and stays */
   // files sheet
   let fMode="all";
   function modified(){ const set=new Set(); A().msgs.forEach(m=>{ if(m.role==="assistant") for(const x of (m.content||"").matchAll(/<(?:write|edit) path="([^"]*)"/g)) set.add(x[1]); }); return set; }
