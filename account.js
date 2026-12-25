@@ -57,6 +57,9 @@ css.textContent=`
 #kcGate .g-brand{display:block;width:48px;height:48px;margin:0 auto 14px;background:url(kc-mark-192.png) center/contain no-repeat}
 #kcGate .g-x{position:absolute;top:max(8px,env(safe-area-inset-top));right:8px;width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--ivory);padding:11px;cursor:pointer}
 [dir=rtl] #kcGate .g-x{right:auto;left:8px}
+#kcGate .g-lang{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px}[dir=rtl] #kcGate .g-lang{left:auto;right:8px}
+#kcGate .g-lang .kc-langbtn{border:0;background:rgba(15,17,21,.82);color:var(--ivory);font-size:14px;font-weight:600;padding:6px 14px}
+@media (min-width:900px) and (min-height:560px){#kcGate .g-lang{left:auto;right:16px;top:16px}[dir=rtl] #kcGate .g-lang{right:auto;left:16px}#kcGate .g-x~.g-lang{right:60px}[dir=rtl] #kcGate .g-x~.g-lang{right:auto;left:60px}#kcGate .g-lang .kc-langbtn{border:1px solid var(--rule);background:none}}
 [dir=rtl] #kcGate h1{letter-spacing:0}
 #kcGate .g-x svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #kcGate h1{font:800 34px/1.02 var(--kc-display,system-ui);letter-spacing:-.045em;margin:0;text-align:center;text-wrap:balance}
@@ -156,6 +159,7 @@ function gate(explicit){
   gateEl=document.createElement("div"); gateEl.id="kcGate"; gateEl.setAttribute("role","dialog"); gateEl.setAttribute("aria-modal","true"); gateEl.setAttribute("aria-labelledby","gTitle");
   gateEl.innerHTML=`<div class="g-pic" aria-hidden="true"></div><div class="g-main">
     ${explicit?`<button type="button" class="g-x" id="gX" aria-label="${esc(tr("Close"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:""}
+    <div class="g-lang" data-kclangslot data-noi18n>${window.kcI18n&&kcI18n.button?kcI18n.button():""}</div>
     <i class="g-brand" role="img" aria-label="KC"></i>
     <h1 id="gTitle"></h1>
     <p class="g-sub" id="gSub"></p>
@@ -190,7 +194,7 @@ function gate(explicit){
     const T={signup:["Create your KC account","Free. No card needed.","Create account","Already have an account? Sign in","Make a password (8+ characters)"],
       login:["Sign in to KC","Use the email and password you made for KC.","Sign in","New to KC? Create an account","Your password"],
       reset:["Set a new password","Type your email, the recovery code you saved, and a new password.","Save new password","Back to sign in","New password (8+ characters)"]}[m];
-    q("#gTitle",gateEl).textContent=tr(T[0]); q("#gSub",gateEl).textContent=(m==="signup"?tr("Ask in any language. Get the finished file.")+" ":"")+tr(T[1]); goText=tr(T[2]); q("#gGo",gateEl).textContent=goText; q("#gSwap",gateEl).textContent=tr(T[3]);
+    q("#gTitle",gateEl).textContent=tr(T[0]); q("#gSub",gateEl).innerHTML=(m==="signup"?`<span>${esc(tr("Ask in any language. Get the finished file."))}</span> `:"")+`<span>${esc(tr(T[1]))}</span>`; goText=tr(T[2]); q("#gGo",gateEl).textContent=goText; q("#gSwap",gateEl).textContent=tr(T[3]);
     q("#gPwL",gateEl).textContent=tr(T[4]); q("#gPw",gateEl).autocomplete=m==="login"?"current-password":"new-password";
     q("#gCodeF",gateEl).hidden=m!=="reset"; q("#gForgot",gateEl).hidden=m!=="login"; lockWay(m==="signup"&&finger); };
   /* signing up: a password, or this phone's fingerprint, face or PIN */

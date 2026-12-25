@@ -1205,6 +1205,12 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "Can you explain this code step by step?":"Kannst du diesen Code Schritt für Schritt erklären?",
 "Summarise this in 3 bullet points":"Fass das in 3 Punkten zusammen",
 "Go deeper on this topic":"Geh bei diesem Thema tiefer",
-"Give me a practical example":"Gib mir ein praktisches Beispiel"
+"Give me a practical example":"Gib mir ein praktisches Beispiel",
+"Choose your language":"Sprache wählen",
+"Search languages":"Sprachen suchen",
+"A computer translated most of these texts. If a word is wrong, please tell us.":"Die meisten dieser Texte hat ein Computer übersetzt. Wenn ein Wort falsch ist, sag es uns bitte.",
+"Report a wrong word":"Falsches Wort melden",
+"Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"Deine Sprache fehlt? Schreib KC trotzdem in ihr: KC antwortet in jeder Sprache, und dein Browser kann die Knöpfe übersetzen.",
+"Which word is wrong, and what should it say?":"Welches Wort ist falsch, und wie heißt es richtig?"
 };
 if(window.kcI18n)kcI18n.ready("de");

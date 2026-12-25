@@ -1,0 +1,203 @@
+Novi razgovor
+Pretraži razgovore
+Prijava
+Projekti
+Zakazano
+Aplikacije
+Aktivnost
+Instaliraj KC
+Postavke i AI provajderi
+Vaš račun
+Otvori bočnu traku
+Razgovor
+Kod
+Pravila privatnosti
+Pišite KC-u
+Priloži sliku ili fajl
+Model i brzina
+Uravnoteženo
+Glasovni unos
+Razgovaraj s KC-om
+Šta KC može?
+Još nema razgovora.
+Privremeni razgovor
+Dobro jutro
+Šta danas radimo?
+Izradi dokument
+Ponuda, račun, životopis ili pismo
+Izradi sliku
+Izradi web stranicu
+Istraži temu
+Nauči nešto
+Je li ovo prevara?
+Objasni pismo
+Zatvori
+Kopiraj
+Dodaj
+Svi razgovori Koda
+Novi razgovor Koda
+Više
+Nedavno
+Opcije razgovora
+Pročitaj naglas
+Podijeli
+Oznaka
+Prijavi ovaj odgovor
+Pokušaj ponovo
+Diktiraj
+Pošalji
+Odobrenja
+Pitaj dalje
+Uredi u Canvasu
+Otvori u Canvasu
+AI modeli
+Paketi
+Pretraži web
+Izradi fajl
+Agenti
+Ništa
+Brzina
+Odmah
+Dobri odgovori dobrom brzinom.
+Detaljno
+Postavke
+Automatski
+Izrada životopisa
+Šta KC može
+Vještine
+Pregled
+Slike i fajlovi
+Slike, PDF, Word, Excel, PowerPoint, glasovne poruke
+Svježi odgovori s izvorima
+Opiši i KC crta
+PDF, Word, slajdovi ili tabela
+Izradi aplikaciju ili web stranicu
+Gledaj uživo kako KC gradi
+Besplatno, bez ključa
+Najbrže, kratki odgovori.
+Sporije. Razmišlja korak po korak.
+Modeli i ključevi
+Koristi vlastiti API ključ
+Duboko razmišljanje
+AI na ovom telefonu (offline)
+Kako KC odgovara
+Biblioteka vještina
+Memorija
+Prazno
+Ličnost
+Zadano
+Općenito
+Glas
+Sigurnost i prijava
+Isključeno
+Pohrana
+AI provajderi
+Podijeli KC
+Prijeđi na Pro
+Uslovi korištenja
+Nazad na KC
+Pretraži razgovore Koda
+Šta ćemo izraditi?
+Računar nije potrebno. Isprobaj:
+Web stranica trgovine
+Portfolio
+Kviz
+Lista zadataka
+Pozivnica
+Još ideja
+Logo
+Stranica s linkovima
+Praćenje troškova
+Izrada računa
+Knjiga termina
+Praćenje navika
+Lista zaliha
+Kalkulator cijena
+Odaberi način
+Novi zadatak
+Započni projekt
+Izradi
+Imate KC Pro
+Mjesečno
+/ mjesec
+Godišnje
+Značajke
+Besplatno
+AI razgovor
+Neograničeno
+Izvoz fajlova (PDF, Word, Excel)
+Izrada slika AI-jem
+Web stranice i aplikacije u Kodu
+AI agenti
+Vlastiti API ključevi, bez nadoplate
+1 dizajn
+Svi dizajni
+Prilagodi životopis poslu
+Studio: plan, izrada i opis
+Tko plaća AI?
+Besplatni modeli
+Besplatni ključevi
+Plaćeni modeli
+Imate kod? KC-…
+Licencni kod
+Aktiviraj
+Prijava na KC
+Vaš e-mail
+Vaša lozinka
+Prikaži
+Isprobaj bez računa
+Novi na KC-u? Izradite račun
+Zaboravljena lozinka?
+Šta KC čuva o vama
+Odaberi format
+Word dokument
+Prezentacija
+Tabela
+Web stranica
+Projekt koda
+Slika
+Naslov fajla
+Ovdje napišite ili zalijepite sadržaj…
+Sadržaj fajla
+Spremno
+Projekt bez naziva
+Izrađeno uz KC.
+Izradi i preuzmi
+Zaustavi
+Odustani
+Spremi
+Izbriši
+Uredi
+Dalje
+Nazad
+Poništi
+Učitavanje…
+Radim…
+Razmišlja
+Izvori
+Slušam…
+Danas
+Preuzmi
+Objavi
+Ponovo učitaj
+Ukloni
+Poveži
+Povezano
+Račun
+Fajlovi
+Slike
+Fotografije
+Kamera
+Kviz
+Kartice
+Ispitaj me o ovome
+Ovo izgleda kao prevara
+Budite oprezni
+Upozori moju porodicu
+Jednostavan način
+Zalijepi poruku ili link
+Šta piše, šta učiniti
+Odaberite jezik
+Pretraži jezike
+Većinu ovih tekstova preveo je računar. Ako je neka riječ pogrešna, javite nam.
+Prijavi pogrešnu riječ

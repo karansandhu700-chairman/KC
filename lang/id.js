@@ -1205,6 +1205,12 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Can you explain this code step by step?":"Bisa jelaskan kode ini langkah demi langkah?",
 "Summarise this in 3 bullet points":"Ringkas dalam 3 poin",
 "Go deeper on this topic":"Perdalam topik ini",
-"Give me a practical example":"Beri contoh praktis"
+"Give me a practical example":"Beri contoh praktis",
+"Choose your language":"Pilih bahasa Anda",
+"Search languages":"Cari bahasa",
+"A computer translated most of these texts. If a word is wrong, please tell us.":"Sebagian besar teks ini diterjemahkan oleh komputer. Jika ada kata yang salah, beri tahu kami.",
+"Report a wrong word":"Laporkan kata yang salah",
+"Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"Bahasa Anda tidak ada di daftar? Tetap tulis ke KC dalam bahasa itu: KC menjawab dalam bahasa apa pun, dan browser Anda bisa menerjemahkan tombolnya.",
+"Which word is wrong, and what should it say?":"Kata mana yang salah, dan seharusnya apa?"
 };
 if(window.kcI18n)kcI18n.ready("id");

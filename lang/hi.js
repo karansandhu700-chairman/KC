@@ -1250,6 +1250,12 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "Can you explain this code step by step?":"क्या यह कोड चरण दर चरण समझा सकते हो?",
 "Summarise this in 3 bullet points":"इसे 3 बिंदुओं में बताओ",
 "Go deeper on this topic":"इस विषय पर और गहराई में जाओ",
-"Give me a practical example":"एक व्यावहारिक उदाहरण दो"
+"Give me a practical example":"एक व्यावहारिक उदाहरण दो",
+"Choose your language":"अपनी भाषा चुनें",
+"Search languages":"भाषा खोजें",
+"A computer translated most of these texts. If a word is wrong, please tell us.":"इनमें से ज़्यादातर टेक्स्ट कंप्यूटर ने अनुवाद किए हैं। अगर कोई शब्द ग़लत हो तो हमें बताएँ।",
+"Report a wrong word":"ग़लत शब्द की सूचना दें",
+"Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"आपकी भाषा सूची में नहीं है? फिर भी KC को उसी में लिखें: वह हर भाषा में जवाब देता है, और आपका ब्राउज़र बटनों का अनुवाद कर सकता है।",
+"Which word is wrong, and what should it say?":"कौन-सा शब्द ग़लत है, और सही क्या होना चाहिए?"
 };
 if(window.kcI18n)kcI18n.ready("hi");

@@ -60,6 +60,10 @@ jobs:
         run: node .github/styles-check.cjs
       - name: Signing in (fingerprint, GitHub, the owner's setup)
         run: BASE=http://localhost:8765/ node .github/login-check.cjs
+      - name: Quizzes, cards, mind maps, scam check and letters
+        run: node .github/cards-check.cjs
+      - name: Every language, and the list to choose one
+        run: node .github/lang-check.cjs
   buttons:
     name: Press every button
     runs-on: ubuntu-24.04

@@ -197,3 +197,7 @@ Varoita perhettäni
 Helppo tila
 Liitä viesti tai linkki
 Mitä siinä sanotaan, mitä tehdä
+Valitse kieli
+Hae kieliä
+Tietokone käänsi suurimman osan näistä teksteistä. Jos jokin sana on väärin, kerro meille.
+Ilmoita väärästä sanasta

@@ -40,11 +40,12 @@ function settingsRows(){
 
 /* ---------- a small question box, used for the report and for the AI permission ---------- */
 const css0=document.createElement("style");
-css0.textContent=`.kc-ask{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.55)}
+css0.textContent=`.kc-ask{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.55)}
 @media(min-width:640px){.kc-ask{align-items:center}}
 .kc-ask>div{width:100%;max-width:420px;max-height:100%;overflow:auto;box-sizing:border-box;padding:22px;border-radius:20px;background:var(--panel,#16140f);color:var(--text,#ece6da);border:1px solid var(--line,#333)}
 .kc-ask h3{margin:0 0 8px;font-size:18px}.kc-ask p{margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--muted,#9c968b)}.kc-ask p a{color:var(--text,#ece6da);text-decoration:underline}
 .kc-ask label{display:flex;align-items:center;gap:12px;min-height:46px;font-size:16px}.kc-ask input{width:20px;height:20px;accent-color:var(--accent,#d6b46a)}
+.kc-ask textarea{display:block;box-sizing:border-box;width:100%;min-height:96px;margin:0 0 8px;padding:12px 14px;border:1px solid var(--line,#333);border-radius:12px;background:var(--bg,#0f1115);color:inherit;font:inherit;font-size:16px;resize:vertical}
 .kc-ask button{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:999px;font-size:16px;font-weight:600}
 .kc-ask .y{background:var(--accent,#d6b46a);color:var(--accentText,#1b1813)}.kc-ask .n{color:var(--muted,#9c968b)}`;
 document.head.appendChild(css0);
@@ -62,6 +63,15 @@ window.kcReportAnswer=async(text,model)=>{
   const d=await ask(tr("Report this answer"),WHY.map((w,i)=>`<label><input type="radio" name="kcWhy" value="${i}"${i?"":" checked"}>${tr(w)}</label>`).join("")+`<p>${tr("Only this answer is sent to KC, not the rest of your chat.")}</p>`,tr("Send report"),tr("Cancel"));
   if(!d) return; const why=WHY[+($("input:checked",d)||{value:2}).value];
   try{ const r=await fetch(url.replace(/\/+$/,"")+"/errors",{method:"POST",body:JSON.stringify({report:{reason:why,text:String(text||"").slice(0,3000),model:model||"",ua:navigator.userAgent.slice(0,200)}})});
+    const j=await r.json(); if(!j.ok||!j.saved) throw 0; say(tr("Thank you. We'll look at it.")); }
+  catch(_){ say(tr("The report wasn't sent. Check your internet and try again.")); }
+};
+
+/* ---------- Report a wrong word: one sentence from the person, the language, nothing else ---------- */
+if((window.KC_CONFIG||{}).accountsUrl) window.kcReportWord=async(name,code)=>{
+  const d=await ask(tr("Report a wrong word"),`<p id="kcWordL">${tr("Which word is wrong, and what should it say?")}</p><textarea maxlength="600" aria-labelledby="kcWordL"></textarea>`,tr("Send report"),tr("Cancel"));
+  const said=d&&$("textarea",d).value.trim(); if(!said) return;
+  try{ const r=await fetch(window.KC_CONFIG.accountsUrl.replace(/\/+$/,"")+"/errors",{method:"POST",body:JSON.stringify({report:{reason:"Wrong word in "+code,text:name+" ("+code+"): "+said,model:"screen text",ua:navigator.userAgent.slice(0,200)}})});
     const j=await r.json(); if(!j.ok||!j.saved) throw 0; say(tr("Thank you. We'll look at it.")); }
   catch(_){ say(tr("The report wasn't sent. Check your internet and try again.")); }
 };

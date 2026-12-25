@@ -450,7 +450,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe
 html[data-light] .composer .box{box-shadow:0 8px 26px rgba(40,50,80,.14)}
 .composer .box:focus-within{border-color:rgba(226,182,92,.45)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.toast{background:var(--raise2);color:var(--text);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast{z-index:2147483002;background:var(--raise2);color:var(--text);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .btn.ghost,.pill,.field,.search{border-color:var(--line)}
 .composer .row .pill:not(.on):not(.spd){display:none}
 .composer .row .pill.on{color:var(--accent);border-color:rgba(226,182,92,.42);background:rgba(226,182,92,.08)}
@@ -2690,9 +2690,9 @@ function say(text, onDone){
   ss.resume();
   const u=new SpeechSynthesisUtterance(text);
   /* The chosen voice, unless the text is in another language: then a voice for that language. */
-  const want=window.kcI18n?.textLang(text)||"", base=want.slice(0,2).toLowerCase(), vs=ss.getVoices();
+  const want=window.kcI18n?.textLang(text)||"", two=l=>l.replace("_","-").split("-")[0].toLowerCase(), base=two(want), vs=ss.getVoices();
   let v=vs.find(v=>v.name===S.voice);
-  if(base&&(!v||v.lang.slice(0,2).toLowerCase()!==base)){ const m=vs.find(x=>x.lang.replace("_","-").toLowerCase()===want.toLowerCase())||vs.find(x=>x.lang.slice(0,2).toLowerCase()===base); if(m) v=m; u.lang=want; }
+  if(base&&(!v||two(v.lang)!==base)){ const m=vs.find(x=>x.lang.replace("_","-").toLowerCase()===want.toLowerCase())||vs.find(x=>two(x.lang)===base); if(m) v=m; u.lang=want; }
   if(v) u.voice=v;
   uttKeep.add(u);
   const finish=e=>{ uttKeep.delete(u); onDone&&onDone(); if(e&&e.error&&!["canceled","interrupted"].includes(e.error)) toast("Read aloud failed ("+e.error+")"); };

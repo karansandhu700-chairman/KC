@@ -1179,6 +1179,12 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Can you explain this code step by step?":"ਕੀ ਇਹ ਕੋਡ ਕਦਮ ਦਰ ਕਦਮ ਸਮਝਾ ਸਕਦੇ ਹੋ?",
 "Summarise this in 3 bullet points":"ਇਸਨੂੰ 3 ਨੁਕਤਿਆਂ ਵਿੱਚ ਦੱਸੋ",
 "Go deeper on this topic":"ਇਸ ਵਿਸ਼ੇ ਬਾਰੇ ਹੋਰ ਡੂੰਘਾ ਦੱਸੋ",
-"Give me a practical example":"ਇੱਕ ਅਮਲੀ ਉਦਾਹਰਨ ਦਿਓ"
+"Give me a practical example":"ਇੱਕ ਅਮਲੀ ਉਦਾਹਰਨ ਦਿਓ",
+"Choose your language":"ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ",
+"Search languages":"ਭਾਸ਼ਾ ਲੱਭੋ",
+"A computer translated most of these texts. If a word is wrong, please tell us.":"ਇਹਨਾਂ ਵਿੱਚੋਂ ਜ਼ਿਆਦਾਤਰ ਲਿਖਤਾਂ ਦਾ ਅਨੁਵਾਦ ਕੰਪਿਊਟਰ ਨੇ ਕੀਤਾ ਹੈ। ਜੇ ਕੋਈ ਸ਼ਬਦ ਗ਼ਲਤ ਹੋਵੇ ਤਾਂ ਸਾਨੂੰ ਦੱਸੋ।",
+"Report a wrong word":"ਗ਼ਲਤ ਸ਼ਬਦ ਬਾਰੇ ਦੱਸੋ",
+"Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"ਤੁਹਾਡੀ ਭਾਸ਼ਾ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ਹੈ? ਫਿਰ ਵੀ KC ਨੂੰ ਉਸੇ ਵਿੱਚ ਲਿਖੋ: ਉਹ ਹਰ ਭਾਸ਼ਾ ਵਿੱਚ ਜਵਾਬ ਦਿੰਦਾ ਹੈ, ਅਤੇ ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਰ ਬਟਨਾਂ ਦਾ ਅਨੁਵਾਦ ਕਰ ਸਕਦਾ ਹੈ।",
+"Which word is wrong, and what should it say?":"ਕਿਹੜਾ ਸ਼ਬਦ ਗ਼ਲਤ ਹੈ, ਅਤੇ ਸਹੀ ਕੀ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ?"
 };
 if(window.kcI18n)kcI18n.ready("pa");

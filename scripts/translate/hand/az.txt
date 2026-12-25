@@ -1,0 +1,203 @@
+Yeni söhbət
+Söhbətlərdə axtar
+Daxil ol
+Layihələr
+Planlaşdırılmış
+Tətbiqlər
+Fəaliyyət
+KC-ni quraşdır
+Ayarlar və AI provayderləri
+Hesabınız
+Yan paneli aç
+Söhbət
+Kod
+Məxfilik siyasəti
+KC-yə yazın
+Foto və ya fayl əlavə et
+Model və sürət
+Balanslı
+Səslə yazma
+KC ilə danış
+KC nə edə bilər?
+Hələ söhbət yoxdur.
+Müvəqqəti söhbət
+Sabahınız xeyir
+Bu gün nə hazırlayaq?
+Sənəd hazırla
+Qiymət təklifi, faktura, CV və ya məktub
+Şəkil yarat
+Sayt qur
+Mövzunu araşdır
+Yeni bir şey öyrən
+Bu, fırıldaqdır?
+Məktubu izah et
+Bağla
+Kopyala
+Əlavə et
+Bütün Kod söhbətləri
+Yeni Kod söhbəti
+Daha çox
+Son söhbətlər
+Söhbət seçimləri
+Səsli oxu
+Paylaş
+Əlfəcin
+Bu cavabdan şikayət et
+Yenidən cəhd et
+Diktə et
+Göndər
+Təsdiqlər
+Davam et, soruş
+Canvas-da redaktə et
+Canvas-da aç
+AI modelləri
+Planlar
+İnternetdə axtar
+Fayl yarat
+Agentlər
+Heç biri
+Sürət
+Dərhal
+Yaxşı sürətlə yaxşı cavablar.
+Dərin
+Ayarlar
+Avtomatik
+CV hazırlayan
+KC nə edə bilər
+Bacarıqlar
+Önizləmə
+Fotolar və fayllar
+Fotolar, PDF, Word, Excel, PowerPoint, səsli qeydlər
+Mənbələrlə təzə cavablar
+Təsvir edin, KC çəksin
+PDF, Word, slaydlar və ya cədvəl
+Tətbiq və ya sayt qur
+KC-nin necə qurduğunu canlı izləyin
+Pulsuz, açar lazım deyil
+Ən sürətli, qısa cavablar.
+Daha yavaş. Addım-addım düşünür.
+Modellər və açarlar
+Öz API açarınızı istifadə edin
+Dərin düşünmə
+Bu telefonda AI (oflayn)
+KC necə cavab verir
+Bacarıqlar kitabxanası
+Yaddaş
+Boş
+Xarakter
+Standart
+Ümumi
+Səs
+Təhlükəsizlik və giriş
+Söndürülüb
+Yer
+AI provayderləri
+KC-ni paylaş
+Pro-ya keç
+Xidmət şərtləri
+KC-yə qayıt
+Kod söhbətlərində axtar
+Nə quraq?
+Kompüter lazım deyil. Birini sınayın:
+Mağaza saytı
+Portfolio
+Viktorina oyunu
+Tapşırıqlar tətbiqi
+Dəvətnamə
+Daha çox ideya
+Loqo
+Linklər səhifəsi
+Xərc izləyicisi
+Faktura hazırlayan
+Görüş dəftəri
+Vərdiş izləyicisi
+Anbar siyahısı
+Qiymət kalkulyatoru
+Rejim seç
+Yeni tapşırıq
+Layihəyə başla
+Qur
+Sizdə KC Pro var
+Aylıq
+/ ay
+İllik
+Xüsusiyyətlər
+Pulsuz
+AI söhbəti
+Limitsiz
+Fayl ixracı (PDF, Word, Excel)
+AI ilə şəkil yaratma
+Kodda saytlar və tətbiqlər
+AI agentləri
+Öz API açarlarınız, əlavə haqq yoxdur
+1 dizayn
+Bütün dizaynlar
+CV-ni işə uyğunlaşdır
+Studiya: planla, qur və təsvir et
+AI üçün kim ödəyir?
+Pulsuz modellər
+Pulsuz açarlar
+Ödənişli modellər
+Kodunuz var? KC-…
+Lisenziya kodu
+Aktivləşdir
+KC-yə daxil ol
+E-poçtunuz
+Parolunuz
+Göstər
+Hesabsız sına
+KC-də yenisiniz? Hesab yaradın
+Parolu unutmusunuz?
+KC sizin haqqınızda nə saxlayır
+Format seç
+Word sənədi
+Təqdimat
+Cədvəl
+Vebsayt
+Kod layihəsi
+Şəkil
+Faylın başlığı
+Məzmunu bura yazın və ya yapışdırın…
+Faylın məzmunu
+Hazırdır
+Adsız layihə
+KC ilə yaradılıb.
+Yarat və endir
+Dayandır
+Ləğv et
+Yadda saxla
+Sil
+Redaktə et
+Növbəti
+Geri
+Geri qaytar
+Yüklənir…
+İşləyir…
+Düşünür
+Mənbələr
+Dinləyir…
+Bu gün
+Endir
+Dərc et
+Yenidən yüklə
+Çıxar
+Qoş
+Qoşulub
+Hesab
+Fayllar
+Şəkillər
+Fotolar
+Kamera
+Viktorina
+Yaddaş kartları
+Bu barədə məni yoxla
+Bu, fırıldağa oxşayır
+Bununla ehtiyatlı olun
+Ailəmə xəbərdarlıq et
+Asan rejim
+Mesaj və ya link yapışdırın
+Nə yazılıb, nə etməli
+Dilinizi seçin
+Dil axtar
+Bu mətnlərin çoxunu kompüter tərcümə edib. Söz səhvdirsə, bizə deyin.
+Səhv sözü bildir

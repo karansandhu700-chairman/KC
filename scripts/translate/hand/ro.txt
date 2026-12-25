@@ -197,3 +197,7 @@ Avertizează-mi familia
 Mod simplu
 Lipește un mesaj sau un link
 Ce spune și ce ai de făcut
+Alege limba ta
+Caută o limbă
+Un calculator a tradus cele mai multe dintre aceste texte. Dacă un cuvânt e greșit, spune-ne.
+Semnalează un cuvânt greșit

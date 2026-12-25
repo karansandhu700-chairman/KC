@@ -197,3 +197,7 @@ Advar min familie
 Nem tilstand
 Indsæt en besked eller et link
 Hvad der står, hvad du skal gøre
+Vælg dit sprog
+Søg efter sprog
+En computer har oversat de fleste af teksterne. Sig til, hvis et ord er forkert.
+Rapportér et forkert ord

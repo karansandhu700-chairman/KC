@@ -197,3 +197,7 @@ Brīdināt manu ģimeni
 Vienkāršais režīms
 Ielīmējiet ziņu vai saiti
 Kas rakstīts un ko darīt
+Izvēlieties valodu
+Meklēt valodu
+Lielāko daļu šo tekstu tulkoja dators. Ja kāds vārds ir nepareizs, lūdzu, pasakiet mums.
+Ziņot par nepareizu vārdu

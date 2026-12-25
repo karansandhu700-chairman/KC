@@ -1,0 +1,203 @@
+Novo chat
+Buscar nos chats
+Iniciar sesión
+Proxectos
+Programado
+Aplicacións
+Actividade
+Instalar KC
+Axustes e provedores de IA
+A túa conta
+Abrir a barra lateral
+Chat
+Código
+Política de privacidade
+Escríbelle a KC
+Achegar foto ou ficheiro
+Modelo e velocidade
+Equilibrado
+Entrada de voz
+Falar con KC
+Que pode facer KC?
+Aínda non hai chats.
+Chat temporal
+Bos días
+Que facemos hoxe?
+Crear un documento
+Orzamento, factura, CV ou carta
+Crear unha imaxe
+Crear un sitio web
+Investigar un tema
+Aprender algo
+É isto unha estafa?
+Explicar unha carta
+Pechar
+Copiar
+Engadir
+Todos os chats de Código
+Novo chat de Código
+Máis
+Recentes
+Opcións do chat
+Ler en voz alta
+Compartir
+Marcador
+Denunciar esta resposta
+Tentar de novo
+Ditar
+Enviar
+Aprobacións
+Seguir preguntando
+Editar en Canvas
+Abrir en Canvas
+Modelos de IA
+Plans
+Buscar na web
+Crear un ficheiro
+Axentes
+Ningún
+Velocidade
+Ao instante
+Boas respostas a boa velocidade.
+Profundo
+Axustes
+Automático
+Creador de CV
+Que pode facer KC
+Habilidades
+Vista previa
+Fotos e ficheiros
+Fotos, PDF, Word, Excel, PowerPoint, notas de voz
+Respostas recentes con fontes
+Descríbeo e KC debúxao
+PDF, Word, diapositivas ou folla de cálculo
+Crear unha aplicación ou un sitio web
+Mira en directo como KC constrúe
+Gratis, sen chave
+O máis rápido, respostas curtas.
+Máis lento. Pensa paso a paso.
+Modelos e chaves
+Usar a túa propia chave API
+Pensamento profundo
+IA neste teléfono (sen conexión)
+Como responde KC
+Biblioteca de habilidades
+Memoria
+Baleiro
+Personalidade
+Predeterminado
+Xeral
+Voz
+Seguridade e inicio de sesión
+Desactivado
+Almacenamento
+Provedores de IA
+Compartir KC
+Pasar a Pro
+Termos do servizo
+Volver a KC
+Buscar nos chats de Código
+Que construímos?
+Non fai falta ordenador. Proba un:
+Web de tenda
+Portafolio
+Xogo de preguntas
+Lista de tarefas
+Convite
+Máis ideas
+Logotipo
+Páxina de ligazóns
+Control de gastos
+Creador de facturas
+Axenda de citas
+Seguimento de hábitos
+Lista de existencias
+Calculadora de prezos
+Escoller modo
+Nova tarefa
+Comezar un proxecto
+Construír
+Tes KC Pro
+Mensual
+/ mes
+Anual
+Funcións
+Gratis
+Chat de IA
+Ilimitado
+Exportar ficheiros (PDF, Word, Excel)
+Creación de imaxes con IA
+Webs e aplicacións en Código
+Axentes de IA
+As túas chaves API, sen recargo
+1 deseño
+Todos os deseños
+Adaptar o CV a un traballo
+Estudio: planificar, construír e describir
+Quen paga a IA?
+Modelos gratuítos
+Chaves gratuítas
+Modelos de pago
+Tes un código? KC-…
+Código de licenza
+Activar
+Iniciar sesión en KC
+O teu correo
+O teu contrasinal
+Mostrar
+Probar sen conta
+Novo en KC? Crea unha conta
+Esqueciches o contrasinal?
+Que garda KC de ti
+Escoller formato
+Documento Word
+Presentación
+Táboa
+Sitio web
+Proxecto de código
+Imaxe
+Título do ficheiro
+Escribe ou pega aquí o contido…
+Contido do ficheiro
+Listo
+Proxecto sen título
+Creado con KC.
+Crear e descargar
+Deter
+Cancelar
+Gardar
+Eliminar
+Editar
+Seguinte
+Atrás
+Desfacer
+Cargando…
+Traballando…
+Pensando
+Fontes
+Escoitando…
+Hoxe
+Descargar
+Publicar
+Recargar
+Quitar
+Conectar
+Conectado
+Conta
+Ficheiros
+Imaxes
+Fotos
+Cámara
+Cuestionario
+Tarxetas
+Pregúntame sobre isto
+Isto parece unha estafa
+Ten coidado con isto
+Avisar a miña familia
+Modo fácil
+Pega unha mensaxe ou ligazón
+Que di e que facer
+Escolle a túa lingua
+Buscar linguas
+Un ordenador traduciu a maioría destes textos. Se unha palabra está mal, dínolo.
+Avisar dunha palabra incorrecta

@@ -197,3 +197,7 @@ Advar familien min
 Enkel modus
 Lim inn en melding eller lenke
 Hva det står, hva du skal gjøre
+Velg språk
+Søk etter språk
+En datamaskin har oversatt de fleste av disse tekstene. Si fra hvis et ord er feil.
+Meld fra om feil ord

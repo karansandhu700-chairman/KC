@@ -1205,6 +1205,12 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Can you explain this code step by step?":"このコードを順番に説明してくれる？",
 "Summarise this in 3 bullet points":"3つのポイントにまとめて",
 "Go deeper on this topic":"このテーマをもっと詳しく",
-"Give me a practical example":"実用的な例を挙げて"
+"Give me a practical example":"実用的な例を挙げて",
+"Choose your language":"言語を選ぶ",
+"Search languages":"言語を検索",
+"A computer translated most of these texts. If a word is wrong, please tell us.":"これらの文章の多くはコンピューターが翻訳しました。間違った言葉があれば教えてください。",
+"Report a wrong word":"間違った言葉を知らせる",
+"Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"お使いの言語が一覧にありませんか？そのままその言語でKCに書いてください。KCはどの言語でも答え、ブラウザーがボタンを翻訳できます。",
+"Which word is wrong, and what should it say?":"どの言葉が間違っていますか？正しくは何ですか？"
 };
 if(window.kcI18n)kcI18n.ready("ja");

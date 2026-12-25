@@ -1,0 +1,203 @@
+Yangi suhbat
+Suhbatlarni qidirish
+Kirish
+Loyihalar
+Rejalashtirilgan
+Ilovalar
+Faoliyat
+KC ni o‘rnatish
+Sozlamalar va AI provayderlari
+Hisobingiz
+Yon panelni ochish
+Suhbat
+Kod
+Maxfiylik siyosati
+KC ga yozing
+Rasm yoki fayl biriktirish
+Model va tezlik
+Muvozanatli
+Ovoz bilan yozish
+KC bilan gaplashish
+KC nima qila oladi?
+Hali suhbatlar yo‘q.
+Vaqtinchalik suhbat
+Xayrli tong
+Bugun nima qilamiz?
+Hujjat yaratish
+Narx taklifi, hisob-faktura, CV yoki xat
+Rasm yaratish
+Sayt yaratish
+Mavzuni o‘rganish
+Biror narsa o‘rganish
+Bu firibgarlikmi?
+Xatni tushuntirish
+Yopish
+Nusxalash
+Qo‘shish
+Barcha Kod suhbatlari
+Yangi Kod suhbati
+Ko‘proq
+So‘nggilar
+Suhbat parametrlari
+Ovoz chiqarib o‘qish
+Ulashish
+Xatcho‘p
+Bu javobdan shikoyat qilish
+Qayta urinish
+Aytib yozdirish
+Yuborish
+Tasdiqlar
+Yana so‘rash
+Canvas da tahrirlash
+Canvas da ochish
+AI modellari
+Tariflar
+Internetdan qidirish
+Fayl yaratish
+Agentlar
+Hech biri
+Tezlik
+Darhol
+Yaxshi tezlikda yaxshi javoblar.
+Chuqur
+Sozlamalar
+Avtomatik
+CV yaratish
+KC nima qila oladi
+Ko‘nikmalar
+Oldindan ko‘rish
+Rasmlar va fayllar
+Rasmlar, PDF, Word, Excel, PowerPoint, ovozli xabarlar
+Manbali yangi javoblar
+Tasvirlab bering, KC chizadi
+PDF, Word, slaydlar yoki jadval
+Ilova yoki sayt yaratish
+KC qanday yaratishini jonli ko‘ring
+Bepul, kalit kerak emas
+Eng tez, qisqa javoblar.
+Sekinroq. Bosqichma-bosqich o‘ylaydi.
+Modellar va kalitlar
+O‘z API kalitingizdan foydalaning
+Chuqur fikrlash
+Shu telefondagi AI (oflayn)
+KC qanday javob beradi
+Ko‘nikmalar kutubxonasi
+Xotira
+Bo‘sh
+Xarakter
+Standart
+Umumiy
+Ovoz
+Xavfsizlik va kirish
+O‘chirilgan
+Joy
+AI provayderlari
+KC ni ulashish
+Pro ga o‘tish
+Xizmat shartlari
+KC ga qaytish
+Kod suhbatlarini qidirish
+Nima yaratamiz?
+Kompyuter kerak emas. Birini sinab ko‘ring:
+Do‘kon sayti
+Portfolio
+Viktorina o‘yini
+Vazifalar ilovasi
+Taklifnoma
+Ko‘proq g‘oyalar
+Logotip
+Havolalar sahifasi
+Xarajatlar hisobi
+Hisob-faktura yaratish
+Uchrashuvlar daftari
+Odatlar hisobi
+Ombor ro‘yxati
+Narx kalkulyatori
+Rejimni tanlash
+Yangi vazifa
+Loyihani boshlash
+Yaratish
+Sizda KC Pro bor
+Oylik
+/ oy
+Yillik
+Imkoniyatlar
+Bepul
+AI suhbat
+Cheksiz
+Fayl eksporti (PDF, Word, Excel)
+AI bilan rasm yaratish
+Kodda saytlar va ilovalar
+AI agentlari
+O‘z API kalitlaringiz, ustamasiz
+1 dizayn
+Barcha dizaynlar
+CV ni ishga moslash
+Studiya: reja, yaratish va tavsif
+AI uchun kim to‘laydi?
+Bepul modellar
+Bepul kalitlar
+Pullik modellar
+Kodingiz bormi? KC-…
+Litsenziya kodi
+Faollashtirish
+KC ga kirish
+E-pochtangiz
+Parolingiz
+Ko‘rsatish
+Hisobsiz sinab ko‘rish
+KC da yangimisiz? Hisob oching
+Parolni unutdingizmi?
+KC siz haqingizda nimani saqlaydi
+Formatni tanlash
+Word hujjati
+Taqdimot
+Jadval
+Veb-sayt
+Kod loyihasi
+Rasm
+Fayl sarlavhasi
+Matnni shu yerga yozing yoki qo‘ying…
+Fayl mazmuni
+Tayyor
+Nomsiz loyiha
+KC bilan yaratildi.
+Yaratish va yuklab olish
+To‘xtatish
+Bekor qilish
+Saqlash
+O‘chirish
+Tahrirlash
+Keyingi
+Orqaga
+Qaytarish
+Yuklanmoqda…
+Ishlamoqda…
+O‘ylamoqda
+Manbalar
+Tinglamoqda…
+Bugun
+Yuklab olish
+E'lon qilish
+Qayta yuklash
+Olib tashlash
+Ulash
+Ulangan
+Hisob
+Fayllar
+Rasmlar
+Suratlar
+Kamera
+Viktorina
+Yodlash kartalari
+Shu bo‘yicha meni sinab ko‘r
+Bu firibgarlikka o‘xshaydi
+Bunda ehtiyot bo‘ling
+Oilamni ogohlantirish
+Oson rejim
+Xabar yoki havolani qo‘ying
+Nima deyilgan, nima qilish kerak
+Tilingizni tanlang
+Til qidirish
+Bu matnlarning ko‘pini kompyuter tarjima qilgan. Biror so‘z noto‘g‘ri bo‘lsa, bizga ayting.
+Noto‘g‘ri so‘z haqida xabar berish

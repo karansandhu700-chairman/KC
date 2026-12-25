@@ -197,3 +197,7 @@ Figyelmeztesd a családomat
 Egyszerű mód
 Illessz be üzenetet vagy linket
 Mit ír, mi a teendő
+Válassz nyelvet
+Nyelv keresése
+E szövegek többségét számítógép fordította. Ha egy szó hibás, kérjük, szólj nekünk.
+Hibás szó jelentése

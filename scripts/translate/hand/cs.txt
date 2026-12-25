@@ -197,3 +197,7 @@ Varovat moji rodinu
 Snadný režim
 Vložte zprávu nebo odkaz
 Co v něm stojí, co dělat
+Vyberte jazyk
+Hledat jazyk
+Většinu těchto textů přeložil počítač. Pokud je některé slovo špatně, dejte nám vědět.
+Nahlásit špatné slovo

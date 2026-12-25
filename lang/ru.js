@@ -1205,6 +1205,12 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Can you explain this code step by step?":"Можешь объяснить этот код по шагам?",
 "Summarise this in 3 bullet points":"Кратко в 3 пунктах",
 "Go deeper on this topic":"Расскажи об этом подробнее",
-"Give me a practical example":"Приведи практический пример"
+"Give me a practical example":"Приведи практический пример",
+"Choose your language":"Выберите язык",
+"Search languages":"Поиск языка",
+"A computer translated most of these texts. If a word is wrong, please tell us.":"Большую часть этих текстов перевёл компьютер. Если слово неверное, сообщите нам.",
+"Report a wrong word":"Сообщить о неверном слове",
+"Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"Вашего языка нет в списке? Всё равно пишите KC на нём: он отвечает на любом языке, а браузер может перевести кнопки.",
+"Which word is wrong, and what should it say?":"Какое слово неверное и как правильно?"
 };
 if(window.kcI18n)kcI18n.ready("ru");

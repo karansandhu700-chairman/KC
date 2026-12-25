@@ -197,3 +197,7 @@ Varna min familj
 Enkelt läge
 Klistra in ett meddelande eller en länk
 Vad det säger, vad du ska göra
+Välj språk
+Sök språk
+En dator har översatt de flesta av de här texterna. Säg gärna till om ett ord är fel.
+Rapportera ett fel ord

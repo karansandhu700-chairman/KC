@@ -197,3 +197,7 @@ Hoiata mu perekonda
 Lihtne režiim
 Kleebi sõnum või link
 Mis seal kirjas on, mida teha
+Vali keel
+Otsi keelt
+Enamiku neist tekstidest tõlkis arvuti. Kui mõni sõna on vale, anna meile teada.
+Teata valest sõnast

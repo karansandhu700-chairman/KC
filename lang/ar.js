@@ -1271,6 +1271,12 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Can you explain this code step by step?":"هل يمكنك شرح هذا الكود خطوة بخطوة؟",
 "Summarise this in 3 bullet points":"لخّص هذا في 3 نقاط",
 "Go deeper on this topic":"تعمّق أكثر في هذا الموضوع",
-"Give me a practical example":"أعطني مثالًا عمليًا"
+"Give me a practical example":"أعطني مثالًا عمليًا",
+"Choose your language":"اختر لغتك",
+"Search languages":"ابحث عن لغة",
+"A computer translated most of these texts. If a word is wrong, please tell us.":"ترجم حاسوب معظم هذه النصوص. إذا كانت كلمة خاطئة فأخبرنا من فضلك.",
+"Report a wrong word":"الإبلاغ عن كلمة خاطئة",
+"Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"لغتك ليست في القائمة؟ اكتب إلى KC بها على أي حال: فهو يجيب بأي لغة، ويمكن لمتصفحك ترجمة الأزرار.",
+"Which word is wrong, and what should it say?":"ما الكلمة الخاطئة، وما الصواب؟"
 };
 if(window.kcI18n)kcI18n.ready("ar");

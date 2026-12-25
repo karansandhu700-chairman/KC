@@ -197,3 +197,7 @@ Vara fjölskylduna mína við
 Einfaldur hamur
 Límdu skilaboð eða tengil
 Hvað stendur, hvað á að gera
+Veldu tungumál
+Leita að tungumáli
+Tölva þýddi flesta þessa texta. Ef orð er rangt, láttu okkur vita.
+Tilkynna rangt orð

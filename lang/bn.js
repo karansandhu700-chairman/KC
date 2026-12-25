@@ -1205,6 +1205,12 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "Can you explain this code step by step?":"এই কোডটি ধাপে ধাপে বোঝাতে পারবে?",
 "Summarise this in 3 bullet points":"এটি 3টি পয়েন্টে সংক্ষেপ করো",
 "Go deeper on this topic":"এই বিষয়ে আরও গভীরে যাও",
-"Give me a practical example":"একটি বাস্তব উদাহরণ দাও"
+"Give me a practical example":"একটি বাস্তব উদাহরণ দাও",
+"Choose your language":"আপনার ভাষা বেছে নিন",
+"Search languages":"ভাষা খুঁজুন",
+"A computer translated most of these texts. If a word is wrong, please tell us.":"এই লেখাগুলোর বেশির ভাগ কম্পিউটার অনুবাদ করেছে। কোনো শব্দ ভুল হলে আমাদের জানান।",
+"Report a wrong word":"ভুল শব্দ জানান",
+"Your language isn't in the list? Write to KC in it anyway: it answers in any language, and your browser can translate the buttons.":"আপনার ভাষা তালিকায় নেই? তবু সেই ভাষাতেই KC-কে লিখুন: এটি যেকোনো ভাষায় উত্তর দেয়, আর আপনার ব্রাউজার বোতামগুলো অনুবাদ করতে পারে।",
+"Which word is wrong, and what should it say?":"কোন শব্দটি ভুল, আর সঠিক কী হওয়া উচিত?"
 };
 if(window.kcI18n)kcI18n.ready("bn");

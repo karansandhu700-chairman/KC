@@ -197,3 +197,7 @@ Avisa la meva família
 Mode fàcil
 Enganxa un missatge o un enllaç
 Què diu i què cal fer
+Tria el teu idioma
+Cerca idiomes
+Un ordinador ha traduït la majoria d'aquests textos. Si una paraula està malament, digues-nos-ho.
+Avisa d'una paraula incorrecta
