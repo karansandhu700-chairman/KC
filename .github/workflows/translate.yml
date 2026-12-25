@@ -30,6 +30,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      max-parallel: 12 # GitHub gives 20 machines at a time: the live app and its checks must never wait for translations
       matrix:
         lang: ${{ fromJson(needs.list.outputs.langs) }}
     steps:

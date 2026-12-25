@@ -123,9 +123,9 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
       ok(!/My plan/.test(t)&&t.indexOf('[DONE]')>t.indexOf('page</write>')&&t.indexOf('"stop"')>t.indexOf('page'),'and the app never sees the thoughts or an early end'); env.AI.run=was; }
     env.AI.run=async(model)=>{ ran.push(model); if(/gpt-oss/.test(model)) throw new Error('capacity'); return sse(['data: {"response":"code"}\n\n','data: [DONE]\n\n']); }; ran.length=0; r=await ai({provider:'kc',body:{task:'code',messages:[{role:'user',content:'build'}]}}); ok(r.status===200&&ran.length===2&&/glm/.test(ran[1])&&lastRun.model!==''&&ran.length===2,'when the coding model fails, its stand-in writes');
       env.AI.run=async(model)=>{ ran.push(model); if(/glm|gpt-oss/.test(model)) throw new Error('capacity'); return sse(['data: {"response":"code"}\n\n','data: [DONE]\n\n']); }; ran.length=0; r=await ai({provider:'kc',body:{task:'code',messages:[{role:'user',content:'build'}]}}); ok(r.status===200&&/gemma/.test(ran.at(-1)),'and when both are busy, KC\'s main model'); env.AI.run=keep; }
-  { const keep=env.AI.run; env.AI.run=async(model,opts)=>{ if(!/llama-3.1/.test(model)) throw new Error('capacity'); lastRun={model,opts}; return sse(['data: {"response":"ok"}\n\n','data: [DONE]\n\n']); };
+  { const keep=env.AI.run; env.AI.run=async(model,opts)=>{ if(!/granite/.test(model)) throw new Error('capacity'); lastRun={model,opts}; return sse(['data: {"response":"ok"}\n\n','data: [DONE]\n\n']); };
     db.prepare("DELETE FROM ai_usage").run(); r=await ai({provider:'kc',body:{messages:[{role:'user',content:'spare'}]}});
-    ok(r.status===200&&/llama-3.1-8b-instruct-fast/.test(lastRun.model)&&/llama-3.1-8b/.test(r.text),'when both fail, the spare model answers');
+    ok(r.status===200&&/granite-4.0-h-micro/.test(lastRun.model)&&/granite/.test(r.text),'when both fail, the spare model answers');
     const img={type:'image_url',image_url:{url:'data:image/jpeg;base64,/9j/AAAA'}};
     db.prepare("DELETE FROM ai_usage").run(); r=await ai({provider:'kc',body:{messages:[{role:'user',content:[{type:'text',text:'read this'},img]}]}});
     const sm=lastRun.opts.messages.at(-1); ok(r.status===200&&typeof sm.content==='string'&&/could not read them/.test(sm.content),'the spare model, which cannot see photos, gets the text and says it could not read them');
@@ -135,28 +135,44 @@ r=await call({action:'getLicence',session:ann}); ok(r.ok&&r.code==='KC-test.sig'
     r=await ai({provider:'kc',body:{messages:[{role:'user',content:[{type:'text',text:'old'},img('old')]},{role:'assistant',content:'seen'},{role:'user',content:[{type:'text',text:'what does it say?'},img(1),img(2),img(3),img(4),img(5),bad]}]}});
     const m=lastRun.opts.messages, last=m.at(-1);
     ok(r.status===200&&/gemma/.test(lastRun.model)&&Array.isArray(last.content)&&last.content.filter(x=>x.type==='image_url').length===4&&last.content[0].text==='what does it say?','KC model gets the photos of the latest message (up to 4) and the question'); if(globalThis.__realNow) Date.now=globalThis.__realNow;
-    ok(typeof m[0].content==='string'&&m[0].content==='old'&&!JSON.stringify(m).includes('evil.example'),'older photos and web links are not sent'); }
+    ok(typeof m[1].content==='string'&&m[1].content==='old'&&!JSON.stringify(m).includes('evil.example'),'older photos and web links are not sent'); }
   { db.prepare("DELETE FROM ai_usage").run();
     const sys='SKILL START '+'x'.repeat(30000)+' LANGUAGE RULE END';
     await ai({provider:'kc',body:{messages:[{role:'system',content:sys},{role:'user',content:'hi'}]}});
-    const s0=lastRun.opts.messages[0].content; ok(s0.length<=8010&&s0.startsWith('SKILL START')&&s0.endsWith('LANGUAGE RULE END'),'long instructions keep the skill start and KC\'s own rules at the end (visitor)');
+    const s0=lastRun.opts.messages[0].content; ok(s0.length<=8400&&s0.startsWith('SKILL START')&&/LANGUAGE RULE END\n\nYour name is KC 1,/.test(s0),'long instructions keep the skill start and KC\'s own rules at the end (visitor)');
     await ai({session:ann,provider:'kc',body:{messages:[{role:'system',content:sys},{role:'user',content:'hi'}]}});
-    const s1=lastRun.opts.messages[0].content; ok(s1.length<=16010&&s1.length>12000&&s1.endsWith('LANGUAGE RULE END'),'signed-in users get room for a longer skill (16,000 characters)'); }
+    const s1=lastRun.opts.messages[0].content; ok(s1.length<=16400&&s1.length>12000&&/LANGUAGE RULE END\n\nYour name is KC 1,/.test(s1),'signed-in users get room for a longer skill (16,000 characters)'); }
   { db.prepare("DELETE FROM ai_usage").run();
     const turns=[]; for(let i=0;i<20;i++) turns.push({role:i%2?'assistant':'user',content:'turn '+i}); turns.push({role:'user',content:'newest question'});
     await ai({provider:'kc',body:{messages:[{role:'system',content:'KC RULES'},...turns]}}); let m=lastRun.opts.messages;
-    ok(m[0].role==='system'&&m[0].content==='KC RULES'&&m.at(-1).content==='newest question'&&m.length===9,'in a long chat a visitor\'s KC still has its own instructions');
-    await ai({session:ann,provider:'kc',body:{messages:[{role:'system',content:'KC RULES'},...turns]}}); m=lastRun.opts.messages; ok(m[0].content==='KC RULES'&&m.length===17,'the same for a signed-in user');
+    ok(m[0].role==='system'&&m[0].content.startsWith('KC RULES\n\nYour name is KC 1,')&&m.at(-1).content==='newest question'&&m.length===9,'in a long chat a visitor\'s KC still has its own instructions');
+    await ai({session:ann,provider:'kc',body:{messages:[{role:'system',content:'KC RULES'},...turns]}}); m=lastRun.opts.messages; ok(m[0].content.startsWith('KC RULES')&&m.length===17,'the same for a signed-in user');
     const code='function start(){}\n'+'x=x+1;\n'.repeat(1500)+'function end(){}\nWhy does the last function fail?';
     await ai({provider:'kc',body:{messages:[{role:'system',content:'KC RULES'},{role:'user',content:code}]}}); m=lastRun.opts.messages; ok(m[1].content===code,'500 lines of pasted code reach the AI whole');
-    await ai({provider:'kc',body:{messages:[{role:'user',content:'A'.repeat(40000)+' and the question at the end?'}]}}); m=lastRun.opts.messages; ok(m[0].content.length<=14100&&m[0].content.endsWith('the question at the end?')&&/left out/.test(m[0].content),'a text that is too long keeps its start and the question at its end');
+    await ai({provider:'kc',body:{messages:[{role:'user',content:'A'.repeat(40000)+' and the question at the end?'}]}}); m=lastRun.opts.messages; ok(m[1].content.length<=14100&&m[1].content.endsWith('the question at the end?')&&/left out/.test(m[1].content),'a text that is too long keeps its start and the question at its end');
     await ai({provider:'kc',body:{messages:Array.from({length:9},(_,i)=>({role:i%2?'assistant':'user',content:'B'.repeat(9000)}))}}); m=lastRun.opts.messages; ok(m.reduce((n,x)=>n+x.content.length,0)<=26500,'one visitor cannot send more than the set amount of text'); }
   r=await ai({session:own,provider:'groq',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===403&&/Pro/.test(r.text),'other providers still need Pro');
-  /* KC Pro AI: a paying user, the model the owner chose, nothing else on the owner's key */
-  r=await ai({session:own,provider:'pro',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===403&&/Pro/.test(r.text),'KC Pro AI needs a paid plan');
+  /* KC 1 Max with an outside model: a paying user, the model the owner chose, nothing else on the owner's key */
+  { /* KC 1 Max on KC's own server: a member gets a set number a day, a free account one try, all free accounts together ten */
+    const keep=env.AI.run, ran=[], use=()=>Object.fromEntries(db.prepare("SELECT email, requests n FROM ai_usage WHERE provider='pro'").all().map(x=>[x.email,x.n]));
+    env.AI.run=async(model,opts)=>{ ran.push({model,opts}); return sse(['data: {"response":"well thought"}\n\n','data: [DONE]\n\n']); }; db.prepare("DELETE FROM ai_usage").run();
+    const max=(session,body={})=>ai({session,provider:'pro',body:{messages:[{role:'user',content:'a hard question'}],...body}});
+    r=await max(undefined); ok(r.status===401&&/signup/.test(r.text)&&!ran.length,'KC 1 Max asks a visitor to sign in first');
+    r=await max(ann); ok(r.status===200&&/well thought/.test(r.text)&&/gpt-oss-120b/.test(ran[0].model)&&ran[0].opts.reasoning.effort==='medium'&&/Your name is KC 1 Max/.test(ran[0].opts.messages[0].content)&&ran.length===1,'a free account gets one real KC 1 Max answer',ran.map(x=>x.model));
+    r=await max(ann); ok(r.status===429&&/free try/.test(r.text)&&JSON.parse(r.text).fix==='pro'&&ran.length===1,'the second one the same day says when it is back',r.text);
+    ok(use()['ann@x.com']===1&&use()['max:everyone']===1,'and is not counted twice',use());
+    db.prepare("UPDATE ai_usage SET requests=0 WHERE email='ann@x.com' AND provider='pro'").run(); db.prepare("UPDATE ai_usage SET requests=10 WHERE email='max:everyone'").run(); r=await max(ann); ok(r.status===429&&use()['max:everyone']===10&&use()['ann@x.com']===0,'free tries of everyone together have an end, so members always find room',use());
+    db.prepare("DELETE FROM ai_usage").run(); db.prepare("UPDATE users SET plan='Pro monthly', pro_until=? WHERE email='ann@x.com'").run(new Date(Date.now()+20*864e5).toISOString().slice(0,10)); ran.length=0;
+    for(let i=0;i<30;i++) await max(ann); r=await max(ann); ok(ran.length===30&&r.status===429&&/today's 30/.test(r.text)&&!/"fix"/.test(r.text)&&!use()['max:everyone'],'a member gets 30 a day, then a clear message',[ran.length,r.text]);
+    db.prepare("DELETE FROM ai_usage").run(); ran.length=0; r=await max(ann,{messages:[{role:'user',content:[{type:'text',text:'what is this?'},{type:'image_url',image_url:{url:'data:image/jpeg;base64,/9j/AAAA'}}]}]}); ok(r.status===200&&/gemma|mistral/.test(ran[0].model)&&!use()['ann@x.com'],'a photo goes to the model that can see, and is not counted as a Max answer',[ran.map(x=>x.model),use()]);
+    ran.length=0; r=await max(ann,{task:'code',max_tokens:8000}); ok(/gpt-oss-120b/.test(ran[0].model)&&!/Your name/.test(JSON.stringify(ran[0].opts.messages))&&ran[0].opts.max_tokens===8000,'it also writes code, with room for a whole file',ran[0].opts.max_tokens);
+    env.AI.run=async(model,opts)=>{ ran.push({model,opts}); if(/120b/.test(model)) throw new Error('capacity'); return sse(['data: {"response":"helper"}\n\n','data: [DONE]\n\n']); }; db.prepare("DELETE FROM ai_usage").run(); ran.length=0; r=await max(ann); ok(r.status===200&&/helper/.test(r.text)&&!use()['ann@x.com'],'when Max is down KC 1 answers and nothing is counted',use());
+    env.AI.run=async()=>{ throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); }; r=await max(ann); ok(r.status===429&&/for everyone/.test(r.text)&&!use()['ann@x.com'],'nothing left today: said plainly, not counted',r.text);
+    db.prepare("UPDATE users SET pro_until='2020-01-01' WHERE email='ann@x.com'").run(); env.AI.run=async(model,opts)=>{ ran.push({model,opts}); return sse(['data: {"response":"ok"}\n\n','data: [DONE]\n\n']); }; await max(ann); r=await max(ann); ok(r.status===429&&/free try/.test(r.text),'an ended Pro is a free account again');
+    db.prepare("UPDATE users SET plan='Free', pro_until=NULL WHERE email='ann@x.com'").run(); db.prepare("DELETE FROM ai_usage").run(); env.AI.run=keep; }
+  /* an outside model chosen by the owner */
   db.prepare("UPDATE users SET plan='Pro monthly', pro_until=? WHERE email='ann@x.com'").run(new Date(Date.now()+20*864e5).toISOString().slice(0,10));
-  r=await ai({session:ann,provider:'pro',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===503&&/not switched on/.test(r.text),'clear message until the owner sets the Pro model and key');
-  env.OPENROUTER_KEY='or-key'; env.PRO_MODEL='top/model-1'; env.PRO_DAILY_LIMIT='3'; const seen=[]; const f0=globalThis.fetch;
+  env.OPENROUTER_KEY='or-key'; env.PRO_MODEL='top/model-1'; env.PRO_DAILY_LIMIT='3'; r=await ai({session:own,provider:'pro',body:{messages:[{role:'user',content:'x'}]}}); ok(r.status===403&&/Pro/.test(r.text),'an outside model costs real money: paying members only'); const seen=[]; const f0=globalThis.fetch;
   globalThis.fetch=async(u,o)=>{ seen.push({u,h:o.headers,b:JSON.parse(o.body)}); return new Response('data: {"choices":[{"delta":{"content":"hi"}}]}\n\ndata: [DONE]\n\n',{status:200,headers:{'Content-Type':'text/event-stream'}}); };
   r=await ai({session:ann,provider:'pro',path:'/images/generations',body:{model:'very/expensive-model',max_tokens:99999,messages:[{role:'user',content:'hello'}]}});
   ok(r.status===200&&/event-stream/.test(r.type)&&r.text.includes('"hi"'),'a Pro user gets a streamed answer from the top model');

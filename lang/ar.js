@@ -1552,6 +1552,26 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "1 job":"مهمة واحدة",
 "5 jobs":"5 مهام",
 "The AI is busy right now":"الذكاء الاصطناعي مشغول الآن",
-"KC agent carries on by itself at {1}, while KC is open.":"سيتابع وكيل KC العمل تلقائيًا الساعة {1} ما دام KC مفتوحًا."
+"KC agent carries on by itself at {1}, while KC is open.":"سيتابع وكيل KC العمل تلقائيًا الساعة {1} ما دام KC مفتوحًا.",
+"About KC 1":"حول KC 1",
+"What each one is good at":"ما يتقنه كل نموذج",
+"Everyday answers and photos. Free.":"إجابات يومية وصور. مجاني.",
+"Thinks longer. For hard questions.":"يفكر مدة أطول. للأسئلة الصعبة.",
+"On this device, also offline":"على هذا الجهاز، ويعمل بلا إنترنت",
+"KC's own AI family. It picks the right one for each job by itself.":"عائلة الذكاء الاصطناعي الخاصة بـ KC. تختار بنفسها النموذج المناسب لكل مهمة.",
+"Everyday questions, writing, photos and languages.":"أسئلة يومية وكتابة وصور ولغات.",
+"Thinks before it answers. For hard questions, maths and big projects.":"يفكر قبل أن يجيب. للأسئلة الصعبة والرياضيات والمشاريع الكبيرة.",
+"Builds websites and apps. KC uses it by itself in Code.":"يبني المواقع والتطبيقات. يستخدمه KC تلقائيًا في قسم الكود.",
+"Runs on this device, also offline. Nothing you write leaves it.":"يعمل على هذا الجهاز، وبلا إنترنت أيضًا. لا يغادره أي شيء تكتبه.",
+"Built on {1}":"مبني على {1}",
+"Use this one":"استخدم هذا",
+"Up to {1} answers a day.":"حتى {1} إجابة في اليوم.",
+"1 free try a day.":"تجربة مجانية واحدة في اليوم.",
+"With Pro {1} a day.":"مع Pro ‏{1} في اليوم.",
+"KC 1 is built on open models with free licences. KC adds the tools, the checks and the choice of model. KC did not train them from nothing.":"KC 1 مبني على نماذج مفتوحة برخص حرة. يضيف KC الأدوات والفحوص واختيار النموذج. لم يدرّبها KC من الصفر.",
+"Sign in to use KC 1 Max.":"سجّل الدخول لاستخدام KC 1 Max.",
+"Today's KC 1 Max answers are used. KC 1 answers now.":"انتهت إجابات KC 1 Max لهذا اليوم. يجيب KC 1 الآن.",
+"No free try of KC 1 Max is left today. KC 1 answers now.":"لم تبقَ تجربة مجانية لـ KC 1 Max اليوم. يجيب KC 1 الآن.",
+"Downloading {1}%":"جارٍ التنزيل {1}%"
 };
 if(window.kcI18n)kcI18n.ready("ar");

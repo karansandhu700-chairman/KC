@@ -1487,6 +1487,26 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "1 job":"১টি কাজ",
 "5 jobs":"৫টি কাজ",
 "The AI is busy right now":"AI এখন ব্যস্ত",
-"KC agent carries on by itself at {1}, while KC is open.":"KC খোলা থাকলে KC এজেন্ট {1}-এ নিজে থেকে কাজ চালিয়ে যাবে।"
+"KC agent carries on by itself at {1}, while KC is open.":"KC খোলা থাকলে KC এজেন্ট {1}-এ নিজে থেকে কাজ চালিয়ে যাবে।",
+"About KC 1":"KC 1 সম্পর্কে",
+"What each one is good at":"কোনটি কোন কাজে ভালো",
+"Everyday answers and photos. Free.":"প্রতিদিনের উত্তর ও ছবি। বিনামূল্যে।",
+"Thinks longer. For hard questions.":"বেশি সময় ভাবে। কঠিন প্রশ্নের জন্য।",
+"On this device, also offline":"এই ডিভাইসে, ইন্টারনেট ছাড়াও",
+"KC's own AI family. It picks the right one for each job by itself.":"KC-এর নিজস্ব AI পরিবার। প্রতিটি কাজের জন্য সঠিকটি নিজেই বেছে নেয়।",
+"Everyday questions, writing, photos and languages.":"প্রতিদিনের প্রশ্ন, লেখা, ছবি ও ভাষা।",
+"Thinks before it answers. For hard questions, maths and big projects.":"উত্তর দেওয়ার আগে ভাবে। কঠিন প্রশ্ন, গণিত ও বড় প্রকল্পের জন্য।",
+"Builds websites and apps. KC uses it by itself in Code.":"ওয়েবসাইট ও অ্যাপ তৈরি করে। KC এটি কোডে নিজেই ব্যবহার করে।",
+"Runs on this device, also offline. Nothing you write leaves it.":"এই ডিভাইসেই চলে, ইন্টারনেট ছাড়াও। আপনার লেখা কিছুই এর বাইরে যায় না।",
+"Built on {1}":"{1}-এর উপর তৈরি",
+"Use this one":"এটি ব্যবহার করুন",
+"Up to {1} answers a day.":"দিনে সর্বোচ্চ {1}টি উত্তর।",
+"1 free try a day.":"দিনে 1টি বিনামূল্যের চেষ্টা।",
+"With Pro {1} a day.":"Pro-তে দিনে {1}টি।",
+"KC 1 is built on open models with free licences. KC adds the tools, the checks and the choice of model. KC did not train them from nothing.":"KC 1 মুক্ত লাইসেন্সের খোলা মডেলের উপর তৈরি। KC টুল, যাচাই ও মডেল বাছাই যোগ করে। KC এগুলোকে শূন্য থেকে প্রশিক্ষণ দেয়নি।",
+"Sign in to use KC 1 Max.":"KC 1 Max ব্যবহার করতে সাইন ইন করুন।",
+"Today's KC 1 Max answers are used. KC 1 answers now.":"আজকের KC 1 Max উত্তর শেষ। এখন KC 1 উত্তর দিচ্ছে।",
+"No free try of KC 1 Max is left today. KC 1 answers now.":"আজ KC 1 Max-এর কোনো বিনামূল্যের চেষ্টা বাকি নেই। এখন KC 1 উত্তর দিচ্ছে।",
+"Downloading {1}%":"ডাউনলোড হচ্ছে {1}%"
 };
 if(window.kcI18n)kcI18n.ready("bn");

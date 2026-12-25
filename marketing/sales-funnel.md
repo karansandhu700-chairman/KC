@@ -47,7 +47,7 @@ A user who downloads a PDF within their first session is 5x more likely to retur
 
 ### In-app activation triggers (already built):
 - Welcome screen shows agents immediately — no barrier
-- First chat response is instant — KC Cloud AI answers
+- First chat response is instant — KC 1 answers
 - File creation works on first try — PDF, Word, Excel
 
 ### What to optimise:

@@ -8,7 +8,7 @@
 </script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=3"></script>
-<script src="legacy/i18n.js?v=47"></script>
+<script src="legacy/i18n.js?v=48"></script>
 <script src="legacy/kc-config.js?v=4"></script>
 <script src="legacy/kc-errors.js?v=1" data-build="95"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
@@ -5639,7 +5639,7 @@ const PROVIDERS = Object.fromEntries([
   // KC's own model, on this phone (phone-model.js)
   P(
     "phone",
-    "KC model (on this phone)",
+    "KC 1 Mini (on this phone)",
     new URL("__phone/v1", location.href).href.replace(/\/$/, ""),
     "local",
     "",
@@ -5649,7 +5649,7 @@ const PROVIDERS = Object.fromEntries([
   // KC Cloud — KC's own AI, powered by Cloudflare Workers AI
   P(
     "kc",
-    "KC Cloud AI",
+    "KC 1",
     "https://kc-accounts.kc-84c38e03.workers.dev",
     "nokey",
     "",
@@ -5658,11 +5658,11 @@ const PROVIDERS = Object.fromEntries([
   ),
   P(
     "kcpro",
-    "KC Pro AI",
+    "KC 1 Max",
     "https://kc-accounts.kc-84c38e03.workers.dev",
     "nokey",
     "",
-    "A top model for KC Pro members, on KC's own account. Used first while you have Pro; the free models take over if it is busy.",
+    "Thinks before it answers. For hard questions, maths and big projects.",
     { keyless: true, defaults: ["kc-pro"], proOnly: true }
   ),
   // No key needed
@@ -6154,6 +6154,13 @@ function fillLogos(root, msgs, host) {
   });
 }
 let agentReady = null;
+let modelsReady = null;
+function kcModelsLoad() {
+  return modelsReady || (modelsReady = loadScript("legacy/kc-models.js?v=1").then(() => window.kcModels).catch((e) => {
+    modelsReady = null;
+    throw e;
+  }));
+}
 function kcAgentLoad() {
   return agentReady || (agentReady = loadScript("legacy/kc-agent-core.js?v=1").then(() => loadScript("legacy/kc-agent.js?v=1")).then(() => window.kcAgent).catch((e) => {
     agentReady = null;
@@ -6257,7 +6264,7 @@ function candidates({ vision, search }) {
     return ((_a3 = PROVIDERS[e.p]) == null ? void 0 : _a3.tier) === "local" && (PROVIDERS[e.p].phone || !((_b2 = window.KeyChatLocalOnly) == null ? void 0 : _b2.enabled) || /^https?:\/\/(localhost|127\.)/.test(endpoint(e.p, "")));
   });
   if (vision) list = list.filter((e) => isVision(e.m));
-  if (S.mode === "fixed" && S.fixed) {
+  if (S.mode === "fixed" && S.fixed && S.fixed.p !== "kcpro") {
     const isF = (e) => e.p === S.fixed.p && e.m === S.fixed.m, f = list.filter(isF);
     return [...f, ...candidatesRest(list.filter((e) => !isF(e)))];
   }
@@ -6515,10 +6522,11 @@ function kcSession() {
   }
 }
 async function routeChat(messages, opts, onToken, signal) {
-  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p;
+  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r;
   const cl = candidates(opts), privateMode = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private", pinAllowed = opts.pin && configured(opts.pin.p) && (!privateMode || ((_b = PROVIDERS[opts.pin.p]) == null ? void 0 : _b.tier) === "local"), list = pinAllowed ? [opts.pin, ...cl.filter((e) => !(e.p === opts.pin.p && e.m === opts.pin.m))] : cl, trail = [], t0 = performance.now();
   if (!list.length) throw Object.assign(new Error(((_c = S.platinum) == null ? void 0 : _c.profile) === "private" ? "Private profile needs an active local provider. Open Settings, then AI models." : opts.search ? "Web search did not answer just now. Try again in a minute." : opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." : ((_d = window.KeyChatLocalOnly) == null ? void 0 : _d.enabled) ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Centres \u2192 AI Model Centre \u2192 KC model to download it." : "No model is free to take this right now. The no-key models are shared by everyone, so they run out."), { trail, fix: ((_e = window.KeyChatLocalOnly) == null ? void 0 : _e.enabled) ? void 0 : "key" });
-  if (!pinAllowed && !privateMode && S.kcPro !== false && ((_g = (_f = window.kcPlan) == null ? void 0 : _f.pro) == null ? void 0 : _g.call(_f)) && !((_i = (_h = window.kcPlan) == null ? void 0 : _h.inTrial) == null ? void 0 : _i.call(_h)) && kcSession() && !opts.search) list.unshift({ p: "kcpro", m: "kc-pro", on: true });
+  const member = !!((_g = (_f = window.kcPlan) == null ? void 0 : _f.pro) == null ? void 0 : _g.call(_f)) && !((_i = (_h = window.kcPlan) == null ? void 0 : _h.inTrial) == null ? void 0 : _i.call(_h)), maxPicked = S.mode === "fixed" && ((_j = S.fixed) == null ? void 0 : _j.p) === "kcpro";
+  if (opts.main && !pinAllowed && !privateMode && !((_k = window.KeyChatLocalOnly) == null ? void 0 : _k.enabled) && S.kcPro !== false && kcSession() && !opts.search && !opts.vision && (maxPicked || member && S.mode !== "fixed" && (opts.whole || S.speed === "deep" || /^(code|maths)$/.test(BRAIN_KIND || "")))) list.unshift({ p: "kcpro", m: "kc-pro", on: true });
   S.pcool || (S.pcool = {});
   let pfail = {}, tries = 0;
   const sp0 = spd(), sp = opts.maxTries || opts.timeout ? { ...sp0, tries: opts.maxTries ? Math.min(sp0.tries, opts.maxTries) : sp0.tries, timeout: opts.timeout || sp0.timeout } : sp0;
@@ -6555,7 +6563,7 @@ async function routeChat(messages, opts, onToken, signal) {
         let fetchUrl, fetchBody;
         if (e.p === "kc" || e.p === "kcpro") {
           fetchUrl = PROVIDERS.kc.base + "/ai";
-          fetchBody = JSON.stringify({ provider: e.p === "kcpro" ? "pro" : "kc", session: kcSession() || "", body: { messages, stream: true, max_tokens: e.p === "kcpro" ? Math.max(2e3, opts.maxTokens || 0) : opts.maxTokens || 1200, ...opts.whole ? { task: "code" } : {} } });
+          fetchBody = JSON.stringify({ provider: e.p === "kcpro" ? "pro" : "kc", session: kcSession() || "", body: { messages, stream: true, max_tokens: e.p === "kcpro" ? Math.max(4e3, opts.maxTokens || 0) : opts.maxTokens || 1200, ...opts.whole ? { task: "code" } : {} } });
         } else {
           fetchUrl = endpoint(e.p, "/chat/completions");
           fetchBody = JSON.stringify(e.tools ? { model: e.m, messages, tools: e.tools, stream: false } : { model: e.m, messages, stream: true });
@@ -6565,7 +6573,16 @@ async function routeChat(messages, opts, onToken, signal) {
           const err = new Error(`${resp.status} ${await errText(resp)}`.trim());
           err.status = resp.status;
           if (resp.status === 401 || resp.status === 403) S.pcool[e.p] = Date.now() + 10 * 6e4;
-          if (e.p === "kcpro" && (resp.status === 503 || resp.status === 429)) S.pcool[e.p] = Date.now() + 60 * 6e4;
+          if (e.p === "kcpro" && (resp.status === 503 || resp.status === 429)) {
+            S.pcool[e.p] = Date.now() + 60 * 6e4;
+            if (maxPicked && resp.status === 429) {
+              S.mode = "auto";
+              S.fixed = null;
+              save();
+              renderMode();
+              toast(member ? "Today's KC 1 Max answers are used. KC 1 answers now." : "No free try of KC 1 Max is left today. KC 1 answers now.");
+            }
+          }
           if (resp.status === 429 || resp.status === 402) {
             let ra = +resp.headers.get("retry-after");
             if (!(ra > 0)) {
@@ -6591,10 +6608,10 @@ async function routeChat(messages, opts, onToken, signal) {
           }
           throw err;
         }
-        let first = true, inThink = false, thinkBuf = "", fin = "";
+        let first = true, inThink = false, thinkBuf = "", fin = "", base = "";
         if (e.tools) {
           const j = await resp.json();
-          const msg = ((_k = (_j = j.choices) == null ? void 0 : _j[0]) == null ? void 0 : _k.message) || {};
+          const msg = ((_m = (_l = j.choices) == null ? void 0 : _l[0]) == null ? void 0 : _m.message) || {};
           if (j.model) model = j.model;
           got = String(msg.content || "").replace(/<think>[\s\S]*?<\/think>/g, "");
           if (got.trim()) onToken(got.trim());
@@ -6602,10 +6619,15 @@ async function routeChat(messages, opts, onToken, signal) {
           if (first) first = false;
           clearTimeout(to);
           to = setTimeout(() => ctl.abort("timeout"), sp.timeout);
-          if (ch.model) model = ch.model;
+          if (ch.model) {
+            if (kcName(e.p)) {
+              base = ch.model;
+              model = resp.headers.get("X-KC-Model") || kcName(e.p, opts.whole);
+            } else model = ch.model;
+          }
           if (ch.error) throw new Error(ch.error.message || "stream error");
-          fin = ((_m = (_l = ch.choices) == null ? void 0 : _l[0]) == null ? void 0 : _m.finish_reason) || fin;
-          let d = (_p = (_o = (_n = ch.choices) == null ? void 0 : _n[0]) == null ? void 0 : _o.delta) == null ? void 0 : _p.content;
+          fin = ((_o = (_n = ch.choices) == null ? void 0 : _n[0]) == null ? void 0 : _o.finish_reason) || fin;
+          let d = (_r = (_q = (_p = ch.choices) == null ? void 0 : _p[0]) == null ? void 0 : _q.delta) == null ? void 0 : _r.content;
           if (d) {
             let shown = "", thinkText = "";
             while (d) {
@@ -6665,7 +6687,7 @@ async function routeChat(messages, opts, onToken, signal) {
           if (r) return { ...r, text: toolText(r.text) };
         }
         const fallback = S.mode === "fixed" && S.fixed && !(e.p === S.fixed.p && e.m === S.fixed.m) && !pinAllowed ? S.fixed.m : null;
-        return { text: got, meta: { p: e.p, provider: PROVIDERS[e.p].name, model, ms: Math.round(performance.now() - t0), failovers: trail.length - 1, trail, fallback, ...cut ? { cut: true } : {} } };
+        return { text: got, meta: { p: e.p, provider: PROVIDERS[e.p].name, model, ms: Math.round(performance.now() - t0), failovers: trail.length - 1, trail, fallback, ...base ? { base } : {}, ...cut ? { cut: true } : {} } };
       } catch (err) {
         clearTimeout(to);
         signal.removeEventListener("abort", onAbort);
@@ -7079,7 +7101,7 @@ function metaHtml(m) {
     var _a2;
     return `<div>${r.ok ? "\u2713" : "\u2717"} ${esc(((_a2 = PROVIDERS[r.p]) == null ? void 0 : _a2.name) || r.p)} \xB7 ${esc(r.m)}${r.ok ? " \xB7 " + fmtMs(r.ms) : " \xB7 " + esc(r.why)}</div>`;
   }).join("")}</details>` : "";
-  return `<div class="meta">${x.ocr ? `<span class="tag" title="No photo-reading model was free, so KC read the text in your photo on this phone">Photo read on phone</span>` : ""}${x.deep ? `<span class="tag" title="Deep thinking: ${esc(x.deep.join(", "))} answered on their own, then ${esc(x.model)} compared them and wrote this">${x.deep.length} models + judge</span>` : ""}<span class="tag">${esc(x.model)}</span>${(m.skills || []).map((n) => `<span class="tag" title="Skill used for this reply">Skill: ${esc(n)}</span>`).join("")}<span class="tag">${fmtMs(x.ms)}</span>${tried}${x.fallback ? `<span class="tag" title="Your chosen model was busy, so another model answered">${esc(String(x.fallback).split("/").pop())} was busy</span>` : ""}${x.partial ? '<span class="tag">cut off</span>' : ""}${x.stopped ? '<span class="tag">stopped</span>' : ""}</div>${tr}`;
+  return `<div class="meta">${x.ocr ? `<span class="tag" title="No photo-reading model was free, so KC read the text in your photo on this phone">Photo read on phone</span>` : ""}${x.deep ? `<span class="tag" title="Deep thinking: ${esc(x.deep.join(", "))} answered on their own, then ${esc(x.model)} compared them and wrote this">${x.deep.length} models + judge</span>` : ""}<span class="tag"${x.base ? ` title="${esc(x.base)}"` : ""}>${esc(x.model)}</span>${(m.skills || []).map((n) => `<span class="tag" title="Skill used for this reply">Skill: ${esc(n)}</span>`).join("")}<span class="tag">${fmtMs(x.ms)}</span>${tried}${x.fallback ? `<span class="tag" title="Your chosen model was busy, so another model answered">${esc(String(x.fallback).split("/").pop())} was busy</span>` : ""}${x.partial ? '<span class="tag">cut off</span>' : ""}${x.stopped ? '<span class="tag">stopped</span>' : ""}</div>${tr}`;
 }
 function msgHtml(m, i, last) {
   var _a2;
@@ -7142,13 +7164,16 @@ function renderSpeedChip() {
   const el = $("#speedChip");
   if (el) el.firstChild.nodeValue = spd().label;
 }
+function kcName(p, whole) {
+  return p === "kc" ? whole ? "KC 1 Code" : "KC 1" : p === "kcpro" ? "KC 1 Max" : p === "phone" ? "KC 1 Mini" : "";
+}
 function shortModel(m) {
   return (m || "").split("/").pop().replace(/:free$/, "").replace(/-Instruct[^\s]*/i, "").replace(/-\d{4}$/, "").slice(0, 24);
 }
 function renderMode() {
   var _a2;
   renderSpeedChip();
-  const base = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private" ? "Private" : S.mode === "fixed" && S.fixed ? S.fixed.p === "phone" ? "KC" : shortModel(S.fixed.m) : "KC Cloud";
+  const base = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private" ? "Private" : S.mode === "fixed" && S.fixed ? kcName(S.fixed.p) || shortModel(S.fixed.m) : "KC 1";
   $("#modeLabel").textContent = base;
 }
 function renderAll() {
@@ -7854,7 +7879,7 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
       if (!searchOn && !vision && deepWanted(lastQ)) r = await deepAnswer(api, { vision, search: false }, paint, ctl.signal);
       if (!r) {
         try {
-          r = await routeChat(api, { vision, search: searchOn }, paint, ctl.signal);
+          r = await routeChat(api, { vision, search: searchOn, main: true }, paint, ctl.signal);
         } catch (e) {
           if (!vision || e.stopped || ctl.signal.aborted) throw e;
           paint("_Reading your photo on this phone\u2026_");
@@ -8731,7 +8756,7 @@ function renderRouting() {
     var _a2, _b, _c, _d;
     const s = st(e.p, e.m), avail = configured(e.p), cool = s.cool > Date.now(), fixed = S.mode === "fixed" && ((_a2 = S.fixed) == null ? void 0 : _a2.p) === e.p && ((_b = S.fixed) == null ? void 0 : _b.m) === e.m;
     return `<li class="${e.on && avail ? "" : "off"}"><button class="tog ${e.on ? "on" : ""}" data-tog="${i}" aria-label="Switch on or off"></button>
-    <div class="nm" ${S.mode === "fixed" ? `data-fix="${i}" style="cursor:pointer"` : ""}><div>${fixed ? "\u25CF " : ""}${e.m === "keychat" ? "KC" : esc(e.m)}${isVision(e.m) ? " (reads photos)" : ""}</div><small>${esc(((_c = PROVIDERS[e.p]) == null ? void 0 : _c.name) || e.p)}${!avail ? ((_d = PROVIDERS[e.p]) == null ? void 0 : _d.relay) && !S.relay.url ? " \xB7 needs relay" : " \xB7 not connected" : ""}${s.lat ? " \xB7 ~" + fmtMs(s.lat) : ""}${s.ok + s.fail ? ` \xB7 ${s.ok}/${s.ok + s.fail} ok` : ""}${cool ? " \xB7 resting" : ""}</small></div>
+    <div class="nm" ${S.mode === "fixed" ? `data-fix="${i}" style="cursor:pointer"` : ""}><div>${fixed ? "\u25CF " : ""}${esc(kcName(e.p) || e.m)}${isVision(e.m) ? " (reads photos)" : ""}</div><small>${esc(((_c = PROVIDERS[e.p]) == null ? void 0 : _c.name) || e.p)}${!avail ? ((_d = PROVIDERS[e.p]) == null ? void 0 : _d.relay) && !S.relay.url ? " \xB7 needs relay" : " \xB7 not connected" : ""}${s.lat ? " \xB7 ~" + fmtMs(s.lat) : ""}${s.ok + s.fail ? ` \xB7 ${s.ok}/${s.ok + s.fail} ok` : ""}${cool ? " \xB7 resting" : ""}</small></div>
     <button data-up="${i}" aria-label="Move up"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
     <button data-dn="${i}" aria-label="Move down"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
     <button data-rmc="${i}" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`;
@@ -8978,16 +9003,19 @@ $("#brainReset").onclick = async () => {
   toast("KC Brain starts learning again from zero.");
 };
 $("#routeBtn").onclick = () => {
-  var _a2, _b;
+  var _a2, _b, _c, _d, _e;
   const items = [];
-  const isKC = S.mode !== "fixed" || !S.fixed;
-  items.push({ label: "KC Cloud AI", sub: "Free, no key needed", on: isKC, fn: () => {
+  const isKC = S.mode !== "fixed" || !S.fixed, own = (id) => () => kcModelsLoad().then((k) => k.use(id)).catch(() => toast("You're offline. Connect to the internet and try again."));
+  items.push({ label: "KC 1", sub: "Everyday answers and photos. Free.", on: isKC, fn: () => {
     S.mode = "auto";
     S.fixed = null;
     save();
     renderMode();
-    toast("KC Cloud AI (default)");
+    toast("Now using {1}", "KC 1");
   } });
+  items.push({ label: "KC 1 Max", sub: "Thinks longer. For hard questions.", on: S.mode === "fixed" && ((_a2 = S.fixed) == null ? void 0 : _a2.p) === "kcpro", fn: own("max") });
+  if ((_b = window.kcPhone) == null ? void 0 : _b.ready) items.push({ label: "KC 1 Mini", sub: "On this device, also offline", on: S.mode === "fixed" && ((_c = S.fixed) == null ? void 0 : _c.p) === "phone", fn: own("mini") });
+  items.push({ label: "About KC 1", sub: "What each one is good at", fn: () => kcModelsLoad().then((k) => k.open()).catch(() => toast("You're offline. Connect to the internet and try again.")) });
   const userModels = S.chain.filter((e) => {
     var _a3, _b2;
     return e.on && configured(e.p) && !((_a3 = PROVIDERS[e.p]) == null ? void 0 : _a3.keyless) && !((_b2 = PROVIDERS[e.p]) == null ? void 0 : _b2.phone) && !NONCHAT.test(e.m);
@@ -8996,7 +9024,7 @@ $("#routeBtn").onclick = () => {
     items.push({ label: "Your models", head: true });
   }
   for (const e of userModels.slice(0, 8)) {
-    const isFixed = S.mode === "fixed" && ((_a2 = S.fixed) == null ? void 0 : _a2.p) === e.p && ((_b = S.fixed) == null ? void 0 : _b.m) === e.m;
+    const isFixed = S.mode === "fixed" && ((_d = S.fixed) == null ? void 0 : _d.p) === e.p && ((_e = S.fixed) == null ? void 0 : _e.m) === e.m;
     items.push({ label: shortModel(e.m), sub: PROVIDERS[e.p].name, on: isFixed, fn: () => {
       S.mode = "fixed";
       S.fixed = { p: e.p, m: e.m };
@@ -10915,7 +10943,7 @@ async function agentSend(txt, proj) {
       a.msgs.push(ai);
       renderAgent();
       const api = [{ role: "system", content: agentSystem(a) + (goal ? GOAL_RULES : "") + "\n" + (S.system || "") + (codeLib ? "\n\nSKILL FROM KC'S LIBRARY (" + codeLib.name + "). Follow it where it fits:\n" + codeLib.text : "") }, ...agentHistory(a.msgs.slice(0, -1))];
-      const opts = { vision: false, search: false, noAuto: true, maxTokens: 8e3, whole: true };
+      const opts = { vision: false, search: false, noAuto: true, maxTokens: 8e3, whole: true, main: true };
       if (a.model) opts.pin = a.model;
       let raf = 0, r = null;
       live = ai;
@@ -13092,7 +13120,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 }
 </script>
 <script src="legacy/resume.js?v=4"></script>
-<script src="legacy/plans.js?v=25"></script>
+<script src="legacy/plans.js?v=26"></script>
 <script src="legacy/two-sections.js?v=10"></script>
 <script src="legacy/phone-build.js?v=6"></script>
 <script src="legacy/kc-site-starter.js?v=7"></script>

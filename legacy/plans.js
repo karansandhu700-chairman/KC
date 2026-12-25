@@ -358,7 +358,7 @@
   };
   const cell = (v) => v === true ? TICK : v === false ? "\u2013" : "<small>" + esc(tr(v)) + "</small>";
   const tableHtml = () => {
-    const rows = PROAI ? ROWS.concat([["KC Pro AI", false, PROAI + "/day"]]) : ROWS;
+    const rows = PROAI ? [ROWS[0], ["KC 1 Max", "1/day", PROAI + "/day"]].concat(ROWS.slice(1)) : ROWS;
     return `<div class="pw-table"><div class="pw-row pw-head"><span>${tr("Features")}</span><span>${tr("Free")}</span><span class="pro">Pro</span></div>
     ${rows.map((r) => `<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${cell(r[1])}</span><span class="c pro">${cell(r[2])}</span></div>`).join("")}</div>`;
   };
@@ -366,7 +366,7 @@
     const lic = D.pro && D.lic, store = !!OFFERS;
     let h = `<div class="pw-hero kd-scene kd-w-blue"><div><h2>${lic ? tr("You have KC Pro") : STORE ? tr("Get KC Pro") : tr("Your plan")}</h2></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>`;
     if (lic) h += `<div class="pw-status"><b>${tr("You have Pro")}</b><span>${tr("Licensed to {1}. Thank you.", esc(D.licFor || ""))}${D.licUntil ? " " + tr("Pro until {1}.", esc(D.licUntil)) : ""}</span></div>`;
-    else if (inTrial()) h += `<div class="pw-status"><b>${tr("Free Pro trial, days left: {1}", trialDaysLeft())}</b><span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}</span></div>`;
+    else if (inTrial()) h += `<div class="pw-status"><b>${tr("Free Pro trial, days left: {1}", trialDaysLeft())}</b><span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI ? " KC 1 Max: " + tr("1 free try a day.") : ""}</span></div>`;
     if (!D.pro) h += `<p class="pl-note" style="margin:0 0 8px">${tr("Used today")}</p>` + useHtml();
     if (STORE) {
       h += tableHtml();
@@ -442,7 +442,7 @@
     if (inTrial()) {
       const tl = trialDaysLeft();
       h += `<div class="pw-status${tl <= 1 ? " warn" : ""}"><b>${tr("Free Pro trial, days left: {1}", tl)}</b>
-      <span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}</span></div>`;
+      <span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI ? " KC 1 Max: " + tr("1 free try a day.") : ""}</span></div>`;
     } else if (D.pro && D.lic) {
       h += `<div class="pw-status${left <= 5 ? " warn" : ""}"><b>${left <= 5 ? tr("Pro ends on {1}.", esc(D.licUntil)) : tr("You have Pro")}</b>
       <span>${tr("Licensed to {1}. Thank you.", esc(D.licFor || "you"))}${D.licUntil && left > 5 ? " " + tr("Pro until {1}.", esc(D.licUntil)) : ""}${left <= 5 ? " " + tr("Pay again to keep it.") : ""}</span></div>`;
@@ -463,7 +463,7 @@
       <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free models")}</b>${tr("Work with no key and no payment. They have daily limits set by the provider.")}</div></div>
       <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free keys")}</b>${tr("Google, Groq and others give free API keys. Paste one in Settings for faster models.")}</div></div>
       <div class="pw-ai-row"><span class="dot y"></span><div><b>${tr("Paid models")}</b>${tr("Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.")}</div></div>
-      ${PROAI ? `<div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("KC Pro AI")}</b>${tr("Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.", String(PROAI))}</div></div>` : `<p>${tr("Pro pays for the app, not for AI usage. That is why it costs so little.")}</p>`}</div>`;
+      ${PROAI ? `<div class="pw-ai-row"><span class="dot g"></span><div><b>KC 1 Max</b>${tr("Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.", String(PROAI))}</div></div>` : `<p>${tr("Pro pays for the app, not for AI usage. That is why it costs so little.")}</p>`}</div>`;
     if (inTrial() || !D.pro || left <= 5) {
       if (PAYING) {
         const stripeReady = CARD === true;

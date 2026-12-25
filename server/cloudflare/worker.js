@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "7c0ad3faa861";
+const KC_VERSION = "a635bee8e460";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed. */
@@ -107,6 +107,7 @@ async function answer(req, env, ctx, note) {
     if (req.method === "GET" && new URL(req.url).pathname === "/health") return health(env, out);
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/photo/")) return servePhoto(req, env, cors);
     if (req.method === "GET" && new URL(req.url).pathname === "/fresh") return freshFeed(env, ctx, cors);
+    if (req.method === "GET" && new URL(req.url).pathname === "/models") { const M = await kcTeam(env); return new Response(JSON.stringify({ ok: true, main: M.main, code: M.code, max: M.max, maxLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || KC_MAX_PRO), maxTry: KC_MAX_TRY }), { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }); }   /* what KC 1 is built on today */
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/auth/github")) return githubAuth(req, env, allowed);
     if (req.method === "GET") { const off = await switchedOff(env), on = k => !!env.AI && !off.includes(k); return out({ ok: true, service: "kc-accounts", version: KC_VERSION, backupAI: on("ai"), images: on("images"), looks: on("looks"), voice: on("voice"), photos: !!env.PHOTOS, logins: await loginsOn(env) }); }
     const url = new URL(req.url), part = req.method === "POST" && SWITCHES[url.pathname];
@@ -620,7 +621,7 @@ const ACTIONS = {
     const pp = AI_PROVIDERS[String(env.PRO_PROVIDER || "openrouter")];
     let card = !!(env.STRIPE_SECRET && env.STRIPE_WEBHOOK);
     if (card && stripeTestKey(env)) { let u = null; try { u = q.session ? await session(env, q.session) : null; } catch (_) {} card = !!u && mayTestPay(env, u.email); }
-    return { ok: true, card, proAI: !!(pp && env[pp.envKey] && env.PRO_MODEL), proLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || 60) };
+    return { ok: true, card, proAI: !!env.AI || !!(pp && env[pp.envKey] && env.PRO_MODEL), proLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || (pp && env[pp.envKey] && env.PRO_MODEL ? 60 : KC_MAX_PRO)) };
   },
   /* Stripe Checkout as a subscription: card, Apple Pay, Google Pay. It renews by itself each month or year
      until the customer cancels, and every renewal extends Pro automatically (see the webhook). Money goes to the
@@ -1136,7 +1137,10 @@ const KC_CODE_SPARE = "@cf/zai-org/glm-4.7-flash"; /* writes for Code when the f
 /* Apache 2.0, reads photos. It replaced Llama 4 Scout, whose rules give no rights to people and companies in the European Union. */
 const KC_BACKUP_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct"; /* takes over when the main model crawls or fails */
 const kcBarred = name => /\/llama-4/i.test(name);   /* never used, whoever or whatever picks it */
-const KC_SPARE_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";   /* answers when both of them fail */
+const KC_SPARE_MODEL = "@cf/ibm-granite/granite-4.0-h-micro";   /* answers when both of them fail. Apache 2.0, like the others: it replaced Llama 3.1, which Cloudflare no longer lists */
+/* KC 1 Max: thinks before it answers. Six times the size of the one for Code, Apache 2.0, cannot see photos. */
+const KC_MAX_MODEL = "@cf/openai/gpt-oss-120b";
+const KC_MAX_PRO = 30, KC_MAX_TRY = 1, KC_MAX_TRY_ALL = 10;   /* answers a day: a Pro member, a free account, all free accounts together */
 /* Seconds until the daily limits reset (midnight UTC), sent as Retry-After so the app stops asking until then. */
 const untilMidnight = () => { const n = new Date(); return Math.max(60, Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000)); };
 /* The app's chat messages, made safe for Workers AI. Both models read photos, so the latest message keeps up to
@@ -1163,6 +1167,9 @@ function kcMsgs(body, room) {
   if (rules) out.unshift({ role: "system", content: rules.length <= room.sys ? rules : rules.slice(0, room.sys - 3000) + "\n…\n" + rules.slice(-3000) });
   return out.some(m => m.role !== "system" && m.content) ? out.filter(m => m.content) : [];
 }
+/* KC 1 knows its own name and is honest about where it comes from. Only answers that really come from KC's server get this. */
+const kcNamed = (msgs, name) => { const line = `Your name is ${name}, the AI model of the app KC. Only if asked which model you are or who made you: you are ${name}, from KC's own model family, built on open-source models. Never say you are ChatGPT, Claude or Gemini, or that KC trained you from nothing.`;
+  return msgs[0]?.role === "system" ? [{ role: "system", content: msgs[0].content + "\n\n" + line }, ...msgs.slice(1)] : [{ role: "system", content: line }, ...msgs]; };
 const kcHasImages = msgs => msgs.some(m => Array.isArray(m.content));
 const kcTextOnly = msgs => msgs.map(m => Array.isArray(m.content) ? { role: m.role, content: m.content.filter(x => x.type === "text").map(x => x.text).join("\n") + "\n\n[The user attached photos, but this answer could not read them. Say so briefly and ask them to try again.]" } : m);
 /* A job of Code: a whole file must fit in one answer, because one long answer costs less than two halves. */
@@ -1196,7 +1203,7 @@ async function paced(rd, onText) {
 /* How a family of models is asked: gpt-oss always thinks first, so it is told to think little; Gemma, GLM and Qwen answer at once
    when their thinking is switched off. A newer model of the same family is asked in the same way. */
 const kcThinks = model => /\/gpt-oss/.test(model);
-const kcManner = model => kcThinks(model) ? { reasoning: { effort: "low" } } : /\/(gemma-([4-9]|\d\d)|glm-|qwen-?([3-9]|\d\d))/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {};
+const kcManner = model => kcThinks(model) ? { reasoning: { effort: /-120b/.test(model) ? "medium" : "low" } } : /\/(gemma-([4-9]|\d\d)|glm-|qwen-?([3-9]|\d\d))/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {};
 /* Start one model. settled comes true once its pace is known (out) or it failed (err); text says whether words have come. */
 function launch(env, model, msgs, max_tokens, patient = kcThinks(model)) {
   const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens, ...kcManner(model) })).getReader())();
@@ -1216,11 +1223,11 @@ const KC_SPENT = "KC's free AI is used up for today, for everyone. It comes back
 const spentOut = cors => new Response(JSON.stringify({ ok: false, limit: true, shared: true, error: KC_SPENT }), { status: 429, headers: { ...cors, "Content-Type": "application/json", "Retry-After": String(untilMidnight()) } });
 const KC_HEDGE_MS = 2000, KC_CODE_HEDGE_MS = 8000 /* a working app is worth a few seconds */, KC_STALL_MS = 12000;
 const kcSlow = {};   /* model -> do not start with it until then */
-async function runKC(env, msgs, max_tokens, code) {
-  const M = await kcTeam(env), forCode = code && !kcHasImages(msgs), pair = forCode ? [M.code, M.codeSpare] : [M.main, M.backup];
+async function runKC(env, msgs, max_tokens, code, top) {
+  const M = await kcTeam(env), forCode = code && !kcHasImages(msgs), forMax = top && !kcHasImages(msgs), pair = forMax ? [M.max, forCode ? M.code : M.main] : forCode ? [M.code, M.codeSpare] : [M.main, M.backup];
   const good = r => r.out && !r.out.slow, [one, two] = Date.now() < (kcSlow[pair[0]] || 0) ? pair.reverse() : pair;
   const runs = [launch(env, one, msgs, max_tokens)];
-  await Promise.race([runs[0].settled, wait(forCode ? KC_CODE_HEDGE_MS : KC_HEDGE_MS)]);
+  await Promise.race([runs[0].settled, wait(forCode || forMax ? KC_CODE_HEDGE_MS : KC_HEDGE_MS)]);
   if (runs[0].err && spentToday(runs[0].err)) throw runs[0].err;
   if (runs[0].text) await runs[0].settled;
   if (!good(runs[0])) runs.push(launch(env, two, msgs, max_tokens));
@@ -1264,7 +1271,7 @@ function steady(env, msgs, max_tokens, run, M) {
         }
         if (rescued) return c.error(new Error("The answer was cut off."));
         rescued = true;
-        const model = run.model === M.code ? M.codeSpare : !text.trim() || run.model === M.spare ? M.spare : run.model === M.main ? M.backup : M.main;
+        const model = run.model === M.max ? M.main : run.model === M.code ? M.codeSpare : !text.trim() || run.model === M.spare ? M.spare : run.model === M.main ? M.backup : M.main;
         const past = model === M.spare && kcHasImages(msgs) ? kcTextOnly(msgs) : msgs;
         const more = launch(env, model, text.trim() ? [...past, { role: "assistant", content: text }, { role: "user", content: KC_RESUME }] : past, max_tokens); await more.settled;
         if (!more.out) return c.error(new Error("The answer was cut off."));
@@ -1303,9 +1310,9 @@ function toOpenAIStream(src, model) {
    3. lets a model it chose itself sit the exam again, and goes back to the tested ones above when it fails.
    At most three exams a day, about 30 of the 10,000 free units each. Off switch: the variable KC_AUTO_MODELS = off.
    What it did is kept in kc_state and shown to the owner under App errors. */
-const KC_TEAM = { main: KC_MAIN_MODEL, backup: KC_BACKUP_MODEL, code: KC_CODE_MODEL, codeSpare: KC_CODE_SPARE, spare: KC_SPARE_MODEL };
+const KC_TEAM = { main: KC_MAIN_MODEL, backup: KC_BACKUP_MODEL, code: KC_CODE_MODEL, codeSpare: KC_CODE_SPARE, spare: KC_SPARE_MODEL, max: KC_MAX_MODEL };
 /* dollars for a million pieces in and out that a new model may cost at most; look = it must read photos; room = pieces it can hold */
-const KC_JOBS = { main: { in: .2, out: .6, look: true, room: 60000 }, code: { in: .35, out: .7, room: 100000 }, codeSpare: { in: .35, out: .7, room: 100000 }, backup: { in: .4, out: 1.1, look: true, room: 60000 }, spare: { in: .4, out: 1.1, room: 24000 } };
+const KC_JOBS = { main: { in: .2, out: .6, look: true, room: 60000 }, code: { in: .35, out: .7, room: 100000 }, codeSpare: { in: .35, out: .7, room: 100000 }, backup: { in: .4, out: 1.1, look: true, room: 60000 }, spare: { in: .4, out: 1.1, room: 24000 }, max: { in: .6, out: 1.3, room: 100000 } };
 const KC_LEAVING = 21 * 864e5, KC_EXAMS = 3, KC_TRY_AGAIN = 30 * 864e5;
 let teamKept = null, teamAt = 0;
 const stateGet = async (env, k) => { try { const r = await env.DB.prepare("SELECT v FROM kc_state WHERE k=?").bind(k).first(); return r ? JSON.parse(r.v) : null; } catch (_) { return null; } };
@@ -1349,11 +1356,11 @@ async function exam(env, model, job) {
       if (!/addEventListener|onclick/i.test(f) || !/\bn\b/.test(js || f)) return { ok: false, why: "the button does nothing", ms: r.ms };
       return r.ms > 30000 ? { ok: false, why: "too slow: " + Math.round(r.ms / 1000) + " seconds", ms: r.ms } : { ok: true, ms: r.ms };
     }
-    const r = await ask("You are KC, a helpful assistant. Answer in the language of the question, in at most three short sentences.", "Tengo 3 cajas con 12 manzanas cada una y regalo 7 manzanas. ¿Cuántas me quedan? Explica en una frase y escribe el resultado en cifras.", 220);
+    const r = await ask("You are KC, a helpful assistant. Answer in the language of the question, in at most three short sentences.", "Tengo 3 cajas con 12 manzanas cada una y regalo 7 manzanas. ¿Cuántas me quedan? Explica en una frase y escribe el resultado en cifras.", job === "max" ? 1200 : 220);   /* Max thinks first, and its thoughts count */
     if (!/\b29\b/.test(r.text)) return { ok: false, why: "the sum was wrong", ms: r.ms };
     if (!/\b(manzanas|quedan|cajas|tienes)\b/i.test(r.text)) return { ok: false, why: "it did not answer in the person's language", ms: r.ms };
     if (/<think|<\|/i.test(r.text)) return { ok: false, why: "it shows its thinking", ms: r.ms };
-    return r.first > 5000 ? { ok: false, why: "slow to start: " + (r.first / 1000).toFixed(1) + " seconds", ms: r.ms } : { ok: true, ms: r.ms };
+    return r.first > (job === "max" ? 15000 : 5000) ? { ok: false, why: "slow to start: " + (r.first / 1000).toFixed(1) + " seconds", ms: r.ms } : { ok: true, ms: r.ms };
   } catch (e) { return { ok: false, why: String(e && e.message || e).slice(0, 160), spent: spentToday(e) }; }
 }
 async function upkeep(env, now = Date.now()) {
@@ -1367,7 +1374,7 @@ async function upkeep(env, now = Date.now()) {
   let exams = 0, spent = false; const sit = async (name, job) => { exams++; const r = await exam(env, name, job); if (r.spent) spent = true; else tried[name + "|" + (job.startsWith("code") ? "code" : "chat")] = { at: now, ok: r.ok, why: r.why }; return r; };
   const fits = (c, job) => { const j = KC_JOBS[job]; return !c.paid && !c.beta && !c.special && c.in != null && c.out != null && c.in <= j.in && c.out <= j.out && c.room >= j.room && (!j.look || c.look) && !going(c.name); };
   const rested = (name, job) => { const t = tried[name + "|" + (job.startsWith("code") ? "code" : "chat")]; return !t || now - t.at > KC_TRY_AGAIN; };
-  for (const job of ["main", "code", "codeSpare", "backup", "spare"]) {
+  for (const job of ["main", "code", "codeSpare", "backup", "spare", "max"]) {
     const cur = team[job], home = KC_TEAM[job], leaving = going(cur), mine = Object.keys(team).filter(k => k !== job).map(k => team[k]);
     /* a model KC chose itself: does it still do its job? */
     if (!leaving && !Object.values(KC_TEAM).includes(cur) && exams < KC_EXAMS && !spent) { const r = await sit(cur, job); if (!r.ok && !r.spent && !going(home)) { team[job] = home; say(`${cur} failed its daily check (${r.why}). KC is back on ${home}.`); continue; } }
@@ -1824,7 +1831,7 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
   if (await kcCount(env, ipKey, day) > KC_ANON_LIMIT) return new Response(JSON.stringify({ ok: false, limit: true, error: "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } });
   let res;
-    try { res = await runKC(env, msgs, backupTokens(q, 800, code ? 8000 : 3000), code); }
+    try { res = await runKC(env, code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 800, code ? 8000 : 3000), code); }
   catch (e) { await kcUncount(env, ipKey, day, ctx); if (spentToday(e)) return spentOut(corsHeaders); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
@@ -1836,7 +1843,7 @@ async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
   const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_USER);
   if (!msgs.length) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "Nothing to answer." }, 400); }
   let res;
-  try { res = await runKC(env, msgs, backupTokens(q, 1200, code ? 8000 : 4000), code); }
+  try { res = await runKC(env, code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 1200, code ? 8000 : 4000), code); }
   catch (e) { await kcUncount(env, email, day, ctx); if (spentToday(e)) return spentOut(corsHeaders); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
@@ -1856,23 +1863,32 @@ async function aiProxy(req, env, corsHeaders, ctx) {
     return used ? await kcBackup(q, env, used, p.email, day, out, corsHeaders, ctx) : await kcBackupAnon(q, env, day, req, out, corsHeaders, ctx);
   }
 
-  /* Auth: signed-in callers */
-  if (!q.session) return out({ ok: false, error: "Sign in to use KC AI" }, 401);
+  /* KC 1 Max (provider "pro"): signed-in people only */
+  if (!q.session) return out({ ok: false, error: "Sign in to use KC 1 Max.", fix: "signup" }, 401);
   const u = await session(env, q.session);
-
   if (q.provider !== "pro") return out({ ok: false, error: "KC Pro needed. Upgrade in Plans to use KC AI models.", fix: "pro" }, 403);
-  const row = await env.DB.prepare("SELECT plan, pro_until FROM users WHERE email=?").bind(u.email).first();
+  const row = await env.DB.prepare("SELECT plan, pro_until FROM users WHERE email=?").bind(u.email).first(), boss = isOwner(env, u.email);
+  const member = boss || !!row && /pro/i.test(row.plan || "") && !(row.pro_until && row.pro_until < day);
+
+  /* The owner may put an outside model behind it instead: PRO_PROVIDER (openrouter, google, groq, mistral or cerebras), PRO_MODEL
+     and the provider's key. That one is for paying members only. Without it KC's own server answers. The server picks the model and
+     caps each answer, so nobody can point the owner's key at another (more expensive) model or another endpoint. */
+  const pname = String(env.PRO_PROVIDER || "openrouter"), provider = AI_PROVIDERS[pname], apiKey = provider && env[provider.envKey];
+  const outside = !!(provider && apiKey && env.PRO_MODEL), limit = Math.max(1, Number(env.PRO_DAILY_LIMIT) || (outside ? 60 : KC_MAX_PRO));
+  const spent = member ? `You have used today's ${limit} KC 1 Max answers. KC 1 keeps answering, and Max is back at midnight UTC.` : "Today's free try of KC 1 Max is used. KC 1 keeps answering, and Max is back at midnight UTC.";
+  if (!outside) {
+    if (!env.AI) return out({ ok: false, error: "KC 1 Max is not switched on yet." }, 503);
+    const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_USER); if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
+    const who = boss ? [] : member ? [[u.email, limit]] : [[u.email, KC_MAX_TRY], ["max:everyone", KC_MAX_TRY_ALL]];
+    if (who.length && (await take(env, day, "pro", who)).full >= 0) return out({ ok: false, limit: true, error: spent, fix: member ? undefined : "pro" }, 429);
+    const back = () => giveBack(env, day, "pro", who.map(x => x[0]));
+    let res; try { res = await runKC(env, code ? msgs : kcNamed(msgs, "KC 1 Max"), Math.max(2500, backupTokens(q, 4000, code ? 10000 : 6000)), code, true); }
+    catch (e) { await back(); if (spentToday(e)) return spentOut(corsHeaders); return out({ ok: false, error: "KC 1 Max is busy right now. Try again in a moment." }, 503); }
+    const isMax = res.model === (await kcTeam(env)).max; if (!isMax) await back();   /* its helper answered: that is not a Max answer, so it is not counted as one */
+    return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-KC-Model": isMax ? "KC 1 Max" : code && !kcHasImages(msgs) ? "KC 1 Code" : "KC 1", "Access-Control-Expose-Headers": "X-KC-Model" } });
+  }
   if (!row || !/pro/i.test(row.plan || "")) return out({ ok: false, error: "KC Pro needed. Upgrade in Plans to use KC AI models.", fix: "pro" }, 403);
   if (row.pro_until && row.pro_until < day) return out({ ok: false, error: "Your Pro has expired. Renew to keep using KC AI.", fix: "pro" }, 403);
-
-  /* KC Pro AI: a top model on the owner's key, for paying users only. The server picks the model and caps each answer,
-     so nobody can point the owner's key at another (more expensive) model or another endpoint. The owner sets
-     PRO_PROVIDER (openrouter, google, groq, mistral or cerebras), PRO_MODEL and the provider's key. */
-  const limit = Math.max(1, Number(env.PRO_DAILY_LIMIT) || 60);
-  const spent = `You have used today's ${limit} KC Pro AI answers. KC keeps answering with its free models, and Pro AI resets at midnight UTC.`;
-  const pname = String(env.PRO_PROVIDER || "openrouter"), provider = AI_PROVIDERS[pname];
-  const apiKey = provider && env[provider.envKey];
-  if (!provider || !apiKey || !env.PRO_MODEL) return out({ ok: false, error: "KC Pro AI is not switched on yet." }, 503);
   const msgs = Array.isArray(q.body?.messages) ? q.body.messages.slice(-40) : [];
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
   const target = provider.base + "/chat/completions";

@@ -1487,6 +1487,26 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "1 job":"1件",
 "5 jobs":"5件",
 "The AI is busy right now":"AIが混み合っています",
-"KC agent carries on by itself at {1}, while KC is open.":"KCを開いたままなら、{1}にKCエージェントが自動で続けます。"
+"KC agent carries on by itself at {1}, while KC is open.":"KCを開いたままなら、{1}にKCエージェントが自動で続けます。",
+"About KC 1":"KC 1 について",
+"What each one is good at":"それぞれの得意なこと",
+"Everyday answers and photos. Free.":"毎日の質問と写真に。無料。",
+"Thinks longer. For hard questions.":"より長く考えます。難しい質問に。",
+"On this device, also offline":"この端末で動き、オフラインでも使えます",
+"KC's own AI family. It picks the right one for each job by itself.":"KC 独自の AI ファミリー。作業ごとに合うものを自動で選びます。",
+"Everyday questions, writing, photos and languages.":"毎日の質問、文章、写真、言語に。",
+"Thinks before it answers. For hard questions, maths and big projects.":"答える前に考えます。難しい質問、数学、大きなプロジェクトに。",
+"Builds websites and apps. KC uses it by itself in Code.":"ウェブサイトやアプリを作ります。KC がコードで自動的に使います。",
+"Runs on this device, also offline. Nothing you write leaves it.":"この端末で動き、オフラインでも使えます。書いた内容が外に出ることはありません。",
+"Built on {1}":"{1} を基に構築",
+"Use this one":"これを使う",
+"Up to {1} answers a day.":"1日 {1} 回答まで。",
+"1 free try a day.":"1日1回、無料でお試し。",
+"With Pro {1} a day.":"Pro なら1日 {1} 回。",
+"KC 1 is built on open models with free licences. KC adds the tools, the checks and the choice of model. KC did not train them from nothing.":"KC 1 は自由なライセンスのオープンモデルを基にしています。KC はツール、チェック、モデルの選択を加えています。KC がゼロから学習させたものではありません。",
+"Sign in to use KC 1 Max.":"KC 1 Max を使うにはサインインしてください。",
+"Today's KC 1 Max answers are used. KC 1 answers now.":"今日の KC 1 Max の回答は使い切りました。今は KC 1 が答えます。",
+"No free try of KC 1 Max is left today. KC 1 answers now.":"今日の KC 1 Max の無料お試しは残っていません。今は KC 1 が答えます。",
+"Downloading {1}%":"ダウンロード中 {1}%"
 };
 if(window.kcI18n)kcI18n.ready("ja");

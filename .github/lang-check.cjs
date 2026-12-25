@@ -31,7 +31,7 @@ const list = (s, re) => (s.match(re) || []).sort().join("|");
   /* Every short message in the code must exist in the full languages. "Copied" once showed in English everywhere because nobody looked. */
   { const fs = require("fs"), w = {}; w.window = w; require("vm").runInNewContext(fs.readFileSync("lang/de.js", "utf8"), w); const de = w.kcLang.de, miss = new Set();
     /* expert screens and the owner's own screens, English on purpose */
-    const LEAVE = /^KC Cloud AI|credentials were preserved|^Relay connected|^Platinum profile|your chain$|models look healthy|^Marked fixed|Check Revolut|GitHub (?:button|didn't)|full Pro is on|Pro is off for them/;
+    const LEAVE = /credentials were preserved|^Relay connected|^Platinum profile|your chain$|models look healthy|^Marked fixed|Check Revolut|GitHub (?:button|didn't)|full Pro is on|Pro is off for them/;
     for (const f of ["index.html", "account.js", "i18n.js"].concat(fs.readdirSync(".").filter(f => /^kc-(?!intelligence|site-|app-).*\.js$/.test(f)))) for (const m of fs.readFileSync(f, "utf8").matchAll(/\b(?:toast|say)\((?:(?:T|tr|t)\()?(?:[^"'`;()]{0,60}\?)?"([A-Z][^"\\]{2,160})"(?=[,)])/g)) if (!(m[1] in de) && !LEAVE.test(m[1])) miss.add(f + ": " + m[1]);
     ok(!miss.size, "every short message the app shows is in the full languages", [...miss]); }
   ok(!errs.length, "no page errors", errs); await b.close(); console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0);

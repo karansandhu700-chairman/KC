@@ -1461,6 +1461,26 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "1 job":"1 ਕੰਮ",
 "5 jobs":"5 ਕੰਮ",
 "The AI is busy right now":"AI ਇਸ ਵੇਲੇ ਰੁੱਝਿਆ ਹੋਇਆ ਹੈ",
-"KC agent carries on by itself at {1}, while KC is open.":"KC ਖੁੱਲ੍ਹਾ ਰਹੇ ਤਾਂ KC ਏਜੰਟ {1} ਵਜੇ ਆਪਣੇ ਆਪ ਕੰਮ ਜਾਰੀ ਰੱਖੇਗਾ।"
+"KC agent carries on by itself at {1}, while KC is open.":"KC ਖੁੱਲ੍ਹਾ ਰਹੇ ਤਾਂ KC ਏਜੰਟ {1} ਵਜੇ ਆਪਣੇ ਆਪ ਕੰਮ ਜਾਰੀ ਰੱਖੇਗਾ।",
+"About KC 1":"KC 1 ਬਾਰੇ",
+"What each one is good at":"ਕਿਹੜਾ ਕਿਸ ਕੰਮ ਵਿੱਚ ਚੰਗਾ ਹੈ",
+"Everyday answers and photos. Free.":"ਰੋਜ਼ ਦੇ ਜਵਾਬ ਅਤੇ ਫੋਟੋਆਂ। ਮੁਫ਼ਤ।",
+"Thinks longer. For hard questions.":"ਜ਼ਿਆਦਾ ਦੇਰ ਸੋਚਦਾ ਹੈ। ਔਖੇ ਸਵਾਲਾਂ ਲਈ।",
+"On this device, also offline":"ਇਸੇ ਡਿਵਾਈਸ 'ਤੇ, ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ",
+"KC's own AI family. It picks the right one for each job by itself.":"KC ਦਾ ਆਪਣਾ AI ਪਰਿਵਾਰ। ਇਹ ਹਰ ਕੰਮ ਲਈ ਸਹੀ ਮਾਡਲ ਆਪ ਚੁਣਦਾ ਹੈ।",
+"Everyday questions, writing, photos and languages.":"ਰੋਜ਼ ਦੇ ਸਵਾਲ, ਲਿਖਤ, ਫੋਟੋਆਂ ਅਤੇ ਭਾਸ਼ਾਵਾਂ।",
+"Thinks before it answers. For hard questions, maths and big projects.":"ਜਵਾਬ ਦੇਣ ਤੋਂ ਪਹਿਲਾਂ ਸੋਚਦਾ ਹੈ। ਔਖੇ ਸਵਾਲਾਂ, ਗਣਿਤ ਅਤੇ ਵੱਡੇ ਪ੍ਰੋਜੈਕਟਾਂ ਲਈ।",
+"Builds websites and apps. KC uses it by itself in Code.":"ਵੈੱਬਸਾਈਟਾਂ ਅਤੇ ਐਪਾਂ ਬਣਾਉਂਦਾ ਹੈ। KC ਇਸਨੂੰ ਕੋਡ ਵਿੱਚ ਆਪ ਵਰਤਦਾ ਹੈ।",
+"Runs on this device, also offline. Nothing you write leaves it.":"ਇਸੇ ਡਿਵਾਈਸ 'ਤੇ ਚੱਲਦਾ ਹੈ, ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਵੀ। ਤੁਹਾਡਾ ਲਿਖਿਆ ਕੁਝ ਵੀ ਇਸ ਤੋਂ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦਾ।",
+"Built on {1}":"{1} 'ਤੇ ਬਣਿਆ ਹੈ",
+"Use this one":"ਇਸਨੂੰ ਵਰਤੋ",
+"Up to {1} answers a day.":"ਰੋਜ਼ {1} ਜਵਾਬ ਤੱਕ।",
+"1 free try a day.":"ਰੋਜ਼ 1 ਮੁਫ਼ਤ ਕੋਸ਼ਿਸ਼।",
+"With Pro {1} a day.":"Pro ਨਾਲ ਰੋਜ਼ {1}।",
+"KC 1 is built on open models with free licences. KC adds the tools, the checks and the choice of model. KC did not train them from nothing.":"KC 1 ਮੁਫ਼ਤ ਲਾਇਸੈਂਸ ਵਾਲੇ ਖੁੱਲ੍ਹੇ ਮਾਡਲਾਂ 'ਤੇ ਬਣਿਆ ਹੈ। KC ਟੂਲ, ਜਾਂਚ ਅਤੇ ਮਾਡਲ ਦੀ ਚੋਣ ਜੋੜਦਾ ਹੈ। KC ਨੇ ਇਨ੍ਹਾਂ ਨੂੰ ਸ਼ੁਰੂ ਤੋਂ ਸਿਖਲਾਈ ਨਹੀਂ ਦਿੱਤੀ।",
+"Sign in to use KC 1 Max.":"KC 1 Max ਵਰਤਣ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ।",
+"Today's KC 1 Max answers are used. KC 1 answers now.":"ਅੱਜ ਦੇ KC 1 Max ਜਵਾਬ ਖਤਮ ਹੋ ਗਏ। ਹੁਣ KC 1 ਜਵਾਬ ਦੇ ਰਿਹਾ ਹੈ।",
+"No free try of KC 1 Max is left today. KC 1 answers now.":"ਅੱਜ KC 1 Max ਦੀ ਕੋਈ ਮੁਫ਼ਤ ਕੋਸ਼ਿਸ਼ ਨਹੀਂ ਬਚੀ। ਹੁਣ KC 1 ਜਵਾਬ ਦੇ ਰਿਹਾ ਹੈ।",
+"Downloading {1}%":"ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ {1}%"
 };
 if(window.kcI18n)kcI18n.ready("pa");

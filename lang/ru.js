@@ -1487,6 +1487,26 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "1 job":"1 задание",
 "5 jobs":"5 заданий",
 "The AI is busy right now":"ИИ сейчас занят",
-"KC agent carries on by itself at {1}, while KC is open.":"Агент KC продолжит сам в {1}, пока KC открыт."
+"KC agent carries on by itself at {1}, while KC is open.":"Агент KC продолжит сам в {1}, пока KC открыт.",
+"About KC 1":"О KC 1",
+"What each one is good at":"В чём силён каждый",
+"Everyday answers and photos. Free.":"Ответы на каждый день, в том числе по фото. Бесплатно.",
+"Thinks longer. For hard questions.":"Думает дольше. Для трудных вопросов.",
+"On this device, also offline":"На этом устройстве, работает и без сети",
+"KC's own AI family. It picks the right one for each job by itself.":"Собственная семья ИИ от KC. Она сама выбирает подходящую модель для каждой задачи.",
+"Everyday questions, writing, photos and languages.":"Повседневные вопросы, тексты, фото и языки.",
+"Thinks before it answers. For hard questions, maths and big projects.":"Думает, прежде чем ответить. Для трудных вопросов, математики и больших проектов.",
+"Builds websites and apps. KC uses it by itself in Code.":"Создаёт сайты и приложения. KC сам использует её в разделе «Код».",
+"Runs on this device, also offline. Nothing you write leaves it.":"Работает на этом устройстве, и без сети тоже. Всё, что вы пишете, остаётся на нём.",
+"Built on {1}":"На основе {1}",
+"Use this one":"Использовать",
+"Up to {1} answers a day.":"До {1} ответов в день.",
+"1 free try a day.":"1 бесплатная попытка в день.",
+"With Pro {1} a day.":"С Pro — {1} в день.",
+"KC 1 is built on open models with free licences. KC adds the tools, the checks and the choice of model. KC did not train them from nothing.":"KC 1 построен на открытых моделях со свободными лицензиями. KC добавляет инструменты, проверки и выбор модели. KC не обучал их с нуля.",
+"Sign in to use KC 1 Max.":"Войдите, чтобы пользоваться KC 1 Max.",
+"Today's KC 1 Max answers are used. KC 1 answers now.":"Сегодняшние ответы KC 1 Max закончились. Сейчас отвечает KC 1.",
+"No free try of KC 1 Max is left today. KC 1 answers now.":"Бесплатных попыток KC 1 Max на сегодня не осталось. Сейчас отвечает KC 1.",
+"Downloading {1}%":"Загрузка: {1} %"
 };
 if(window.kcI18n)kcI18n.ready("ru");

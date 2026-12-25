@@ -1487,6 +1487,26 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "1 job":"1 trabalho",
 "5 jobs":"5 trabalhos",
 "The AI is busy right now":"A IA está ocupada agora",
-"KC agent carries on by itself at {1}, while KC is open.":"O agente KC continua sozinho às {1}, enquanto o KC estiver aberto."
+"KC agent carries on by itself at {1}, while KC is open.":"O agente KC continua sozinho às {1}, enquanto o KC estiver aberto.",
+"About KC 1":"Sobre o KC 1",
+"What each one is good at":"Para que serve cada um",
+"Everyday answers and photos. Free.":"Respostas do dia a dia, também sobre fotos. Grátis.",
+"Thinks longer. For hard questions.":"Pensa por mais tempo. Para perguntas difíceis.",
+"On this device, also offline":"Neste aparelho, também offline",
+"KC's own AI family. It picks the right one for each job by itself.":"A família de IA do próprio KC. Ela escolhe sozinha o modelo certo para cada tarefa.",
+"Everyday questions, writing, photos and languages.":"Perguntas do dia a dia, textos, fotos e idiomas.",
+"Thinks before it answers. For hard questions, maths and big projects.":"Pensa antes de responder. Para perguntas difíceis, matemática e projetos grandes.",
+"Builds websites and apps. KC uses it by itself in Code.":"Cria sites e apps. O KC usa este modelo sozinho em Código.",
+"Runs on this device, also offline. Nothing you write leaves it.":"Funciona neste aparelho, também offline. Nada do que você escreve sai dele.",
+"Built on {1}":"Baseado em {1}",
+"Use this one":"Usar este",
+"Up to {1} answers a day.":"Até {1} respostas por dia.",
+"1 free try a day.":"1 teste grátis por dia.",
+"With Pro {1} a day.":"Com o Pro, {1} por dia.",
+"KC 1 is built on open models with free licences. KC adds the tools, the checks and the choice of model. KC did not train them from nothing.":"O KC 1 é baseado em modelos abertos com licenças livres. O KC acrescenta as ferramentas, as verificações e a escolha do modelo. O KC não os treinou do zero.",
+"Sign in to use KC 1 Max.":"Entre para usar o KC 1 Max.",
+"Today's KC 1 Max answers are used. KC 1 answers now.":"As respostas de hoje do KC 1 Max acabaram. Agora quem responde é o KC 1.",
+"No free try of KC 1 Max is left today. KC 1 answers now.":"Não há mais testes grátis do KC 1 Max hoje. Agora quem responde é o KC 1.",
+"Downloading {1}%":"Baixando {1}%"
 };
 if(window.kcI18n)kcI18n.ready("pt");

@@ -1487,6 +1487,26 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "1 job":"1 項任務",
 "5 jobs":"5 項任務",
 "The AI is busy right now":"AI 現在很忙",
-"KC agent carries on by itself at {1}, while KC is open.":"只要 KC 開著，KC 智慧體會在 {1} 自動繼續。"
+"KC agent carries on by itself at {1}, while KC is open.":"只要 KC 開著，KC 智慧體會在 {1} 自動繼續。",
+"About KC 1":"關於 KC 1",
+"What each one is good at":"每個模型擅長什麼",
+"Everyday answers and photos. Free.":"日常問答和照片。免費。",
+"Thinks longer. For hard questions.":"思考更久。適合難題。",
+"On this device, also offline":"在本裝置上執行，離線也能用",
+"KC's own AI family. It picks the right one for each job by itself.":"KC 自己的 AI 家族，會為每項任務自動選擇合適的模型。",
+"Everyday questions, writing, photos and languages.":"日常問題、寫作、照片和語言。",
+"Thinks before it answers. For hard questions, maths and big projects.":"先思考再回答。適合難題、數學和大型專案。",
+"Builds websites and apps. KC uses it by itself in Code.":"製作網站和應用。KC 會在“程式碼”中自動使用它。",
+"Runs on this device, also offline. Nothing you write leaves it.":"在本裝置上執行，離線也能用。你寫的內容不會離開裝置。",
+"Built on {1}":"基於 {1}",
+"Use this one":"使用這個",
+"Up to {1} answers a day.":"每天最多 {1} 次回答。",
+"1 free try a day.":"每天 1 次免費試用。",
+"With Pro {1} a day.":"Pro 每天 {1} 次。",
+"KC 1 is built on open models with free licences. KC adds the tools, the checks and the choice of model. KC did not train them from nothing.":"KC 1 建立在採用自由許可的開放模型之上。KC 加入了工具、檢查和模型選擇。這些模型不是 KC 從零訓練的。",
+"Sign in to use KC 1 Max.":"登入後即可使用 KC 1 Max。",
+"Today's KC 1 Max answers are used. KC 1 answers now.":"今天的 KC 1 Max 回答已用完，現在由 KC 1 回答。",
+"No free try of KC 1 Max is left today. KC 1 answers now.":"今天沒有剩餘的 KC 1 Max 免費試用，現在由 KC 1 回答。",
+"Downloading {1}%":"正在下載 {1}%"
 };
 if(window.kcI18n)kcI18n.ready("zht");

@@ -1487,6 +1487,26 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "1 job":"1 iş",
 "5 jobs":"5 iş",
 "The AI is busy right now":"Yapay zekâ şu anda meşgul",
-"KC agent carries on by itself at {1}, while KC is open.":"KC ajanı, KC açıkken saat {1} itibarıyla kendiliğinden devam eder."
+"KC agent carries on by itself at {1}, while KC is open.":"KC ajanı, KC açıkken saat {1} itibarıyla kendiliğinden devam eder.",
+"About KC 1":"KC 1 hakkında",
+"What each one is good at":"Her birinin iyi olduğu iş",
+"Everyday answers and photos. Free.":"Günlük yanıtlar ve fotoğraflar. Ücretsiz.",
+"Thinks longer. For hard questions.":"Daha uzun düşünür. Zor sorular için.",
+"On this device, also offline":"Bu cihazda, çevrimdışı da çalışır",
+"KC's own AI family. It picks the right one for each job by itself.":"KC'nin kendi yapay zekâ ailesi. Her iş için doğru olanı kendisi seçer.",
+"Everyday questions, writing, photos and languages.":"Günlük sorular, yazılar, fotoğraflar ve diller.",
+"Thinks before it answers. For hard questions, maths and big projects.":"Yanıtlamadan önce düşünür. Zor sorular, matematik ve büyük projeler için.",
+"Builds websites and apps. KC uses it by itself in Code.":"Web siteleri ve uygulamalar yapar. KC onu Kod bölümünde kendisi kullanır.",
+"Runs on this device, also offline. Nothing you write leaves it.":"Bu cihazda çalışır, çevrimdışı da. Yazdığın hiçbir şey cihazdan çıkmaz.",
+"Built on {1}":"Temeli: {1}",
+"Use this one":"Bunu kullan",
+"Up to {1} answers a day.":"Günde en fazla {1} yanıt.",
+"1 free try a day.":"Günde 1 ücretsiz deneme.",
+"With Pro {1} a day.":"Pro ile günde {1}.",
+"KC 1 is built on open models with free licences. KC adds the tools, the checks and the choice of model. KC did not train them from nothing.":"KC 1, özgür lisanslı açık modeller üzerine kuruludur. Araçları, kontrolleri ve model seçimini KC ekler. KC bunları sıfırdan eğitmedi.",
+"Sign in to use KC 1 Max.":"KC 1 Max'i kullanmak için giriş yap.",
+"Today's KC 1 Max answers are used. KC 1 answers now.":"Bugünkü KC 1 Max yanıtları bitti. Şimdi KC 1 yanıtlıyor.",
+"No free try of KC 1 Max is left today. KC 1 answers now.":"Bugün için ücretsiz KC 1 Max denemesi kalmadı. Şimdi KC 1 yanıtlıyor.",
+"Downloading {1}%":"İndiriliyor: %{1}"
 };
 if(window.kcI18n)kcI18n.ready("tr");

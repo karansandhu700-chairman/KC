@@ -1487,6 +1487,26 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "1 job":"1 pekerjaan",
 "5 jobs":"5 pekerjaan",
 "The AI is busy right now":"AI sedang sibuk",
-"KC agent carries on by itself at {1}, while KC is open.":"Agen KC melanjutkan sendiri pukul {1}, selama KC terbuka."
+"KC agent carries on by itself at {1}, while KC is open.":"Agen KC melanjutkan sendiri pukul {1}, selama KC terbuka.",
+"About KC 1":"Tentang KC 1",
+"What each one is good at":"Keunggulan masing-masing",
+"Everyday answers and photos. Free.":"Jawaban sehari-hari dan foto. Gratis.",
+"Thinks longer. For hard questions.":"Berpikir lebih lama. Untuk pertanyaan sulit.",
+"On this device, also offline":"Di perangkat ini, juga offline",
+"KC's own AI family. It picks the right one for each job by itself.":"Keluarga AI milik KC sendiri. Ia memilih sendiri yang tepat untuk setiap tugas.",
+"Everyday questions, writing, photos and languages.":"Pertanyaan sehari-hari, tulisan, foto, dan bahasa.",
+"Thinks before it answers. For hard questions, maths and big projects.":"Berpikir sebelum menjawab. Untuk pertanyaan sulit, matematika, dan proyek besar.",
+"Builds websites and apps. KC uses it by itself in Code.":"Membuat situs web dan aplikasi. KC memakainya sendiri di Kode.",
+"Runs on this device, also offline. Nothing you write leaves it.":"Berjalan di perangkat ini, juga offline. Tulisanmu tidak keluar dari sini.",
+"Built on {1}":"Dibangun di atas {1}",
+"Use this one":"Pakai yang ini",
+"Up to {1} answers a day.":"Hingga {1} jawaban per hari.",
+"1 free try a day.":"1 kali coba gratis per hari.",
+"With Pro {1} a day.":"Dengan Pro {1} per hari.",
+"KC 1 is built on open models with free licences. KC adds the tools, the checks and the choice of model. KC did not train them from nothing.":"KC 1 dibangun di atas model terbuka berlisensi bebas. KC menambahkan alat, pemeriksaan, dan pemilihan model. KC tidak melatihnya dari nol.",
+"Sign in to use KC 1 Max.":"Masuk untuk memakai KC 1 Max.",
+"Today's KC 1 Max answers are used. KC 1 answers now.":"Jatah jawaban KC 1 Max hari ini sudah habis. Sekarang KC 1 yang menjawab.",
+"No free try of KC 1 Max is left today. KC 1 answers now.":"Tidak ada lagi coba gratis KC 1 Max hari ini. Sekarang KC 1 yang menjawab.",
+"Downloading {1}%":"Mengunduh {1}%"
 };
 if(window.kcI18n)kcI18n.ready("id");
