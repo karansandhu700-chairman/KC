@@ -45,11 +45,13 @@ const TYPES = {
 };
 /* no guessing of file types, no showing KC inside somebody else's page, no full addresses given away to other sites */
 const SAFE = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": "frame-ancestors 'self'" };
-/* A file asked for with ?v= gets a new address whenever it changes, and pictures and fonts hardly ever do: keep them a day and
-   renew them quietly in the week after. Pages and everything else: ten minutes, so an update shows up quickly. */
-const KEEP = "public, max-age=86400, stale-while-revalidate=604800",
-  SHORT = "public, max-age=600";
-const keepFor = (url) => (url.searchParams.has("v") || /\.(?:woff2|webp|png|jpg|svg|ico)$/.test(url.pathname) ? KEEP : SHORT);
+/* Pictures and fonts hardly ever change: a day. A file asked for with ?v=: used at once for a week while the phone checks in the
+   background. Not simply "keep it", because GitHub's cache ignores the ?v= and right after an update may still hand out the old
+   file under the new number, which would then be stuck on that phone. Pages: ten minutes, so an update shows up quickly. */
+const PICTURE = "public, max-age=86400, stale-while-revalidate=604800",
+  FILE = "public, max-age=600, stale-while-revalidate=604800",
+  PAGE = "public, max-age=600";
+const keepFor = (url) => (/\.(?:woff2|webp|png|jpg|svg|ico)$/.test(url.pathname) ? PICTURE : url.searchParams.has("v") ? FILE : PAGE);
 
 export default {
   async fetch(req) {
@@ -115,7 +117,7 @@ async function staging(req, url) {
   const no = notAllowed(req);
   if (no) return no;
   if (url.pathname === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n");
-  const get = (path) => fetch(WORK + path, { cf: { cacheTtl: 60, cacheEverything: true } });
+  const get = (path) => fetch(WORK + path + url.search, { cf: { cacheTtl: 60, cacheEverything: true } });
   let path = url.pathname.endsWith("/") ? url.pathname + "index.html" : url.pathname,
     up = await get(path),
     status = 200;

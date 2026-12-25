@@ -44,9 +44,12 @@ const tag = r.headers.get("ETag");
 r = await go("/", { headers: { "If-None-Match": tag } });
 ok(r.status === 304 && (await r.text()) === "", "a phone that has the page downloads nothing again");
 r = await go("/account.js?v=1a2b");
-ok(/max-age=86400/.test(r.headers.get("Cache-Control")), "a file with a version is kept a day");
+ok(
+  /max-age=600, stale-while-revalidate=604800/.test(r.headers.get("Cache-Control")),
+  "a file with a version opens at once for a week and is checked behind the scenes, so an old copy never gets stuck",
+);
 r = await go("/account.js");
-ok(/max-age=600/.test(r.headers.get("Cache-Control")), "the same file without a version is not");
+ok(r.headers.get("Cache-Control") === "public, max-age=600", "the same file without a version is asked for again after ten minutes");
 r = await go("/art/a.webp");
 ok(/max-age=86400/.test(r.headers.get("Cache-Control")) && r.headers.get("X-Content-Type-Options"), "pictures are kept a day");
 r = await go("/nope");
