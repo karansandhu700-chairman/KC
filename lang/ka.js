@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.ka={
 "New chat":"ახალი ჩატი",
 "Search chats":"ჩატებში ძიება",
@@ -202,6 +202,8 @@ window.kcLang=window.kcLang||{};kcLang.ka={
 "Choose your language":"აირჩიეთ ენა",
 "Search languages":"ენის ძიება",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"ამ ტექსტების უმეტესობა კომპიუტერმა თარგმნა. თუ რომელიმე სიტყვა არასწორია, გვითხარით.",
-"Report a wrong word":"შეგვატყობინეთ არასწორი სიტყვა"
+"Report a wrong word":"შეგვატყობინეთ არასწორი სიტყვა",
+"Tap Share, then Add to Home Screen":"შეეხეთ გაზიარებას (Share), შემდეგ მთავარ ეკრანზე დამატებას (Add to Home Screen)",
+"Save {1}":"დაზოგავთ {1}"
 };
 if(window.kcI18n)kcI18n.ready("ka");

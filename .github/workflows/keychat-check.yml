@@ -66,6 +66,8 @@ jobs:
         run: node .github/lang-check.cjs
   buttons:
     name: Press every button
+    # a monthly tool update does not change the app: six machines for each would keep a real update waiting
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
