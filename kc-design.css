@@ -168,12 +168,16 @@ html:root body .kd-home .kd-tile:not([data-kcq=file]){padding:13px 14px 74px!imp
   html:root body .kd-home .kd-tile:not([data-kcq=file]) > span{display:none}
   html:root body .kd-home .kd-tile:not([data-kcq=file]) > .kd-pic{height:69px}
   html:root body .kd-home .kd-tile[data-kcq=file] > .kd-pic{height:120px}
+  html:root body .kd-home .kd-tile[data-kcq=file]{padding:14px 164px 14px 16px!important}
+  html[dir=rtl]:root body .kd-home .kd-tile[data-kcq=file]{padding:14px 16px 14px 164px!important}
 }
 @media (min-width:760px) and (max-height:739px){
   html.kc-note:root body .kd-home .kd-tile:not([data-kcq=file]){min-height:116px!important;padding:12px 12px 58px!important}
   html.kc-note:root body .kd-home .kd-tile:not([data-kcq=file]) > span{display:none}
   html.kc-note:root body .kd-home .kd-tile:not([data-kcq=file]) > .kd-pic{height:69px}
   html.kc-note:root body .kd-home .kd-tile[data-kcq=file] > .kd-pic{height:120px}
+  html.kc-note:root body .kd-home .kd-tile[data-kcq=file]{padding:14px 164px 14px 16px!important}
+  html[dir=rtl].kc-note:root body .kd-home .kd-tile[data-kcq=file]{padding:14px 16px 14px 164px!important}
 }
 html:root body .kd-home .kd-tile > b{font-size:18px}
 /* a short laptop with the note open: one size smaller, so long words and wider fonts have room to spare */
@@ -184,6 +188,10 @@ html:root body .kd-home .kd-tile > b{font-size:18px}
   html.kc-note:root body .kd-home .sugg{padding-top:8px!important}
 }
 @media (min-width:760px) and (max-height:669px){html.kc-note:root body .kd-home .kd-tile > b{font-size:16px}}
+@media (min-width:760px) and (min-height:740px) and (max-height:799px){
+  html.kc-note:root body .kd-home .kd-tile:not([data-kcq=file]){min-height:144px!important;padding-bottom:76px!important}
+  html.kc-note:root body .kd-home .kd-tile:not([data-kcq=file]) > .kd-pic{height:74px}
+}
 /* the picture at the top of a page */
 html:root body .kd-scene{display:flex;flex-shrink:0;align-items:center;gap:8px;box-sizing:border-box;min-height:176px;margin:0 0 16px;padding:18px 6px 18px 20px;overflow:hidden;border-radius:20px;background:radial-gradient(60% 80% at 76% 66%,var(--w2),var(--w));color:var(--wi)}
 html[dir=rtl]:root body .kd-scene{padding:18px 20px 18px 6px;background:radial-gradient(60% 80% at 24% 66%,var(--w2),var(--w))}
