@@ -1797,7 +1797,7 @@ async function routeChat(messages, opts, onToken, signal){
       let fetchUrl, fetchBody;
       if(e.p==="kc"||e.p==="kcpro"){
         fetchUrl=PROVIDERS.kc.base+"/ai";
-        fetchBody=JSON.stringify({provider:e.p==="kcpro"?"pro":"kc",session:kcSession()||"",body:{messages,stream:true,max_tokens:e.p==="kcpro"?Math.max(2000,opts.maxTokens||0):(opts.maxTokens||1200),...(opts.whole?{task:"code"}:{})}});
+        fetchBody=JSON.stringify({provider:e.p==="kcpro"?"pro":"kc",session:kcSession()||"",body:{messages,stream:true,max_tokens:e.p==="kcpro"?Math.max(2000,opts.maxTokens||0):(opts.maxTokens||1200),...(opts.whole?{task:opts.fix?"fix":"code"}:{})}});
       } else {
         fetchUrl=endpoint(e.p,"/chat/completions");
         fetchBody=JSON.stringify(e.tools?{model:e.m,messages,tools:e.tools,stream:false}:{model:e.m,messages,stream:true});
@@ -3192,7 +3192,7 @@ Rules: put every file's content inside <write> tags, never as plain text or a ma
 Files now: ${Object.keys(F).join(", ")||"(none yet: a new project, so start writing at once)"}${rules}${window.kcSiteStarter&&!(a.site&&a.site.look!=="cinema")&&/^\/\* KC Motion/.test(F["style.css"]||"")?"\n\n"+window.kcSiteStarter.brief+"\nIMPORTANT: style.css and app.js already contain the KC Motion design. NEVER overwrite them. Only edit index.html using the existing CSS classes. Use <edit> to change specific text in index.html, not <write> to rewrite it.":""}${a.site&&window.kcSiteWork?"\n\n"+window.kcSiteWork.codeBrief(a):""}`;
 }
 /* A file as the model meant it: without the code fence, a second opening tag, leftover thinking marks, or the <script> / <style> wrapper that breaks a .js or .css file. */
-function clean(c,path){ c=String(c).replace(/^[\s\S]*<(?:write|append) path="[^"]*">/,"").replace(/^[\s\S]{0,40}<\/think>/,"").replace(/^\n/,""); const m=c.match(/^\s*```[\w-]*\n([\s\S]*?)\n```\s*$/); c=m?m[1]:c.replace(/\n$/,"");
+function clean(c,path){ c=String(c).replace(/^[\s\S]*<(?:write|append) path="[^"]*">/,"").replace(/^[\s\S]{0,40}<\/think>/,"").replace(/^\n/,""); const m=c.match(/^\s*```[\w-]*\n([\s\S]*?)\n```\s*$/); c=m?m[1]:c.replace(/\n$/,""); c=c.replace(/^\s*<!\[CDATA\[[ \t]*\n?/,"").replace(/\s*\]\]>\s*$/,"");
   if(/\.m?js$/i.test(path||"")) c=c.replace(/^\s*<script[^>]*>[ \t]*\n?/i,"").replace(/(?:\s*<\/(?:script|body|html)>)+\s*$/i,""); else if(/\.css$/i.test(path||"")) c=c.replace(/^\s*<style[^>]*>[ \t]*\n?/i,"").replace(/(?:\s*<\/(?:style|head)>)+\s*$/i,""); return c; }
 function runJS(code){ return new Promise(res=>{
   const f=document.createElement("iframe"), id=Math.random().toString(36).slice(2); f.sandbox="allow-scripts"; f.style.display="none";
@@ -3441,16 +3441,28 @@ async function pageCheck(a){ let h=buildPage(a); if(h==null) return {errors:[],s
 /* The first version of an app is compared with the request once, by the same AI, with what KC saw when it tapped through it. */
 function appReview(pc,text,a){ return (pc.errors.length?"KC opened the page and used it like a customer. It found:\n"+pc.errors.join("\n")+errLines(pc.errors,a)+"\n\n":"KC opened the page and used it like a customer"+(pc.tapped&&pc.tapped.length?" (tapped "+pc.tapped.map(x=>"\""+x+"\"").join(", ")+")":"")+": no errors.\n\n")
   +"Before you finish, compare your work with the request, point by point:\n\""+text.slice(0,900)+"\"\nFor each thing that was asked: can a person do it in the page by tapping, change it later (a budget, a goal, a name) and delete a wrong entry? Is everything they type in shown again (date, note, amount)? Does it still work with ten entries and after closing the app? "+(pc.errors.length?"Fix every fault above and add":"If anything is missing or wrong, add")+" it now with <edit> or <append>. "+(pc.errors.length?"":"If nothing is missing, ")+"answer with a short summary for the person: what they can do, in plain words, without file names."; }
+/* The test found faults: a second AI, one that is better at repairing than at writing, gets only the files, the request and
+   the faults. Its work is kept when the test then finds fewer faults, and thrown away when it does not. */
+const FIX_RULES="You are a senior developer who repairs small web apps. You get the files, what the person asked for, and the faults found when the app was opened on a phone and every button was tapped. Find the real cause, not the symptom. If the way the code is built causes the fault (for example reading data back out of the page instead of keeping one list and drawing the page from it), rewrite that part properly. Keep every feature, id, class and colour that works. Text must be easy to read in light and dark mode. Answer with each file that must change, complete, as <write path=\"name\">full content</write>, and nothing else.";
+async function repairApp(a,text,pc,signal,show){ let best=pc, did=false;
+  for(let n=0;n<2&&best.errors.length&&!signal.aborted;n++){ show(n);
+    const own=Object.keys(a.files).filter(f=>!isPhoto(a.files[f])&&/\.(html?|css|m?js|json|svg)$/i.test(f)), before=snapFiles(a.files); let size=0;
+    const files=own.sort((x,y)=>/\.css$/.test(x)-/\.css$/.test(y)).map(f=>{ const c=a.files[f]; if((size+=c.length)>30000) return `--- ${f} --- (${c.length} letters, left out)`; return `--- ${f} ---\n${c}`; }).join("\n\n");
+    let r=null; try{ r=await routeChat([{role:"system",content:FIX_RULES},{role:"user",content:"THE REQUEST:\n"+text.slice(0,1200)+"\n\nTHE FILES:\n"+files+"\n\nFAULTS:\n"+best.errors.join("\n")}],{vision:false,search:false,noAuto:true,maxTokens:8000,whole:true,fix:true,timeout:60000},()=>{},signal); }catch(e){ break; }
+    if(!r||!r.text||signal.aborted) break; const t=mendTags(r.text); let wrote=0;
+    for(const m of t.matchAll(/<write path="([^"]+)">([\s\S]*?)<\/write>/g)) if(a.files[m[1]]!=null||/^[\w./-]+\.(js|css|html)$/.test(m[1])){ const c=clean(m[2],m[1]); if(c.trim().length>20){ a.files[m[1]]=/\.m?js$/.test(m[1])?mendJs(c)||c:c; wrote++; } }
+    if(!wrote) continue; const now=await pageCheck(a); if(now.timedOut||now.errors.length>=best.errors.length){ a.files=before; continue; } best=now; did=true; save(); }
+  return {pc:best,did}; }
 /* What the model sees of the task so far. Resending every step's full text made each request
    huge, and the shared free models then timed out or refused it ("every model is busy"). The newest
    turns go in whole; older tool results and file bodies shrink; the first request always rides along. */
-function agentHistory(msgs,budget=26000){
+function agentHistory(msgs,budget=36000){
   const out=[]; let used=0;
   for(let i=msgs.length-1;i>=0&&out.length<30;i--){ const m=msgs[i]; let c=String(m.content||"");
     if(msgs.length-1-i>=4){
       if(m.tool) c=c.length>600&&!(msgs.length-1-i<8&&c.includes("\n--- "))?c.slice(0,600)+"\n[older tool result shortened]":c;
       else if(m.role==="assistant") c=c.replace(/<(write|append) path="([^"]*)">[\s\S]*?<\/\1>/g,'<$1 path="$2">[saved; read the file to see it]</$1>').slice(0,1500); }
-    c=c.slice(0,9000); if(used+c.length>budget&&out.length) break;
+    c=c.slice(0,msgs.length-1-i<3?24000:9000); if(used+c.length>budget&&out.length) break;   /* the files just written go along whole */
     used+=c.length; out.unshift({role:m.role==="assistant"?"assistant":"user",content:c}); }
   const first=msgs.find(m=>m.role==="user"&&!m.tool);
   if(first&&!out.some(o=>o.content===String(first.content).slice(0,9000))) out.unshift({role:"user",content:"(The request) "+String(first.content).slice(0,2000)});
@@ -3605,14 +3617,15 @@ async function agentSend(txt,proj){
       if(!res.n){
         /* Files the page forgot to link are joined first: otherwise the check blames the styles and the AI rewrites a file that was fine. */
         if(changed&&!ctl.signal.aborted){ const fp=finishPage(a); if(fp) finished(a,fp); }
-        if(changed && a.mode!=="plan" && S.aCheck!==false && buildPage(a)!=null){ const pc=await pageCheck(a), bad=pc.errors&&pc.errors.length&&!ctl.signal.aborted;
+        if(changed && a.mode!=="plan" && S.aCheck!==false && buildPage(a)!=null){ let pc=await pageCheck(a); if(!a.site&&pc.errors.length&&!pc.skipped&&!pc.timedOut&&!ctl.signal.aborted){ const was=snapFiles(a.files), w={role:"assistant",content:"",t:Date.now()}; a.msgs.push(w); const fx=await repairApp(a,text,pc,ctl.signal,()=>{ w.content=T("I tried it out and found something to fix. Fixing it…"); renderAgent(); }); a.msgs.splice(a.msgs.indexOf(w),1); pc=fx.pc; checks=9; if(fx.did){ const fc=fileChanges(was,a.files); a.msgs.splice(a.msgs.indexOf(ai),0,{role:"user",tool:true,content:"Tool results:\nKC tried the app and repaired what did not work.",changes:fc.length?fc:undefined}); } }
+          const bad=pc.errors&&pc.errors.length&&!ctl.signal.aborted;
           if(bad&&checks<2&&step<maxSteps-1){ checks++; a.msgs.push({role:"user",tool:true,check:true,content:"Tool results:\nAutomatic page check found problems:\n"+pc.errors.join("\n")+"\nFix them, then give a short summary."+errLines(pc.errors,a)}); renderAgent(); continue; }
           if(bad) ai.content=ai.content.trimEnd()+"\n\n"+T("Still not right: {1}",pc.errors.slice(0,3).join(" ")); }
         break; }
       let rev=null, found=false;
       if(fresh&&!reviewed&&!a.site&&a.mode==="build"&&S.aCheck!==false&&!cut.length&&/\.js$|<script/i.test(Object.keys(a.files).join(" ")+(a.files["index.html"]||""))&&a.files["index.html"]&&!linkedMissing(a).length&&!ctl.signal.aborted){ const fp=finishPage(a); if(fp) finished(a,fp);
-        { reviewed=true; const w={role:"assistant",content:T("Trying out what I built…"),t:Date.now()}; a.msgs.push(w); renderAgent(); const pc=await pageCheck(a); a.msgs.splice(a.msgs.indexOf(w),1); if(!pc.skipped&&!pc.timedOut&&!ctl.signal.aborted){ rev=appReview(pc,text,a); found=pc.errors.length>0; if(found) checks++; } } }
-      a.msgs.push({role:"user",tool:true,content:"Tool results:\n"+res.out+(rev?"\n\n"+rev:""),changes:ch.length?ch:undefined}); renderAgent();
+        { reviewed=true; const w={role:"assistant",content:T("Trying out what I built…"),t:Date.now()}; a.msgs.push(w); renderAgent(); let pc=await pageCheck(a); if(pc.errors.length&&!pc.skipped&&!pc.timedOut&&!ctl.signal.aborted){ const fx=await repairApp(a,text,pc,ctl.signal,()=>{ w.content=T("I tried it out and found something to fix. Fixing it…"); renderAgent(); }); pc=fx.pc; } a.msgs.splice(a.msgs.indexOf(w),1); if(!pc.skipped&&!pc.timedOut&&!ctl.signal.aborted){ rev=appReview(pc,text,a); found=pc.errors.length>0; if(found) checks++; } } }
+      a.msgs.push({role:"user",tool:true,content:"Tool results:\n"+res.out+(rev?"\n\n"+rev:""),changes:ch.length?(rev?fileChanges(before,a.files):ch):undefined}); renderAgent();
       let k=0; for(let x=a.msgs.length-1;x>=0;x--){ if(a.msgs[x].changes&&++k>15) delete a.msgs[x].changes; }
     }
     if(changed&&!ctl.signal.aborted){ const fp=finishPage(a); if(fp) finished(a,fp); }
