@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "6ccee516f932";
+const KC_VERSION = "4217fd98f335";
 export default {
   /* once a day (wrangler.toml): are KC's AI models still there, and is there a newer one that passes the exam? */
   async scheduled(ev, env, ctx) { ctx.waitUntil(upkeep(env)); },
@@ -1568,8 +1568,7 @@ const LOOKS = {
   globe: "Turn this photo into one snow globe: the subject stands or sits as a single figure that fills most of a glass ball on a wooden base, snow falling inside, warm window light behind it.",
   paint: "Turn this photo into a loose watercolour painting on rough white paper, with visible brush strokes and soft running colours.",
   knit: "Turn this photo into the same scene knitted from wool: the subject, the ground and the background are all made of thick yarn with clearly visible stitches. The pose stays exactly as it is in the photo.",
-  pixel: "Turn this photo into 16-bit pixel art: crisp square pixels, a small set of colours, like an old video game.",
-  card: "Turn this photo into the same scene made of layered cut paper: the subject, the ground and the background are all cut from thick paper. The pose stays exactly as it is in the photo. Large gold paper numbers at the top say YEAR."
+  pixel: "Turn this photo into 16-bit pixel art: crisp square pixels, a small set of colours, like an old video game."
 };
 const LOOK_RULES = " Every person or animal in the photo appears exactly once, never twice, in the same place and pose, and is easy to recognise: same face, hair, colours and clothes. Animals stay animals on their own legs, with fur and without clothes they don't wear in the photo. People are fully dressed. Suitable for all ages.";
 const LOOK_SIZE = { square: [1024, 1024], tall: [832, 1216], wide: [1216, 832] };
@@ -1589,7 +1588,7 @@ async function drawLook(req, env, corsHeaders) {
   if (mine.full === 1) return out({ ok: false, limit: true, error: "Everyone's free photo pictures are used up for today. They come back at midnight UTC." }, 429);
   const [w, h] = LOOK_SIZE[q.shape] || LOOK_SIZE.square, form = new FormData();
   form.append("input_image_0", new Blob([Uint8Array.from(atob(m[2]), c => c.charCodeAt(0))], { type: "image/" + m[1] }), "photo." + m[1]);
-  form.append("prompt", words.replace("YEAR", String(now.getUTCFullYear() + (now.getUTCMonth() > 5 ? 1 : 0))) + LOOK_RULES); form.append("width", String(w)); form.append("height", String(h));
+  form.append("prompt", words + LOOK_RULES); form.append("width", String(w)); form.append("height", String(h));
   const body = new Response(form); let res;
   try { res = await env.AI.run(LOOK_MODEL, { multipart: { body: body.body, contentType: body.headers.get("content-type") } }); }
   catch (e) { await back(); return spentToday(e) ? out({ ok: false, limit: true, shared: true, error: KC_SPENT }, 429) : out({ ok: false, error: LOOK_BUSY }, 503); }

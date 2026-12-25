@@ -1366,7 +1366,6 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Watercolour":"水彩画",
 "Knitted doll":"针织玩偶",
 "Pixel art":"像素画",
-"New Year card":"新年贺卡",
 "Describe a picture":"描述一张图片",
 "Or turn your photo into":"或把你的照片变成",
 "Use your own photo, or one of someone who said yes. KC's server draws it and keeps no copy.":"请用自己的照片，或已同意的人的照片。KC 的服务器画图，不保留副本。",
@@ -1426,6 +1425,7 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Making pictures":"生成图片",
 "Photo looks":"照片风格",
 "Reading web pages":"读取网页",
-"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"如果哪里出了问题，就在这里关闭那个部分。最多需要一分钟。KC 的其他部分照常运行。"
+"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"如果哪里出了问题，就在这里关闭那个部分。最多需要一分钟。KC 的其他部分照常运行。",
+"Open KC":"打开 KC"
 };
 if(window.kcI18n)kcI18n.ready("zh");

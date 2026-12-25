@@ -1366,7 +1366,6 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Watercolour":"Акварель",
 "Knitted doll":"Вязаная кукла",
 "Pixel art":"Пиксель-арт",
-"New Year card":"Новогодняя открытка",
 "Describe a picture":"Описать картинку",
 "Or turn your photo into":"Или преврати своё фото в",
 "Use your own photo, or one of someone who said yes. KC's server draws it and keeps no copy.":"Бери своё фото или фото того, кто согласился. Сервер KC рисует его и не хранит копию.",
@@ -1426,6 +1425,7 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Making pictures":"Создание картинок",
 "Photo looks":"Стили для фото",
 "Reading web pages":"Чтение веб-страниц",
-"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"Если что-то сломалось, выключи эту часть здесь. Это займёт до минуты. Остальное в KC продолжит работать."
+"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"Если что-то сломалось, выключи эту часть здесь. Это займёт до минуты. Остальное в KC продолжит работать.",
+"Open KC":"Открыть KC"
 };
 if(window.kcI18n)kcI18n.ready("ru");

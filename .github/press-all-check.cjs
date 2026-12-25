@@ -57,7 +57,7 @@ const HELP = () => {
       try {
         const here = at === j.path.join('¦') && await p.waitForFunction(s => !!__press.find(s), j.s, { timeout: 700, polling: 60 }).then(() => true, () => false);
         if (!here && !await go(j.path)) { later(j); at = null; busy--; continue; }
-        errs = []; extra = 0; const before = await p.evaluate(() => { const f = document.activeElement; if (f && /INPUT|TEXTAREA/.test(f.tagName)) f.blur(); return __press.look(); }); if (!await press(j.s)) { await p.waitForFunction(s => !!__press.find(s), j.s, { timeout: 2500, polling: 70 }).catch(() => {}); if (!await go(j.path) || !await press(j.s)) { later(j); at = null; busy--; continue; } } pressed++;
+        errs = []; extra = 0; const before = await p.evaluate(() => { const f = document.activeElement; if (f && /INPUT|TEXTAREA/.test(f.tagName)) f.blur(); const n = document.querySelector('#toast'); if (n) { n.classList.remove('show'); n.textContent = ''; } /* a second "Copied" must count as an answer too */ return __press.look(); }); if (!await press(j.s)) { await p.waitForFunction(s => !!__press.find(s), j.s, { timeout: 2500, polling: 70 }).catch(() => {}); if (!await go(j.path) || !await press(j.s)) { later(j); at = null; busy--; continue; } } pressed++;
         await p.waitForTimeout(240); let after = await p.evaluate(() => __press.look()).catch(() => 'left'); const path = [...j.path, j.s];
         if (after === before && !extra) { await p.waitForTimeout(500); after = await p.evaluate(() => __press.look()).catch(() => 'left'); }
         if (errs.length) note('error', path, errs[0]);

@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.xh={
 "New chat":"Incoko entsha",
 "Search chats":"Khangela iincoko",
@@ -202,6 +202,8 @@ window.kcLang=window.kcLang||{};kcLang.xh={
 "Choose your language":"Khetha ulwimi lwakho",
 "Search languages":"Khangela iilwimi",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"Ikhompyutha iguqulele uninzi lwale mibhalo. Ukuba igama aliyonyani, nceda usixelele.",
-"Report a wrong word":"Xela igama eliphosakeleyo"
+"Report a wrong word":"Xela igama eliphosakeleyo",
+"Tap Share, then Add to Home Screen":"Cofa u-Share, uze ucofe u-Add to Home Screen",
+"Save {1}":"Yonga {1}"
 };
 if(window.kcI18n)kcI18n.ready("xh");

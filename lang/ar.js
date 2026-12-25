@@ -1431,7 +1431,6 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Watercolour":"ألوان مائية",
 "Knitted doll":"دمية محبوكة",
 "Pixel art":"فن البكسل",
-"New Year card":"بطاقة رأس السنة",
 "Describe a picture":"صِف صورة",
 "Or turn your photo into":"أو حوّل صورتك إلى",
 "Use your own photo, or one of someone who said yes. KC's server draws it and keeps no copy.":"استخدم صورتك أو صورة شخص وافق على ذلك. يرسمها خادم KC ولا يحتفظ بأي نسخة.",
@@ -1491,6 +1490,7 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Making pictures":"إنشاء الصور",
 "Photo looks":"أنماط الصور",
 "Reading web pages":"قراءة صفحات الويب",
-"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"إذا تعطل شيء فأوقف ذلك الجزء هنا. يستغرق الأمر حتى دقيقة. بقية KC تواصل العمل."
+"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"إذا تعطل شيء فأوقف ذلك الجزء هنا. يستغرق الأمر حتى دقيقة. بقية KC تواصل العمل.",
+"Open KC":"افتح KC"
 };
 if(window.kcI18n)kcI18n.ready("ar");

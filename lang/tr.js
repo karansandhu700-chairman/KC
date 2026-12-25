@@ -1366,7 +1366,6 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Watercolour":"Sulu boya",
 "Knitted doll":"Örgü bebek",
 "Pixel art":"Piksel sanatı",
-"New Year card":"Yeni yıl kartı",
 "Describe a picture":"Bir resim tarif et",
 "Or turn your photo into":"Ya da fotoğrafını dönüştür",
 "Use your own photo, or one of someone who said yes. KC's server draws it and keeps no copy.":"Kendi fotoğrafını ya da izin veren birinin fotoğrafını kullan. KC'nin sunucusu çizer ve kopyasını saklamaz.",
@@ -1426,6 +1425,7 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Making pictures":"Resim yapma",
 "Photo looks":"Fotoğraf stilleri",
 "Reading web pages":"Web sayfası okuma",
-"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"Bir şey bozulursa o bölümü buradan kapat. En fazla bir dakika sürer. KC'nin geri kalanı çalışmaya devam eder."
+"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"Bir şey bozulursa o bölümü buradan kapat. En fazla bir dakika sürer. KC'nin geri kalanı çalışmaya devam eder.",
+"Open KC":"KC'yi aç"
 };
 if(window.kcI18n)kcI18n.ready("tr");

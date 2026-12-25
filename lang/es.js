@@ -1431,7 +1431,6 @@ window.kcLang=window.kcLang||{};kcLang.es={
 "Watercolour":"Acuarela",
 "Knitted doll":"Muñeco de punto",
 "Pixel art":"Pixel art",
-"New Year card":"Tarjeta de Año Nuevo",
 "Describe a picture":"Describir una imagen",
 "Or turn your photo into":"O convierte tu foto en",
 "Use your own photo, or one of someone who said yes. KC's server draws it and keeps no copy.":"Usa una foto tuya o de alguien que haya dicho que sí. El servidor de KC la dibuja y no guarda ninguna copia.",
@@ -1491,6 +1490,7 @@ window.kcLang=window.kcLang||{};kcLang.es={
 "Making pictures":"Crear imágenes",
 "Photo looks":"Estilos para fotos",
 "Reading web pages":"Leer páginas web",
-"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"Si algo falla, desactiva esa parte aquí. Tarda hasta un minuto. El resto de KC sigue funcionando."
+"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"Si algo falla, desactiva esa parte aquí. Tarda hasta un minuto. El resto de KC sigue funcionando.",
+"Open KC":"Abrir KC"
 };
 if(window.kcI18n)kcI18n.ready("es");

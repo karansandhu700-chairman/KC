@@ -1,4 +1,4 @@
-/* KC in one more language. The 203 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+/* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
 window.kcLang=window.kcLang||{};kcLang.km={
 "New chat":"ការជជែកថ្មី",
 "Search chats":"ស្វែងរកការជជែក",
@@ -202,6 +202,8 @@ window.kcLang=window.kcLang||{};kcLang.km={
 "Choose your language":"ជ្រើសរើសភាសារបស់អ្នក",
 "Search languages":"ស្វែងរកភាសា",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"កុំព្យូទ័របានបកប្រែអត្ថបទភាគច្រើននេះ។ បើពាក្យណាមួយខុស សូមប្រាប់យើង។",
-"Report a wrong word":"រាយការណ៍ពាក្យខុស"
+"Report a wrong word":"រាយការណ៍ពាក្យខុស",
+"Tap Share, then Add to Home Screen":"ចុច Share រួចចុច Add to Home Screen",
+"Save {1}":"សន្សំ {1}"
 };
 if(window.kcI18n)kcI18n.ready("km");

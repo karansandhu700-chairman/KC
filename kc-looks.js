@@ -1,17 +1,15 @@
 /* KC looks: "Create an image" opens here. Describe a picture, or turn your own photo into a clay figure, a comic, a snow globe...
-   The nine looks are fixed on KC's server (worker.js, LOOKS): only the name of a look travels with the photo, never free words, so
+   The eight looks are fixed on KC's server (worker.js, LOOKS): only the name of a look travels with the photo, never free words, so
    this cannot be used to undress, fake or mock anyone. The photo is made small on this phone first and is not kept anywhere. */
 (function(){
 "use strict";
 if(window.kcLooks) return;
 const T=(s,...a)=>window.kcI18n&&kcI18n.t?kcI18n.t(s,...a):s.replace(/\{(\d)\}/g,(m,i)=>a[i-1]);
 const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])), $=s=>document.querySelector(s);
-const now=new Date(), season=now.getMonth()===11&&now.getDate()>9||now.getMonth()===0&&now.getDate()<13;
 const SAY="Turn my photo into this: {1}";
 /* id, the name people see, English words that mean it when they are typed next to a photo */
 const LOOKS=[["clay","Clay figure",/\bclay(?:mation)?\b|\bplasticine\b/],["toy","Toy in a box",/\btoy\b|\baction figure\b|\bfigurine\b/],["cartoon","Animated film",/\bcartoon\b|\banimat(?:ed|ion)\b|\b3d character\b/],["comic","Comic book",/\bcomic\b/],
-  ["globe","Snow globe",/\bsnow ?globe\b/],["paint","Watercolour",/\bwater ?colou?r\b|\binto a painting\b/],["knit","Knitted doll",/\bknit(?:ted)?\b|\bwool(?:len)? doll\b|\bcrochet\b/],["pixel","Pixel art",/\bpixel(?: ?art|ated)?\b/],["card","New Year card",/\bnew year(?:'?s)? card\b/]];
-const shown=()=>LOOKS.filter(l=>l[0]!=="card"||season).sort((a,b)=>(b[0]==="card")-(a[0]==="card")).slice(0,8);
+  ["globe","Snow globe",/\bsnow ?globe\b/],["paint","Watercolour",/\bwater ?colou?r\b|\binto a painting\b/],["knit","Knitted doll",/\bknit(?:ted)?\b|\bwool(?:len)? doll\b|\bcrochet\b/],["pixel","Pixel art",/\bpixel(?: ?art|ated)?\b/]];
 const IDEAS=[["Colouring page","Create an image of a colouring page for children, black outlines only, showing:"],["Phone wallpaper","Create an image for a tall phone wallpaper, showing:"],["Sticker","Create an image of a sticker with a white edge, showing:"],["Party poster","Create an image of a party poster, for:"]];
 
 /* Which look do these words ask for? The button's own sentence, or a short order such as "make me a clay figure". A question about
@@ -58,7 +56,7 @@ function open(){
     s.addEventListener("click",e=>{ if(e.target===s||e.target.closest("[data-close]")) return shut(); const b=e.target.closest("[data-kl],[data-ki],[data-kg]"); if(!b) return; if(b.dataset.kl) photo(b.dataset.kl); else if(b.dataset.ki) write(T(IDEAS[+b.dataset.ki][1])+" "); else write(T("Create an image of ")); }); }
   s.innerHTML=`<div class="card"><div class="hd"><b>${E(T("Create an image"))}</b><button class="iconbtn" data-close aria-label="${E(T("Close"))}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="bd">
     <button type="button" class="kl-go" data-kg>${E(T("Describe a picture"))}</button>
-    <h3>${E(T("Or turn your photo into"))}</h3><div class="kl-grid">${shown().map(([id,n])=>`<button type="button" data-kl="${id}"><img src="art/look-${id}.webp" alt="" width="240" height="240" loading="lazy">${E(T(n))}</button>`).join("")}</div>
+    <h3>${E(T("Or turn your photo into"))}</h3><div class="kl-grid">${LOOKS.map(([id,n])=>`<button type="button" data-kl="${id}"><img src="art/look-${id}.webp" alt="" width="240" height="240" loading="lazy">${E(T(n))}</button>`).join("")}</div>
     <p>${E(T("Use your own photo, or one of someone who said yes. KC's server draws it and keeps no copy."))}</p>
     <h3>${E(T("More ideas"))}</h3><div class="kl-row">${IDEAS.map(([n],i)=>`<button type="button" data-ki="${i}">${E(T(n))}</button>`).join("")}</div>
   </div></div>`;

@@ -1366,7 +1366,6 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "Watercolour":"واٹر کلر",
 "Knitted doll":"بُنی ہوئی گڑیا",
 "Pixel art":"پکسل آرٹ",
-"New Year card":"نئے سال کا کارڈ",
 "Describe a picture":"تصویر بیان کریں",
 "Or turn your photo into":"یا اپنی تصویر کو بنائیں",
 "Use your own photo, or one of someone who said yes. KC's server draws it and keeps no copy.":"اپنی تصویر لیں، یا کسی ایسے شخص کی جس نے ہاں کہا ہو۔ KC کا سرور اسے بناتا ہے اور کوئی کاپی نہیں رکھتا۔",
@@ -1426,6 +1425,7 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "Making pictures":"تصویریں بنانا",
 "Photo looks":"تصویر کے انداز",
 "Reading web pages":"ویب صفحے پڑھنا",
-"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"اگر کچھ خراب ہو تو وہ حصہ یہاں بند کر دیں۔ اس میں ایک منٹ تک لگتا ہے۔ باقی KC چلتا رہتا ہے۔"
+"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"اگر کچھ خراب ہو تو وہ حصہ یہاں بند کر دیں۔ اس میں ایک منٹ تک لگتا ہے۔ باقی KC چلتا رہتا ہے۔",
+"Open KC":"KC کھولیں"
 };
 if(window.kcI18n)kcI18n.ready("ur");

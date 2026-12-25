@@ -3,7 +3,6 @@
   if (window.kcLooks) return;
   const T = (s, ...a) => window.kcI18n && kcI18n.t ? kcI18n.t(s, ...a) : s.replace(/\{(\d)\}/g, (m, i) => a[i - 1]);
   const E = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), $ = (s) => document.querySelector(s);
-  const now = /* @__PURE__ */ new Date(), season = now.getMonth() === 11 && now.getDate() > 9 || now.getMonth() === 0 && now.getDate() < 13;
   const SAY = "Turn my photo into this: {1}";
   const LOOKS = [
     ["clay", "Clay figure", /\bclay(?:mation)?\b|\bplasticine\b/],
@@ -13,10 +12,8 @@
     ["globe", "Snow globe", /\bsnow ?globe\b/],
     ["paint", "Watercolour", /\bwater ?colou?r\b|\binto a painting\b/],
     ["knit", "Knitted doll", /\bknit(?:ted)?\b|\bwool(?:len)? doll\b|\bcrochet\b/],
-    ["pixel", "Pixel art", /\bpixel(?: ?art|ated)?\b/],
-    ["card", "New Year card", /\bnew year(?:'?s)? card\b/]
+    ["pixel", "Pixel art", /\bpixel(?: ?art|ated)?\b/]
   ];
-  const shown = () => LOOKS.filter((l) => l[0] !== "card" || season).sort((a, b) => (b[0] === "card") - (a[0] === "card")).slice(0, 8);
   const IDEAS = [["Colouring page", "Create an image of a colouring page for children, black outlines only, showing:"], ["Phone wallpaper", "Create an image for a tall phone wallpaper, showing:"], ["Sticker", "Create an image of a sticker with a white edge, showing:"], ["Party poster", "Create an image of a party poster, for:"]];
   const ORDER = /\b(?:turn|make|draw|convert|transform|change|into|as an?|style)\b/, ASK = /^\s*(?:what|which|who|whose|where|when|why|how|is|are|does|do|did)\b|\?\s*$/;
   function find(text) {
@@ -110,7 +107,7 @@
     }
     s.innerHTML = `<div class="card"><div class="hd"><b>${E(T("Create an image"))}</b><button class="iconbtn" data-close aria-label="${E(T("Close"))}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="bd">
     <button type="button" class="kl-go" data-kg>${E(T("Describe a picture"))}</button>
-    <h3>${E(T("Or turn your photo into"))}</h3><div class="kl-grid">${shown().map(([id, n]) => `<button type="button" data-kl="${id}"><img src="art/look-${id}.webp" alt="" width="240" height="240" loading="lazy">${E(T(n))}</button>`).join("")}</div>
+    <h3>${E(T("Or turn your photo into"))}</h3><div class="kl-grid">${LOOKS.map(([id, n]) => `<button type="button" data-kl="${id}"><img src="art/look-${id}.webp" alt="" width="240" height="240" loading="lazy">${E(T(n))}</button>`).join("")}</div>
     <p>${E(T("Use your own photo, or one of someone who said yes. KC's server draws it and keeps no copy."))}</p>
     <h3>${E(T("More ideas"))}</h3><div class="kl-row">${IDEAS.map(([n], i) => `<button type="button" data-ki="${i}">${E(T(n))}</button>`).join("")}</div>
   </div></div>`;

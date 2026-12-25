@@ -258,6 +258,14 @@
   "Save {1}": "Эканомія {1}"
  },
  "gl": {
-  "Save {1}": "Aforras {1}"
+  "Save {1}": "Aforras {1}",
+  "Use a password instead": "Usar un contrasinal",
+  "It asks for a code, a password or bank details": "Pide un código, un contrasinal ou datos bancarios",
+  "If you forget your password, this code lets you set a new one. It is shown only once. Write it down or screenshot it.": "Se esquece o seu contrasinal, este código permítelle poñer un novo. Amósase só unha vez. Anóteo ou faga unha captura de pantalla.",
+  "the AI didn't send a resume back": "a IA non devolveu ningún currículo",
+  "Run": "Executar",
+  "Make a password (8+ characters)": "Crea un contrasinal (8 caracteres ou máis)",
+  "Save new password": "Gardar o novo contrasinal",
+  "This browser can't use the phone's lock. Make a password instead.": "Este navegador non pode usar o bloqueo do teléfono. Crea un contrasinal no seu lugar."
  }
 }

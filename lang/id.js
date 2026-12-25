@@ -1366,7 +1366,6 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Watercolour":"Cat air",
 "Knitted doll":"Boneka rajut",
 "Pixel art":"Seni piksel",
-"New Year card":"Kartu Tahun Baru",
 "Describe a picture":"Jelaskan gambarnya",
 "Or turn your photo into":"Atau ubah fotomu menjadi",
 "Use your own photo, or one of someone who said yes. KC's server draws it and keeps no copy.":"Pakai fotomu sendiri, atau foto orang yang sudah setuju. Server KC menggambarnya dan tidak menyimpan salinan.",
@@ -1426,6 +1425,7 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Making pictures":"Membuat gambar",
 "Photo looks":"Gaya foto",
 "Reading web pages":"Membaca halaman web",
-"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"Jika ada yang rusak, matikan bagian itu di sini. Butuh paling lama satu menit. Bagian KC lainnya tetap berjalan."
+"If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.":"Jika ada yang rusak, matikan bagian itu di sini. Butuh paling lama satu menit. Bagian KC lainnya tetap berjalan.",
+"Open KC":"Buka KC"
 };
 if(window.kcI18n)kcI18n.ready("id");
