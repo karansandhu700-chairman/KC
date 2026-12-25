@@ -8,8 +8,8 @@ const here = path.dirname(fileURLToPath(import.meta.url)); const [, , file, code
 const { getLlama, LlamaCompletion } = await import("node-llama-cpp");
 const done = have(code); const rawFile = path.join(here, "raw", code + ".json"); fs.mkdirSync(path.dirname(rawFile), { recursive: true });
 const raw = fs.existsSync(rawFile) ? JSON.parse(fs.readFileSync(rawFile, "utf8")) : {};
-const read = f => JSON.parse(fs.readFileSync(path.join(here, f), "utf8")); const byHand = new Set(read("hand/words.json")), clear = read("clear.json"); /* clear.json: the same label said so that it can only mean one thing */
-const todo = phrases().filter(k => !done[k] && !raw[k] && !byHand.has(k)); console.log(code, "phrases to do:", todo.length);
+const read = f => JSON.parse(fs.readFileSync(path.join(here, f), "utf8")); const byHand = new Set(read("hand/words.json")), clear = read("clear.json"); /* clear.json: the same label said so that it can only mean one thing; null: stays English. When a wording changes, take the phrase out of raw/ so it is done again */
+const todo = phrases().filter(k => !done[k] && !raw[k] && !byHand.has(k) && clear[k] !== null); console.log(code, "phrases to do:", todo.length);
 const llama = await getLlama({ gpu: false, build: "never", logLevel: "error" }); const model = await llama.loadModel({ modelPath: file });
 const ctx = await model.createContext({ contextSize: 1536, threads: 4, swaFullCache: true }); const c = new LlamaCompletion({ contextSequence: ctx.getSequence() });
 /* the wording the model was trained on */

@@ -112,7 +112,7 @@ function detail(id){
     <label>${tr("Chats")}</label>
     <ul class="cl">${cs.length?cs.map(c=>`<li data-chat="${c.id}"><span>${E(c.title||tr("Chat"))}</span></li>`).join(""):`<li style="cursor:default"><span style="color:var(--muted)">${tr("No chats yet")}</span></li>`}</ul>
     <div class="row" style="margin-top:24px"><button class="btn2 danger" data-a="del">${tr("Delete project")}</button></div>
-    <p class="hint">${tr("Deleting a project keeps its chats; they move to Unfiled.")}</p>`;
+    <p class="hint">${tr("Deleting a project keeps its chats. You find them in your chat list.")}</p>`;
 }
 async function onFiles(e){
   const p=byId(openId); const files=[...e.target.files]; e.target.value=""; if(!p||!files.length) return;
@@ -147,7 +147,7 @@ function onClick(e){
   else if(k==="del"){ const p=byId(openId); if(!p) return; const prev=list().slice(), moved=(st().chats||[]).filter(c=>c.projectId===p.id).map(c=>[c,c.project]);
     for(const [c] of moved){ delete c.projectId; c.project=""; }
     st().projects=prev.filter(x=>x.id!==p.id); persist(); try{ renderList(); }catch(_){} home();
-    (window.kcUndoToast||function(){})(tr("Project deleted. Its chats moved to Unfiled."),()=>{ st().projects=prev; for(const [c,name] of moved){ c.projectId=p.id; c.project=name; } persist(); try{ renderList(); }catch(_){} home(); }); }
+    (window.kcUndoToast||function(){})(tr("Project deleted. Its chats are still in your chat list."),()=>{ st().projects=prev; for(const [c,name] of moved){ c.projectId=p.id; c.project=name; } persist(); try{ renderList(); }catch(_){} home(); }); }
 }
 function newChatIn(id){
   const p=byId(id); if(!p) return; close();

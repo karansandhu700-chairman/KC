@@ -373,7 +373,6 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "Pro can't be bought inside the app yet. Everything on the free plan works here.":"Pro kann in der App noch nicht gekauft werden. Alles aus dem kostenlosen Tarif funktioniert hier.",
 "Create a free account":"Kostenloses Konto erstellen",
 "Agent deleted":"Agent gelöscht",
-"Project deleted. Its chats moved to Unfiled.":"Projekt gelöscht. Seine Chats sind jetzt in Ohne Projekt.",
 "Scheduled task deleted":"Geplante Aufgabe gelöscht",
 "App removed from KC":"App aus KC entfernt",
 "Save {1}":"{1} sparen",
@@ -1130,7 +1129,6 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "Text, Markdown, CSV, PDF or Word. Chats in this project read them.":"Text, Markdown, CSV, PDF oder Word. Chats in diesem Projekt lesen sie.",
 "No chats yet":"Noch keine Chats",
 "Delete project":"Projekt löschen",
-"Deleting a project keeps its chats; they move to Unfiled.":"Beim Löschen eines Projekts bleiben seine Chats erhalten; sie landen unter „Ohne Projekt“.",
 "A project can hold up to 20 files.":"Ein Projekt kann bis zu 20 Dateien enthalten.",
 "No readable text in ":"Kein lesbarer Text in ",
 "Couldn't read ":"Konnte nicht gelesen werden: ",
@@ -1389,6 +1387,8 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "That photo is too big.":"Das Foto ist zu groß.",
 "KC can't read that photo. Try another one.":"KC kann das Foto nicht lesen. Versuch ein anderes.",
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"Der private Modus ist an, deshalb verlässt dein Foto dieses Handy nie. Schalte ihn in den Einstellungen aus, um das zu nutzen.",
-"Give your agent a name first.":"Gib deinem Agenten zuerst einen Namen."
+"Give your agent a name first.":"Gib deinem Agenten zuerst einen Namen.",
+"Project deleted. Its chats are still in your chat list.":"Projekt gelöscht. Seine Chats sind weiter in deiner Chatliste.",
+"Deleting a project keeps its chats. You find them in your chat list.":"Beim Löschen eines Projekts bleiben seine Chats erhalten. Du findest sie in deiner Chatliste."
 };
 if(window.kcI18n)kcI18n.ready("de");

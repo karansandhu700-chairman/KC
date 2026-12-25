@@ -373,7 +373,6 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Pro can't be bought inside the app yet. Everything on the free plan works here.":"Pro belum bisa dibeli di dalam aplikasi. Semua fitur paket gratis berfungsi di sini.",
 "Create a free account":"Buat akun gratis",
 "Agent deleted":"Agen dihapus",
-"Project deleted. Its chats moved to Unfiled.":"Proyek dihapus. Obrolannya dipindah ke Tanpa folder.",
 "Scheduled task deleted":"Tugas terjadwal dihapus",
 "App removed from KC":"Aplikasi dihapus dari KC",
 "Save {1}":"Hemat {1}",
@@ -1130,7 +1129,6 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Text, Markdown, CSV, PDF or Word. Chats in this project read them.":"Teks, Markdown, CSV, PDF, atau Word. Obrolan di proyek ini membacanya.",
 "No chats yet":"Belum ada obrolan",
 "Delete project":"Hapus proyek",
-"Deleting a project keeps its chats; they move to Unfiled.":"Menghapus proyek tidak menghapus obrolannya; semuanya pindah ke “Tanpa proyek”.",
 "A project can hold up to 20 files.":"Satu proyek bisa memuat hingga 20 file.",
 "No readable text in ":"Tidak ada teks terbaca di ",
 "Couldn't read ":"Tidak bisa membaca ",
@@ -1389,6 +1387,8 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "That photo is too big.":"Foto itu terlalu besar.",
 "KC can't read that photo. Try another one.":"KC tidak bisa membaca foto itu. Coba foto lain.",
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"Mode pribadi aktif, jadi fotomu tidak pernah keluar dari ponsel ini. Matikan di Pengaturan untuk memakai ini.",
-"Give your agent a name first.":"Beri nama agen Anda dulu."
+"Give your agent a name first.":"Beri nama agen Anda dulu.",
+"Project deleted. Its chats are still in your chat list.":"Proyek dihapus. Obrolannya tetap ada di daftar obrolanmu.",
+"Deleting a project keeps its chats. You find them in your chat list.":"Menghapus proyek tidak menghapus obrolannya. Kamu menemukannya di daftar obrolan."
 };
 if(window.kcI18n)kcI18n.ready("id");

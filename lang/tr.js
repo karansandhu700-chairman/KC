@@ -373,7 +373,6 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Pro can't be bought inside the app yet. Everything on the free plan works here.":"Pro henüz uygulama içinden satın alınamıyor. Ücretsiz plandaki her şey burada çalışır.",
 "Create a free account":"Ücretsiz hesap oluştur",
 "Agent deleted":"Ajan silindi",
-"Project deleted. Its chats moved to Unfiled.":"Proje silindi. Sohbetleri Klasörsüz'e taşındı.",
 "Scheduled task deleted":"Zamanlanmış görev silindi",
 "App removed from KC":"Uygulama KC'den kaldırıldı",
 "Save {1}":"{1} tasarruf",
@@ -1130,7 +1129,6 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Text, Markdown, CSV, PDF or Word. Chats in this project read them.":"Metin, Markdown, CSV, PDF veya Word. Bu projedeki sohbetler bunları okur.",
 "No chats yet":"Henüz sohbet yok",
 "Delete project":"Projeyi sil",
-"Deleting a project keeps its chats; they move to Unfiled.":"Proje silinince sohbetleri kalır; “Projesiz” bölümüne taşınır.",
 "A project can hold up to 20 files.":"Bir projede en fazla 20 dosya olabilir.",
 "No readable text in ":"Okunabilir metin yok: ",
 "Couldn't read ":"Okunamadı: ",
@@ -1389,6 +1387,8 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "That photo is too big.":"Bu fotoğraf çok büyük.",
 "KC can't read that photo. Try another one.":"KC bu fotoğrafı okuyamıyor. Başka birini dene.",
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"Gizli mod açık, bu yüzden fotoğrafın bu telefondan çıkmaz. Bunu kullanmak için Ayarlar'dan kapat.",
-"Give your agent a name first.":"Önce ajanınıza bir ad verin."
+"Give your agent a name first.":"Önce ajanınıza bir ad verin.",
+"Project deleted. Its chats are still in your chat list.":"Proje silindi. Sohbetleri hâlâ sohbet listende.",
+"Deleting a project keeps its chats. You find them in your chat list.":"Bir projeyi silmek sohbetlerini silmez. Onları sohbet listende bulursun."
 };
 if(window.kcI18n)kcI18n.ready("tr");

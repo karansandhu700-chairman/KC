@@ -373,7 +373,6 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "Pro can't be bought inside the app yet. Everything on the free plan works here.":"Ainda não é possível comprar o Pro dentro do app. Tudo do plano gratuito funciona aqui.",
 "Create a free account":"Criar uma conta grátis",
 "Agent deleted":"Agente apagado",
-"Project deleted. Its chats moved to Unfiled.":"Projeto apagado. As conversas foram para Sem pasta.",
 "Scheduled task deleted":"Tarefa agendada apagada",
 "App removed from KC":"App removido do KC",
 "Save {1}":"Economize {1}",
@@ -1130,7 +1129,6 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "Text, Markdown, CSV, PDF or Word. Chats in this project read them.":"Texto, Markdown, CSV, PDF ou Word. As conversas deste projeto leem esses arquivos.",
 "No chats yet":"Nenhuma conversa ainda",
 "Delete project":"Excluir projeto",
-"Deleting a project keeps its chats; they move to Unfiled.":"Excluir um projeto mantém as conversas; elas vão para “Sem projeto”.",
 "A project can hold up to 20 files.":"Um projeto pode ter até 20 arquivos.",
 "No readable text in ":"Nenhum texto legível em ",
 "Couldn't read ":"Não foi possível ler ",
@@ -1389,6 +1387,8 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "That photo is too big.":"Essa foto é grande demais.",
 "KC can't read that photo. Try another one.":"O KC não consegue ler essa foto. Tente outra.",
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"O modo privado está ligado, então sua foto nunca sai deste telefone. Desligue-o nos Ajustes para usar isto.",
-"Give your agent a name first.":"Primeiro dê um nome ao seu agente."
+"Give your agent a name first.":"Primeiro dê um nome ao seu agente.",
+"Project deleted. Its chats are still in your chat list.":"Projeto excluído. Os chats dele continuam na sua lista de chats.",
+"Deleting a project keeps its chats. You find them in your chat list.":"Excluir um projeto mantém os chats. Você os encontra na sua lista de chats."
 };
 if(window.kcI18n)kcI18n.ready("pt");

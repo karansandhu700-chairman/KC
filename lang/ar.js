@@ -511,7 +511,6 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Pro can't be bought inside the app yet. Everything on the free plan works here.":"لا يمكن شراء Pro داخل التطبيق بعد. كل ميزات الخطة المجانية تعمل هنا.",
 "Create a free account":"أنشئ حسابًا مجانيًا",
 "Agent deleted":"تم حذف الوكيل",
-"Project deleted. Its chats moved to Unfiled.":"تم حذف المشروع. نُقلت محادثاته إلى غير المصنّف.",
 "Scheduled task deleted":"تم حذف المهمة المجدولة",
 "App removed from KC":"تمت إزالة التطبيق من KC",
 "Save {1}":"وفّر {1}",
@@ -1196,7 +1195,6 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Text, Markdown, CSV, PDF or Word. Chats in this project read them.":"نص أو Markdown أو CSV أو PDF أو Word. تقرؤها محادثات هذا المشروع.",
 "No chats yet":"لا توجد محادثات بعد",
 "Delete project":"حذف المشروع",
-"Deleting a project keeps its chats; they move to Unfiled.":"حذف المشروع يُبقي محادثاته؛ وتنتقل إلى «بدون مشروع».",
 "A project can hold up to 20 files.":"يتسع المشروع لما يصل إلى 20 ملفًا.",
 "No readable text in ":"لا يوجد نص مقروء في ",
 "Couldn't read ":"تعذرت قراءة ",
@@ -1454,6 +1452,8 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "That photo is too big.":"هذه الصورة كبيرة جدًا.",
 "KC can't read that photo. Try another one.":"لا يستطيع KC قراءة هذه الصورة. جرّب صورة أخرى.",
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"الوضع الخاص مفعّل، لذلك لا تغادر صورتك هذا الهاتف أبدًا. أوقفه من الإعدادات لاستخدام هذا.",
-"Give your agent a name first.":"أعطِ وكيلك اسمًا أولًا."
+"Give your agent a name first.":"أعطِ وكيلك اسمًا أولًا.",
+"Project deleted. Its chats are still in your chat list.":"تم حذف المشروع. ما زالت محادثاته في قائمة محادثاتك.",
+"Deleting a project keeps its chats. You find them in your chat list.":"حذف المشروع لا يحذف محادثاته. تجدها في قائمة محادثاتك."
 };
 if(window.kcI18n)kcI18n.ready("ar");

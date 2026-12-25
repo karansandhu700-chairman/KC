@@ -485,7 +485,6 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "Pro can't be bought inside the app yet. Everything on the free plan works here.":"Pro अभी ऐप के अंदर नहीं खरीदा जा सकता। मुफ़्त प्लान की हर सुविधा यहाँ काम करती है।",
 "Create a free account":"मुफ़्त खाता बनाएँ",
 "Agent deleted":"एजेंट हटाया गया",
-"Project deleted. Its chats moved to Unfiled.":"प्रोजेक्ट हटाया गया। इसकी चैट बिना फ़ोल्डर में चली गईं।",
 "Scheduled task deleted":"शेड्यूल किया गया काम हटाया गया",
 "App removed from KC":"ऐप KC से हटाया गया",
 "Save {1}":"{1} की बचत",
@@ -1175,7 +1174,6 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "Text, Markdown, CSV, PDF or Word. Chats in this project read them.":"टेक्स्ट, Markdown, CSV, PDF या Word। इस प्रोजेक्ट की चैट इन्हें पढ़ती हैं।",
 "No chats yet":"अभी कोई चैट नहीं",
 "Delete project":"प्रोजेक्ट हटाएँ",
-"Deleting a project keeps its chats; they move to Unfiled.":"प्रोजेक्ट हटाने पर उसकी चैट रहती हैं; वे “बिना प्रोजेक्ट” में चली जाती हैं।",
 "A project can hold up to 20 files.":"एक प्रोजेक्ट में 20 तक फ़ाइलें हो सकती हैं।",
 "No readable text in ":"पढ़ने लायक टेक्स्ट नहीं मिला: ",
 "Couldn't read ":"पढ़ा नहीं जा सका: ",
@@ -1433,6 +1431,8 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "That photo is too big.":"यह फ़ोटो बहुत बड़ी है।",
 "KC can't read that photo. Try another one.":"KC यह फ़ोटो पढ़ नहीं सकता। कोई दूसरी आज़माएँ।",
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"प्राइवेट मोड चालू है, इसलिए आपकी फ़ोटो इस फ़ोन से बाहर नहीं जाती। इसे इस्तेमाल करने के लिए सेटिंग्स में बंद करें।",
-"Give your agent a name first.":"पहले अपने एजेंट को एक नाम दें।"
+"Give your agent a name first.":"पहले अपने एजेंट को एक नाम दें।",
+"Project deleted. Its chats are still in your chat list.":"प्रोजेक्ट हटा दिया गया। इसकी चैट अब भी आपकी चैट सूची में हैं।",
+"Deleting a project keeps its chats. You find them in your chat list.":"प्रोजेक्ट हटाने पर उसकी चैट बनी रहती हैं। वे आपकी चैट सूची में मिलेंगी।"
 };
 if(window.kcI18n)kcI18n.ready("hi");

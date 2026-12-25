@@ -94,7 +94,8 @@ html:root body .kd-card > span{display:block;font-size:14px;font-weight:500;line
 .kd-card > .kd-pic img{max-width:100%;object-fit:contain;object-position:100% 100%}
 html[dir=rtl] .kd-card > .kd-pic img{object-position:0 100%}
 html[dir=rtl] .kd-card > .kd-pic{right:auto;left:2px}
-html:lang(de) .kd-card > *{hyphens:auto}
+/* long words of any language get a hyphen (where the browser knows the language); short words are never split */
+html:not(:lang(en)) .kd-card > *{hyphens:auto;hyphenate-limit-chars:11 4 4}
 /* Korean breaks lines between words, never inside one */
 html:lang(ko) body{word-break:keep-all;overflow-wrap:anywhere}
 html:root body button.kd-card{cursor:pointer}
@@ -109,6 +110,11 @@ html:root body :is(.kd-tile[data-kcq=file],.kc-starters .kd-card:first-of-type){
 html[dir=rtl]:root body :is(.kd-tile[data-kcq=file],.kc-starters .kd-card:first-of-type){padding:16px 16px 16px 196px!important}
 :is(.kd-tile[data-kcq=file],.kc-starters .kd-card:first-of-type) > .kd-pic{right:4px;bottom:-8px;height:132px}
 html[dir=rtl] :is(.kd-tile[data-kcq=file],.kc-starters .kd-card:first-of-type) > .kd-pic{right:auto;left:4px}
+html:root body #agent .kc-starters .kd-card:first-of-type{padding-inline-end:122px!important}
+.kc-starters .kd-card:first-of-type > .kd-pic{height:112px}
+html:root body .kc-starters .kd-card > span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+/* the hint in an empty message box stays on one line */
+:is(#input,#aHIn,#aIn)::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html:root body .kd-home .kd-tile:not([data-kcq=file]){padding:13px 14px 74px!important;min-height:132px!important}
 .kd-home .kd-tile:not([data-kcq=file]) > .kd-pic{height:84px}
 .kd-home .kd-tile[data-kcq=image] > .kd-pic{height:76px}
@@ -394,6 +400,7 @@ html:root body #agent .ahempty{text-align:start}
 #agent .ahempty .kc-starters>p{font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--kd-soft)!important}
 html:root body #agent .apill{border-radius:20px!important;background:var(--kd-plate)!important;border:1px solid var(--kd-line)!important;box-shadow:none!important}
 html:root body #agent .apill:focus-within{border-color:var(--kd-rule)!important;box-shadow:none!important}
+@media (max-width:340px){html:root body #agent .apill{width:calc(100% - 12px);padding:4px;gap:0}html:root body #agent .apill textarea{padding-inline:2px!important}}
 
 /* ---------- one header, one column, for every page ---------- */
 html:root body :is(.sheet .card > .hd,#kcTasks .ph,#kcProj .ph,#kcApps .ph,.kd-top){display:flex;align-items:center;gap:4px;min-height:60px;box-sizing:border-box;padding:8px 8px 8px 20px;border:0!important;background:none}

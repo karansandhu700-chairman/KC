@@ -373,7 +373,6 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Pro can't be bought inside the app yet. Everything on the free plan works here.":"Pro пока нельзя купить в приложении. Всё из бесплатного плана здесь работает.",
 "Create a free account":"Создать бесплатный аккаунт",
 "Agent deleted":"Агент удалён",
-"Project deleted. Its chats moved to Unfiled.":"Проект удалён. Его чаты перенесены в «Без проекта».",
 "Scheduled task deleted":"Запланированная задача удалена",
 "App removed from KC":"Приложение удалено из KC",
 "Save {1}":"Экономия {1}",
@@ -1130,7 +1129,6 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Text, Markdown, CSV, PDF or Word. Chats in this project read them.":"Текст, Markdown, CSV, PDF или Word. Чаты этого проекта их читают.",
 "No chats yet":"Чатов пока нет",
 "Delete project":"Удалить проект",
-"Deleting a project keeps its chats; they move to Unfiled.":"При удалении проекта его чаты сохраняются: они перейдут в «Без проекта».",
 "A project can hold up to 20 files.":"В проекте может быть до 20 файлов.",
 "No readable text in ":"Нет читаемого текста в файле ",
 "Couldn't read ":"Не удалось прочитать ",
@@ -1389,6 +1387,8 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "That photo is too big.":"Это фото слишком большое.",
 "KC can't read that photo. Try another one.":"KC не может прочитать это фото. Попробуй другое.",
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"Включён приватный режим, поэтому твоё фото не покидает этот телефон. Выключи его в настройках, чтобы пользоваться этим.",
-"Give your agent a name first.":"Сначала дайте агенту имя."
+"Give your agent a name first.":"Сначала дайте агенту имя.",
+"Project deleted. Its chats are still in your chat list.":"Проект удалён. Его чаты остались в списке чатов.",
+"Deleting a project keeps its chats. You find them in your chat list.":"При удалении проекта чаты сохраняются. Они есть в списке чатов."
 };
 if(window.kcI18n)kcI18n.ready("ru");

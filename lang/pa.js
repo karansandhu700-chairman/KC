@@ -347,7 +347,6 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Pro can't be bought inside the app yet. Everything on the free plan works here.":"Pro ਹਾਲੇ ਐਪ ਦੇ ਅੰਦਰ ਨਹੀਂ ਖ਼ਰੀਦਿਆ ਜਾ ਸਕਦਾ। ਮੁਫ਼ਤ ਪਲਾਨ ਦੀ ਹਰ ਚੀਜ਼ ਇੱਥੇ ਕੰਮ ਕਰਦੀ ਹੈ।",
 "Create a free account":"ਮੁਫ਼ਤ ਖਾਤਾ ਬਣਾਓ",
 "Agent deleted":"ਏਜੰਟ ਮਿਟਾਇਆ ਗਿਆ",
-"Project deleted. Its chats moved to Unfiled.":"ਪ੍ਰੋਜੈਕਟ ਮਿਟਾਇਆ ਗਿਆ। ਇਸ ਦੀਆਂ ਚੈਟਾਂ ਬਿਨਾਂ ਫੋਲਡਰ ਵਿੱਚ ਚਲੀਆਂ ਗਈਆਂ।",
 "Scheduled task deleted":"ਤਹਿ ਕੀਤਾ ਕੰਮ ਮਿਟਾਇਆ ਗਿਆ",
 "App removed from KC":"ਐਪ KC ਤੋਂ ਹਟਾਈ ਗਈ",
 "Save {1}":"{1} ਦੀ ਬਚਤ",
@@ -1104,7 +1103,6 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Text, Markdown, CSV, PDF or Word. Chats in this project read them.":"ਟੈਕਸਟ, Markdown, CSV, PDF ਜਾਂ Word। ਇਸ ਪ੍ਰੋਜੈਕਟ ਦੀਆਂ ਚੈਟਾਂ ਇਹਨਾਂ ਨੂੰ ਪੜ੍ਹਦੀਆਂ ਹਨ।",
 "No chats yet":"ਅਜੇ ਕੋਈ ਚੈਟ ਨਹੀਂ",
 "Delete project":"ਪ੍ਰੋਜੈਕਟ ਮਿਟਾਓ",
-"Deleting a project keeps its chats; they move to Unfiled.":"ਪ੍ਰੋਜੈਕਟ ਮਿਟਾਉਣ ਉੱਤੇ ਉਸਦੀਆਂ ਚੈਟਾਂ ਰਹਿੰਦੀਆਂ ਹਨ; ਉਹ “ਬਿਨਾਂ ਪ੍ਰੋਜੈਕਟ” ਵਿੱਚ ਚਲੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।",
 "A project can hold up to 20 files.":"ਇੱਕ ਪ੍ਰੋਜੈਕਟ ਵਿੱਚ 20 ਤੱਕ ਫ਼ਾਈਲਾਂ ਹੋ ਸਕਦੀਆਂ ਹਨ।",
 "No readable text in ":"ਪੜ੍ਹਨ ਯੋਗ ਟੈਕਸਟ ਨਹੀਂ ਮਿਲਿਆ: ",
 "Couldn't read ":"ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ: ",
@@ -1363,6 +1361,8 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "That photo is too big.":"ਇਹ ਫੋਟੋ ਬਹੁਤ ਵੱਡੀ ਹੈ।",
 "KC can't read that photo. Try another one.":"KC ਇਹ ਫੋਟੋ ਨਹੀਂ ਪੜ੍ਹ ਸਕਦਾ। ਕੋਈ ਹੋਰ ਵਰਤੋ।",
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"ਪ੍ਰਾਈਵੇਟ ਮੋਡ ਚਾਲੂ ਹੈ, ਇਸ ਲਈ ਤੁਹਾਡੀ ਫੋਟੋ ਇਸ ਫ਼ੋਨ ਤੋਂ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀ। ਇਹ ਵਰਤਣ ਲਈ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸਨੂੰ ਬੰਦ ਕਰੋ।",
-"Give your agent a name first.":"ਪਹਿਲਾਂ ਆਪਣੇ ਏਜੰਟ ਨੂੰ ਨਾਮ ਦਿਓ।"
+"Give your agent a name first.":"ਪਹਿਲਾਂ ਆਪਣੇ ਏਜੰਟ ਨੂੰ ਨਾਮ ਦਿਓ।",
+"Project deleted. Its chats are still in your chat list.":"ਪ੍ਰੋਜੈਕਟ ਹਟਾ ਦਿੱਤਾ ਗਿਆ। ਇਸ ਦੀਆਂ ਚੈਟਾਂ ਹਾਲੇ ਵੀ ਤੁਹਾਡੀ ਚੈਟ ਸੂਚੀ ਵਿੱਚ ਹਨ।",
+"Deleting a project keeps its chats. You find them in your chat list.":"ਪ੍ਰੋਜੈਕਟ ਹਟਾਉਣ ਨਾਲ ਇਸ ਦੀਆਂ ਚੈਟਾਂ ਨਹੀਂ ਮਿਟਦੀਆਂ। ਉਹ ਤੁਹਾਡੀ ਚੈਟ ਸੂਚੀ ਵਿੱਚ ਮਿਲਣਗੀਆਂ।"
 };
 if(window.kcI18n)kcI18n.ready("pa");

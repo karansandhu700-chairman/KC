@@ -373,7 +373,6 @@ window.kcLang=window.kcLang||{};kcLang.fr={
 "Pro can't be bought inside the app yet. Everything on the free plan works here.":"Pro ne peut pas encore être acheté dans l'app. Tout le forfait gratuit fonctionne ici.",
 "Create a free account":"Créer un compte gratuit",
 "Agent deleted":"Agent supprimé",
-"Project deleted. Its chats moved to Unfiled.":"Projet supprimé. Ses discussions sont passées dans Non classé.",
 "Scheduled task deleted":"Tâche planifiée supprimée",
 "App removed from KC":"Application retirée de KC",
 "Save {1}":"Économisez {1}",
@@ -1130,7 +1129,6 @@ window.kcLang=window.kcLang||{};kcLang.fr={
 "Text, Markdown, CSV, PDF or Word. Chats in this project read them.":"Texte, Markdown, CSV, PDF ou Word. Les discussions de ce projet les lisent.",
 "No chats yet":"Aucune discussion",
 "Delete project":"Supprimer le projet",
-"Deleting a project keeps its chats; they move to Unfiled.":"Supprimer un projet conserve ses discussions ; elles passent dans « Sans projet ».",
 "A project can hold up to 20 files.":"Un projet peut contenir jusqu'à 20 fichiers.",
 "No readable text in ":"Aucun texte lisible dans ",
 "Couldn't read ":"Impossible de lire ",
@@ -1389,6 +1387,8 @@ window.kcLang=window.kcLang||{};kcLang.fr={
 "That photo is too big.":"Cette photo est trop grande.",
 "KC can't read that photo. Try another one.":"KC n'arrive pas à lire cette photo. Essaie-en une autre.",
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"Le mode privé est activé, donc ta photo ne quitte jamais ce téléphone. Désactive-le dans les Réglages pour utiliser ceci.",
-"Give your agent a name first.":"Donnez d'abord un nom à votre agent."
+"Give your agent a name first.":"Donnez d'abord un nom à votre agent.",
+"Project deleted. Its chats are still in your chat list.":"Projet supprimé. Ses discussions restent dans ta liste.",
+"Deleting a project keeps its chats. You find them in your chat list.":"Supprimer un projet garde ses discussions. Tu les retrouves dans ta liste."
 };
 if(window.kcI18n)kcI18n.ready("fr");

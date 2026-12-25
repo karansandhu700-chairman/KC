@@ -373,7 +373,6 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Pro can't be bought inside the app yet. Everything on the free plan works here.":"Pro はまだアプリ内で購入できません。無料プランの機能はすべてここで使えます。",
 "Create a free account":"無料アカウントを作成",
 "Agent deleted":"エージェントを削除しました",
-"Project deleted. Its chats moved to Unfiled.":"プロジェクトを削除しました。チャットは未分類に移動しました。",
 "Scheduled task deleted":"予定タスクを削除しました",
 "App removed from KC":"KC からアプリを削除しました",
 "Save {1}":"{1} お得",
@@ -1130,7 +1129,6 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Text, Markdown, CSV, PDF or Word. Chats in this project read them.":"テキスト、Markdown、CSV、PDF、Word。このプロジェクトのチャットが読みます。",
 "No chats yet":"チャットはまだありません",
 "Delete project":"プロジェクトを削除",
-"Deleting a project keeps its chats; they move to Unfiled.":"プロジェクトを削除してもチャットは残り、「未整理」に移動します。",
 "A project can hold up to 20 files.":"1つのプロジェクトに入れられるファイルは20件までです。",
 "No readable text in ":"読み取れる文字がありません： ",
 "Couldn't read ":"読み取れませんでした： ",
@@ -1389,6 +1387,8 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "That photo is too big.":"その写真は大きすぎます。",
 "KC can't read that photo. Try another one.":"KCはその写真を読めません。別の写真をお試しください。",
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"プライベートモードがオンなので、写真はこのスマホから出ません。使うには設定でオフにしてください。",
-"Give your agent a name first.":"先にエージェントに名前を付けてください。"
+"Give your agent a name first.":"先にエージェントに名前を付けてください。",
+"Project deleted. Its chats are still in your chat list.":"プロジェクトを削除しました。チャットはチャット一覧に残っています。",
+"Deleting a project keeps its chats. You find them in your chat list.":"プロジェクトを削除してもチャットは残ります。チャット一覧にあります。"
 };
 if(window.kcI18n)kcI18n.ready("ja");

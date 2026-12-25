@@ -373,7 +373,6 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Pro can't be bought inside the app yet. Everything on the free plan works here.":"暂时无法在应用内购买 Pro。免费方案的所有功能都可在这里使用。",
 "Create a free account":"创建免费账户",
 "Agent deleted":"已删除智能体",
-"Project deleted. Its chats moved to Unfiled.":"已删除项目。其聊天已移至未归类。",
 "Scheduled task deleted":"已删除定时任务",
 "App removed from KC":"已从 KC 移除应用",
 "Save {1}":"省 {1}",
@@ -1130,7 +1129,6 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Text, Markdown, CSV, PDF or Word. Chats in this project read them.":"文本、Markdown、CSV、PDF 或 Word。此项目中的聊天会读取它们。",
 "No chats yet":"还没有聊天",
 "Delete project":"删除项目",
-"Deleting a project keeps its chats; they move to Unfiled.":"删除项目会保留其中的聊天，它们会移到“未归类”。",
 "A project can hold up to 20 files.":"一个项目最多可放 20 个文件。",
 "No readable text in ":"没有可读的文字：",
 "Couldn't read ":"无法读取：",
@@ -1389,6 +1387,8 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "That photo is too big.":"这张照片太大了。",
 "KC can't read that photo. Try another one.":"KC 读不了这张照片。请换一张。",
 "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.":"隐私模式已开启，所以你的照片不会离开这部手机。要使用此功能，请在设置中关闭它。",
-"Give your agent a name first.":"请先给你的智能体起个名字。"
+"Give your agent a name first.":"请先给你的智能体起个名字。",
+"Project deleted. Its chats are still in your chat list.":"项目已删除。其中的对话仍在你的对话列表中。",
+"Deleting a project keeps its chats. You find them in your chat list.":"删除项目不会删除其中的对话。你可以在对话列表中找到它们。"
 };
 if(window.kcI18n)kcI18n.ready("zh");
