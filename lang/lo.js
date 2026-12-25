@@ -203,6 +203,21 @@ window.kcLang=window.kcLang||{};kcLang.lo={
 "Search languages":"ຄົ້ນຫາພາສາ",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"ຄອມພິວເຕີແປຂໍ້ຄວາມເຫຼົ່ານີ້ເປັນສ່ວນໃຫຍ່. ຖ້າມີຄຳໃດຜິດ, ກະລຸນາບອກພວກເຮົາ.",
 "Report a wrong word":"ລາຍງານຄຳທີ່ຜິດ",
-"Tap Share, then Add to Home Screen":"ແຕະ Share ແລ້ວແຕະ Add to Home Screen"
+"Tap Share, then Add to Home Screen":"ແຕະ Share ແລ້ວແຕະ Add to Home Screen",
+"Create your KC account":"ສ້າງບັນຊີ KC ຂອງທ່ານ",
+"Create account":"ສ້າງບັນຊີ",
+"Ask in any language. Get the finished file.":"ຖາມເປັນພາສາໃດກໍໄດ້. ໄດ້ຮັບໄຟລ໌ທີ່ສຳເລັດແລ້ວ.",
+"Free. No card needed.":"ຟຣີ. ບໍ່ຕ້ອງໃຊ້ບັດ.",
+"Make a password (8+ characters)":"ຕັ້ງລະຫັດຜ່ານ (8 ຕົວອັກສອນຂຶ້ນໄປ)",
+"Already have an account? Sign in":"ມີບັນຊີແລ້ວບໍ? ເຂົ້າສູ່ລະບົບ",
+"Your messages go to an AI company so it can write the answer.":"ຂໍ້ຄວາມຂອງທ່ານຈະຖືກສົ່ງໄປຫາບໍລິສັດ AI ເພື່ອໃຫ້ມັນຂຽນຄຳຕອບ.",
+"Free models can make mistakes. Check important answers.":"ໂມເດວຟຣີອາດຜິດພາດໄດ້. ກວດຄຳຕອບທີ່ສຳຄັນ.",
+"Using KC without an account. Sign in any time in the menu.":"ທ່ານກຳລັງໃຊ້ KC ໂດຍບໍ່ມີບັນຊີ. ເຂົ້າສູ່ລະບົບໄດ້ທຸກເວລາໃນເມນູ.",
+"Build, code and run AI agents on your phone":"ສ້າງ, ຂຽນໂຄ້ດ ແລະ ໃຊ້ຕົວແທນ AI ໃນໂທລະສັບຂອງທ່ານ",
+"Free Pro trial, days left: {1}":"ທົດລອງໃຊ້ Pro ຟຣີ, ຍັງເຫຼືອ (ມື້): {1}",
+"Everything in Pro is on. After the trial KC stays free, with daily limits.":"ທຸກຢ່າງໃນ Pro ເປີດໃຊ້ແລ້ວ. ຫຼັງຈາກທົດລອງ KC ຍັງຟຣີ, ແຕ່ມີຂີດຈຳກັດຕໍ່ມື້.",
+"Save {1}":"ປະຢັດ {1}",
+"year":"ປີ",
+"{1}/day":"{1}/ມື້"
 };
 if(window.kcI18n)kcI18n.ready("lo");

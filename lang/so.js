@@ -203,6 +203,21 @@ window.kcLang=window.kcLang||{};kcLang.so={
 "Search languages":"Raadi luqad",
 "A computer translated most of these texts. If a word is wrong, please tell us.":"Kombiyuutar ayaa turjumay inta badan qoraalladan. Haddii eray khaldan yahay, fadlan noo sheeg.",
 "Report a wrong word":"Ka warbixi eray khaldan",
-"Tap Share, then Add to Home Screen":"Taabo Share, kadibna taabo Add to Home Screen"
+"Tap Share, then Add to Home Screen":"Taabo Share, kadibna taabo Add to Home Screen",
+"Create your KC account":"Samee akoonkaaga KC",
+"Create account":"Samee akoon",
+"Ask in any language. Get the finished file.":"Weydii luqad kasta. Hel fayl dhammaystiran.",
+"Free. No card needed.":"Bilaash. Kaar looma baahna.",
+"Make a password (8+ characters)":"Samee fure sir ah (8 xaraf ama ka badan)",
+"Already have an account? Sign in":"Hore ma u lahayd akoon? Gal",
+"Your messages go to an AI company so it can write the answer.":"Fariimahaagu waxay tagaan shirkad AI ah si ay jawaabta u qorto.",
+"Free models can make mistakes. Check important answers.":"Moodooyinka bilaashka ahi way khaldami karaan. Hubi jawaabaha muhiimka ah.",
+"Using KC without an account. Sign in any time in the menu.":"Waxaad KC u isticmaalaysaa akoon la'aan. Mar kasta waxaad ka geli kartaa menu-ga.",
+"Build, code and run AI agents on your phone":"Dhis, koodh qor oo ku shaqee wakiillada AI taleefankaaga",
+"Free Pro trial, days left: {1}":"Tijaabada Pro ee bilaashka ah, maalmaha haray: {1}",
+"Everything in Pro is on. After the trial KC stays free, with daily limits.":"Wax kasta oo Pro ku jira waa furan yihiin. Tijaabada ka dib KC waa bilaash, xad maalinle ah ayaase jira.",
+"Save {1}":"Badbaadi {1}",
+"year":"sannad",
+"{1}/day":"{1}/maalin"
 };
 if(window.kcI18n)kcI18n.ready("so");
