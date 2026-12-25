@@ -6,7 +6,8 @@
  },
  "fa": {
   "{1}/day": "روزی {1}",
-  "Save {1}": "صرفه‌جویی {1}"
+  "Save {1}": "صرفه‌جویی {1}",
+  "Never write a password, a PIN or a bank code on a form. Check who sent it.": "هرگز رمز عبور، پین یا کد بانکی را در فرم ننویسید. بررسی کنید چه کسی آن را فرستاده است."
  },
  "vi": {
   "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -64,26 +65,37 @@
   "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
   "A report with sources": "ഉറവിടങ്ങൾ സഹിതം ഒരു റിപ്പോർട്ട്",
   "Save {1}": "{1} ലാഭം",
-  "Build, code and run AI agents on your phone": "ഫോണിൽ തന്നെ നിർമ്മിക്കൂ, കോഡ് എഴുതൂ, AI ഏജന്റുകൾ ഉപയോഗിക്കൂ"
+  "Build, code and run AI agents on your phone": "ഫോണിൽ തന്നെ നിർമ്മിക്കൂ, കോഡ് എഴുതൂ, AI ഏജന്റുകൾ ഉപയോഗിക്കൂ",
+  "Renews only when you pay again. Nothing is charged automatically.": "നിങ്ങൾ വീണ്ടും പണമടച്ചാൽ മാത്രമേ പുതുക്കൂ. ഒന്നും സ്വയമേവ ഈടാക്കില്ല."
  },
  "gu": {
   "KC's own model": "KCનું પોતાનું મોડેલ",
-  "Save {1}": "{1} ની બચત"
+  "Save {1}": "{1} ની બચત",
+  "Renews only when you pay again. Nothing is charged automatically.": "તમે ફરી ચુકવણી કરો ત્યારે જ રિન્યૂ થાય છે. કંઈ પણ આપોઆપ કપાતું નથી.",
+  "Your Pro ends today. Open Plans to renew.": "તમારું Pro આજે પૂરું થાય છે. રિન્યૂ કરવા પ્લાન ખોલો.",
+  "Videos aren't available in the private profile or local-only mode.": "પ્રાઇવેટ પ્રોફાઇલ અથવા ફક્ત-લોકલ મોડમાં વિડિયો ઉપલબ્ધ નથી.",
+  "Couldn't save: {1}": "સેવ ન થયું: {1}"
  },
  "it": {
   "Save {1}": "Risparmi {1}"
  },
  "pl": {
-  "Save {1}": "Oszczędzasz {1}"
+  "Save {1}": "Oszczędzasz {1}",
+  "KC is locked with your password": "KC jest zablokowane Twoim hasłem"
  },
  "nl": {
-  "Save {1}": "Bespaar {1}"
+  "Save {1}": "Bespaar {1}",
+  "Talk mode is off: KC didn't hear anyone speaking.": "Spreekmodus is uit: KC hoorde niemand praten.",
+  "One job uses 5 of your free messages.": "Eén taak gebruikt 5 van uw gratis berichten."
  },
  "te": {
   "Save {1}": "{1} ఆదా"
  },
  "hu": {
-  "Save {1}": "{1} megtakarítás"
+  "Save {1}": "{1} megtakarítás",
+  "Renews only when you pay again. Nothing is charged automatically.": "Csak akkor újul meg, ha újra fizetsz. Semmit sem vonunk le automatikusan.",
+  "Never write a password, a PIN or a bank code on a form. Check who sent it.": "Soha ne írj jelszót, PIN-kódot vagy banki kódot űrlapra. Nézd meg, ki küldte.",
+  "KC is locked with your password": "A KC a jelszavaddal van zárolva"
  },
  "el": {
   "Save {1}": "Κερδίζετε {1}"
@@ -107,63 +119,103 @@
   "Save {1}": "Ietaupi {1}"
  },
  "ca": {
-  "Save {1}": "Estalvies {1}"
+  "Save {1}": "Estalvies {1}",
+  "KC is locked with your password": "KC està bloquejat amb la vostra contrasenya"
  },
  "is": {
-  "Save {1}": "Sparaðu {1}"
+  "Save {1}": "Sparaðu {1}",
+  "Delete everything": "Eyða öllu",
+  "Your Pro ends today. Open Plans to renew.": "Pro-áskriftin þín rennur út í dag. Opnaðu Áskriftir til að endurnýja.",
+  "Never write a password, a PIN or a bank code on a form. Check who sent it.": "Skrifaðu aldrei lykilorð, PIN-númer eða bankakóða á eyðublað. Athugaðu hver sendi það.",
+  "Your Pro ends soon, days left: {1}. Open Plans to renew.": "Pro-áskriftin þín rennur bráðum út, dagar eftir: {1}. Opnaðu Áskriftir til að endurnýja.",
+  "Pro ends on {1}.": "Pro rennur út {1}.",
+  "Your Pro has ended.": "Pro-áskriftin þín er útrunnin.",
+  "Turning Pro on…": "Kveiki á Pro…",
+  "Pay again to keep it.": "Greiddu aftur til að halda henni.",
+  "Private mode is on, so your voice never leaves this phone. Turn it off in Settings to use voice.": "Einkahamur er á, svo röddin þín fer aldrei úr þessum síma. Slökktu á honum í stillingum til að nota rödd.",
+  "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.": "Einkahamur er á, svo myndin þín fer aldrei úr þessum síma. Slökktu á honum í stillingum til að nota þetta.",
+  "One job uses 5 of your free messages.": "Eitt verk notar 5 af ókeypis skilaboðunum þínum."
  },
  "uz": {
-  "Save {1}": "{1} tejaysiz"
+  "Save {1}": "{1} tejaysiz",
+  "Never write a password, a PIN or a bank code on a form. Check who sent it.": "Hech qachon shaklga parol, PIN-kod yoki bank kodini yozmang. Uni kim yuborganini tekshiring.",
+  "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.": "Maxfiy rejim yoqilgan, shuning uchun suratingiz bu telefondan hech qachon chiqmaydi. Foydalanish uchun uni Sozlamalarda o'chiring.",
+  "Your Pro ends today. Open Plans to renew.": "Pro muddatingiz bugun tugaydi. Uzaytirish uchun Rejalarni oching.",
+  "I couldn't open {1}: {2}": "{1} ochilmadi: {2}",
+  "Couldn't save: storage is full. Delete some old chats.": "Saqlab bo'lmadi: xotira to'la. Eski suhbatlarni o'chiring.",
+  "Renews only when you pay again. Nothing is charged automatically.": "Faqat qayta to'laganingizda uzayadi. Hech narsa avtomatik yechilmaydi."
  },
  "af": {
-  "Save {1}": "Spaar {1}"
+  "Save {1}": "Spaar {1}",
+  "Your Pro ends today. Open Plans to renew.": "Jou Pro eindig vandag. Open Planne om te hernu.",
+  "Pro ends on {1}.": "Pro eindig op {1}.",
+  "Pay again to keep it.": "Betaal weer om dit te behou.",
+  "Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.": "Pro sluit 'n topmodel op KC se rekening in, tot {1} antwoorde per dag. Daarna antwoord die gratis modelle verder.",
+  "Your Pro ends soon, days left: {1}. Open Plans to renew.": "Jou Pro eindig binnekort, dae oor: {1}. Open Planne om te hernu.",
+  "Your Pro has ended.": "Jou Pro is verby."
  },
  "mr": {
-  "Save {1}": "{1} बचत"
+  "Save {1}": "{1} बचत",
+  "Never write a password, a PIN or a bank code on a form. Check who sent it.": "फॉर्मवर पासवर्ड, पिन किंवा बँकेचा कोड कधीही लिहू नका. तो कोणी पाठवला आहे ते तपासा."
  },
  "he": {
   "Save {1}": "חיסכון של {1}"
  },
  "sl": {
-  "Save {1}": "Prihranek {1}"
+  "Save {1}": "Prihranek {1}",
+  "Card renews by itself each month. Cancel any time.": "Kartica se vsak mesec samodejno podaljša. Prekličete lahko kadar koli.",
+  "Never write a password, a PIN or a bank code on a form. Check who sent it.": "Na obrazec nikoli ne pišite gesla, kode PIN ali bančne kode. Preverite, kdo ga je poslal.",
+  "Pro ends on {1}.": "Pro se konča {1}."
  },
  "et": {
-  "Save {1}": "Säästad {1}"
+  "Save {1}": "Säästad {1}",
+  "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.": "Privaatrežiim on sees, seega teie foto ei lahku kunagi sellest telefonist. Selle kasutamiseks lülitage see seadetes välja."
  },
  "th": {
   "Save {1}": "ประหยัด {1}",
   "Free Pro trial, days left: {1}": "ทดลองใช้ Pro ฟรี เหลืออีก {1} วัน",
-  "Everything in Pro is on. After the trial KC stays free, with daily limits.": "ใช้ทุกอย่างใน Pro ได้แล้ว หลังหมดช่วงทดลอง KC ยังใช้ฟรี แต่มีจำนวนจำกัดต่อวัน"
+  "Everything in Pro is on. After the trial KC stays free, with daily limits.": "ใช้ทุกอย่างใน Pro ได้แล้ว หลังหมดช่วงทดลอง KC ยังใช้ฟรี แต่มีจำนวนจำกัดต่อวัน",
+  "KC is locked with your password": "KC ถูกล็อกด้วยรหัสผ่านของคุณ"
  },
  "ms": {
   "Save {1}": "Jimat {1}"
  },
  "ro": {
-  "Save {1}": "Economisești {1}"
+  "Save {1}": "Economisești {1}",
+  "KC is locked with your password": "KC este blocat cu parola dumneavoastră",
+  "One job uses 5 of your free messages.": "O sarcină folosește 5 dintre mesajele dumneavoastră gratuite."
  },
  "uk": {
-  "Save {1}": "Економія {1}"
+  "Save {1}": "Економія {1}",
+  "KC is locked with your password": "KC заблоковано вашим паролем"
  },
  "cs": {
   "Save {1}": "Ušetříte {1}",
   "Auto model": "Automatický model",
   "Tapping {1} does nothing.": "Klepnutí na {1} nic neudělá.",
   "Time": "Čas",
-  "Read": "Přečteno"
+  "Read": "Přečteno",
+  "Never write a password, a PIN or a bank code on a form. Check who sent it.": "Nikdy nepište heslo, PIN ani bankovní kód do formuláře. Zkontrolujte, kdo ho poslal."
  },
  "sk": {
   "Save {1}": "Ušetríte {1}",
   "Read": "Prečítané",
   "Time": "Čas",
   "Reasons": "Dôvody",
-  "That did not work. Try again.": "Nepodarilo sa to. Skúste to znova."
+  "That did not work. Try again.": "Nepodarilo sa to. Skúste to znova.",
+  "Never write a password, a PIN or a bank code on a form. Check who sent it.": "Nikdy nepíšte heslo, PIN ani bankový kód do formulára. Overte si, kto ho poslal.",
+  "One job uses 5 of your free messages.": "Jedna úloha využíva 5 z vašich bezplatných správ."
  },
  "fi": {
-  "Save {1}": "Säästät {1}"
+  "Save {1}": "Säästät {1}",
+  "Renews only when you pay again. Nothing is charged automatically.": "Uusiutuu vain, kun maksat uudelleen. Mitään ei veloiteta automaattisesti.",
+  "KC is locked with your password": "KC on lukittu salasanallasi",
+  "One job uses 5 of your free messages.": "Yksi työ käyttää 5 ilmaisista viesteistäsi."
  },
  "no": {
   "Save {1}": "Spar {1}",
-  "{1} days left": "{1} dager igjen"
+  "{1} days left": "{1} dager igjen",
+  "Private mode is on, so your photo never leaves this phone. Turn it off in Settings to use this.": "Privatmodus er på, så bildet ditt forlater aldri denne telefonen. Slå den av i innstillingene for å bruke dette."
  },
  "lt": {
   "Save {1}": "Sutaupote {1}"
@@ -179,7 +231,10 @@
  },
  "ne": {
   "Save {1}": "{1} बचत",
-  "Tap Share, then Add to Home Screen": "सेयर थिच्नुहोस्, त्यसपछि होम स्क्रिनमा थप्नुहोस्"
+  "Tap Share, then Add to Home Screen": "सेयर थिच्नुहोस्, त्यसपछि होम स्क्रिनमा थप्नुहोस्",
+  "Never write a password, a PIN or a bank code on a form. Check who sent it.": "फारममा पासवर्ड, पिन वा बैंकको कोड कहिल्यै नलेख्नुहोस्। यो कसले पठाएको हो जाँच गर्नुहोस्।",
+  "Renews only when you pay again. Nothing is charged automatically.": "तपाईंले फेरि भुक्तानी गर्दा मात्र नवीकरण हुन्छ। केही पनि स्वतः काटिँदैन।",
+  "KC couldn't reach a model to write the site just now. Send the request again in a minute.": "KC ले अहिले साइट लेख्न मोडेलसम्म पुग्न सकेन। एक मिनेटपछि फेरि पठाउनुहोस्।"
  },
  "si": {
   "Save {1}": "{1} ක ඉතිරියක්"
@@ -250,7 +305,11 @@
   "It asks for a code, a password or bank details": "Sizdən kod, parol və ya bank məlumatları istəyir",
   "Delete your KC account? This cannot be undone.": "KC hesabınız silinsin? Bunu geri qaytarmaq mümkün deyil.",
   "Tap Share, then Add to Home Screen": "“Paylaş” düyməsinə, sonra “Əsas ekrana əlavə et” seçiminə toxunun",
-  "Study mode": "Öyrənmə rejimi"
+  "Study mode": "Öyrənmə rejimi",
+  "Delete everything": "Hər şeyi sil",
+  "Renews only when you pay again. Nothing is charged automatically.": "Yalnız yenidən ödəyəndə yenilənir. Heç nə avtomatik tutulmur.",
+  "KC's voice is not switched on yet.": "KC-nin səsi hələ qoşulmayıb.",
+  "Pro ends on {1}.": "Pro bu tarixdə bitir: {1}."
  },
  "ka": {
   "Save {1}": "დაზოგავთ {1}"
@@ -260,7 +319,8 @@
  },
  "sq": {
   "Save {1}": "Kurseni {1}",
-  "Tap Share, then Add to Home Screen": "Prekni Ndaj, pastaj Shto në ekranin bazë"
+  "Tap Share, then Add to Home Screen": "Prekni Ndaj, pastaj Shto në ekranin bazë",
+  "Never write a password, a PIN or a bank code on a form. Check who sent it.": "Asnjëherë mos shkruani fjalëkalim, PIN ose kod bankar në një formular. Kontrolloni kush e ka dërguar."
  },
  "mk": {
   "Save {1}": "Заштеда {1}"
@@ -282,6 +342,8 @@
   "Run": "Executar",
   "Make a password (8+ characters)": "Crea un contrasinal (8 caracteres ou máis)",
   "Save new password": "Gardar o novo contrasinal",
-  "This browser can't use the phone's lock. Make a password instead.": "Este navegador non pode usar o bloqueo do teléfono. Crea un contrasinal no seu lugar."
+  "This browser can't use the phone's lock. Make a password instead.": "Este navegador non pode usar o bloqueo do teléfono. Crea un contrasinal no seu lugar.",
+  "KC is locked with your password": "KC está bloqueado co teu contrasinal",
+  "Never write a password, a PIN or a bank code on a form. Check who sent it.": "Nunca escriba un contrasinal, un PIN ou un código bancario nun formulario. Comprobe quen o enviou."
  }
 }

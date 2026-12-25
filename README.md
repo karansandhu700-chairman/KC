@@ -9,7 +9,7 @@ the provider directly. With your own key KC never sits in the middle and never
 adds a charge on top. Without a key, KC's free AI answers through KC's own
 server. The free plan has a daily limit, and KC Pro removes it.
 
-Live at <https://karansandhu700-chairman.github.io/KC/> — on iPhone, open
+Live at <https://kc-app.pages.dev/> — on iPhone, open
 it in Safari and use Share → Add to Home Screen.
 
 ## Why bring your own key
@@ -61,7 +61,7 @@ Indonesian, Turkish, Russian, Urdu, Bengali, Chinese and Japanese (Arabic and
 Urdu right to left). They follow the phone's language, or the language button
 on the home and welcome screens.
 
-KC in your language: [English](https://karansandhu700-chairman.github.io/KC/en/) · [العربية](https://karansandhu700-chairman.github.io/KC/ar/) · [Español](https://karansandhu700-chairman.github.io/KC/es/) · [हिन्दी](https://karansandhu700-chairman.github.io/KC/hi/) · [Français](https://karansandhu700-chairman.github.io/KC/fr/) · [Português](https://karansandhu700-chairman.github.io/KC/pt/) · [Deutsch](https://karansandhu700-chairman.github.io/KC/de/) · [Bahasa Indonesia](https://karansandhu700-chairman.github.io/KC/id/) · [Türkçe](https://karansandhu700-chairman.github.io/KC/tr/) · [Русский](https://karansandhu700-chairman.github.io/KC/ru/) · [اردو](https://karansandhu700-chairman.github.io/KC/ur/) · [বাংলা](https://karansandhu700-chairman.github.io/KC/bn/) · [中文](https://karansandhu700-chairman.github.io/KC/zh/) · [日本語](https://karansandhu700-chairman.github.io/KC/ja/) Voice typing listens in the chosen language,
+KC in your language: [English](https://kc-app.pages.dev/en/) · [العربية](https://kc-app.pages.dev/ar/) · [Español](https://kc-app.pages.dev/es/) · [हिन्दी](https://kc-app.pages.dev/hi/) · [Français](https://kc-app.pages.dev/fr/) · [Português](https://kc-app.pages.dev/pt/) · [Deutsch](https://kc-app.pages.dev/de/) · [Bahasa Indonesia](https://kc-app.pages.dev/id/) · [Türkçe](https://kc-app.pages.dev/tr/) · [Русский](https://kc-app.pages.dev/ru/) · [اردو](https://kc-app.pages.dev/ur/) · [বাংলা](https://kc-app.pages.dev/bn/) · [中文](https://kc-app.pages.dev/zh/) · [日本語](https://kc-app.pages.dev/ja/) Voice typing listens in the chosen language,
 and read-aloud picks a voice for the language of the text.
 Plans show prices in USD, EUR, GBP, INR or AED. Word files written in Arabic,
 Urdu, Persian or Hebrew run right to left.

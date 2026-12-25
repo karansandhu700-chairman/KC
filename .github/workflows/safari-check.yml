@@ -3,6 +3,7 @@ name: Safari engine check
 # Runs the plans, limits, sign-in and store-rule checks in WebKit, the engine of Safari and of the KC iPhone app.
 on:
   push:
+    branches: [main]
     paths: ["*.js", "*.html", "*.css", lang/**, legacy/**, .github/store-rules-check.cjs, .github/workflows/safari-check.yml]
   workflow_dispatch:
 

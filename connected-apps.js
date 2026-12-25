@@ -10,7 +10,7 @@
 (function(){
 "use strict";
 if(window.__kcApps) return; window.__kcApps=true;
-const tr=s=>{ try{ return window.kcI18n?window.kcI18n.t(s):s; }catch(_){ return s; } };
+const tr=(s,...a)=>{ try{ if(window.kcI18n) return window.kcI18n.t(s,...a); }catch(_){} return s.replace(/\{(\d)\}/g,(m,i)=>a[i-1]===undefined?m:a[i-1]); };
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const st=()=>(typeof S!=="undefined"&&S)?S:null;
 const list=()=>{ const s=st(); if(!s) return []; if(!Array.isArray(s.apps)) s.apps=[]; return s.apps; };
@@ -35,8 +35,8 @@ async function rpc(a,method,params,isNote){
   catch(e){ throw new Error(a.relay?tr("Couldn't reach it through your relay. Check the relay in Settings."):tr("Couldn't reach it. The server may not allow apps in a browser (CORS); turn on 'Use my relay'.")); }
   const sid=r.headers.get("mcp-session-id"); if(sid) a.session=sid;
   if(isNote) return null;
-  if(r.status===401||r.status===403) throw new Error(tr("The server refused the key (")+r.status+")");
-  if(!r.ok) throw new Error(tr("Server error ")+r.status);
+  if(r.status===401||r.status===403) throw new Error(tr("The server refused the key ({1}).",r.status));
+  if(!r.ok) throw new Error(tr("Server error {1}",r.status));
   const ct=r.headers.get("content-type")||""; const text=await r.text(); let msg=null;
   if(ct.includes("text/event-stream")){
     for(const line of text.split(/\r?\n/)){ if(!line.startsWith("data:")) continue; try{ const j=JSON.parse(line.slice(5).trim()); if(j&&(j.result||j.error)&&j.id===body.id){ msg=j; } else if(j&&(j.result||j.error)&&!msg) msg=j; }catch(_){} }
@@ -88,7 +88,7 @@ async function afterAnswer(c){
       if(!t){ m.content=m.content.replace(TAG_RE,"🔌 "+label+" — "+tr("that tool doesn't exist on this app.")); break; }
       if(!t.ro){
         const rows=Object.entries(args).slice(0,6).map(([k,v])=>[k,typeof v==="string"?v.slice(0,120):JSON.stringify(v).slice(0,120),""]);
-        const ok=typeof approve==="function"?await approve({tag:tr("Uses a connected app"),who:a.name,title:tr("Allow KC to run ")+tool+"?",rows}):confirm(tr("Allow KC to run ")+label+"?");
+        const ok=typeof approve==="function"?await approve({tag:tr("Uses a connected app"),who:a.name,title:tr("Allow KC to run {1}?",tool),rows}):confirm(tr("Allow KC to run {1}?",label));
         if(!ok){ m.content=m.content.replace(TAG_RE,"🔌 "+label+" — "+tr("you said no, so nothing was run.")); try{ save(); renderAll(); }catch(_){} break; }
       }
       const base=m.content.replace(TAG_RE,"🔌 **"+label+"**");
@@ -154,7 +154,7 @@ function home(){
   el.querySelector(".pb").innerHTML=(window.kcDesign?kcDesign.scene("payphone","green",tr("Connect an app and KC can use it in your chats. Anything that changes your data asks you first.")):`<div class="note">${tr("Connect an app and KC can use it in your chats. Anything that changes your data asks you first.")}</div>`)+`
     <button class="b2 main" data-a="new">+ ${tr("Connect an app")}</button><div style="height:16px"></div>`+
     (A.length?A.map(a=>`<div class="ap"><b>${E(a.name)}</b><small>${E(a.url)}${a.relay?" · "+tr("through my relay"):""}</small>
-      <small class="${a.ok?"ok":"bad"}">${a.ok?"✓ "+tr("Connected")+" · "+(a.tools||[]).length+" "+tr("tools"):(a.err?"✗ "+E(a.err):tr("Not connected yet"))}</small>
+      <small class="${a.ok?"ok":"bad"}">${a.ok?"✓ "+tr("Connected")+" · "+tr("Tools: {1}",(a.tools||[]).length):(a.err?"✗ "+E(a.err):tr("Not connected yet"))}</small>
       ${a.ok&&(a.tools||[]).length?`<ul class="tl">${a.tools.slice(0,30).map(t=>`<li><b style="display:inline">${E(t.name)}</b>${t.ro?" · "+tr("read-only"):""} — ${E(t.description.slice(0,90))}</li>`).join("")}</ul>`:""}
       <div class="row"><button class="b2" data-test="${a.id}">${a.ok?tr("Refresh"):tr("Connect")}</button><button class="b2" data-tog="${a.id}">${a.on===false?tr("Turn on in chat"):tr("Turn off in chat")}</button><button class="b2 danger" data-del="${a.id}">${tr("Remove")}</button></div></div>`).join("")
      :`<p style="color:var(--muted);margin:0;line-height:1.5">${tr("For example, connect Zapier and ask KC to add a row to your Google Sheet.")}</p>`);
@@ -163,7 +163,7 @@ function form(){
   back(true);
   el.querySelector(".pb").innerHTML=`<div class="presets">${GUIDES.map(([n,u,h],i)=>`<button type="button" data-g="${i}">${E(n)}</button>`).join("")}</div><p class="note" id="apHint" style="margin-top:10px">${tr("Pick one above, or paste any MCP server address.")}</p>
     <label for="apName">${tr("Name")}</label><input type="text" id="apName" maxlength="40" placeholder="Zapier">
-    <label for="apUrl">${tr("MCP server address")}</label><input type="url" id="apUrl" placeholder="https://…/mcp" autocapitalize="off" spellcheck="false">
+    <label for="apUrl">${tr("Address of the MCP server")}</label><input type="url" id="apUrl" placeholder="https://…/mcp" autocapitalize="off" spellcheck="false">
     <label for="apTok">${tr("Key or token (if the server needs one)")}</label><input type="password" id="apTok" autocomplete="off">
     <label class="chk"><input type="checkbox" id="apRelay"> ${tr("Use my relay (for servers that block browser apps)")}</label>
     <div class="err" id="apErr"></div>
@@ -171,7 +171,7 @@ function form(){
 }
 async function test(a,btn){
   if(btn){ btn.disabled=true; btn.textContent=tr("Connecting…"); }
-  try{ const n=await connect(a); try{ toast(a.name+" "+tr("connected")+" · "+n+" "+tr("tools")); }catch(_){} }
+  try{ const n=await connect(a); try{ toast(a.name+": "+tr("Connected")+" · "+tr("Tools: {1}",n)); }catch(_){} }
   catch(e){ a.ok=false; a.err=String(e.message||e).slice(0,200); persist(); }
   home();
 }

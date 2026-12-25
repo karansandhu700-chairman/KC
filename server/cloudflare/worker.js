@@ -49,11 +49,11 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "45b0dece15aa";
+const KC_VERSION = "08ad68af433f";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
-     Every quarter of an hour: the KC agent jobs people asked for while KC is closed. */
-  async scheduled(ev, env, ctx) { ctx.waitUntil(ev && ev.cron === AGENT_CRON ? agentTick(env) : upkeep(env)); },
+     Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
+  async scheduled(ev, env, ctx) { if (ev && ev.cron === AGENT_CRON) { ctx.waitUntil(agentTick(env)); ctx.waitUntil(siteWatch(env)); } else ctx.waitUntil(upkeep(env)); },
   async fetch(req, env, ctx) {
     const t = Date.now(), note = { action: "" }, path = "/" + new URL(req.url).pathname.split("/")[1];
     let res;
@@ -1670,6 +1670,17 @@ async function reportErrors(req, env, corsHeaders) {
   if (await bump(env, ipKey, day, "err") > ERR_DAILY_LIMIT) return out({ ok: false, error: "Limit reached" }, 429);
   return out({ ok: true, saved: await saveErrors(env, list) });
 }
+/* Once an hour: the app's page and three files it cannot start without. Two tries, 20 seconds apart, so one hiccup is not an alarm.
+   A failure is in the owner's list App errors. The full check with a real browser is .github/live-robot.cjs, four times a day. */
+async function siteWatch(env, now = Date.now()) {
+  if (env.KC_WATCH !== "on" || new Date(now).getUTCMinutes() >= 15) return "";
+  const site = String(env.ORIGINS || "").split(",")[0].trim(); if (!site) return "";
+  const look = async () => { for (const [f, has] of [["/", "kc-config.js"], ["/kc-config.js", "accountsUrl"], ["/sw.js", "CACHE"], ["/account.js", "signup"]]) {
+    try { const r = await fetch(site + f, { cf: { cacheTtl: 0 }, signal: AbortSignal.timeout(10000) }); if (!r.ok) return f + " answered " + r.status; if (!(await r.text()).includes(has)) return f + " is not the right file"; } catch (e) { return f + " did not answer"; } } return ""; };
+  let bad = await look(); if (bad) { await new Promise(r => setTimeout(r, env.KC_WATCH_WAIT || 20000)); bad = await look(); }
+  if (bad) { console.error("site watch: " + bad); await saveErrors(env, [{ m: "KC's site has a problem: " + bad, src: "hourly check", page: site, first: true }]); }
+  return bad;
+}
 async function saveErrors(env, list) {
   const cut = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, n);
   const scrub = s => s.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]").replace(/\b(sk|kc|gsk|AIza)[-_A-Za-z0-9]{12,}/g, "[key]");
@@ -1701,7 +1712,7 @@ async function openPage(u, pic) {
   let res, cur = u; const no = (error, status) => ({ error, status });
   for (let hop = 0; hop < 4; hop++) {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
-    try { res = await fetch(cur.href, { redirect: "manual", signal: ctl.signal, headers: { "User-Agent": "KC-reader/1.0 (+https://karansandhu700-chairman.github.io/KC/)", "Accept": pic ? "image/webp,image/jpeg,image/png" : "text/html,text/plain;q=0.9" } }); }
+    try { res = await fetch(cur.href, { redirect: "manual", signal: ctl.signal, headers: { "User-Agent": "KC-reader/1.0 (+https://kc-app.pages.dev/)", "Accept": pic ? "image/webp,image/jpeg,image/png" : "text/html,text/plain;q=0.9" } }); }
     catch (e) { return no("That page did not answer in time.", 504); }
     finally { clearTimeout(to); }
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {

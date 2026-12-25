@@ -24,6 +24,8 @@ crons = ["17 1 * * *", "*/15 * * * *"]
 ORIGINS = "https://kc-app.pages.dev,https://karansandhu700-chairman.github.io"
 GOOGLE_CLIENT_ID = ""
 KC_AUTO_MODELS = "on"
+# Once an hour the server opens the site and tells the owner (App errors) when something is wrong.
+KC_WATCH = "on"
 # Sign in with Apple in the iPhone app: the app's bundle ID (public, not a secret).
 APPLE_AUDIENCES = "app.kc.chat"
 

@@ -18,7 +18,7 @@ jobs:
           node-version: "22"
       - name: Install browser test tools
         run: |
-          npm install --no-save playwright@1.51.1 acorn
+          npm install --no-save playwright@1.51.1 acorn esbuild
           npx playwright install chromium
       - name: Owner decisions still hold (lock, name, payments, old phones)
         run: node .github/decisions-guard.cjs
@@ -36,6 +36,8 @@ jobs:
           node .github/keychat-check.cjs
       - name: Website builder does what it is asked, and both previews match
         run: node .github/site-builder-check.cjs
+      - name: The copy that visitors get opens, and a stolen copy does not
+        run: node .github/copy-lock-check.cjs
       - name: App Store and Google Play rules, plans, and the screens people pay on
         run: node .github/store-rules-check.cjs
   making:
@@ -54,6 +56,10 @@ jobs:
           python3 -m http.server 8765 > /tmp/keychat-server.log 2>&1 &
       - name: Real coding jobs, long files, and the check that finds broken pages
         run: node .github/code-check.cjs
+      - name: Files made in the chat (PDF, slides, Excel, Word)
+        run: node .github/files-check.cjs
+      - name: The finished examples, and charts
+        run: node .github/examples-check.cjs
       - name: A logo is a logo
         run: node .github/logo-check.cjs
       - name: Voice works with no key

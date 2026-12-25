@@ -18,7 +18,7 @@ Everything runs in your own Google account: your Google Sheet is the customer li
 1. Open console.cloud.google.com, create a project named **KC**.
 2. **APIs & Services > OAuth consent screen**: External, app name KC, your email, Publish.
 3. **Credentials > Create credentials > OAuth client ID** > Web application.
-   Authorized JavaScript origins: `https://karansandhu700-chairman.github.io`
+   Authorized JavaScript origins: `https://kc-app.pages.dev`
 4. Copy the **Client ID** (ends in `.apps.googleusercontent.com`) and put it in the `GOOGLE_CLIENT_ID` script property.
 
 ## 3. Switch it on

@@ -25,9 +25,8 @@ KC reads the person's confirmed email and name, nothing else. **Switch off** rem
 2. Fill in: app name **KC**, your email, audience **External**. Finish.
 3. **Branding**: home page `https://kc-app.pages.dev/`, privacy policy `https://kc-app.pages.dev/privacy.html`. Leave the logo empty: a logo starts a Google review.
 4. **Audience**: press **Publish app**. Otherwise only test users can sign in.
-5. **Clients** > **Create client** > **Web application**. Under **Authorized JavaScript origins** add these two:
+5. **Clients** > **Create client** > **Web application**. Under **Authorized JavaScript origins** add this one:
    - `https://kc-app.pages.dev`
-   - `https://karansandhu700-chairman.github.io`
 6. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`), paste it in KC under **Account > Sign-in buttons > Google** and press **Save**. The client ID is public. The client *secret* is not needed: never paste it anywhere.
 
 Google does not allow its sign-in inside the Instagram, Facebook and TikTok browsers, so KC leaves the button out there.
@@ -38,7 +37,7 @@ Apple gives the ID a website needs only to paying members. When there is a membe
 
 1. https://developer.apple.com/account > **Identifiers**: an App ID `app.kc.chat` with **Sign in with Apple** on.
 2. **Identifiers** > **+** > **Services IDs**: name KC, identifier `app.kc.chat.web`. Turn on **Sign in with Apple** > **Configure**:
-   - domains `kc-app.pages.dev` and `karansandhu700-chairman.github.io`
-   - return URLs `https://kc-app.pages.dev/` and `https://karansandhu700-chairman.github.io/KC/`
+   - domain `kc-app.pages.dev`
+   - return URL `https://kc-app.pages.dev/`
 3. Tell Claude it is done. The ID goes in `kc-config.js` (`appleServicesId`) and is added to `APPLE_AUDIENCES` in `wrangler.toml`
    (`app.kc.chat,app.kc.chat.web`).

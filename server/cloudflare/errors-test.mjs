@@ -36,3 +36,10 @@ await post('/errors',{errors:[e1]},'4.4.4.4'); r=await act({action:'errors',sess
   ok(r.ok&&r.saved===4&&calls===1&&size===4&&db.prepare("SELECT COUNT(*) n FROM app_errors WHERE message LIKE 'Batch error%'").get().n===4,'several errors are saved in one batch'); }
 { /* the daily counter is one statement that adds and returns the total */
   const n=db.prepare("SELECT requests FROM ai_usage WHERE email='anon:5.5.5.5' AND provider='err'").get().requests; ok(n===1,'the error counter counts each report once'); }
+/* the hourly look at the site: quiet when all is well, one line in the owner's list when not, and only in the first quarter of the hour */
+{ const real=globalThis.fetch, FILES={'/':'<script src="kc-config.js">','/kc-config.js':'accountsUrl','/sw.js':'const CACHE','/account.js':'signup'}; let broken='', calls=0; const clock=Date.now, at=m=>Date.UTC(2026,11,25,9,m);
+  globalThis.fetch=async u=>{ calls++; const f=new URL(String(u)).pathname; return f===broken?new Response('no',{status:500}):new Response(FILES[f]||'',{status:200}); };
+  const look=async(m,more={})=>{ Date.now=()=>at(m); const w=[]; try{ await W.scheduled({cron:'*/15 * * * *'},{...env,KC_WATCH:'on',KC_WATCH_WAIT:1,...more},{waitUntil:p=>w.push(p)}); await Promise.all(w);}finally{Date.now=clock;} };
+  const n=()=>db.prepare("SELECT count(*) n FROM app_errors WHERE source LIKE 'hourly check%'").get().n;
+  await look(1); ok(calls===4&&n()===0,'site watch: four files looked at, nothing wrong, nothing written'); calls=0; await look(16); ok(calls===0,'site watch: once an hour, not every quarter'); await look(1,{KC_WATCH:''}); ok(calls===0,'site watch: off on the test server');
+  broken='/account.js'; await look(1); ok(n()===1&&calls===8,'site watch: a broken file is tried twice and then in the owner\'s list'); globalThis.fetch=real; }

@@ -27,7 +27,7 @@ const NOTICE = "KC (c) 2026 Karandeep Singh Sandhu. All rights reserved. No copy
 
 /* ---- 1. which files ---- */
 const all = execFileSync("git", ["ls-files", "-z"], { cwd: root, maxBuffer: 1e8 }).toString().split("\0").filter(Boolean);
-const FOLDERS = /^(art|demo|download|fonts|lang|legacy|licences|logo|old-iphone|shots|skills|vendor)\//,
+const FOLDERS = /^(art|demo|download|examples|fonts|lang|legacy|licences|logo|old-iphone|shots|skills|vendor)\//,
   PRIVATE = /^(\.|android|docs|marketing|mobile|models|scripts|server|site)(\/|$)|(^|\/)\.[^/]+$|^(scrolltest\.html|package(-lock)?\.json|eslint\.config\.mjs|LICENSE)$/,
   ROOT = /\.(html|js|css|json|webmanifest|png|webp|jpg|ico|svg|xml|txt)$/;
 const tops = new Set(all.filter((f) => /^[^/]+\/index\.html$/.test(f)).map((f) => f.split("/")[0]));
@@ -80,7 +80,7 @@ for (const f of ship) {
   let s = address(raw);
   try {
     if (/\.js$/.test(f)) {
-      if (path.basename(f) in LOCKED) s = lockFor(f) + "\n" + s;
+      if (path.basename(f) in LOCKED) s = s + "\n;" + lockFor(f); /* after the code: in front it would switch off "use strict" */
       s = "/*! " + NOTICE + " */\n" + js(s, f) + "\n";
     } else if (/\.css$/.test(f)) s = "/*! " + NOTICE + " */\n" + small(s, "css", undefined, f) + "\n";
     else if (/\.html$/.test(f)) s = html(s, f);

@@ -110,9 +110,9 @@ Everything is in `mobile/store/`:
 - All pictures come from the real app: `node scripts/store-shots.cjs` makes them again after a design change
 - App icon: `mobile/assets/icon.png` (1024×1024, no transparency)
 
-- Support page: https://karansandhu700-chairman.github.io/KC/support.html
-- Privacy policy: https://karansandhu700-chairman.github.io/KC/privacy.html
-- Account deletion page (Google Play > App content > Data deletion): https://karansandhu700-chairman.github.io/KC/delete-account.html
+- Support page: https://kc-app.pages.dev/support.html
+- Privacy policy: https://kc-app.pages.dev/privacy.html
+- Account deletion page (Google Play > App content > Data deletion): https://kc-app.pages.dev/delete-account.html
 
 Also fill in, in the store consoles: Apple's App Privacy questions and Google's Data safety form (use the
 privacy policy sections), the age rating questionnaire, and a demo login for App Review.

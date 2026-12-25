@@ -7,6 +7,7 @@ name: KC phone apps
 # public until a person presses release in App Store Connect or Play Console. Setup: mobile/LAUNCH.md
 on:
   push:
+    branches: [main]
     paths: [mobile/**, .github/workflows/mobile-app.yml]
   workflow_dispatch:
 

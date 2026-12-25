@@ -1,10 +1,11 @@
 name: KC live robot
-# Every hour a robot opens the LIVE site on phone and desktop sizes and checks sign-up,
+# Four times a day a robot opens the LIVE site on phone and desktop sizes and checks sign-up,
 # chat, Plans, files and KC's own server. A failure fails this run (GitHub emails the
-# owner) and appears under App errors in KC's owner menu.
+# owner) and appears under App errors in KC's owner menu. In between, the server itself looks every hour (siteWatch in worker.js).
+# Four times and not 24: a private repository has 2,000 free machine minutes a month, and one visit takes 2.
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 2,8,14,20 * * *"
   workflow_dispatch:
 permissions:
   contents: read

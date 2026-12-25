@@ -14,7 +14,7 @@ ok("lock: no automatic re-lock after time away", !/Date\.now\(\)-hidAt>60000/.te
 ok("accounts: sign-in scripts are loaded by the page", /src="kc-config\.js/.test(html) && /src="account\.js/.test(html));
 ok("accounts: no 'No signup' / 'No account needed' wording (every customer signs up)", !/no sign-?up|no account needed/i.test(html) && !/no sign-?up/i.test(manifest));
 ok("errors: the error reporter is loaded right after kc-config.js", /src="kc-config\.js[^"]*"><\/script>\s*<script src="kc-errors\.js/.test(html));
-ok("errors: the server keeps an error list and the live robot runs every hour", /app_errors/.test(fs.readFileSync("server/cloudflare/schema.sql","utf8")) && fs.existsSync(".github/workflows/live-robot.yml"));
+ok("errors: the server keeps an error list and the live robot runs every day", /app_errors/.test(fs.readFileSync("server/cloudflare/schema.sql","utf8")) && fs.existsSync(".github/workflows/live-robot.yml"));
 const claim = (worker.match(/async claimPayment\([\s\S]*?\n  },/) || [""])[0];
 ok("payments: claimPayment exists", claim.length > 50);
 ok("payments: a claim records a pending check for the owner", /'pending'/.test(claim));

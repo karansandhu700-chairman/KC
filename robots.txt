@@ -1,8 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /server/
 Disallow: /vendor/
 Disallow: /skills/
 
 Sitemap: https://kc-app.pages.dev/sitemap.xml
-Sitemap: https://karansandhu700-chairman.github.io/KC/sitemap.xml

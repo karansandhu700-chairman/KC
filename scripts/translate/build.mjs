@@ -30,7 +30,7 @@ function repair(code, e, v) {
 }
 export function check(code, k, raw) {
   let e = k.trim(), v = repair(code, e, String(raw || "").trim()); if (!v) return ["", "empty"];
-  v = v.replace(/\.\.\.$/, "…"); if (!/["“«„]/.test(e)) v = v.replace(/(\p{L}?)["“”„«»]+(\p{L}?)/gu, (m, x, y) => x && y ? m : x + y); /* the model likes to put quotes and full stops */
+  v = v.replace(/\.\.\.$/, "…").replace(/\s?\.{2,}…$/, "…"); if (!/["“«„]/.test(e)) v = v.replace(/(\p{L}?)["“”„«»]+(\p{L}?)/gu, (m, x, y) => x && y ? m : x + y); /* the model likes to put quotes and full stops */
   if (!/[.!?:…]$/.test(e)) v = v.replace(/[.。।։።၊။៖]+$/, ""); if (/:$/.test(e) && !/[:：፦]$/.test(v)) v += ":"; if (/…$/.test(e) && !/…$/.test(v)) v += "…"; v = v.trim(); v = v.replace(/[.。।](?=[:：…]$)/, "");
   if (v.includes("\n") && !e.includes("\n")) return [v, "more lines"];
   if (list(e, /\{\d\}/g) !== list(v, /\{\d\}/g)) return [v, "placeholder"];

@@ -5,6 +5,7 @@ name: Old iPhone check
 # it stands in for iOS 12 (iPhone 5s and 6), which gets the same light version.
 on:
   push:
+    branches: [main]
     paths: ["*.js", "index.html", lang/**, legacy.html, legacy/**, old-iphone/**, .github/old-iphone-check.cjs, .github/workflows/old-iphone-check.yml]
   workflow_dispatch:
 

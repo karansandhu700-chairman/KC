@@ -1,10 +1,11 @@
 // KC live robot: opens the LIVE site like real customers do, on phone and desktop sizes,
-// and checks every main screen and KC's own server. Runs every hour from GitHub Actions.
+// and checks every main screen and KC's own server. Runs four times a day from GitHub Actions
+// (the server itself looks every hour, siteWatch in worker.js).
 // Any failure fails the run (GitHub emails the owner) and is also sent to KC's own
 // error list, so it shows under App errors in the owner menu.
 // Run by hand: node .github/live-robot.cjs   (needs: npm i playwright && npx playwright install chromium)
 const { chromium } = require("playwright");
-const SITE = process.env.KC_SITE || "https://karansandhu700-chairman.github.io/KC/";
+const SITE = process.env.KC_SITE || "https://kc-app.pages.dev/";
 const ORIGIN = new URL(SITE).origin;
 const fs = require("fs");
 const cfg = fs.readFileSync(require("path").join(__dirname, "..", "kc-config.js"), "utf8");

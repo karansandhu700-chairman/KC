@@ -2,12 +2,12 @@
   "use strict";
   if (window.__kcResearch) return;
   window.__kcResearch = true;
-  const tr = (s) => {
+  const tr = (s, ...a) => {
     try {
-      return window.kcI18n ? window.kcI18n.t(s) : s;
+      if (window.kcI18n) return window.kcI18n.t(s, ...a);
     } catch (_) {
-      return s;
     }
+    return s.replace(/\{(\d)\}/g, (m, i) => a[i - 1] === void 0 ? m : a[i - 1]);
   };
   const URL_RE = /https?:\/\/[^\s<>"')\]]+/g;
   const host = (u) => {
@@ -99,7 +99,7 @@
         if (ctl.signal.aborted) throw e;
       }
       if (qs.length < 3) qs = [question, question + " latest news", question + " statistics data", question + " comparison alternatives", question + " cost", question + " risks problems"].slice(0, want);
-      steps[0] = "\u2713 " + tr("Planned") + " " + qs.length + " " + tr("searches");
+      steps[0] = "\u2713 " + tr("Searches planned: {1}", qs.length);
       show();
       await batch(qs);
       if (!findings.length) {
@@ -137,7 +137,7 @@
               const text = (r2.text || "").slice(0, 6e3);
               if (/^\s*UNREADABLE/i.test(text) || !text.trim()) {
                 failedPages++;
-                steps[k] = "\u2717 " + tr("Couldn't open") + " " + host(u);
+                steps[k] = "\u2717 " + tr("Couldn't open {1}", host(u));
               } else {
                 findings.push({ q: tr("Page") + ": " + host(u), text });
                 steps[k] = "\u2713 " + tr("Read") + " " + host(u);
@@ -145,7 +145,7 @@
             } catch (e) {
               if (ctl.signal.aborted) throw e;
               failedPages++;
-              steps[k] = "\u2717 " + tr("Couldn't open") + " " + host(u);
+              steps[k] = "\u2717 " + tr("Couldn't open {1}", host(u));
             }
             show();
           }));

@@ -2,7 +2,8 @@ name: KC scout
 # Once a week a robot looks for what is new on the web and gets it ready for KC: rising and new free letters (Google Fonts), new
 # colours, scroll movements, what browsers can do now, and library versions. It lays every new design on a sample website in a real
 # browser and drops the ones that break or cannot be read (scripts/scout.mjs: no AI, no key, no cost). The result is one file,
-# fresh.json, on the branch "fresh"; KC's server hands it to the phones. Nothing on main changes, so nobody has to do anything.
+# fresh.json, on the branch "fresh", and it is handed to KC's server, which gives it to the phones. GitHub signs for this workflow, so
+# there is no password, and it works when the code is private. Nothing on main changes, so nobody has to do anything.
 # To take a design back: delete it from fresh.json on the branch "fresh". To stop it all: disable this workflow.
 on:
   schedule:
@@ -10,6 +11,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  id-token: write
 concurrency:
   group: scout
 jobs:
@@ -56,3 +58,9 @@ jobs:
           git diff --cached --quiet && { echo "No change this week."; exit 0; }
           git commit -q -m "New designs of $(date -u +%F)"
           git push origin fresh
+      - name: Hand the list to KC's server
+        run: |
+          token=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=kc-accounts" | jq -r .value)
+          code=$(curl -sS -m 30 -o /tmp/answer.json -w '%{http_code}' -X POST -H "Authorization: Bearer $token" -H "Content-Type: application/json" --data-binary @/tmp/fresh/fresh.json https://kc-accounts.kc-84c38e03.workers.dev/fresh)
+          head -c 300 /tmp/answer.json; echo
+          [ "$code" = 200 ] || { echo "::error::KC's server did not take the list ($code)."; exit 1; }

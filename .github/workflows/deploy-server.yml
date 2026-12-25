@@ -77,9 +77,9 @@ jobs:
           sleep 5
           curl -fsS "$URL" | tee /tmp/h.json; echo
           grep -q '"ok":true' /tmp/h.json
-          code=$(curl -s -o /tmp/a.json -w '%{http_code}' -X POST "$URL/ai" -H 'Origin: https://karansandhu700-chairman.github.io' -d '{"provider":"kc","body":{"messages":[{"role":"user","content":"hi"}]}}')
+          code=$(curl -s -o /tmp/a.json -w '%{http_code}' -X POST "$URL/ai" -H 'Origin: https://kc-app.pages.dev' -d '{"provider":"kc","body":{"messages":[{"role":"user","content":"hi"}]}}')
           head -c 300 /tmp/a.json; echo; echo "AI route without sign-in -> $code (expect 200 free tries, or 429 when used up)"; [ "$code" = 200 ] || [ "$code" = 429 ]
-          curl -s -X POST "$URL/errors" -H 'Origin: https://karansandhu700-chairman.github.io' -d '{"errors":[]}' | tee /tmp/e.json; echo
+          curl -s -X POST "$URL/errors" -H 'Origin: https://kc-app.pages.dev' -d '{"errors":[]}' | tee /tmp/e.json; echo
           grep -q '"ok":true' /tmp/e.json
-          curl -s -X POST "$URL" -H 'Origin: https://karansandhu700-chairman.github.io' -d '{"action":"nope"}' | tee /tmp/u.json; echo
+          curl -s -X POST "$URL" -H 'Origin: https://kc-app.pages.dev' -d '{"action":"nope"}' | tee /tmp/u.json; echo
           grep -q 'Unknown action' /tmp/u.json

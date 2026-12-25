@@ -9,7 +9,7 @@
 (function(){
 "use strict";
 if(window.__kcResearch) return; window.__kcResearch=true;
-const tr=s=>{ try{ return window.kcI18n?window.kcI18n.t(s):s; }catch(_){ return s; } };
+const tr=(s,...a)=>{ try{ if(window.kcI18n) return window.kcI18n.t(s,...a); }catch(_){} return s.replace(/\{(\d)\}/g,(m,i)=>a[i-1]===undefined?m:a[i-1]); };
 const URL_RE=/https?:\/\/[^\s<>"')\]]+/g;
 const host=u=>{ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(_){ return u; } };
 
@@ -56,7 +56,7 @@ async function run(input){
       qs=parseList(plan.text).slice(0,want);
     }catch(e){ if(ctl.signal.aborted) throw e; }
     if(qs.length<3) qs=[question,question+" latest news",question+" statistics data",question+" comparison alternatives",question+" cost",question+" risks problems"].slice(0,want);
-    steps[0]="✓ "+tr("Planned")+" "+qs.length+" "+tr("searches"); show();
+    steps[0]="✓ "+tr("Searches planned: {1}",qs.length); show();
 
     /* 2. search round 1 */
     await batch(qs);
@@ -84,9 +84,9 @@ async function run(input){
           try{
             const r=await ask([{role:"user",content:"Open and read this page: "+u+"\nExtract the facts, numbers and dates on it that help answer: "+question+"\nUse short bullet points and end each with [Source: "+u+"]. If you cannot open the page, reply only UNREADABLE."}],true);
             const text=(r.text||"").slice(0,6000);
-            if(/^\s*UNREADABLE/i.test(text)||!text.trim()){ failedPages++; steps[k]="✗ "+tr("Couldn't open")+" "+host(u); }
+            if(/^\s*UNREADABLE/i.test(text)||!text.trim()){ failedPages++; steps[k]="✗ "+tr("Couldn't open {1}",host(u)); }
             else { findings.push({q:tr("Page")+": "+host(u),text}); steps[k]="✓ "+tr("Read")+" "+host(u); }
-          }catch(e){ if(ctl.signal.aborted) throw e; failedPages++; steps[k]="✗ "+tr("Couldn't open")+" "+host(u); }
+          }catch(e){ if(ctl.signal.aborted) throw e; failedPages++; steps[k]="✗ "+tr("Couldn't open {1}",host(u)); }
           show();
         }));
       }
