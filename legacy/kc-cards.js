@@ -16,7 +16,7 @@
   };
   const OTHER = /\b(?:pdf|word|docx|excel|xlsx|csv|pptx?|powerpoint|slides?|essay|article|blog|poem|story|html|website|web ?page|app|code|javascript|python)\b/i;
   const START = { check: "Is this a scam?", letter: "Explain this letter and tell me what to do:", form: "Help me fill in this form" };
-  const PROMPTS = [["Quiz me on this", "quiz"], ["Make me a new quiz on the same topic with different questions", "quiz"], ["Make me a quiz about {1}", "quiz"], ["Quiz", "quiz"], ["Flashcards", "cards"], ["Turn this into a podcast", "podcast"], ["Turn this into a video", "film"], ["Make an explainer video about {1}", "film"]];
+  const PROMPTS = [["Quiz me on this", "quiz"], ["Make me a new quiz on the same topic with different questions", "quiz"], ["Make me a quiz about {1}", "quiz"], ["Quiz", "quiz"], ["Flashcards", "cards"], ["Turn this into a podcast", "podcast"], ["Make a podcast about: ", "podcast"], ["Turn this into a video", "film"], ["Make an explainer video about {1}", "film"]];
   const has = (t, w) => w.length > 2 && t.toLowerCase().includes(w.toLowerCase());
   const pressed = (t, k) => PROMPTS.some((p) => p[1] === k && T(p[0]) !== p[0] && (p[0] === "Quiz" || p[0] === "Flashcards" ? has(t, T(p[0])) : T(p[0]).split("{1}").every((x) => !x.trim() || has(t, x.trim()))));
   const starts = (t, k) => {

@@ -274,6 +274,10 @@ html:root body .msg.ai .b :is(h1,h2,h3){font-weight:600;letter-spacing:-.01em;li
 html:root body .msg.ai .b table{border-collapse:collapse;border:0;font-variant-numeric:tabular-nums}
 html:root body .msg.ai .b th{padding:7px 12px 7px 0;border:0;border-bottom:1.5px solid var(--kd-text);background:none;text-align:start;font-weight:600}
 html:root body .msg.ai .b td{padding:8px 12px 8px 0;border:0;border-bottom:1px solid var(--kd-line);background:none}
+/* a wide table slides sideways; its words and prices are never broken in the middle */
+html:root body .msg.ai .b :is(th,td){overflow-wrap:normal;word-break:normal;hyphens:none}
+html:root body .msg.ai .b :is(th,td):is([align=right],[style*="right"]){white-space:nowrap}
+html:root body .msg.ai .b tr>:first-child:not(:last-child){min-width:92px}
 /* a message reads in the direction of its own language (dir=auto on it); code always reads left to right */
 html:root body .msg .b{text-align:start}
 html:root body .b pre{direction:ltr;text-align:left}
@@ -563,3 +567,5 @@ html:root body .kagslot .btn{min-height:44px}
 #kcAgent .les .ib{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:999px;background:none;color:var(--kd-soft);cursor:pointer}#kcAgent svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #kcAgent .kag-try{display:flex;flex-direction:column;gap:8px;margin-top:20px}#kcAgent .kag-try .b2{justify-content:flex-start;height:auto;padding:10px 16px;text-align:start;font-weight:400;line-height:1.4;border-radius:12px!important}
 #kcAgent .kag-rec{margin:0 0 10px;font-size:14px;line-height:1.5}#kcAgent .err{min-height:18px;margin-top:8px;font-size:14px;line-height:1.45;color:var(--kd-bad)}
+/* the way from "What can KC do?" to the finished examples */
+html:root body #helpSheet .kd-seeall{display:block;width:100%;min-height:52px;margin:0 0 12px;padding:0 20px;border:0;border-radius:14px;background:var(--kd-gold);color:var(--kd-ink);font:inherit;font-size:17px;font-weight:600;cursor:pointer}

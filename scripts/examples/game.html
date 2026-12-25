@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stack game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="bar"><h1>Stack</h1><button class="icon" data-theme-toggle></button></header>
+  <div class="stats"><div class="stat"><b id="score">0</b><span>Floors</span></div><div class="stat"><b id="best">0</b><span>Your best</span></div></div>
+  <div class="card stage" id="stage"><canvas id="game" width="360" height="460" aria-label="The tower. Tap to drop the block."></canvas></div>
+  <button class="btn wide" id="go" type="button">Start</button>
+  <p class="center muted" id="tip">Tap when the block is above the tower. The space bar works too.</p>
+</main>
+<script src="kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bright Homes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="bar"><h1>Bright Homes</h1><button class="icon" data-theme-toggle></button></header>
+
+  <section class="view on" id="price">
+    <div class="card hero"><span>Your price</span><div class="big" id="total"></div><span id="time"></span></div>
+    <form class="card form" id="quote">
+      <h2>What should we clean?</h2>
+      <div class="two">
+        <label>Rooms <select id="rooms"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label>Bathrooms <select id="baths"><option selected>1</option><option>2</option><option>3</option></select></label>
+      </div>
+      <label>How often <select id="often"><option value="0">Once</option><option value="10">Every two weeks, 10% off</option><option value="15">Every week, 15% off</option></select></label>
+      <h2>Anything extra?</h2>
+      <div class="chips" id="extras"></div>
+      <button class="btn wide" type="submit">Book this</button>
+    </form>
+  </section>
+
+  <section class="view" id="jobs">
+    <div class="card"><div class="head"><h2>Bookings</h2><button class="btn soft" id="save-list" type="button">Save as list</button></div><ul class="list" id="list"></ul></div>
+  </section>
+
+  <section class="view" id="week">
+    <div class="stats"><div class="stat"><b id="w-jobs"></b><span>Jobs this week</span></div><div class="stat"><b id="w-hours"></b><span>Hours</span></div></div>
+    <div class="card hero"><span>You earn this week</span><div class="big" id="w-money"></div><span id="w-done"></span></div>
+    <div class="card"><h2>By day</h2><div id="days"></div></div>
+  </section>
+</main>
+
+<nav class="dock">
+  <button data-tab="price" class="on"><svg viewBox="0 0 24 24"><path d="M4 12 12 4h7v7l-8 8zM15.5 8.5h.01"/></svg>Price</button>
+  <button data-tab="jobs"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Bookings</button>
+  <button data-tab="week"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Week</button>
+</nav>
+
+<dialog class="sheet" id="book"><form class="form" id="book-form">
+  <h2 id="book-title"></h2>
+  <label>Name <input id="name" required autocomplete="name"></label>
+  <label>Address <input id="address" required autocomplete="street-address"></label>
+  <div class="two"><label>Day <input id="day" type="date" required></label><label>Time <input id="hour" type="time" value="09:00" required></label></div>
+  <div class="actions"><button class="btn ghost" type="button" data-close>Back</button><button class="btn" type="submit">Save booking</button></div>
+</form></dialog>
+<script src="kit.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

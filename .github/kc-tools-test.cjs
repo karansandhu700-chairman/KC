@@ -421,6 +421,14 @@ ok(skillReadme.includes("does not fetch third-party skill files") && skillReadme
   const b = T.pptx({ text: md });
   ok(b[0] === 0x50 && b[1] === 0x4b && b.length > 3000, "pptx is a zip of real size");
 }
+/* ---------- charts are drawn from the numbers, never painted by the picture AI ---------- */
+{
+  for (const q of ["Draw a chart of my sales: Jan 120, Feb 180", "draw me a bar graph of rainfall", "make a pie chart of my costs", "dessine un graphique de mes ventes", "dibuja un gráfico de ventas", "zeichne ein Diagramm meiner Ausgaben", "Нарисуй график продаж", "画一个销售图表", "ارسم رسما بيانيا للمبيعات", "बिक्री का चार्ट बनाओ", "gambar grafik penjualan", "satışların grafiğini çiz", "グラフを描いて 1月 120"])
+    ok(T.intent(q).tool === "chat" && T.wantsChart(q), "a real chart, not a picture: " + q);
+  for (const q of ["draw a cat", "create a picture of a wall chart in a classroom", "make a poster for a graph theory club", "zeichne eine Katze", "dibuja un gato", "desenhe um gato", "нарисуй кота", "ارسم قطة", "画一只猫", "猫を描いて", "bir kedi çiz", "disegna un gatto"]) ok(T.intent(q).tool === "image", "still a picture: " + q);
+  for (const q of ["make a flow chart of our order process", "explain graph theory", "write the plot of a crime novel", "a seating chart for 40 guests", "diseño gráfico para mi tienda"]) ok(!T.wantsChart(q), "no number chart: " + q);
+  ok(T.intent("make an excel sheet with a chart of my sales").tool === "xlsx", "an Excel file with a chart stays Excel");
+}
 /* ---------- sign-in buttons: the app and the server must know the same IDs, or the button shows and then refuses everyone ---------- */
 {
   const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), cfg = fs.readFileSync(path.join(root, "kc-config.js"), "utf8"), toml = fs.readFileSync(path.join(root, "server/cloudflare/wrangler.toml"), "utf8");

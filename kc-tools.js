@@ -453,6 +453,14 @@
   // A picture word inside a web-page instruction is CSS, not a photograph.
   const CODE_CTX = /\b(?:html|css|js|javascript|react|vue|svelte|button|header|footer|navbar|div|span|class|classname|style|stylesheet|selector|tailwind|bootstrap|component|element|page|website|site|landing|hero|section)\b/;
 
+  /* A chart is drawn from the numbers (charts.js), never painted by the picture AI, which writes wrong numbers into it. */
+  const CHART = /\b(?:charts?|graphs?|histograms?|bar ?graph|scatter ?plot)\b|\b(?:draw|make|create|show|plot)\s+(?:me\s+)?(?:a\s+)?plot\s+(?:of|for|from|with)\b|^\s*plot\s+(?!twist)|चार्ट|ग्राफ|ਚਾਰਟ|ਗ੍ਰਾਫ|চার্ট|গ্রাফ|چارٹ|گراف|رسم[اًا]*\s*بيان|مخطط\S*\s*بيان|رسوم\S*\s*بيان|\bgr[aá]ficos?\s+(?:de|del|da|do|dos|das|com|con|para)\b|\bgraphiques?\b|\b(?:balken|kreis|linien|säulen|torten)?diagramm\w*|\bschaubild|\b(?:buat|gambar)\w*\b.{0,20}\bgrafik|\bgrafi[kğ]\S*\s+(?:çiz|hazırla|yap|oluştur)|график|диаграмм|图表|圖表|柱状图|柱狀圖|折线图|折線圖|饼图|圓餅圖|グラフ|チャート/i;
+  const NO_CHART = /\b(?:flow ?|org(?:ani[sz]ation)?\s*|gantt |seating |birth |astrolog\w* |eye |size |colou?r |chord )charts?\b|\bgraph (?:paper|theory|database|api|ql)\b|\b(?:dise[ñn]o|design|dise[ñn]ador|dise[ñn]adora) gr[aá]fic/i;
+  /* "draw a cat" in the other languages: the verb alone is enough */
+  const ML_DRAW = /^\s*(?:bitte |por favor,? |пожалуйста,? |من فضلك )?(?:zeichne[nt]? |male? mir |dib[uú]ja(?:me|r)? |desenh[aeo]r? |нарисуй(?:те)? |ارسم(?:ي|وا)? |disegna(?:mi)? |(?:na)?rysuj |teken |请?(?:帮我)?[画畫](?:一|个|個|只|隻|张|張|幅|朵|座))|を描いて|の絵を|\sçiz(?:er misin)?[.!?]?\s*$|(?:আঁকো|আঁকুন|এঁকে দাও)[।.!]?\s*$/i;
+  const A_PICTURE = /\b(?:pictures?|photos?|images?|posters?|wallpapers?|imagen|imagem|foto|bild)\b|图片|圖片|写真|صورة|تصویر|तस्वीर|फ़ोटो|картинк/i;
+  const wantsChart = text => { const s = String(text || "").slice(0, 600); return CHART.test(s) && !NO_CHART.test(s); };
+
   function intent(text, opts) {
     const t = String(text || "").trim();
     const o = opts || {};
@@ -467,19 +475,21 @@
     const en = typeof window !== "undefined" && window.kcI18n && window.kcI18n.back ? window.kcI18n.back(t) : null;
     if (en && en.trim() !== t) { const r = intent(en, o); return r.prompt ? Object.assign({}, r, { prompt: t }) : r; }
     /* KC's own ready-made beginnings ("Make a PDF:", "Create an image of") mean the same thing in every language of the app */
-    if (typeof window !== "undefined" && window.kcI18n) for (const [k, tool] of [["Make a PDF: ", "pdf"], ["Create an image of ", "image"]].concat((window.kcLooks ? window.kcLooks.IDEAS : []).map(i => [i[1], "image"]))) {
+    if (typeof window !== "undefined" && window.kcI18n) for (const [k, tool] of [["Make a PDF: ", "pdf"], ["Create an image of ", "image"], ["Make a PDF quote for: ", "pdf"], ["Make a PowerPoint about: ", "pptx"], ["Make an Excel budget: ", "xlsx"], ["Turn my notes into a modern one-page CV as a Word file: ", "docx"]].concat((window.kcLooks ? window.kcLooks.IDEAS : []).map(i => [i[1], "image"]))) {
       const w = window.kcI18n.t(k).trim(); if (w !== k.trim() && t.length > w.length && t.startsWith(w)) return { tool, prompt: t };
     }
 
-    const hiLow = t.toLowerCase();
+    const hiLow = t.toLowerCase(), chart = CHART.test(t) && !A_PICTURE.test(t);
     if (HI_MAKE.test(hiLow)) for (const [re, tool] of HI_NOUN)
-      if (re.test(hiLow)) return { tool, prompt: t };
+      if (re.test(hiLow) && !(tool === "image" && chart)) return { tool, prompt: t };
     // "I want to know / understand…" is a question, not an order.
     const ML_ASK = /(?:saber|entender|aprender|conocer|savoir|comprendre|apprendre|знать|понять|узнать|أعرف|اعرف|أفهم|افهم|知道|了解|瞭解|明白|bilmek|öğrenmek|ogrenmek|anlamak|tahu|tau|mengerti|جاننا|سمجھنا|জানতে|বুঝতে|wissen|verstehen|lernen|erfahren|知りたい|教えて|ਜਾਣਨਾ|ਸਮਝਣਾ)/i;
     if (ML_MAKE.test(hiLow) && !ML_ASK.test(hiLow)) for (const [re, tool] of ML_NOUN)
-      if (re.test(hiLow) && !(tool === "image" && (o.imageNow || (o.hasImage && !/(?:dibuja|desenh|dessine|gambarkan|çiz|ciz|нарисуй|ارسم|আঁকো|画|zeichne|描いて)/i.test(hiLow))))) return { tool, prompt: t };
+      if (re.test(hiLow) && !(tool === "image" && (chart || o.imageNow || (o.hasImage && !/(?:dibuja|desenh|dessine|gambarkan|çiz|ciz|нарисуй|ارسم|আঁকো|画|zeichne|描いて)/i.test(hiLow))))) return { tool, prompt: t };
 
     if (ML_LETTER.test(hiLow) && ML_WRITE.test(hiLow) && !ML_ASK.test(hiLow)) return { tool: /pdf/.test(hiLow) ? "pdf" : "docx", prompt: t, doc: "cv" };
+
+    if (!o.imageNow && !o.hasImage && !chart && ML_DRAW.test(t) && !CODE_CTX.test(hiLow)) return { tool: "image", prompt: t };
 
     const low = t.toLowerCase().replace(/^\s*(?:please|pls|hey|hi|ok|okay|now)[,\s]+/, "").replace(/^\s*(?:can|could|would)\s+you\s+(?:please\s+)?/, "");
     if (!t) return { tool: "chat" };
@@ -504,7 +514,7 @@
 
     // A CV, résumé or cover letter is a document even when the verb is "redesign" or "upgrade".
     if (/\b(?:cv|resume|résumé|curriculum vitae|cover letter|biodata)\b/.test(low) &&
-        /\b(?:make|create|build|write|redesign|design|upgrade|improve|update|rewrite|redo|fix|polish|format|prepare|generate|draft|modernize|modernise|refresh)\b/.test(low) &&
+        /\b(?:make|create|build|write|turn|redesign|design|upgrade|improve|update|rewrite|redo|fix|polish|format|prepare|generate|draft|modernize|modernise|refresh)\b/.test(low) &&
         !objectOf(low, "(?:\\.?xlsx|excel|spread ?sheet|workbook|\\.?csv)"))
       return { tool: /\bpdf\b/.test(low) ? "pdf" : "docx", prompt: t, doc: "cv" };
     if (docOf(low, "(?:\\.?xlsx|excel|spread ?sheet|workbook)")) return { tool: "xlsx", prompt: t };
@@ -525,8 +535,8 @@
         !/\bto\s+(?:my|our|the)\s+(?!photo|picture|image|pic|background)/.test(low))
       return { tool: "edit-image", reason: "editing an attached picture" };
     if (objectOf(low, "(?:video|videos|video clip|clip|reel|short film|animation|animated video)") && !/video\s*(?:call|chat|meeting)|\bclip\s*art\b/.test(low)) return { tool: "video", prompt: t };
-    if (!o.imageNow && objectOf(low, IMAGE_NOUN)) return { tool: "image", prompt: t };
-    if (!o.imageNow && /^(?:draw|illustrate|sketch)\s+(?:me\s+)?(?:a|an|the)?\s*\w/.test(low) && !/\b(?:in|using|with)\s+(?:html|css|js|javascript|react|svg|code)\b/.test(low))
+    if (!o.imageNow && !chart && objectOf(low, IMAGE_NOUN)) return { tool: "image", prompt: t };
+    if (!o.imageNow && !chart && /^(?:draw|illustrate|sketch)\s+(?:me\s+)?(?:a|an|the)?\s*\w/.test(low) && !/\b(?:in|using|with)\s+(?:html|css|js|javascript|react|svg|code)\b/.test(low))
       return { tool: "image", prompt: t };
     return { tool: "chat" };
   }
@@ -1054,7 +1064,7 @@
     n = n.replace(/-+$/, ""); while (/.-(?:and|or|the|of|for|with|a|an|to|in|on|at|by|&)$/.test(n)) n = n.replace(/-[^-]+$/, "");
     return n || "document";
   }
-  const api = { fileFollow, tone, sums, mendSums, isFormula, bigNumber, sheetLook, fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, inflateJS, inflateRaw, blocks, bodyBlocks, colWidths, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
+  const api = { wantsChart, fileFollow, tone, sums, mendSums, isFormula, bigNumber, sheetLook, fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, inflateJS, inflateRaw, blocks, bodyBlocks, colWidths, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.KCTools = api;
 })(typeof window !== "undefined" ? window : globalThis);

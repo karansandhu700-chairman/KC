@@ -211,6 +211,10 @@ self.addEventListener("unhandledrejection",e=>send("error",[String(e.reason)]));
     box.appendChild(ideaRow(MORE, "More ideas"));
     e.appendChild(box);
     if (window.kcDesign && kcDesign.titles) kcDesign.titles(box);
+    if (typeof kcExLoad === "function") kcExLoad().then((X) => {
+      if (e.isConnected) X.strip(e, "make");
+    }).catch(() => {
+    });
   }
   function start(name, s) {
     const plain = () => {

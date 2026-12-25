@@ -110,6 +110,18 @@
     titles(sg);
     const d = days(14), w = week();
     if (w) sg.insertAdjacentHTML("afterend", `<button type="button" class="kd-week" data-kdopen><span class="kd-spark" aria-hidden="true">${d.map((x) => `<i style="height:${Math.max(8, Math.round(100 * x.n / Math.max(1, ...d.map((y) => y.n))))}%"${x.n ? "" : ' class="z"'}></i>`).join("")}</span><b>${num(w)}</b><span>${E(tr("Questions this week"))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`);
+    examples(e);
+  }
+  function examples(e) {
+    const go = () => {
+      if (e.isConnected && typeof kcExLoad === "function") kcExLoad().then((X) => {
+        if (e.isConnected) X.strip(e);
+      }).catch(() => {
+      });
+    };
+    if (window.kcExamples) return kcExamples.strip(e);
+    const later = () => window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 900);
+    document.readyState === "complete" ? later() : addEventListener("load", later, { once: true });
   }
   const pen = document.createElement("canvas").getContext("2d"), FREE = /[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
   function fit(b) {

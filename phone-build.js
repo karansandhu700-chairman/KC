@@ -121,6 +121,7 @@ function mountStarters(){
     box.appendChild(b); }
   box.appendChild(ideaRow(MORE,"More ideas"));
   e.appendChild(box); if(window.kcDesign&&kcDesign.titles) kcDesign.titles(box);
+  if(typeof kcExLoad==="function") kcExLoad().then(X=>{ if(e.isConnected) X.strip(e,"make"); }).catch(()=>{});
 }
 /* an idea opens a short form (kc-start.js); without it, the plain request goes into the message box as before */
 function start(name,s){
