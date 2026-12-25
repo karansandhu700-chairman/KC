@@ -13,7 +13,7 @@ html[data-bg="platinum"] .seg2 button.on{background:white;color:#17171a;box-shad
 html[data-bg="platinum"] .composer .box{background:#fff!important;border-color:#dddde3!important}
 html[data-bg="platinum"] .send,html[data-bg="platinum"] #voiceBtn{background:#3458d4!important;color:#fff!important}
 html[data-bg="platinum"] .sheet .card{background:var(--bg)!important;color:var(--text)}
-html[data-bg="platinum"] #settings .sgrp{background:#fff;border:1px solid #e7e7ec;border-radius:12px;padding:0 12px}
+html[data-bg="platinum"] #settings .sgrp{background:#fff;border:1px solid #e7e7ec;border-radius:12px;}
 html[data-bg="platinum"] #settings .field,html[data-bg="platinum"] #settings .search{background:#fff}
 html[data-bg="platinum"] .popm{background:#fff!important;color:var(--text);border:1px solid var(--line);box-shadow:0 8px 32px #0002!important}
 html[data-bg="platinum"] #lock{background:#fafafa!important;color:#16171a}
