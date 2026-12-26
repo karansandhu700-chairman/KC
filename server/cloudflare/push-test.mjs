@@ -5,7 +5,7 @@ const W = (await import(new URL("./worker.js", import.meta.url))).default, OWNER
 let pass = 0, fail = 0; const ok = (c, l) => { console.log((c ? "PASS " : "FAIL ") + l); if (c) pass++; else fail++; };
 const db = new DatabaseSync(":memory:"); db.exec(fs.readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
 const S = (sql) => ({ sql, _a: [], bind(...a) { this._a = a; return this; }, _run() { return db.prepare(sql).all(...this._a); }, async first() { return this._run()[0] || null; }, async run() { this._run(); return {}; }, async all() { return { results: this._run() }; } });
-const env = { DB: { prepare: S, batch: async (l) => l.map((s) => ({ results: s._run() })) }, SECRET: "secret", OWNER_EMAIL: OWNER, OWNER_SIGNUP: "on", ORIGINS: "https://kc-app.pages.dev" };
+const env = { DB: { prepare: S, batch: async (l) => l.map((s) => ({ results: s._run() })) }, SECRET: "secret", OWNER_EMAIL: OWNER, OWNER_SIGNUP: "on", ORIGINS: "https://kc-app.pages.dev", KC_WATCH: "off" };
 let ip = 0; const call = async (o) => (await W.fetch(new Request("https://w/", { method: "POST", headers: { "CF-Connecting-IP": "1.2.3." + (ip++ % 250) }, body: JSON.stringify(o) }), env, { waitUntil() {} })).json();
 const join = async (email) => (await call({ action: "signup", email, password: "Long-enough-9", name: "A" })).session, un = (t) => Uint8Array.from(Buffer.from(t, "base64url"));
 let sent = [], status = 201; globalThis.fetch = async (u, o) => { sent.push({ u: String(u), o }); return new Response(/exp\.host/.test(u) ? JSON.stringify({ data: [{ status: "ok" }] }) : null, { status: /exp\.host/.test(u) ? 200 : status }); };
