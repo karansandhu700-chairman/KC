@@ -297,12 +297,14 @@ ok("sending money back needs the owner's proof", /Confirm it/.test(r.error), r);
 const boPay = "pp-" + o1.purchase_units[0].payments.captures[0].id;
 r = await boss({ action: "personDo", what: "refund", who: "bo@example.com", id: boPay, part: "10" });
 ok("a part goes back and Pro stays", r.ok && r.done && user("bo@example.com").plan === "Pro yearly" && row("SELECT amount FROM money WHERE kind='part'").amount === 1000, r);
-r = await boss({ action: "personDo", what: "refund", who: "bo@example.com", id: boPay, part: "39" });
+r = await boss({ action: "personDo", what: "refund", who: "bo@example.com", id: boPay, part: "10" });
+ok("the same part sent back again on purpose is a second refund", r.ok && row("SELECT COUNT(*) AS n, SUM(amount) AS sum FROM money WHERE email='bo@example.com' AND kind='part'").sum === 2000 && user("bo@example.com").plan === "Pro yearly", r);
+r = await boss({ action: "personDo", what: "refund", who: "bo@example.com", id: boPay, part: "29" });
 ok("the rest goes back and Pro ends", r.ok && user("bo@example.com").plan === "Free" && row("SELECT SUM(amount) AS n FROM money WHERE email='bo@example.com' AND kind IN ('part','refund')").n === 4900, [r, user("bo@example.com")]);
 const back = PP.calls.filter((c) => /refund$/.test(c.path)).at(-1),
   backId = rows("SELECT id FROM money WHERE id LIKE 'pp-back-%'").at(-1).id.slice(8);
 await tell(L, "PAYMENT.CAPTURE.REFUNDED", { id: backId, amount: usd("39.00", "EUR"), links: [{ rel: "up", href: "https://api-m.paypal.com" + back.path.replace("/refund", "") }] });
-ok("PayPal's report of the same refund is not a second one", rows("SELECT id FROM money WHERE email='bo@example.com' AND kind IN ('part','refund')").length === 2);
+ok("PayPal's report of the same refund is not a second one", rows("SELECT id FROM money WHERE email='bo@example.com' AND kind IN ('part','refund')").length === 3);
 r = await act({ action: "payPalDone", session: bo.session, order: o1.id });
 ok("opening the old payment page again doesn't bring Pro back", !r.code && user("bo@example.com").plan === "Free", r);
 await tell(L, "PAYMENT.SALE.REFUNDED", { id: "RSITE1", sale_id: t3.id, amount: { total: "-5.00", currency: "USD" }, state: "completed", create_time: iso(Date.now()) });

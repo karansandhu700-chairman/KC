@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "611166e80e7f";
+const KC_VERSION = "39bda1eda1a1";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -1656,7 +1656,8 @@ async function wipe(env, u) {
 /* Send money back through the company that took it. part: hundredths, else all of it. The books change when the company confirms it. */
 async function refund(env, id, part) {
   const m = await env.DB.prepare("SELECT * FROM money WHERE id=? AND kind='paid'").bind(String(id || "")).first(); if (!m) throw new Error("KC has no such payment."); if (part && part > m.amount) throw new Error("That is more than the customer paid.");
-  const once = "kc-back-" + m.id + "-" + (part || "all");
+  /* pressed twice by accident = one refund; the same sum sent back again later, on purpose = a second one */
+  const gone = Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM money WHERE email=? AND way=? AND kind IN ('part','refund') AND at>=?").bind(m.email, m.way, m.at).first()).n) || 0, once = "kc-back-" + m.id + "-" + (part || "all") + (gone ? "-" + gone : "");
   if (m.way === "paypal") {
     const x = await env.DB.prepare("SELECT account FROM money_more WHERE id=?").bind(m.id).first(), all = await ppAll(env), a = all.find(y => y.tag === (x && x.account)); if (!a) throw new Error("That PayPal account is not connected any more. Send the money back on PayPal's own page.");
     const nr = m.id.slice(3), cur = m.currency.toUpperCase(), sum = inWords(part || m.amount, m.currency);

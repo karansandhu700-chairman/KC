@@ -235,7 +235,8 @@
   /* ==================== My earnings ==================== */
   const DAYS = [[7, "Last 7 days"], [30, "Last 30 days"], [90, "Last 90 days"], [365, "Last year"], [3650, "All time"]];
   const pick = (id, list, now, label) => `<select data-pick="${id}" aria-label="${label}">${list.map(([v, n]) => `<option value="${E(v)}"${String(v) === String(now) ? " selected" : ""}>${E(n)}</option>`).join("")}</select>`;
-  const payRow = r => `<button type="button" class="ow-row" data-go="earn/list/${encodeURIComponent(r.id)}"><b>${E(r.name || r.email || "Deleted account")}</b><b>${r.kind === "refund" || r.kind === "part" ? "−" : ""}${cashFull(r.amount, r.currency)}</b><span>${E(PLAN(r.plan))}, ${WAY[r.way] || E(r.way)}, ${day(r.at)}</span><span class="${STAGE[r.stage] ? STAGE[r.stage][1] : ""}">${stage(r)}</span></button>`;
+  const who1 = r => r.name ? E(r.name) : r.email ? E(r.email).replace("@", "<wbr>@") : "Deleted account";   /* a long address breaks before the @, not inside a word */
+  const payRow = r => `<button type="button" class="ow-row" data-go="earn/list/${encodeURIComponent(r.id)}"><b>${who1(r)}</b><b>${r.kind === "refund" || r.kind === "part" ? "−" : ""}${cashFull(r.amount, r.currency)}</b><span>${E(PLAN(r.plan))}, ${WAY[r.way] || E(r.way)}, ${day(r.at)}</span><span class="${STAGE[r.stage] ? STAGE[r.stage][1] : ""}">${stage(r)}</span></button>`;
   let earned = null;
   /* one line for each currency, so it fits a phone however many there are; money nobody has verified is never added up */
   const bare = (n, c) => { const s = plain(n, c), k = s.includes(".") ? 2 : 0; return (+s).toLocaleString("en", { minimumFractionDigits: k, maximumFractionDigits: k }).replace("-", "−"); }, minus = (n, c) => (n ? bare(-n, c) : "None");
@@ -436,7 +437,7 @@
   /* ==================== Customers ==================== */
   const SHOW = [["", "Everyone"], ["paid", "Has paid"], ["renews", "Pays every month or year"], ["pro", "Has Pro"], ["free", "Free account"], ["fresh", "New in 7 days"], ["quiet", "Not here for 30 days"], ["back", "Wants money back"], ["news", "Agreed to news"], ["paused", "Paused"]];
   const spent = p => (p.spent.filter(x => x.sum).length ? and(p.spent.filter(x => x.sum).map(x => cashFull(x.sum, x.currency))) : ""), planOf = p => (p.status === "Suspended" ? "Paused" : p.pro ? p.plan + (p.pro_until ? " until " + day(p.pro_until) : "") : "Free");
-  const manRow = p => `<button type="button" class="ow-row" data-go="people/all/${encodeURIComponent(p.email)}"><b>${E(p.name || p.email)}</b><b>${E(spent(p))}</b><span>${p.name ? E(p.email) + "<br>" : ""}${E([p.country, p.owner ? "you" : ""].filter(Boolean).join(", "))}</span><span class="${p.status === "Suspended" ? "bad" : p.pro ? "good" : ""}">${E(planOf(p))}</span></button>`;
+  const manRow = p => `<button type="button" class="ow-row" data-go="people/all/${encodeURIComponent(p.email)}"><b>${who1(p)}</b><b>${E(spent(p))}</b><span>${p.name ? E(p.email) + "<br>" : ""}${E([p.country, p.owner ? "you" : ""].filter(Boolean).join(", "))}</span><span class="${p.status === "Suspended" ? "bad" : p.pro ? "good" : ""}">${E(planOf(p))}</span></button>`;
   let list = null, typing = 0;
   VIEW["people/all"] = async () => {
     if (at.id) return person(at.id); const j = (list = await ask("people", who));
@@ -476,7 +477,7 @@
 
   VIEW["people/subs"] = async () => {
     const j = await ask("people", { show: "renews", limit: 100, sort: "new" });
-    return { html: `<p style="margin-top:12px">These customers pay by themselves every month or year. Open one to stop the payment, send money back or give free days.</p>${j.rows.length ? `<div class="ow-rows">${j.rows.map(p => `<button type="button" class="ow-row" data-go="people/all/${encodeURIComponent(p.email)}"><b>${E(p.name || p.email)}</b><b>${E(spent(p))}</b><span>${E(p.plan)}, ${p.next_at || p.paypal === "ACTIVE" ? "PayPal" : "Stripe"}</span><span>${p.next_at ? "Next " + day(+p.next_at) : { past_due: "Last payment failed", ending: "Stops at the end" }[p.card] || (p.pro_until ? "Paid until " + day(p.pro_until) : "")}</span></button>`).join("")}</div>` : "<p>Nobody pays automatically yet. Payments through your link never renew by themselves.</p>"}` };
+    return { html: `<p style="margin-top:12px">These customers pay by themselves every month or year. Open one to stop the payment, send money back or give free days.</p>${j.rows.length ? `<div class="ow-rows">${j.rows.map(p => `<button type="button" class="ow-row" data-go="people/all/${encodeURIComponent(p.email)}"><b>${who1(p)}</b><b>${E(spent(p))}</b><span>${E(p.plan)}, ${p.next_at || p.paypal === "ACTIVE" ? "PayPal" : "Stripe"}</span><span>${p.next_at ? "Next " + day(+p.next_at) : { past_due: "Last payment failed", ending: "Stops at the end" }[p.card] || (p.pro_until ? "Paid until " + day(p.pro_until) : "")}</span></button>`).join("")}</div>` : "<p>Nobody pays automatically yet. Payments through your link never renew by themselves.</p>"}` };
   };
   VIEW["people/back"] = async () => {
     const j = await ask("withdrawals");
