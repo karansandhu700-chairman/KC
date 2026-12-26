@@ -2,6 +2,7 @@
    the page can talk to the phone, and a file is really saved. Needs a build made with EXPO_PUBLIC_KC_TEST=1.
    Talks to the page straight through adb, no other tools. Run (Node 22+): node mobile/test/android-smoke.cjs <app.apk> [folder] */
 const { execFileSync } = require("child_process"); const fs = require("fs");
+const HOME = require("../app.json").expo.extra.kcUrl; /* the address the app itself opens, so the test follows when it moves */
 const PORT = 9333, PKG = "app.kc.chat", [apk, out = "."] = process.argv.slice(2);
 const run = (a, o) => { try { return execFileSync("adb", a, { maxBuffer: 64e6, timeout: 60000, ...o }); } catch (e) { if (e.code === "ETIMEDOUT") e.message = "the phone froze at: adb " + a.join(" ").slice(0, 80); throw e; } };
 const adb = (...a) => run(a, { encoding: "utf8", ...(a[0] === "install" && { timeout: 180000 }) });
@@ -24,7 +25,7 @@ async function openPage() { /* connects to the web page inside the app and waits
     const id = pid(); if (!id) { if (seen) throw new Error("the app closed by itself"); continue; } seen = true; why = "the app runs, but KC never appeared in it";
     try {
       adb("forward", "tcp:" + PORT, "localabstract:webview_devtools_remote_" + id);
-      const t = (await (await fetch(`http://127.0.0.1:${PORT}/json`, { signal: AbortSignal.timeout(5000) })).json()).find(x => x.type === "page" && /\/KC\//.test(x.url)); if (!t) continue;
+      const t = (await (await fetch(`http://127.0.0.1:${PORT}/json`, { signal: AbortSignal.timeout(5000) })).json()).find(x => x.type === "page" && x.url.startsWith(HOME)); if (!t) continue;
       const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r, x) => { ws.onopen = r; ws.onerror = () => x(new Error("no connection")); setTimeout(() => x(new Error("no connection")), 8000); });
       let n = 0; const open = new Map(); ws.onmessage = m => { const d = JSON.parse(m.data), f = open.get(d.id); if (f) { open.delete(d.id); f(d); } };
       const evaluate = code => new Promise((r, x) => { const id = ++n, late = setTimeout(() => { open.delete(id); x(new Error("the page did not answer")); }, 30000);
