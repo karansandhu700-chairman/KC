@@ -8,7 +8,7 @@
     "sections": [
       [
         "Your account",
-        "When you create an account KC keeps your email, the name you give, your country, language and time zone, your plan, how you signed in and when. It also keeps the name of the website or link that brought you here (for example a search engine), so we know which places are worth our time. If you use a password it is stored only as a scrambled hash, never as text. If you add a passkey (your phone's face, finger or lock), KC keeps only its public key, which can't be used to sign in anywhere; your face and finger never leave your device. If you sign in with Apple, Google or GitHub, KC receives the email and name they share with us (Apple may give a private relay email instead)."
+        "When you create an account KC keeps your email, the name you give, your country, language and time zone, your plan, how you signed in and when. It also keeps the name of the website or link that brought you here (for example a search engine), so we know which places are worth our time. So that you can see where your account is open and sign a device out, KC keeps a list of your sign-ins: the kind of device (for example Chrome on Windows), the country, how you signed in and when you were last there. It keeps no exact model and no internet address. If you use a password it is stored only as a scrambled hash, never as text. If you add a passkey (your phone's face, finger or lock), KC keeps only its public key, which can't be used to sign in anywhere; your face and finger never leave your device. If you sign in with Apple, Google or GitHub, KC receives the email and name they share with us (Apple may give a private relay email instead)."
       ],
       [
         "Your chats",
@@ -43,6 +43,10 @@
         "If you turn on notifications, KC stores the address your phone or browser gives for them with your account, so it can tell you that a job is ready or send you messages about KC. A notice to a browser travels through its maker (Google, Apple, Mozilla or Microsoft) and is empty: the words are added on your device. A notice to the phone app travels through Expo and then Google or Apple. It says that a job is ready, never what the job was, or it holds a message about KC. When you change your password or delete your account, KC forgets these addresses. Turn notifications off in your phone's Settings at any time."
       ],
       [
+        "Emails",
+        "KC writes to you only when there is a reason: a code to sign in or to set a new password, the receipt of a withdrawal, or an answer from support. News and offers come only if you ticked the box for them. You can stop them at any time in the menu, under Account, News by email. KC keeps your choice, the words you agreed to and the time. Emails go out through Brevo, a company in France, or through Cloudflare. They get your address and the text of that email, nothing else."
+      ],
+      [
         "Usage limits",
         "KC counts how many AI answers each account (or, when not signed in, each internet address) uses per day, to keep the free allowance fair. It does not store what you asked. Counts by internet address are deleted after 2 days, counts by account after 35 days. To stop floods of sign-in tries and messages, KC also counts requests for each internet address and deletes those counts after a few hours, at the latest after two days. So that a double tap never pays or signs up twice, KC keeps its answer to such a request for about a day, locked."
       ],
@@ -60,7 +64,7 @@
       ],
       [
         "Saved on your device",
-        "KC saves your sign-in, settings and chats in your browser's or phone's storage so the app works. It uses no advertising or tracking cookies."
+        "KC saves your sign-in, settings and chats in your browser's or phone's storage so the app works. If you tick Shared computer when you sign in, the sign-in ends when you close the tab, at the latest after 12 hours; the chats stay in that browser until you delete them. It uses no advertising or tracking cookies."
       ],
       [
         "Error reports",
@@ -72,7 +76,7 @@
       ],
       [
         "Payments",
-        "Payments are handled by the payment provider you use (Revolut or Stripe on the website, or Apple or Google in the phone app). KC never sees your card number. For purchases in the phone app, a service called RevenueCat tells KC that a purchase was made; it gets an account number, not your email. KC keeps a record of the plan, amount, currency and status of each payment, and the words you agreed to before paying. If you withdraw from a purchase, KC keeps your name, email, the purchase and the time."
+        "Payments are handled by the payment provider you use (PayPal, Stripe or Revolut on the website, or Apple or Google in the phone app). You pay on that company's own page, and KC never sees your card number. The company gets the plan, the price and a number that stands for your account; what you type on its page stays there under its own privacy policy. For purchases in the phone app, a service called RevenueCat tells KC that a purchase was made; it gets an account number, not your email. KC keeps a record of the plan, amount, currency and status of each payment, and the words you agreed to before paying. If you withdraw from a purchase, KC keeps your name, email, the purchase and the time."
       ],
       [
         "Where data is kept",
@@ -80,19 +84,19 @@
       ],
       [
         "Data that leaves your country",
-        "Cloudflare, Stripe, RevenueCat, Expo, Google, Apple, GitHub and most of the AI providers named above are companies in the United States or work worldwide. Where the law asks for it, data goes to them under the EU-US Data Privacy Framework or the European Commission's standard contract terms, as each of them describes in its own privacy policy."
+        "Cloudflare, Stripe, PayPal, RevenueCat, Expo, Google, Apple, GitHub and most of the AI providers named above are companies in the United States or work worldwide. Where the law asks for it, data goes to them under the EU-US Data Privacy Framework or the European Commission's standard contract terms, as each of them describes in its own privacy policy."
       ],
       [
         "Why KC may use your data",
-        "To give you what you asked for (your account, answers, sync, jobs and payments): the contract with you. To keep KC safe, fair and working (limits, server log, error reports, reported answers, plain visit numbers, where customers come from): KC's legitimate interest, and you can object. Notifications, the microphone, photos and sending messages to AI providers from the phone app: your consent, which you can take back at any time. Records of payments and withdrawals: the law asks for them."
+        "To give you what you asked for (your account, answers, sync, jobs and payments): the contract with you. To keep KC safe, fair and working (limits, the list of your sign-ins, server log, error reports, reported answers, plain visit numbers, where customers come from): KC's legitimate interest, and you can object. News by email, notifications, the microphone, photos and sending messages to AI providers from the phone app: your consent, which you can take back at any time. Records of payments and withdrawals: the law asks for them."
       ],
       [
         "How long it is kept",
-        "Account and synced data: until you delete your account. Results of KC agent's jobs on the server: 14 days. Sign-in codes: a day. Error reports and reported answers: 180 days after they were last seen. Usage counts: 2 or 35 days, as described above. Server log: a few days. Payments, the words you agreed to and withdrawals: as long as tax and consumer law require."
+        "Account, synced data and your choice about news: until you delete your account. The list of your sign-ins: the last 40, each for up to 100 days after you were last there. Results of KC agent's jobs on the server: 14 days. Sign-in codes: a day. Error reports and reported answers: 180 days after they were last seen. Usage counts: 2 or 35 days, as described above. Server log: a few days. Payments, the words you agreed to and withdrawals: as long as tax and consumer law require."
       ],
       [
         "Keeping and deleting",
-        "Your account data is kept while you have an account. Delete it any time: open the menu, then Account, then Delete my account. This removes your account, synced data, jobs, licences and notification addresses from KC's server, and cancels a card subscription. The locked answers and counts described above disappear by themselves within two days. Records of payments you made are kept as long as tax and accounting rules require. A subscription bought through Apple or Google must be cancelled in your phone's subscription settings. Chats on your device are removed when you delete the app or clear its data. If you can't open the app, see the page \"Delete your KC account\" or write to the contact below."
+        "Your account data is kept while you have an account. Delete it any time: open the menu, then Account, then Delete my account. This removes your account, synced data, jobs, licences and notification addresses from KC's server, and stops an automatic payment by card or PayPal. The locked answers and counts described above disappear by themselves within two days. Records of payments you made are kept as long as tax and accounting rules require. A subscription bought through Apple or Google must be cancelled in your phone's subscription settings. Chats on your device are removed when you delete the app or clear its data. If you can't open the app, see the page \"Delete your KC account\" or write to the contact below."
       ],
       [
         "Children",
@@ -118,7 +122,7 @@
       ],
       [
         "Your account",
-        "Keep your sign-in details safe. You are responsible for what is done with your account. You must be at least 13 years old."
+        "Keep your sign-in details safe. You are responsible for what is done with your account. If you see a device you don't know under Account, sign it out and change your password. You must be at least 13 years old."
       ],
       [
         "Fair use",
@@ -134,11 +138,11 @@
       ],
       [
         "Plans and payments",
-        "KC has a free plan and Pro plans billed monthly or yearly. Prices are shown before you pay. A plan renews only as described when you buy it, and you can cancel before the next period. A card plan renews by itself every month or year until you cancel it in KC under Plans, Manage card subscription; Pro then lasts to the end of what you paid for. A payment by Revolut never renews by itself. Purchases made through the App Store or Google Play are cancelled and refunded there, under their rules. KC never raises the price of a plan you already have without telling you at least 30 days before and letting you cancel."
+        "KC has a free plan and Pro plans billed monthly or yearly. Prices are shown before you pay. A plan renews only as described when you buy it, and you can cancel before the next period. Before you pay by card or PayPal you choose: pay once, or let it renew every month or year. If it renews, it does so until you stop it in KC under Plans, Stop renewing; Pro then lasts to the end of what you paid for. A payment you make once, and every payment by Revolut, never renews by itself. A discount code lowers only the price shown before you pay; the price after that is shown there too. Purchases made through the App Store or Google Play are cancelled and refunded there, under their rules. KC never raises the price of a plan you already have without telling you at least 30 days before and letting you cancel."
       ],
       [
         "Changing your mind: 14 days",
-        "If you bought Pro on the website, you can withdraw within 14 days after you paid, without saying why. Open KC, then Plans, then Withdraw from a purchase (or add #withdraw to KC's address), fill in your name and email and press Confirm withdrawal. You get a receipt with the date and time that you can save. You can also write to the contact below. KC gives your money back within 14 days, the same way you paid: everything, or, if you ticked before paying that Pro should start at once, what you paid minus the days already used. If you are signed in, a card subscription ends at the same moment; if not, as soon as KC has found your payment. When the money has been sent back, Pro ends."
+        "If you bought Pro on the website, you can withdraw within 14 days after you paid, without saying why. Open KC, then Plans, then Withdraw from a purchase (or add #withdraw to KC's address), fill in your name and email and press Confirm withdrawal. You get a receipt with the date and time that you can save. You can also write to the contact below. KC gives your money back within 14 days, the same way you paid: everything, or, if you ticked before paying that Pro should start at once, what you paid minus the days already used. If you are signed in, an automatic payment by card or PayPal ends at the same moment; if not, as soon as KC has found your payment. When the money has been sent back, Pro ends."
       ],
       [
         "If something does not work",

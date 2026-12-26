@@ -247,7 +247,7 @@
 #plans .pw-off{margin:0 0 14px}#plans .pw-off summary{min-height:44px;display:flex;align-items:center;font-size:15px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none}#plans .pw-off summary::-webkit-details-marker{display:none}
 #plans .pw-done{text-align:center;padding:26px 0 8px}#plans .pw-done svg{width:64px;height:64px;color:var(--accent)}#plans .pw-done h2{margin:14px 0 0;font:700 30px/1.15 var(--kc-display,inherit);letter-spacing:-.02em}#plans .pw-done p{margin:10px auto 0;max-width:34em;font-size:16px;line-height:1.5}#plans .pw-done p.soft{color:var(--muted);font-size:15px}#plans .pw-done .pw-cta{margin:24px 0 0}
 #plans .pw-mine{margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;font-size:15px;line-height:1.5}#plans .pw-mine b{display:block}#plans .pw-mine .row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}#plans .pw-mine .btn{min-height:44px}
-.pl-note{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 0}
+.pl-note{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 0}#plansBody .pl-note a,#plansBody .pw-fine a{color:inherit;text-underline-offset:3px}
 .pl-why{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.55}
 .pl-why b{display:block;margin-bottom:4px}
 .pl-seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;max-width:320px;margin:0 0 14px}

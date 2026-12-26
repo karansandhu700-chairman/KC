@@ -60,7 +60,7 @@ css.textContent=`
 #kcGate{--ink:#14110a;--gold:#cda650;--ground:#0f1115;--ivory:#f1ebdd;--soft:#a9a392;--rule:#3b3d42;position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;color-scheme:dark;background:var(--ground);color:var(--ivory);
   display:flex;flex-direction:column;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;text-align:start}
 #kcGate [hidden]{display:none!important}
-#kcGate .g-pic{flex:none;height:max(132px,min(100vh - 620px,340px));background:#eebb4f url(art/login-wide.webp?v=1) center 42%/cover no-repeat;border-radius:0 0 28px 28px}
+#kcGate .g-pic{flex:none;height:max(84px,min(100vh - 624px,340px));background:#eebb4f url(art/login-wide.webp?v=1) center 42%/cover no-repeat;border-radius:0 0 28px 28px}
 @media (max-height:619px){#kcGate .g-pic{display:none}}
 @media (min-width:900px) and (min-height:560px){#kcGate{flex-direction:row}#kcGate .g-pic{display:block;position:sticky;top:0;width:52%;height:100vh;border-radius:0;background-image:url(art/login-tall.webp?v=1);background-position:center}#kcGate .g-pic+.g-main{max-width:none;width:48%;padding-inline:max(24px,calc((48vw - 400px)/2))}}
 #kcGate .g-main{flex:none;box-sizing:border-box;width:100%;max-width:440px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
@@ -107,7 +107,7 @@ css.textContent=`
 #kcGate .g-link + .g-link{margin-top:-4px}
 #kcGate #gNoPw svg,#kcGate #gGo svg{width:20px;height:20px;margin-inline-end:8px;vertical-align:-4px}
 #kcGate button:focus-visible,#kcGate a:focus-visible,#kcGate summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#kcGate .g-tick{display:flex;align-items:flex-start;gap:12px;min-height:24px;margin:14px 0 0;font-size:14px;line-height:1.45;color:var(--soft);cursor:pointer}
+#kcGate .g-tick{display:flex;align-items:flex-start;gap:12px;min-height:24px;margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--soft);cursor:pointer}
 #kcGate .g-tick input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:22px;height:22px;margin:-1px 0 0;padding:0;border:2px solid #8b8778;border-radius:7px;background:transparent;cursor:pointer}
 #kcGate .g-tick input[type=checkbox]::after{content:none}
 #kcGate .g-tick input[type=checkbox]:checked{border-color:var(--gold);background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314110a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.6 4.6L19 7.6'/%3E%3C/svg%3E") center/16px no-repeat}

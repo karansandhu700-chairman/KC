@@ -225,7 +225,7 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
   }
   async function firstScreen() {
     /* the form is there at once, whole, with nothing to swipe or wait for, on every size */
-    for (const [name, w, h, desktop] of [["small phone", 320, 568], ["phone", 390, 664], ["computer", 1366, 768, true]]) {
+    for (const [name, w, h, desktop] of [["small phone", 320, 568], ["phone", 390, 664], ["common Android phone", 360, 640], ["computer", 1366, 768, true]]) {
       const v = await visit("", desktop); await v.p.setViewportSize({ width: w, height: h }); await v.p.waitForSelector("#gEmail"); await v.p.waitForTimeout(300);
       const s = await v.p.evaluate(() => { const g = document.querySelector("#kcGate"), at = q => { const r = document.querySelector(q).getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight && !!e && !!e.closest(q); }; return { old: !!g.querySelector("#gIntro,canvas"), form: ["#gEmail", "#gPw", "#gGo", "#gSkip"].filter(q => !at(q)), wide: g.scrollWidth > innerWidth || document.documentElement.scrollWidth > innerWidth, x: !!g.querySelector("#gX") }; });
       ok(!s.old && !s.form.length && !s.wide && !s.x, name + ": the first screen is the sign-up form, complete without scrolling", s);
