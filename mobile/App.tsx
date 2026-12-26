@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { BackHandler, Linking, Platform, StyleSheet, Text, View, Pressable } from "react-native";
+import { BackHandler, Linking, Platform, StyleSheet } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
@@ -20,6 +20,7 @@ import { saveFile } from "./src/files";
 import { buy, iapReady, manage, offers, restore } from "./src/purchases";
 import Legal from "./src/Legal";
 import Skeleton from "./src/Skeleton";
+import Offline from "./src/Offline";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 WebBrowser.maybeCompleteAuthSession();
@@ -57,6 +58,12 @@ export default function App() {
   const [, googleRes, googlePrompt] = Google.useIdTokenAuthRequest({ ...GOOGLE, clientId: GOOGLE.webClientId || "unset" });
 
   const send = useCallback((id: number, ok: boolean, data?: unknown, error?: string) => web.current?.injectJavaScript(reply(id, ok, data, error)), []);
+
+  /* opens KC afresh after it could not be reached */
+  const again = useCallback(() => {
+    setFailed(false);
+    setPage((n) => n + 1);
+  }, []);
 
   /* Google answers through a hook, so its result is finished here. */
   useEffect(() => {
@@ -177,26 +184,11 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar style="light" />
       <SafeAreaView style={s.root} edges={["top", "bottom"]}>
-        {failed ? (
-          <View style={s.center}>
-            <Text style={s.title}>KC can't connect</Text>
-            <Text style={s.sub}>Check your internet connection, then try again.</Text>
-            <Pressable
-              style={s.btn}
-              onPress={() => {
-                setFailed(false);
-                web.current?.reload();
-              }}
-            >
-              <Text style={s.btnT}>Try again</Text>
-            </Pressable>
-          </View>
-        ) : null}
         <WebView
           key={page}
           ref={web}
           source={{ uri: KC_URL }}
-          style={[s.web, failed && { opacity: 0 }]}
+          style={s.web}
           injectedJavaScriptBeforeContentLoaded={BRIDGE}
           onMessage={onMessage}
           onLoadEnd={() => SplashScreen.hideAsync().catch(() => {})}
@@ -204,7 +196,6 @@ export default function App() {
             if (e.nativeEvent.url === KC_URL && e.nativeEvent.statusCode >= 400) setFailed(true);
           }}
           onError={() => {
-            setFailed(true);
             SplashScreen.hideAsync().catch(() => {});
           }}
           /* the phone can stop a web page to free memory; load KC again instead of leaving a blank screen */
@@ -232,9 +223,11 @@ export default function App() {
           {...(Platform.OS === "ios" ? { decelerationRate: "normal" } : null)} /* iPhone only: on Android a word here closes the app as it opens */
           startInLoadingState
           renderLoading={() => <Skeleton />}
+          renderError={() => <Offline onAgain={again} />} /* no internet, seen by the web view itself */
           webviewDebuggingEnabled={process.env.EXPO_PUBLIC_KC_TEST === "1"} /* only the automatic test build */
           applicationNameForUserAgent="KCApp/1"
         />
+        {failed ? <Offline onAgain={again} /> : null}
         {legal ? <Legal doc={legal} onClose={() => setLegal(null)} /> : null}
       </SafeAreaView>
     </SafeAreaProvider>
@@ -244,9 +237,4 @@ export default function App() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#0b0a09" },
   web: { flex: 1, backgroundColor: "#0b0a09" },
-  center: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", padding: 32, backgroundColor: "#0b0a09" },
-  title: { color: "#ece6da", fontSize: 22, fontWeight: "600", marginBottom: 8 },
-  sub: { color: "#9c968b", fontSize: 15, textAlign: "center", marginBottom: 22 },
-  btn: { backgroundColor: "#d6b46a", paddingHorizontal: 26, paddingVertical: 13, borderRadius: 999 },
-  btnT: { color: "#1b1813", fontSize: 16, fontWeight: "600" },
 });

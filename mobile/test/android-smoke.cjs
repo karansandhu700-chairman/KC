@@ -68,5 +68,11 @@ const report = () => { /* what the phone says about the app, so a failure explai
   if (!await page.evaluate(() => true).catch(() => false)) ok(false, "the app is still open");
   await page.evaluate(() => { KCNative.call("legal", { doc: "privacy" }); }); let shown = false; for (let i = 0; i < 6 && !shown; i++) { await wait(1500); shown = /Privacy Policy/.test(screen()); } await shot("4-privacy"); ok(shown, "the privacy policy opens inside the app"); adb("shell", "input", "keyevent", "BACK");
   const log = adb("logcat", "-d"); const crash = log.split("\n").filter(l => /FATAL EXCEPTION|Process: app\.kc\.chat/.test(l)); ok(!crash.length, "no crash", crash.slice(0, 3));
+
+  /* a new customer without internet: KC's own words, not a raw error page; and KC comes by itself when the internet does */
+  adb("shell", "cmd connectivity airplane-mode enable"); adb("shell", "pm clear " + PKG); await wait(2500); adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivity");
+  let words = ""; for (let i = 0; i < 20 && !/offline|Error loading/.test(words); i++) { await wait(1500); words = screen(); } await shot("5-no-internet");
+  ok(/You(&apos;|')re offline\. Connect to the internet/.test(words) && /Try again/.test(words) && !/Error loading|undefined/.test(words), "without internet KC says so in plain words", (words.match(/ text="[^"]+"/g) || []).join(" "));
+  adb("shell", "cmd connectivity airplane-mode disable"); let back = ""; try { await openPage(); } catch (e) { back = e.message; } await wait(2500); await shot("6-internet-back"); ok(!back, "KC opens by itself when the internet is back", back);
   if (bad) report(); end();
 })().catch(e => { ok(false, "the test ran to its end", e.message); try { report(); } catch (_) {} end(); });
