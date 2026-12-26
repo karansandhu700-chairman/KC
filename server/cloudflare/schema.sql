@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS agent_results (user_id TEXT NOT NULL, job TEXT NOT NU
 -- addresses where a copy of KC was opened; only the address, never who (worker.js, copySeen)
 CREATE TABLE IF NOT EXISTS copies (host TEXT PRIMARY KEY, first INTEGER NOT NULL, last INTEGER NOT NULL, hits INTEGER NOT NULL DEFAULT 1, done INTEGER NOT NULL DEFAULT 0);
 -- every payment, refund and failed card, written once, so the owner's Money page shows what really happened (worker.js, moneyAdd)
--- amount is in hundredths of the currency. way: card, revolut, apple, google. kind: paid, refund (all of it), part (some of it), failed, void (never arrived)
+-- amount is in hundredths of the currency. way: card, paypal, revolut, apple, google. kind: paid, refund (all of it), part (some of it), wait (the company holds it), failed, void (never arrived)
 CREATE TABLE IF NOT EXISTS money (id TEXT PRIMARY KEY, at INTEGER NOT NULL, email TEXT, way TEXT NOT NULL, kind TEXT NOT NULL, plan TEXT, amount INTEGER NOT NULL DEFAULT 0, currency TEXT, fee INTEGER);
 CREATE INDEX IF NOT EXISTS money_at ON money(at);
 CREATE INDEX IF NOT EXISTS money_email ON money(email, at);
@@ -110,3 +110,20 @@ CREATE TABLE IF NOT EXISTS withdrawals (id TEXT PRIMARY KEY, at INTEGER NOT NULL
 CREATE TABLE IF NOT EXISTS consents (email TEXT NOT NULL, at INTEGER NOT NULL, plan TEXT, words TEXT NOT NULL, PRIMARY KEY (email, at));
 -- How often a day KC was opened, something was asked, Plans was looked at and somebody went to pay. A number for each day, never who.
 CREATE TABLE IF NOT EXISTS steps (day TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, what));
+-- Every change of money, prices, customers or security, for good. detail is a short sentence and never holds a key.
+CREATE TABLE IF NOT EXISTS owner_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, area TEXT NOT NULL, what TEXT NOT NULL, about TEXT, detail TEXT);
+-- Subscriptions that customers started at PayPal. account = which PayPal account of the owner takes the money.
+CREATE TABLE IF NOT EXISTS paypal_subs (id TEXT PRIMARY KEY, email TEXT NOT NULL, account TEXT NOT NULL, plan TEXT, amount INTEGER, currency TEXT, status TEXT, next_at INTEGER, live INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS paypal_subs_email ON paypal_subs(email);
+-- What the payment company said about one line of "money": its number, what it kept, what is left, when it can go to the bank
+CREATE TABLE IF NOT EXISTS money_more (id TEXT PRIMARY KEY, ref TEXT, method TEXT, net INTEGER, net_currency TEXT, rate TEXT, ready_at INTEGER, payout TEXT, hold TEXT, code TEXT, account TEXT, fee INTEGER, fee_currency TEXT);
+CREATE INDEX IF NOT EXISTS money_more_ref ON money_more(ref);
+-- Transfers from PayPal or Stripe to the owner's bank. seen_at: the owner looked at the bank account and the money was there.
+CREATE TABLE IF NOT EXISTS payouts (id TEXT PRIMARY KEY, way TEXT NOT NULL, at INTEGER NOT NULL, arrive INTEGER, amount INTEGER NOT NULL, currency TEXT NOT NULL, status TEXT NOT NULL, seen_at INTEGER);
+-- What the owner spent, typed in by the owner
+CREATE TABLE IF NOT EXISTS expenses (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, what TEXT NOT NULL, amount INTEGER NOT NULL, currency TEXT NOT NULL);
+-- Where an account is signed in: kind of phone or computer, country, when. No address.
+CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, name TEXT, country TEXT, way TEXT, first INTEGER NOT NULL, last INTEGER NOT NULL, ended INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS devices_user ON devices(user_id);
+-- Who said yes (or later no) to KC's news by email, when, and to which words
+CREATE TABLE IF NOT EXISTS news (email TEXT PRIMARY KEY, yes INTEGER NOT NULL, at INTEGER NOT NULL, words TEXT NOT NULL);

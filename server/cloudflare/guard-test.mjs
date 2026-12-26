@@ -63,15 +63,17 @@ ok("KC's robot gets in", (await hand(await token())) === 200);
 ok("and phones get its list", (await (await ask("/fresh", "", {}, "GET")).json()).styles.length === JSON.parse(list).styles.length);
 
 /* card payments: one key, typed once by the owner */
-const KEY = "sk_live_" + "a1B2".repeat(12), set = (o, who = owner) => act({ action: "stripeSetup", session: who.session, ...o });
+const KEY = "sk_live_" + "a1B2".repeat(12), prove = async (who) => (await act({ action: "ownerProof", session: who.session, fresh: true })).proof,
+  set = async (o, who = owner) => { const r = await act({ action: "payConnect", way: "card", secret: o.key, session: who.session, proof: await prove(owner) }), c = (r.ways || []).find((x) => x.id === "card"); return { ...r, card: c }; };
+ok("not without showing who you are", /Confirm it/.test((await act({ action: "payConnect", way: "card", secret: KEY, session: owner.session })).error));
 ok("only the owner can switch cards on", (await set({ key: KEY }, other)).ok === false && !stripeCalls.length);
 ok("not with the publishable key", /publishable/.test((await set({ key: "pk_live_abcdefghijklmnop" })).error)); ok("not with something else", /isn't a Stripe key/.test((await set({ key: "hello" })).error));
 stripeSays = () => Response.json({ error: { message: "Invalid API Key provided: " + KEY.slice(0, 12) } }, { status: 401 }); ok("a wrong key is said plainly", /does not know this key/.test((await set({ key: KEY })).error));
 stripeSays = (p) => p === "billing_portal/configurations" && Response.json({ error: { message: "The provided key '" + KEY + "' does not have the required permissions" } }, { status: 403 });
 const no = await set({ key: KEY }); ok("a missing right too, without the key in it", /required permissions/.test(no.error) && !JSON.stringify(no).includes("a1B2"), no); ok("and nothing was switched on", (await act({ action: "payConfig" })).card === false);
 stripeSays = null; stripeCalls.length = 0;
-const on = await set({ key: KEY }); ok("with the right key it is on", on.ok && on.on && on.live && on.ready === true && on.payout === false, on); ok("the key is never sent back", !JSON.stringify(on).includes("a1B2"));
-const made = stripeCalls.find((x) => x[0] === "POST" && x[1] === "webhook_endpoints"); ok("Stripe reports to this server", made && made[2].url === "https://kc.test/stripe-webhook" && Object.keys(made[2]).filter((k) => k.startsWith("enabled_events")).length === 5, made);
+const on = await set({ key: KEY }); ok("with the right key it is on", on.ok && on.card.connected && on.card.live && on.card.works, on); ok("the key is never sent back", !JSON.stringify(on).includes("a1B2"));
+const made = stripeCalls.find((x) => x[0] === "POST" && x[1] === "webhook_endpoints"); ok("Stripe reports to this server", made && made[2].url === "https://kc.test/stripe-webhook" && Object.keys(made[2]).filter((k) => k.startsWith("enabled_events")).length === 8, made);
 ok("KC's old report address is taken away, nobody else's", stripeCalls.some((x) => x[0] === "DELETE" && x[1] === "webhook_endpoints/we_old") && !stripeCalls.some((x) => x[1].includes("we_theirs")));
 const kept = db.prepare("SELECT v FROM kc_state WHERE k='pay-stripe'").get().v; ok("in the database the key is locked", !kept.includes("a1B2") && !kept.includes("whsec_new"));
 ok("customers see the card button", (await act({ action: "payConfig" })).card === true);
@@ -81,5 +83,8 @@ stripeSays = (p) => p === "account" && Response.json({ charges_enabled: false, p
 stripeSays = null; await daily(); ok("and it comes back by itself", (await act({ action: "payConfig" })).card === true);
 stripeCalls.length = 0; const buy = await act({ action: "checkout", session: other.session, plan: "month", cur: "eur", origin: HOME }); ok("and can pay with it", buy.ok && stripeCalls[0][3] === KEY + ":" && stripeCalls[0][2]["adaptive_pricing[enabled]"] === "false", buy);
 db.prepare("INSERT INTO stripe_subs(email,customer,status,updated_at) VALUES('cust@example.com','cus_1','active',1)").run(); stripeCalls.length = 0; await act({ action: "billingPortal", session: other.session, origin: HOME }); ok("their own page uses KC's settings", stripeCalls[0][2].configuration === "bpc_1", stripeCalls);
-await set({ off: true }); ok("switched off again", (await act({ action: "payConfig" })).card === false && !db.prepare("SELECT 1 FROM kc_state WHERE k='pay-stripe'").get());
+const drop = async () => act({ action: "payDrop", way: "card", session: owner.session, proof: await prove(owner) });
+ok("not disconnected while a customer pays every month through it", /pay every month/.test((await drop()).error));
+db.prepare("UPDATE stripe_subs SET status='canceled'").run();
+await drop(); ok("disconnected again", (await act({ action: "payConfig" })).card === false && !db.prepare("SELECT 1 FROM kc_state WHERE k='pay-stripe'").get());
 console.log(`${good} checks passed${bad ? ", " + bad + " failed" : ""}`); process.exit(bad ? 1 : 0);

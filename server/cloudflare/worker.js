@@ -46,14 +46,14 @@ async function ipLimit(req, env) {
   const row = await env.DB.prepare("INSERT INTO rate_limits(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n").bind(key, hour).first();
   if (row && row.n > AUTH_LIMIT) throw new Error("Too many requests. Try again in a few minutes.");
 }
-const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff"]);
+const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "5a75fc4130a2";
+const KC_VERSION = "d35c7702397d";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
-  async scheduled(ev, env, ctx) { if (ev && ev.cron === AGENT_CRON) { ctx.waitUntil(agentTick(env)); ctx.waitUntil(siteWatch(env)); ctx.waitUntil(sweep(env)); } else { ctx.waitUntil(upkeep(env)); ctx.waitUntil(payWatch(env)); ctx.waitUntil(tidy(env)); } },
+  async scheduled(ev, env, ctx) { if (ev && ev.cron === AGENT_CRON) { ctx.waitUntil(agentTick(env)); ctx.waitUntil(siteWatch(env)); ctx.waitUntil(sweep(env)); ctx.waitUntil(ppCatchUp(env)); } else { ctx.waitUntil(upkeep(env)); ctx.waitUntil(payWatch(env)); ctx.waitUntil(settle(env, true).then(() => ppTidy(env)).catch(() => {})); ctx.waitUntil(tidy(env)); } },
   async fetch(req, env, ctx) {
     const t = Date.now(), note = { action: "" }, path = "/" + new URL(req.url).pathname.split("/")[1];
     let res;
@@ -107,18 +107,22 @@ async function answer(req, env, ctx, note) {
     if (req.method === "GET" && new URL(req.url).pathname === "/health") return health(env, out);
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/photo/")) return servePhoto(req, env, cors);
     if (req.method === "GET" && new URL(req.url).pathname === "/fresh") return freshFeed(env, ctx, cors);
-    if (req.method === "GET" && new URL(req.url).pathname === "/models") { const M = await kcTeam(env); return new Response(JSON.stringify({ ok: true, main: M.main, code: M.code, max: M.max, maxLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || KC_MAX_PRO), maxTry: KC_MAX_TRY }), { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }); }   /* what KC 1 is built on today */
+    if (req.method === "GET" && new URL(req.url).pathname === "/models") { const M = await kcTeam(env); return new Response(JSON.stringify({ ok: true, main: M.main, code: M.code, max: M.max, maxLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || (await shop(env)).limits.max), maxTry: KC_MAX_TRY }), { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }); }   /* what KC 1 is built on today */
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/auth/github")) return githubAuth(req, env, allowed);
     if (req.method === "GET") { const off = await switchedOff(env), on = k => !!env.AI && !off.includes(k); return out({ ok: true, service: "kc-accounts", version: KC_VERSION, backupAI: on("ai"), images: on("images"), looks: on("looks"), voice: on("voice"), photos: !!env.PHOTOS, logins: await loginsOn(env) }); }
     const url = new URL(req.url), part = req.method === "POST" && SWITCHES[url.pathname];
     /* A copy of KC on somebody else's address: it tells its address (home-lock.js), and nothing here answers it. */
     if (req.method === "POST" && url.pathname === "/copy") return copySeen(req, env, cors);
     if (req.method === "POST" && url.pathname === "/fresh") return freshPut(req, env, out);
-    if (origin && allowed.length && !allowed.includes(origin) && !/^\/(stripe|store)-webhook$/.test(url.pathname)) return out({ ok: false, error: "This site may not use KC." }, 403);
+    if (origin && allowed.length && !allowed.includes(origin) && !/^\/(stripe|store|paypal)-webhook$/.test(url.pathname)) return out({ ok: false, error: "This site may not use KC." }, 403);
     if (part && (await switchedOff(env)).includes(part)) return out({ ok: false, off: true, error: "This part of KC is switched off for now. Please try again later." }, 503);
     /* Stripe webhook: raw body, not JSON, verified by signature */
     if (req.method === "POST" && url.pathname === "/stripe-webhook") {
       return stripeWebhook(req, await withPay(env), cors);
+    }
+    /* PayPal's reports: PayPal itself says whether each one is really from PayPal */
+    if (req.method === "POST" && url.pathname === "/paypal-webhook") {
+      return ppWebhook(req, env, cors);
     }
     /* App Store and Google Play purchases, reported by RevenueCat */
     if (req.method === "POST" && url.pathname === "/store-webhook") {
@@ -165,7 +169,7 @@ async function answer(req, env, ctx, note) {
     if (!fn) return out({ ok: false, error: "Unknown action" }, 400);
     /* every field an action reads is a word, a number or yes/no: a list or an object is never right, so it never gets in */
     for (const k of Object.keys(q)) if (q[k] !== null && typeof q[k] === "object") return out({ ok: false, error: "Bad request" }, 400);
-    note.action = q.action;
+    note.action = q.action; q.cc = String(req.headers.get("CF-IPCountry") || "").replace(/[^A-Z]/g, "").slice(0, 2);
     if (AUTH_ACTIONS.has(q.action)) await ipLimit(req, env);
     if (PAY_ACTIONS.has(q.action)) env = await withPay(env);
     const res = await idempotent(env, q.action, q, () => fn(q, env, url.origin, ipOf(req)));
@@ -176,7 +180,7 @@ async function answer(req, env, ctx, note) {
    The same key from the same person gets the first answer back and the action never runs twice, so a double tap,
    a retry after a dropped connection or a second tab never charges or claims twice. Keys live for a day. */
 const IDEM_ACTIONS = new Set(["claimPayment", "approvePayment", "rejectPayment", "checkout", "billingPortal", "deleteAccount",
-  "syncPut", "sendPush", "signup", "changePassword", "resetPassword", "pushRegister", "pushUnregister", "errorFixed", "agentSave", "agentDrop", "withdraw"]);
+  "syncPut", "sendPush", "signup", "changePassword", "resetPassword", "pushRegister", "pushUnregister", "errorFixed", "agentSave", "agentDrop", "withdraw", "payPal", "endSub", "payConnect", "payDrop", "personDo", "cost"]);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function idempotent(env, action, q, run) {
   const key = String(q.idem || "");
@@ -220,16 +224,7 @@ const ACTIONS = {
     return out;
   },
   async login(q, env) {
-    const email = cleanEmail(q.email), row = await env.DB.prepare("SELECT * FROM passwords WHERE email=?").bind(email).first();
-    const wrong = "Wrong email or password.";
-    if (!row) { await pwHash(env, String(q.password || ""), "00"); throw new Error(wrong); }
-    if (row.locked_until > Date.now()) throw new Error("Too many wrong tries. Wait " + Math.ceil((row.locked_until - Date.now()) / 60000) + " min and try again.");
-    if (await pwHash(env, String(q.password || ""), row.salt) !== row.hash) {
-      const f = row.fails + 1;
-      await env.DB.prepare("UPDATE passwords SET fails=?, locked_until=? WHERE email=?").bind(f >= 5 ? 0 : f, f >= 5 ? Date.now() + 15 * 60e3 : 0, email).run();
-      throw new Error(wrong);
-    }
-    if (row.fails) await env.DB.prepare("UPDATE passwords SET fails=0 WHERE email=?").bind(email).run();
+    const email = cleanEmail(q.email); await passwordOk(env, email, q.password);
     const wait = await secondStep(env, email, q); if (wait) return wait;
     return signedIn(env, email, String(q.name || "").slice(0, 80), "Password", q);
   },
@@ -258,13 +253,15 @@ const ACTIONS = {
   async changePassword(q, env) {
     const u = await session(env, q.session), row = await env.DB.prepare("SELECT * FROM passwords WHERE email=?").bind(u.email).first();
     if (row && await pwHash(env, String(q.old || ""), row.salt) !== row.hash) throw new Error("Your current password is wrong.");
+    if (!row && isOwner(env, u.email)) await proven(env, u, q);
     const pw = String(q.password || ""); checkPassword(pw, u.email);
     const salt = randHex(16), h = await pwHash(env, pw, salt);
     if (row) await env.DB.prepare("UPDATE passwords SET salt=?, hash=?, fails=0 WHERE email=?").bind(salt, h, u.email).run();
     else await env.DB.prepare("INSERT INTO passwords(email,salt,hash,rec_hash,fails,locked_until,created_at) VALUES(?,?,?,'',0,0,?)").bind(u.email, salt, h, Date.now()).run();
     /* every other phone is signed out; this one gets a fresh session */
-    await endSessions(env, u.id);
-    return { ok: true, session: await makeSession(env, u.id, u.email) };
+    const was = await readSession(env, q.session); await endSessions(env, u.id); await env.DB.prepare("UPDATE devices SET ended=? WHERE user_id=? AND id<>? AND ended=0").bind(Date.now(), u.id, was.dev).run();
+    if (isOwner(env, u.email)) await logOwner(env, "security", "password changed", "Every other phone and computer was signed out.");
+    return { ok: true, session: await makeSession(env, u.id, u.email, { dev: was.dev }) };
   },
   async google(q, env) {
     if (!q.idToken) throw new Error("Missing Google token");
@@ -292,7 +289,7 @@ const ACTIONS = {
      nothing for the owner to set up. The phone keeps the private key; the server keeps only the public one. */
   async passStart(q, env) { return { ok: true, challenge: await askOnce(env) }; },
   async passAdd(q, env) {
-    const u = await session(env, q.session), host = await checkAsk(env, q.client, "webauthn.create");
+    const u = await session(env, q.session); if (isOwner(env, u.email)) await proven(env, u, q); const host = await checkAsk(env, q.client, "webauthn.create");
     await checkDevice(q.auth, host);
     const id = String(q.id || ""), alg = Number(q.alg);
     if (!/^[\w-]{16,1400}$/.test(id) || ![-7, -257].includes(alg)) throw new Error("This phone's lock can't be used for signing in.");
@@ -304,20 +301,7 @@ const ACTIONS = {
       .bind(id, u.email, String(q.key), alg, host, String(q.device || "").replace(/[^\p{L}\p{N} .()-]/gu, "").slice(0, 40), Date.now()).run();
     return { ok: true };
   },
-  async passIn(q, env) {
-    const wrong = "That fingerprint or face isn't linked to a KC account. Sign in another way first.";
-    const host = await checkAsk(env, q.client, "webauthn.get"); await passTable(env);
-    const row = await env.DB.prepare("SELECT * FROM passkeys WHERE id=?").bind(String(q.id || "")).first();
-    if (!row || row.host !== host) throw new Error(wrong);
-    const auth = await checkDevice(q.auth, host), count = new DataView(auth.buffer, auth.byteOffset).getUint32(33);
-    const said = new Uint8Array([...auth, ...new Uint8Array(await crypto.subtle.digest("SHA-256", unb64url(String(q.client))))]);
-    const key = await passKey(row.pub, row.alg), sig = unb64url(String(q.sig || ""));
-    const fine = row.alg === -7 ? await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, rawSig(sig), said) : await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sig, said);
-    if (!fine) throw new Error(wrong);
-    if ((count || row.counter) && count <= row.counter) throw new Error(wrong); /* an older copy of the key */
-    await env.DB.prepare("UPDATE passkeys SET counter=?, used_at=? WHERE id=?").bind(count, Date.now(), row.id).run();
-    return signedIn(env, row.email, "", "Passkey", q);
-  },
+  async passIn(q, env) { return signedIn(env, await passkeyOk(env, q), "", "Passkey", q); },
   async passList(q, env) {
     const u = await session(env, q.session); await passTable(env);
     const { results } = await env.DB.prepare("SELECT id,device,created_at,used_at FROM passkeys WHERE email=? ORDER BY created_at DESC").bind(u.email).all();
@@ -348,7 +332,7 @@ const ACTIONS = {
   async twoOff(q, env) {
     const u = await session(env, q.session), row = await twoRow(env, u.email);
     if (row && row.on_at) await twoCheck(env, row, q.code2);
-    await dropTwoStep(env, u.email);
+    await dropTwoStep(env, u.email); if (row && row.on_at && isOwner(env, u.email)) { await logOwner(env, "security", "two-step sign-in switched off", ""); await tellOwner(env, "KC: two-step sign-in was switched off", "If this wasn't you, open KC, Owner, Security."); }
     return { ok: true, on: false };
   },
   /* The way back from GitHub: the app swaps the one-time ticket from the address bar for a session. Only the browser that
@@ -374,35 +358,6 @@ const ACTIONS = {
     if (q.off === "github") { await env.DB.prepare("DELETE FROM kc_state WHERE k='login-github'").run(); c.github = null; }
     loginMem = null;
     return { ok: true, google: c.google || String(env.GOOGLE_CLIENT_ID || ""), github: !!c.github, state: await signedNote(env, { do: "make", o: String(q.origin || "") }, 60 * 60e3) };
-  },
-  /* Owner only: card payments. The owner types the Stripe key once in KC's own page; KC checks it, sets up everything at Stripe
-     (where payments are reported, the page where customers cancel) and keeps the key locked. It is never shown again. */
-  async stripeSetup(q, env, me) {
-    const u = await session(env, q.session); if (!isOwner(env, u.email)) throw new Error("Only the owner can do this.");
-    const old = await payConf(env, true);
-    if (q.off) {
-      if (old && old.hookId) await stripeAsk(old.key, "webhook_endpoints/" + old.hookId, null, "DELETE").catch(() => {});
-      await stateTable(env); await env.DB.prepare("DELETE FROM kc_state WHERE k='pay-stripe'").run(); payMem = null;
-    } else if (q.key !== undefined) {
-      const key = String(q.key).trim();
-      if (/^pk_/.test(key)) throw new Error("That is the publishable key. KC needs the secret one: it starts with sk_ or rk_.");
-      if (!/^(sk|rk)_(live|test)_[A-Za-z0-9]{10,240}$/.test(key)) throw new Error("That isn't a Stripe key. It starts with sk_live_ or rk_live_.");
-      const address = me + "/stripe-webhook", listen = ["checkout.session.completed", "invoice.paid", "invoice.payment_failed", "charge.refunded", "customer.subscription.deleted"];
-      /* 1. does it work, and may it sell? A payment page is opened and closed again. */
-      const page = await stripeAsk(key, "checkout/sessions", { mode: "subscription", success_url: "https://kc-app.pages.dev/", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": "500", "line_items[0][price_data][recurring][interval]": "month", "line_items[0][price_data][product_data][name]": "KC Pro Monthly", "line_items[0][quantity]": "1" });
-      await stripeAsk(key, "checkout/sessions/" + page.id + "/expire", {}).catch(() => {});
-      /* 2. where customers cancel and change their card */
-      const portal = await stripeAsk(key, "billing_portal/configurations", { "features[customer_update][enabled]": "true", "features[customer_update][allowed_updates][0]": "email", "features[invoice_history][enabled]": "true", "features[payment_method_update][enabled]": "true", "features[subscription_cancel][enabled]": "true", "features[subscription_cancel][mode]": "at_period_end", "business_profile[privacy_policy_url]": "https://kc-app.pages.dev/privacy.html", "business_profile[terms_of_service_url]": "https://kc-app.pages.dev/terms.html" });
-      /* 3. Stripe reports payments here. An older report of KC's is taken away: its secret can't be read a second time. */
-      const had = await stripeAsk(key, "webhook_endpoints?limit=100");
-      const hook = await stripeAsk(key, "webhook_endpoints", { url: address, description: "KC", "metadata[kc]": "1", ...Object.fromEntries(listen.map((e, i) => ["enabled_events[" + i + "]", e])) });
-      for (const h of had.data || []) if (h.url === address) await stripeAsk(key, "webhook_endpoints/" + h.id, null, "DELETE").catch(() => {});
-      await statePut(env, "pay-stripe", { key: await lock(env, key), hook: await lock(env, hook.secret), hookId: hook.id, portal: portal.id, live: /_live_/.test(key), at: Date.now() });
-      payMem = null;
-    }
-    const c = await payConf(env, true), key = c ? c.key : env.STRIPE_SECRET && env.STRIPE_WEBHOOK ? env.STRIPE_SECRET : "";
-    const a = await payWatch(env, key);
-    return { ok: true, on: !!key, live: /_live_/.test(key), here: !!c, ready: a ? !!a.charges_enabled : null, payout: a ? !!a.payouts_enabled : null };
   },
   /* Owner only: customers and money, from what is really written down. The owner's own accounts and test payments never count. */
   async money(q, env) {
@@ -512,6 +467,7 @@ const ACTIONS = {
     const revoked = await licenceRevoked(env, q.lic, u.email), lic = revoked ? null : await licencePlan(env, q.lic, u.email);
     if (lic) await env.DB.prepare("UPDATE users SET last_active=?, plan=?, pro_until=? WHERE id=?").bind(now(), lic.plan, lic.until, u.id).run();
     else await env.DB.prepare("UPDATE users SET last_active=? WHERE id=?").bind(now(), u.id).run();
+    const dev = (await readSession(env, q.session)).dev; if (dev) await env.DB.prepare("UPDATE devices SET last=? WHERE id=?").bind(Date.now(), dev).run();
     return { ok: true, owner: isOwner(env, u.email), ...(revoked ? { revoked: true } : {}) };
   },
   async errors(q, env) {
@@ -557,28 +513,7 @@ const ACTIONS = {
     const name = "KC customers " + now().slice(0, 10) + ".pdf";
     return { ok: true, name, base64: b64(customersPdf(results.map(rowOf))) };
   },
-  async deleteAccount(q, env) {
-    const u = await session(env, q.session);
-    /* A card subscriber is cancelled at Stripe first: deleting the account must never leave a live
-       subscription charging someone who has no account any more. If Stripe refuses, nothing is deleted. */
-    await stripeTables(env);
-    const card = await env.DB.prepare("SELECT subscription,status FROM stripe_subs WHERE email=?").bind(u.email).first();
-    if (card && card.subscription && card.status !== "canceled") {
-      if (!env.STRIPE_SECRET) throw new Error("Could not cancel your card subscription, so your account was not deleted. Contact support.");
-      const r = await fetch("https://api.stripe.com/v1/subscriptions/" + encodeURIComponent(card.subscription), { method: "DELETE", headers: { "Authorization": "Basic " + btoa(env.STRIPE_SECRET + ":") } });
-      if (!r.ok && r.status !== 404) throw new Error("Could not cancel your card subscription, so your account was not deleted. Cancel it from Manage billing, then try again.");
-    }
-    await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run();
-    await env.DB.batch([env.DB.prepare("DELETE FROM sync WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(u.email),
-      env.DB.prepare("DELETE FROM licences WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM ai_usage WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM codes WHERE email=?").bind(u.email)]);
-    try { await moneyTables(env); await env.DB.prepare("DELETE FROM came_from WHERE email=?").bind(u.email).run(); } catch (_) {}
-    await dropPasskeys(env, u.email); await dropTwoStep(env, u.email);
-    await endSessions(env, u.id, true);
-    try { await pushTable(env); await env.DB.prepare("DELETE FROM push_tokens WHERE user_id=?").bind(u.id).run(); } catch (_) {}
-    await agentTables(env); await env.DB.batch(["agent_jobs", "agent_results"].map(t => env.DB.prepare("DELETE FROM " + t + " WHERE user_id=?").bind(u.id)));
-    if (env.PHOTOS) { let cur; do { const l = await env.PHOTOS.list({ prefix: "u/" + u.id + "/", cursor: cur }); if (l.objects.length) await env.PHOTOS.delete(l.objects.map(o => o.key)); cur = l.truncated ? l.cursor : null; } while (cur); }
-    return { ok: true };
-  },
+  async deleteAccount(q, env) { const u = await session(env, q.session); await peopleTables(env); await wipe(env, u); return { ok: true }; },
   /* KC agent while KC is closed: a repeated job is kept here only when the person ticked that box */
   async agentSave(q, env) {
     const u = await session(env, q.session), id = String(q.id || ""), goal = String(q.goal || "").trim().slice(0, 2000), now = Date.now(), next = Math.round(Number(q.next)), every = q.every === 7 ? 7 : 1;
@@ -623,9 +558,9 @@ const ACTIONS = {
   async claimPayment(q, env) {
     const u = await session(env, q.session);
     const plan = q.plan === "year" ? "year" : "month";
-    const prices = { month: { usd: "5", inr: "299", eur: "5", gbp: "4", aed: "19" },
-                     year:  { usd: "49", inr: "2999", eur: "49", gbp: "39", aed: "179" } };
-    const asked = String(q.cur || "").toLowerCase(), cur = Object.hasOwn(prices[plan], asked) ? asked : "usd", amount = prices[plan][cur];
+    const set = await paySet(env), s = await shop(env, true), asked = String(q.cur || "").toLowerCase(), cur = Object.hasOwn(s[plan], asked) ? asked : "usd", amount = String(s[plan][cur] / 100);
+    /* somebody who left to pay just before the owner switched the link off still gets what they paid for */
+    if (set.off.includes("link") && !(Date.now() - (set.offAt || 0) < 864e5)) throw new Error("This way to pay is not offered any more. If you already paid, write to KC's support.");
     /* Rate limit: one claim per email per 24h */
     const recent = await env.DB.prepare("SELECT 1 FROM payment_claims WHERE email=? AND created_at>?").bind(u.email, Date.now() - 864e5).first();
     if (recent) throw new Error("You already have a recent payment. If Pro is not active, give it a moment.");
@@ -677,6 +612,7 @@ const ACTIONS = {
       env.DB.prepare("UPDATE users SET plan=?, pro_until=?, last_active=? WHERE email=?").bind(claim.plan === "year" ? "Pro yearly" : "Pro monthly", licExpiry(claim.plan), now(), claim.email),
       env.DB.prepare("INSERT OR REPLACE INTO money(id,at,email,way,kind,plan,amount,currency) VALUES(?,?,?,'revolut','paid',?,?,?)").bind("rev-" + id, t, claim.email, claim.plan, Math.round(Number(claim.amount) * 100) || 0, claim.currency),
       env.DB.prepare("UPDATE payment_claims SET status='approved', resolved_at=?, resolved_by=? WHERE id=?").bind(t, u.email, id)]);
+    await logOwner(env, "pay", "payment confirmed", "The " + claim.amount + " " + String(claim.currency).toUpperCase() + " arrived.", claim.email);
     return { ok: true, email: claim.email, code };
   },
   /* Owner: reject a payment claim */
@@ -686,18 +622,14 @@ const ACTIONS = {
     const id = Number(q.id);
     const claim = await env.DB.prepare("SELECT * FROM payment_claims WHERE id=?").bind(id).first();
     if (!claim) throw new Error("Claim not found.");
-    /* turn Pro off now; the phone drops the code at its next check-in.
-       A customer who pays by card keeps Pro: only the rejected Revolut claim is undone. */
-    let cardActive = false;
-    try { const card = await env.DB.prepare("SELECT status FROM stripe_subs WHERE email=?").bind(claim.email).first();
-      cardActive = !!card && ["active", "trialing", "past_due"].includes(card.status); } catch (_) {}
+    /* turn Pro off now; the phone drops the code at its next check-in. What the person paid for in another way stays. */
     await moneyTables(env);
     const steps = [env.DB.prepare("UPDATE payment_claims SET status='rejected', resolved_at=?, resolved_by=? WHERE id=?").bind(Date.now(), u.email, id),
       env.DB.prepare("UPDATE money SET kind='void' WHERE id=?").bind("rev-" + id), /* it never arrived, or was given back */
       /* the codes this claim produced stop counting: without this the phone's next check-in turned Pro back on */
       env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND (stripe_session=? OR (stripe_session='revolut-provisional' AND created_at=?))").bind(claim.email, "revolut-" + id, claim.created_at)];
-    if (!cardActive) steps.push(env.DB.prepare("UPDATE users SET plan='Free', pro_until=NULL WHERE email=?").bind(claim.email));
-    await env.DB.batch(steps);
+    await env.DB.batch(steps); if (!await paysNow(env, claim.email)) await planFromLicences(env, claim.email);
+    await logOwner(env, "pay", "payment refused", "The " + claim.amount + " " + String(claim.currency).toUpperCase() + " did not arrive.", claim.email);
     return { ok: true };
   },
   /* ---------- changing one's mind within 14 days (EU rules: a button, a statement, a receipt) ---------- */
@@ -717,8 +649,7 @@ const ACTIONS = {
     const b = u ? await lastBuy(env, email) : null, id = "W" + randHex(5).toUpperCase(), open = b && !b.late;
     await env.DB.prepare("INSERT INTO withdrawals(id,at,email,name,said,known,way,plan,paid_at,amount,currency,back) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(id, t, email, name, said, u ? 1 : 0, b && b.way, b && b.plan, b && b.at, b && b.amount, b && b.currency, open ? b.back : null).run();
     /* no more charges from this moment; the money itself is sent back by the owner */
-    let ended = false; if (open && b.way === "card") try { await stripeTables(env); const card = await env.DB.prepare("SELECT subscription, status FROM stripe_subs WHERE email=?").bind(email).first();
-      if (card && card.subscription && card.status !== "canceled" && env.STRIPE_SECRET) { const r = await fetch("https://api.stripe.com/v1/subscriptions/" + encodeURIComponent(card.subscription), { method: "DELETE", headers: { "Authorization": "Basic " + btoa(env.STRIPE_SECRET + ":") } }); ended = r.ok || r.status === 404; if (ended) await env.DB.prepare("UPDATE stripe_subs SET status='canceled', updated_at=? WHERE email=?").bind(t, email).run(); } } catch (_) { /* the owner sees that it is still running */ }
+    let ended = false; if (open && (b.way === "card" || b.way === "paypal")) try { ended = (await stopSubs(env, email, true)).length > 0; } catch (_) { /* the owner sees that it is still running */ }
     if (u || await perDay(env, "wd:notice", 5)) try { await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE email=?").bind(String(env.OWNER_EMAIL || "").trim().toLowerCase()).all()).results.map(x => x.token); if (to.length) await pushTo(env, to, "Someone wants their money back", (b ? "KC Pro, " : "") + "answer within 14 days. Open KC, Payments.", {}); } catch (_) { /* it is on the owner's page all the same */ }
     /* the receipt by email too, when the owner has switched email on */
     let mailed = false; if (u && env.EMAIL && env.MAIL_FROM) try { await env.EMAIL.send({ from: env.MAIL_FROM, to: email, subject: "KC: your withdrawal " + id, text: "KC received your withdrawal.\n\nNumber: " + id + "\nReceived: " + new Date(t).toUTCString() + "\nName: " + name + "\nEmail: " + email + "\nWithdrawal from: " + said + (open ? "\nYou get back: " + (b.back / 100).toFixed(2) + " " + String(b.currency).toUpperCase() : "") + "\n\nKC, Karandeep Singh Sandhu" }); mailed = true; } catch (_) { /* the receipt on the screen can be saved */ }
@@ -727,6 +658,10 @@ const ACTIONS = {
   /* Owner: who withdrew, what to send back, and "done" */
   async withdrawals(q, env) {
     const u = await session(env, q.session); if (!isOwner(env, u.email)) throw new Error("Only the owner can see payments."); await backTables(env);
+    if (q.send) { /* send the money back through the company that took it, then it is done */
+      await proven(env, u, q); const w = await env.DB.prepare("SELECT * FROM withdrawals WHERE id=? AND status='new'").bind(String(q.send)).first(); if (!w || !w.known || !(w.back > 0)) throw new Error("There is nothing to send back here.");
+      const m = await env.DB.prepare("SELECT id, amount FROM money WHERE email=? AND kind='paid' AND way=? AND at=?").bind(w.email, w.way, w.paid_at).first(); if (!m) throw new Error("KC has no such payment."); await ownerTables(env); await refund(env, m.id, w.back >= m.amount ? 0 : w.back); q.done = w.id; await logOwner(env, "customer", "money back", inWords(w.back, w.currency) + " " + String(w.currency).toUpperCase() + " sent back (withdrawal " + w.id + ").", w.email);
+    }
     if (q.done) { const w = await env.DB.prepare("UPDATE withdrawals SET status='done', done_at=? WHERE id=? AND status='new' RETURNING *").bind(Date.now(), String(q.done)).first(); if (w && w.known && w.back !== null) await givenBack(env, w, u.email); }
     /* people KC knows come first, so a pile of made-up messages never hides a customer */
     const pg = pageOf(q), rows = (await env.DB.prepare("SELECT * FROM withdrawals ORDER BY status='done', known DESC, at DESC LIMIT ? OFFSET ?").bind(pg.limit + 1, pg.offset).all()).results, more = rows.length > pg.limit; rows.length = Math.min(rows.length, pg.limit);
@@ -735,9 +670,10 @@ const ACTIONS = {
   /* Which ways to pay are switched on (the app shows the card button only when Stripe is fully set up). */
   async payConfig(q, env) {
     const pp = AI_PROVIDERS[String(env.PRO_PROVIDER || "openrouter")];
-    let card = !!(env.STRIPE_SECRET && env.STRIPE_WEBHOOK && !env.STRIPE_WAITS);
-    if (card && stripeTestKey(env)) { let u = null; try { u = q.session ? await session(env, q.session) : null; } catch (_) {} card = !!u && mayTestPay(env, u.email); }
-    return { ok: true, card, proAI: !!env.AI || !!(pp && env[pp.envKey] && env.PRO_MODEL), proLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || (pp && env[pp.envKey] && env.PRO_MODEL ? 60 : KC_MAX_PRO)) };
+    const [s, set, all] = await Promise.all([shop(env), paySet(env), ppAll(env)]), pay = all.find(a => a.now);
+    let card = !!(env.STRIPE_SECRET && env.STRIPE_WEBHOOK && !env.STRIPE_WAITS) && !set.off.includes("card"), paypal = !!pay && !set.off.includes("paypal");
+    if ((card && stripeTestKey(env)) || (paypal && !pay.live)) { let u = null; try { u = q.session ? await session(env, q.session) : null; } catch (_) {} const may = !!u && mayTestPay(env, u.email); if (stripeTestKey(env)) card = card && may; if (paypal && !pay.live) paypal = may; }
+    return { ok: true, card, proAI: !!env.AI || !!(pp && env[pp.envKey] && env.PRO_MODEL), proLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || (pp && env[pp.envKey] && env.PRO_MODEL ? 60 : s.limits.max)), link: set.off.includes("link") ? null : set.link, order: set.order, paypal, month: s.month, year: s.year, on: s.on, limits: s.limits, codes: s.codes.length > 0 };
   },
   /* Stripe Checkout as a subscription: card, Apple Pay, Google Pay. It renews by itself each month or year
      until the customer cancels, and every renewal extends Pro automatically (see the webhook). Money goes to the
@@ -746,37 +682,38 @@ const ACTIONS = {
     if (!env.STRIPE_SECRET || !env.STRIPE_WEBHOOK) throw new Error("Payments are not set up yet.");
     const u = await session(env, q.session); await stripeTables(env);
     if (stripeTestKey(env) && !mayTestPay(env, u.email)) throw new Error("Payments are not set up yet.");
-    const plan = q.plan === "year" ? "year" : "month";
-    const cur = (q.cur || "usd").toLowerCase();
-    const currency = Object.keys(PRICES.month).includes(cur) ? cur : "usd";
-    const amount = PRICES[plan][currency];
-    const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
-    const origin = allowed.includes(String(q.origin || "")) ? String(q.origin) : (allowed[0] || "https://karansandhu700-chairman.github.io");
-    const back = origin.replace(/\/$/, "") + (/github\.io$/.test(origin) ? "/KC/" : "/");
+    if ((await paySet(env)).off.includes("card")) throw new Error("Card payments are switched off right now.");
+    const back = homeOf(env, q.origin), once = q.once === true;
     /* Someone who already pays by card must never end up with two subscriptions: they get their billing page instead. */
     let sub = await env.DB.prepare("SELECT customer,status FROM stripe_subs WHERE email=?").bind(u.email).first();
     /* A customer made while testing does not exist once the live key is in: forget it and start a fresh checkout. */
     const gone = async e => { if (!/no such customer/i.test(String(e && e.message))) throw e; await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run(); sub = null; };
-    if (sub?.customer && ["active", "trialing", "past_due"].includes(sub.status)) {
+    if (sub?.customer && ["active", "trialing", "past_due", "ending"].includes(sub.status)) {
       try { const j = await stripe(env, "/v1/billing_portal/sessions", new URLSearchParams({ customer: sub.customer, return_url: back, ...(env.STRIPE_PORTAL ? { configuration: env.STRIPE_PORTAL } : {}) })); return { ok: true, url: j.url, portal: true }; }
       catch (e) { await gone(e); }
     }
+    if (await paysNow(env, u.email)) throw new Error("You already pay for KC Pro automatically. Look at Plans to see or stop it.");
+    const p = await priceFor(env, q, null, u.email), plan = p.plan, currency = p.cur, amount = toStripe(once ? p.first : p.amount, currency);
     if (q.agreed === true) await agreedTo(env, u.email, plan);
     const params = new URLSearchParams();
-    params.set("mode", "subscription");
+    if (p.first !== p.amount && !once) { /* the code takes its part off the first payment only */
+      const id = ["KC", p.code, plan, currency, p.amount, p.first].join("-");
+      await stripeAsk(env.STRIPE_SECRET, "coupons", { id, name: p.code, duration: "once", currency, amount_off: String(toStripe(p.amount - p.first, currency)) }).catch(e => { if (!/already exists/i.test(e.message)) throw e; });
+      params.set("discounts[0][coupon]", id);
+    }
+    params.set("mode", once ? "payment" : "subscription");
     params.set("success_url", back + "?paid=1");
     params.set("cancel_url", back + "?paid=0");
     params.set("line_items[0][price_data][currency]", currency);
     params.set("line_items[0][price_data][unit_amount]", String(amount));
-    params.set("line_items[0][price_data][recurring][interval]", plan);
-    params.set("line_items[0][price_data][product_data][name]", "KC Pro " + (plan === "year" ? "Yearly" : "Monthly"));
-    params.set("line_items[0][quantity]", "1");
+    if (!once) params.set("line_items[0][price_data][recurring][interval]", plan);
+    params.set("line_items[0][price_data][product_data][name]", "KC Pro " + (once ? (plan === "year" ? "1 year" : "1 month") + ", does not renew" : plan === "year" ? "Yearly" : "Monthly"));
+    params.set("line_items[0][quantity]", "1"); if (once) params.set("metadata[once]", "1"); if (p.code) params.set("metadata[code]", p.code);
     params.set("adaptive_pricing[enabled]", "false"); /* the customer pays the price KC showed, never one converted by Stripe with 4% on top */
     params.set("client_reference_id", u.id);
     params.set("metadata[email]", u.email);
     params.set("metadata[plan]", plan);
-    params.set("subscription_data[metadata][email]", u.email);
-    params.set("subscription_data[metadata][plan]", plan);
+    if (!once) { params.set("subscription_data[metadata][email]", u.email); params.set("subscription_data[metadata][plan]", plan); }
     const idem = /^[A-Za-z0-9_-]{16,80}$/.test(String(q.idem || "")) ? "kc-checkout-" + u.id + "-" + q.idem : "";
     const had = !!sub?.customer;
     if (had) {
@@ -797,17 +734,203 @@ const ACTIONS = {
     const u = await session(env, q.session); await stripeTables(env);
     const sub = await env.DB.prepare("SELECT customer FROM stripe_subs WHERE email=?").bind(u.email).first();
     if (!sub?.customer) throw new Error("There is no card subscription on this account.");
-    const allowed = String(env.ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
-    const origin = allowed.includes(String(q.origin || "")) ? String(q.origin) : (allowed[0] || "https://karansandhu700-chairman.github.io");
-    const params = new URLSearchParams({ customer: sub.customer, return_url: origin.replace(/\/$/, "") + (/github\.io$/.test(origin) ? "/KC/" : "/") });
+    const params = new URLSearchParams({ customer: sub.customer, return_url: homeOf(env, q.origin) });
     if (env.STRIPE_PORTAL) params.set("configuration", env.STRIPE_PORTAL);
     const j = await stripe(env, "/v1/billing_portal/sessions", params);
     return { ok: true, url: j.url };
   },
   async subscription(q, env) {
     const u = await session(env, q.session); await stripeTables(env);
-    const sub = await env.DB.prepare("SELECT plan,status FROM stripe_subs WHERE email=?").bind(u.email).first();
-    return { ok: true, sub: sub || null };
+    await ownerTables(env); const card = await env.DB.prepare("SELECT plan,status FROM stripe_subs WHERE email=?").bind(u.email).first(), p = await env.DB.prepare("SELECT plan, amount, currency, status, next_at FROM paypal_subs WHERE email=? AND status<>'APPROVAL_PENDING' ORDER BY status='ACTIVE' DESC, created_at DESC LIMIT 1").bind(u.email).first();
+    const word = { ACTIVE: "active", SUSPENDED: "past_due", CANCELLED: "canceled", EXPIRED: "canceled" }, pay = p && { ...p, status: word[p.status] || "canceled", way: "paypal" };
+    return { ok: true, sub: pay && (pay.status === "active" || !card || /canceled/.test(card.status)) ? pay : card ? { ...card, way: "card" } : null };
+  },
+  /* ---------- the owner's panel ---------- */
+  /* "Is it really you?" Without an answer it says how this account can prove it. */
+  async ownerProof(q, env) {
+    const u = await ownerOf(env, q), p = await readSession(env, q.session), row = await env.DB.prepare("SELECT 1 FROM passwords WHERE email=?").bind(u.email).first(), two = await twoRow(env, u.email); await passTable(env);
+    const can = { password: !!row, code: !!(row && two && two.on_at), key: !!await env.DB.prepare("SELECT 1 FROM passkeys WHERE email=?").bind(u.email).first(), fresh: !!p.fresh && Date.now() - p.made < 10 * 60e3 };
+    if (q.client) { if (await passkeyOk(env, q) !== u.email) throw new Error("That fingerprint or face isn't linked to this account."); }
+    else if (q.password !== undefined && row) { await passwordOk(env, u.email, q.password); const wait = await secondStep(env, u.email, q); if (wait) return wait; }
+    else if (!(q.fresh === true && can.fresh)) return { ok: true, can };
+    return { ok: true, proof: await signedNote(env, { do: "owner", i: u.id }, PROOF_MS), until: Date.now() + PROOF_MS };
+  },
+  /* The first page: how the business stands now, from what is really written down. The owner's own and test payments never count. */
+  async owner(q, env) {
+    const u = await ownerOf(env, q), t = Date.now(), text = ms => new Date(ms).toISOString().slice(0, 16).replace("T", " ") + " UTC"; await peopleTables(env); await oldClaims(env);
+    const [me, test] = ownMails(env), not = c => `${c}<>?1 AND ${c} NOT LIKE ?2 ESCAPE '!'`, ask = (sql, ...a) => env.DB.prepare(sql).bind(me, test, ...a);
+    const [R, w, off, all, month, s, pw, two] = await Promise.all([env.DB.batch([
+      ask(`SELECT COUNT(*) AS total, SUM(u.created_at>=?3) AS week, SUM(u.last_active>=?3) AS active, SUM(${PRO_NOW}) AS pro FROM users u WHERE ${not("u.email")}`, text(t - 7 * 864e5)),
+      ask(`SELECT COUNT(DISTINCT email) AS n FROM money WHERE kind='paid' AND ${not("COALESCE(email,'')")}`),
+      ask(`SELECT COUNT(*) AS n FROM payment_claims WHERE status='pending' AND ${not("email")}`),
+      env.DB.prepare("SELECT COUNT(*) AS n FROM withdrawals WHERE status='new'"), env.DB.prepare("SELECT COUNT(*) AS n FROM app_errors WHERE status='open'"),
+      env.DB.prepare("SELECT COUNT(*) AS n FROM money_more WHERE hold='dispute'"), env.DB.prepare("SELECT id, way, amount, currency, arrive, at, status FROM payouts WHERE status IN ('pending','in_transit') OR (status='paid' AND seen_at IS NULL) ORDER BY COALESCE(arrive,at)"),
+      ask(`SELECT id, at, way, kind, plan, amount, currency FROM money WHERE ${not("COALESCE(email,'')")} ORDER BY at DESC LIMIT 5`), env.DB.prepare("SELECT at, area, what, about, detail FROM owner_log ORDER BY id DESC LIMIT 5")]), wayList(env), switchedOff(env, true), sums(env, 0), sums(env, Date.UTC(new Date(t).getUTCFullYear(), new Date(t).getUTCMonth(), 1)), shop(env, true),
+      env.DB.prepare("SELECT 1 FROM passwords WHERE email=?").bind(u.email).first(), twoRow(env, u.email)]);
+    const r = R.map(x => x.results || []), n = i => Number(r[i][0]?.n) || 0, p = r[0][0] || {};
+    return { ok: true, now: t, version: KC_VERSION, off, sale: s.on, people: { total: Number(p.total) || 0, week: Number(p.week) || 0, active: Number(p.active) || 0, pro: Number(p.pro) || 0, paid: n(1) }, claims: n(2), back: n(3), errors: n(4), disputes: n(5), moves: r[6], last: r[7], log: r[8], ...w, all, month, safe: { password: !!pw, two: !!(two && two.on_at) } };
+  },
+  /* Ask Stripe and PayPal again: balances, transfers, costs */
+  async settleNow(q, env) { await ownerOf(env, q); await settle(env, q.force === true); return { ok: true, ...await wayList(env) }; },
+  /* Connect a company that takes payments. The keys come from its own site; no password of the owner's is ever asked. */
+  async payConnect(q, env, me) {
+    const u = await ownerOf(env, q); await proven(env, u, q);
+    if (q.way === "paypal") {
+      const old = await ppAll(env, true), was = old.find(a => a.now), a = await ppConnect(env, me, q.id, q.secret, old), keep = [];
+      /* the account before stays for the people who pay there and for refunds; an account without a single payment goes */
+      for (const x of old) if (x.tag !== a.tag) { const y = { ...x, now: false, left: x.now ? Date.now() : x.left }; if (await ppNeeded(env, y)) keep.push(y); else await ppForget(x); }
+      await ppSave(env, [a, ...keep]);
+      await payChanged(env, was && was.tag !== a.tag ? "PayPal account changed" : "PayPal connected", (was && was.tag !== a.tag ? "New customers now pay to another PayPal account" : "PayPal was connected") + (a.mail ? " (" + a.mail + ")" : "") + (a.live ? "." : ", for trying out only: no real money."));
+    } else if (q.way === "card") {
+      const was = await payConf(env, true); await stripeConnect(env, me, q.secret); const c = await payConf(env, true); await payWatch(env);
+      await payChanged(env, was ? "Stripe key changed" : "Stripe connected", (was ? "Stripe got a new key" : "Stripe was connected") + (c && c.live ? "." : ", for trying out only: no real money."));
+    } else throw new Error("Bad request");
+    await settle(env, true).catch(() => {}); return { ok: true, ...await wayList(env) };
+  },
+  /* Disconnect. People who already pay every month there keep their subscription: then KC keeps listening for them, and only new customers can't use it. */
+  async payDrop(q, env) {
+    const u = await ownerOf(env, q); await proven(env, u, q); let kept = 0;
+    if (q.way === "paypal") {
+      const all = await ppAll(env, true), left = [];
+      for (const a of all) {
+        if (q.tag ? a.tag !== q.tag : !a.now) { left.push(a); continue; }
+        const n = Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM paypal_subs WHERE account=? AND live=1 AND status IN ('ACTIVE','SUSPENDED')").bind(a.tag).first()).n) || 0; if (q.tag && n) throw new Error(n + " customer(s) still pay every month through this PayPal account, so its keys stay until they stop.");
+        kept = n; if (!q.tag && await ppNeeded(env, { ...a, left: 0 })) left.push({ ...a, now: false, left: Date.now() }); else await ppForget(a);
+      }
+      if (left.length) await ppSave(env, left); else { await env.DB.prepare("DELETE FROM kc_state WHERE k='pay-paypal'").run(); ppMem = null; }
+      if (q.tag) { await payChanged(env, "old PayPal account removed", "The keys of a PayPal account that is no longer used were deleted."); return { ok: true, kept, ...await wayList(env) }; }
+      await payChanged(env, "PayPal disconnected", left.length ? "New customers can't pay with PayPal any more. " + (kept ? kept + " existing subscription(s) keep running. " : "") + "KC keeps the keys for refunds of the last 180 days." : "PayPal was disconnected and its keys were deleted.");
+    } else if (q.way === "card") {
+      const w = (await wayList(env)).ways.find(x => x.id === "card"); if (w.byHand) throw new Error("This Stripe key was put in at Cloudflare. Take it out there."); if (w.subs && w.live) throw new Error(w.subs + " customer(s) pay every month through this Stripe account. Switch it off for new customers instead: then their payments keep working.");
+      await stripeDrop(env); await payChanged(env, "Stripe disconnected", "Stripe was disconnected.");
+    } else throw new Error("Bad request");
+    return { ok: true, kept, ...await wayList(env) };
+  },
+  /* Which way is offered first, which are off for new customers, and the payment link */
+  async payPrefer(q, env) {
+    const u = await ownerOf(env, q); await proven(env, u, q); const s = await paySet(env), name = { paypal: "PayPal", card: "Card payments", link: "The payment link" };
+    if (WAYS.includes(q.first)) { s.order = [q.first, ...s.order.filter(w => w !== q.first)]; await payChanged(env, "first choice", name[q.first] + " is now offered first."); }
+    if (WAYS.includes(q.way) && typeof q.on === "boolean") { s.off = s.off.filter(w => w !== q.way); if (!q.on) { s.off.push(q.way); if (q.way === "link") s.offAt = Date.now(); } await payChanged(env, q.on ? "switched on" : "switched off", name[q.way] + (q.on ? " is offered to new customers again." : " is not offered to new customers any more. Existing subscriptions keep running.")); }
+    if (q.url !== undefined) { const url = String(q.url).trim(), label = String(q.name || "").replace(/[^\p{L}\p{N} .&-]/gu, "").trim().slice(0, 30); if (!LINK_AT.test(url)) throw new Error("Use your payment link from Revolut, Wise, PayPal.me, Stripe or Razorpay. It starts with https://"); if (!label) throw new Error("Write the company's name, for example Revolut."); const was = s.link.url; s.link = { url, name: label }; await payChanged(env, "payment link changed", "The payment link was " + was.replace("https://", "") + " and is now " + url.replace("https://", "") + "."); }
+    await statePut(env, "pay-set", s); return { ok: true, ...await wayList(env) };
+  },
+  /* Every payment, with where it is on its way to the bank */
+  async earned(q, env) {
+    await ownerOf(env, q); await moneyTables(env); await oldClaims(env); const [me, test] = ownMails(env), pg = pageOf({ limit: q.limit || 50, offset: q.offset }), days = Math.min(3700, Math.max(1, Number(q.days) || 3700)), since = Date.now() - days * 864e5;
+    const kind = { paid: "kind='paid'", waiting: "kind IN ('said','wait')", back: "kind IN ('refund','part')", failed: "kind IN ('failed','void','no')" }[q.show] || "1", who = q.who ? cleanEmail(q.who) : "", way = ["paypal", "card", "revolut", "apple", "google"].includes(q.way) ? q.way : "";
+    const { results } = await env.DB.prepare(`SELECT r.*, u.name, u.id AS user_id FROM (${MONEY_ROWS}) r LEFT JOIN users u ON u.email=r.email WHERE r.at>=?1 AND ${kind} AND (?2='' OR r.email=?2) AND (?3='' OR r.way=?3) AND COALESCE(r.email,'')<>?4 AND COALESCE(r.email,'') NOT LIKE ?5 ESCAPE '!' ORDER BY r.at DESC LIMIT ?6 OFFSET ?7`).bind(since, who, way, me, test, pg.limit + 1, pg.offset).all();
+    const more = results.length > pg.limit; results.length = Math.min(results.length, pg.limit);
+    return { ok: true, rows: results.map(m => ({ ...m, stage: stageOf(m) })), more, sums: await sums(env, since), moves: (await env.DB.prepare("SELECT * FROM payouts ORDER BY at DESC LIMIT 60").all()).results, costs: (await env.DB.prepare("SELECT * FROM expenses WHERE at>=? ORDER BY at DESC, id DESC LIMIT 200").bind(since).all()).results };
+  },
+  /* The owner looked at the bank account and the money is there. Nobody else can know that. */
+  async arrived(q, env) {
+    await ownerOf(env, q); const r = await env.DB.prepare("UPDATE payouts SET seen_at=? WHERE id=? AND status='paid' RETURNING *").bind(q.on === false ? null : Date.now(), String(q.id || "")).first(); if (!r) throw new Error("This transfer is not marked as sent yet.");
+    await logOwner(env, "pay", q.on === false ? "bank receipt taken back" : "bank receipt confirmed", inWords(r.amount, r.currency) + " " + r.currency.toUpperCase() + ", " + r.id); return { ok: true };
+  },
+  /* Costs the owner writes down: a domain, a store account, advertising */
+  async cost(q, env) {
+    await ownerOf(env, q); if (q.drop) await env.DB.prepare("DELETE FROM expenses WHERE id=?").bind(Number(q.drop)).run();
+    else { const what = String(q.what || "").trim().slice(0, 80), amount = toCents(q.amount), cur = String(q.cur || "").toLowerCase(), at = Date.parse(q.day) || Date.now(); if (!what || !amount || !/^[a-z]{3}$/.test(cur)) throw new Error("Write what it was for, the amount and the currency."); await env.DB.prepare("INSERT INTO expenses(at,what,amount,currency) VALUES(?,?,?,?)").bind(at, what, amount, cur).run(); }
+    return { ok: true, costs: (await env.DB.prepare("SELECT * FROM expenses ORDER BY at DESC, id DESC LIMIT 200").all()).results };
+  },
+  async ownerLog(q, env) {
+    await ownerOf(env, q); const pg = pageOf({ limit: q.limit || 50, offset: q.offset }), area = ["pay", "price", "customer", "security", "app"].includes(q.area) ? q.area : "", who = q.about ? cleanEmail(q.about) : "";
+    const { results } = await env.DB.prepare("SELECT id, at, area, what, about, detail FROM owner_log WHERE (?1='' OR area=?1) AND (?2='' OR about=?2) ORDER BY id DESC LIMIT ?3 OFFSET ?4").bind(area, who, pg.limit + 1, pg.offset).all();
+    return { ok: true, rows: results.slice(0, pg.limit), more: results.length > pg.limit };
+  },
+  /* ---------- customers ---------- */
+  async people(q, env) {
+    await ownerOf(env, q); await peopleTables(env); const w = peopleWhere(q), pg = pageOf({ limit: q.limit || 50, offset: q.offset }), by = { new: "u.created_at DESC", old: "u.created_at", seen: "u.last_active DESC", name: "LOWER(COALESCE(NULLIF(u.name,''),u.email))", bought: "bought DESC, u.created_at DESC" }[q.sort] || "u.created_at DESC";
+    const [l, c, k] = await env.DB.batch([env.DB.prepare(PEOPLE + w.sql + ` ORDER BY ${by} LIMIT ? OFFSET ?`).bind(...w.a, pg.limit, pg.offset), env.DB.prepare("SELECT COUNT(*) AS n FROM users u" + w.sql).bind(...w.a), env.DB.prepare("SELECT COALESCE(country,'') AS country, COUNT(*) AS n FROM users GROUP BY 1 ORDER BY n DESC LIMIT 60")]), rows = l.results, spent = await spentBy(env, rows.map(r => r.email)), me = ownMails(env)[0];
+    return { ok: true, rows: rows.map(r => ({ ...r, spent: spent[r.email] || [], owner: r.email === me })), total: Number(c.results[0]?.n) || 0, countries: k.results };
+  },
+  /* One customer. Never a password, a code, a card number or what they wrote: KC doesn't have a way to show those here. */
+  async person(q, env) {
+    await ownerOf(env, q); await peopleTables(env); const email = cleanEmail(q.who), p = await env.DB.prepare(PEOPLE + " WHERE u.email=?").bind(email).first(); if (!p) throw new Error("KC has no customer with this email.");
+    const [pay, dev, wd, log, use, keys, two, pw, agreed, subs] = (await env.DB.batch([env.DB.prepare(`SELECT * FROM (${MONEY_ROWS}) WHERE email=? ORDER BY at DESC LIMIT 60`).bind(email), env.DB.prepare("SELECT name, country, way, first, last FROM devices WHERE user_id=? AND ended=0 ORDER BY last DESC LIMIT 20").bind(p.id), env.DB.prepare("SELECT id, at, said, status, back, currency, done_at FROM withdrawals WHERE email=? ORDER BY at DESC LIMIT 20").bind(email),
+      env.DB.prepare("SELECT at, what, detail FROM owner_log WHERE about=? ORDER BY id DESC LIMIT 40").bind(email), env.DB.prepare("SELECT day, SUM(CASE WHEN provider='kc' THEN requests ELSE 0 END) AS n FROM ai_usage WHERE email=? AND day>=date('now','-30 day') GROUP BY day ORDER BY day").bind(email), env.DB.prepare("SELECT COUNT(*) AS n FROM passkeys WHERE email=?").bind(email), env.DB.prepare("SELECT COUNT(*) AS n FROM two_step WHERE email=? AND on_at>0").bind(email), env.DB.prepare("SELECT COUNT(*) AS n FROM passwords WHERE email=?").bind(email),
+      env.DB.prepare("SELECT at, plan, words FROM consents WHERE email=? ORDER BY at DESC LIMIT 10").bind(email), env.DB.prepare("SELECT id, plan, amount, currency, status, next_at, live, created_at FROM paypal_subs WHERE email=? ORDER BY created_at DESC LIMIT 10").bind(email)])).map(r => r.results || []);
+    return { ok: true, who: { ...p, spent: (await spentBy(env, [email]))[email] || [], owner: isOwner(env, email) }, payments: pay.map(m => ({ ...m, stage: stageOf(m) })), devices: dev, asks: wd, log, use: use.filter(x => x.n > 0), ways: { password: !!pw[0].n, passkeys: keys[0].n, two: !!two[0].n }, agreed, subs, news: await env.DB.prepare("SELECT yes, at, words FROM news WHERE email=?").bind(email).first() };
+  },
+  /* What the owner does for or about one customer. Each is written in the history. */
+  async personDo(q, env) {
+    const u = await ownerOf(env, q), email = cleanEmail(q.who), what = String(q.what || ""); await peopleTables(env);
+    const p = await env.DB.prepare("SELECT id, email, status, plan, pro_until FROM users WHERE email=?").bind(email).first(); if (!p) throw new Error("KC has no customer with this email.");
+    if (what === "note") { const text = String(q.text || "").trim().slice(0, 380); if (!text) throw new Error("Write the note first."); await logOwner(env, "customer", "note", text, email); return { ok: true }; }
+    await proven(env, u, q); if (isOwner(env, email) && ["pause", "delete", "endpro"].includes(what)) throw new Error("This is your own account.");
+    if (what === "pause") { await env.DB.prepare("UPDATE users SET status='Suspended' WHERE id=?").bind(p.id).run(); await endSessions(env, p.id); await logOwner(env, "customer", "paused", "The account was paused and signed out everywhere. A running subscription is not stopped by this.", email); }
+    else if (what === "restore") { await env.DB.prepare("UPDATE users SET status='Active' WHERE id=?").bind(p.id).run(); await logOwner(env, "customer", "restored", "The account works again.", email); }
+    else if (what === "signout") { await endSessions(env, p.id); await logOwner(env, "customer", "signed out", "Signed out on every phone and computer.", email); }
+    else if (what === "gift") { const days = Math.round(Number(q.days)); if (!(days >= 1 && days <= 366)) throw new Error("Choose between 1 and 366 days."); const left = /^Pro/.test(p.plan || "") && p.pro_until ? Math.max(0, Math.ceil((Date.parse(p.pro_until) - Date.now()) / 864e5)) : 0; if (/lifetime/.test(p.plan || "")) throw new Error("This person already has Pro for life."); await givePro(env, email, days > 200 ? "year" : "month", "gift-" + Date.now(), days + left); await logOwner(env, "customer", "gift", days + " days of Pro for free.", email); }
+    else if (what === "stop") { const done = await stopSubs(env, email); if (!done.length) throw new Error("This person has no automatic payment running."); await logOwner(env, "customer", "subscription stopped", "No more payments through " + done.join(" and ") + ". Pro stays until the paid days are over.", email); }
+    else if (what === "endpro") { const done = await stopSubs(env, email, true); await env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=?").bind(email).run(); await planFromLicences(env, email); await logOwner(env, "customer", "Pro ended", "Pro was taken away" + (done.length ? " and the automatic payment stopped" : "") + ".", email); }
+    else if (what === "refund") { const part = q.part ? toCents(q.part) : 0, r = await refund(env, q.id, part); if (r.m.email !== email) throw new Error("Bad request"); await logOwner(env, "customer", "money back", inWords(part || r.m.amount, r.m.currency) + " " + r.m.currency.toUpperCase() + " sent back through " + (r.m.way === "paypal" ? "PayPal" : "Stripe") + ".", email); return { ok: true, done: r.done }; }
+    else if (what === "delete") { await wipe(env, { id: p.id, email }); await logOwner(env, "customer", "deleted", "One customer's account and data were deleted.", "deleted account"); }
+    else throw new Error("Bad request");
+    return { ok: true };
+  },
+  /* The whole list for a file. It holds personal data, so it asks "is it really you?" and is written down. */
+  async peopleFile(q, env) {
+    const u = await ownerOf(env, q); await proven(env, u, q); await peopleTables(env); const w = peopleWhere(q), { results } = await env.DB.prepare(PEOPLE + w.sql + " ORDER BY u.created_at DESC LIMIT 5000").bind(...w.a).all(), spent = await spentBy(env, results.map(r => r.email));
+    await logOwner(env, "customer", "list downloaded", results.length + " customers."); return { ok: true, rows: results.map(r => ({ ...r, spent: spent[r.email] || [] })) };
+  },
+  /* ---------- prices, plans, limits, codes ---------- */
+  async shopSet(q, env) {
+    const u = await ownerOf(env, q), s = await shop(env, true), used = async () => Object.fromEntries((await env.DB.prepare("SELECT x.code, COUNT(*) AS n FROM money_more x JOIN money m ON m.id=x.id WHERE x.code IS NOT NULL AND m.kind='paid' GROUP BY x.code").all()).results.map(r => [r.code, r.n]));
+    const show = async v => ({ ok: true, ...v, currencies: SELL_CURS, paypal: [...PP_CURS], first: { month: PRICES.month, year: PRICES.year, limits: LIMITS }, used: await used(), paying: Number((await env.DB.prepare("SELECT (SELECT COUNT(*) FROM paypal_subs WHERE status='ACTIVE' AND live=1)+(SELECT COUNT(*) FROM stripe_subs WHERE status IN ('active','trialing','past_due')) AS n").first()).n) || 0 }); await moneyTables(env); await stripeTables(env);
+    if (q.prices === undefined && q.limits === undefined && q.sale === undefined && q.code === undefined && q.dropCode === undefined) return show(s);
+    await proven(env, u, q); const next = { month: { ...s.month }, year: { ...s.year }, on: { ...s.on }, limits: { ...s.limits }, codes: s.codes.slice() }, said = [];
+    if (q.prices !== undefined) {
+      let p; try { p = JSON.parse(String(q.prices)); } catch { throw new Error("Bad request"); }
+      for (const plan of ["month", "year"]) { const clean = {}; for (const [c, v] of Object.entries(p[plan] || {})) { if (!SELL_CURS.includes(c)) throw new Error("KC can't sell in " + String(c).slice(0, 5).toUpperCase() + "."); const n = Math.round(Number(v)); if (!(n >= 50 && n <= 1e8) || (NO_CENTS.has(c) && n % 100)) throw new Error("Check the price in " + c.toUpperCase() + "."); clean[c] = n; } if (!clean.usd || !Object.keys(clean).every(c => (p.month || {})[c] && (p.year || {})[c])) throw new Error("Each currency needs a monthly and a yearly price, and US dollars must stay."); 
+        for (const c of new Set([...Object.keys(clean), ...Object.keys(s[plan])])) if (clean[c] !== s[plan][c]) said.push((plan === "year" ? "Yearly" : "Monthly") + " " + c.toUpperCase() + ": " + (s[plan][c] ? inWords(s[plan][c], c) : "none") + " to " + (clean[c] ? inWords(clean[c], c) : "none")); next[plan] = clean; }
+    }
+    if (q.sale !== undefined) { const [plan, on] = String(q.sale).split(":"); if (!["month", "year"].includes(plan)) throw new Error("Bad request"); next.on[plan] = on === "on"; said.push((plan === "year" ? "Yearly" : "Monthly") + " plan " + (next.on[plan] ? "is for sale" : "is not for sale")); }
+    if (q.limits !== undefined) { let l; try { l = JSON.parse(String(q.limits)); } catch { throw new Error("Bad request"); } const most = { guest: 100, free: 300, pro: 2000, max: 200, trial: 30 }; for (const k of Object.keys(LIMITS)) if (l[k] !== undefined) { const n = Math.round(Number(l[k])); if (!(n >= (k === "trial" ? 0 : 1) && n <= most[k])) throw new Error("That number is out of range (at most " + most[k] + ")."); if (n !== next.limits[k]) said.push({ guest: "Answers a day without an account", free: "Answers a day, free account", pro: "Answers a day, Pro", max: "KC 1 Max a day, Pro", trial: "Free trial days" }[k] + ": " + next.limits[k] + " to " + n); next.limits[k] = n; } if (next.limits.pro < next.limits.free) throw new Error("Pro can't have fewer answers than a free account."); }
+    if (q.code !== undefined) { const code = String(q.code).trim().toUpperCase(), n = Math.round(Number(q.offer)), until = /^\d{4}-\d\d-\d\d$/.test(q.until || "") ? q.until : ""; if (!/^[A-Z0-9]{3,20}$/.test(code)) throw new Error("A code has 3 to 20 letters and numbers, without spaces."); if (!(n >= 5 && n <= 90)) throw new Error("The discount goes from 5 to 90 percent."); if (next.codes.length >= 30) throw new Error("There are already 30 codes. Delete one first."); if (next.codes.some(c => c.code === code)) throw new Error("This code already exists."); next.codes.push({ code, off: n, until, plan: ["month", "year"].includes(q.plan) ? q.plan : "", at: Date.now() }); said.push("Code " + code + ": " + n + "% off the first payment" + (until ? " until " + until : "")); }
+    if (q.dropCode !== undefined) { next.codes = next.codes.filter(c => c.code !== q.dropCode); said.push("Code " + String(q.dropCode).slice(0, 20) + " deleted"); }
+    if (said.length) { await statePut(env, "shop", next); shopMem = null; for (let i = 0; i < said.length; i += 5) await logOwner(env, "price", "prices and plans", said.slice(i, i + 5).join(". ") + "."); await tellOwner(env, "KC: prices or plans changed", said[0] + (said.length > 1 ? " and " + (said.length - 1) + " more." : ".")); }
+    return show(await shop(env, true));
+  },
+  /* ---------- paying with PayPal ---------- */
+  async payPal(q, env) {
+    const u = await session(env, q.session), set = await paySet(env), a = (await ppAll(env, true)).find(x => x.now); await ownerTables(env); await moneyTables(env); await stripeTables(env);
+    if (!a || set.off.includes("paypal") || (!a.live && !mayTestPay(env, u.email))) throw new Error("PayPal is not switched on right now.");
+    const p = await priceFor(env, q, PP_CURS, u.email), once = q.once === true, back = homeOf(env, q.origin);
+    if (await paysNow(env, u.email)) throw new Error("You already pay for KC Pro automatically. Look at Plans to see or stop it.");
+    if (q.agreed === true) await agreedTo(env, u.email, p.plan);
+    const key = /^[A-Za-z0-9_-]{16,80}$/.test(String(q.idem || "")) ? "kc-pay-" + u.id.slice(0, 12) + "-" + q.idem : "", look = { brand_name: "KC", shipping_preference: "NO_SHIPPING" };
+    if (once) {
+      const o = await ppAsk(a, "/v2/checkout/orders", { body: { intent: "CAPTURE", purchase_units: [{ reference_id: "KC", description: "KC Pro, " + (p.plan === "year" ? "1 year" : "1 month") + ", does not renew", custom_id: ppMark(u, p, true), amount: { currency_code: p.cur.toUpperCase(), value: inWords(p.first, p.cur) } }], payment_source: { paypal: { experience_context: { ...look, user_action: "PAY_NOW", landing_page: "NO_PREFERENCE", payment_method_preference: "IMMEDIATE_PAYMENT_REQUIRED", return_url: back + "?paid=paypal", cancel_url: back + "?paid=0" } } } }, once: key }), to = (o.links || []).find(l => l.rel === "payer-action" || l.rel === "approve");
+      if (!to) throw new Error("PayPal didn't open a payment page. Try again in a minute."); return { ok: true, url: to.href };
+    }
+    const s = await ppAsk(a, "/v1/billing/subscriptions", { body: { plan_id: await ppPlan(env, a, p), custom_id: ppMark(u, p, false), application_context: { ...look, user_action: "SUBSCRIBE_NOW", return_url: back + "?paid=paypal", cancel_url: back + "?paid=0" } }, once: key }), to = (s.links || []).find(l => l.rel === "approve"), t = Date.now();
+    if (!to) throw new Error("PayPal didn't open a payment page. Try again in a minute.");
+    await env.DB.prepare("INSERT INTO paypal_subs(id,email,account,plan,amount,currency,status,live,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING").bind(s.id, u.email, a.tag, p.plan, p.amount, p.cur, s.status || "APPROVAL_PENDING", a.live ? 1 : 0, t, t).run();
+    return { ok: true, url: to.href };
+  },
+  /* The customer is back from PayPal. The address in their browser proves nothing: KC asks PayPal. */
+  async payPalDone(q, env) {
+    const u = await session(env, q.session), all = await ppAll(env); await ownerTables(env); await moneyTables(env); await stripeTables(env); let r = null;
+    if (/^I-[A-Z0-9]{6,24}$/.test(q.sub || "")) { const row = await env.DB.prepare("SELECT * FROM paypal_subs WHERE id=?").bind(q.sub).first(), a = row && all.find(x => x.tag === row.account); if (!a || row.email !== u.email) throw new Error("This payment belongs to another KC account."); r = await ppLook(env, a, q.sub, u.email); r = { paid: r.paid, waits: !r.paid && r.state === "ACTIVE" }; }
+    else if (/^[A-Z0-9]{8,24}$/.test(q.order || "")) { let a = null, o1 = null; for (const x of all) { o1 = await ppAsk(x, "/v2/checkout/orders/" + q.order).catch(e => { if (e.status === 404 || e.status === 403) return null; throw e; }); if (o1) { a = x; break; } } if (!a) throw new Error("PayPal doesn't know this payment."); const w = await ppWhose(env, ((o1.purchase_units || [])[0] || {}).custom_id); if (!w || w.email !== u.email) throw new Error("This payment belongs to another KC account."); const o = await ppTake(env, a, q.order); r = { paid: o.state === "COMPLETED", waits: o.state === "PENDING" }; }
+    else throw new Error("Bad request");
+    const l = r.paid ? await env.DB.prepare("SELECT code, plan FROM licences WHERE email=? AND COALESCE(stripe_session,'')<>'revoked' ORDER BY created_at DESC LIMIT 1").bind(u.email).first() : null; return { ok: true, ...r, code: l ? l.code : null };
+  },
+  /* Stop paying automatically, in two taps, without writing to anyone. Pro stays to the end of the paid days. */
+  async endSub(q, env) { const u = await session(env, q.session), done = await stopSubs(env, u.email); if (!done.length) throw new Error("There is no automatic payment on this account."); const r = await env.DB.prepare("SELECT pro_until FROM users WHERE email=?").bind(u.email).first(); return { ok: true, until: r ? r.pro_until : null }; },
+  /* Does this discount code work, and what is the first payment then? */
+  async offer(q, env) { let u = null; try { u = q.session ? await session(env, q.session) : null; } catch (_) {} await moneyTables(env); await ownerTables(env); const p = await priceFor(env, { plan: q.plan, cur: q.cur, code: q.code }, null, u && u.email); return { ok: true, plan: p.plan, cur: p.cur, amount: p.amount, first: p.first, code: p.code }; },
+  /* ---------- where this account is signed in ---------- */
+  async devices(q, env) {
+    const u = await session(env, q.session), me = await readSession(env, q.session); await ownerTables(env); if (q.end) { await env.DB.prepare("UPDATE devices SET ended=? WHERE id=? AND user_id=?").bind(Date.now(), String(q.end), u.id).run(); }
+    if (q.all === true) { await endSessions(env, u.id); await env.DB.prepare("UPDATE devices SET ended=? WHERE user_id=? AND ended=0").bind(Date.now(), u.id).run(); if (isOwner(env, u.email)) await logOwner(env, "security", "signed out everywhere", "Every phone and computer was signed out."); return { ok: true, session: await makeSession(env, u.id, u.email, { dev: await newDevice(env, u.id, q, "") }) }; }
+    return { ok: true, here: me.dev || "", rows: (await env.DB.prepare("SELECT id, name, country, way, first, last FROM devices WHERE user_id=? AND ended=0 ORDER BY last DESC LIMIT 30").bind(u.id).all()).results };
+  },
+  /* KC's news by email: only for people who said yes, with the words they saw and when. Off again with one tap. */
+  async news(q, env) {
+    const u = await session(env, q.session); await ownerTables(env); if (typeof q.yes === "boolean") await env.DB.prepare("INSERT INTO news(email,yes,at,words) VALUES(?,?,?,?) ON CONFLICT(email) DO UPDATE SET yes=excluded.yes, at=excluded.at, words=excluded.words").bind(u.email, q.yes ? 1 : 0, Date.now(), NEWS).run();
+    const r = await env.DB.prepare("SELECT yes FROM news WHERE email=?").bind(u.email).first(); return { ok: true, yes: !!(r && r.yes) };
   },
   /* Poll: after payment, the app checks if a licence code is ready. */
   async getLicence(q, env) {
@@ -824,19 +947,24 @@ const HEAD = ["Email", "Name", "Country", "Language", "Time zone", "Signed up", 
 const rowOf = r => [r.email, r.name || "", r.country || "", r.lang || "", r.tz || "", r.created_at, r.last_active, r.plan || "Free", r.pro_until || "", r.signin || "", r.status || "Active"];
 
 async function signedIn(env, email, name, method, q) {
+  if ((await env.DB.prepare("SELECT status FROM users WHERE email=?").bind(email).first())?.status === "Suspended") throw new Error("This KC account is paused. Write to KC's support to sort it out.");
   const t = now(), id = await sha("user:" + email), lic = await licenceRevoked(env, q.lic, email) ? null : await licencePlan(env, q.lic, email);
   await env.DB.prepare(`INSERT INTO users(id,email,name,country,lang,tz,plan,pro_until,signin,created_at,last_active,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,'Active')
     ON CONFLICT(email) DO UPDATE SET name=COALESCE(NULLIF(excluded.name,''),users.name), country=COALESCE(NULLIF(excluded.country,''),users.country),
     lang=COALESCE(NULLIF(excluded.lang,''),users.lang), tz=COALESCE(NULLIF(excluded.tz,''),users.tz),
     plan=CASE WHEN ?12 THEN excluded.plan ELSE COALESCE(users.plan,'Free') END, pro_until=CASE WHEN ?12 THEN excluded.pro_until ELSE users.pro_until END,
-    signin=excluded.signin, last_active=excluded.last_active, status='Active'`)
+    signin=excluded.signin, last_active=excluded.last_active`)
     .bind(id, email, name, String(q.country || "").slice(0, 40), String(q.lang || "").slice(0, 12), String(q.tz || "").slice(0, 40), lic ? lic.plan : "Free", lic ? lic.until : "", method, t, t, lic ? 1 : 0).run();
   const src = srcOf(q.from);
   if (src) try { await moneyTables(env); await env.DB.prepare("INSERT OR IGNORE INTO came_from(email,src,at) SELECT ?,?,? WHERE (SELECT created_at FROM users WHERE email=?)=?").bind(email, src, Date.now(), email, t).run(); } catch (_) { /* a sign-in never fails because of this */ }
-  return { ok: true, session: await makeSession(env, id, email), email, name, owner: isOwner(env, email) };
+  if (q.news === true) try { await ownerTables(env); await env.DB.prepare("INSERT INTO news(email,yes,at,words) VALUES(?,1,?,?) ON CONFLICT(email) DO UPDATE SET yes=1, at=excluded.at, words=excluded.words").bind(email, Date.now(), NEWS).run(); } catch (_) {}
+  const dev = await newDevice(env, id, q, method).catch(() => "");
+  if (isOwner(env, email)) try { await logOwner(env, "security", "signed in", method + (q.dev ? ", " + String(q.dev).replace(/[^\p{L}\p{N} .()-]/gu, "").slice(0, 40) : "") + (q.cc ? ", " + q.cc : "") + "."); } catch (_) { /* never in the way of a sign-in */ }
+  return { ok: true, session: await makeSession(env, id, email, { dev, fresh: true, short: q.short === true }), email, name, owner: isOwner(env, email) };
 }
-async function makeSession(env, id, email) {
-  const body = b64url(enc.encode(JSON.stringify({ i: id, e: email, x: Date.now() + SESSION_DAYS * 864e5 })));
+/* m: made at, d: which phone or computer, f: the person really signed in just now (not only a renewed note) */
+async function makeSession(env, id, email, { dev = "", fresh = false, short = false } = {}) {
+  const t = Date.now(), body = b64url(enc.encode(JSON.stringify({ i: id, e: email, m: t, x: t + (short ? 12 * 36e5 : SESSION_DAYS * 864e5), ...(dev ? { d: dev } : {}), ...(fresh ? { f: 1 } : {}) })));
   return body + "." + await hmac(env.SECRET, body);
 }
 /* Signature and date only, no database */
@@ -845,23 +973,31 @@ async function readSession(env, tok) {
   if (!body || !sig || sig !== await hmac(env.SECRET, body)) throw new Error("Please sign in again.");
   const p = JSON.parse(new TextDecoder().decode(unb64url(body)));
   if (!p.e || p.x < Date.now()) throw new Error("Please sign in again.");
-  return { id: p.i, email: p.e, made: p.x - SESSION_DAYS * 864e5 };
+  return { id: p.i, email: p.e, made: p.m || p.x - SESSION_DAYS * 864e5, dev: p.d || "", fresh: p.f === 1 };
 }
 async function session(env, tok) {
   const p = await readSession(env, tok);
   await secTable(env);
-  const cut = await env.DB.prepare("SELECT sessions_from FROM account_sec WHERE user_id=?").bind(p.id).first();
-  if (cut && p.made < cut.sessions_from) throw new Error("Please sign in again.");
+  const cut = await env.DB.prepare("SELECT (SELECT sessions_from FROM account_sec WHERE user_id=?1) AS sessions_from, (SELECT ended FROM devices WHERE id=?2 AND user_id=?1) AS ended").bind(p.id, p.dev).first();
+  if (cut && (p.made < (cut.sessions_from || 0) || cut.ended)) throw new Error("Please sign in again.");
   return { id: p.id, email: p.email };
 }
 /* Per account: when its email was proved to belong to them, and the moment before which every sign-in is void
    (password changed or reset, account deleted). Keyed by the account's hashed id, never by email. */
 const SEC_TABLE = "CREATE TABLE IF NOT EXISTS account_sec (user_id TEXT PRIMARY KEY, verified_at INTEGER, sessions_from INTEGER NOT NULL DEFAULT 0)";
+const DEVICES = "CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, name TEXT, country TEXT, way TEXT, first INTEGER NOT NULL, last INTEGER NOT NULL, ended INTEGER NOT NULL DEFAULT 0)";
 let secTableReady = false;
 async function secTable(env) {
   if (secTableReady) return;
-  await env.DB.prepare(SEC_TABLE).run();
+  await env.DB.batch([SEC_TABLE, DEVICES, "CREATE INDEX IF NOT EXISTS devices_user ON devices(user_id)"].map(x => env.DB.prepare(x)));
   secTableReady = true;
+}
+/* One line for each sign-in: what kind of phone or computer, which country, when. No address, nothing about what was done there. */
+async function newDevice(env, userId, q, way) {
+  await secTable(env); const id = randHex(8), t = Date.now(), name = String(q.dev || "").replace(/[^\p{L}\p{N} .()-]/gu, "").trim().slice(0, 40);
+  await env.DB.batch([env.DB.prepare("INSERT INTO devices(id,user_id,name,country,way,first,last) VALUES(?,?,?,?,?,?,?)").bind(id, userId, name, String(q.cc || "").slice(0, 2), way, t, t),
+    env.DB.prepare("DELETE FROM devices WHERE user_id=?1 AND id NOT IN (SELECT id FROM devices WHERE user_id=?1 ORDER BY last DESC LIMIT 40)").bind(userId)]);
+  return id;
 }
 async function endSessions(env, userId, forget) {
   await secTable(env);
@@ -1006,7 +1142,7 @@ async function githubAuth(req, env, allowed) {
   return go(home(note.o) + (step === "/made" ? "#kcmade=no" : "#kcin=no"));
 }
 /* Card payments switched on from KC's own owner page (action stripeSetup). Keys set in Cloudflare by hand still count first. */
-const PAY_ACTIONS = new Set(["payConfig", "checkout", "billingPortal", "deleteAccount", "withdraw"]);
+const PAY_ACTIONS = new Set(["payConfig", "checkout", "billingPortal", "deleteAccount", "withdraw", "withdrawals", "endSub", "personDo"]);
 let payMem = null;
 async function payConf(env, now) {
   if (payMem && !now && Date.now() - payMem.at < 60e3 && payMem.db === env.DB) return payMem.v;
@@ -1028,13 +1164,488 @@ async function withPay(env) {
   const c = await payConf(env);
   return c ? Object.assign(Object.create(env), { STRIPE_SECRET: c.key, STRIPE_WEBHOOK: c.hook, STRIPE_PORTAL: c.portal, STRIPE_WAITS: c.live && c.ready === false }) : env;
 }
-async function stripeAsk(key, path, body, method) {
-  const r = await fetch("https://api.stripe.com/v1/" + path, { method: method || (body ? "POST" : "GET"), headers: { Authorization: "Basic " + btoa(key + ":"), ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) }, ...(body ? { body: new URLSearchParams(body).toString() } : {}), signal: AbortSignal.timeout(12000) });
+async function stripeAsk(key, path, body, method, version, once) {
+  const r = await fetch("https://api.stripe.com/v1/" + path, { method: method || (body ? "POST" : "GET"), headers: { Authorization: "Basic " + btoa(key + ":"), ...(version ? { "Stripe-Version": version } : {}), ...(once ? { "Idempotency-Key": String(once) } : {}), ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) }, ...(body ? { body: new URLSearchParams(body).toString() } : {}), signal: AbortSignal.timeout(12000) });
   const j = await r.json().catch(() => ({}));
   if (r.ok) return j;
   if (r.status === 401) throw new Error("Stripe does not know this key. Copy it again, all of it.");
   /* Stripe's own words name the missing right or the unfinished step; they never hold the whole key */
   throw new Error("Stripe says: " + String(j.error && j.error.message || "try again in a minute").replace(/\b(sk|rk)_\w+/g, "the key").slice(0, 300));
+}
+/* ---------- the owner's panel: who may do it, a second check, and a history ----------
+   Reading needs the owner's sign-in. Anything about money, prices or a customer also needs "is it really you?": the password
+   (and the authenticator code when two-step is on), the phone's own lock, or having signed in a moment ago. The answer to
+   that is a signed note that works for 15 minutes. Every such change is written down (owner_log) and nothing removes it. */
+const PROVE = "Confirm it's you first.", PROOF_MS = 15 * 60e3;
+async function ownerOf(env, q) { const u = await session(env, q.session); if (!isOwner(env, u.email)) throw new Error("Only the owner can do this."); await ownerTables(env); return u; }
+async function proven(env, u, q) { const o = await readNote(env, q.proof).catch(() => null); if (!o || o.do !== "owner" || o.i !== u.id) throw new Error(PROVE); }
+let ownerReady = null;
+async function ownerTables(env) {
+  if (ownerReady === env.DB) return;
+  await env.DB.batch([
+    "CREATE TABLE IF NOT EXISTS owner_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, area TEXT NOT NULL, what TEXT NOT NULL, about TEXT, detail TEXT)",
+    "CREATE TABLE IF NOT EXISTS paypal_subs (id TEXT PRIMARY KEY, email TEXT NOT NULL, account TEXT NOT NULL, plan TEXT, amount INTEGER, currency TEXT, status TEXT, next_at INTEGER, live INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)",
+    "CREATE INDEX IF NOT EXISTS paypal_subs_email ON paypal_subs(email)",
+    "CREATE TABLE IF NOT EXISTS money_more (id TEXT PRIMARY KEY, ref TEXT, method TEXT, net INTEGER, net_currency TEXT, rate TEXT, ready_at INTEGER, payout TEXT, hold TEXT, code TEXT, account TEXT, fee INTEGER, fee_currency TEXT)",
+    "CREATE INDEX IF NOT EXISTS money_more_ref ON money_more(ref)",
+    "CREATE TABLE IF NOT EXISTS payouts (id TEXT PRIMARY KEY, way TEXT NOT NULL, at INTEGER NOT NULL, arrive INTEGER, amount INTEGER NOT NULL, currency TEXT NOT NULL, status TEXT NOT NULL, seen_at INTEGER)",
+    "CREATE TABLE IF NOT EXISTS expenses (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, what TEXT NOT NULL, amount INTEGER NOT NULL, currency TEXT NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS news (email TEXT PRIMARY KEY, yes INTEGER NOT NULL, at INTEGER NOT NULL, words TEXT NOT NULL)"
+  ].map(s => env.DB.prepare(s)));
+  ownerReady = env.DB;
+}
+/* area: pay, price, customer, security, app. detail is a short sentence and never holds a key. */
+async function logOwner(env, area, what, detail, about) { await ownerTables(env); await env.DB.prepare("INSERT INTO owner_log(at,area,what,about,detail) VALUES(?,?,?,?,?)").bind(Date.now(), area, what, about || null, String(detail || "").slice(0, 400)).run(); }
+/* the owner hears about it on every phone and computer where notices are on */
+async function tellOwner(env, title, body) {
+  try { await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE email=?").bind(ownMails(env)[0]).all()).results.map(x => x.token); if (to.length) await pushTo(env, to, title, body, {}); } catch (_) { /* it is in the history all the same */ }
+}
+async function payChanged(env, what, detail) { await logOwner(env, "pay", what, detail); await tellOwner(env, "KC: your payment settings changed", detail + " If this wasn't you, open KC, Owner, Security."); }
+/* the password, with the same rest after five wrong tries wherever it is asked */
+async function passwordOk(env, email, password) {
+  const row = await env.DB.prepare("SELECT * FROM passwords WHERE email=?").bind(email).first(), wrong = "Wrong email or password.";
+  if (!row) { await pwHash(env, String(password || ""), "00"); throw new Error(wrong); }
+  if (row.locked_until > Date.now()) throw new Error("Too many wrong tries. Wait " + Math.ceil((row.locked_until - Date.now()) / 60000) + " min and try again.");
+  if (await pwHash(env, String(password || ""), row.salt) !== row.hash) {
+    const f = row.fails + 1;
+    await env.DB.prepare("UPDATE passwords SET fails=?, locked_until=? WHERE email=?").bind(f >= 5 ? 0 : f, f >= 5 ? Date.now() + 15 * 60e3 : 0, email).run();
+    throw new Error(wrong);
+  }
+  if (row.fails) await env.DB.prepare("UPDATE passwords SET fails=0 WHERE email=?").bind(email).run();
+}
+/* the phone's own lock: gives the email the key belongs to */
+async function passkeyOk(env, q) {
+  const wrong = "That fingerprint or face isn't linked to a KC account. Sign in another way first.";
+  const host = await checkAsk(env, q.client, "webauthn.get"); await passTable(env);
+  const row = await env.DB.prepare("SELECT * FROM passkeys WHERE id=?").bind(String(q.id || "")).first();
+  if (!row || row.host !== host) throw new Error(wrong);
+  const auth = await checkDevice(q.auth, host), count = new DataView(auth.buffer, auth.byteOffset).getUint32(33);
+  const said = new Uint8Array([...auth, ...new Uint8Array(await crypto.subtle.digest("SHA-256", unb64url(String(q.client))))]);
+  const key = await passKey(row.pub, row.alg), sig = unb64url(String(q.sig || ""));
+  const fine = row.alg === -7 ? await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, rawSig(sig), said) : await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sig, said);
+  if (!fine) throw new Error(wrong);
+  if ((count || row.counter) && count <= row.counter) throw new Error(wrong); /* an older copy of the key */
+  await env.DB.prepare("UPDATE passkeys SET counter=?, used_at=? WHERE id=?").bind(count, Date.now(), row.id).run();
+  return row.email;
+}
+
+/* ---------- prices: what the owner set, else the ones KC started with ----------
+   Amounts are in hundredths of the currency. A new price is for new customers: whoever pays every month keeps the price they agreed to. */
+const NO_CENTS = new Set(["jpy", "huf", "twd", "krw", "vnd", "clp"]); /* KC only asks whole amounts in these */
+const SELL_CURS = ["usd", "eur", "gbp", "inr", "aed", "aud", "cad", "chf", "czk", "dkk", "hkd", "huf", "ils", "jpy", "mxn", "nok", "nzd", "php", "pln", "sek", "sgd", "thb", "twd"];
+const LIMITS = { guest: 30, free: 100, pro: 300, max: 30, trial: 3 };
+let shopMem = null;
+async function shop(env, now) {
+  if (shopMem && !now && Date.now() - shopMem.at < 60e3 && shopMem.db === env.DB) return shopMem.v;
+  const s = await stateGet(env, "shop") || {};
+  const v = { month: s.month || PRICES.month, year: s.year || PRICES.year, on: { month: true, year: true, ...s.on }, limits: { ...LIMITS, ...s.limits }, codes: s.codes || [] };
+  shopMem = { at: Date.now(), v, db: env.DB }; return v;
+}
+const codeOf = (s, code, plan) => s.codes.find(c => c.code === String(code || "").trim().toUpperCase() && (!c.until || c.until >= new Date().toISOString().slice(0, 10)) && (!c.plan || c.plan === plan)) || null;
+const cut = (amount, off, cur) => { const one = NO_CENTS.has(cur) ? 100 : 1; return Math.max(one, Math.round(amount * (100 - off) / 100 / one) * one); };
+/* What this person would pay now. curs: the money this way of paying can take, else dollars. The app says which price it showed:
+   if that is not the price any more, nobody is sent to pay. */
+async function priceFor(env, q, curs, email) {
+  const s = await shop(env, true), plan = q.plan === "year" ? "year" : "month"; let cur = String(q.cur || "usd").toLowerCase();
+  if (!s.on[plan]) throw new Error("This plan is not for sale right now.");
+  if ((await switchedOff(env, true)).includes("ai")) throw new Error("KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.");
+  if (!Object.hasOwn(s[plan], cur) || (curs && !curs.has(cur))) cur = "usd";
+  const amount = s[plan][cur]; let first = amount, code = "";
+  if (!(amount > 0)) throw new Error("This plan has no price in your currency yet.");
+  if (q.code) {
+    const c = codeOf(s, q.code, plan); if (!c) throw new Error("This code doesn't work any more.");
+    if (email && await env.DB.prepare("SELECT 1 FROM money m JOIN money_more x ON x.id=m.id WHERE m.email=? AND x.code=? AND m.kind='paid'").bind(email, c.code).first()) throw new Error("You already used this code.");
+    first = cut(amount, c.off, cur); code = c.code;
+  }
+  if (q.shown !== undefined && q.shown !== null && Math.round(Number(q.shown)) !== first) throw new Error("The price has changed. Look at it again before you pay.");
+  return { plan, cur, amount, first, code };
+}
+const inWords = (cents, cur) => (cents / 100).toFixed(NO_CENTS.has(cur) ? 0 : 2); /* "4.90", the way PayPal and people write it */
+/* Stripe counts yen in whole yen; KC counts everything in hundredths */
+const WHOLE = new Set(["jpy", "krw", "vnd", "clp"]), toStripe = (n, cur) => WHOLE.has(cur) ? Math.round(n / 100) : n, fromStripe = (n, cur) => WHOLE.has(String(cur).toLowerCase()) ? n * 100 : n;
+const toCents = v => Math.round(Math.abs(Number(v) || 0) * 100);
+
+/* ---------- Pro, whoever took the money ---------- */
+/* One payment gives Pro once, however often KC hears of it and even when two reports come at the same moment. The mark stays after a
+   refund took the code back, so an old report can't bring Pro back to life. */
+async function givePro(env, email, plan, ref, days) {
+  await stripeTables(env); const mark = "given:" + ref, done = env.DB.prepare("INSERT OR IGNORE INTO stripe_events(id,at) VALUES(?,?)").bind(mark, Date.now());
+  if (await env.DB.prepare("SELECT 1 FROM stripe_events WHERE id=?").bind(mark).first()) return false;
+  const code = await signLicence(env, email, plan, days), until = new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+  const mine = await env.DB.prepare("INSERT INTO licences(email,code,plan,stripe_session,created_at) SELECT ?1,?2,?3,?4,?5 WHERE NOT EXISTS (SELECT 1 FROM licences WHERE email=?1 AND stripe_session=?4) RETURNING email").bind(email, code, plan, ref, Date.now()).first();
+  if (mine) await env.DB.batch([env.DB.prepare("UPDATE users SET plan=?, pro_until=? WHERE email=?").bind(plan === "year" ? "Pro yearly" : "Pro monthly", until, email), done]); else await done.run();
+  return !!mine;
+}
+/* take back the codes one payment gave, and leave what else the person has */
+async function takePro(env, email, like) { await env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND stripe_session LIKE ?").bind(email, like).run(); await planFromLicences(env, email); }
+async function moneyMore(env, id, m) {
+  await ownerTables(env); const k = ["ref", "method", "net", "net_currency", "rate", "ready_at", "payout", "hold", "code", "account", "fee", "fee_currency"].filter(x => m[x] !== undefined); if (!k.length) return;
+  await env.DB.prepare(`INSERT INTO money_more(id,${k.join(",")}) VALUES(?${",?".repeat(k.length)}) ON CONFLICT(id) DO UPDATE SET ${k.map(x => x + "=excluded." + x).join(", ")}`).bind(id, ...k.map(x => m[x])).run();
+}
+
+/* ---------- PayPal ----------
+   The owner makes an app at developer.paypal.com and types its two keys into KC once. They are checked, locked and never shown again.
+   KC never sees anyone's PayPal password: customers pay and agree on PayPal's own page.
+   More than one account can be here: after the owner changes to another PayPal account, people who already pay every month stay
+   with the old one until they stop, so nobody's subscription breaks.
+   Nothing counts as paid because a browser says so. It counts when PayPal says so: in a report whose signature PayPal itself
+   confirmed, or in PayPal's answer to KC's own question. Both write the same line (pp-<PayPal's number>), so twice is once. */
+const PP_AT = { live: "https://api-m.paypal.com", test: "https://api-m.sandbox.paypal.com" }, PP_SITE = "https://kc-app.pages.dev/";
+/* what an account outside Brazil, China, India and Malaysia can be paid in (PayPal's price list for Hungary, 4 Nov 2026). No INR, no AED: they pay in dollars. */
+const PP_CURS = new Set(["aud", "cad", "chf", "czk", "dkk", "eur", "gbp", "hkd", "huf", "ils", "jpy", "mxn", "nok", "nzd", "php", "pln", "sek", "sgd", "thb", "twd", "usd"]);
+const PP_EVENTS = ["CHECKOUT.ORDER.APPROVED", "PAYMENT.CAPTURE.COMPLETED", "PAYMENT.CAPTURE.PENDING", "PAYMENT.CAPTURE.DENIED", "PAYMENT.CAPTURE.REFUNDED", "PAYMENT.CAPTURE.REVERSED", "PAYMENT.SALE.COMPLETED", "PAYMENT.SALE.PENDING", "PAYMENT.SALE.DENIED", "PAYMENT.SALE.REFUNDED", "PAYMENT.SALE.REVERSED",
+  "BILLING.SUBSCRIPTION.ACTIVATED", "BILLING.SUBSCRIPTION.UPDATED", "BILLING.SUBSCRIPTION.CANCELLED", "BILLING.SUBSCRIPTION.SUSPENDED", "BILLING.SUBSCRIPTION.EXPIRED", "BILLING.SUBSCRIPTION.PAYMENT.FAILED", "CUSTOMER.DISPUTE.CREATED", "CUSTOMER.DISPUTE.RESOLVED"];
+let ppMem = null; const ppTokens = new Map();
+/* every PayPal account KC knows; the one new customers pay to has now:true */
+async function ppAll(env, now) {
+  if (ppMem && !now && Date.now() - ppMem.at < 60e3 && ppMem.db === env.DB) return ppMem.v;
+  const s = await stateGet(env, "pay-paypal"), v = [];
+  for (const a of (s && s.list) || []) try { v.push({ ...a, secret: await unlock(env, a.secret), now: a.tag === s.now }); } catch (_) { /* the server's SECRET changed: the owner types the keys again */ }
+  ppMem = { at: Date.now(), v, db: env.DB }; return v;
+}
+async function ppSave(env, list) { await statePut(env, "pay-paypal", { now: (list.find(a => a.now) || {}).tag || "", list: await Promise.all(list.map(async a => { const { now: _, ...b } = a; return { ...b, secret: await lock(env, a.secret) }; })) }); ppMem = null; }
+/* An account the owner changed away from: is it still needed? For people who pay every month there, for refunds (PayPal allows them for
+   180 days), and for whoever was on PayPal's page at that moment. */
+async function ppNeeded(env, a) {
+  if (a.left > Date.now() - 2 * 864e5) return true; await moneyTables(env);
+  return !!await env.DB.prepare("SELECT 1 FROM paypal_subs WHERE account=?1 AND live=1 AND status IN ('ACTIVE','SUSPENDED') UNION ALL SELECT 1 FROM money_more x JOIN money m ON m.id=x.id WHERE x.account=?1 AND m.kind='paid' AND m.at>?2").bind(a.tag, Date.now() - 180 * 864e5).first();
+}
+/* let go of an account for good: PayPal stops reporting to KC and the keys are deleted */
+const ppForget = a => a.hook ? ppAsk(a, "/v1/notifications/webhooks/" + a.hook, { method: "DELETE" }).catch(() => {}) : null;
+async function ppToken(a) {
+  const k = a.live + ":" + a.id, had = ppTokens.get(k); if (had && had.until > Date.now() + 60e3) return had.v;
+  const r = await fetch((a.live ? PP_AT.live : PP_AT.test) + "/v1/oauth2/token", { method: "POST", headers: { Authorization: "Basic " + btoa(a.id + ":" + a.secret), "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, body: "grant_type=client_credentials", signal: AbortSignal.timeout(12000) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new Error("PayPal does not know these two keys. Copy the Client ID and the Secret again, all of them.");
+  if (!r.ok || !j.access_token) throw new Error("PayPal didn't answer properly. Try again in a minute.");
+  if (ppTokens.size > 20) ppTokens.clear();
+  ppTokens.set(k, { v: j.access_token, until: Date.now() + Math.max(120, Number(j.expires_in) || 300) * 1000 }); return j.access_token;
+}
+/* body: sent as JSON. raw: sent as it is. once: the same request again gives PayPal's first answer and does nothing twice. */
+async function ppAsk(a, path, { method, body, raw, once } = {}) {
+  const r = await fetch((a.live ? PP_AT.live : PP_AT.test) + path, { method: method || (body || raw ? "POST" : "GET"), headers: { Authorization: "Bearer " + await ppToken(a), "Content-Type": "application/json", Accept: "application/json", Prefer: "return=representation", ...(once ? { "PayPal-Request-Id": String(once).slice(0, 100) } : {}) }, ...(body || raw ? { body: raw || JSON.stringify(body) } : {}), signal: AbortSignal.timeout(15000) });
+  const j = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (r.ok) return j;
+  if (r.status === 401) ppTokens.delete(a.live + ":" + a.id);
+  const d = (Array.isArray(j.details) && j.details[0]) || {}, e = new Error("PayPal says: " + String(d.description || j.message || j.error_description || "try again in a minute").slice(0, 300));
+  throw Object.assign(e, { status: r.status, issue: String(d.issue || j.name || "") });
+}
+async function ppConnect(env, me, id, secret, old) {
+  id = String(id || "").trim(); secret = String(secret || "").trim();
+  if (!/^[\w-]{30,200}$/.test(id) || !/^[\w-]{30,200}$/.test(secret)) throw new Error("Paste both keys from PayPal: the Client ID and the Secret. Each is about 80 letters long.");
+  if (id === secret) throw new Error("Those are the same key twice. PayPal shows the Client ID and, under it, the Secret.");
+  /* 1. do the two keys work, and are they for real money or for trying out? */
+  let a = null, last = null;
+  for (const live of [true, false]) { try { const c = { id, secret, live }; await ppToken(c); a = c; break; } catch (e) { last = e; if (!/does not know/.test(e.message)) throw e; } }
+  if (!a) throw last;
+  a.tag = (await sha("pp:" + id)).slice(0, 10); a.at = Date.now(); a.plans = {}; a.now = true;
+  const same = old.find(x => x.tag === a.tag);
+  /* 2. may it sell a subscription? Only a business account can, so this is also the check for that. */
+  try {
+    if (same && same.product) { a.product = same.product; a.plans = same.plans || {}; }
+    else a.product = (await ppAsk(a, "/v1/catalogs/products", { body: { name: "KC Pro", description: "KC Pro, the full KC app", type: "SERVICE", category: "SOFTWARE", home_url: PP_SITE }, once: "kc-product-" + a.tag })).id;
+    await ppPlan(env, a, { plan: "month", cur: "usd", amount: 500, first: 500 });
+  } catch (e) { throw e.status === 403 ? new Error("PayPal knows the keys, but this account may not sell subscriptions yet. It must be a Business account, and the app at PayPal needs Subscriptions ticked.") : e; }
+  /* 3. where PayPal reports payments. An older report of KC's in the same PayPal app is taken away first. */
+  const at = me + "/paypal-webhook", had = await ppAsk(a, "/v1/notifications/webhooks");
+  for (const h of had.webhooks || []) if (String(h.url).split("?")[0] === at) await ppAsk(a, "/v1/notifications/webhooks/" + h.id, { method: "DELETE" }).catch(() => {});
+  a.hook = (await ppAsk(a, "/v1/notifications/webhooks", { body: { url: at + "?a=" + a.tag, event_types: PP_EVENTS.map(name => ({ name })) } })).id;
+  /* 4. whose account it is, when PayPal says so */
+  Object.assign(a, await ppWho(a));
+  return a;
+}
+async function ppWho(a) {
+  const w = await ppAsk(a, "/v1/identity/oauth2/userinfo?schema=paypalv1.1").catch(() => null); if (!w) return {};
+  const mail = ((w.emails || []).find(x => x.primary) || (w.emails || [])[0] || {}).value || w.email || "";
+  return { payer: String(w.payer_id || "").slice(0, 20), mail: mail ? mail.replace(/^(.{2}).*(@.*)$/, "$1…$2").slice(0, 80) : "", ...(w.verified_account !== undefined ? { verified: String(w.verified_account) === "true" } : {}) };
+}
+/* PayPal keeps a "plan" for each price. KC makes one the first time somebody wants that price, and remembers it. */
+async function ppPlan(env, a, p) {
+  const key = [p.plan, p.cur, p.amount].concat(p.first !== p.amount ? p.first : []).join("-"); if (a.plans[key]) return a.plans[key];
+  const every = { interval_unit: p.plan === "year" ? "YEAR" : "MONTH", interval_count: 1 }, price = n => ({ fixed_price: { value: inWords(n, p.cur), currency_code: p.cur.toUpperCase() } }), cheap = p.first !== p.amount;
+  const made = await ppAsk(a, "/v1/billing/plans", { body: { product_id: a.product, name: "KC Pro " + (p.plan === "year" ? "Yearly" : "Monthly") + " " + p.cur.toUpperCase(), status: "ACTIVE",
+    billing_cycles: [...(cheap ? [{ frequency: every, tenure_type: "TRIAL", sequence: 1, total_cycles: 1, pricing_scheme: price(p.first) }] : []), { frequency: every, tenure_type: "REGULAR", sequence: cheap ? 2 : 1, total_cycles: 0, pricing_scheme: price(p.amount) }],
+    payment_preferences: { auto_bill_outstanding: true, payment_failure_threshold: 2 } }, once: "kc-plan-" + a.tag + "-" + key });
+  a.plans[key] = made.id;
+  const all = await ppAll(env, true), me = all.find(x => x.tag === a.tag); if (me) { me.plans = { ...me.plans, [key]: made.id }; await ppSave(env, all); }
+  return made.id;
+}
+const ppMark = (u, p, once) => [u.id, p.plan, once ? "once" : "sub", p.code].filter(Boolean).join("|"); /* travels with the payment; no name, no email */
+async function ppWhose(env, mark) {
+  const [id, plan, kind, code] = String(mark || "").split("|"); if (!/^[a-f0-9]{32}$/.test(id)) return null;
+  const u = await env.DB.prepare("SELECT email FROM users WHERE id=?").bind(id).first(); return u ? { email: u.email, plan: plan === "year" ? "year" : "month", once: kind === "once", code: code || "" } : null;
+}
+/* One payment, whichever way KC heard of it. state is PayPal's own word. */
+async function ppPaid(env, a, w, p) {
+  if (!a.live && !mayTestPay(env, w.email)) return; /* PayPal's play money gives nobody else Pro */
+  const id = "pp-" + p.id, done = p.state === "COMPLETED" || p.state === "PARTIALLY_REFUNDED" || p.state === "REFUNDED", waits = p.state === "PENDING";
+  if (!done && !waits && !["DECLINED", "DENIED", "FAILED"].includes(p.state)) return;
+  await moneyTables(env); const was = await env.DB.prepare("SELECT kind FROM money WHERE id=?").bind(id).first(), news = !was || (was.kind !== "paid" && done);
+  if (a.live && news) { /* reports may arrive in the wrong order: paid stays paid */
+    await moneyAdd(env, { id, at: p.at, email: w.email, way: "paypal", kind: done ? "paid" : waits ? "wait" : "failed", plan: w.plan, amount: p.gross, currency: p.cur, fee: p.fee });
+    await moneyMore(env, id, { ref: p.id, method: "PayPal", net: p.net, net_currency: p.netCur, rate: p.rate, hold: waits ? p.why || "waits" : null, code: w.code || undefined, account: a.tag });
+  } else if (a.live && p.fee != null) await env.DB.batch([env.DB.prepare("UPDATE money SET fee=COALESCE(fee,?) WHERE id=?").bind(p.fee, id), env.DB.prepare("UPDATE money_more SET net=COALESCE(net,?), net_currency=COALESCE(net_currency,?) WHERE id=?").bind(p.net ?? null, p.netCur ?? null, id)]);
+  if (!done) return;
+  if (!a.live && Date.now() - (p.at || 0) > 2 * 864e5) return;
+  let days = w.plan === "year" ? 369 : 34; /* a little past the next payment, so a slow report never cuts Pro off */
+  if (w.once) { const u = await env.DB.prepare("SELECT pro_until FROM users WHERE email=? AND plan LIKE 'Pro%'").bind(w.email).first(), left = u && u.pro_until ? Math.max(0, Math.ceil((Date.parse(u.pro_until) - Date.now()) / 864e5)) : 0; days = (w.plan === "year" ? 366 : 31) + Math.min(left, 800); }
+  const fresh = p.state !== "REFUNDED" && await givePro(env, w.email, w.plan, "paypal-" + p.id, days);
+  if (fresh && !a.live) await logOwner(env, "pay", "test payment", "A test payment of " + inWords(p.gross, p.cur) + " " + p.cur.toUpperCase() + " worked. It is not real money and is not in your earnings.");
+}
+/* what PayPal wrote about one payment, in KC's words */
+const ppSale = r => { const cur = String(r.amount?.currency || "").toLowerCase(), gross = toCents(r.amount?.total), fee = r.transaction_fee ? toCents(r.transaction_fee.value) : null, got = r.receivable_amount;
+  return { id: r.id, state: String(r.state || "").toUpperCase(), gross, cur, fee, net: got ? toCents(got.value) : fee == null ? null : gross - fee, netCur: got ? String(got.currency).toLowerCase() : cur, rate: r.exchange_rate ? String(r.exchange_rate) : null, at: Date.parse(r.create_time) || Date.now(), why: r.reason_code || r.payment_hold_status || null }; };
+const ppCapture = c => { const b = c.seller_receivable_breakdown || {}, got = b.receivable_amount || b.net_amount, cur = String(c.amount?.currency_code || "").toLowerCase();
+  return { id: c.id, state: c.status, gross: toCents(c.amount?.value), cur, fee: b.paypal_fee ? toCents(b.paypal_fee.value) : null, net: got ? toCents(got.value) : null, netCur: got ? got.currency_code.toLowerCase() : null, rate: b.exchange_rate?.value || null, at: Date.parse(c.create_time) || Date.now(), why: c.status_details?.reason || null }; };
+async function ppTake(env, a, order) { /* the customer said yes to a single payment: take it, once */
+  let o; try { o = await ppAsk(a, "/v2/checkout/orders/" + encodeURIComponent(order) + "/capture", { method: "POST", raw: "{}", once: "kc-take-" + order }); }
+  catch (e) { if (e.issue !== "ORDER_ALREADY_CAPTURED") throw e; o = await ppAsk(a, "/v2/checkout/orders/" + encodeURIComponent(order)); }
+  const unit = (o.purchase_units || [])[0] || {}, c = (unit.payments?.captures || [])[0], w = await ppWhose(env, c?.custom_id || unit.custom_id); if (c && w) await ppPaid(env, a, w, ppCapture(c));
+  return { state: c ? c.status : o.status, email: w && w.email };
+}
+/* write down how a subscription stands */
+async function ppRow(env, a, s) {
+  const w = await ppWhose(env, s.custom_id), t = Date.now(), last = s.billing_info || {}, had = await env.DB.prepare("SELECT * FROM paypal_subs WHERE id=?").bind(s.id).first(); if (!w && !had) return null;
+  const key = Object.entries(a.plans || {}).find(([, v]) => v === s.plan_id)?.[0].split("-"), next = s.status === "ACTIVE" ? Date.parse(last.next_billing_time) || null : null;
+  await env.DB.prepare(`INSERT INTO paypal_subs(id,email,account,plan,amount,currency,status,next_at,live,created_at,updated_at) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?10)
+    ON CONFLICT(id) DO UPDATE SET status=excluded.status, next_at=excluded.next_at, amount=COALESCE(excluded.amount,paypal_subs.amount), currency=COALESCE(excluded.currency,paypal_subs.currency), updated_at=excluded.updated_at`)
+    .bind(s.id, had ? had.email : w.email, a.tag, had ? had.plan : w.plan, key ? Number(key[2]) : null, key ? key[1] : null, s.status || (had && had.status) || "", next, a.live ? 1 : 0, t).run();
+  if (s.status === "ACTIVE" && (!had || had.status !== "ACTIVE") && await env.DB.prepare("SELECT 1 FROM paypal_subs WHERE email=?1 AND status='ACTIVE' AND id<>?2 UNION ALL SELECT 1 FROM stripe_subs WHERE email=?1 AND status='active'").bind(had ? had.email : w.email, s.id).first()) {
+    await logOwner(env, "pay", "pays twice", "This customer started a second subscription. Stop one of them and send its money back.", had ? had.email : w.email); await tellOwner(env, "KC: a customer pays twice", "Open KC, Owner, Customers, and stop one of the two subscriptions.");
+  }
+  return { email: had ? had.email : w.email, plan: had ? had.plan : w.plan, once: false, code: (w && w.code) || "" };
+}
+/* Ask PayPal itself about one subscription and its payments of the last weeks. Used when the customer comes back from PayPal, and
+   when a payment was due and no report came. */
+async function ppLook(env, a, id, email) {
+  const s = await ppAsk(a, "/v1/billing/subscriptions/" + encodeURIComponent(id)), whose = await ppWhose(env, s.custom_id);
+  if (email && (!whose || whose.email !== email)) throw new Error("This payment belongs to another KC account.");
+  const w = await ppRow(env, a, s); if (!w) return { state: s.status, paid: false };
+  const time = ms => new Date(ms).toISOString().replace(/\.\d+/, ""), t = Date.now(), l = await ppAsk(a, "/v1/billing/subscriptions/" + encodeURIComponent(id) + "/transactions?start_time=" + time(t - 31 * 864e5) + "&end_time=" + time(t + 36e5)).catch(() => ({}));
+  let paid = false; for (const x of l.transactions || []) { const m = x.amount_with_breakdown || {}, cur = String(m.gross_amount?.currency_code || "").toLowerCase(); if (toCents(m.gross_amount?.value) === 0) continue; if (x.status === "COMPLETED") paid = true;
+    await ppPaid(env, a, w, { id: x.id, state: x.status, gross: toCents(m.gross_amount?.value), cur, fee: m.fee_amount ? toCents(m.fee_amount.value) : null, net: m.net_amount ? toCents(m.net_amount.value) : null, netCur: String(m.net_amount?.currency_code || cur).toLowerCase(), at: Date.parse(x.time) || t }); }
+  return { state: s.status, paid };
+}
+async function ppBack(env, a, from, r, reversed) { /* money went back to the customer */
+  const sum = toCents(r.amount?.total ?? r.amount?.value), m = await env.DB.prepare("SELECT * FROM money WHERE id=?").bind("pp-" + from).first(); if (!m) { if (!a.live) { const l = await env.DB.prepare("SELECT email FROM licences WHERE stripe_session=?").bind("paypal-" + from).first(); if (l) await takePro(env, l.email, "paypal-" + from); } return; }
+  const id = "pp-back-" + r.id, before = Number((await env.DB.prepare("SELECT COALESCE(SUM(amount),0) AS n FROM money WHERE id LIKE 'pp-back-%' AND id<>?1 AND id IN (SELECT id FROM money_more WHERE ref=?2)").bind(id, from).first()).n) || 0, back = sum || m.amount - before, all = before + back >= m.amount;
+  await moneyAdd(env, { id, at: Date.parse(r.create_time) || Date.now(), email: m.email, way: "paypal", kind: all ? "refund" : "part", plan: m.plan, amount: back, currency: m.currency });
+  await moneyMore(env, id, { ref: from, method: reversed ? "PayPal took it back" : "PayPal", account: a.tag });
+  if (all && m.email) await takePro(env, m.email, "paypal-" + from);
+  if (reversed) await tellOwner(env, "KC: PayPal took a payment back", inWords(back, m.currency) + " " + String(m.currency).toUpperCase() + ". Open KC, Owner, My earnings.");
+}
+async function ppWebhook(req, env, cors) {
+  const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } }), tag = new URL(req.url).searchParams.get("a") || "", a = (await ppAll(env)).find(x => x.tag === tag);
+  if (!a || !a.hook) return out({ ok: false, error: "Not configured" }, 404);
+  const raw = await req.text(), h = n => req.headers.get("paypal-" + n) || ""; let ev = null; try { ev = raw.length < 3e5 ? JSON.parse(raw) : null; } catch { ev = null; }
+  if (!ev || typeof ev !== "object" || !ev.id || !ev.event_type || !h("transmission-id") || !h("transmission-sig") || !h("transmission-time") || !h("cert-url") || !h("auth-algo")) return out({ ok: false, error: "Bad request" }, 400);
+  await stripeTables(env); await moneyTables(env); await ownerTables(env);
+  const seen = "pp:" + String(ev.id).slice(0, 120); if (await env.DB.prepare("SELECT 1 FROM stripe_events WHERE id=?").bind(seen).first()) return out({ ok: true, duplicate: true });
+  /* Did PayPal send this? PayPal answers that itself. Its message goes along letter for letter. */
+  let said; try { said = await ppAsk(a, "/v1/notifications/verify-webhook-signature", { raw: "{" + ["auth_algo", "cert_url", "transmission_id", "transmission_sig", "transmission_time"].map(k => JSON.stringify(k) + ":" + JSON.stringify(h(k.replace(/_/g, "-")))).join(",") + ',"webhook_id":' + JSON.stringify(a.hook) + ',"webhook_event":' + raw + "}" }); }
+  catch (e) { return out({ ok: false, error: "Try again" }, e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 429 ? 400 : 503); } /* PayPal sends it again later */
+  if (said.verification_status !== "SUCCESS") return out({ ok: false, error: "Bad signature" }, 400);
+  await ppEvent(env, a, ev.event_type, ev.resource || {});
+  await env.DB.prepare("INSERT OR IGNORE INTO stripe_events(id,at) VALUES(?,?)").bind(seen, Date.now()).run();
+  return out({ ok: true, received: true });
+}
+async function ppEvent(env, a, type, r) {
+  const up = String(((r.links || []).find(l => l.rel === "up" && /captures\//.test(l.href)) || {}).href || "").split("/").pop();
+  if (type === "CHECKOUT.ORDER.APPROVED") await ppTake(env, a, r.id); /* the customer closed the page before KC could take it */
+  else if (/^PAYMENT\.SALE\.(COMPLETED|PENDING|DENIED)$/.test(type)) {
+    let s = r.billing_agreement_id ? await env.DB.prepare("SELECT email, plan FROM paypal_subs WHERE id=?").bind(r.billing_agreement_id).first() : null; const w = await ppWhose(env, r.custom || r.custom_id);
+    if (!s && !w && r.billing_agreement_id) s = await ppRow(env, a, await ppAsk(a, "/v1/billing/subscriptions/" + r.billing_agreement_id));
+    if (s || w) await ppPaid(env, a, { ...(w || {}), ...(s || {}), once: false }, { ...ppSale(r), state: type.split(".")[2] });
+  } else if (/^PAYMENT\.CAPTURE\.(COMPLETED|PENDING|DENIED)$/.test(type)) { const w = await ppWhose(env, r.custom_id); if (w) await ppPaid(env, a, w, { ...ppCapture(r), state: type.split(".")[2] }); }
+  else if (/^PAYMENT\.(SALE|CAPTURE)\.(REFUNDED|REVERSED)$/.test(type)) await ppBack(env, a, r.sale_id || up || r.id, r, /REVERSED$/.test(type));
+  else if (type === "BILLING.SUBSCRIPTION.PAYMENT.FAILED") {
+    const w = await ppRow(env, a, r), f = r.billing_info?.last_failed_payment; if (w && f && a.live) { const at = Date.parse(f.time) || Date.now(); await moneyAdd(env, { id: "pp-fail-" + r.id + "-" + at, at, email: w.email, way: "paypal", kind: "failed", plan: w.plan, amount: toCents(f.amount?.value), currency: f.amount?.currency_code }); }
+  } else if (/^BILLING\.SUBSCRIPTION\./.test(type)) await ppRow(env, a, r);
+  else if (/^CUSTOMER\.DISPUTE\./.test(type)) {
+    const over = /RESOLVED$/.test(type), won = /SELLER/.test(r.dispute_outcome?.outcome_code || ""); for (const x of r.disputed_transactions || []) await env.DB.prepare("UPDATE money_more SET hold=? WHERE id=?").bind(over ? won ? "dispute won" : "dispute lost" : "dispute", "pp-" + x.seller_transaction_id).run();
+    const sum = r.dispute_amount ? r.dispute_amount.value + " " + r.dispute_amount.currency_code : ""; await logOwner(env, "pay", over ? "dispute closed" : "dispute", (over ? "PayPal closed a dispute about " : "A customer opened a dispute at PayPal about ") + sum + "."); if (!over) await tellOwner(env, "KC: a customer opened a dispute", sum + ". Answer it on PayPal's Resolution Centre" + (r.seller_response_due_date ? " before " + String(r.seller_response_due_date).slice(0, 10) : "") + ".");
+  }
+}
+/* A payment was due and nothing was heard: ask PayPal. A lost report never costs a paying customer their Pro. */
+async function ppCatchUp(env, now = Date.now()) {
+  const all = await ppAll(env); if (!all.length) return 0; await ownerTables(env); let n = 0;
+  const due = (await env.DB.prepare("SELECT id, account FROM paypal_subs WHERE status='ACTIVE' AND next_at<? AND updated_at<? ORDER BY updated_at LIMIT 5").bind(now - 3 * 36e5, now - 6 * 36e5).all()).results;
+  for (const s of due) { const a = all.find(x => x.tag === s.account); await env.DB.prepare("UPDATE paypal_subs SET updated_at=? WHERE id=?").bind(now, s.id).run(); if (a) try { await ppLook(env, a, s.id); n++; } catch (_) { /* the next round tries again */ } }
+  return n;
+}
+/* Stop a person's automatic payments, wherever they are. Pro stays to the end of what is paid. Gives what was stopped. */
+async function stopSubs(env, email, now) {
+  await stripeTables(env); await ownerTables(env); const done = [];
+  const card = await env.DB.prepare("SELECT subscription,status FROM stripe_subs WHERE email=?").bind(email).first();
+  if (card && card.subscription && card.status !== "canceled" && (now || card.status !== "ending")) {
+    if (!env.STRIPE_SECRET) throw new Error("The card subscription could not be stopped, because Stripe is not connected.");
+    await stripeAsk(env.STRIPE_SECRET, "subscriptions/" + encodeURIComponent(card.subscription), now ? null : { cancel_at_period_end: "true" }, now ? "DELETE" : "POST").catch(e => { if (!/no such subscription/i.test(e.message)) throw e; });
+    await env.DB.prepare("UPDATE stripe_subs SET status=?, updated_at=? WHERE email=?").bind(now ? "canceled" : "ending", Date.now(), email).run(); done.push("card");
+  }
+  const all = await ppAll(env); for (const s of (await env.DB.prepare("SELECT * FROM paypal_subs WHERE email=? AND status IN ('ACTIVE','SUSPENDED')").bind(email).all()).results) {
+    const a = all.find(x => x.tag === s.account); if (!a) throw new Error("The PayPal subscription could not be stopped, because that PayPal account is not connected any more.");
+    await ppAsk(a, "/v1/billing/subscriptions/" + s.id + "/cancel", { body: { reason: "Stopped in KC" } }).catch(e => { if (e.issue !== "SUBSCRIPTION_STATUS_INVALID" && e.status !== 404) throw e; });
+    await env.DB.prepare("UPDATE paypal_subs SET status='CANCELLED', next_at=NULL, updated_at=? WHERE id=?").bind(Date.now(), s.id).run(); done.push("PayPal");
+  }
+  return done;
+}
+
+/* ---------- ways to be paid: which are on, in which order, and what each one says about itself ---------- */
+const WAYS = ["paypal", "card", "link"], LINK = { url: "https://revolut.me/kittiz0f9", name: "Revolut" };
+const LINK_AT = /^https:\/\/(revolut\.me|wise\.com|paypal\.me|www\.paypal\.com|checkout\.revolut\.com|buy\.stripe\.com|razorpay\.me|rzp\.io)\/[\w./?=&%@-]{2,200}$/;
+async function paySet(env) { const s = await stateGet(env, "pay-set") || {}; return { order: [...new Set([...(s.order || []), ...WAYS])].filter(w => WAYS.includes(w)), off: s.off || [], offAt: s.offAt || 0, link: s.link || LINK }; }
+/* The balance, the transfers and what each payment cost, as Stripe and PayPal tell it. Read at most every ten minutes. Whatever they
+   don't tell stays unknown: KC never fills it in. */
+async function settle(env, force) {
+  const was = await stateGet(env, "settle") || {}, t = Date.now(); if (!force && t - (was.at || 0) < 10 * 60e3) return was;
+  await ownerTables(env); await moneyTables(env); const out = { at: t }, put = (id, way, at, arrive, amount, currency, status) => env.DB.prepare("INSERT INTO payouts(id,way,at,arrive,amount,currency,status) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET status=excluded.status, arrive=excluded.arrive").bind(id, way, at, arrive, amount, currency, status).run();
+  const c = await payConf(env), key = env.STRIPE_SECRET || (c && c.key) || "";
+  if (key) {
+    const live = /_live_/.test(key), a = await stripeAsk(key, "account").catch(() => null), bank = a?.external_accounts?.data?.[0], plan = a?.settings?.payouts?.schedule;
+    out.card = { live, ok: !!a, country: a?.country || null, currency: a?.default_currency || null, charges: a ? !!a.charges_enabled : null, payouts: a ? !!a.payouts_enabled : null, needs: (a?.requirements?.currently_due || []).length, name: a?.settings?.dashboard?.display_name || a?.business_profile?.name || null,
+      bank: bank ? { name: bank.bank_name || null, last4: bank.last4 || null, currency: bank.currency || null, country: bank.country || null, status: bank.status || null } : null, every: plan ? plan.interval : null, delay: plan ? plan.delay_days : null };
+    if (live) {
+      const ask = p => stripeAsk(key, p, null, "GET", "2024-06-20").catch(() => null), [b, p, x] = await Promise.all([ask("balance"), ask("payouts?limit=20"), ask("balance_transactions?limit=100&expand[]=data.source")]), list = y => (y || []).map(z => ({ currency: z.currency, amount: fromStripe(z.amount, z.currency) }));
+      out.card.balance = b && { available: list(b.available), pending: list(b.pending) }; out.card.told = !!(b && p);
+      for (const y of (p && p.data) || []) await put(y.id, "card", y.created * 1000, y.arrival_date * 1000, fromStripe(y.amount, y.currency), y.currency, y.status);
+      const mark = async (y, payout) => { const o = y.source || {}, refs = [o.invoice, o.payment_intent, o.id].filter(Boolean); if (!["charge", "payment"].includes(y.type) || !refs.length) return;
+        await env.DB.prepare(`UPDATE money_more SET net=?, net_currency=?, fee=?, fee_currency=?, rate=?, ready_at=?, payout=COALESCE(?,payout) WHERE ref IN (${refs.map(() => "?").join(",")}) AND id IN (SELECT id FROM money WHERE way='card' AND kind='paid')`)
+          .bind(fromStripe(y.net, y.currency), y.currency, fromStripe(y.fee, y.currency), y.currency, y.exchange_rate ? String(y.exchange_rate) : null, y.available_on * 1000, payout || null, ...refs).run(); };
+      for (const y of (x && x.data) || []) await mark(y);
+      for (const y of ((p && p.data) || []).filter(z => z.automatic !== false).slice(0, 5)) if (!await env.DB.prepare("SELECT 1 FROM money_more WHERE payout=?").bind(y.id).first()) for (const z of ((await ask("balance_transactions?limit=100&expand[]=data.source&payout=" + y.id)) || {}).data || []) await mark(z, y.id);
+    }
+  }
+  const all = await ppAll(env, true), mine = all.find(a => a.now); if (all.length) out.paypal = {};
+  for (const a of all.filter(x => x.live)) {
+    const me = out.paypal[a.tag] = {}, b = await ppAsk(a, "/v1/reporting/balances?currency_code=ALL").catch(e => ({ no: e.status === 403 ? "off" : "later" })); if (b.no) me.no = b.no; else me.balance = (b.balances || []).map(y => ({ currency: String(y.currency).toLowerCase(), first: !!y.primary, available: y.available_balance ? toCents(y.available_balance.value) : null, held: y.withheld_balance ? toCents(y.withheld_balance.value) : null, total: toCents(y.total_balance?.value) }));
+    if (b.no) continue; const time = ms => new Date(ms).toISOString().replace(/\.\d+/, ""), l = await ppAsk(a, "/v1/reporting/transactions?fields=transaction_info&page_size=500&page=1&start_date=" + time(t - 30 * 864e5) + "&end_date=" + time(t)).catch(() => null); me.told = !!l;
+    for (const { transaction_info: y } of (l && l.transaction_details) || []) if (/^T04/.test(y.transaction_event_code || "")) await put("pp-" + y.transaction_id, "paypal", Date.parse(y.transaction_initiation_date) || t, null, toCents(y.transaction_amount?.value), String(y.transaction_amount?.currency_code || "").toLowerCase(), { S: "paid", P: "pending", V: "failed", D: "failed" }[y.transaction_status] || "pending");
+  }
+  if (mine && !mine.payer) { const w = await ppWho(mine); if (w.payer) { Object.assign(mine, w); await ppSave(env, all); } }
+  await statePut(env, "settle", out); return out;
+}
+/* What the owner's panel says about each way of being paid. Never a key: only that there is one. */
+async function wayList(env) {
+  const set = await paySet(env), s = await stateGet(env, "settle") || {}, all = await ppAll(env, true), a = all.find(x => x.now), c = await payConf(env, true), key = env.STRIPE_SECRET || (c && c.key) || "", live = /_live_/.test(key);
+  await stripeTables(env); await ownerTables(env); const [me, test] = ownMails(env), subs = Object.fromEntries((await env.DB.prepare("SELECT account, COUNT(*) AS n FROM paypal_subs WHERE status='ACTIVE' AND live=1 GROUP BY account").all()).results.map(x => [x.account, x.n])), cards = Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM stripe_subs WHERE status IN ('active','trialing','past_due') AND email<>? AND email NOT LIKE ? ESCAPE '!'").bind(me, test).first()).n) || 0;
+  const one = { paypal: { connected: !!a, live: !!(a && a.live), at: a ? a.at : null, mail: a ? a.mail || null : null, verified: a && a.verified !== undefined ? a.verified : null, subs: a ? subs[a.tag] || 0 : 0, older: all.filter(x => !x.now).map(x => ({ tag: x.tag, mail: x.mail || null, subs: subs[x.tag] || 0 })), says: a && a.live ? (s.paypal || {})[a.tag] || null : null, works: !!(a && a.live) },
+    card: { connected: !!key, live, at: c ? c.at : null, byHand: !c && !!key, subs: cards, says: s.card && s.card.live === live ? s.card : null, works: !!(key && live && (env.STRIPE_WEBHOOK || (c && c.hook)) && !(c && c.ready === false)) },
+    link: { connected: true, live: true, url: set.link.url, name: set.link.name, works: true } };
+  return { ways: set.order.map(id => ({ id, on: !set.off.includes(id), ...one[id] })), checked: s.at || null };
+}
+/* Where one payment is on its way to the bank. The words are the owner's; the app writes them out.
+   said: the customer says they paid. waits: the company holds it. ready: in the company's balance. moving, sent: a transfer to the bank.
+   bank: the owner saw it in the bank. */
+function stageOf(m) {
+  if (m.kind === "said" || m.kind === "no") return m.kind; if (m.kind === "refund") return "refunded"; if (m.kind === "part") return "part"; if (m.kind === "failed" || m.kind === "void") return "failed"; if (m.kind === "wait") return "waits"; if (m.gone) return "refunded"; if (m.hold === "dispute") return "dispute";
+  if (m.way === "revolut") return "bank"; if (m.payout) return m.seen_at ? "bank" : m.pstatus === "paid" ? "sent" : m.pstatus === "failed" || m.pstatus === "canceled" ? "ready" : "moving";
+  if (m.way === "card") return m.ready_at ? (m.ready_at > Date.now() ? "soon" : "ready") : "paid"; if (m.way === "paypal") return "ready"; return "paid";
+}
+const MONEY_ROWS = `SELECT m.id, m.at, m.email, m.way, m.kind, m.plan, m.amount, m.currency, COALESCE(x.fee,m.fee) AS fee, COALESCE(x.fee_currency,m.currency) AS fee_currency, x.net, x.net_currency, x.rate, x.ready_at, x.payout, x.hold, x.code, x.ref, x.method,
+  p.status AS pstatus, p.arrive, p.seen_at, EXISTS(SELECT 1 FROM money b JOIN money_more y ON y.id=b.id WHERE b.kind='refund' AND y.ref=x.ref AND x.ref IS NOT NULL AND b.id<>m.id) AS gone FROM money m LEFT JOIN money_more x ON x.id=m.id LEFT JOIN payouts p ON p.id=x.payout
+  UNION ALL SELECT 'claim-'||id, created_at, email, 'revolut', CASE status WHEN 'pending' THEN 'said' ELSE 'no' END, plan, CAST(ROUND(CAST(amount AS REAL)*100) AS INTEGER), currency, NULL, currency, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0 FROM payment_claims WHERE status IN ('pending','rejected')`;
+/* the Revolut payments the owner approved before there was a list */
+const oldClaims = env => env.DB.prepare("INSERT OR IGNORE INTO money(id,at,email,way,kind,plan,amount,currency) SELECT 'rev-'||id, COALESCE(resolved_at,created_at), email, 'revolut', 'paid', plan, CAST(ROUND(CAST(amount AS REAL)*100) AS INTEGER), currency FROM payment_claims WHERE status='approved'").run();
+/* Sums of what is written down, each currency by itself: adding euros to dollars would be made up. */
+async function sums(env, since) {
+  const [me, test] = ownMails(env), not = "COALESCE(email,'')<>?1 AND COALESCE(email,'') NOT LIKE ?2 ESCAPE '!'", R = (await env.DB.batch([
+    env.DB.prepare(`SELECT currency, kind, COUNT(*) AS n, SUM(amount) AS sum FROM money WHERE at>=?3 AND ${not} GROUP BY currency, kind`).bind(me, test, since),
+    env.DB.prepare(`SELECT COALESCE(x.fee_currency,m.currency) AS currency, SUM(COALESCE(x.fee,m.fee)) AS sum, COUNT(COALESCE(x.fee,m.fee)) AS known, COUNT(*) AS n FROM money m LEFT JOIN money_more x ON x.id=m.id WHERE m.kind='paid' AND m.way<>'revolut' AND m.at>=?3 AND ${not.replace(/email/g, "m.email")} GROUP BY 1`).bind(me, test, since),
+    env.DB.prepare(`SELECT currency, COUNT(*) AS n, CAST(ROUND(SUM(CAST(amount AS REAL))*100) AS INTEGER) AS sum FROM payment_claims WHERE status='pending' AND ${not} GROUP BY currency`).bind(me, test),
+    env.DB.prepare("SELECT way, currency, status, seen_at IS NOT NULL AS seen, COUNT(*) AS n, SUM(amount) AS sum FROM payouts WHERE at>=? GROUP BY 1,2,3,4").bind(since),
+    env.DB.prepare(`SELECT currency, SUM(amount) AS sum, COUNT(*) AS n FROM money WHERE kind='paid' AND way='revolut' AND at>=?3 AND ${not} GROUP BY currency`).bind(me, test, since)])).map(r => r.results || []);
+  const by = {}, at = c => by[c || "?"] ||= { currency: c || "?", paid: 0, n: 0, back: 0, wait: 0, fee: 0, feeKnown: 0, feeOf: 0, moving: 0, sent: 0, bank: 0 };
+  for (const x of R[0]) { const o = at(x.currency); if (x.kind === "paid") { o.paid += x.sum; o.n += x.n; } else if (x.kind === "refund" || x.kind === "part") o.back += x.sum; else if (x.kind === "wait") o.wait += x.sum; }
+  for (const x of R[1]) { const o = at(x.currency); o.fee += x.sum || 0; o.feeKnown += x.known; o.feeOf += x.n; } for (const x of R[2]) at(x.currency).wait += x.sum;
+  for (const x of R[3]) { const o = at(x.currency); if (x.seen) o.bank += x.sum; else if (x.status === "paid") o.sent += x.sum; else if (!["failed", "canceled"].includes(x.status)) o.moving += x.sum; } for (const x of R[4]) at(x.currency).bank += x.sum;
+  return Object.values(by).sort((a, b) => b.paid - a.paid);
+}
+
+/* ---------- customers ---------- */
+const PRO_NOW = "u.plan LIKE 'Pro%' AND (COALESCE(u.pro_until,'')='' OR u.pro_until>=date('now'))";
+function peopleWhere(q) {
+  const w = [], a = [], find = String(q.find || "").trim().toLowerCase().slice(0, 80), day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  if (find) { const p = "%" + find.replace(/[!%_]/g, "!$&") + "%"; w.push("(LOWER(u.email) LIKE ? ESCAPE '!' OR LOWER(COALESCE(u.name,'')) LIKE ? ESCAPE '!' OR u.id LIKE ? ESCAPE '!')"); a.push(p, p, p); }
+  const S = { pro: PRO_NOW, free: `NOT (${PRO_NOW})`, paid: "EXISTS(SELECT 1 FROM money m WHERE m.email=u.email AND m.kind='paid')", renews: "(EXISTS(SELECT 1 FROM stripe_subs s WHERE s.email=u.email AND s.status IN ('active','trialing','past_due')) OR EXISTS(SELECT 1 FROM paypal_subs s WHERE s.email=u.email AND s.status='ACTIVE'))", paused: "u.status='Suspended'", back: "EXISTS(SELECT 1 FROM withdrawals d WHERE d.email=u.email AND d.status='new')", news: "EXISTS(SELECT 1 FROM news n WHERE n.email=u.email AND n.yes=1)" };
+  if (Object.hasOwn(S, q.show)) w.push(S[q.show]); if (q.show === "fresh") { w.push("u.created_at>=?"); a.push(day(7)); } if (q.show === "quiet") { w.push("u.last_active<?"); a.push(day(30)); }
+  if (q.country) { w.push("COALESCE(u.country,'')=?"); a.push(String(q.country).slice(0, 40)); }
+  return { sql: w.length ? " WHERE " + w.join(" AND ") : "", a };
+}
+const PEOPLE = `SELECT u.id, u.email, u.name, u.country, u.lang, u.tz, u.created_at, u.last_active, u.signin, u.status, u.plan, u.pro_until, (${PRO_NOW}) AS pro, (SELECT verified_at FROM account_sec s WHERE s.user_id=u.id) AS verified,
+  (SELECT status FROM stripe_subs s WHERE s.email=u.email) AS card, (SELECT status FROM paypal_subs s WHERE s.email=u.email ORDER BY s.created_at DESC LIMIT 1) AS paypal, (SELECT next_at FROM paypal_subs s WHERE s.email=u.email AND s.status='ACTIVE' LIMIT 1) AS next_at,
+  (SELECT COUNT(*) FROM money m WHERE m.email=u.email AND m.kind='paid') AS bought, (SELECT COUNT(*) FROM money m WHERE m.email=u.email AND m.kind IN ('refund','part')) AS backs, (SELECT MIN(at) FROM money m WHERE m.email=u.email AND m.kind='paid') AS since,
+  (SELECT SUM(requests) FROM ai_usage a WHERE a.email=u.email AND a.provider='kc' AND a.day>=date('now','-30 day')) AS asked, (SELECT yes FROM news n WHERE n.email=u.email) AS news, (SELECT COUNT(*) FROM withdrawals d WHERE d.email=u.email) AS asks FROM users u`;
+async function peopleTables(env) { await moneyTables(env); await stripeTables(env); await secTable(env); await backTables(env); await ownerTables(env); }
+/* what each of these people paid, per currency */
+async function spentBy(env, mails) {
+  const out = {}; for (let i = 0; i < mails.length; i += 90) for (const r of (await env.DB.prepare(`SELECT email, currency, SUM(CASE kind WHEN 'paid' THEN amount ELSE -amount END) AS sum FROM money WHERE kind IN ('paid','refund','part') AND email IN (${mails.slice(i, i + 90).map(() => "?").join(",")}) GROUP BY email, currency`).bind(...mails.slice(i, i + 90)).all()).results) (out[r.email] ||= []).push({ currency: r.currency, sum: r.sum });
+  return out;
+}
+/* Everything KC keeps about one account goes, and nobody is charged any more. If a payment company can't be reached, nothing is deleted.
+   Payments stay in the books without a name to them for as long as the tax law asks. */
+async function wipe(env, u) {
+  try { await stopSubs(env, u.email, true); } catch (_) { throw new Error("Could not cancel your subscription, so your account was not deleted. Cancel it in Plans first, then try again."); }
+  await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run();
+  await env.DB.batch([env.DB.prepare("DELETE FROM sync WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(u.email),
+    env.DB.prepare("DELETE FROM licences WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM ai_usage WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM codes WHERE email=?").bind(u.email)]);
+  try { await moneyTables(env); await env.DB.prepare("DELETE FROM came_from WHERE email=?").bind(u.email).run(); } catch (_) {}
+  await env.DB.batch([env.DB.prepare("DELETE FROM paypal_subs WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM devices WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM news WHERE email=?").bind(u.email), env.DB.prepare("UPDATE owner_log SET about='deleted account' WHERE about=?").bind(u.email)]);
+  await dropPasskeys(env, u.email); await dropTwoStep(env, u.email);
+  await endSessions(env, u.id, true);
+  try { await pushTable(env); await env.DB.prepare("DELETE FROM push_tokens WHERE user_id=?").bind(u.id).run(); } catch (_) {}
+  await agentTables(env); await env.DB.batch(["agent_jobs", "agent_results"].map(t => env.DB.prepare("DELETE FROM " + t + " WHERE user_id=?").bind(u.id)));
+  if (env.PHOTOS) { let cur; do { const l = await env.PHOTOS.list({ prefix: "u/" + u.id + "/", cursor: cur }); if (l.objects.length) await env.PHOTOS.delete(l.objects.map(o => o.key)); cur = l.truncated ? l.cursor : null; } while (cur); }
+}
+/* Send money back through the company that took it. part: hundredths, else all of it. The books change when the company confirms it. */
+async function refund(env, id, part) {
+  const m = await env.DB.prepare("SELECT * FROM money WHERE id=? AND kind='paid'").bind(String(id || "")).first(); if (!m) throw new Error("KC has no such payment."); if (part && part > m.amount) throw new Error("That is more than the customer paid.");
+  const once = "kc-back-" + m.id + "-" + (part || "all");
+  if (m.way === "paypal") {
+    const x = await env.DB.prepare("SELECT account FROM money_more WHERE id=?").bind(m.id).first(), all = await ppAll(env), a = all.find(y => y.tag === (x && x.account)); if (!a) throw new Error("That PayPal account is not connected any more. Send the money back on PayPal's own page.");
+    const nr = m.id.slice(3), cur = m.currency.toUpperCase(), sum = inWords(part || m.amount, m.currency);
+    let r; try { r = await ppAsk(a, "/v2/payments/captures/" + nr + "/refund", { body: part ? { amount: { value: sum, currency_code: cur }, note_to_payer: "KC Pro" } : { note_to_payer: "KC Pro" }, once }); }
+    catch (e) { if (e.status !== 404) throw e; r = await ppAsk(a, "/v1/payments/sale/" + nr + "/refund", { body: part ? { amount: { total: sum, currency: cur } } : {}, once }); } /* a payment of an older kind */
+    if (/COMPLETED/i.test(r.status || r.state || "")) await ppBack(env, a, nr, { id: r.id, amount: { value: part ? sum : inWords(m.amount, m.currency) }, create_time: r.create_time });
+    return { m, done: /COMPLETED/i.test(r.status || r.state || "") };
+  }
+  if (m.way === "card") {
+    if (!env.STRIPE_SECRET) throw new Error("Stripe is not connected."); const ask = p => stripeAsk(env.STRIPE_SECRET, p, null, "GET", "2024-06-20"); let inv = m.id, pay = "";
+    if (/^cs_/.test(m.id)) { const s = await ask("checkout/sessions/" + m.id); inv = s.invoice; pay = s.payment_intent || ""; } if (!pay && inv) { const i = await ask("invoices/" + inv); pay = i.payment_intent || i.charge || ""; }
+    if (!pay) throw new Error("Stripe didn't say which charge this was. Send the money back on Stripe's own page.");
+    await stripeAsk(env.STRIPE_SECRET, "refunds", { [/^ch_|^py_/.test(pay) ? "charge" : "payment_intent"]: pay, ...(part ? { amount: String(toStripe(part, m.currency)) } : {}) }, "POST", "", once); return { m, done: false };
+  }
+  throw new Error(m.way === "revolut" ? "This was paid to your payment link. Send the money back there by hand, then mark it here." : "This was bought in a phone store. Only the store can send the money back.");
+}
+
+/* does this person already pay automatically? */
+async function paysNow(env, email) { await stripeTables(env); await ownerTables(env); return !!await env.DB.prepare("SELECT 1 FROM stripe_subs WHERE email=?1 AND status IN ('active','trialing','past_due') UNION ALL SELECT 1 FROM paypal_subs WHERE email=?1 AND status='ACTIVE'").bind(email).first(); }
+/* the address of the app the person came from, to send them back to */
+function homeOf(env, origin) { const all = allowedSites(env), b = all.includes(String(origin || "")) ? String(origin) : (all[0] || "https://kc-app.pages.dev"); return b.replace(/\/$/, "") + (/github\.io$/.test(b) ? "/KC/" : "/"); }
+/* what a person says yes to when they want KC's news; the app shows the same words */
+const NEWS = "Send me news and offers about KC by email. I can stop this at any time.";
+/* Stripe: check the key, set everything up there, keep the key locked */
+const STRIPE_TELLS = ["checkout.session.completed", "invoice.paid", "invoice.payment_failed", "charge.refunded", "customer.subscription.updated", "customer.subscription.deleted", "charge.dispute.created", "charge.dispute.closed"];
+async function stripeConnect(env, me, said) {
+  const key = String(said || "").trim();
+  if (/^pk_/.test(key)) throw new Error("That is the publishable key. KC needs the secret one: it starts with sk_ or rk_.");
+  if (!/^(sk|rk)_(live|test)_[A-Za-z0-9]{10,240}$/.test(key)) throw new Error("That isn't a Stripe key. It starts with sk_live_ or rk_live_.");
+  const address = me + "/stripe-webhook";
+  /* 1. does it work, and may it sell? A payment page is opened and closed again. */
+  const page = await stripeAsk(key, "checkout/sessions", { mode: "subscription", success_url: "https://kc-app.pages.dev/", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": "500", "line_items[0][price_data][recurring][interval]": "month", "line_items[0][price_data][product_data][name]": "KC Pro Monthly", "line_items[0][quantity]": "1" });
+  await stripeAsk(key, "checkout/sessions/" + page.id + "/expire", {}).catch(() => {});
+  /* 2. where customers cancel and change their card */
+  const portal = await stripeAsk(key, "billing_portal/configurations", { "features[customer_update][enabled]": "true", "features[customer_update][allowed_updates][0]": "email", "features[invoice_history][enabled]": "true", "features[payment_method_update][enabled]": "true", "features[subscription_cancel][enabled]": "true", "features[subscription_cancel][mode]": "at_period_end", "business_profile[privacy_policy_url]": "https://kc-app.pages.dev/privacy.html", "business_profile[terms_of_service_url]": "https://kc-app.pages.dev/terms.html" });
+  /* 3. Stripe reports payments here. An older report of KC's is taken away: its secret can't be read a second time. */
+  const had = await stripeAsk(key, "webhook_endpoints?limit=100");
+  const hook = await stripeAsk(key, "webhook_endpoints", { url: address, description: "KC", "metadata[kc]": "1", ...Object.fromEntries(STRIPE_TELLS.map((e, i) => ["enabled_events[" + i + "]", e])) });
+  for (const h of had.data || []) if (h.url === address) await stripeAsk(key, "webhook_endpoints/" + h.id, null, "DELETE").catch(() => {});
+  await statePut(env, "pay-stripe", { key: await lock(env, key), hook: await lock(env, hook.secret), hookId: hook.id, portal: portal.id, live: /_live_/.test(key), at: Date.now() });
+  payMem = null;
+}
+async function stripeDrop(env) {
+  const old = await payConf(env, true);
+  if (old && old.hookId) await stripeAsk(old.key, "webhook_endpoints/" + old.hookId, null, "DELETE").catch(() => {});
+  await stateTable(env); await env.DB.prepare("DELETE FROM kc_state WHERE k='pay-stripe'").run(); payMem = null;
 }
 /* Copies of KC on other addresses (scripts/publish/home-lock.js). Only the address is kept, never who opened it. */
 /* ---------- what was really paid ----------
@@ -1064,6 +1675,7 @@ async function perDay(env, key, most) {
   return (await env.DB.prepare("INSERT INTO rate_limits(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n").bind(key + ":" + new Date().toISOString().slice(0, 10), hour + 24).first()).n <= most;
 }
 /* The owner sent the money back: the Pro that it paid for ends, and the books say so. Another payment that still runs keeps counting. */
+const CARD_REF = "COALESCE(stripe_session,'') NOT LIKE 'revolut-%' AND COALESCE(stripe_session,'') NOT LIKE 'store-%' AND COALESCE(stripe_session,'') NOT LIKE 'paypal-%' AND COALESCE(stripe_session,'') NOT LIKE 'gift-%'";
 async function givenBack(env, w, by) {
   const t = Date.now(), steps = [];
   if (w.way === "revolut") {
@@ -1071,15 +1683,15 @@ async function givenBack(env, w, by) {
     steps.push(env.DB.prepare("UPDATE payment_claims SET status='back', resolved_at=?, resolved_by=? WHERE id=?").bind(t, by, c.id),
       env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND (stripe_session=? OR (stripe_session='revolut-provisional' AND created_at=?))").bind(w.email, "revolut-" + c.id, w.paid_at),
       env.DB.prepare("INSERT OR IGNORE INTO money(id,at,email,way,kind,plan,amount,currency) SELECT ?,?,email,'revolut','refund',plan,?,currency FROM money WHERE id=? AND kind='paid'").bind("back-" + w.id, t, w.back, "rev-" + c.id));
-  } else if (w.way === "card") steps.push(env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND created_at>=? AND COALESCE(stripe_session,'') NOT LIKE 'revolut-%' AND COALESCE(stripe_session,'') NOT LIKE 'store-%'").bind(w.email, w.paid_at - 864e5),
-    env.DB.prepare("UPDATE money SET kind='refund' WHERE email=? AND way='card' AND kind='part' AND at>=?").bind(w.email, w.paid_at)); /* the days used were kept, but the plan is over */
+  } else if (w.way === "card" || w.way === "paypal") steps.push(env.DB.prepare(`UPDATE licences SET stripe_session='revoked' WHERE email=? AND created_at>=? AND ${w.way === "card" ? CARD_REF : "stripe_session LIKE 'paypal-%'"}`).bind(w.email, w.paid_at - 864e5),
+    env.DB.prepare("UPDATE money SET kind='refund' WHERE email=? AND way=? AND kind='part' AND at>=?").bind(w.email, w.way, w.paid_at)); /* the days used were kept, but the plan is over */
   if (steps.length) { await moneyTables(env); await env.DB.batch(steps); await planFromLicences(env, w.email); }
 }
 async function agreedTo(env, email, plan) { await backTables(env); await env.DB.prepare("INSERT OR IGNORE INTO consents(email,at,plan,words) VALUES(?,?,?,?)").bind(email, Date.now(), plan, AGREED).run(); }
 async function lastBuy(env, email) {
   await moneyTables(env); await backTables(env);
   const [m, c] = await env.DB.batch([
-    env.DB.prepare("SELECT at, way, plan, amount, currency FROM money WHERE email=? AND kind='paid' AND way IN ('card','revolut') ORDER BY at DESC LIMIT 1").bind(email),
+    env.DB.prepare("SELECT at, way, plan, amount, currency FROM money WHERE email=? AND kind='paid' AND way IN ('card','paypal','revolut') ORDER BY at DESC LIMIT 1").bind(email),
     env.DB.prepare("SELECT created_at AS at, plan, amount, currency, status FROM payment_claims WHERE email=? AND status IN ('pending','approved') ORDER BY created_at DESC LIMIT 1").bind(email)]);
   const paid = m.results[0], claim = c.results[0]; let b = paid || null;
   /* a Revolut payment counts from the day it was made, not from the day the owner checked it */
@@ -1215,8 +1827,8 @@ async function stripeWebhook(req, env, cors) {
   if (await env.DB.prepare("SELECT 1 FROM stripe_events WHERE id=?").bind(event.id).first()) return out({ ok: true, duplicate: true });
   const o = event.data.object, t = Date.now();
   const counts = email => event.livemode !== false || mayTestPay(env, email); /* a test payment is not money */
-  const grant = async (email, plan, ref) => {
-    if (!counts(email)) return;
+  const grant = async (email, plan, ref, once) => {
+    if (!counts(email)) return; if (once) { const u = await env.DB.prepare("SELECT pro_until FROM users WHERE email=? AND plan LIKE 'Pro%'").bind(email).first(), left = u && u.pro_until ? Math.max(0, Math.ceil((Date.parse(u.pro_until) - t) / 864e5)) : 0; await givePro(env, email, plan, ref, (plan === "year" ? 366 : 31) + Math.min(left, 800)); return; }
     /* The licence runs a little past the billing date, so a renewal that arrives a day late never cuts Pro off. */
     const code = await signLicence(env, email, plan, plan === "year" ? 369 : 34);
     const until = new Date(Date.now() + (plan === "year" ? 369 : 34) * 864e5).toISOString().slice(0, 10);
@@ -1227,30 +1839,37 @@ async function stripeWebhook(req, env, cors) {
   const setSub = async (email, customer, subscription, plan, status) => counts(email) && env.DB.prepare(`INSERT INTO stripe_subs(email,customer,subscription,plan,status,updated_at) VALUES(?,?,?,?,?,?)
     ON CONFLICT(email) DO UPDATE SET customer=COALESCE(excluded.customer,stripe_subs.customer), subscription=COALESCE(excluded.subscription,stripe_subs.subscription),
     plan=COALESCE(excluded.plan,stripe_subs.plan), status=excluded.status, updated_at=excluded.updated_at`).bind(email, customer, subscription, plan, status, t).run();
-  const wrote = (id, email, kind, plan, amount, currency) => event.livemode === false ? null : moneyAdd(env, { id, at: t, email, way: "card", kind, plan, amount, currency });
+  const wrote = async (id, email, kind, plan, amount, currency, more) => { if (event.livemode === false) return; await moneyAdd(env, { id, at: t, email, way: "card", kind, plan, amount: fromStripe(amount, currency), currency }); if (more) await moneyMore(env, id, { method: "Card", ...more }); };
+  const invoiceOf = async charge => { if (!charge || event.livemode === false) return null; const c = await stripeAsk(env.STRIPE_SECRET, "charges/" + charge, null, "GET", "2024-06-20").catch(() => null); return c && (c.invoice || c.payment_intent) || null; };
   const byCustomer = c => c ? env.DB.prepare("SELECT * FROM stripe_subs WHERE customer=?").bind(c).first() : null;
 
   if (event.type === "checkout.session.completed" && o.payment_status === "paid") {
     const email = cleanEmail(o.metadata?.email || o.customer_details?.email || o.customer_email || "");
     const plan = o.metadata?.plan === "year" ? "year" : "month";
-    await grant(email, plan, o.id); await wrote(o.id, email, "paid", plan, o.amount_total, o.currency);
+    await grant(email, plan, o.id, o.metadata?.once === "1"); await wrote(o.id, email, "paid", plan, o.amount_total, o.currency, { ref: o.invoice || o.payment_intent || o.id, code: o.metadata?.code || undefined });
     if (o.mode === "subscription") await setSub(email, o.customer || null, o.subscription || null, plan, "active");
   } else if (event.type === "invoice.paid" && o.billing_reason === "subscription_cycle") {
     /* A renewal: Stripe charged the card again, so Pro runs for another month or year. */
     const sub = await byCustomer(o.customer);
     const email = sub?.email || (o.customer_email ? cleanEmail(o.customer_email) : "");
-    if (email) { const plan = sub?.plan === "year" ? "year" : "month"; await grant(email, plan, o.id); await wrote(o.id, email, "paid", plan, o.amount_paid, o.currency); await setSub(email, o.customer, o.subscription || null, plan, "active"); }
+    if (email) { const plan = sub?.plan === "year" ? "year" : "month"; await grant(email, plan, o.id); await wrote(o.id, email, "paid", plan, o.amount_paid, o.currency, { ref: o.id }); await setSub(email, o.customer, o.subscription || null, plan, "active"); }
   } else if (event.type === "invoice.payment_failed") {
     /* Stripe retries the card by itself and emails the customer; Pro stays on until the paid period ends. */
     const sub = await byCustomer(o.customer); if (sub) { await setSub(sub.email, null, null, null, "past_due"); await wrote("fail-" + o.id, sub.email, "failed", sub.plan, o.amount_due, o.currency); }
   } else if (event.type === "charge.refunded") {
     /* All the money went back: Pro goes with it. A part refund (goodwill) changes nothing but the books. */
     const sub = await byCustomer(o.customer);
-    await wrote("back-" + o.id, sub?.email || (o.billing_details?.email ? cleanEmail(o.billing_details.email) : null), o.refunded === true ? "refund" : "part", sub?.plan, o.amount_refunded, o.currency);
+    await wrote("back-" + o.id, sub?.email || (o.billing_details?.email ? cleanEmail(o.billing_details.email) : null), o.refunded === true ? "refund" : "part", sub?.plan, o.amount_refunded, o.currency, { ref: o.invoice || await invoiceOf(o.id) || o.payment_intent || o.id });
     if (sub && o.refunded === true) {
-      await env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND COALESCE(stripe_session,'') NOT LIKE 'revolut-%' AND COALESCE(stripe_session,'') NOT LIKE 'store-%'").bind(sub.email).run();
+      await env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND " + CARD_REF).bind(sub.email).run();
       await planFromLicences(env, sub.email);
     }
+  } else if (event.type === "customer.subscription.updated") {
+    /* the person pressed "cancel": it runs to the end of what is paid. Or they changed their mind again. */
+    const sub = await byCustomer(o.customer), said = o.cancel_at_period_end || o.cancel_at ? "ending" : o.status; if (sub && ["active", "trialing", "past_due", "ending"].includes(said)) await setSub(sub.email, null, null, null, said);
+  } else if (/^charge\.dispute\.(created|closed)$/.test(event.type)) {
+    const over = /closed$/.test(event.type), ref = await invoiceOf(o.charge); await ownerTables(env); if (ref) await env.DB.prepare("UPDATE money_more SET hold=? WHERE ref=?").bind(over ? o.status === "won" ? "dispute won" : "dispute lost" : "dispute", ref).run();
+    const sum = inWords(fromStripe(o.amount, o.currency), o.currency) + " " + String(o.currency).toUpperCase(); if (event.livemode !== false) { await logOwner(env, "pay", over ? "dispute closed" : "dispute", (over ? "Stripe closed a dispute about " : "A customer opened a dispute at Stripe about ") + sum + "."); if (!over) await tellOwner(env, "KC: a customer opened a dispute", sum + ". Answer it on Stripe's page."); }
   } else if (event.type === "customer.subscription.deleted") {
     /* Cancelled: nothing more is charged. Pro stays on to the end of what was paid for, then the licence runs out by itself. */
     const sub = await byCustomer(o.customer); if (sub) await setSub(sub.email, null, null, null, "canceled");
@@ -1366,9 +1985,9 @@ const AI_PROVIDERS = {
   openrouter: { base: "https://openrouter.ai/api/v1", envKey: "OPENROUTER_KEY" },
   cerebras: { base: "https://api.cerebras.ai/v1", envKey: "CEREBRAS_KEY" },
 };
-const KC_BACKUP_LIMIT = 300; /* KC answers a day for a Pro member; the owner has no limit */
-const KC_FREE_LIMIT = 100;   /* for a free account. The app itself stops at 25 messages; one message can need a few answers (a website, a repair) */
-const KC_ANON_LIMIT = 30;    /* answers per day per network for people not signed in yet */
+/* KC answers a day: 300 for a Pro member, 100 for a free account (the app itself stops at 25 messages; one message can need a few answers),
+   30 for each network without an account. The owner has no limit and can change these in KC (LIMITS, shopSet). */
+const limitsNow = env => shopMem && shopMem.db === env.DB ? shopMem.v.limits : LIMITS;
 /* ---------- the free AI is one pot for everyone ----------
    Cloudflare gives KC 10,000 units a day, together. Each answer's cost is worked out from Cloudflare's price list (units per million
    tokens in and out, read on 25 December 2026) and added up under the name *pot. It is an estimate: about four letters make a token,
@@ -1392,9 +2011,9 @@ const ownUnits = async (env, who, day) => (await env.DB.prepare("SELECT requests
 /* what one person may have today, by how much of the pot is gone */
 function fairShare(env, gone, kind, members) {
   const part = gone / potOf(env);
-  if (kind === "pro") return KC_BACKUP_LIMIT;
+  const lim = limitsNow(env); if (kind === "pro") return lim.pro;
   if (members && part >= KC_POT_KEPT) return 0;
-  const full = kind === "free" ? KC_FREE_LIMIT : KC_ANON_LIMIT;
+  const full = kind === "free" ? lim.free : lim.guest;
   return part < 0.5 ? full : part < 0.75 ? Math.ceil(full * 0.4) : Math.ceil(full * 0.2);
 }
 const KC_SHARED = "Most of today's free AI is used up, so everyone gets a smaller share. More comes at midnight UTC. Pro members keep going.";
@@ -1412,7 +2031,7 @@ const kcBarred = name => /\/llama-4/i.test(name);   /* never used, whoever or wh
 const KC_SPARE_MODEL = "@cf/ibm-granite/granite-4.0-h-micro";   /* answers when both of them fail. Apache 2.0, like the others: it replaced Llama 3.1, which Cloudflare no longer lists */
 /* KC 1 Max: thinks before it answers. Six times the size of the one for Code, Apache 2.0, cannot see photos. */
 const KC_MAX_MODEL = "@cf/openai/gpt-oss-120b";
-const KC_MAX_PRO = 30, KC_MAX_TRY = 1, KC_MAX_TRY_ALL = 10;   /* answers a day: a Pro member, a free account, all free accounts together */
+const KC_MAX_TRY = 1, KC_MAX_TRY_ALL = 10;   /* answers a day: a Pro member, a free account, all free accounts together */
 /* Seconds until the daily limits reset (midnight UTC), sent as Retry-After so the app stops asking until then. */
 const untilMidnight = () => { const n = new Date(); return Math.max(60, Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000)); };
 /* The app's chat messages, made safe for Workers AI. Both models read photos, so the latest message keeps up to
@@ -1646,8 +2265,9 @@ async function exam(env, model, job) {
 async function sweep(env, now = Date.now()) {
   for (const [sql, v] of [["DELETE FROM rate_limits WHERE t<?", Math.floor(now / AUTH_WINDOW) - 2], ["DELETE FROM idem WHERE at<?", now - 864e5]]) try { await env.DB.prepare(sql).bind(v).run(); } catch (_) { /* not there yet */ }
 }
+async function ppTidy(env) { const all = await ppAll(env, true), keep = []; for (const a of all) if (a.now || await ppNeeded(env, a)) keep.push(a); else await ppForget(a); if (keep.length < all.length) await ppSave(env, keep); }
 async function tidy(env, now = Date.now()) {
-  const day = n => new Date(now - n * 864e5).toISOString().slice(0, 10), gone = [["DELETE FROM ai_usage WHERE email LIKE 'anon:%' AND day<?", day(2)], ["DELETE FROM ai_usage WHERE day<?", day(35)], ["DELETE FROM app_errors WHERE last_at<?", now - 180 * 864e5], ["DELETE FROM codes WHERE expires<?", now - 864e5], ["DELETE FROM push_tokens WHERE user_id NOT IN (SELECT id FROM users)", null]];
+  const day = n => new Date(now - n * 864e5).toISOString().slice(0, 10), gone = [["DELETE FROM ai_usage WHERE email LIKE 'anon:%' AND day<?", day(2)], ["DELETE FROM ai_usage WHERE day<?", day(35)], ["DELETE FROM app_errors WHERE last_at<?", now - 180 * 864e5], ["DELETE FROM codes WHERE expires<?", now - 864e5], ["DELETE FROM push_tokens WHERE user_id NOT IN (SELECT id FROM users)", null], ["DELETE FROM devices WHERE last<?", now - 100 * 864e5], ["DELETE FROM paypal_subs WHERE status='APPROVAL_PENDING' AND created_at<?", now - 7 * 864e5]];
   for (const [sql, v] of gone) try { const q = env.DB.prepare(sql); await (v === null ? q : q.bind(v)).run(); } catch (_) { /* a table that is not there yet */ }
 }
 async function upkeep(env, now = Date.now()) {
@@ -2205,7 +2825,7 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
 
 async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
-  if ((used.used > used.share || used.heavy) && !isOwner(env, email)) { await kcUncount(env, email, day, ctx); return used.used <= used.share ? limitOut(corsHeaders, KC_HEAVY) : used.tight && used.share < KC_BACKUP_LIMIT ? limitOut(corsHeaders, KC_SHARED, { shared: true }) : limitOut(corsHeaders, "You've used today's " + used.share + " KC answers. They come back at midnight UTC."); }
+  if ((used.used > used.share || used.heavy) && !isOwner(env, email)) { await kcUncount(env, email, day, ctx); return used.used <= used.share ? limitOut(corsHeaders, KC_HEAVY) : used.tight && used.share < limitsNow(env).pro ? limitOut(corsHeaders, KC_SHARED, { shared: true }) : limitOut(corsHeaders, "You've used today's " + used.share + " KC answers. They come back at midnight UTC."); }
   /* photos on the latest message only, and a set amount of room: keeps the shared free allowance going further */
   const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_USER);
   if (!msgs.length) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "Nothing to answer." }, 400); }
@@ -2241,7 +2861,7 @@ async function aiProxy(req, env, corsHeaders, ctx) {
      and the provider's key. That one is for paying members only. Without it KC's own server answers. The server picks the model and
      caps each answer, so nobody can point the owner's key at another (more expensive) model or another endpoint. */
   const pname = String(env.PRO_PROVIDER || "openrouter"), provider = AI_PROVIDERS[pname], apiKey = provider && env[provider.envKey];
-  const outside = !!(provider && apiKey && env.PRO_MODEL), limit = Math.max(1, Number(env.PRO_DAILY_LIMIT) || (outside ? 60 : KC_MAX_PRO));
+  const outside = !!(provider && apiKey && env.PRO_MODEL), limit = Math.max(1, Number(env.PRO_DAILY_LIMIT) || (outside ? 60 : limitsNow(env).max));
   const spent = member ? `You have used today's ${limit} KC 1 Max answers. KC 1 keeps answering, and Max is back at midnight UTC.` : "Today's free try of KC 1 Max is used. KC 1 keeps answering, and Max is back at midnight UTC.";
   if (!outside) {
     if (!env.AI) return out({ ok: false, error: "KC 1 Max is not switched on yet." }, 503);
