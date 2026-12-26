@@ -132,6 +132,8 @@
 #kcGate [hidden]{display:none!important}
 #kcGate .g-pic{flex:none;height:max(84px,min(100vh - 624px,340px));background:#eebb4f url(art/login-wide.webp?v=1) center 42%/cover no-repeat;border-radius:0 0 28px 28px}
 @media (max-height:619px){#kcGate .g-pic{display:none}}
+@media (max-width:899px){#kcGate.g-more .g-pic{height:max(84px,min(100vh - 720px,340px))}}
+@media (max-width:899px) and (max-height:799px){#kcGate.g-more .g-pic{display:none}}
 @media (min-width:900px) and (min-height:560px){#kcGate{flex-direction:row}#kcGate .g-pic{display:block;position:sticky;top:0;width:52%;height:100vh;border-radius:0;background-image:url(art/login-tall.webp?v=1);background-position:center}#kcGate .g-pic+.g-main{max-width:none;width:48%;padding-inline:max(24px,calc((48vw - 400px)/2))}}
 #kcGate .g-main{flex:none;box-sizing:border-box;width:100%;max-width:440px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
 #kcGate .g-brand{display:block;width:48px;height:48px;margin:0 auto 14px;background:url(kc-mark-192.png) center/contain no-repeat}
@@ -146,6 +148,7 @@
 #kcGate .g-x svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #kcGate h1{font:800 34px/1.02 var(--kc-display,system-ui);letter-spacing:-.045em;margin:0;text-align:center;text-wrap:balance}
 #kcGate .g-sub{color:var(--soft);margin:6px 0 20px;font-size:16px;line-height:1.45;text-align:center;text-wrap:balance}
+@media (max-width:899px) and (max-height:739px){#kcGate h1{font-size:min(28px,7.4vw)}#kcGate .g-sub{margin:4px 0 14px;font-size:15px}}
 #kcGate .g-google{display:flex;justify-content:center;min-height:44px;margin-bottom:12px;color-scheme:light}
 #kcGate .g-apple svg{width:20px;height:20px;margin-top:-2px;fill:currentColor;stroke:none}
 #kcGate .g-google:empty{display:none}
@@ -463,7 +466,7 @@
   function orLine() {
     if (!gateEl) return;
     const n = [...gateEl.querySelectorAll(".g-fast > button")].filter((b) => !b.hidden).length;
-    q("#gOr", gateEl).hidden = !n && !q("#gGoogle > *", gateEl);
+    gateEl.classList.toggle("g-more", !(q("#gOr", gateEl).hidden = !n && !q("#gGoogle > *", gateEl)));
     q("#gGit span", gateEl).textContent = n > 1 ? "GitHub" : tr("Continue with GitHub");
   }
   const FINGER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5.2 8.2A8 8 0 0 1 18.5 7.3M4 12.5a8 8 0 0 1 .2-1.7M20 12a21 21 0 0 1-.8 5.7M8 19.6A13 13 0 0 0 9 14v-1.7a3 3 0 0 1 6 0c0 3.2-.5 6-1.6 8.5M12 12.5c0 3.5-.6 6.3-1.8 8.5M6 16.5c.2-1.2.3-2.4.3-4.2A5.7 5.7 0 0 1 12 6.6a5.7 5.7 0 0 1 5.7 5.7c0 2.7-.2 5-.8 7"/></svg>';
