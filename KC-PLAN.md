@@ -54,6 +54,7 @@ Newest first. Verdict = honest judgement after testing.
 | 12 Dec | KC's own backup AI on Cloudflare (server code + deploy workflow) | Built and tested (46 server tests) but NOT live: the GitHub secret CLOUDFLARE_API_TOKEN reaches the workflow empty. App only uses it once the server reports it. |
 | 12 Dec | Plain-word errors and + menu in glass | Done. |
 | 12 Dec | Free web search (GDELT, Wikipedia, Open-Meteo) with cited sources | Done. Headlines only, not full articles. |
+| 26 Dec | Search starts by itself in 20 languages; exchange rates, gold and bitcoin (Frankfurter); studies with DOI (Crossref); the news of the day (Wikipedia); weather from MET Norway | Done. Open-Meteo is out: its free service is for non-commercial use, and KC sells Pro. |
 | 12 Dec | Read Excel, PowerPoint, voice recordings; no raw bytes to the AI | Done. |
 | 12 Dec | KC Glass design and gold logo | Done. |
 | 2026-12-13 | Short video from a sentence ("make a video of…"), free through Puter, with Save video | video_check 8/8 | Good; real video quality must be judged on a phone |

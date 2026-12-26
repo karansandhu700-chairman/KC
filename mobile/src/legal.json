@@ -28,7 +28,7 @@
       ],
       [
         "Web search",
-        "When KC searches the web for you, the search words go to free sources: GDELT (news), Wikipedia and Open-Meteo (weather). KC does this when you tap Search, and by itself when a question needs facts of today. If you added your own Groq key, Groq does the search and gets the chat, as with any other AI provider. With \"Only KC's own AI\" switched on, KC searches only when you tap Search; in the Private profile and local-only mode it never does."
+        "When KC searches the web for you, the search words go to free sources: GDELT (news) and Wikipedia, and for studies Crossref. For weather, MET Norway gets the place of the town you asked about, never where you are. For exchange rates and gold, Frankfurter gets only the names of the currencies. KC does this when you tap Search, and by itself when a question needs facts of today. If you added your own Groq key, Groq does the search and gets the chat, as with any other AI provider. With \"Only KC's own AI\" switched on, KC searches only when you tap Search; in the Private profile and local-only mode it never does."
       ],
       [
         "KC agent",

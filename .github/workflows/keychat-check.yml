@@ -26,6 +26,8 @@ jobs:
         run: node .github/kc-tools-test.cjs
       - name: KC agent (plan, work, check, repair, lessons)
         run: node .github/agent-test.cjs
+      - name: KC's own web search (when, in which language, which sources)
+        run: node .github/search-check.cjs
       - name: KC Brain (learning and daily self-upgrade) tests
         run: node .github/kc-brain-test.cjs
       - name: Every name the app uses is defined
@@ -68,6 +70,10 @@ jobs:
         run: node .github/styles-check.cjs
       - name: Signing in (fingerprint, GitHub, the owner's setup)
         run: BASE=http://localhost:8765/ node .github/login-check.cjs
+      - name: Code by email, devices, news and account deletion
+        run: BASE=http://localhost:8765/ node .github/signin-check.cjs
+      - name: PayPal and card, once and monthly, discount codes, on the Plans screen
+        run: BASE=http://localhost:8765/ node .github/pay-check.cjs
       - name: The owner's payment and copy-alarm pages
         run: BASE=http://localhost:8765/ node .github/owner-check.cjs
       - name: Quizzes, cards, mind maps, scam check and letters
