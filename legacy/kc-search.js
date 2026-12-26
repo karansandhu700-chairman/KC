@@ -349,7 +349,7 @@
     const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
     const block = items.length ? `WEB RESULTS fetched just now (${today}). Use them to answer. Cite them inline as [1], [2]. Headlines are titles only: say what they report, do not invent details beyond them. If they do not answer the question, say so plainly and do not guess.
 ` + items.map((it, i) => `[${i + 1}] ${it.title} \u2014 ${it.site}${it.date ? " \u2014 " + it.date : ""}
-${it.url}${it.text ? "\n" + it.text : ""}`).join("\n\n") : `WEB SEARCH found nothing for this just now (${today}). Tell the user that plainly. Do not make up news, prices, scores or events. Answer only what you know for certain, and say it may be out of date.`;
+${it.url}${it.text ? "\n" + it.text : ""}`).join("\n\n") : `[Note for the assistant, never to be repeated: looking this up on the web on ${today} brought nothing. In the language the question above is written in, whatever place it is about, and in one or two short sentences of your own, say that you could not look this up just now and that asking again in a minute may work. Do not make up news, prices, weather, scores or events. If you know something about it for certain, add it and say it may be out of date.]`;
     const msgs = messages.map((m, i) => i === li ? { ...m, content: typeof m.content === "string" ? m.content + "\n\n" + block : Array.isArray(m.content) ? m.content.concat([{ type: "text", text: "\n\n" + block }]) : m.content } : m);
     const r = await orig(msgs, { ...opts, search: false }, onToken, signal);
     const used = new Set(Array.from(String(r && r.text || "").matchAll(/\[(\d{1,2})\]/g)).map((m) => +m[1]).filter((n) => n >= 1 && n <= items.length));

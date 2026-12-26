@@ -1213,7 +1213,7 @@
   }
   backFrom();
   fromLink();
-  gate();
+  gate(/^#owner/.test(location.hash));
   loaded(start);
   loaded(ownerLink);
   addEventListener("hashchange", ownerLink);

@@ -499,7 +499,7 @@ function start(){
 }
 /* kc-app.pages.dev/#owner opens the panel, #owner/paid/set one page of it */
 function ownerLink(){ const m=/^#owner(?:\/([\w/]*))?$/.exec(location.hash); if(!m) return; try{ history.replaceState(null,"",location.pathname+location.search); }catch(_){} openOwner(m[1]); }
-backFrom(); fromLink(); gate(); loaded(start); loaded(ownerLink); addEventListener("hashchange",ownerLink);
+backFrom(); fromLink(); gate(/^#owner/.test(location.hash)); /* the owner's link asks to sign in, not to make an account */ loaded(start); loaded(ownerLink); addEventListener("hashchange",ownerLink);
 
 window.kcAccount={on:true, sheet:sheetEl, user:()=>A, open:openAccount, owner:openOwner, context:context, finish:done};
 })();

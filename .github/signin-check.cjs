@@ -28,6 +28,10 @@ let bad = 0, n = 0; const ok = (c, t, more) => { n++; if (!c) bad++; console.log
   ok(one("SELECT yes FROM news WHERE email='ann@example.com'").yes === 1, 'the news choice is written down'); ok(/^\w+ on \w+$/.test(one("SELECT name FROM devices WHERE user_id=(SELECT id FROM users WHERE email='ann@example.com')").name), 'the device has a name a person knows', one('SELECT name FROM devices ORDER BY first DESC'));
   await p.ctx.close();
 
+  /* ---------- the owner's own link on a device that knows nobody ---------- */
+  p = await device(); await p.goto(BASE + '#owner'); await p.waitForSelector('#gTitle'); await p.waitForFunction(() => window.kcAccount && document.readyState === 'complete'); ok(await text(p, '#gTitle') === 'Sign in to KC', 'the owner link asks to sign in, not to make an account', await text(p, '#gTitle')); await pic(p, '1b-owner');
+  await p.fill('#gEmail', 'owner@example.com'); await p.fill('#gPw', 'Blue-river-77'); await p.click('#gGo'); ok(await p.waitForSelector('#kcPanel.show .ow-nav', { timeout: 9000 }).then(() => true, () => false), 'and after signing in the owner panel is open'); await p.ctx.close();
+
   /* ---------- emails on ---------- */
   await T.boss({ action: 'loginSetup', mail: T.brevo }); const A = await device({ ua: phone ? undefined : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36' }); p = A; await go(p); await p.waitForSelector('#gMail'); await p.click('#gSwap'); ok(await seen(p, '#gMail') && !await seen(p, '#gNewsF') && await seen(p, '#gShortF') === !phone, 'signing in: a code by email; the shared computer only on computers'); ok(await fits(p), 'the sign-in screen fits'); await pic(p, '2-signin');
   await p.click('#gMail'); ok(/Type your email first/.test(await text(p, '#gErr')), 'no email yet: it says so'); await p.fill('#gEmail', 'cat@example.com'); await p.click('#gMail'); await p.waitForSelector('#gCodeF:not([hidden])'); ok(/We sent a code to cat@example\.com/.test(await text(p, '#gSub')) && !await seen(p, '#gPwF') && await p.evaluate(() => document.activeElement.id === 'gCode'), 'the code screen, ready to type'); await pic(p, '3-code');
