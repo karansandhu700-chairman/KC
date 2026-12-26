@@ -2,6 +2,7 @@
 
 | Date | Version | Main things |
 |---|---|---|
+| 26 Dec 2026 | work branch | After an independent check: safe chat files, fair withdrawals, a cost limit for each person, "Only KC's own AI" for voice and search too, error reports without words, block list for harmful pictures, privacy text written again from the code |
 | 26 Dec 2026 | work branch | Withdrawal with receipt, import from ChatGPT and Claude, "your job is ready" with KC closed, "Only KC's own AI", clean start screen without jumps, Settings and "What KC can do" in 14 languages, day counts without people, AI note in pictures, nightly clean-up, new terms and privacy page, late free AI |
 | 25 Dec 2026 | `b9d1e93`, work branch | Owner's money page, fair share of the free AI, 13 KC agent faults, two tabs |
 | 25 Dec 2026 | `f167b50`, test site | KC 1 family, examples for everything, made files shown in the chat, copy protection, publishing by GitHub |

@@ -3738,6 +3738,10 @@ html[data-light] .toast {
   overflow: auto;
   scrollbar-gutter: stable;
 }
+#chain button:disabled {
+  opacity: .3;
+  cursor: default;
+}
 #routing #chain::-webkit-scrollbar {
   width: 8px;
 }
@@ -9144,8 +9148,8 @@ function renderRouting() {
     const s = st(e.p, e.m), avail = configured(e.p), cool = s.cool > Date.now(), fixed = S.mode === "fixed" && ((_a2 = S.fixed) == null ? void 0 : _a2.p) === e.p && ((_b = S.fixed) == null ? void 0 : _b.m) === e.m;
     return `<li class="${e.on && avail ? "" : "off"}"><button class="tog ${e.on ? "on" : ""}" data-tog="${i}" aria-label="Switch on or off"></button>
     <div class="nm" ${S.mode === "fixed" ? `data-fix="${i}" style="cursor:pointer"` : ""}><div>${fixed ? "\u25CF " : ""}${esc(kcName(e.p) || e.m)}${isVision(e.m) ? " (reads photos)" : ""}</div><small>${esc(((_c = PROVIDERS[e.p]) == null ? void 0 : _c.name) || e.p)}${!avail ? ((_d = PROVIDERS[e.p]) == null ? void 0 : _d.relay) && !S.relay.url ? " \xB7 needs relay" : " \xB7 not connected" : ""}${s.lat ? " \xB7 ~" + fmtMs(s.lat) : ""}${s.ok + s.fail ? ` \xB7 ${s.ok}/${s.ok + s.fail} ok` : ""}${cool ? " \xB7 resting" : ""}</small></div>
-    <button data-up="${i}" aria-label="Move up"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
-    <button data-dn="${i}" aria-label="Move down"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button data-up="${i}" aria-label="Move up"${i ? "" : " disabled"}><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+    <button data-dn="${i}" aria-label="Move down"${i < S.chain.length - 1 ? "" : " disabled"}><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
     <button data-rmc="${i}" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`;
   }).join("") || `<li>No models. Add one below.</li>`;
   const keepP = $("#addProv").value || lsGet("kc-add-prov"), provs = Object.keys(PROVIDERS).filter(configured);

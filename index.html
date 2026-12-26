@@ -622,7 +622,7 @@ html[data-light] .toast{background:rgba(255,255,255,.92);color:#111}
 .routeTitleRow{display:flex;align-items:center;justify-content:space-between;gap:10px}.routeMeta{font-size:12px;color:var(--muted)}
 .routeChainPanel .chain{margin-top:8px}.routeLibrary{margin-top:12px}.routeLibrary .addm{margin-top:12px}
 #routing .seg{flex-wrap:wrap}#routing .hint{line-height:1.45}
-#routing #chain{max-height:34dvh;overflow:auto;scrollbar-gutter:stable}
+#routing #chain{max-height:34dvh;overflow:auto;scrollbar-gutter:stable}#chain button:disabled{opacity:.3;cursor:default}
 #routing #chain::-webkit-scrollbar{width:8px}#routing #chain::-webkit-scrollbar-thumb{background:rgba(130,130,130,.25);border-radius:12px}
 .agentHd{align-items:flex-start}.agentHeading{flex:1}.agentStatusRow{display:grid;grid-template-columns:1fr minmax(280px,.8fr);gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
 #aStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
@@ -3011,8 +3011,8 @@ function renderRouting(){
   $("#chain").innerHTML=S.chain.map((e,i)=>{ const s=st(e.p,e.m), avail=configured(e.p), cool=s.cool>Date.now(), fixed=S.mode==="fixed"&&S.fixed?.p===e.p&&S.fixed?.m===e.m;
     return `<li class="${e.on&&avail?"":"off"}"><button class="tog ${e.on?"on":""}" data-tog="${i}" aria-label="Switch on or off"></button>
     <div class="nm" ${S.mode==="fixed"?`data-fix="${i}" style="cursor:pointer"`:""}><div>${fixed?"● ":""}${esc(kcName(e.p)||e.m)}${isVision(e.m)?" (reads photos)":""}</div><small>${esc(PROVIDERS[e.p]?.name||e.p)}${!avail?(PROVIDERS[e.p]?.relay&&!S.relay.url?" · needs relay":" · not connected"):""}${s.lat?" · ~"+fmtMs(s.lat):""}${s.ok+s.fail?` · ${s.ok}/${s.ok+s.fail} ok`:""}${cool?" · resting":""}</small></div>
-    <button data-up="${i}" aria-label="Move up"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
-    <button data-dn="${i}" aria-label="Move down"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button data-up="${i}" aria-label="Move up"${i?"":" disabled"}><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+    <button data-dn="${i}" aria-label="Move down"${i<S.chain.length-1?"":" disabled"}><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
     <button data-rmc="${i}" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`; }).join("")||`<li>No models. Add one below.</li>`;
   const keepP=$("#addProv").value||lsGet("kc-add-prov"), provs=Object.keys(PROVIDERS).filter(configured);
   $("#addProv").innerHTML=provs.map(p=>`<option value="${p}">${esc(PROVIDERS[p].name)}</option>`).join(""); if(provs.includes(keepP)) $("#addProv").value=keepP;

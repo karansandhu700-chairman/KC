@@ -28,7 +28,7 @@ Status on 25 December 2026, on the work branch. "Verified" means a named check r
 | Pictures from words; photo looks; background change | IMPLEMENTED + VERIFIED | look-test, img-test; one real photo planned tonight | KEEP EXISTING |
 | Hidden "made by AI" note in pictures | IMPLEMENTED + VERIFIED | mark-check | ADD NEW CAPABILITY |
 | Studio for Pro: plan, build and spec | IMPLEMENTED + VERIFIED | store-rules-check | KEEP EXISTING |
-| Publishing a made page at a link | IMPLEMENTED + VERIFIED | npm test, code-check | KEEP EXISTING |
+| Publishing a made page at a link | IMPLEMENTED BUT UNVERIFIED | backup-check with a pretend Puter: link, taken name, update, Private profile. Never tried with a real Puter account | KEEP EXISTING |
 | Video from pictures and notes | IMPLEMENTED BUT UNVERIFIED | Works in the browser test; quality never judged by people | KEEP EXISTING |
 
 ## KC agent
@@ -55,9 +55,11 @@ Status on 25 December 2026, on the work branch. "Verified" means a named check r
 | Email with password, passkey, GitHub button, two-step sign-in | IMPLEMENTED + VERIFIED | login-check, login-test | KEEP EXISTING |
 | Google sign-in | OWNER APPROVAL GATED | Built; needs the owner's free Google client ID | INTEGRATE |
 | Apple sign-in | OWNER APPROVAL GATED | Built for the phone app; needs Apple's paid account | INTEGRATE |
-| Export and delete everything | IMPLEMENTED + VERIFIED | npm test | KEEP EXISTING |
-| "Only KC's own AI": no other free service gets the words | IMPLEMENTED + VERIFIED | own-only-check | ADD NEW CAPABILITY |
-| Report an answer; block list for harmful requests | IMPLEMENTED + VERIFIED | npm test, keychat-check | KEEP EXISTING |
+| Export and delete everything | IMPLEMENTED + VERIFIED | backup-check (chats, pictures and files come back the same), npm test (delete) | KEEP EXISTING |
+| "Only KC's own AI": no other free service gets the words, the voice or the search | IMPLEMENTED + VERIFIED | own-only-check | ADD NEW CAPABILITY |
+| Report an answer | IMPLEMENTED + VERIFIED | npm test, keychat-check | KEEP EXISTING |
+| Block list for harmful pictures, in the app and on the server | IMPLEMENTED + VERIFIED | kc-tools-test, img-test. Words only, in 9 languages; a clever wording can get past it | ADD NEW CAPABILITY |
+| Chat files from strangers cannot run code in KC | IMPLEMENTED + VERIFIED | import-safe-check | ADD NEW CAPABILITY |
 | Nightly clean-up of old counts and errors | IMPLEMENTED + VERIFIED | push-test | ADD NEW CAPABILITY |
 
 ## Money
@@ -87,8 +89,8 @@ Status on 25 December 2026, on the work branch. "Verified" means a named check r
 
 ## Count
 
-- IMPLEMENTED + VERIFIED: 29
-- IMPLEMENTED BUT UNVERIFIED: 5
+- IMPLEMENTED + VERIFIED: 30
+- IMPLEMENTED BUT UNVERIFIED: 6
 - PARTIALLY IMPLEMENTED: 2
 - MISSING: 1
 - OWNER APPROVAL GATED: 5

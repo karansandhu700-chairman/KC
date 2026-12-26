@@ -4,13 +4,16 @@ Run on the work branch, on this computer, with a real browser and made-up custom
 
 | What | Result |
 |---|---|
-| Server: accounts, licences, payments, agent, limits, withdrawal, push, limits per day (20 files, `npm test`) | all passed |
+| Server: accounts, licences, payments, agent, limits, withdrawal, push, limits per day (21 files, `npm test`) | all passed |
+| Faults found by the independent check, played again (`found-test.mjs`) | 25 of 25 |
+| Chat files and backups made to attack KC (`import-safe-check`) | 316 attacks on each way in, nothing ran |
+| Backup, chat file and publishing (`backup-check`) | all passed |
 | Real Stripe in test mode: buy, renew, refund, cancel (`real-stripe.mjs`) | 13 of 13 |
 | Buying in the app: accept, pay, receipt, withdraw (`buyer-check`) | 40 of 40 |
 | Owner's pages (`owner-check`) | 50 of 50 |
 | Sign-in, voice, styles, logos, files, examples, links | all passed |
 | Code section (`code-check`), website builder (`site-builder-check`) | 51 of 51, 65 of 65 |
-| Files, sums and languages of the tools (`kc-tools-test`) | 533 of 533 |
+| Files, sums and languages of the tools (`kc-tools-test`) | 536 of 536 |
 | KC agent: logic and screens | 58 and 49 passed |
 | "Only KC's own AI" (`own-only-check`) | passed |
 | Nine sizes, 320 to 1920 pixels, light and dark, 35 screens each | 630 screens, nothing cut off, nothing slides sideways |
