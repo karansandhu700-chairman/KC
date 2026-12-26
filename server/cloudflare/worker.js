@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "c9b9114d3b05";
+const KC_VERSION = "e24fd275abef";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -110,7 +110,7 @@ async function answer(req, env, ctx, note) {
     if (req.method === "GET" && new URL(req.url).pathname === "/models") { const M = await kcTeam(env); return new Response(JSON.stringify({ ok: true, main: M.main, code: M.code, max: M.max, maxLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || (await shop(env)).limits.max), maxTry: KC_MAX_TRY }), { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }); }   /* what KC 1 is built on today */
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/auth/github")) return githubAuth(req, env, allowed);
     if (req.method === "GET" && new URL(req.url).pathname === "/auth/telegram") return telegramDoor(req, env, allowed);
-    if (req.method === "GET") { const off = await switchedOff(env), on = k => !!env.AI && !off.includes(k); return out({ ok: true, service: "kc-accounts", version: KC_VERSION, backupAI: on("ai"), images: on("images"), looks: on("looks"), voice: on("voice"), photos: !!env.PHOTOS, logins: await loginsOn(env) }); }
+    if (req.method === "GET") { const off = await switchedOff(env), on = k => !!env.AI && !off.includes(k); return out({ ok: true, service: "kc-accounts", version: KC_VERSION, backupAI: on("ai"), images: on("images"), looks: on("looks"), voice: on("voice"), photos: !!env.PHOTOS, logins: Object.assign(await loginsOn(env), /^[A-Z]{2}$/.test(req.cf?.country || "") ? { here: req.cf.country } : {}) }); }
     const url = new URL(req.url), part = req.method === "POST" && SWITCHES[url.pathname];
     /* A copy of KC on somebody else's address: it tells its address (home-lock.js), and nothing here answers it. */
     if (req.method === "POST" && url.pathname === "/copy") return copySeen(req, env, cors);

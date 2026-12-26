@@ -30,7 +30,7 @@ async function call(action,data){
   /* Only blame the internet when the phone really is offline; otherwise it's our server. */
   catch(e){ throw new Error(navigator.onLine===false?tr("You're offline. Connect to the internet and try again."):tr("KC's account server isn't answering right now. Please try again in a minute.")); }
   try{ j=await r.json(); }catch(e){ throw new Error(tr("KC's server didn't answer properly. Please try again in a minute.")); }
-  if(!j.ok){ if(/sign in again/i.test(j.error||"")){ save(null); A=null; left(); nav(); gate(); } throw Object.assign(new Error(j.error||tr("Something went wrong")),{need:j.need}); }
+  if(!j.ok){ if(/sign in again/i.test(j.error||"")){ save(null); A=null; left(); nav(); gate(); } throw Object.assign(new Error(j.error||tr("Something went wrong")),{need:j.need,left:j.left}); }
   return j;
 }
 /* Which site or link brought this person here: a word from the link (?from=youtube) or the other site's name, noted at the very first visit.
@@ -55,68 +55,112 @@ function asked(){ const o={}; if(gateEl){ if(q("#gShort",gateEl).checked) o.shor
 /* ---------- styles ---------- */
 const css=document.createElement("style");
 css.textContent=`
-/* The sign-in screen: KC's mark, one title, one column, the same on a phone and a computer. Brass is only on the button to press.
-   No animation. The words and the form never wait for the picture: its place is plain gold until it arrives. */
-#kcGate{--ink:#14110a;--gold:#cda650;--ground:#0f1115;--ivory:#f1ebdd;--soft:#a9a392;--rule:#3b3d42;position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;color-scheme:dark;background:var(--ground);color:var(--ivory);
-  display:flex;flex-direction:column;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;text-align:start}
+/* The sign-in screen. Behind: an evening sky (a morning one in light mode) with soap bubbles, kc-sky.js. In front: one line about KC,
+   two buttons, and a sheet that grows out of the button that was pressed. The colours are here, so the screen is right before any
+   picture arrives. Everything that moves is off for people who asked for less motion. */
+#kcGate{--ink:#14110a;--gold:#cda650;--text:#f1ebdd;--soft:#d3bfb4;--rule:rgba(255,236,224,.24);--field:rgba(255,240,232,.1);--track:rgba(255,240,232,.1);--pill:rgba(255,240,232,.2);--mid:#a4543c;--sheet:#43201c;--sheet2:linear-gradient(180deg,#43201c 0%,#33161c 42%,#1d0e16 100%);--over:#fff;--over2:rgba(255,255,255,.82);--b1:#fbf7ee;--b1t:#7a1f1c;--b2:rgba(20,10,14,.62);--b2l:rgba(255,255,255,.2);--foot:#d8cfc8;
+  --sky:linear-gradient(180deg,#4d7fcf 0%,#8b7fa8 8%,#c9622f 19%,#c9441c 33%,#a32a21 47%,#641331 62%,#260a1b 78%,#07060a 100%);
+  position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;color-scheme:dark;background:#07060a;color:var(--text);overflow:hidden;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;text-align:start}
+html[data-light] #kcGate{--text:#14110a;--soft:#5d574c;--rule:#dccfc6;--field:#fff;--track:#f4e4da;--pill:#fff;--mid:#eba98e;--sheet:#fff1e8;--sheet2:linear-gradient(180deg,#fff1e8 0%,#fff 46%);--over:#2a0d12;--over2:#43212a;--b1:#1a0f14;--b1t:#fff;--b2:rgba(255,255,255,.72);--b2l:rgba(60,20,30,.16);--foot:#4b3038;
+  --sky:linear-gradient(180deg,#8fc3ff 0%,#cfdcf6 9%,#ffdcb4 20%,#ffc18f 34%,#ffab90 48%,#f8b3c0 63%,#f6dbe9 80%,#fff 100%);color-scheme:light;background:#fff}
 #kcGate [hidden]{display:none!important}
-#kcGate .g-pic{flex:none;height:max(84px,min(100vh - 624px,340px));background:#eebb4f url(art/login-wide.webp?v=1) center 42%/cover no-repeat;border-radius:0 0 28px 28px}
-@media (max-height:619px){#kcGate .g-pic{display:none}}
-@media (max-width:899px){#kcGate.g-more .g-pic{height:max(84px,min(100vh - 720px,340px))}}
-@media (max-width:899px) and (max-height:799px){#kcGate.g-more .g-pic{display:none}}
-@media (min-width:900px) and (min-height:560px){#kcGate{flex-direction:row}#kcGate .g-pic{display:block;position:sticky;top:0;width:52%;height:100vh;border-radius:0;background-image:url(art/login-tall.webp?v=1);background-position:center}#kcGate .g-pic+.g-main{max-width:none;width:48%;padding-inline:max(24px,calc((48vw - 400px)/2))}}
-#kcGate .g-main{flex:none;box-sizing:border-box;width:100%;max-width:440px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
-#kcGate .g-brand{display:block;width:48px;height:48px;margin:0 auto 14px;background:url(kc-mark-192.png) center/contain no-repeat}
-#kcGate .g-x{position:absolute;top:max(8px,env(safe-area-inset-top));right:8px;width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--ivory);padding:11px;cursor:pointer}
-[dir=rtl] #kcGate .g-x{right:auto;left:8px}
-#kcGate .g-lang{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px}[dir=rtl] #kcGate .g-lang{left:auto;right:8px}
-#kcGate .g-lang .kc-langbtn{border:0;background:rgba(15,17,21,.82);color:var(--ivory);font-size:14px;font-weight:600;padding:6px 14px}
-@media (min-width:900px) and (min-height:560px){#kcGate .g-lang{left:auto;right:16px;top:16px}[dir=rtl] #kcGate .g-lang{right:auto;left:16px}#kcGate .g-x~.g-lang{right:60px}[dir=rtl] #kcGate .g-x~.g-lang{right:auto;left:60px}#kcGate .g-lang .kc-langbtn{border:1px solid var(--rule);background:none}}
-[dir=rtl] #kcGate h1{letter-spacing:0}
-#kcGate:lang(am) h1,#kcGate:lang(bn) h1,#kcGate:lang(gu) h1,#kcGate:lang(hi) h1,#kcGate:lang(hy) h1,#kcGate:lang(ja) h1,#kcGate:lang(ka) h1,#kcGate:lang(km) h1,#kcGate:lang(kn) h1,#kcGate:lang(ko) h1,#kcGate:lang(lo) h1,#kcGate:lang(ml) h1,#kcGate:lang(mr) h1,#kcGate:lang(my) h1,#kcGate:lang(ne) h1,#kcGate:lang(pa) h1,#kcGate:lang(si) h1,#kcGate:lang(ta) h1,#kcGate:lang(te) h1,#kcGate:lang(th) h1,#kcGate:lang(zh) h1{letter-spacing:0}
-#kcGate:lang(bn) h1,#kcGate:lang(gu) h1,#kcGate:lang(hi) h1,#kcGate:lang(km) h1,#kcGate:lang(kn) h1,#kcGate:lang(lo) h1,#kcGate:lang(ml) h1,#kcGate:lang(mr) h1,#kcGate:lang(my) h1,#kcGate:lang(ne) h1,#kcGate:lang(pa) h1,#kcGate:lang(si) h1,#kcGate:lang(ta) h1,#kcGate:lang(te) h1,#kcGate:lang(th) h1{line-height:1.25}
-#kcGate .g-x svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#kcGate h1{font:800 34px/1.02 var(--kc-display,system-ui);letter-spacing:-.045em;margin:0;text-align:center;text-wrap:balance}
-#kcGate .g-sub{color:var(--soft);margin:6px 0 20px;font-size:16px;line-height:1.45;text-align:center;text-wrap:balance}
-@media (max-width:899px) and (max-height:739px){#kcGate h1{font-size:min(28px,7.4vw)}#kcGate .g-sub{margin:4px 0 14px;font-size:15px}}
-#kcGate .g-google{display:flex;justify-content:center;min-height:44px;margin-bottom:12px;color-scheme:light}
+#kcGate .g-sky,#kcGate .g-sky canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+#kcGate .g-sky{background:var(--sky)}#kcGate .g-cv{touch-action:manipulation}#kcGate .g-soft{pointer-events:none}
+#kcGate .g-home{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;gap:8px;box-sizing:border-box;padding:max(64px,calc(env(safe-area-inset-top) + 56px)) 24px max(16px,env(safe-area-inset-bottom));overflow:auto;pointer-events:none;color:var(--over);text-align:center}
+#kcGate .g-home button,#kcGate .g-home a{pointer-events:auto}
+#kcGate .g-brand{display:block;flex:none;width:52px;height:52px;margin:0 auto 12px;background:url(kc-mark-192.png) center/contain no-repeat}
+#kcGate .g-hero{flex:none;margin:0;max-width:16em;font:700 clamp(28px,8.6vw,38px)/1.12 var(--kc-display,system-ui);letter-spacing:-.03em;color:inherit;text-wrap:balance}
+#kcGate .g-hero em{display:block;font-style:normal}#kcGate .g-hero b{display:block;font-weight:700}
+#kcGate .g-hero.g-it em{font:italic 400 1.08em/1.1 "Iowan Old Style","Palatino Linotype",Palatino,ui-serif,Georgia,serif;letter-spacing:-.02em}
+[dir=rtl] #kcGate .g-hero,#kcGate .g-hero:not(.g-it){letter-spacing:0;line-height:1.25}
+#kcGate .g-mid{flex:1 1 auto;min-height:104px;display:grid;place-items:center}
+#kcGate .g-word{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;font-size:13px;font-weight:700;line-height:1.1;color:#fff;background:radial-gradient(circle at 50% 35%,rgba(120,20,50,.35),rgba(50,8,28,.72));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 0 18px rgba(255,190,210,.35)}
+html[data-light] #kcGate .g-word{color:#5a1428;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.75),rgba(255,226,230,.7));box-shadow:inset 0 0 0 1.5px #fff,inset 0 0 18px rgba(230,90,130,.35)}
+#kcGate .g-word span{grid-area:1/1;max-width:74px;overflow-wrap:anywhere;hyphens:auto}
+#kcGate .g-acts{flex:none;width:100%;max-width:400px;display:grid;gap:10px}
+#kcGate .g-acts button{min-height:52px;border-radius:999px;border:0;font:inherit;font-size:17px;font-weight:600;padding:0 16px;cursor:pointer}
+#kcGate #gIn{background:var(--b1);color:var(--b1t)}
+#kcGate #gUp{background:var(--b2);color:var(--over);box-shadow:inset 0 0 0 1px var(--b2l)}
+#kcGate #gSkip{min-height:44px;background:none;color:var(--over);font-size:16px;text-decoration:underline;text-decoration-color:var(--over2);text-underline-offset:4px;text-decoration-thickness:1px}
+html[data-light] #kcGate #gSkip{color:var(--ink)}
+#kcGate .g-legal{margin:0;font-size:12px;line-height:1.5;color:var(--foot);text-wrap:balance}#kcGate .g-legal a{color:inherit;display:inline-block;padding:4px 2px}
+#kcGate .g-top{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;align-items:center;gap:8px;height:44px;pointer-events:none}#kcGate .g-top>*{pointer-events:auto}
+#kcGate .g-lang{margin-inline-end:auto}#kcGate .g-lang .kc-langbtn{border:0;background:rgba(15,10,14,.42);color:#fff;font-size:14px;font-weight:600;padding:6px 14px}
+html[data-light] #kcGate .g-lang .kc-langbtn{background:rgba(255,255,255,.72);color:#14110a}
+/* first visit on a phone: the blurred sky, a glow and a handle to pull up */
+#kcGate .g-lift{position:absolute;z-index:2;left:0;right:0;bottom:0;height:min(46vh,340px);border:0;padding:0;background:radial-gradient(120% 62% at 50% 100%,#2f6bff 0%,#1f4fe0 34%,rgba(31,79,224,.35) 62%,rgba(31,79,224,0) 78%);color:#fff;font:inherit;font-size:14px;cursor:grab;touch-action:none;opacity:calc(1 - var(--p,0))}
+#kcGate .g-lift span{position:absolute;left:0;right:0;bottom:max(64px,calc(env(safe-area-inset-bottom) + 58px))}
+#kcGate .g-lift i{position:absolute;left:50%;bottom:max(98px,calc(env(safe-area-inset-bottom) + 92px));width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#fff;color:#1f4fe0;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(255,255,255,.12)}
+#kcGate .g-lift svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#kcGate .g-knob{position:absolute;z-index:2;left:50%;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;pointer-events:none;opacity:0}
+#kcGate[data-intro] .g-home>:not(.g-acts),#kcGate[data-intro] .g-acts>:not(#gSkip){visibility:hidden}#kcGate[data-intro] #gSkip{position:relative;z-index:4;color:#fff}#kcGate[data-intro] .g-home{z-index:4;overflow:hidden}
+#kcGate[data-intro] .g-legal{display:none}
+#kcGate[data-intro] .g-soft{opacity:calc(.12 + .88*var(--p,0))}
+/* the sheet */
+#kcGate .g-main{position:absolute;z-index:5;left:0;right:0;bottom:var(--kb,0px);max-height:calc(100% - var(--kb,0px) - max(56px,env(safe-area-inset-top) + 48px));box-sizing:border-box;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 20px max(20px,env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--sheet2);color:var(--text)}
+#kcGate:not([data-step=sheet]) .g-main{visibility:hidden}
+#kcGate[data-step=sheet] .g-home{visibility:hidden;opacity:0}#kcGate[data-step=sheet] .g-top{z-index:3}
+#kcGate .g-ghost{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;pointer-events:none}
+#kcGate .g-in2{max-width:400px;margin:0 auto}
+#kcGate .g-bar{position:sticky;top:-10px;z-index:2;display:flex;align-items:center;justify-content:space-between;height:52px;margin:-10px -20px 0;padding:0 12px;background:var(--sheet)}
+#kcGate .g-bar::before{content:"";position:absolute;left:50%;top:8px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--rule)}
+#kcGate .g-bar button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:inherit;padding:10px;cursor:pointer}#kcGate .g-bar svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}[dir=rtl] #kcGate #gBack svg{transform:scaleX(-1)}
+#kcGate h1#gTitle{font:700 28px/1.1 var(--kc-display,system-ui);letter-spacing:-.03em;margin:4px 0 0;text-align:center;text-wrap:balance;outline:none}#kcGate h1#gTitle:not([hidden]){margin-bottom:18px}[dir=rtl] #kcGate h1#gTitle{letter-spacing:0}
+#kcGate:lang(am) h1,#kcGate:lang(bn) h1,#kcGate:lang(gu) h1,#kcGate:lang(hi) h1,#kcGate:lang(hy) h1,#kcGate:lang(ja) h1,#kcGate:lang(ka) h1,#kcGate:lang(km) h1,#kcGate:lang(kn) h1,#kcGate:lang(ko) h1,#kcGate:lang(lo) h1,#kcGate:lang(ml) h1,#kcGate:lang(mr) h1,#kcGate:lang(my) h1,#kcGate:lang(ne) h1,#kcGate:lang(pa) h1,#kcGate:lang(si) h1,#kcGate:lang(ta) h1,#kcGate:lang(te) h1,#kcGate:lang(th) h1,#kcGate:lang(zh) h1{letter-spacing:0!important}
+#kcGate:lang(bn) h1,#kcGate:lang(gu) h1,#kcGate:lang(hi) h1,#kcGate:lang(km) h1,#kcGate:lang(kn) h1,#kcGate:lang(lo) h1,#kcGate:lang(ml) h1,#kcGate:lang(mr) h1,#kcGate:lang(my) h1,#kcGate:lang(ne) h1,#kcGate:lang(pa) h1,#kcGate:lang(si) h1,#kcGate:lang(ta) h1,#kcGate:lang(te) h1,#kcGate:lang(th) h1{line-height:1.3!important}
+#kcGate .g-sub{color:var(--soft);margin:-10px 0 18px;font-size:15px;line-height:1.45;text-align:center;text-wrap:balance}#kcGate .g-sub:empty{display:none}
+#kcGate .g-google{display:flex;justify-content:center;min-height:44px;margin-bottom:12px;color-scheme:light}#kcGate .g-google:empty{display:none}
 #kcGate .g-apple svg{width:20px;height:20px;margin-top:-2px;fill:currentColor;stroke:none}
-#kcGate .g-google:empty{display:none}
 /* the other quick ways in: side by side when there are two, under each other when the words need the room */
 #kcGate .g-fast{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:10px;margin:0 0 12px}
 #kcGate .g-fast:not(:has(>:not([hidden]))){display:none}
-#kcGate .g-fast button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;margin:0;padding:6px 14px;border:1px solid var(--rule);border-radius:999px;background:#17191e;color:var(--ivory);font:inherit;font-size:16px;line-height:1.2;font-weight:600;cursor:pointer}
-#kcGate .g-fast button.g-apple{border:0;background:#fff;color:#000}
+#kcGate .g-fast button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;margin:0;padding:6px 14px;border:1px solid var(--rule);border-radius:999px;background:var(--field);color:var(--text);font:inherit;font-size:16px;line-height:1.2;font-weight:600;cursor:pointer}
+#kcGate .g-fast button.g-apple{border:0;background:#fff;color:#000}html[data-light] #kcGate .g-fast button.g-apple{background:#000;color:#fff}
 #kcGate .g-fast svg{flex:none;width:20px;height:20px}
-#kcGate .g-fast button:active{opacity:.8}
-#kcGate.g-wait .g-main>:not(.g-brand):not(#gTitle){visibility:hidden}
+#kcGate button:active{opacity:.82}
+#kcGate.g-wait .g-in2>:not(#gTitle){visibility:hidden}
 #kcGate .g-or{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:14px;margin:4px 0 12px}
-#kcGate .g-or::before,#kcGate .g-or::after{content:"";flex:1;height:1px;background:#282b31}
+#kcGate .g-or::before,#kcGate .g-or::after{content:"";flex:1;height:1px;background:var(--rule)}
+/* email or phone: the chosen one stretches across to its new place */
+#kcGate .g-kind{position:relative;display:grid;grid-template-columns:1fr 1fr;height:44px;margin:0 0 14px;padding:4px;box-sizing:border-box;border-radius:999px;background:var(--track)}
+#kcGate .g-kind button{position:relative;z-index:1;border:0;background:none;border-radius:999px;color:var(--soft);font:inherit;font-size:15px;font-weight:600;padding:0 8px;cursor:pointer}
+#kcGate .g-kind button::before{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+#kcGate .g-kind button[aria-selected=true]{color:var(--text)}
+#kcGate .g-kind i{pointer-events:none;position:absolute;top:4px;right:4px;bottom:4px;left:4px;border-radius:999px;background:var(--sheet);-webkit-clip-path:inset(0 50% 0 0 round 999px);clip-path:inset(0 50% 0 0 round 999px);background:var(--pill)}
 #kcGate .g-f{margin-bottom:12px}
-#kcGate .g-f label{display:block;font-size:14px;font-weight:500;line-height:1.35;margin:0 0 6px}
+#kcGate .g-f>label{display:block;font-size:14px;font-weight:500;line-height:1.35;margin:0 0 6px}
 #kcGate .g-in{position:relative}
-#kcGate input{display:block;width:100%;box-sizing:border-box;height:48px;font:inherit;font-size:16px;padding:0 16px;border:1px solid var(--rule);border-radius:12px;background:#17191e;color:inherit;-webkit-appearance:none;appearance:none}
-#kcGate input::placeholder{color:#8b8778}
-#kcGate input:focus{outline:2px solid var(--ivory);outline-offset:-1px;border-color:var(--ivory)}
-#kcGate .g-in input{padding-inline-end:92px}
-#kcGate .g-eye{position:absolute;top:2px;bottom:2px;right:4px;min-width:64px;border:0;border-radius:12px;background:none;color:var(--soft);font-family:inherit;font-size:14px;font-weight:600;padding:0 12px;cursor:pointer}
+#kcGate .g-in2 input:not(.kcd-in){display:block;width:100%;box-sizing:border-box;height:50px;font:inherit;font-size:16px;padding:0 16px;border:1px solid var(--rule);border-radius:14px;background:var(--field);color:inherit;-webkit-appearance:none;appearance:none}
+#kcGate input::placeholder{color:var(--soft);opacity:.85}
+#kcGate .g-in2 input:not(.kcd-in):focus{outline:2px solid var(--text);outline-offset:-1px;border-color:var(--text)}
+#kcGate .g-in #gPw{padding-inline-end:92px}
+#kcGate .g-eye{position:absolute;top:3px;bottom:3px;right:4px;min-width:64px;border:0;border-radius:12px;background:none;color:var(--soft);font-family:inherit;font-size:14px;font-weight:600;padding:0 12px;cursor:pointer}
 [dir=rtl] #kcGate .g-eye{right:auto;left:4px}
-#kcGate .g-btn,#kcGate #gSkip{display:block;width:100%;min-height:48px;border-radius:999px;font:inherit;font-size:16px;font-weight:600;padding:0 16px;cursor:pointer}
-#kcGate .g-btn{border:0;background:var(--gold);color:var(--ink);margin-top:16px}
-#kcGate #gSkip{border:1px solid var(--rule);background:none;color:var(--ivory);margin-top:10px}
-#kcGate .g-btn:active,#kcGate #gSkip:active{opacity:.8}
+#kcGate .g-tel{display:flex;direction:ltr;border:1px solid var(--rule);border-radius:14px;background:var(--field)}#kcGate .g-tel:focus-within{outline:2px solid var(--text);outline-offset:-1px;border-color:var(--text)}
+#kcGate .g-land{position:relative;flex:none;display:flex;align-items:center;gap:6px;margin:5px 0 5px 5px;padding:0 10px 0 12px;border-radius:10px;background:var(--rule);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+#kcGate .g-land svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+#kcGate .g-land select{position:absolute;top:-5px;left:0;width:100%;height:calc(100% + 10px);opacity:0;font-size:16px;cursor:pointer}#kcGate .g-land:focus-within{outline:2px solid var(--text);outline-offset:1px}
+#kcGate .g-in2 .g-tel input:not(.kcd-in){flex:1;min-width:0;border:0;background:none;padding-inline:12px;letter-spacing:.02em}#kcGate .g-in2 .g-tel input:not(.kcd-in):focus{outline:0}
+#kcGate .g-btn{display:block;width:100%;min-height:52px;border-radius:999px;border:0;background:var(--gold);color:var(--ink);font:inherit;font-size:17px;font-weight:600;padding:0 16px;cursor:pointer;margin-top:16px}
 #kcGate .g-btn:disabled{opacity:.55;cursor:default}
-#kcGate .g-link{display:block;width:100%;background:none;border:0;color:var(--ivory);font:inherit;font-size:14px;min-height:44px;padding:0;margin-top:4px;cursor:pointer;text-align:center;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px}
+#kcGate .g-link{display:block;width:100%;background:none;border:0;color:var(--text);font:inherit;font-size:15px;min-height:44px;padding:0;margin-top:4px;cursor:pointer;text-align:center;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px}
 #kcGate .g-link + .g-link{margin-top:-4px}
 #kcGate #gNoPw svg,#kcGate #gGo svg{width:20px;height:20px;margin-inline-end:8px;vertical-align:-4px}
-#kcGate button:focus-visible,#kcGate a:focus-visible,#kcGate summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#kcGate .g-tick{display:flex;align-items:flex-start;gap:12px;min-height:24px;margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--soft);cursor:pointer}
-#kcGate .g-tick input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:22px;height:22px;margin:-1px 0 0;padding:0;border:2px solid #8b8778;border-radius:7px;background:transparent;cursor:pointer}
+#kcGate button:focus-visible,#kcGate a:focus-visible,#kcGate summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+/* where should the code go */
+#kcGate .g-ways{display:grid;gap:10px}
+#kcGate .g-ways button{display:grid;grid-template-columns:44px 1fr 20px;align-items:center;gap:14px;min-height:76px;padding:12px 16px 12px 14px;border:1px solid var(--rule);border-radius:20px;background:var(--field);color:var(--text);font:inherit;text-align:start;cursor:pointer}
+#kcGate .g-ways i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--gold);color:var(--ink)}#kcGate .g-ways button:last-child:not(:first-child) i{background:none;color:var(--text);box-shadow:inset 0 0 0 1px var(--rule)}
+#kcGate .g-ways b{display:block;font-size:17px;font-weight:600;line-height:1.25}#kcGate .g-ways small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--soft)}
+#kcGate .g-ways svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}[dir=rtl] #kcGate .g-ways button>svg{transform:scaleX(-1)}
+#kcGate .g-tick{display:flex;align-items:flex-start;gap:12px;min-height:24px;margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--soft);cursor:pointer}
+#kcGate .g-in2 .g-tick input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:22px;height:22px;margin:-1px 0 0;padding:0;border:2px solid var(--soft);border-radius:7px;background:transparent;cursor:pointer}
 #kcGate .g-tick input[type=checkbox]::after{content:none}
-#kcGate .g-tick input[type=checkbox]:checked{border-color:var(--gold);background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314110a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.6 4.6L19 7.6'/%3E%3C/svg%3E") center/16px no-repeat}
-#kcGate .g-err{color:#ffa6a3;font-size:14px;line-height:1.45;margin:12px 0 0}
+#kcGate .g-in2 .g-tick input[type=checkbox]:checked{border-color:var(--gold);background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314110a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.6 4.6L19 7.6'/%3E%3C/svg%3E") center/16px no-repeat}
+#kcGate .g-err{color:#ffa6a3;font-size:14px;line-height:1.45;margin:12px 0 0}html[data-light] #kcGate .g-err{color:#b3262b}
 #kcGate .g-err:empty{display:none}
-#kcGate #gRecCode{font:600 18px/1.6 ui-monospace,Menlo,monospace;letter-spacing:1px;border:1px solid var(--rule);border-radius:12px;padding:12px;margin-bottom:6px;text-align:center;user-select:all;-webkit-user-select:all}
+#kcGate .kcd h2{outline:none}
+#kcGate #gRecCode{font:600 18px/1.6 ui-monospace,Menlo,monospace;letter-spacing:1px;border:1px solid var(--rule);border-radius:14px;padding:12px;margin-bottom:6px;text-align:center;user-select:all;-webkit-user-select:all}
 #kcGate .g-priv{font-size:12px;color:var(--soft);line-height:1.5;margin-top:8px;text-align:center}
 #kcGate .g-priv p{margin:0;text-wrap:balance}
 #kcGate .g-priv a{color:inherit}
@@ -125,8 +169,13 @@ css.textContent=`
 #kcGate .g-priv details p{text-align:start}
 /* Japanese and Chinese: break the headline after the full stop, not inside a word */
 #kcGate:lang(ja),#kcGate:lang(zh){word-break:keep-all;overflow-wrap:anywhere}
-@media (hover:hover){#kcGate .g-fast button:not(.g-apple):hover{border-color:var(--ivory)}#kcGate .g-btn:hover:not(:disabled){background:#dab765}#kcGate #gSkip:hover{border-color:var(--ivory)}#kcGate .g-link:hover{text-decoration-color:currentColor}#kcGate .g-eye:hover{color:var(--ivory)}}
-@media (min-height:760px){#kcGate .g-brand{width:56px;height:56px;margin-bottom:18px}#kcGate .g-sub{margin-bottom:28px}}
+@media (hover:hover){#kcGate .g-fast button:not(.g-apple):hover,#kcGate .g-ways button:hover{border-color:var(--text)}#kcGate .g-btn:hover:not(:disabled){background:#dab765}#kcGate .g-link:hover{text-decoration-color:currentColor}#kcGate .g-eye:hover{color:var(--text)}}
+@media (max-height:640px){#kcGate .g-home{padding-top:max(52px,calc(env(safe-area-inset-top) + 44px))}#kcGate .g-brand{width:40px;height:40px;margin-bottom:6px}#kcGate .g-hero{font-size:26px}}
+@media (max-height:460px){#kcGate .g-mid{display:none}#kcGate .g-home{gap:16px;justify-content:center}}
+@media (min-width:760px) and (min-height:560px){#kcGate .g-home{padding-top:9vh;padding-bottom:max(24px,5vh)}#kcGate .g-hero{font-size:clamp(40px,5.2vw,64px);line-height:1.04}#kcGate .g-brand{width:64px;height:64px;margin-bottom:18px}#kcGate .g-word{width:104px;height:104px;font-size:15px}
+  #kcGate .g-main{left:50%;right:auto;bottom:auto;top:50%;width:468px;max-height:calc(100% - 48px);margin-left:-234px;transform:translateY(-50%);border-radius:28px;padding:10px 34px 28px}#kcGate .g-bar{margin-inline:-34px}#kcGate .g-bar::before{display:none}}
+@media (prefers-reduced-motion:no-preference){#kcGate .g-home{transition:opacity .22s,visibility 0s}#kcGate[data-step=sheet] .g-home{transition:opacity .22s,visibility 0s .22s}
+  #kcGate[data-rise] .g-hero,#kcGate[data-rise] .g-brand,#kcGate[data-rise] .g-acts,#kcGate[data-rise] .g-legal,#kcGate[data-rise] .g-word{animation:gRise .6s cubic-bezier(.22,1,.36,1) .45s both}@keyframes gRise{from{opacity:0;transform:translateY(14px)}}#kcGate .g-lift i{animation:gLift 1.9s cubic-bezier(.4,0,.3,1) infinite}@keyframes gLift{0%,60%,100%{transform:none}30%{transform:translateY(-12px)}}#kcGate[data-pull] .g-lift i{animation:none}}
 .kc-acc .bd{overflow:auto;padding:8px 16px 20px}
 .kc-acc table{border-collapse:collapse;font-size:14px;width:100%}
 .kc-acc th,.kc-acc td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;white-space:nowrap}
@@ -136,7 +185,10 @@ css.textContent=`
 .kc-key{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--line)}.kc-key svg{width:20px;height:20px;flex:none}.kc-key small{color:var(--muted);font-size:12px;margin-inline-start:auto}
 .kc-keys #kcAddKey{margin-top:10px}.kc-key span small{display:block;margin:2px 0 0}.kc-keys .row{margin:12px 0 0}.kc-pw{max-width:460px;margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:16px}.kc-pw[hidden]{display:none}.kc-pw label{display:block;margin:0 0 12px;font-size:14px}.kc-pw .field{display:block;width:100%;box-sizing:border-box;margin-top:6px;font-size:16px}.kc-pw .row{margin:0}.kc-pwerr{margin:0 0 12px;font-size:14px;color:var(--kd-bad,#e5484d)}.kc-pwerr:empty{display:none}
 .kc-two b small{font-size:14px;font-weight:500;color:var(--muted);margin-inline-start:8px}.kc-two b small.on{color:var(--accent)}.kc-two ol{margin:8px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.5}.kc-two li{margin:0 0 16px}
-.kc-two form{display:flex;gap:8px;margin-top:8px}.kc-two form .field{flex:1 1 0;min-width:0;max-width:180px;font-size:18px;letter-spacing:.12em}
+.kc-six{margin:14px 0 0}.kc-acc .kcd,.kc-acc .kcd-box,.kc-acc .kcd-row{margin-inline:0}.kc-acc .kcd{max-width:344px}
+.kc-acc .g-tel{display:flex;max-width:420px;border:1px solid var(--line);border-radius:14px;background:var(--panel2,transparent)}.kc-acc .g-tel:focus-within{outline:2px solid var(--accent);outline-offset:-1px}
+.kc-acc .g-land{position:relative;flex:none;display:flex;align-items:center;gap:6px;margin:5px 0 5px 5px;padding:0 10px 0 12px;border-radius:10px;background:var(--line);font-weight:600}.kc-acc .g-land svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;opacity:.7}.kc-acc .g-land select{position:absolute;top:-5px;left:0;width:100%;height:calc(100% + 10px);opacity:0;font-size:16px;cursor:pointer}
+.kc-acc .g-tel input{flex:1;min-width:0;height:48px;padding:0 12px;border:0;background:none;color:inherit;font:inherit;font-size:16px;outline:0}
 .kc-qr{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px}.kc-qr svg{width:168px;height:168px;border-radius:8px;flex:none}.kc-qr>div{flex:1 1 160px;display:grid;gap:8px;justify-items:start}.kc-qr a.btn{text-decoration:none}.kc-qr code{font-size:14px;line-height:1.6;word-spacing:.2em}
 @media (hover:hover) and (pointer:fine){.kc-acc .kc-qr [data-open]{display:none}} /* on a computer the codes are on the phone */
 .kc-paybadge{margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#cda650;color:#14110a;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
@@ -152,9 +204,10 @@ document.head.appendChild(css);
 const SKEL=()=>`<div class="kc-sk" role="status" aria-busy="true" aria-label="${esc(tr("Loading…"))}">${'<div></div>'.repeat(6)}</div>`;
 /* ---------- sign-in screen ---------- */
 let gateEl=null;
+function dropGate(){ if(!gateEl) return; const g=gateEl; gateEl=null; if(g.end) g.end(); g.remove(); }
 function skipGate(){
   try{localStorage.setItem("kc-gate-skipped","1");localStorage.setItem("kc-welcomed","1")}catch(_){}
-  if(gateEl){ gateEl.remove(); gateEl=null; }
+  dropGate();
   const w=document.getElementById("welcome"); if(w) w.classList.remove("show");
 }
 /* Links from KC's own pages. ?open=cv opens the CV builder, ?ask=... puts words in the message box and never sends them.
@@ -172,99 +225,174 @@ function fromLink(){
     if(ask&&box&&!box.value){ box.value=ask; box.dispatchEvent(new Event("input",{bubbles:true})); }
   },0));
 }
+const ICO={ back:'<path d="M19 12H5M11 6l-6 6 6 6"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>', up:'<path d="m6 13 6-6 6 6M6 19l6-6 6 6"/>', next:'<path d="m9 6 6 6-6 6"/>', phone:'<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><path d="M10.6 18.2h2.8"/>', mail:'<path d="M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5"/>' };
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+const calm=()=>{ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches||!!window.KC_BATTERY; }catch(_){ return false; } };
+/* A code that is on its way is remembered in this tab for ten minutes: someone who comes back from Telegram or their mail finds the six boxes again */
+const PEND={ get(){ try{ const v=JSON.parse(sessionStorage.getItem("kc-code")||"null"); return v&&Date.now()-v.at<6e5?v:null; }catch(_){ return null; } }, set(v){ try{ v?sessionStorage.setItem("kc-code",JSON.stringify(v)):sessionStorage.removeItem("kc-code"); }catch(_){} } };
+const smsTo=id=>(WAYS.sms||[]).some(c=>String(id).startsWith("+"+c)), byPhone=()=>!!(WAYS.telegram||(WAYS.sms||[]).length);
+const codeFile=()=>window.kcCode?Promise.resolve():new Promise((ok,no)=>loaded(()=>loadScript("kc-code.js?v=1").then(ok,no))); /* this screen is there before the rest of KC: its loader comes later */
+/* the phone field: country and number. Used on the sign-in screen and in Account. */
+const TEL=(id)=>`<div class="g-tel" dir="ltr"><span class="g-land"><span class="g-flag" aria-hidden="true"></span><span class="g-dial">+</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select aria-label="${esc(tr("Country"))}"></select></span><input id="${id}" type="tel" inputmode="tel" autocomplete="tel" placeholder="${esc(tr("Phone number"))}"></div>`;
+async function telField(box,ready){ await codeFile(); const s=q("select",box), f=q("input",box); if(!s||s.options.length) return;
+  let names=null; try{ names=new Intl.DisplayNames([document.documentElement.lang||"en"],{type:"region"}); }catch(_){}
+  const L=kcCode.lands.map(l=>{ let n=l.id; try{ n=names?names.of(l.id):l.id; }catch(_){} return [n,l]; }).sort((a,b)=>a[0].localeCompare(b[0]));
+  s.innerHTML=L.map(([n,l])=>`<option value="${l.id}">${esc(n)} +${l.dial}</option>`).join("");
+  let own=""; try{ own=localStorage.getItem("kc-land")||WAYS.here||(navigator.language||"").split("-")[1]||""; }catch(_){} own=own.toUpperCase(); s.value=kcCode.lands.some(l=>l.id===own)?own:"US";
+  const paint=()=>{ const l=kcCode.lands.find(x=>x.id===s.value); q(".g-flag",box).textContent=kcCode.flag(l.id); q(".g-dial",box).textContent="+"+l.dial; };
+  s.onchange=()=>{ paint(); f.focus(); };
+  /* a whole number (+36 20…) puts the country right by itself */
+  f.addEventListener("change",()=>{ if(!/^\s*(\+|00)/.test(f.value)) return; const t=kcCode.tel(s.value,f.value); if(t&&t.id){ s.value=t.land; f.value=t.rest; paint(); } });
+  paint(); if(ready) ready(); }
+const telOf=box=>{ if(!window.kcCode) return ""; const t=kcCode.tel(q("select",box).value,q("input",box).value); if(t&&t.id) try{ localStorage.setItem("kc-land",t.land); }catch(_){} return t&&t.id||""; };
 /* explicit: the person tapped Sign in, so show it even if they chose "Try without an account" before */
 function gate(explicit){
-  if(A&&A.session){ if(gateEl){ gateEl.remove(); gateEl=null; } return; }
+  if(A&&A.session){ dropGate(); return; }
   try{if(!explicit&&localStorage.getItem("kc-gate-skipped")==="1") return;}catch(_){}
-  if(gateEl) return;
-  gateEl=document.createElement("div"); gateEl.id="kcGate"; gateEl.setAttribute("role","dialog"); gateEl.setAttribute("aria-modal","true"); gateEl.setAttribute("aria-labelledby","gTitle");
-  gateEl.innerHTML=`<div class="g-pic" aria-hidden="true"></div><div class="g-main">
-    ${explicit?`<button type="button" class="g-x" id="gX" aria-label="${esc(tr("Close"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:""}
-    <div class="g-lang" data-kclangslot data-noi18n>${window.kcI18n&&kcI18n.button?kcI18n.button():""}</div>
+  if(gateEl){ if(explicit) gateEl.toLogin(); return; }
+  const G=gateEl=document.createElement("div"), el=s=>q(s,G); G.id="kcGate"; G.setAttribute("role","dialog"); G.setAttribute("aria-modal","true"); G.tabIndex=-1;
+  /* "Ask in any language." on one line, "Get the finished file." on the next: the first sentence and the rest, in every language */
+  const said=tr("Ask in any language. Get the finished file."), cut=/^(.+?[.。।!?۔։።។…])\s*(\S.*)$/.exec(said)||[0,said,""];
+  G.innerHTML=`<div class="g-sky" aria-hidden="true"></div>
+  <div class="g-top"><div class="g-lang" data-kclangslot data-noi18n>${window.kcI18n&&kcI18n.button?kcI18n.button():""}</div><div class="g-light" data-kclight></div></div>
+  <div class="g-home">
     <i class="g-brand" role="img" aria-label="KC"></i>
-    <h1 id="gTitle"></h1>
+    <h2 class="g-hero${/^[\u0000-\u024f\u1e00-\u1eff\u2000-\u206f\u0370-\u03ff\u0400-\u04ff]+$/.test(cut[1])?" g-it":""}" id="gHero"><em>${esc(cut[1])}</em> <b>${esc(cut[2])}</b></h2>
+    <div class="g-mid"><div class="g-word" aria-hidden="true"><span></span></div></div>
+    <div class="g-acts"><button type="button" id="gIn">${tr("Sign in")}</button><button type="button" id="gUp">${tr("Create account")}</button><button type="button" id="gSkip">${tr("Try without an account")}</button></div>
+    <p class="g-legal">${tr("Your messages go to an AI company so it can write the answer.")} <a href="terms.html" target="_blank" rel="noopener">${tr("Terms of Service")}</a> <a href="privacy.html" target="_blank" rel="noopener">${tr("Privacy Policy")}</a></p>
+  </div>
+  <section class="g-main"><div class="g-in2">
+    <div class="g-bar"><button type="button" id="gBack" aria-label="${esc(tr("Back"))}">${ico("back")}</button>${explicit?`<button type="button" id="gX" aria-label="${esc(tr("Close"))}">${ico("x")}</button>`:""}</div>
+    <h1 id="gTitle" tabindex="-1"></h1>
     <p class="g-sub" id="gSub"></p>
     <div class="g-google" id="gGoogle"></div>
     <div class="g-fast">
       <button type="button" class="g-apple" id="gApple" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.3-.1 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1-2.8-3.9zM13.9 5.1c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>${tr("Continue with Apple")}</button>
       <button type="button" id="gGit" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8a10.2 10.2 0 0 0-3.2 19.9c.5.1.7-.2.7-.5v-1.9c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 .9 1.6 2.4 1.1 3 .9.1-.7.3-1.1.6-1.4-2.3-.2-4.6-1.1-4.6-5a4 4 0 0 1 1-2.7 3.7 3.7 0 0 1 .1-2.7s.9-.3 2.8 1.1a9.7 9.7 0 0 1 5.2 0c1.9-1.4 2.8-1.1 2.8-1.1.5 1.4.2 2.4.1 2.7a4 4 0 0 1 1 2.7c0 3.9-2.3 4.8-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 12 1.8z"/></svg><span></span></button>
       <button type="button" id="gFinger" hidden>${FINGER}<span>${tr("Fingerprint or face")}</span></button>
-      <button type="button" id="gMail" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5"/></svg><span>${tr("Email me a code")}</span></button>
+      <button type="button" id="gMail" hidden></button>
     </div>
     <div class="g-or" id="gOr" hidden>${tr("or")}</div>
     <form id="gForm" onsubmit="return false" novalidate>
-      <div class="g-f"><label for="gEmail">${tr("Your email")}</label><input id="gEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" required></div>
-      <div class="g-f" id="gCodeF" hidden><label for="gCode" id="gCodeL">${tr("Recovery code")}</label><input id="gCode" autocomplete="off" autocapitalize="characters"></div>
+      <div class="g-kind" id="gKind" role="tablist" hidden><i aria-hidden="true"></i><button type="button" role="tab" data-kind="mail" id="gByMail">${tr("Email")}</button><button type="button" role="tab" data-kind="phone" id="gByPhone">${tr("Phone")}</button></div>
+      <div class="g-f" id="gEmailF"><label for="gEmail">${tr("Your email")}</label><input id="gEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" required></div>
+      <div class="g-f" id="gTelF" hidden><label for="gTel">${tr("Your phone number")}</label>${TEL("gTel")}</div>
+      <div class="g-f" id="gCodeF" hidden><label for="gOld">${tr("Recovery code")}</label><input id="gOld" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
       <div class="g-f" id="gPwF"><label for="gPw" id="gPwL"></label><div class="g-in"><input id="gPw" type="password" required><button type="button" class="g-eye" id="gEye" aria-controls="gPw">${tr("Show")}</button></div></div>
-      <div class="g-f" id="gTwoF" hidden><label for="gTwo">${tr("Code from your authenticator app")}</label><input id="gTwo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" dir="ltr"></div>
       <label class="g-tick" id="gNewsF" hidden><input type="checkbox" class="tog" id="gNews"><span>${tr("Send me news and offers about KC by email. I can stop this at any time.")}</span></label>
       <label class="g-tick" id="gShortF" hidden><input type="checkbox" class="tog" id="gShort"><span>${tr("Shared computer: sign me out when I close this tab. My chats stay in this browser.")}</span></label>
       <div class="g-err" id="gErr" role="alert"></div>
       <button class="g-btn" id="gGo" type="submit"></button>
-      <button type="button" class="g-link" id="gAgain" hidden>${tr("Send a new code")}</button>
+      <button type="button" class="g-link" id="gSms" hidden>${tr("Send it as a text message instead")}</button>
       <button type="button" class="g-link" id="gNoPw" hidden></button>
     </form>
-    <button type="button" id="gSkip">${tr("Try without an account")}</button>
-    <button type="button" class="g-link" id="gSwap"></button>
+    <div class="g-ways" id="gWays" hidden></div>
+    <div id="gSix" hidden></div>
+    <button type="button" class="g-link" id="gUseOld" hidden>${tr("Use my recovery code")}</button>
     <button type="button" class="g-link" id="gForgot" hidden>${tr("Forgot password?")}</button>
+    <button type="button" class="g-link" id="gSwap"></button>
     <div id="gRec" hidden><p class="g-sub">${tr("If you forget your password, this code lets you set a new one. It is shown only once. Write it down or screenshot it.")}</p>
       <div id="gRecCode"></div>
       <button type="button" class="g-btn" id="gRecOk">${tr("I've saved it")}</button></div>
-    <div class="g-priv"><p>${tr("Your messages go to an AI company so it can write the answer.")}</p>
-      <details><summary>${tr("What KC keeps about you")}</summary><p>${tr("KC keeps your email, name, country, language and plan so we can run your account and support you. Your password is stored only as a scrambled hash. Your chats are saved on your phone. Your messages go to an AI company so it can write the answer. You can delete your account any time in the menu, under Account.")} <a href="privacy.html" target="_blank" rel="noopener">${tr("Privacy Policy")}</a></p></details></div>
-  </div>`;
-  document.body.appendChild(gateEl);
-  let pc=false; try{ pc=!window.KCNative&&matchMedia("(hover:hover) and (pointer:fine)").matches; }catch(_){} /* shared computers are computers */
-  let mode="signup", goText="", finger=false; /* finger: this account gets the phone's own lock instead of a password */
-  const err=t=>{ q("#gErr",gateEl).textContent=t||""; };
-  const show=m=>{ mode=m; err("");
-    const T={signup:["Create your KC account","Free. No card needed.","Create account","Already have an account? Sign in","Make a password (8+ characters)"],
-      login:["Sign in to KC","Use the email and password you made for KC.","Sign in","New to KC? Create an account","Your password"],
-      reset:["Set a new password",WAYS.mail?"Type the code from the email, or the recovery code you saved, and a new password.":"Type your email, the recovery code you saved, and a new password.","Save new password","Back to sign in","New password (8+ characters)"],
-      code:["Sign in to KC",tr("We sent a code to {1}.",q("#gEmail",gateEl).value.trim())+" "+tr("Look in the spam folder too."),"Sign in","Back to sign in","Your password"]}[m];
-    q("#gTitle",gateEl).textContent=tr(T[0]); q("#gSub",gateEl).innerHTML=(m==="signup"?`<span>${esc(tr("Ask in any language. Get the finished file."))}</span> `:"")+`<span>${esc(tr(T[1]))}</span>`; goText=tr(T[2]); q("#gGo",gateEl).textContent=goText; q("#gSwap",gateEl).textContent=tr(T[3]);
-    q("#gPwL",gateEl).textContent=tr(T[4]); q("#gPw",gateEl).autocomplete=m==="login"?"current-password":"new-password";
-    const code=q("#gCode",gateEl), six=m==="code"; q("#gCodeF",gateEl).hidden=m!=="reset"&&!six; q("#gCodeL",gateEl).textContent=tr(six?"6-digit code":m==="reset"&&WAYS.mail?"Code from the email, or recovery code":"Recovery code"); code.value=""; code.inputMode=six?"numeric":"text"; code.autocomplete=six||WAYS.mail?"one-time-code":"off"; code.maxLength=six?7:40;
-    q("#gAgain",gateEl).hidden=!six&&!(m==="reset"&&WAYS.mail); q("#gAgain",gateEl).textContent=tr(six?"Send a new code":"Email me a code"); q("#gNewsF",gateEl).hidden=m!=="signup"; q("#gShortF",gateEl).hidden=m==="signup"||m==="reset"||!pc;
-    q("#gTwoF",gateEl).hidden=true; q("#gTwo",gateEl).value=""; q("#gForgot",gateEl).hidden=m!=="login"; lockWay(m==="signup"&&finger); };
+    <div class="g-priv" id="gPriv"><details><summary>${tr("What KC keeps about you")}</summary><p>${tr("KC keeps your email, name, country, language and plan so we can run your account and support you. Your password is stored only as a scrambled hash. Your chats are saved on your phone. Your messages go to an AI company so it can write the answer. You can delete your account any time in the menu, under Account.")} <a href="privacy.html" target="_blank" rel="noopener">${tr("Privacy Policy")}</a></p></details></div>
+  </div></section>`;
+  document.body.appendChild(G);
+  let pc=false, wide=false; try{ pc=!window.KCNative&&matchMedia("(hover:hover) and (pointer:fine)").matches; wide=matchMedia("(min-width:760px)").matches; }catch(_){} /* shared computers are computers */
+  /* mode: which page of the sheet. kind: email or phone. why: what a code is for, signing in or a new password. got: a code that was already found right. */
+  let mode="signup", kind="mail", why="in", got="", goText="", finger=false, trail=[], box=null, sky=null;
+  const err=t=>{ el("#gErr").textContent=t||""; }, hide=(s,on)=>{ el(s).hidden=!!on; };
+  const TITLE={signup:["Create your KC account","Create account","Already have an account? Sign in","Make a password (8+ characters)"], login:["Sign in to KC","Sign in","New to KC? Create an account","Your password"],
+    ask:["Where should we send your code?","","Back to sign in",""], who:["Get a code","Send the code","Back to sign in",""], code:["","","Back to sign in",""], two:["","","Back to sign in",""], reset:["Set a new password","Save new password","Back to sign in","New password (8+ characters)"]};
+  const show=(m,back)=>{ if(!back&&m!==mode&&G.dataset.step==="sheet") trail.push(mode); mode=m; err(""); const T=TITLE[m], id=m==="signup"||m==="login"||m==="who"||m==="reset"&&!got, six=m==="code"||m==="two"; if(box){ box.end(); box=null; el("#gSix").innerHTML=""; }
+    el("#gTitle").textContent=T[0]?tr(T[0]):""; goText=T[1]?tr(T[1]):""; el("#gGo").textContent=goText; el("#gSwap").textContent=tr(T[2]); el("#gPwL").textContent=T[3]?tr(T[3]):"";
+    el("#gSub").textContent=m==="signup"?tr("Free. No card needed."):m==="login"&&kind==="mail"?tr("Use the email and password you made for KC."):m==="reset"&&!got?tr("Type your email or phone, the recovery code you saved, and a new password."):m==="who"&&kind==="phone"?(WAYS.telegram?tr("The code comes in Telegram and costs nothing."):tr("We text you a 6-digit code.")):m==="who"?tr("We email you a 6-digit code."):"";
+    el("#gPw").autocomplete=m==="login"?"current-password":"new-password"; hide("#gTitle",six); hide("#gForm",six||m==="ask"); hide("#gWays",m!=="ask"); hide("#gSix",!six); hide("#gCodeF",m!=="reset"||!!got); hide("#gNewsF",m!=="signup"||kind==="phone"); hide("#gShortF",m!=="login"||!pc);
+    hide("#gForgot",m!=="login"); hide("#gUseOld",!(m==="ask"||m==="who"&&why==="forgot")); hide("#gSwap",m==="ask"||m==="who"||six); hide("#gPriv",m!=="signup"&&m!=="login"); hide("#gGoogle",m!=="signup"&&m!=="login"); el("#gBack").style.visibility=explicit&&!trail.length?"hidden":"";
+    which(kind,!id); lockWay(m==="signup"&&finger); el(".g-main").scrollTop=0; };
+  /* email or phone. The chosen word's light stretches over to the other one and pulls its tail after it. */
+  const which=(k,gone)=>{ const was=kind; kind=k; const phone=k==="phone"; hide("#gKind",gone||!WAYS.phone||mode==="who"&&!(why==="in"&&WAYS.mail&&byPhone())); hide("#gEmailF",gone||phone); hide("#gTelF",gone||!phone);
+    G.querySelectorAll("[data-kind]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.kind===k))); const i=el("#gKind i"), rtl=document.documentElement.dir==="rtl", right=phone!==rtl, at=(l,r)=>`inset(0 ${r}% 0 ${l}% round 99px)`, end=right?at(50,0):at(0,50); i.style.webkitClipPath=i.style.clipPath=end;
+    if(was!==k&&!gone&&!calm()&&i.animate) i.animate([{clipPath:right?at(0,50):at(50,0)},{clipPath:right?at(12,0):at(0,12),offset:.42},{clipPath:right?at(54,0):at(0,54),offset:.74},{clipPath:end}],{duration:420,easing:"cubic-bezier(.3,.7,.3,1)"});
+    hide("#gSms",!(mode==="who"&&phone&&WAYS.telegram&&(WAYS.sms||[]).length));
+    if(phone) telField(el("#gTelF")).catch(()=>err(tr("Couldn't load a helper (are you offline?)"))); };
   /* signing up: a password, or this phone's fingerprint, face or PIN */
-  const lockWay=on=>{ finger=on; q("#gPwF",gateEl).hidden=on||mode==="code"; q("#gMail",gateEl).hidden=!WAYS.mail||mode==="reset"||mode==="code"; const b=q("#gNoPw",gateEl); b.hidden=mode!=="signup"||!PASS.ok; b.innerHTML=on?esc(tr("Use a password instead")):FINGER+"<span>"+esc(tr("No password: use my fingerprint or face"))+"</span>"; q("#gGo",gateEl).innerHTML=(on?FINGER:"")+"<span>"+esc(goText)+"</span>"; q("#gFinger",gateEl).hidden=mode!=="login"||!PASS.ok; orLine(); };
-  PASS.ready.then(()=>{ if(gateEl) lockWay(finger); });
-  q("#gNoPw",gateEl).onclick=()=>{ err(""); lockWay(!finger); };
-  q("#gFinger",gateEl).onclick=async()=>{ err(""); try{ done(await PASS.enter()); }catch(e){ err(e.message); } };
-  const eye=on=>{ q("#gPw",gateEl).type=on?"text":"password"; q("#gEye",gateEl).textContent=tr(on?"Hide":"Show"); };
-  q("#gEye",gateEl).onclick=()=>eye(q("#gPw",gateEl).type==="password");
-  q("#gSwap",gateEl).onclick=()=>show(mode==="signup"?"login":mode==="login"?"signup":"login");
-  q("#gForgot",gateEl).onclick=()=>show("reset");
-  gateEl.redraw=()=>lockWay(finger);
-  const good=()=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q("#gEmail",gateEl).value.trim());
-  const post=async(b,to)=>{ err(""); if(!good()){ err(tr("Type your email first.")); q("#gEmail",gateEl).focus(); return; } b.disabled=true;
-    try{ await call("sendCode",{email:q("#gEmail",gateEl).value.trim()}); if(!gateEl) return; if(to) show(to); else say(tr("We sent a code to {1}.",q("#gEmail",gateEl).value.trim())); q("#gCode",gateEl).focus(); }catch(e){ err(e.message); } b.disabled=false; };
-  q("#gMail",gateEl).onclick=()=>post(q("#gMail",gateEl),"code"); q("#gAgain",gateEl).onclick=()=>post(q("#gAgain",gateEl));
-  q("#gSkip",gateEl).onclick=()=>{ skipGate(); if(!q("#cookieBanner:not(.hidden)")) say(tr("Using KC without an account. Sign in any time in the menu.")); }; /* on a first visit the privacy note is there already: two notes would cover the screen */
-  const x=q("#gX",gateEl); if(x) x.onclick=skipGate;
-  q("#gForm",gateEl).addEventListener("submit",async()=>{
-    const email=q("#gEmail",gateEl).value.trim(), pw=q("#gPw",gateEl).value; err("");
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err(tr("Type a valid email."));
-    const own=mode==="signup"&&finger;
-    if(mode==="code"&&!/^\s*\d{3}\s?\d{3}\s*$/.test(q("#gCode",gateEl).value)) return err(tr("Type the 6 digits from the email."));
-    if(!own&&mode!=="code"&&pw.length<(mode==="login"?1:8)) return err(tr("Use at least 8 characters for your password."));
-    const go=q("#gGo",gateEl);
-    try{ go.disabled=true;
-      const base=Object.assign({email:email,password:own?PASS.word():pw},context());
-      const key=own?await PASS.make(email):null; /* the phone first: pressing Cancel there leaves nothing behind */
-      const j=mode==="signup"?await call("signup",base)
-        :mode==="login"?await call("login",Object.assign(base,{code2:q("#gTwo",gateEl).value})):mode==="code"?await call("verifyCode",Object.assign(context(),{email:email,code:q("#gCode",gateEl).value,code2:q("#gTwo",gateEl).value})):await call("resetPassword",Object.assign(base,{code:q("#gCode",gateEl).value,code2:q("#gTwo",gateEl).value}));
-      if(key){ await call("passAdd",Object.assign({session:j.session},key)); PASS.here(true); }
-      q("#gPw",gateEl).value=""; eye(false);
-      if(j.recovery){ q("#gTitle",gateEl).textContent=tr("Save your recovery code"); q("#gSub",gateEl).hidden=q("#gSkip",gateEl).hidden=q("#gForm",gateEl).hidden=q("#gSwap",gateEl).hidden=q("#gForgot",gateEl).hidden=q(".g-fast",gateEl).hidden=q("#gGoogle",gateEl).hidden=q("#gOr",gateEl).hidden=true; j.short=asked().short; q("#gRecCode",gateEl).textContent=j.recovery; q("#gRec",gateEl).hidden=false; q("#gRecOk",gateEl).onclick=()=>done(j); }
-      else done(j);
-    }catch(e){ const two=q("#gTwoF",gateEl), first=e.need==="code2"&&two.hidden; if(first) two.hidden=false; else err(e.message);
-      if(!two.hidden){ const f=q("#gTwo",gateEl); f.value=""; f.focus(); two.scrollIntoView({block:"nearest"}); } }
-    finally{ if(go) go.disabled=false; }
-  });
-  show(explicit?"login":"signup");
-  try{ if(matchMedia("(hover:hover) and (pointer:fine)").matches) q("#gEmail",gateEl).focus({preventScroll:true}); }catch(_){} /* a computer can type at once; a phone would throw its keyboard up */
+  const lockWay=on=>{ const m=mode, fast=m==="signup"||m==="login"; finger=on; hide("#gPwF",on||m==="who"); const can=fast&&(kind==="phone"?byPhone():WAYS.mail), mail=el("#gMail"); mail.hidden=!can; mail.innerHTML=ico(kind==="phone"?"phone":"mail")+`<span>${esc(tr(kind==="phone"?"Send me a code":"Email me a code"))}</span>`;
+    const b=el("#gNoPw"); b.hidden=m!=="signup"||!PASS.ok; b.innerHTML=on?esc(tr("Use a password instead")):FINGER+"<span>"+esc(tr("No password: use my fingerprint or face"))+"</span>"; el("#gGo").innerHTML=(on?FINGER:"")+"<span>"+esc(goText)+"</span>"; hide("#gFinger",m!=="login"||!PASS.ok);
+    el("#gGit").hidden=!WAYS.github||!fast; if(CFG.appleId&&G.apple) hide("#gApple",!fast); orLine(); };
+  G.redraw=()=>{ which(kind,el("#gEmailF").hidden&&el("#gTelF").hidden); lockWay(finger); };
+  PASS.ready.then(()=>{ if(gateEl===G) lockWay(finger); });
+  /* what the person signs in with: their email, or their number as +36… */
+  const mailOk=()=>{ const v=el("#gEmail").value.trim(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?v:""; }, me=()=>kind==="phone"?telOf(el("#gTelF")):mailOk(), field=()=>el(kind==="phone"?"#gTel":"#gEmail");
+  const noId=()=>{ err(tr(kind==="phone"?"Type your phone number.":field().value.trim()?"Type a valid email.":"Type your email first.")); field().focus(); };
+  el("#gKind").onclick=e=>{ const b=e.target.closest("[data-kind]"); if(!b||b.dataset.kind===kind) return; err(""); kind==="mail"?which("phone"):which("mail"); show(mode,true); };
+  el("#gKind").onkeydown=e=>{ if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return; e.preventDefault(); const b=el(kind==="mail"?"#gByPhone":"#gByMail"); b.click(); b.focus(); };
+  el("#gNoPw").onclick=()=>{ err(""); lockWay(!finger); };
+  el("#gFinger").onclick=async()=>{ err(""); try{ done(await PASS.enter()); }catch(e){ err(e.message); } };
+  const eye=on=>{ el("#gPw").type=on?"text":"password"; el("#gEye").textContent=tr(on?"Hide":"Show"); };
+  el("#gEye").onclick=()=>eye(el("#gPw").type==="password");
+  el("#gSwap").onclick=()=>{ got=""; trail=trail.slice(0,mode==="signup"||mode==="login"?trail.length:0); show(mode==="signup"?"login":mode==="login"?"signup":"login",true); };
+  /* forgot: phone or email, whichever KC can send to. Without either, the recovery code the person saved. */
+  el("#gForgot").onclick=()=>{ why="forgot"; got=""; const ways=[byPhone()&&"phone",WAYS.mail&&"mail"].filter(Boolean); if(!ways.length) return show("reset"); if(ways.length===1){ kind=ways[0]; return show("who"); }
+    el("#gWays").innerHTML=ways.map(w=>`<button type="button" data-way="${w}"><i aria-hidden="true">${ico(w)}</i><span><b>${tr(w==="phone"?"Phone":"Email")}</b><small>${tr(w==="phone"?(WAYS.telegram?"The code comes in Telegram and costs nothing.":"We text you a 6-digit code."):"We email you a 6-digit code.")}</small></span>${ico("next")}</button>`).join(""); show("ask"); el("#gTitle").focus({preventScroll:true}); };
+  el("#gWays").onclick=e=>{ const b=e.target.closest("[data-way]"); if(!b) return; kind=b.dataset.way; show("who"); field().focus(); };
+  el("#gUseOld").onclick=()=>{ got=""; show("reset"); };
+  const send=async(b,sms)=>{ err(""); const id=me(); if(!id) return noId(); b.disabled=true; try{ const r=await call("sendCode",{email:id,by:sms?"sms":undefined}); if(gateEl!==G) return; const p={id,kind,why,sms:!!sms,by:r.by||(kind==="phone"?"sms":"mail"),open:r.open||"",at:Date.now(),short:!!asked().short}; PEND.set(p); await six(p); }catch(e){ err(e.message); } b.disabled=false; };
+  el("#gMail").onclick=()=>{ why="in"; got=""; if(me()) return send(el("#gMail")); show("who"); field().focus(); };
+  el("#gSms").onclick=()=>{ const id=me(); if(id&&!smsTo(id)) return err(tr("KC can't send codes to this country yet. Please sign in another way.")); send(el("#gSms"),true); };
+  /* the six digits: kc-code.js draws them, the server says right or wrong */
+  const put=(k,h)=>esc(tr(k)).replace("{1}",h);
+  const six=async p=>{ await codeFile(); if(gateEl!==G) return; why=p.why; show("code"); const phone=p.kind==="phone", tg=p.by==="telegram", big=`<b dir="ltr">${esc(p.id)}</b>`, used=c=>({email:p.id,code:c});
+    box=kcCode(el("#gSix"),{id:"gCode",againId:"gAgain",icon:phone?"phone":"mail",title:tr(tg?"Get your code in Telegram":phone?"Check your phone":"Check your email"),to:tg?put("Telegram shows us that {1} is really yours.",big):put("We sent a code to {1}.",big)+(phone?"":" "+esc(tr("Look in the spam folder too."))),open:p.open,sms:p.by==="sms",wait:tg?0:Math.max(0,60-(Date.now()-p.at)/1e3),good:why==="forgot"?undefined:tr("You're in"),
+      check:async c=>{ if(why==="forgot"){ await call("checkCode",used(c)); return {code:c}; } try{ return await call("verifyCode",Object.assign(context(),used(c))); }catch(e){ if(e.need!=="code2") throw e; return {ask2:x=>call("verifyCode",Object.assign(context(),used(c),{code2:x}))}; } },
+      again:async()=>{ const r=await call("sendCode",{email:p.id,by:p.sms?"sms":undefined,again:Date.now()}); PEND.set(Object.assign(p,{at:Date.now(),open:r.open||""})); return r; },
+      done:r=>{ if(gateEl!==G) return; PEND.set(null); if(r.ask2) return two(r.ask2); if(why==="forgot"){ got=r.code; fixed=p.id; show("reset"); el("#gSub").textContent=p.id; el("#gPw").focus(); return; } finish(r); }}); };
+  let fixed=""; /* the email or number the code belongs to */
+  /* two-step sign-in: the same six digits, this time from the authenticator app */
+  const two=async go=>{ await codeFile(); if(gateEl!==G) return; show("two"); box=kcCode(el("#gSix"),{id:"gTwo",icon:"app",title:tr("Two-step sign-in"),to:esc(tr("Type the 6 digits your authenticator app shows now.")),good:tr("You're in"),check:async c=>{ try{ return await go(c); }catch(e){ return {error:e.message,miss:true}; } },done:finish}); };
+  const finish=j=>{ if(gateEl!==G) return; PEND.set(null); el("#gPw").value=""; eye(false); if(!j.recovery) return done(j);
+    if(box){ box.end(); box=null; } j.short=asked().short; el("#gTitle").textContent=tr("Save your recovery code"); hide("#gTitle",false); ["#gSub","#gForm","#gSix","#gWays","#gSwap","#gForgot","#gUseOld","#gGoogle","#gOr","#gPriv",".g-fast"].forEach(s=>hide(s,true)); el("#gBack").style.visibility="hidden"; el("#gRecCode").textContent=j.recovery; hide("#gRec",false); el("#gRecOk").onclick=()=>done(j); el(".g-main").scrollTop=0; el("#gTitle").focus({preventScroll:true}); };
+  el("#gForm").addEventListener("submit",async()=>{ const go=el("#gGo"); if(mode==="who") return send(go); err(""); const id=mode==="reset"&&got?fixed:me(), pw=el("#gPw").value, own=mode==="signup"&&finger; if(!id) return noId();
+    if(mode==="reset"&&!got&&!el("#gOld").value.trim()){ err(tr("Type the recovery code you saved.")); return el("#gOld").focus(); }
+    if(!own&&pw.length<(mode==="login"?1:8)) return err(tr("Use at least 8 characters for your password."));
+    go.disabled=true; let key=null, base; const what=mode==="signup"||mode==="login"?mode:"resetPassword", old=what==="resetPassword"?{code:got||el("#gOld").value}:{}, ask=x=>call(what,Object.assign({},base,old,x?{code2:x}:{})); /* the page may have moved on to the two-step code when this is asked again */
+    try{ base=Object.assign({email:id,password:own?PASS.word():pw},context()); key=own?await PASS.make(id):null; /* the phone first: pressing Cancel there leaves nothing behind */
+      const j=await ask(); if(key){ await call("passAdd",Object.assign({session:j.session},key)); PASS.here(true); } got=""; finish(j); }
+    catch(e){ if(e.need==="code2") two(ask).catch(x=>err(x.message)); else err(e.message); }
+    go.disabled=false; });
+  /* ---------- the home page and the sheet that grows out of the button ---------- */
+  const grow=(b,open)=>{ if(calm()||!b||!G.animate) return; const m=el(".g-main"), R=G.getBoundingClientRect(), a=b.getBoundingClientRect(), z=m.getBoundingClientRect(), look=getComputedStyle(b), ghost=document.createElement("div"); if(!a.width||!z.width) return; ghost.className="g-ghost"; G.append(ghost);
+    const cut=(r,c)=>`inset(${r.top-R.top}px ${R.right-r.right}px ${R.bottom-r.bottom}px ${r.left-R.left}px round ${c})`, small={clipPath:cut(a,"26px 26px 26px 26px"),backgroundColor:look.backgroundColor}, large={clipPath:cut(z,wide?"28px 28px 28px 28px":"28px 28px 0px 0px"),backgroundColor:getComputedStyle(G).getPropertyValue("--sheet").trim()};
+    const t=open?460:340, e="cubic-bezier(.22,1,.36,1)", mid=getComputedStyle(G).getPropertyValue("--mid").trim(), r=ghost.animate([small,large][open?"slice":"reverse"](),{duration:t,easing:e,fill:"forwards"}); /* through a warm colour, not through grey */ ghost.animate(open?[{backgroundColor:small.backgroundColor},{backgroundColor:mid,offset:.16},{backgroundColor:large.backgroundColor,offset:.6},{backgroundColor:large.backgroundColor}]:[{backgroundColor:large.backgroundColor},{backgroundColor:mid,offset:.5},{backgroundColor:small.backgroundColor}],{duration:t}); r.onfinish=r.oncancel=()=>ghost.remove();
+    if(open) m.animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:t}); };
+  const sheet=(m,b)=>{ trail=[]; show(m,true); G.dataset.step="sheet"; label(); grow(b,true); if(sky) sky.quiet(!wide); el("#gBack").focus({preventScroll:true}); if(pc) field().focus({preventScroll:true}); codeFile().catch(()=>{}); }; /* a computer can type at once; a phone would throw its keyboard up */
+  const home=()=>{ const b=el(mode==="login"?"#gIn":"#gUp"); if(document.activeElement&&G.contains(document.activeElement)) document.activeElement.blur(); grow(b,false); G.dataset.step="home"; label(); if(sky) sky.quiet(false); b.focus({preventScroll:true}); };
+  const label=()=>G.setAttribute("aria-labelledby",G.dataset.step==="sheet"?"gTitle":"gHero");
+  const back=()=>{ PEND.set(null); if(trail.length) return show(trail.pop(),true); if(explicit) return; home(); };
+  el("#gBack").onclick=back; el("#gIn").onclick=()=>sheet("login",el("#gIn")); el("#gUp").onclick=()=>sheet("signup",el("#gUp"));
+  G.addEventListener("keydown",e=>{ if(e.key!=="Escape"||e.defaultPrevented) return; if(G.dataset.step==="sheet"&&(trail.length||!explicit)) back(); else if(explicit) skipGate(); });
+  el("#gSkip").onclick=()=>{ skipGate(); if(!q("#cookieBanner:not(.hidden)")) say(tr("Using KC without an account. Sign in any time in the menu.")); }; /* on a first visit the privacy note is there already: two notes would cover the screen */
+  const x=el("#gX"); if(x) x.onclick=skipGate;
+  /* what KC makes, one word after the other in the bubble in the middle */
+  const WORDS=["Website","Logo","Image","Code","Video","Files","Chat"]; let wn=0; const word=el(".g-word span"); word.textContent=tr(WORDS[0]);
+  const turn=setInterval(()=>{ if(document.hidden||G.dataset.step==="sheet"||calm()) return; const next=()=>{ word.textContent=tr(WORDS[wn=(wn+1)%WORDS.length]); }; if(!word.animate) return next(); word.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-8px)"}],{duration:180,easing:"ease-in"}).onfinish=()=>{ next(); word.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:260,easing:"cubic-bezier(.22,1,.36,1)"}); }; },1900);
+  /* the first time on a phone the screen opens with a pull: drag the white button up and the picture gets sharp. A tap does the same, and after three seconds it opens by itself. */
+  let lift=null, seen=true; try{ seen=!!localStorage.getItem("kc-lifted"); }catch(_){}
+  const intro=!explicit&&!seen&&!wide&&!calm()&&!PEND.get();
+  const rise=()=>{ if(!lift) return; clearTimeout(lift.t); lift.b.remove(); lift.k.remove(); lift=null; try{ localStorage.setItem("kc-lifted","1"); }catch(_){} G.removeAttribute("data-intro"); G.removeAttribute("data-pull"); G.setAttribute("data-rise",""); G.style.removeProperty("--p"); if(sky) sky.open(); };
+  if(intro){ G.setAttribute("data-intro",""); const b=document.createElement("button"), k=document.createElement("i"); b.type="button"; b.className="g-lift"; b.id="gLift"; b.innerHTML=`<i aria-hidden="true">${ico("up")}</i><span>${tr("Swipe up to get started")}</span>`; k.className="g-knob"; G.append(b,k); lift={b,k,t:setTimeout(rise,3000)};
+    let y0=0, on=false, moved=0; b.onpointerdown=e=>{ on=true; y0=e.clientY; moved=0; clearTimeout(lift.t); try{ b.setPointerCapture(e.pointerId); }catch(_){} };
+    b.onpointermove=e=>{ if(!on||!lift) return; moved=Math.max(0,y0-e.clientY); const p=Math.min(1,moved/(innerHeight*.42)); G.toggleAttribute("data-pull",moved>4); G.style.setProperty("--p",p.toFixed(3)); k.style.opacity=moved>4?1:0; k.style.transform=`translate(${e.clientX-innerWidth/2}px,${e.clientY}px)`; };
+    const up=()=>{ if(!on||!lift) return; on=false; if(moved>innerHeight*.12) return rise(); if(moved>4){ G.style.setProperty("--p","0"); k.style.opacity=0; G.removeAttribute("data-pull"); lift.t=setTimeout(rise,3000); } }; b.onpointerup=up; b.onpointercancel=up; b.onclick=()=>{ if(moved<=4) rise(); }; }
+  const see=new MutationObserver(()=>{ if(sky) sky.light(document.documentElement.hasAttribute("data-light")); }); see.observe(document.documentElement,{attributes:true,attributeFilter:["data-light"]});
+  /* the sheet stays above the phone's keyboard */
+  const vv=window.visualViewport, kb=()=>{ const h=Math.max(0,innerHeight-vv.height-vv.offsetTop); G.style.setProperty("--kb",(h>80?h:0)+"px"); }; if(vv){ vv.addEventListener("resize",kb); vv.addEventListener("scroll",kb); }
+  G.toLogin=()=>{ rise(); if(G.dataset.step!=="sheet") sheet("login"); };
+  G.end=()=>{ clearInterval(turn); see.disconnect(); if(lift) clearTimeout(lift.t); if(vv){ vv.removeEventListener("resize",kb); vv.removeEventListener("scroll",kb); } if(box) box.end(); if(sky) sky.end(); };
+  loaded(()=>loadScript("kc-sky.js?v=1").then(()=>{ if(gateEl!==G) return; sky=kcSky(el(".g-sky"),{intro:!!lift,light:document.documentElement.hasAttribute("data-light"),keep:()=>[".g-hero",".g-brand",".g-acts",".g-legal"].map(s=>el(s).getBoundingClientRect()).filter(r=>r.width),centre:()=>{ const w=el(".g-word").getBoundingClientRect(); return w.width?{x:w.left+w.width/2,y:w.top+w.height/2,r:w.width/2}:null; }}); if(G.dataset.step==="sheet") sky.quiet(!wide); }).catch(()=>{})); /* the screen is whole without it */
+  G.dataset.step="home"; label(); const p=PEND.get(); if(explicit||p){ sheet(p&&p.why!=="forgot"||explicit||p?"login":"signup"); }
+  if(p) loaded(()=>{ if(gateEl!==G) return; kind=p.kind; el("#gShort").checked=!!p.short; if(kind==="phone") telField(el("#gTelF")).then(()=>{ el("#gTel").value=p.id; el("#gTel").dispatchEvent(new Event("change")); }).catch(()=>{}); else el("#gEmail").value=p.id; six(p).catch(()=>{}); });
+  if(!explicit&&!p&&pc) G.focus({preventScroll:true});
   socialButtons();
 }
 /* "or" stands between the quick ways in and the email form, and only when there is a quick way */
@@ -299,8 +427,8 @@ const PASS=(()=>{
 /* Which buttons the owner has switched on. The last answer is kept, so the buttons are there at once the next time. */
 const WAYS=(()=>{ let v={}; try{ v=JSON.parse(localStorage.getItem("kc-logins")||"{}")||{}; }catch(_){} return v; })();
 let askedWays=false;
-function askWays(){ if(askedWays) return; askedWays=true;
-  fetch(CFG.url+"/").then(r=>r.json()).then(j=>{ if(!j.logins) return; const was=JSON.stringify(WAYS), now=JSON.stringify(j.logins); if(was===now) return; Object.assign(WAYS,j.logins); try{ localStorage.setItem("kc-logins",now); }catch(_){} if(gateEl) socialButtons(); }).catch(()=>{ askedWays=false; }); }
+function askWays(){ if(askedWays) return Promise.resolve(); askedWays=true;
+  return fetch(CFG.url+"/").then(r=>r.json()).then(j=>{ if(!j.logins) return; const was=JSON.stringify(WAYS), now=JSON.stringify(j.logins); if(was===now) return; Object.assign(WAYS,j.logins); try{ localStorage.setItem("kc-logins",now); }catch(_){} if(gateEl) socialButtons(); }).catch(()=>{ askedWays=false; }); }
 /* GitHub: the person goes there and comes back with a one-time ticket. "mine" stays in this browser, so the ticket is worth nothing in another. */
 async function toGitHub(){
   const mine=PASS.word(), h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mine:"+mine)))].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,32);
@@ -347,7 +475,7 @@ function done(j){
   const short=j.short||asked().short; A={session:j.session,email:j.email,name:j.name||"",owner:!!j.owner,ping:Date.now()}; if(short) A.short=true;
   try{ localStorage.removeItem("kc-gate-skipped"); localStorage.setItem("kc-welcomed","1"); }catch(_){}
   const w=document.getElementById("welcome"); if(w) w.classList.remove("show"); /* a new account goes straight into KC */
-  save(A); gate(); nav(); say(j.nopw?tr("Your email is confirmed. The password from before was removed for your safety. Set a new one in Account."):tr("Signed in as {1}",j.email));
+  save(A); gate(); nav(); say(j.nopw?tr(A.email[0]==="+"?"Your number is confirmed. The password from before was removed for your safety. Set a new one in Account.":"Your email is confirmed. The password from before was removed for your safety. Set a new one in Account."):tr("Signed in as {1}",j.email));
   if(wantOwner){ const w=wantOwner; wantOwner=""; openOwner(w); }
 }
 
@@ -369,12 +497,12 @@ function openAccount(){
   if(!A||!A.session){ gate(true); return; }
   const s=sheetEl("kcAccount",tr("Account"));
   const plan=window.kcPlan&&!window.KCNative, pro=plan&&kcPlan.pro()&&!kcPlan.inTrial();
-  q(".bd",s).innerHTML=`<div class="kd-scene kd-w-blue"><div class="kc-who"><b data-noi18n>${esc(A.name||A.email.split("@")[0])}</b><span data-noi18n>${esc(A.email)}</span></div>${window.kcDesign?kcDesign.pic("logo"):""}</div>
+  q(".bd",s).innerHTML=`<div class="kd-scene kd-w-blue"><div class="kc-who"><b data-noi18n dir="auto">${esc(A.name||A.email.split("@")[0])}</b>${A.name||A.email[0]!=="+"?`<span data-noi18n>${esc(A.email)}</span>`:""}</div>${window.kcDesign?kcDesign.pic("logo"):""}</div>
     <div class="row">${plan?`<button class="btn ${pro?"ghost":""}" data-a="plans"${boss()?" data-noi18n":""}>${boss()?"Your plan: no limits":pro?tr("You have KC Pro"):tr("Get KC Pro")}</button>`:""}<button class="btn ghost" data-a="pw">${tr("Change password")}</button><button class="btn ghost" data-a="out">${tr("Sign out")}</button></div>
     <form class="kc-pw" hidden><label>${tr("Your current password")}<input class="field" name="old" type="password" autocomplete="current-password"></label><label>${tr("New password (8+ characters)")}<input class="field" name="nw" type="password" autocomplete="new-password"></label><p class="kc-pwerr" role="alert"></p><div class="row"><button type="submit" class="btn">${tr("Save new password")}</button><button type="button" class="btn ghost" data-a="pwno">${tr("Cancel")}</button></div></form>
-    <div id="kcKeys"></div><div id="kcTwo"></div><div id="kcDevs"></div><div id="kcNews"></div>
+    <div id="kcKeys"></div><div id="kcTel"></div><div id="kcTwo"></div><div id="kcDevs"></div><div id="kcNews"></div>
     <div class="kc-keys"><b>${tr("Delete my account")}</b><p>${tr("Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.")}</p><div class="kc-del"><button type="button" class="btn danger" data-a="del">${tr("Delete my account")}</button></div></div>`;
-  passRows(q("#kcKeys",s)); twoRows(q("#kcTwo",s)); devRows(q("#kcDevs",s)); newsRow(q("#kcNews",s));
+  askedWays=false; const ways=askWays(); passRows(q("#kcKeys",s)); twoRows(q("#kcTwo",s)); devRows(q("#kcDevs",s),ways); newsRow(q("#kcNews",s));
   if(A.owner){ const own=document.createElement("div"), b=document.createElement("button"); own.className="row"; own.id="ownerRow"; own.setAttribute("data-noi18n",""); b.type="button"; b.className="btn"; b.textContent="Open the owner panel";
     b.onclick=()=>{ s.classList.remove("show"); openOwner(); }; own.append(b); q(".kd-scene",s).after(own); }
   const f=q(".kc-pw",s), bad=t=>{ q(".kc-pwerr",f).textContent=t; };
@@ -400,8 +528,8 @@ async function passRows(box){
   draw([]); await list();
 }
 /* Account: where this account is signed in, and whether the email is confirmed */
-async function devRows(box){
-  let sure=false; const list=async()=>{ let j; try{ j=await call("devices",{session:A.session}); }catch(_){ return; } if(!box.isConnected||!j.rows) return; draw(j); }; /* an older server: nothing to show */
+async function devRows(box,ways){
+  let sure=false; const list=async()=>{ let j; try{ j=await call("devices",{session:A.session}); await ways; }catch(_){ return; } if(!box.isConnected||!j.rows) return; draw(j); telRow(q("#kcTel"),j.phone,list); }; /* an older server: nothing to show */
   const land=c=>{ try{ return c?new Intl.DisplayNames([document.documentElement.lang||"en"],{type:"region"}).of(c):""; }catch(_){ return c||""; } }, day=t=>new Date(t).toLocaleDateString(document.documentElement.lang||undefined,{day:"numeric",month:"long"});
   const draw=j=>{ const others=j.rows.filter(r=>r.id!==j.here);
     box.innerHTML=`<div class="kc-keys"><b>${tr("Where you are signed in")}</b><p>${tr("Something you don't know? Sign it out and change your password.")}</p>${j.rows.map(r=>`<div class="kc-key" data-d="${esc(r.id)}"><span><span data-noi18n>${esc(r.name||"KC")}</span><small>${r.id===j.here?tr("This device"):tr("Last here on {1}",day(r.last))}${r.country?", "+esc(land(r.country)):""}</small></span>${r.id===j.here?"":`<button type="button" class="btn ghost" style="margin-inline-start:auto">${tr("Sign out")}</button>`}</div>`).join("")}
@@ -411,11 +539,20 @@ async function devRows(box){
     const on=(s,f)=>{ const b=q(s,box); if(b) b.onclick=()=>f(b); };
     on("[data-ask]",()=>{ sure=true; draw(j); }); on("[data-no]",()=>{ sure=false; draw(j); });
     on("[data-all]",async b=>{ b.disabled=true; try{ const r=await call("devices",{session:A.session,all:true,dev:device(),short:!!A.short}); A.session=r.session; save(A); sure=false; say(tr("Signed out everywhere else.")); }catch(e){ say(e.message); } await list(); });
-    on("[data-prove]",async b=>{ b.disabled=true; try{ await call("sendCode",{email:A.email}); }catch(e){ say(e.message); b.disabled=false; return; } if(!box.isConnected) return;
-      const w=q(".kc-prove",box); w.innerHTML=`<p style="margin-top:14px">${esc(tr("We sent a code to {1}.",A.email))}</p><form class="row"><input class="field" inputmode="numeric" autocomplete="one-time-code" maxlength="7" dir="ltr" placeholder="123456" aria-label="${esc(tr("6-digit code"))}" style="max-width:150px"><button type="submit" class="btn">${tr("Confirm")}</button></form>`;
-      const f=q("form",w); q("input",f).focus(); f.onsubmit=async e=>{ e.preventDefault(); try{ await call("confirmMail",{session:A.session,code:q("input",f).value}); say(tr("Your email is confirmed.")); await list(); }catch(x){ say(x.message); } }; }); };
+    on("[data-prove]",async b=>{ b.disabled=true; try{ await codeFile(); await call("sendCode",{email:A.email}); }catch(e){ say(e.message); b.disabled=false; return; } if(!box.isConnected) return;
+      kcCode(q(".kc-prove",box),{id:"kcMailCode",icon:"mail",title:tr("Check your email"),to:esc(tr("We sent a code to {1}.",A.email))+" "+esc(tr("Look in the spam folder too.")),again:()=>call("sendCode",{email:A.email,again:Date.now()}),check:c=>call("confirmMail",{session:A.session,code:c}),done:()=>{ say(tr("Your email is confirmed.")); list(); }}); }); };
   await list();
 }
+/* Account: a phone number that opens this account too, and gets a code when the password is forgotten. Never for the owner: numbers get stolen. */
+let wasTel=null;
+function telRow(box,have,list){ if(!box||boss()||A.email[0]==="+"||!WAYS.phone||!byPhone()&&!have) return; if(box.firstChild&&wasTel===have) return; wasTel=have;
+  const head=t=>`<div class="kc-keys kc-two"><b>${tr("Phone number")} <small class="${have?"on":""}">${have?tr("On"):tr("Off")}</small></b>${t}</div>`, hint=`<p>${tr("Sign in with your phone number, and get a code there if you forget your password.")}</p>`;
+  const start=()=>{ box.innerHTML=head(have?`${hint}<div class="kc-key"><span dir="ltr" data-noi18n>${esc(have)}</span><button type="button" class="btn ghost" data-no style="margin-inline-start:auto">${tr("Remove")}</button></div>`:`${hint}<button type="button" class="btn ghost" data-add>${tr("Add my phone number")}</button>`);
+    const no=q("[data-no]",box), add=q("[data-add]",box); if(no) no.onclick=async()=>{ no.disabled=true; try{ await call("phoneOff",{session:A.session}); say(tr("Removed")); }catch(e){ say(e.message); } await list(); }; if(add) add.onclick=form; };
+  const form=()=>{ box.innerHTML=head(`<p>${tr(WAYS.telegram?"The code comes in Telegram and costs nothing.":"We text you a 6-digit code.")}</p><form novalidate>${TEL("kcTelIn")}<p class="kc-pwerr" role="alert"></p><div class="row"><button type="submit" class="btn">${tr("Send the code")}</button><button type="button" class="btn ghost" data-back>${tr("Cancel")}</button></div></form>`); const f=q("form",box), bad=t=>{ q(".kc-pwerr",f).textContent=t; }; telField(f,()=>q("input",f).focus()).catch(e=>bad(e.message)); q("[data-back]",f).onclick=start;
+    f.onsubmit=async e=>{ e.preventDefault(); bad(""); const phone=telOf(f), b=q("[type=submit]",f); if(!phone){ bad(tr("Type your phone number.")); return q("input",f).focus(); } b.disabled=true; let r; const ask=()=>call("phoneAdd",{session:A.session,phone:phone,at:Date.now()}); try{ r=await ask(); }catch(x){ bad(x.message); b.disabled=false; return; } if(!box.isConnected) return; const tg=r.by==="telegram";
+      box.innerHTML=head('<div class="kc-six"></div>'); kcCode(q(".kc-six",box),{id:"kcTelCode",icon:"phone",title:tr(tg?"Get your code in Telegram":"Check your phone"),to:esc(tr(tg?"Telegram shows us that {1} is really yours.":"We sent a code to {1}.")).replace("{1}",`<b dir="ltr">${esc(phone)}</b>`),open:r.open,sms:!tg,wait:tg?0:60,again:ask,check:c=>call("phoneOn",{session:A.session,phone:phone,code:c}),done:()=>{ say(tr("Done. This number opens your account now.")); wasTel=null; list(); }}); }; };
+  start(); }
 /* Account: KC's news by email, off unless the person says yes */
 async function newsRow(box){
   let on; try{ const j=await call("news",{session:A.session}); on=j.yes===true; }catch(_){ return; }
@@ -428,20 +565,18 @@ async function twoRows(box){
   let on=false; const ask=(a,o)=>call(a,Object.assign({session:A.session},o||{}));
   try{ const j=await ask("twoStep"); if(!j.can) return; on=j.on; }catch(_){ return; } /* an older server, or no connection: nothing to show */
   const T=b=>`<div class="kc-keys kc-two"><b>${tr("Two-step sign-in")} <small class="${on?"on":""}">${on?tr("On"):tr("Off")}</small></b>${b}</div>`;
-  const six=go=>`<form><input class="field" inputmode="numeric" autocomplete="one-time-code" maxlength="7" dir="ltr" placeholder="123456" aria-label="${esc(tr("Code from your authenticator app"))}"><button type="submit" class="btn">${go}</button></form>`;
-  const send=(a,done)=>{ q("form",box).onsubmit=async e=>{ e.preventDefault(); const f=q("input",box), b=q("form button",box); if(!f.value.trim()) return f.focus(); b.disabled=true;
-    try{ on=(await ask(a,{code2:f.value})).on; draw(); say(done); }catch(err){ say(err.message); b.disabled=false; f.value=""; f.focus(); } }; };
+  const six=(a,done)=>codeFile().then(()=>{ const h=q(".kc-six",box); if(h) kcCode(h,{id:"kcTwoCode",bare:true,check:async c=>{ try{ return await ask(a,{code2:c}); }catch(e){ return {error:e.message,miss:true}; } },done:r=>{ on=r.on; draw(); say(done); }}); }).catch(e=>say(e.message));
   function draw(){ if(!box.isConnected) return;
     box.innerHTML=T(`<p>${on?tr("Signing in with your password also asks for a code from your authenticator app. Lost that phone? Forgot password and your recovery code let you back in."):tr("After your password, KC also asks for a code from an app on your phone. Someone who steals your password still can't get in.")}</p><button type="button" class="btn ghost">${on?tr("Turn off"):tr("Turn on")}</button>`);
     q("button",box).onclick=on?off:start; }
-  function off(){ box.innerHTML=T(`<p>${tr("Type the 6 digits your authenticator app shows now.")}</p>${six(tr("Turn off"))}`); send("twoOff",tr("Two-step sign-in is off.")); q("input",box).focus(); }
+  function off(){ box.innerHTML=T(`<p>${tr("Type the 6 digits your authenticator app shows now.")}</p><div class="kc-six"></div>`); six("twoOff",tr("Two-step sign-in is off.")); }
   async function start(){ const b=q("button",box); b.disabled=true; let j;
     try{ const qr=window.kcQR?0:loadScript("kc-qr.js?v=1").catch(()=>{}); j=await ask("twoStart"); await qr; }catch(e){ say(e.message); b.disabled=false; return; }
     const pic=window.kcQR?kcQR(j.link):"";
-    box.innerHTML=T(`<ol><li>${tr("Open an authenticator app. Any free one works.")}</li><li>${tr("Add KC to it: scan this picture, or copy the key.")}<div class="kc-qr">${pic}<div><code data-noi18n>${esc(j.key.replace(/(.{4})(?=.)/g,"$1 "))}</code><button type="button" class="btn ghost" data-copy>${tr("Copy key")}</button><a class="btn ghost" data-open href="${esc(j.link)}">${tr("Open the app")}</a></div></div></li><li>${tr("Type the 6 digits the app shows.")}${six(tr("Turn on"))}</li></ol>`);
+    box.innerHTML=T(`<ol><li>${tr("Open an authenticator app. Any free one works.")}</li><li>${tr("Add KC to it: scan this picture, or copy the key.")}<div class="kc-qr">${pic}<div><code data-noi18n>${esc(j.key.replace(/(.{4})(?=.)/g,"$1 "))}</code><button type="button" class="btn ghost" data-copy>${tr("Copy key")}</button><a class="btn ghost" data-open href="${esc(j.link)}">${tr("Open the app")}</a></div></div></li><li>${tr("Type the 6 digits the app shows.")}<div class="kc-six"></div></li></ol>`);
     const svg=q("svg",box); if(svg) svg.setAttribute("aria-label",tr("Add KC to it: scan this picture, or copy the key."));
     q("[data-copy]",box).onclick=async()=>{ try{ await navigator.clipboard.writeText(j.key); say(tr("Copied")); }catch(_){ const g=getSelection(), rg=document.createRange(); rg.selectNodeContents(q("code",box)); g.removeAllRanges(); g.addRange(rg); } };
-    send("twoOn",tr("Two-step sign-in is on.")); }
+    six("twoOn",tr("Two-step sign-in is on.")); }
   draw();
 }
 /* ---------- the owner's panel ----------
@@ -450,9 +585,9 @@ let wantOwner="";
 async function openOwner(where){
   if(!A||!A.session){ wantOwner=where||"home"; gate(true); return; }
   if(!A.owner){ say("Only the owner can open this."); return; }
-  try{ if(!window.kcOwner||!kcOwner.open) await loadScript("kc-owner.js?v=2");
+  try{ if(!window.kcOwner||!kcOwner.open) await loadScript("kc-owner.js?v=3");
     await kcOwner.open({sheet:sheetEl,wait:SKEL,call:call,session:()=>A&&A.session,user:()=>A||{},say:say,badge:payWatch,server:CFG.url,lock:{ready:()=>PASS.ready,get ok(){ return PASS.ok; },sign:PASS.sign},account:openAccount,earn:openEarn,plans:()=>window.kcPlan&&kcPlan.open(),github:gitMake,
-      logins:j=>{ WAYS.github=j.github; WAYS.google=j.google; WAYS.mail=!!j.mail; try{ localStorage.setItem("kc-logins",JSON.stringify({google:j.google,github:j.github,mail:!!j.mail})); }catch(_){} }},where); }
+      logins:j=>{ WAYS.github=j.github; WAYS.google=j.google; WAYS.mail=!!j.mail; WAYS.telegram=!!j.telegram; WAYS.sms=j.sms&&j.sms.lands||[]; WAYS.phone=true; try{ localStorage.setItem("kc-logins",JSON.stringify(WAYS)); }catch(_){} }},where); }
   catch(e){ say(e.message); }
 }
 /* GitHub makes KC's sign-in button itself after one press, and tells the server its keys */
