@@ -9,6 +9,7 @@
   const KNOWN = { "gemma-4-26b-a4b-it": "Gemma 4 26B, Google", "gpt-oss-20b": "gpt-oss 20B, OpenAI", "gpt-oss-120b": "gpt-oss 120B, OpenAI", "mistral-small-3.1-24b-instruct": "Mistral Small 3.1, Mistral AI", "glm-4.7-flash": "GLM-4.7 Flash, Z.ai", "granite-4.0-h-micro": "Granite 4.0, IBM" };
   let BASE = { main: "gemma-4-26b-a4b-it", code: "gpt-oss-20b", max: "gpt-oss-120b" }, LIMIT = 30, asked = 0;
   const nice = n => { const m = String(n || "").split("/"), id = m.pop(); return KNOWN[id] || id + (m.length > 1 ? ", " + m.pop() : ""); };
+  const boss = () => !!(window.kcAccount && kcAccount.boss && kcAccount.boss());
   const member = () => { try { return !!(window.kcPlan && kcPlan.pro() && !kcPlan.inTrial()); } catch (_) { return false; } };
   /* inside the store apps nothing may point at a way to pay outside the store */
   const mayTellPro = () => !window.KCNative || document.documentElement.classList.contains("kc-store");
@@ -38,7 +39,7 @@
     let by = "Qwen3.5, Qwen / MiniCPM5, OpenBMB"; try { by = kcPhone.SIZES[kcPhone.size].by.replace(" by the ", ", ").replace(" by ", ", "); } catch (_) {}
     s.innerHTML = `<div class="kd-scene kd-w-blue"><p>${E(T("KC's own AI family. It picks the right one for each job by itself."))}</p>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>
       ${card("one", "KC 1", T("Free"), T("Everyday questions, writing, photos and languages."), nice(BASE.main), "", button("one", !max && !mini), !max && !mini)}
-      ${card("max", "KC 1 Max", mayTellPro() ? "Pro" : T("Free"), T("Thinks before it answers. For hard questions, maths and big projects."), nice(BASE.max), member() ? T("Up to {1} answers a day.", LIMIT) : mayTellPro() ? free + " " + T("With Pro {1} a day.", LIMIT) : free, button("max", max), max)}
+      ${card("max", "KC 1 Max", mayTellPro() ? "Pro" : T("Free"), T("Thinks before it answers. For hard questions, maths and big projects."), nice(BASE.max), boss() ? "No daily limit for you, the owner." : member() ? T("Up to {1} answers a day.", LIMIT) : mayTellPro() ? free + " " + T("With Pro {1} a day.", LIMIT) : free, button("max", max), max)}
       ${card("code", "KC 1 Code", T("Free"), T("Builds websites and apps. KC uses it by itself in Code."), nice(BASE.code), "", "")}
       ${phone ? card("mini", "KC 1 Mini", T("Free"), T("Runs on this device, also offline. Nothing you write leaves it."), by, "", button("mini", mini, phone.ready ? "" : T("Download") + " " + mb()), mini) : ""}
       <p class="km-note">${E(T("KC 1 is built on open models with free licences. KC adds the tools, the checks and the choice of model. KC did not train them from nothing."))}</p>`;

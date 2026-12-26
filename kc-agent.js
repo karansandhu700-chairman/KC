@@ -30,9 +30,10 @@
       catch (e) { if (e.stopped) throw e; }
     return window.kcFreeSearch ? window.kcFreeSearch.search(q, signal) : [];
   }
+  const ownerPass = () => window.kcAccount && kcAccount.pass ? kcAccount.pass() : undefined;   /* only the owner's sign-in goes along: the server then counts no pages. For everyone else nothing is sent */
   async function read(url, signal) {
     if (closed() || !server()) return null;
-    const r = await fetch(server() + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }), signal }), j = await r.json().catch(() => null);
+    const r = await fetch(server() + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, session: ownerPass() }), signal }), j = await r.json().catch(() => null);
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
   const facts = () => (S.memory || []).slice(-15).map(x => String(x).slice(0, 160));

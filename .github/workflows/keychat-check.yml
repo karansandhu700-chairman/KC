@@ -74,6 +74,8 @@ jobs:
         run: BASE=http://localhost:8765/ node .github/signin-check.cjs
       - name: PayPal and card, once and monthly, discount codes, on the Plans screen
         run: BASE=http://localhost:8765/ node .github/pay-check.cjs
+      - name: Only the owner sees the owner's things, and only customers have limits
+        run: BASE=http://localhost:8765/ node .github/owner-only-check.cjs
       - name: The owner's payment and copy-alarm pages
         run: BASE=http://localhost:8765/ node .github/owner-check.cjs
       - name: Quizzes, cards, mind maps, scam check and letters

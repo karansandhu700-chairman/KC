@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "7a055f0328c1";
+const KC_VERSION = "c1bb21562ac0";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -1837,6 +1837,9 @@ async function take(env, day, provider, list, n = 1) {
   }
   return { full: -1, left: Math.max(0, list[0][1] - got[0]) };
 }
+/* Who and what a limit is counted for. The owner has none: what they use is written down under their name, and nothing of it is taken out of what everyone shares. */
+const NO_LIMIT = 1e9, capsFor = (env, who, limit, all) => isOwner(env, who) ? [[who, NO_LIMIT]] : all ? [[who, limit], ["all", all]] : [[who, limit]];
+const leftFor = (env, who, left) => isOwner(env, who) ? {} : { left };
 /* it didn't work out, or cost less than expected */
 async function giveBack(env, day, provider, who, n = 1) {
   for (const w of who) await env.DB.prepare("UPDATE ai_usage SET requests=MAX(0,requests-?) WHERE email=? AND day=? AND provider=?").bind(n, w, day, provider).run();
@@ -2375,7 +2378,7 @@ async function agentTables(env) {
   agentReady = env.DB;
 }
 async function agentAllowed(env, email) {
-  if (isOwner(env, email)) return AGENT_PRO;
+  if (isOwner(env, email)) return NO_LIMIT;
   const r = await env.DB.prepare("SELECT plan, pro_until FROM users WHERE email=?").bind(email).first();
   return r && /pro/i.test(r.plan || "") && (!r.pro_until || r.pro_until >= new Date().toISOString().slice(0, 10)) ? AGENT_PRO : AGENT_FREE;
 }
@@ -2401,9 +2404,9 @@ async function agentTick(env, now = Date.now()) {
     const had = Math.max(0, j.tries || 0), late = j.wait_until > 0 && !had && new Date(j.next_at).toISOString().slice(0, 10) < day;   /* late: it was due on an earlier day and must not take today's place of this person */
     if (!await env.DB.prepare("UPDATE agent_jobs SET wait_until=?1, tries=?2 WHERE user_id=?3 AND id=?4 AND next_at=?5 AND wait_until=?6 RETURNING id").bind(now + 12e5, had + 1, j.user_id, j.id, j.next_at, j.wait_until).first()) continue;
     if (had >= AGENT_TRIES) { await sorry("This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help."); continue; }
-    const all = [["agent:all", cap]], who = late ? all : [[j.email, isOwner(env, j.email) ? 1e9 : await agentAllowed(env, j.email)], ...all];
+    const boss = isOwner(env, j.email), all = [["agent:all", cap]], who = boss ? capsFor(env, j.email) : late ? all : [[j.email, await agentAllowed(env, j.email)], ...all];
     const t = had ? { full: -1 } : await take(env, day, "agent", who), wait = () => put("wait_until=?3, tries=0", later).run();
-    if (t.full === who.length - 1) { await wait(); continue; }      /* everyone's jobs of today are used up: first thing tomorrow */
+    if (!boss && t.full === who.length - 1) { await wait(); continue; }      /* everyone's jobs of today are used up: first thing tomorrow */
     if (t.full === 0) { await sorry("This job did not run: your jobs for today were already used."); continue; }
     let job; try { job = JSON.parse(await unlock(env, j.body)); } catch (_) { await done.run(); continue; }
     try {
@@ -2634,7 +2637,8 @@ async function readPage(req, env, corsHeaders) {
   let u; try { u = new URL(String(q.photo || q.url || "").trim()); } catch { return out({ ok: false, error: "That is not a web address." }, 400); }
   const bad = readTargetOk(u); if (bad) return out({ ok: false, error: bad }, 400);
   const day = new Date().toISOString().slice(0, 10), ipKey = "anon:" + ipOf(req);
-  if (await bump(env, ipKey, day, pic ? "readpic" : "read") > (pic ? READ_PIC_LIMIT : READ_DAILY_LIMIT)) return out({ ok: false, error: "Page reading limit reached for today. It resets at midnight UTC." }, 429);
+  let boss = false; if (q.session) { try { boss = isOwner(env, (await session(env, q.session)).email); } catch (_) {} }
+  if (!boss && await bump(env, ipKey, day, pic ? "readpic" : "read") > (pic ? READ_PIC_LIMIT : READ_DAILY_LIMIT)) return out({ ok: false, error: "Page reading limit reached for today. It resets at midnight UTC." }, 429);
   const got = await openPage(u, pic); if (got.error) return out({ ok: false, error: got.error }, got.status);
   const { res, cur } = got;
   const type = res.headers.get("content-type") || "";
@@ -2674,13 +2678,13 @@ async function makeImage(req, env, corsHeaders) {
   let who = "anon:" + ipOf(req), limit = IMG_ANON_LIMIT;
   if (q.session) { try { const u = await session(env, q.session); who = u.email; limit = IMG_USER_LIMIT; } catch (_) {} }
   const day = new Date().toISOString().slice(0, 10);
-  const mine = await take(env, day, "img", [[who, limit]]), back = () => giveBack(env, day, "img", [who]);
+  const mine = await take(env, day, "img", capsFor(env, who, limit)), back = () => giveBack(env, day, "img", [who]);
   if (mine.full >= 0) return out({ ok: false, error: "That's today's " + limit + " free photos. More tomorrow, or send your own photos." }, 429);
   let res;
   try { res = await env.AI.run(IMG_MODEL, { prompt }); await potAdd(asWho(env, who), 60); }
   catch (e) { await back(); return spentToday(e) ? out({ ok: false, limit: true, shared: true, error: KC_SPENT }, 429) : out({ ok: false, error: "KC's photo maker is busy. Try again in a moment." }, 503); }
   if (!res || !res.image) { await back(); return out({ ok: false, error: "No photo came back. Try again." }, 502); }
-  return out({ ok: true, image: "data:image/jpeg;base64," + res.image, left: mine.left });
+  return out({ ok: true, image: "data:image/jpeg;base64," + res.image, ...leftFor(env, who, mine.left) });
 }
 
 /* A person's own photo, drawn in one of KC's looks. FLUX.2 klein 4B on Workers AI (open licence, Apache 2.0): about 110 neurons a
@@ -2712,7 +2716,7 @@ async function drawLook(req, env, corsHeaders) {
   let who = "anon:" + ipOf(req), limit = LOOK_ANON;
   if (q.session) { try { const u = await session(env, q.session); who = u.email; limit = LOOK_USER; } catch (_) {} }
   const now = new Date(), day = now.toISOString().slice(0, 10);
-  const mine = await take(env, day, "look", [[who, limit], ["all", LOOK_ALL]]), back = () => giveBack(env, day, "look", [who, "all"]);
+  const caps = capsFor(env, who, limit, LOOK_ALL), mine = await take(env, day, "look", caps), back = () => giveBack(env, day, "look", caps.map(x => x[0]));
   if (mine.full === 0) return out({ ok: false, limit: true, error: limit === LOOK_ANON ? "That's all your free photo pictures for today. Sign in for more, or come back tomorrow." : "That's all your free photo pictures for today. More tomorrow." }, 429);
   if (mine.full === 1) return out({ ok: false, limit: true, error: "Everyone's free photo pictures are used up for today. They come back at midnight UTC." }, 429);
   const [w, h] = LOOK_SIZE[q.shape] || LOOK_SIZE.square, form = new FormData();
@@ -2722,7 +2726,7 @@ async function drawLook(req, env, corsHeaders) {
   try { res = await env.AI.run(LOOK_MODEL, { multipart: { body: body.body, contentType: body.headers.get("content-type") } }); await potAdd(asWho(env, who), 110); }
   catch (e) { await back(); return spentToday(e) ? out({ ok: false, limit: true, shared: true, error: KC_SPENT }, 429) : out({ ok: false, error: LOOK_BUSY }, 503); }
   if (!res || !res.image) { await back(); return out({ ok: false, error: LOOK_BUSY }, 502); }
-  return out({ ok: true, image: "data:image/" + (res.image.startsWith("iVBOR") ? "png" : "jpeg") + ";base64," + res.image, left: mine.left });
+  return out({ ok: true, image: "data:image/" + (res.image.startsWith("iVBOR") ? "png" : "jpeg") + ";base64," + res.image, ...leftFor(env, who, mine.left) });
 }
 
 /* Speech to text for Talk mode, dictation and voice recordings. The sound goes in, the words come out, nothing is stored.
@@ -2744,7 +2748,7 @@ async function hear(req, env, corsHeaders) {
   if (q.session) { try { const u = await session(env, q.session); who = u.email; limit = HEAR_USER; } catch (_) {} }
   const day = new Date().toISOString().slice(0, 10);
   /* counted from its size first, corrected to its real length afterwards */
-  const guess = Math.max(1, Math.ceil(audio.length / 11000)), mine = await take(env, day, "hear", [[who, limit], ["all", HEAR_ALL]], guess), back = n => giveBack(env, day, "hear", [who, "all"], n);
+  const guess = Math.max(1, Math.ceil(audio.length / 11000)), caps = capsFor(env, who, limit, HEAR_ALL), mine = await take(env, day, "hear", caps, guess), back = n => giveBack(env, day, "hear", caps.map(x => x[0]), n);
   if (mine.full === 0) return out({ ok: false, limit: true, error: "That's today's " + limit / 60 + " free minutes of voice. More tomorrow. You can still type." }, 429);
   if (mine.full === 1) return out({ ok: false, limit: true, error: "Everyone's free voice minutes are used up for today. They come back at midnight UTC. You can still type." }, 429);
   const lang = /^[a-z]{2}$/.test(q.lang || "") ? { language: q.lang } : {};
@@ -2761,7 +2765,7 @@ async function hear(req, env, corsHeaders) {
   const secs = Math.max(1, Math.ceil(Number(res.transcription_info?.duration) || guess));
   if (secs !== guess) await back(guess - secs);
   await potAdd(asWho(env, who), secs * 0.78);
-  return out({ ok: true, text: String(res.text || "").trim(), lang: res.transcription_info?.language || "", left: Math.max(0, mine.left + guess - secs) });
+  return out({ ok: true, text: String(res.text || "").trim(), lang: res.transcription_info?.language || "", ...leftFor(env, who, Math.max(0, mine.left + guess - secs)) });
 }
 
 /* ---------- phone app: Apple sign-in, push tokens, photos ---------- */
@@ -2943,7 +2947,7 @@ async function aiProxy(req, env, corsHeaders, ctx) {
   if (pname === "openrouter") headers["X-Title"] = "KC";
   if (pname === "google") { headers["x-goog-api-key"] = apiKey; delete headers.Authorization; }
   const body = JSON.stringify({ model: env.PRO_MODEL, messages: msgs, stream: q.body?.stream !== false, max_tokens: Math.min(Number(q.body?.max_tokens) || 2000, 4000) });
-  if ((await take(env, day, "pro", [[u.email, limit]])).full >= 0) return out({ ok: false, error: spent }, 429); /* each answer costs the owner money: counted before it is asked for */
+  if ((await take(env, day, "pro", [[u.email, limit]])).full >= 0) return out({ ok: false, error: spent }, 429); /* each answer costs the owner money: counted before it is asked for, for the owner too */
   let resp; try { resp = await fetch(target, { method: "POST", headers, body }); } catch (e) { await giveBack(env, day, "pro", [u.email]); throw e; }
   if (!resp.ok) await giveBack(env, day, "pro", [u.email]);
   /* Stream or return */

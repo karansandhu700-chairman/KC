@@ -44,7 +44,7 @@ html:root body .seg2#kcCodeSeg button#aTitleBtn{min-width:0;flex:none;display:bl
 html:root body .seg2 button.on{background:var(--kd-rule)!important;color:var(--kd-text)!important;box-shadow:none!important;font-weight:600}
 html[data-light]:root body .seg2 button.on{background:#fff!important}
 html:root body .kc-orb{filter:none!important}
-#kcTempBtn[hidden],#archiveView[hidden]{display:none!important}
+#kcTempBtn[hidden],.navitem[hidden]{display:none!important}
 #kcTempBtn.on{background:var(--kd-text)!important;color:var(--kd-ground)!important}
 
 /* ---------- start screen ---------- */

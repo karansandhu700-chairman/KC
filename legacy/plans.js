@@ -142,17 +142,18 @@
   let PRODAY = 300;
   const GATED = { studio: "Studio", earn: "Earn desk", sync: "Sync", resume: "This CV design" };
   function has(feature) {
+    if (boss()) return true;
     if (feature === "sync") return D.pro && D.sync;
     return D.pro;
   }
   function boss() {
     try {
-      const u = window.kcAccount && kcAccount.user && kcAccount.user();
-      return !!(u && u.owner && u.session);
+      return !!(window.kcAccount && kcAccount.boss && kcAccount.boss());
     } catch (_) {
       return false;
     }
   }
+  const pro = () => D.pro || boss();
   function need(feature) {
     if (boss()) return true;
     if (has(feature)) return true;
@@ -177,13 +178,13 @@
     return D.used.d === today() ? D.used[kind] || 0 : 0;
   }
   function limitLeft(kind) {
-    if (D.pro) return Infinity;
+    if (pro()) return Infinity;
     const cap = FREE_LIMITS[kind];
     if (!cap) return Infinity;
     return Math.max(0, cap - usedToday(kind));
   }
   function useOrWall(kind, n) {
-    if (D.pro) {
+    if (pro()) {
       bump(kind, n);
       return true;
     }
@@ -440,12 +441,16 @@
     return `<div class="pw-table"><div class="pw-row pw-head"><span>${tr("Features")}</span><span>${tr("Free")}</span><span class="pro">Pro</span></div>
     ${rows.map((r) => `<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${cell(r[1])}</span><span class="c pro">${cell(r[2])}</span></div>`).join("")}</div>`;
   };
+  const OWNER_BOX = `<div class="pw-status" data-noi18n><b>No limits for you</b><span>KC sets you no daily limit on messages, files, pictures, voice or jobs. One ceiling isn't KC's: Cloudflare gives 10,000 free units of AI a day to you and all your customers together, and they start again at midnight UTC.</span></div>
+  <div class="row" style="margin:0 0 14px"><button type="button" class="btn ghost" data-act="ownprices" data-noi18n>Prices and customers' limits</button></div>
+  <p class="pl-note" data-noi18n style="margin:0 0 8px">What your customers get:</p>`;
   function renderApp() {
-    const lic = D.pro && D.lic, store = !!OFFERS;
-    let h = `<div class="pw-hero kd-scene kd-w-blue"><div><h2>${lic ? tr("You have KC Pro") : STORE ? tr("Get KC Pro") : tr("Your plan")}</h2></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>`;
-    if (lic) h += `<div class="pw-status"><b>${tr("You have Pro")}</b><span>${tr("Licensed to {1}. Thank you.", esc(D.licFor || ""))}${D.licUntil ? " " + tr("Pro until {1}.", esc(D.licUntil)) : ""}</span></div>`;
+    const own = boss(), lic = own || D.pro && D.lic, store = !!OFFERS;
+    let h = `<div class="pw-hero kd-scene kd-w-blue"><div><h2>${own ? "KC is yours" : lic ? tr("You have KC Pro") : STORE ? tr("Get KC Pro") : tr("Your plan")}</h2></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>`;
+    if (own) h += OWNER_BOX;
+    else if (lic) h += `<div class="pw-status"><b>${tr("You have Pro")}</b><span>${tr("Licensed to {1}. Thank you.", esc(D.licFor || ""))}${D.licUntil ? " " + tr("Pro until {1}.", esc(D.licUntil)) : ""}</span></div>`;
     else if (inTrial()) h += `<div class="pw-status"><b>${tr("Free Pro trial, days left: {1}", trialDaysLeft())}</b><span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI ? " KC 1 Max: " + tr("1 free try a day.") : ""}</span></div>`;
-    if (!D.pro) h += `<p class="pl-note" style="margin:0 0 8px">${tr("Used today")}</p>` + useHtml();
+    if (!pro()) h += `<p class="pl-note" style="margin:0 0 8px">${tr("Used today")}</p>` + useHtml();
     if (STORE) {
       h += tableHtml();
       if (!lic) {
@@ -570,15 +575,16 @@
     }
     if (!ON.month && ON.year) PICK = "proyear";
     else if (!ON.year && PICK === "proyear" && ON.month) PICK = "pro";
-    const left = daysLeft(), buy = (inTrial() || !D.pro || left <= 5) && !renews(), sold = (ON.month || ON.year) && ways().length > 0;
+    const own = boss(), left = daysLeft(), buy = !own && (inTrial() || !D.pro || left <= 5) && !renews(), sold = (ON.month || ON.year) && ways().length > 0;
     if (PAYING && buy && sold) {
       q("#plansBody").innerHTML = (NOTE ? `<div class="pw-status warn" role="status">${NOTE}</div>` : "") + payHtml();
       return;
     }
     const x = TIERS.find((x2) => x2.id === PICK) || TIERS[1];
-    let h = `<div class="pw-hero kd-scene kd-w-blue"><div><h2>${D.pro && D.lic && left > 5 ? tr("You have KC Pro") : tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>`;
+    let h = `<div class="pw-hero kd-scene kd-w-blue"><div><h2>${own ? "KC is yours" : D.pro && D.lic && left > 5 ? tr("You have KC Pro") : tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>`;
     if (NOTE) h += `<div class="pw-status warn" role="status">${NOTE}</div>`;
-    if (inTrial()) {
+    if (own) h += OWNER_BOX;
+    else if (inTrial()) {
       const tl = trialDaysLeft();
       h += `<div class="pw-status${tl <= 1 ? " warn" : ""}"><b>${tr("Free Pro trial, days left: {1}", tl)}</b>
       <span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI ? " KC 1 Max: " + tr("1 free try a day.") : ""}</span></div>`;
@@ -592,7 +598,7 @@
       h += `<div class="pw-status warn"><b>${tr("Your Pro has ended.")}</b><span>${tr("Pay again to keep it.")}</span></div>`;
     }
     h += mineHtml();
-    if (!D.pro) h += useHtml();
+    if (!pro()) h += useHtml();
     if (buy && !sold) h += `<div class="pw-status">${tr("Pro is not for sale right now. If you have it, nothing changes for you.")}</div>`;
     if (buy && sold) {
       const save2 = saves();
@@ -611,7 +617,7 @@
     if (buy) h += `<div class="pl-code"><input id="plCode" placeholder="${tr("Have a code? KC-\u2026")}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${tr("Licence code")}"><button class="btn ghost" data-act="code">${tr("Activate")}</button></div>`;
     const list = Object.keys(CURS);
     h += `<div class="pw-foot">${!buy ? "" : list.length > 5 ? `<select class="field" data-curs aria-label="${tr("Currency")}" style="max-width:320px;margin:0 0 14px">${list.map((c) => `<option${D.cur === c ? " selected" : ""}>${c}</option>`).join("")}</select>` : `<div class="pl-seg">${list.map((c) => `<button data-cur="${c}" class="${D.cur === c ? "on" : ""}">${c}</button>`).join("")}</div>`}
-      <p class="pl-note">${tr("KC's own AI answers 300 questions a day with Pro. With your own API key there is no limit.").replace("300", String(PRODAY))}</p>
+      <p class="pl-note"${own ? " hidden" : ""}>${tr("KC's own AI answers 300 questions a day with Pro. With your own API key there is no limit.").replace("300", String(PRODAY))}</p>
       <p class="pl-note"><a href="terms.html" target="_blank" rel="noopener">${tr("Terms of Service")}</a> \xB7 <a href="#withdraw" data-act="withdraw">${tr("Withdraw from a purchase")}</a></p></div>`;
     q("#plansBody").innerHTML = h;
   }
@@ -722,6 +728,11 @@
         say(x.message);
         t.disabled = false;
       }
+      return;
+    }
+    if (t.dataset.act === "ownprices") {
+      sheet.classList.remove("show");
+      kcAccount.owner("price/limits");
       return;
     }
     if (t.dataset.act === "pay") {
@@ -1011,7 +1022,7 @@
     if (D.lic && D.licUntil && daysLeft() <= 7) pickUpLicence(1);
   }
   async function renewReminder() {
-    if (N) return;
+    if (N || boss()) return;
     if (!D.lic || !D.licUntil || D.licExpired) return;
     const d = daysLeft();
     if (d > 3 || d < 0) return;
@@ -1090,5 +1101,5 @@
     if (sheet.classList.contains("show")) return;
     cardCheck();
     render();
-  }, pro: () => D.pro, sync: () => D.pro && D.sync, has, need, use: bump, usedToday, open, testMode: () => false, verify, useOrWall, giveBack, limitLeft, FREE_LIMITS, inTrial, trialDaysLeft, trialExpired };
+  }, pro, sync: () => D.pro && D.sync, has, need, use: bump, usedToday, open, testMode: () => false, verify, useOrWall, giveBack, limitLeft, FREE_LIMITS, inTrial: () => !boss() && inTrial(), trialDaysLeft, trialExpired: () => !boss() && trialExpired() };
 })();

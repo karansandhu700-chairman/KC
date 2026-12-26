@@ -82,8 +82,10 @@ const q=(s,r)=>(r||document).querySelector(s);
 /* Free tier gets daily limits so there is a reason to pay. Pro is unlimited. */
 const FREE_LIMITS={chat:25,file:3,image:3}; let PRODAY=300; /* the owner can change them, see take() */
 const GATED={studio:"Studio",earn:"Earn desk",sync:"Sync",resume:"This CV design"};
-function has(feature){ if(feature==="sync") return D.pro&&D.sync; return D.pro; }
-function boss(){ try{ const u=window.kcAccount&&kcAccount.user&&kcAccount.user(); return !!(u&&u.owner&&u.session); }catch(_){ return false; } }
+function has(feature){ if(boss()) return true; if(feature==="sync") return D.pro&&D.sync; return D.pro; }
+/* the owner, signed in: no daily limit, no trial, nothing to buy. Asked every time, so it ends with the sign-in. */
+function boss(){ try{ return !!(window.kcAccount&&kcAccount.boss&&kcAccount.boss()); }catch(_){ return false; } }
+const pro=()=>D.pro||boss();
 function need(feature){
   if(boss()) return true;
   if(has(feature)) return true;
@@ -94,10 +96,10 @@ function bump(kind,n){ const d=today(); if(D.used.d!==d) D.used={d:d}; D.used[ki
 /* the AI did not answer, so today's count goes back */
 function giveBack(kind,n){ if(D.used.d===today()&&D.used[kind]>0){ D.used[kind]=Math.max(0,D.used[kind]-(n||1)); save(); } }
 function usedToday(kind){ return D.used.d===today()?(D.used[kind]||0):0; }
-function limitLeft(kind){ if(D.pro) return Infinity; const cap=FREE_LIMITS[kind]; if(!cap) return Infinity; return Math.max(0,cap-usedToday(kind)); }
+function limitLeft(kind){ if(pro()) return Infinity; const cap=FREE_LIMITS[kind]; if(!cap) return Infinity; return Math.max(0,cap-usedToday(kind)); }
 /* n: a KC agent job counts as several messages */
 function useOrWall(kind,n){
-  if(D.pro){ bump(kind,n); return true; }
+  if(pro()){ bump(kind,n); return true; }
   const cap=FREE_LIMITS[kind]; if(!cap){ bump(kind); return true; }
   const left=cap-usedToday(kind);
   if(left>=(n||1)){ bump(kind,n); return true; }
@@ -249,13 +251,18 @@ const cell=v=>v===true?TICK:v===false?"–":"<small>"+esc(typeof v==="function"?
 const tableHtml=()=>{ const rows=PROAI?[ROWS[0],["KC 1 Max",()=>1,()=>PROAI]].concat(ROWS.slice(1)):ROWS;
   return `<div class="pw-table"><div class="pw-row pw-head"><span>${tr("Features")}</span><span>${tr("Free")}</span><span class="pro">Pro</span></div>
     ${rows.map(r=>`<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${cell(r[1])}</span><span class="c pro">${cell(r[2])}</span></div>`).join("")}</div>`; };
+/* what the owner sees in place of a plan (their own pages are in English) */
+const OWNER_BOX=`<div class="pw-status" data-noi18n><b>No limits for you</b><span>KC sets you no daily limit on messages, files, pictures, voice or jobs. One ceiling isn't KC's: Cloudflare gives 10,000 free units of AI a day to you and all your customers together, and they start again at midnight UTC.</span></div>
+  <div class="row" style="margin:0 0 14px"><button type="button" class="btn ghost" data-act="ownprices" data-noi18n>Prices and customers' limits</button></div>
+  <p class="pl-note" data-noi18n style="margin:0 0 8px">What your customers get:</p>`;
 /* The Plans screen inside the phone app. Without store payment it shows what the person has and used, and sells nothing. */
 function renderApp(){
-  const lic=D.pro&&D.lic, store=!!OFFERS;
-  let h=`<div class="pw-hero kd-scene kd-w-blue"><div><h2>${lic?tr("You have KC Pro"):STORE?tr("Get KC Pro"):tr("Your plan")}</h2></div>${window.kcDesign?kcDesign.pic("logo"):""}</div>`;
-  if(lic) h+=`<div class="pw-status"><b>${tr("You have Pro")}</b><span>${tr("Licensed to {1}. Thank you.",esc(D.licFor||""))}${D.licUntil?" "+tr("Pro until {1}.",esc(D.licUntil)):""}</span></div>`;
+  const own=boss(), lic=own||D.pro&&D.lic, store=!!OFFERS;
+  let h=`<div class="pw-hero kd-scene kd-w-blue"><div><h2>${own?"KC is yours":lic?tr("You have KC Pro"):STORE?tr("Get KC Pro"):tr("Your plan")}</h2></div>${window.kcDesign?kcDesign.pic("logo"):""}</div>`;
+  if(own) h+=OWNER_BOX;
+  else if(lic) h+=`<div class="pw-status"><b>${tr("You have Pro")}</b><span>${tr("Licensed to {1}. Thank you.",esc(D.licFor||""))}${D.licUntil?" "+tr("Pro until {1}.",esc(D.licUntil)):""}</span></div>`;
   else if(inTrial()) h+=`<div class="pw-status"><b>${tr("Free Pro trial, days left: {1}",trialDaysLeft())}</b><span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI?" KC 1 Max: "+tr("1 free try a day."):""}</span></div>`;
-  if(!D.pro) h+=`<p class="pl-note" style="margin:0 0 8px">${tr("Used today")}</p>`+useHtml();
+  if(!pro()) h+=`<p class="pl-note" style="margin:0 0 8px">${tr("Used today")}</p>`+useHtml();
   if(STORE){
     h+=tableHtml();
     if(!lic){
@@ -319,12 +326,13 @@ function render(){
   if(N){ renderApp(); return; }
   if(DONE){ q("#plansBody").innerHTML=doneHtml(); return; }
   if(!ON.month&&ON.year) PICK="proyear"; else if(!ON.year&&PICK==="proyear"&&ON.month) PICK="pro";
-  const left=daysLeft(), buy=(inTrial()||!D.pro||left<=5)&&!renews(), sold=(ON.month||ON.year)&&ways().length>0;
+  const own=boss(), left=daysLeft(), buy=!own&&(inTrial()||!D.pro||left<=5)&&!renews(), sold=(ON.month||ON.year)&&ways().length>0;
   if(PAYING&&buy&&sold){ q("#plansBody").innerHTML=(NOTE?`<div class="pw-status warn" role="status">${NOTE}</div>`:"")+payHtml(); return; }
   const x=TIERS.find(x=>x.id===PICK)||TIERS[1];
-  let h=`<div class="pw-hero kd-scene kd-w-blue"><div><h2>${D.pro&&D.lic&&left>5?tr("You have KC Pro"):tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>${window.kcDesign?kcDesign.pic("logo"):""}</div>`;
+  let h=`<div class="pw-hero kd-scene kd-w-blue"><div><h2>${own?"KC is yours":D.pro&&D.lic&&left>5?tr("You have KC Pro"):tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>${window.kcDesign?kcDesign.pic("logo"):""}</div>`;
   if(NOTE) h+=`<div class="pw-status warn" role="status">${NOTE}</div>`;
-  if(inTrial()){
+  if(own) h+=OWNER_BOX;
+  else if(inTrial()){
     const tl=trialDaysLeft();
     h+=`<div class="pw-status${tl<=1?" warn":""}"><b>${tr("Free Pro trial, days left: {1}",tl)}</b>
       <span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI?" KC 1 Max: "+tr("1 free try a day."):""}</span></div>`;
@@ -337,7 +345,7 @@ function render(){
     h+=`<div class="pw-status warn"><b>${tr("Your Pro has ended.")}</b><span>${tr("Pay again to keep it.")}</span></div>`;
   }
   h+=mineHtml();
-  if(!D.pro) h+=useHtml();
+  if(!pro()) h+=useHtml();
   if(buy&&!sold) h+=`<div class="pw-status">${tr("Pro is not for sale right now. If you have it, nothing changes for you.")}</div>`;
   if(buy&&sold){ const save=saves();
     h+=`<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
@@ -354,7 +362,7 @@ function render(){
   if(buy) h+=`<div class="pl-code"><input id="plCode" placeholder="${tr("Have a code? KC-…")}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${tr("Licence code")}"><button class="btn ghost" data-act="code">${tr("Activate")}</button></div>`;
   const list=Object.keys(CURS);
   h+=`<div class="pw-foot">${!buy?"":list.length>5?`<select class="field" data-curs aria-label="${tr("Currency")}" style="max-width:320px;margin:0 0 14px">${list.map(c=>`<option${D.cur===c?" selected":""}>${c}</option>`).join("")}</select>`:`<div class="pl-seg">${list.map(c=>`<button data-cur="${c}" class="${D.cur===c?"on":""}">${c}</button>`).join("")}</div>`}
-      <p class="pl-note">${tr("KC's own AI answers 300 questions a day with Pro. With your own API key there is no limit.").replace("300",String(PRODAY))}</p>
+      <p class="pl-note"${own?" hidden":""}>${tr("KC's own AI answers 300 questions a day with Pro. With your own API key there is no limit.").replace("300",String(PRODAY))}</p>
       <p class="pl-note"><a href="terms.html" target="_blank" rel="noopener">${tr("Terms of Service")}</a> · <a href="#withdraw" data-act="withdraw">${tr("Withdraw from a purchase")}</a></p></div>`;
   q("#plansBody").innerHTML=h;
 }
@@ -376,6 +384,7 @@ q("#plansBody").addEventListener("click",async e=>{
   if(t.dataset.act==="offer"){ const c=(q("#pwCode")||{}).value||""; if(!c.trim()) return; t.disabled=true; await useCode(c).catch(()=>say("KC's server didn't answer properly. Please try again in a minute.")); if(t.isConnected) t.disabled=false; return; }
   if(t.dataset.act==="stop"||t.dataset.act==="stopno"){ STOP=t.dataset.act==="stop"; render(); return; }
   if(t.dataset.act==="stopyes"){ t.disabled=true; try{ const j=await srv("endSub"); if(!j||!j.ok) throw new Error(j&&j.error||"KC's server didn't answer properly. Please try again in a minute."); SUB=null; STOP=false; render(); say(tr("Stopped. Nothing more is charged.")); }catch(x){ say(x.message); t.disabled=false; } return; }
+  if(t.dataset.act==="ownprices"){ sheet.classList.remove("show"); kcAccount.owner("price/limits"); return; }
   if(t.dataset.act==="pay"){ step("pay"); PAYING=true; NOTE=""; cardCheck(); render(); top(); return; }
   if(t.dataset.act==="card"||t.dataset.act==="paypal"||t.dataset.act==="manage"){ const act=t.dataset.act;
     const a=accounts(); if(!a.me||!a.me.session){ say("Sign in so Pro turns on for your account"); try{ window.kcAccount&&window.kcAccount.open&&window.kcAccount.open(); }catch(_){} return; }
@@ -451,7 +460,7 @@ function cardFollowUp(){ let pend=0; try{ pend=Number(localStorage.getItem("kc-c
 /* Revolut is paid by hand each time, so KC reminds the customer once a day in the last 3 days (not when a card
    subscription renews by itself). */
 async function renewReminder(){
-  if(N) return; /* store subscriptions renew by themselves, and the app may not ask for web payment */
+  if(N||boss()) return; /* store subscriptions renew by themselves, and the app may not ask for web payment */
   if(!D.lic||!D.licUntil||D.licExpired) return; const d=daysLeft(); if(d>3||d<0) return;
   const today=new Date().toISOString().slice(0,10); let last=""; try{ last=localStorage.getItem("kc-renew-said")||""; }catch(_){}
   if(last===today) return;
@@ -483,5 +492,5 @@ window.addEventListener("hashchange",function(){ if(location.hash==="#plans") op
 function drop(){ if(!D.lic) return; D.lic=""; D.licFor=""; D.licUntil=""; D.licYear=false; D.licExpired=false; D.sync=false; D.pro=inTrial(); save(); if(sheet.classList.contains("show")) render(); }
 
 if(N) setTimeout(storeOpen,1200); /* know early whether this app can sell Pro, so Settings and the daily limit say the right thing */
-window.kcPlan={ drop:drop, warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:()=>D.pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, giveBack:giveBack, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:inTrial, trialDaysLeft:trialDaysLeft, trialExpired:trialExpired };
+window.kcPlan={ drop:drop, warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, giveBack:giveBack, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:()=>!boss()&&inTrial(), trialDaysLeft:trialDaysLeft, trialExpired:()=>!boss()&&trialExpired() };
 })();

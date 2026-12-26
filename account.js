@@ -30,7 +30,7 @@ async function call(action,data){
   /* Only blame the internet when the phone really is offline; otherwise it's our server. */
   catch(e){ throw new Error(navigator.onLine===false?tr("You're offline. Connect to the internet and try again."):tr("KC's account server isn't answering right now. Please try again in a minute.")); }
   try{ j=await r.json(); }catch(e){ throw new Error(tr("KC's server didn't answer properly. Please try again in a minute.")); }
-  if(!j.ok){ if(/sign in again/i.test(j.error||"")){ save(null); A=null; left(); gate(); } throw Object.assign(new Error(j.error||tr("Something went wrong")),{need:j.need}); }
+  if(!j.ok){ if(/sign in again/i.test(j.error||"")){ save(null); A=null; left(); nav(); gate(); } throw Object.assign(new Error(j.error||tr("Something went wrong")),{need:j.need}); }
   return j;
 }
 /* Which site or link brought this person here: a word from the link (?from=youtube) or the other site's name, noted at the very first visit.
@@ -370,7 +370,7 @@ function openAccount(){
   const s=sheetEl("kcAccount",tr("Account"));
   const plan=window.kcPlan&&!window.KCNative, pro=plan&&kcPlan.pro()&&!kcPlan.inTrial();
   q(".bd",s).innerHTML=`<div class="kd-scene kd-w-blue"><div class="kc-who"><b data-noi18n>${esc(A.name||A.email.split("@")[0])}</b><span data-noi18n>${esc(A.email)}</span></div>${window.kcDesign?kcDesign.pic("logo"):""}</div>
-    <div class="row">${plan?`<button class="btn ${pro?"ghost":""}" data-a="plans">${pro?tr("You have KC Pro"):tr("Get KC Pro")}</button>`:""}<button class="btn ghost" data-a="pw">${tr("Change password")}</button><button class="btn ghost" data-a="out">${tr("Sign out")}</button></div>
+    <div class="row">${plan?`<button class="btn ${pro?"ghost":""}" data-a="plans"${boss()?" data-noi18n":""}>${boss()?"Your plan: no limits":pro?tr("You have KC Pro"):tr("Get KC Pro")}</button>`:""}<button class="btn ghost" data-a="pw">${tr("Change password")}</button><button class="btn ghost" data-a="out">${tr("Sign out")}</button></div>
     <form class="kc-pw" hidden><label>${tr("Your current password")}<input class="field" name="old" type="password" autocomplete="current-password"></label><label>${tr("New password (8+ characters)")}<input class="field" name="nw" type="password" autocomplete="new-password"></label><p class="kc-pwerr" role="alert"></p><div class="row"><button type="submit" class="btn">${tr("Save new password")}</button><button type="button" class="btn ghost" data-a="pwno">${tr("Cancel")}</button></div></form>
     <div id="kcKeys"></div><div id="kcTwo"></div><div id="kcDevs"></div><div id="kcNews"></div>
     <div class="kc-keys"><b>${tr("Delete my account")}</b><p>${tr("Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.")}</p><div class="kc-del"><button type="button" class="btn danger" data-a="del">${tr("Delete my account")}</button></div></div>`;
@@ -479,12 +479,16 @@ function navBtn(id,label,icon,fn){
   b.onclick=()=>{ fn(); try{ if(typeof closeSide==="function") closeSide(); }catch(e){} };
   return b;
 }
+/* Signed in, and the server said this is the owner. The server asks again at everything the owner does. */
+function boss(){ return !!(A&&A.owner&&A.session); }
 function nav(){
   const acc=navBtn("accountNav",tr("Account"),'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',openAccount);
   acc.hidden=false; acc.lastChild.textContent=A?tr("Account"):tr("Sign in");
-  const own=navBtn("ownerNav","Owner panel",'<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/>',()=>openOwner());
-  own.setAttribute("data-noi18n",""); own.hidden=!(A&&A.owner);
-  if(A&&A.owner&&!payTimer){ payTimer=setInterval(payWatch,30*60*1000); setTimeout(payWatch,4000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&Date.now()-payLast>5*60*1000) payWatch(); }); }
+  /* The owner's line in the menu exists only while the owner is signed in. For everyone else it isn't there at all, not just hidden. */
+  if(boss()) navBtn("ownerNav","Owner panel",'<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/>',()=>openOwner()).setAttribute("data-noi18n","");
+  else{ const own=q("#ownerNav"), p=q("#kcPanel"); if(own) own.remove(); if(p) p.remove(); }
+  try{ window.updateUsageHint(); }catch(_){} /* "free messages left" belongs to whoever is signed in now */
+  if(boss()&&!payTimer){ payTimer=setInterval(payWatch,30*60*1000); setTimeout(payWatch,4000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&Date.now()-payLast>5*60*1000) payWatch(); }); }
 }
 let payTimer=0, payLast=0;
 
@@ -501,5 +505,5 @@ function start(){
 function ownerLink(){ const m=/^#owner(?:\/([\w/]*))?$/.exec(location.hash); if(!m) return; try{ history.replaceState(null,"",location.pathname+location.search); }catch(_){} openOwner(m[1]); }
 backFrom(); fromLink(); gate(/^#owner/.test(location.hash)); /* the owner's link asks to sign in, not to make an account */ loaded(start); loaded(ownerLink); addEventListener("hashchange",ownerLink);
 
-window.kcAccount={on:true, sheet:sheetEl, user:()=>A, open:openAccount, owner:openOwner, context:context, finish:done};
+window.kcAccount={on:true, sheet:sheetEl, user:()=>A, boss:boss, pass:()=>boss()?A.session:undefined, open:openAccount, owner:openOwner, context:context, finish:done};
 })();

@@ -979,7 +979,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="keychat-v28.css?v=2">
 <link rel="stylesheet" href="native.css?v=39">
 <link rel="stylesheet" href="kc-glass.css?v=32">
-<link rel="stylesheet" href="kc-design.css?v=8">
+<link rel="stylesheet" href="kc-design.css?v=9">
 <style>
 /* Two sections from the first picture on: Chat and Code (two-sections.js) */
 #platinumBtn,#platinumNav,#agentNav{display:none!important}
@@ -1289,7 +1289,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="account.js?v=29"></script>
+<script src="account.js?v=30"></script>
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
 <script src="kc-tools.js?v=15"></script>
@@ -1656,8 +1656,8 @@ let exReady=null; function kcExLoad(){ return exReady||(exReady=loadScript("kc-e
 function kcExamplesOpen(){ kcExLoad().then(X=>X.gallery()).catch(e=>toast(e.message)); }
 /* KC agent (kc-agent.js): gets a goal, plans, does the work, checks it, fixes it. Loaded the first time someone uses it. */
 let agentReady=null;
-let modelsReady=null; function kcModelsLoad(){ return modelsReady||(modelsReady=loadScript("kc-models.js?v=1").then(()=>window.kcModels).catch(e=>{ modelsReady=null; throw e; })); }
-function kcAgentLoad(){ return agentReady||(agentReady=loadScript("kc-agent-core.js?v=2").then(()=>loadScript("kc-agent.js?v=3")).then(()=>window.kcAgent).catch(e=>{ agentReady=null; throw e; })); }
+let modelsReady=null; function kcModelsLoad(){ return modelsReady||(modelsReady=loadScript("kc-models.js?v=2").then(()=>window.kcModels).catch(e=>{ modelsReady=null; throw e; })); }
+function kcAgentLoad(){ return agentReady||(agentReady=loadScript("kc-agent-core.js?v=2").then(()=>loadScript("kc-agent.js?v=4")).then(()=>window.kcAgent).catch(e=>{ agentReady=null; throw e; })); }
 function kcAgentOpen(){ kcAgentLoad().then(A=>A.open()).catch(e=>toast(e.message)); }
 function kcAgentStart(goal,o){ return kcAgentLoad().then(A=>A.start(goal,o)).catch(e=>toast(e.message)); }
 function fillAgents(root,msgs){ if(root.querySelector(".kagslot:empty")) kcAgentLoad().then(A=>A.fill(root,msgs)).catch(()=>{}); }
@@ -3446,7 +3446,7 @@ const kitOn=a=>!!(window.kcAppKit&&kcAppKit.isKit(a));
 function useKit(a,text,before){ if(!window.kcAppKit||a.site) return; const was=before&&String(before["style.css"]||"").startsWith("/* App kit:");
   if(was){ if(!kitOn(a)) kcAppKit.restore(a,a.files["style.css"]); if(before["kit.js"]&&a.files["kit.js"]!==before["kit.js"]) a.files["kit.js"]=before["kit.js"]; return; }
   if(a.kit&&a.files["index.html"]&&!kitOn(a)&&kcAppKit.adopt(a,text,a.files["style.css"])) delete a.kit; }
-function siteWork(){ return siteReady||(siteReady=loadScript("kc-site-looks.js?v=3").then(()=>loadScript("kc-site-trends.js?v=1")).then(()=>loadScript("kc-site-work.js?v=3")).then(()=>loadScript("kc-styles.js?v=2").catch(()=>{})).then(()=>window.kcSiteWork).catch(()=>{ siteReady=null; return null; })); }
+function siteWork(){ return siteReady||(siteReady=loadScript("kc-site-looks.js?v=3").then(()=>loadScript("kc-site-trends.js?v=1")).then(()=>loadScript("kc-site-work.js?v=4")).then(()=>loadScript("kc-styles.js?v=2").catch(()=>{})).then(()=>window.kcSiteWork).catch(()=>{ siteReady=null; return null; })); }
 /* AI photos from KC's own server (Workers AI). Each description becomes one photo; it stops quietly at
    the first failure (daily limit, busy) so the website is never left waiting. */
 async function aiPhotos(a,ideas,onStep){
@@ -3536,7 +3536,7 @@ async function execTools(text,a=A(),signal){
       /* web-read / web-scrape: KC's own server fetches the page, then any model (KC's own included) reads the text, so no shared search model is needed */
       if((realTool==="web-read"||realTool==="web-scrape")&&/^https?:\/\//i.test(args.split("|")[0].trim())&&window.KC_CONFIG?.accountsUrl&&S.platinum?.profile!=="private"&&!window.KeyChatLocalOnly?.enabled){
         const pageUrl=args.split("|")[0].trim(), want=args.split("|").slice(1).join("|").trim();
-        let pg=null; try{ const rr=await fetch(window.KC_CONFIG.accountsUrl+"/read",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:pageUrl}),signal:signal}); const j=await rr.json(); if(j&&j.ok) pg=j; else out.push(`[${realTool}] ${pageUrl}: ${(j&&j.error)||"could not be read"}`); }catch(_){}
+        let pg=null; try{ const rr=await fetch(window.KC_CONFIG.accountsUrl+"/read",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:pageUrl,session:window.kcAccount&&kcAccount.pass?kcAccount.pass():undefined}),signal:signal}); const j=await rr.json(); if(j&&j.ok) pg=j; else out.push(`[${realTool}] ${pageUrl}: ${(j&&j.error)||"could not be read"}`); }catch(_){}
         if(pg){
           const ask=(realTool==="web-scrape"&&want?`From this page, extract: ${want}. Return structured data.`:"Summarise this page: the main content, key facts, prices, hours and important details.")+"\nUse only what the page text says. If something is not on the page, say so.";
           const r2=await routeChat([{role:"user",content:`${ask}\n\nPAGE: ${pg.url}\nTITLE: ${pg.title||"(none)"}\n\n${pg.text}`}],{vision:false},()=>{},signal||new AbortController().signal);
@@ -4466,7 +4466,7 @@ var homeGoal=false;
 <script src="centres.js?v=8"></script>
 <script>/* the owner's own desk: other people never download it */try{ if(localStorage.getItem("kc-owner")==="1") document.write('<script src="earn.js?v=3"><\/script>'); }catch(e){}</script>
 <script src="resume.js?v=4"></script>
-<script src="plans.js?v=27"></script>
+<script src="plans.js?v=28"></script>
 <script src="two-sections.js?v=11"></script>
 <script src="phone-build.js?v=7"></script>
 <script src="kc-site-starter.js?v=7"></script>

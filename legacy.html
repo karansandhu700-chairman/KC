@@ -5289,7 +5289,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="keychat-v28.css?v=2">
 <link rel="stylesheet" href="native.css?v=39">
 <link rel="stylesheet" href="kc-glass.css?v=32">
-<link rel="stylesheet" href="kc-design.css?v=8">
+<link rel="stylesheet" href="kc-design.css?v=9">
 <style>#platinumBtn,
 #platinumNav,
 #agentNav {
@@ -5668,7 +5668,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="legacy/account.js?v=29"></script>
+<script src="legacy/account.js?v=30"></script>
 <script src="legacy/vendor/marked.min.js"></script>
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/kc-tools.js?v=15"></script>
@@ -6460,13 +6460,13 @@ function kcExamplesOpen() {
 let agentReady = null;
 let modelsReady = null;
 function kcModelsLoad() {
-  return modelsReady || (modelsReady = loadScript("legacy/kc-models.js?v=1").then(() => window.kcModels).catch((e) => {
+  return modelsReady || (modelsReady = loadScript("legacy/kc-models.js?v=2").then(() => window.kcModels).catch((e) => {
     modelsReady = null;
     throw e;
   }));
 }
 function kcAgentLoad() {
-  return agentReady || (agentReady = loadScript("legacy/kc-agent-core.js?v=2").then(() => loadScript("legacy/kc-agent.js?v=3")).then(() => window.kcAgent).catch((e) => {
+  return agentReady || (agentReady = loadScript("legacy/kc-agent-core.js?v=2").then(() => loadScript("legacy/kc-agent.js?v=4")).then(() => window.kcAgent).catch((e) => {
     agentReady = null;
     throw e;
   }));
@@ -10425,7 +10425,7 @@ function useKit(a, text, before) {
   if (a.kit && a.files["index.html"] && !kitOn(a) && kcAppKit.adopt(a, text, a.files["style.css"])) delete a.kit;
 }
 function siteWork() {
-  return siteReady || (siteReady = loadScript("legacy/kc-site-looks.js?v=3").then(() => loadScript("legacy/kc-site-trends.js?v=1")).then(() => loadScript("legacy/kc-site-work.js?v=3")).then(() => loadScript("legacy/kc-styles.js?v=2").catch(() => {
+  return siteReady || (siteReady = loadScript("legacy/kc-site-looks.js?v=3").then(() => loadScript("legacy/kc-site-trends.js?v=1")).then(() => loadScript("legacy/kc-site-work.js?v=4")).then(() => loadScript("legacy/kc-styles.js?v=2").catch(() => {
   })).then(() => window.kcSiteWork).catch(() => {
     siteReady = null;
     return null;
@@ -10659,7 +10659,7 @@ Extract key insights, numbers, trends, strengths, weaknesses. Actionable takeawa
         const pageUrl = args.split("|")[0].trim(), want = args.split("|").slice(1).join("|").trim();
         let pg = null;
         try {
-          const rr = await fetch(window.KC_CONFIG.accountsUrl + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: pageUrl }), signal });
+          const rr = await fetch(window.KC_CONFIG.accountsUrl + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: pageUrl, session: window.kcAccount && kcAccount.pass ? kcAccount.pass() : void 0 }), signal });
           const j = await rr.json();
           if (j && j.ok) pg = j;
           else out.push(`[${realTool}] ${pageUrl}: ${j && j.error || "could not be read"}`);
@@ -13544,7 +13544,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 }
 </script>
 <script src="legacy/resume.js?v=4"></script>
-<script src="legacy/plans.js?v=27"></script>
+<script src="legacy/plans.js?v=28"></script>
 <script src="legacy/two-sections.js?v=11"></script>
 <script src="legacy/phone-build.js?v=7"></script>
 <script src="legacy/kc-site-starter.js?v=7"></script>

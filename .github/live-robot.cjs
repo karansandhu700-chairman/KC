@@ -76,6 +76,8 @@ async function screens(browser) {
       await p.goto(SITE, { waitUntil: "load", timeout: 45000 }); await p.waitForTimeout(2500);
       const st = await p.evaluate(() => { const g = document.querySelector("#kcGate"); const gateOn = !!g && !g.hidden && g.getBoundingClientRect().height > 0; return { gateOn, input: !!document.querySelector("#input") }; });
       !st.gateOn && st.input ? pass(s.name + ": customer opens straight to chat") : fail(s.name + ": customer opens straight to chat", JSON.stringify(st));
+      const own = await p.evaluate(() => { const n = document.querySelector("#ownerNav"); return { line: !!n, shown: [...document.querySelectorAll(".navitem[hidden]")].filter(e => getComputedStyle(e).display !== "none").map(e => e.id) }; });
+      !own.line && !own.shown.length ? pass(s.name + ": a customer sees nothing of the owner's") : fail(s.name + ": a customer sees nothing of the owner's", JSON.stringify(own));
       await p.evaluate(() => { location.hash = "#plans"; }); await p.waitForTimeout(1500);
       const up = p.locator('[data-act="pay"]').first();
       if (await up.count()) { await up.click(); await p.waitForTimeout(600); pass(s.name + ": Plans opens with Upgrade"); } else fail(s.name + ": Plans opens with Upgrade");

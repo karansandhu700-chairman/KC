@@ -267,7 +267,7 @@ html[data-theme="${c.theme}"]{--accent:${t.accent};--accent2:${t.accent};--a1:${
   }
   const others = (a) => a.site ? order(a).filter((l) => allowed(a, l) && l !== a.site.look) : [];
   async function get(body, signal) {
-    const r = await fetch(window.KC_CONFIG.accountsUrl + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
+    const r = await fetch(window.KC_CONFIG.accountsUrl + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, session: window.kcAccount && kcAccount.pass ? kcAccount.pass() : void 0 }), signal });
     return r.json();
   }
   const PAGES = [/menu|products?|shop|collection|services?|treatments?|prices?|catalog|courses?|classes/i, /contact|reach us/i, /outlets?|locations?|branch|presence|find us|visit|stores/i];

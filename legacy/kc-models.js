@@ -9,6 +9,7 @@
     const m = String(n || "").split("/"), id = m.pop();
     return KNOWN[id] || id + (m.length > 1 ? ", " + m.pop() : "");
   };
+  const boss = () => !!(window.kcAccount && kcAccount.boss && kcAccount.boss());
   const member = () => {
     try {
       return !!(window.kcPlan && kcPlan.pro() && !kcPlan.inTrial());
@@ -89,7 +90,7 @@
     }
     s.innerHTML = `<div class="kd-scene kd-w-blue"><p>${E(T("KC's own AI family. It picks the right one for each job by itself."))}</p>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>
       ${card("one", "KC 1", T("Free"), T("Everyday questions, writing, photos and languages."), nice(BASE.main), "", button("one", !max && !mini), !max && !mini)}
-      ${card("max", "KC 1 Max", mayTellPro() ? "Pro" : T("Free"), T("Thinks before it answers. For hard questions, maths and big projects."), nice(BASE.max), member() ? T("Up to {1} answers a day.", LIMIT) : mayTellPro() ? free + " " + T("With Pro {1} a day.", LIMIT) : free, button("max", max), max)}
+      ${card("max", "KC 1 Max", mayTellPro() ? "Pro" : T("Free"), T("Thinks before it answers. For hard questions, maths and big projects."), nice(BASE.max), boss() ? "No daily limit for you, the owner." : member() ? T("Up to {1} answers a day.", LIMIT) : mayTellPro() ? free + " " + T("With Pro {1} a day.", LIMIT) : free, button("max", max), max)}
       ${card("code", "KC 1 Code", T("Free"), T("Builds websites and apps. KC uses it by itself in Code."), nice(BASE.code), "", "")}
       ${phone ? card("mini", "KC 1 Mini", T("Free"), T("Runs on this device, also offline. Nothing you write leaves it."), by, "", button("mini", mini, phone.ready ? "" : T("Download") + " " + mb()), mini) : ""}
       <p class="km-note">${E(T("KC 1 is built on open models with free licences. KC adds the tools, the checks and the choice of model. KC did not train them from nothing."))}</p>`;

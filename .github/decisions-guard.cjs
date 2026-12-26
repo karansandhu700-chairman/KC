@@ -16,6 +16,9 @@ ok("accounts: no 'No signup' / 'No account needed' wording (every customer signs
 ok("errors: the error reporter is loaded right after kc-config.js", /src="kc-config\.js[^"]*"><\/script>\s*<script src="kc-errors\.js/.test(html));
 ok("errors: the server keeps an error list and the live robot runs every day", /app_errors/.test(fs.readFileSync("server/cloudflare/schema.sql","utf8")) && fs.existsSync(".github/workflows/live-robot.yml"));
 const claim = (worker.match(/async claimPayment\([\s\S]*?\n  },/) || [""])[0];
+{ const acc = fs.readFileSync("account.js", "utf8");
+  ok("owner: the menu line is made only for the signed-in owner, and hidden menu lines are really hidden", /if\(boss\(\)\) navBtn\("ownerNav"/.test(acc) && /\.navitem\[hidden\]\{display:none!important\}/.test(fs.readFileSync("kc-design.css", "utf8")));
+  ok("owner: no daily limit in the app and on the server", /function limitLeft\(kind\)\{ if\(pro\(\)\) return/.test(fs.readFileSync("plans.js", "utf8")) && /const pro=\(\)=>D\.pro\|\|boss\(\);/.test(fs.readFileSync("plans.js", "utf8")) && /isOwner\(env, who\) \? \[\[who, NO_LIMIT\]\]/.test(worker)); }
 ok("payments: claimPayment exists", claim.length > 50);
 ok("payments: a claim records a pending check for the owner", /'pending'/.test(claim));
 ok("payments: a claim gives a short provisional licence (automatic)", /PROVISIONAL_DAYS/.test(claim) || /PROVISIONAL_DAYS/.test(fs.readFileSync("server/cloudflare/worker.js","utf8")));
