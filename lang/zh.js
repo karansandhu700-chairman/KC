@@ -1713,6 +1713,22 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Download chat transfer":"下载聊天以便转移",
 "Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.":"在设备之间手动转移。文件包含聊天内容和附件，不包含 API 密钥。现有聊天会保留。",
 "Restore from backup":"从备份恢复",
-"I run a bakery":"我经营一家面包店"
+"I run a bakery":"我经营一家面包店",
+"Keys stay in this app on this device and are sent only to their own provider (or through your own relay, if you set one up).":"密钥只保存在本设备的此应用中，只会发送给对应的服务商（或通过你自己设置的中继）。",
+"No key needed":"无需密钥",
+"Ready · no key":"就绪 · 无需密钥",
+"KC's own cloud AI. No key needed. Works for everyone.":"KC 自己的云端 AI。无需密钥，人人可用。",
+"Not set":"未设置",
+"Get a key ↗":"获取密钥 ↗",
+"Save & test":"保存并测试",
+"Free key from Google AI Studio. Reads photos.":"来自 Google AI Studio 的免费密钥。能读照片。",
+"One key, many models. Only models ending in :free cost nothing.":"一个密钥，多个模型。只有以 :free 结尾的模型免费。",
+"Free key; router to many models.":"免费密钥；可使用许多模型。",
+"Free key. Needs your relay.":"免费密钥。需要你的中继。",
+"Paid. Answers with web search.":"付费。回答时会搜索网页。",
+"Your own computer or server":"你自己的电脑或服务器",
+"KC 1 Mini (on this phone)":"KC 1 Mini（在这部手机上）",
+"KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"KC 自己的模型。在这部手机上运行，可离线使用，不发送任何内容。在“本地 AI”中下载一次即可。",
+"Find a provider (e.g. Ollama, OpenCode)":"查找服务商（如 Ollama、OpenCode）"
 };
 if(window.kcI18n)kcI18n.ready("zh");

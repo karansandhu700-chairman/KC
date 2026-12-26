@@ -1687,6 +1687,22 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Download chat transfer":"ਟ੍ਰਾਂਸਫ਼ਰ ਲਈ ਚੈਟਾਂ ਡਾਊਨਲੋਡ ਕਰੋ",
 "Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.":"ਡਿਵਾਈਸਾਂ ਵਿਚਕਾਰ ਹੱਥੀਂ ਟ੍ਰਾਂਸਫ਼ਰ। ਫ਼ਾਈਲਾਂ ਵਿੱਚ ਚੈਟਾਂ ਅਤੇ ਅਟੈਚਮੈਂਟ ਹੁੰਦੇ ਹਨ, API ਕੁੰਜੀਆਂ ਨਹੀਂ। ਮੌਜੂਦਾ ਚੈਟਾਂ ਬਣੀਆਂ ਰਹਿੰਦੀਆਂ ਹਨ।",
 "Restore from backup":"ਬੈਕਅੱਪ ਤੋਂ ਵਾਪਸ ਲਿਆਓ",
-"I run a bakery":"ਮੈਂ ਇੱਕ ਬੇਕਰੀ ਚਲਾਉਂਦਾ ਹਾਂ"
+"I run a bakery":"ਮੈਂ ਇੱਕ ਬੇਕਰੀ ਚਲਾਉਂਦਾ ਹਾਂ",
+"Keys stay in this app on this device and are sent only to their own provider (or through your own relay, if you set one up).":"ਕੁੰਜੀਆਂ ਇਸੇ ਡਿਵਾਈਸ 'ਤੇ ਇਸੇ ਐਪ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ ਅਤੇ ਸਿਰਫ਼ ਆਪਣੇ ਪ੍ਰਦਾਤਾ ਨੂੰ ਭੇਜੀਆਂ ਜਾਂਦੀਆਂ ਹਨ (ਜਾਂ ਤੁਹਾਡੇ ਆਪਣੇ ਰਿਲੇਅ ਰਾਹੀਂ, ਜੇ ਤੁਸੀਂ ਬਣਾਇਆ ਹੋਵੇ)।",
+"No key needed":"ਕੁੰਜੀ ਦੀ ਲੋੜ ਨਹੀਂ",
+"Ready · no key":"ਤਿਆਰ · ਬਿਨਾਂ ਕੁੰਜੀ",
+"KC's own cloud AI. No key needed. Works for everyone.":"KC ਦੀ ਆਪਣੀ ਕਲਾਉਡ AI। ਕੁੰਜੀ ਦੀ ਲੋੜ ਨਹੀਂ। ਸਭ ਲਈ।",
+"Not set":"ਸੈੱਟ ਨਹੀਂ",
+"Get a key ↗":"ਕੁੰਜੀ ਲਓ ↗",
+"Save & test":"ਸੇਵ ਕਰੋ ਅਤੇ ਜਾਂਚੋ",
+"Free key from Google AI Studio. Reads photos.":"Google AI Studio ਦੀ ਮੁਫ਼ਤ ਕੁੰਜੀ। ਫੋਟੋਆਂ ਪੜ੍ਹਦਾ ਹੈ।",
+"One key, many models. Only models ending in :free cost nothing.":"ਇੱਕ ਕੁੰਜੀ, ਕਈ ਮਾਡਲ। ਸਿਰਫ਼ :free 'ਤੇ ਖ਼ਤਮ ਹੋਣ ਵਾਲੇ ਮੁਫ਼ਤ ਹਨ।",
+"Free key; router to many models.":"ਮੁਫ਼ਤ ਕੁੰਜੀ; ਕਈ ਮਾਡਲਾਂ ਤੱਕ ਪਹੁੰਚ।",
+"Free key. Needs your relay.":"ਮੁਫ਼ਤ ਕੁੰਜੀ। ਤੁਹਾਡਾ ਰਿਲੇਅ ਚਾਹੀਦਾ ਹੈ।",
+"Paid. Answers with web search.":"ਪੈਸੇ ਲੱਗਦੇ ਹਨ। ਵੈੱਬ ਖੋਜ ਨਾਲ ਜਵਾਬ ਦਿੰਦਾ ਹੈ।",
+"Your own computer or server":"ਤੁਹਾਡਾ ਆਪਣਾ ਕੰਪਿਊਟਰ ਜਾਂ ਸਰਵਰ",
+"KC 1 Mini (on this phone)":"KC 1 Mini (ਇਸੇ ਫ਼ੋਨ 'ਤੇ)",
+"KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"KC ਦਾ ਆਪਣਾ ਮਾਡਲ। ਇਸੇ ਫ਼ੋਨ 'ਤੇ, ਆਫ਼ਲਾਈਨ ਚੱਲਦਾ ਹੈ ਅਤੇ ਕਿਤੇ ਕੁਝ ਨਹੀਂ ਭੇਜਦਾ। ਲੋਕਲ AI ਵਿੱਚ ਇੱਕ ਵਾਰ ਡਾਊਨਲੋਡ ਕਰੋ।",
+"Find a provider (e.g. Ollama, OpenCode)":"ਪ੍ਰਦਾਤਾ ਲੱਭੋ (ਜਿਵੇਂ Ollama, OpenCode)"
 };
 if(window.kcI18n)kcI18n.ready("pa");

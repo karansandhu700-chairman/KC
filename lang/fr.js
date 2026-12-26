@@ -1713,6 +1713,22 @@ window.kcLang=window.kcLang||{};kcLang.fr={
 "Download chat transfer":"Télécharger les chats à transférer",
 "Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.":"Transfert manuel entre appareils. Les fichiers contiennent les chats et les pièces jointes, mais pas les clés API. Les chats existants sont gardés.",
 "Restore from backup":"Restaurer depuis une sauvegarde",
-"I run a bakery":"Je tiens une boulangerie"
+"I run a bakery":"Je tiens une boulangerie",
+"Keys stay in this app on this device and are sent only to their own provider (or through your own relay, if you set one up).":"Les clés restent dans cette appli, sur cet appareil, et ne sont envoyées qu'à leur fournisseur (ou via ton propre relais, si tu en as un).",
+"No key needed":"Aucune clé nécessaire",
+"Ready · no key":"Prêt · sans clé",
+"KC's own cloud AI. No key needed. Works for everyone.":"L'IA de KC dans le cloud. Sans clé. Pour tout le monde.",
+"Not set":"Non configuré",
+"Get a key ↗":"Obtenir une clé ↗",
+"Save & test":"Enregistrer et tester",
+"Free key from Google AI Studio. Reads photos.":"Clé gratuite de Google AI Studio. Lit les photos.",
+"One key, many models. Only models ending in :free cost nothing.":"Une clé, beaucoup de modèles. Seuls ceux qui finissent par :free sont gratuits.",
+"Free key; router to many models.":"Clé gratuite ; accès à de nombreux modèles.",
+"Free key. Needs your relay.":"Clé gratuite. Nécessite ton relais.",
+"Paid. Answers with web search.":"Payant. Répond avec une recherche web.",
+"Your own computer or server":"Ton propre ordinateur ou serveur",
+"KC 1 Mini (on this phone)":"KC 1 Mini (sur ce téléphone)",
+"KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"Le modèle de KC. Il tourne sur ce téléphone, même hors ligne, et n'envoie rien. À télécharger une fois dans IA locale.",
+"Find a provider (e.g. Ollama, OpenCode)":"Chercher un fournisseur (p. ex. Ollama, OpenCode)"
 };
 if(window.kcI18n)kcI18n.ready("fr");

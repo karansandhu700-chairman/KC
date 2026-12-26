@@ -5286,7 +5286,12 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="native.css?v=39">
 <link rel="stylesheet" href="kc-glass.css?v=32">
 <link rel="stylesheet" href="kc-design.css?v=8">
-<style>.kc-premium-tools {
+<style>#platinumBtn,
+#platinumNav,
+#agentNav {
+  display: none !important;
+}
+.kc-premium-tools {
   display: none !important;
 }
 .composer #searchBtn,
@@ -5367,7 +5372,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <header>
       <img class="premium-logo" src="kc-mark-192.png" alt="KC" width="48" height="48">
       <button class="gbtn" id="menu" aria-label="Open sidebar"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h9"/></svg></button>
-      <div class="seg2"><button class="on" id="segChat" type="button">Chat</button><button id="agentBtn" type="button">Workspace</button><button id="platinumBtn" type="button">Intelligence</button></div>
+      <div class="seg2"><button class="on" id="segChat" type="button">Chat</button><button id="agentBtn" type="button">Code</button><button id="platinumBtn" type="button">Intelligence</button></div>
       <button class="gbtn" id="newChat" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
     </header>
     <div class="banner lx-toast hidden" id="installBanner" role="status"><i class="lx-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><rect x="4" y="17" width="16" height="4" rx="2"/></svg></i><span><b>Install KC</b><small id="installHow">Tap Share, then Add to Home Screen</small></span><button type="button" id="installGo" hidden>Install</button><button id="dismissInstall" aria-label="Dismiss"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -7348,6 +7353,7 @@ const SUGG = [
 function renderThread() {
   var _a2;
   const c = curChat();
+  document.body.classList.toggle("kc-home", !c || !c.msgs.length);
   if (!c || !c.msgs.length) {
     const keyed = Object.keys(PROVIDERS).filter((p) => PROVIDERS[p].tier !== "nokey" && configured(p)).map((p) => PROVIDERS[p].name);
     thread.innerHTML = `<div class="empty"><div class="hello"><h1>What should we work on?</h1></div><div class="sugg">
@@ -12109,7 +12115,9 @@ $("#tidyBtn").onclick = () => {
   }
   if (!seen) {
     const w = $("#welcome");
-    w.classList.add("show");
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!$("#kcGate") && !localStorage.getItem("kc-welcomed")) w.classList.add("show");
+    });
     const close = () => {
       try {
         localStorage.setItem("kc-welcomed", "1");

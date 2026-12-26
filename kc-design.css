@@ -49,6 +49,9 @@ html:root body .kc-orb{filter:none!important}
 
 /* ---------- start screen ---------- */
 html:root body.kc-home #thread{padding-top:0!important}
+/* the plain start screen under kc-design.js: only seen if that file never arrives */
+@keyframes kdLate{to{visibility:visible}}
+html:root body #thread .empty:not(.kd-home)>*{visibility:hidden;animation:kdLate 1ms 3s forwards}
 html:root body #thread .empty.kd-home{display:block!important;padding:0 0 20px!important;margin:0!important;max-width:none!important;width:100%!important;min-height:0!important;text-align:start}
 .kd-mark{display:block;width:34px;height:34px;margin:0 0 8px -2px}
 .kd-home .kd-plate{max-width:var(--kd-col);margin:0 auto;padding:14px 20px 4px;box-sizing:content-box;color:var(--kd-text)}
@@ -368,6 +371,7 @@ html:root body .composer .box.busy::before{content:"";position:absolute;inset:-1
 
 /* ---------- menu ---------- */
 html:root body .side{background:var(--sidebg)!important;border-inline-end:1px solid var(--kd-line)!important;border-right-color:var(--kd-line)!important}
+html:root body #side .top #searchToggle{margin-inline-start:auto} /* its place from the first moment: New chat joins a little later */
 html:root body .kc-sidenew{min-height:44px;border-radius:999px;background:var(--kd-raise);border:0;color:var(--kd-text);box-shadow:none;padding:10px 16px}
 html[data-light]:root body .kc-sidenew{background:#fff}
 @media (hover:hover){html:root body .kc-sidenew:hover{background:var(--kd-hover)}}

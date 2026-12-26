@@ -1713,6 +1713,22 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Download chat transfer":"Aktarmak için sohbetleri indir",
 "Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.":"Cihazlar arasında elle aktarım. Dosyalarda sohbetler ve ekler bulunur, API anahtarları bulunmaz. Mevcut sohbetler korunur.",
 "Restore from backup":"Yedekten geri yükle",
-"I run a bakery":"Bir fırın işletiyorum"
+"I run a bakery":"Bir fırın işletiyorum",
+"Keys stay in this app on this device and are sent only to their own provider (or through your own relay, if you set one up).":"Anahtarlar bu cihazdaki bu uygulamada kalır ve yalnızca kendi sağlayıcısına gönderilir (ya da kurduysan kendi aktarıcından).",
+"No key needed":"Anahtar gerekmez",
+"Ready · no key":"Hazır · anahtarsız",
+"KC's own cloud AI. No key needed. Works for everyone.":"KC'nin kendi bulut yapay zekâsı. Anahtar gerekmez. Herkes için.",
+"Not set":"Ayarlanmadı",
+"Get a key ↗":"Anahtar al ↗",
+"Save & test":"Kaydet ve dene",
+"Free key from Google AI Studio. Reads photos.":"Google AI Studio'dan ücretsiz anahtar. Fotoğraf okur.",
+"One key, many models. Only models ending in :free cost nothing.":"Tek anahtar, çok model. Yalnızca :free ile bitenler ücretsizdir.",
+"Free key; router to many models.":"Ücretsiz anahtar; birçok modele erişim.",
+"Free key. Needs your relay.":"Ücretsiz anahtar. Aktarıcın gerekir.",
+"Paid. Answers with web search.":"Ücretli. Web aramasıyla yanıtlar.",
+"Your own computer or server":"Kendi bilgisayarın veya sunucun",
+"KC 1 Mini (on this phone)":"KC 1 Mini (bu telefonda)",
+"KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"KC'nin kendi modeli. Bu telefonda, çevrimdışı çalışır ve hiçbir yere bir şey göndermez. Yerel yapay zekâ bölümünden bir kez indir.",
+"Find a provider (e.g. Ollama, OpenCode)":"Sağlayıcı bul (ör. Ollama, OpenCode)"
 };
 if(window.kcI18n)kcI18n.ready("tr");

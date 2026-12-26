@@ -1,0 +1,31 @@
+# Test results, 26 December 2026
+
+Run on the work branch, on this computer, with a real browser and made-up customers. Where the real AI or the real Stripe answered, the line says so.
+
+| What | Result |
+|---|---|
+| Server: accounts, licences, payments, agent, limits, withdrawal, push, limits per day (20 files, `npm test`) | all passed |
+| Real Stripe in test mode: buy, renew, refund, cancel (`real-stripe.mjs`) | 13 of 13 |
+| Buying in the app: accept, pay, receipt, withdraw (`buyer-check`) | 40 of 40 |
+| Owner's pages (`owner-check`) | 50 of 50 |
+| Sign-in, voice, styles, logos, files, examples, links | all passed |
+| Code section (`code-check`), website builder (`site-builder-check`) | 51 of 51, 65 of 65 |
+| Files, sums and languages of the tools (`kc-tools-test`) | 533 of 533 |
+| KC agent: logic and screens | 58 and 49 passed |
+| "Only KC's own AI" (`own-only-check`) | passed |
+| Nine sizes, 320 to 1920 pixels, light and dark, 35 screens each | 630 screens, nothing cut off, nothing slides sideways |
+| Reading aids and contrast (axe), 140 screens | one point left: the input is partly covered while the + menu is open |
+| Published copy: lock, private files, copyright (`copy-lock-check`) | passed |
+| Every button on the desktop version: 650 pressed on 157 screens | 0 problems |
+| Types, code rules, formatting, owner's decisions | clean |
+
+## Two tests that were wrong themselves
+
+- The size test never closed the sign-in screen, so 630 good results meant nothing. Now it does, and a fault put in on purpose was found on two sizes.
+- The "only own AI" test loaded the page again before the setting was saved.
+
+## Not tested
+
+- KC 1 Max with the real AI, and a real agent job on the new server: Cloudflare's free AI was used up.
+- Real phones, real blind users, more than a few people at once.
+- Live card payments, store builds on a real phone.

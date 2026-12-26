@@ -1713,6 +1713,22 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Download chat transfer":"Unduh chat untuk dipindahkan",
 "Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.":"Pemindahan manual antar perangkat. File berisi chat dan lampiran, tanpa kunci API. Chat yang ada tetap disimpan.",
 "Restore from backup":"Pulihkan dari cadangan",
-"I run a bakery":"Saya punya toko roti"
+"I run a bakery":"Saya punya toko roti",
+"Keys stay in this app on this device and are sent only to their own provider (or through your own relay, if you set one up).":"Kunci tetap di aplikasi ini di perangkat ini dan hanya dikirim ke penyedianya sendiri (atau lewat relay-mu, jika ada).",
+"No key needed":"Tidak perlu kunci",
+"Ready · no key":"Siap · tanpa kunci",
+"KC's own cloud AI. No key needed. Works for everyone.":"AI awan milik KC. Tanpa kunci. Untuk semua orang.",
+"Not set":"Belum diatur",
+"Get a key ↗":"Dapatkan kunci ↗",
+"Save & test":"Simpan & uji",
+"Free key from Google AI Studio. Reads photos.":"Kunci gratis dari Google AI Studio. Bisa membaca foto.",
+"One key, many models. Only models ending in :free cost nothing.":"Satu kunci, banyak model. Hanya model berakhiran :free yang gratis.",
+"Free key; router to many models.":"Kunci gratis; akses ke banyak model.",
+"Free key. Needs your relay.":"Kunci gratis. Perlu relay-mu.",
+"Paid. Answers with web search.":"Berbayar. Menjawab dengan pencarian web.",
+"Your own computer or server":"Komputer atau server milikmu",
+"KC 1 Mini (on this phone)":"KC 1 Mini (di ponsel ini)",
+"KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"Model milik KC. Berjalan di ponsel ini, bisa offline, tidak mengirim apa pun. Unduh sekali di AI lokal.",
+"Find a provider (e.g. Ollama, OpenCode)":"Cari penyedia (mis. Ollama, OpenCode)"
 };
 if(window.kcI18n)kcI18n.ready("id");

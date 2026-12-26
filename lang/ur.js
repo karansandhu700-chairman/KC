@@ -1713,6 +1713,22 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "Download chat transfer":"منتقلی کے لیے چیٹس ڈاؤن لوڈ کریں",
 "Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.":"آلات کے درمیان دستی منتقلی۔ فائلوں میں چیٹس اور منسلکات ہوتے ہیں، API کلیدیں نہیں۔ موجودہ چیٹس برقرار رہتی ہیں۔",
 "Restore from backup":"بیک اپ سے بحال کریں",
-"I run a bakery":"میں ایک بیکری چلاتا ہوں"
+"I run a bakery":"میں ایک بیکری چلاتا ہوں",
+"Keys stay in this app on this device and are sent only to their own provider (or through your own relay, if you set one up).":"کلیدیں اسی آلے پر اسی ایپ میں رہتی ہیں اور صرف اپنے فراہم کنندہ کو بھیجی جاتی ہیں (یا آپ کے اپنے ریلے سے، اگر آپ نے بنایا ہو)۔",
+"No key needed":"کلید کی ضرورت نہیں",
+"Ready · no key":"تیار · بغیر کلید",
+"KC's own cloud AI. No key needed. Works for everyone.":"KC کی اپنی کلاؤڈ AI۔ کلید کی ضرورت نہیں۔ سب کے لیے۔",
+"Not set":"سیٹ نہیں",
+"Get a key ↗":"کلید حاصل کریں ↗",
+"Save & test":"محفوظ کریں اور جانچیں",
+"Free key from Google AI Studio. Reads photos.":"Google AI Studio کی مفت کلید۔ تصویریں پڑھتا ہے۔",
+"One key, many models. Only models ending in :free cost nothing.":"ایک کلید، بہت سے ماڈل۔ صرف :free پر ختم ہونے والے مفت ہیں۔",
+"Free key; router to many models.":"مفت کلید؛ بہت سے ماڈلز تک رسائی۔",
+"Free key. Needs your relay.":"مفت کلید۔ آپ کا ریلے درکار ہے۔",
+"Paid. Answers with web search.":"ادائیگی والا۔ ویب تلاش کے ساتھ جواب دیتا ہے۔",
+"Your own computer or server":"آپ کا اپنا کمپیوٹر یا سرور",
+"KC 1 Mini (on this phone)":"KC 1 Mini (اس فون پر)",
+"KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"KC کا اپنا ماڈل۔ اسی فون پر، آف لائن چلتا ہے اور کہیں کچھ نہیں بھیجتا۔ لوکل AI میں ایک بار ڈاؤن لوڈ کریں۔",
+"Find a provider (e.g. Ollama, OpenCode)":"فراہم کنندہ تلاش کریں (مثلاً Ollama، OpenCode)"
 };
 if(window.kcI18n)kcI18n.ready("ur");

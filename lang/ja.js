@@ -1713,6 +1713,22 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Download chat transfer":"移行用にチャットをダウンロード",
 "Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.":"端末間の手動移行です。ファイルにはチャットと添付が含まれ、API キーは含まれません。今あるチャットは残ります。",
 "Restore from backup":"バックアップから復元",
-"I run a bakery":"パン屋を営んでいます"
+"I run a bakery":"パン屋を営んでいます",
+"Keys stay in this app on this device and are sent only to their own provider (or through your own relay, if you set one up).":"キーはこの端末のこのアプリの中だけに保存され、それぞれの提供元にだけ送られます（自分の中継を設定した場合はそれを経由します）。",
+"No key needed":"キー不要",
+"Ready · no key":"準備完了 · キー不要",
+"KC's own cloud AI. No key needed. Works for everyone.":"KC 自身のクラウド AI。キー不要で誰でも使えます。",
+"Not set":"未設定",
+"Get a key ↗":"キーを取得 ↗",
+"Save & test":"保存してテスト",
+"Free key from Google AI Studio. Reads photos.":"Google AI Studio の無料キー。写真も読めます。",
+"One key, many models. Only models ending in :free cost nothing.":"1 つのキーで多くのモデル。無料なのは末尾が :free のモデルだけです。",
+"Free key; router to many models.":"無料キー。多くのモデルにつながります。",
+"Free key. Needs your relay.":"無料キー。自分の中継が必要です。",
+"Paid. Answers with web search.":"有料。ウェブ検索つきで回答します。",
+"Your own computer or server":"自分のパソコンやサーバー",
+"KC 1 Mini (on this phone)":"KC 1 Mini（このスマホ上）",
+"KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"KC 自身のモデル。このスマホの中でオフラインでも動き、何も送信しません。「ローカル AI」で一度だけダウンロードします。",
+"Find a provider (e.g. Ollama, OpenCode)":"提供元を探す（例：Ollama、OpenCode）"
 };
 if(window.kcI18n)kcI18n.ready("ja");

@@ -1713,6 +1713,22 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Download chat transfer":"Скачать чаты для переноса",
 "Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.":"Ручной перенос между устройствами. В файлах есть чаты и вложения, но нет API-ключей. Имеющиеся чаты сохраняются.",
 "Restore from backup":"Восстановить из копии",
-"I run a bakery":"У меня пекарня"
+"I run a bakery":"У меня пекарня",
+"Keys stay in this app on this device and are sent only to their own provider (or through your own relay, if you set one up).":"Ключи остаются в этом приложении на этом устройстве и отправляются только своему провайдеру (или через ваш ретранслятор, если он настроен).",
+"No key needed":"Ключ не нужен",
+"Ready · no key":"Готово · без ключа",
+"KC's own cloud AI. No key needed. Works for everyone.":"Собственный облачный ИИ KC. Без ключа. Для всех.",
+"Not set":"Не настроено",
+"Get a key ↗":"Получить ключ ↗",
+"Save & test":"Сохранить и проверить",
+"Free key from Google AI Studio. Reads photos.":"Бесплатный ключ Google AI Studio. Читает фото.",
+"One key, many models. Only models ending in :free cost nothing.":"Один ключ, много моделей. Бесплатны только модели с окончанием :free.",
+"Free key; router to many models.":"Бесплатный ключ; доступ ко многим моделям.",
+"Free key. Needs your relay.":"Бесплатный ключ. Нужен ваш ретранслятор.",
+"Paid. Answers with web search.":"Платно. Отвечает с поиском в интернете.",
+"Your own computer or server":"Ваш компьютер или сервер",
+"KC 1 Mini (on this phone)":"KC 1 Mini (на этом телефоне)",
+"KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"Собственная модель KC. Работает на этом телефоне без интернета и ничего не отправляет. Скачайте один раз в разделе «Локальный ИИ».",
+"Find a provider (e.g. Ollama, OpenCode)":"Найти провайдера (например, Ollama, OpenCode)"
 };
 if(window.kcI18n)kcI18n.ready("ru");

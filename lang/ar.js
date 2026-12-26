@@ -1770,6 +1770,22 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Download chat transfer":"تنزيل المحادثات لنقلها",
 "Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.":"نقل يدوي بين الأجهزة. تحتوي الملفات على المحادثات والمرفقات دون مفاتيح API. تبقى المحادثات الحالية.",
 "Restore from backup":"استعادة من نسخة احتياطية",
-"I run a bakery":"أدير مخبزًا"
+"I run a bakery":"أدير مخبزًا",
+"Keys stay in this app on this device and are sent only to their own provider (or through your own relay, if you set one up).":"تبقى المفاتيح في هذا التطبيق على هذا الجهاز، ولا تُرسل إلا إلى مزوّدها (أو عبر مرحّلك الخاص إن أعددته).",
+"No key needed":"لا حاجة إلى مفتاح",
+"Ready · no key":"جاهز · بدون مفتاح",
+"KC's own cloud AI. No key needed. Works for everyone.":"ذكاء KC السحابي الخاص. بدون مفتاح. للجميع.",
+"Not set":"غير مُعدّ",
+"Get a key ↗":"احصل على مفتاح ↗",
+"Save & test":"حفظ واختبار",
+"Free key from Google AI Studio. Reads photos.":"مفتاح مجاني من Google AI Studio. يقرأ الصور.",
+"One key, many models. Only models ending in :free cost nothing.":"مفتاح واحد ونماذج كثيرة. المجاني فقط ما ينتهي بـ :free.",
+"Free key; router to many models.":"مفتاح مجاني؛ وصول إلى نماذج كثيرة.",
+"Free key. Needs your relay.":"مفتاح مجاني. يحتاج إلى مرحّلك.",
+"Paid. Answers with web search.":"مدفوع. يجيب مع بحث في الويب.",
+"Your own computer or server":"حاسوبك أو خادمك الخاص",
+"KC 1 Mini (on this phone)":"KC 1 Mini (على هذا الهاتف)",
+"KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"نموذج KC الخاص. يعمل على هذا الهاتف دون إنترنت ولا يرسل شيئًا. نزّله مرة واحدة من الذكاء المحلي.",
+"Find a provider (e.g. Ollama, OpenCode)":"ابحث عن مزوّد (مثل Ollama وOpenCode)"
 };
 if(window.kcI18n)kcI18n.ready("ar");

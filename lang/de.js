@@ -1713,6 +1713,22 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "Download chat transfer":"Chats zum Übertragen herunterladen",
 "Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.":"Von Hand zwischen Geräten übertragen. Die Dateien enthalten Chats und Anhänge, aber keine API-Schlüssel. Vorhandene Chats bleiben.",
 "Restore from backup":"Aus Sicherung wiederherstellen",
-"I run a bakery":"Ich habe eine Bäckerei"
+"I run a bakery":"Ich habe eine Bäckerei",
+"Keys stay in this app on this device and are sent only to their own provider (or through your own relay, if you set one up).":"Schlüssel bleiben in dieser App auf diesem Gerät und gehen nur an den jeweiligen Anbieter (oder über dein eigenes Relay, wenn du eins eingerichtet hast).",
+"No key needed":"Kein Schlüssel nötig",
+"Ready · no key":"Bereit · ohne Schlüssel",
+"KC's own cloud AI. No key needed. Works for everyone.":"KCs eigene Cloud-KI. Kein Schlüssel nötig. Für alle.",
+"Not set":"Nicht eingerichtet",
+"Get a key ↗":"Schlüssel holen ↗",
+"Save & test":"Speichern & testen",
+"Free key from Google AI Studio. Reads photos.":"Kostenloser Schlüssel von Google AI Studio. Liest Fotos.",
+"One key, many models. Only models ending in :free cost nothing.":"Ein Schlüssel, viele Modelle. Nur Modelle mit :free am Ende kosten nichts.",
+"Free key; router to many models.":"Kostenloser Schlüssel; Weg zu vielen Modellen.",
+"Free key. Needs your relay.":"Kostenloser Schlüssel. Braucht dein Relay.",
+"Paid. Answers with web search.":"Kostenpflichtig. Antwortet mit Websuche.",
+"Your own computer or server":"Dein eigener Computer oder Server",
+"KC 1 Mini (on this phone)":"KC 1 Mini (auf diesem Handy)",
+"KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"KCs eigenes Modell. Läuft auf diesem Handy, auch offline, und sendet nichts. Einmal unter „Lokale KI“ laden.",
+"Find a provider (e.g. Ollama, OpenCode)":"Anbieter suchen (z. B. Ollama, OpenCode)"
 };
 if(window.kcI18n)kcI18n.ready("de");
