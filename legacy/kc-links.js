@@ -87,7 +87,7 @@
       if (e.origin !== OLD || e.source !== from || !e.data || e.data.kc !== "chats") return;
       removeEventListener("message", on);
       const list = S.agentList || (S.agentList = []), here = new Set(S.chats.concat(list, S.agent || []).map((x) => x && x.id));
-      const add = (v, n) => some(v, n).filter((x) => good(x) && !here.has(x.id) && here.add(x.id)), chats = add(e.data.chats, 5e3), work = add(e.data.projects, 500);
+      const add = (v, n) => some(v, n).filter((x) => good(x) && !here.has(x.id) && here.add(x.id)), chats = add(cleanChats(e.data.chats), 5e3), work = add(e.data.projects, 500);
       S.chats.push(...chats);
       list.push(...work.map((a) => Object.assign(a, { gh: {} })));
       const know = new Set(S.memory || []);

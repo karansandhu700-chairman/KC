@@ -49,7 +49,7 @@ function moveIn(){
   addEventListener("message",function on(e){
     if(e.origin!==OLD||e.source!==from||!e.data||e.data.kc!=="chats") return; removeEventListener("message",on);
     const list=S.agentList||(S.agentList=[]), here=new Set(S.chats.concat(list,S.agent||[]).map(x=>x&&x.id));
-    const add=(v,n)=>some(v,n).filter(x=>good(x)&&!here.has(x.id)&&here.add(x.id)), chats=add(e.data.chats,5000), work=add(e.data.projects,500);
+    const add=(v,n)=>some(v,n).filter(x=>good(x)&&!here.has(x.id)&&here.add(x.id)), chats=add(cleanChats(e.data.chats),5000), work=add(e.data.projects,500);
     S.chats.push(...chats); list.push(...work.map(a=>Object.assign(a,{gh:{}})));
     const know=new Set(S.memory||[]); S.memory=(S.memory||[]).concat(some(e.data.memory,300).filter(x=>typeof x==="string"&&!know.has(x)).map(x=>x.slice(0,300)));
     save(); renderAll(); from.postMessage({kc:"done"},OLD); toast("Added {1} chats. The ones you had are still here.",chats.length+work.length); });

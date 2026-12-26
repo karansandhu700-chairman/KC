@@ -6191,6 +6191,83 @@ function defaultChain() {
 }
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const picSrc = (u) => {
+  u = String(u || "");
+  return /^(data:(image|video)\/[\w.+-]+[;,]|blob:|https?:\/\/)/i.test(u) || /^[\w-][\w./-]*$/.test(u) ? esc(u) : "";
+};
+const CODE_KEY = /^(id|state|status|phase|use|make|kind|tool|act|fix|p|type|job|s|f|l|c|project)$/, isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+function cleanDeep(v, bare, key, d) {
+  d = d || 0;
+  if (typeof v === "string") {
+    v = v.slice(0, 2e6);
+    return CODE_KEY.test(key || "") ? /^[\w.:@ /-]{0,80}$/.test(v) ? v : "" : bare ? v.replace(/[<>"`]/g, "") : v;
+  }
+  if (v === null || typeof v === "boolean" || typeof v === "number") return v;
+  if (d > 8 || typeof v !== "object") return null;
+  if (Array.isArray(v)) return v.slice(0, 3e3).map((x) => cleanDeep(x, bare, key, d + 1));
+  const o = {};
+  for (const k of Object.keys(v).slice(0, 400)) if (/^[\w.@ -]{1,60}$/.test(k) && k !== "__proto__") o[k] = cleanDeep(v[k], bare, k, d + 1);
+  return o;
+}
+function cleanChats(list) {
+  const str = (v, n) => typeof v === "string" ? v.slice(0, n) : "", num = (v) => Number.isFinite(v) ? v : 0, own = (v) => picSrc(v) ? v : "", out = [];
+  const msg = (m) => {
+    if (!isObj(m) || !/^(user|assistant)$/.test(m.role)) return null;
+    const x = { role: m.role, content: str(m.content, 2e6) };
+    if (m.t) x.t = num(m.t);
+    for (const k of ["error", "prompt", "base"]) if (typeof m[k] === "string") x[k] = m[k].slice(0, 2e4);
+    for (const k of ["id", "tool", "fix", "kind", "act", "rate", "model"]) if (typeof m[k] === "string" || typeof m[k] === "number") x[k] = cleanDeep(m[k], true, k === "rate" || k === "model" ? "" : k);
+    for (const k of ["image", "video"]) if (own(m[k])) x[k] = m[k];
+    for (const k of ["starred", "noEdit", "needVideo"]) if (m[k]) x[k] = true;
+    if (Array.isArray(m.att)) x.att = m.att.filter(isObj).slice(0, 60).map((a2) => Object.assign(cleanDeep(Object.assign({}, a2, { data: "" })), { data: own(a2.data), name: str(a2.name, 300) }));
+    if (Array.isArray(m.skills)) x.skills = m.skills.filter((n) => typeof n === "string").slice(0, 30);
+    if (Array.isArray(m.trail)) x.trail = cleanDeep(m.trail.filter(isObj), true);
+    if (isObj(m.meta)) {
+      x.meta = cleanDeep(m.meta, true);
+      x.meta.ms = num(m.meta.ms);
+      x.meta.model = str(x.meta.model, 120);
+      if (!Array.isArray(x.meta.trail)) delete x.meta.trail;
+      if (!Array.isArray(x.meta.deep)) delete x.meta.deep;
+    }
+    if (isObj(m.file) && typeof m.file.name === "string") {
+      const f = cleanDeep(m.file);
+      f.name = str(m.file.name, 200);
+      if (typeof f.text !== "string") delete f.text;
+      if (typeof f.b64 !== "string") delete f.b64;
+      x.file = f;
+    }
+    if (isObj(m.logo)) x.logo = cleanDeep(m.logo, true);
+    for (const k of ["check", "email", "logoWait"]) if (m[k] && typeof m[k] !== "function") x[k] = cleanDeep(m[k], true);
+    const a = m.agent;
+    if (isObj(a) && typeof a.id === "string" && Array.isArray(a.steps)) {
+      const j = cleanDeep(a);
+      j.steps = j.steps.filter(isObj);
+      for (const s of j.steps) {
+        for (const k of ["do", "out"]) s[k] = str(s[k], 2e6);
+        if (s.pic && !own(s.pic)) delete s.pic;
+      }
+      for (const k of ["done", "checks", "assumed", "lost", "needs", "notes"]) j[k] = (Array.isArray(j[k]) ? j[k] : []).filter((v) => k === "checks" || k === "notes" ? isObj(v) : typeof v === "string");
+      j.goal = str(j.goal, 2e4);
+      j.round = num(j.round);
+      if (!/^(done|partly|failed|stopped)$/.test(j.status)) j.status = "stopped";
+      if (!isObj(j.learned)) delete j.learned;
+      if (typeof j.next !== "string") delete j.next;
+      if (j.id) x.agent = j;
+    }
+    return x;
+  };
+  for (const c of (Array.isArray(list) ? list : []).slice(0, 5e3)) {
+    if (!isObj(c) || !Array.isArray(c.msgs)) continue;
+    const id = typeof c.id === "string" && /^[\w.:-]{1,80}$/.test(c.id) ? c.id : "";
+    if (!id) continue;
+    const o = { id, title: str(c.title, 200) || "New chat", msgs: c.msgs.slice(0, 2e4).map(msg).filter(Boolean), updated: Math.min(num(c.updated) || Date.now(), Date.now()) };
+    for (const k of ["archived", "pinned", "kcAgent"]) if (c[k] === true) o[k] = true;
+    for (const k of ["project", "agentId", "task", "from"]) if (typeof c[k] === "string" && /^[\w.:@ -]{1,80}$/.test(c[k])) o[k] = c[k];
+    if (Array.isArray(c.plugOff)) o.plugOff = c.plugOff.filter((x) => typeof x === "string" && /^[\w.:@ -]{1,80}$/.test(x));
+    out.push(o);
+  }
+  return out;
+}
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 let toastT;
 function toast(t, ...a) {
@@ -6294,7 +6371,13 @@ function fillLogos(root, msgs, host) {
         return;
       }
       if (el.firstChild && el.firstChild.className === "klg") return;
-      const c = K.card(m, host);
+      let c;
+      try {
+        c = K.card(m, host);
+      } catch (_) {
+        el.textContent = T("The logos could not be loaded. Check your connection and open this chat again.");
+        return;
+      }
       logoEls.set(m, { el: c, logo: m.logo });
       el.textContent = "";
       el.appendChild(c);
@@ -7312,7 +7395,7 @@ function metaHtml(m) {
 function msgHtml(m, i, last) {
   var _a2;
   if (m.role === "user") {
-    const att = (m.att || []).map((a) => a.kind === "img" ? a.data ? `<img src="${a.data}" alt="" loading="lazy" decoding="async">` : `<span class="filepill">photo removed</span>` : `<span class="filepill">${I.file}${esc(a.name)}</span>`).join("");
+    const att = (m.att || []).map((a) => a.kind === "img" ? a.data ? `<img src="${picSrc(a.data)}" alt="" loading="lazy" decoding="async">` : `<span class="filepill">photo removed</span>` : `<span class="filepill">${I.file}${esc(a.name)}</span>`).join("");
     return `<div class="msg user">${att ? `<div class="atts">${att}</div>` : ""}${m.content ? `<div class="b" dir="auto">${esc(m.content)}</div>` : ""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button><button data-fork="${i}" aria-label="Copy this chat from here" title="Branch conversation">${I.fork}</button></div></div>`;
   }
   let body;
@@ -7321,9 +7404,9 @@ function msgHtml(m, i, last) {
     return `<div>\u2717 ${esc(((_a3 = PROVIDERS[t.p]) == null ? void 0 : _a3.name) || t.p)} \xB7 ${esc(t.m)} \xB7 ${esc(t.why || "")}</div>`;
   }).join("")}</details>` : ""}`;
   else if (m.agent) body = `<div class="kagslot" data-i="${i}" data-job="${esc(m.agent.id)}" data-part="top"></div>${m.content ? `<div class="b" dir="auto">${md(m.content)}</div>` : ""}<div class="kagslot" data-i="${i}" data-job="${esc(m.agent.id)}" data-part="end"></div>${m.content ? metaHtml(m) : ""}`;
-  else if (m.video) body = `<video class="genvid" src="${esc(m.video)}" controls playsinline preload="metadata"></video><a class="btn filedl" href="${esc(m.video)}" target="_blank" rel="noopener" download="kc-video.mp4"><span>Save video</span></a>${metaHtml(m)}`;
+  else if (m.video) body = `<video class="genvid" src="${picSrc(m.video)}" controls playsinline preload="metadata"></video><a class="btn filedl" href="${picSrc(m.video)}" target="_blank" rel="noopener" download="kc-video.mp4"><span>Save video</span></a>${metaHtml(m)}`;
   else if (m.logo) body = `<div class="b" dir="auto">${md(m.content)}</div><div class="klgslot" data-i="${i}"></div>`;
-  else if (m.image) body = `<img class="genimg" loading="lazy" decoding="async" src="${m.image}" alt="${esc(m.prompt || "Generated image")}">${m.content ? `<div class="b" dir="auto">${md(m.content)}</div>` : ""}<button class="btn filedl" data-imgdl="${i}" type="button"><span>Download full size</span></button>${metaHtml(m)}`;
+  else if (m.image) body = `<img class="genimg" loading="lazy" decoding="async" src="${picSrc(m.image)}" alt="${esc(m.prompt || "Generated image")}">${m.content ? `<div class="b" dir="auto">${md(m.content)}</div>` : ""}<button class="btn filedl" data-imgdl="${i}" type="button"><span>Download full size</span></button>${metaHtml(m)}`;
   else if (m.file) body = `<div class="b" dir="auto">${md(m.content)}</div>${m.file.text ? `<div class="kpv" data-pv="${i}"></div>` : ""}${m.file.b64 || m.file.text ? `<button class="btn filedl" data-dl="${i}" type="button" title="${esc(m.file.name)}"><span data-noi18n>${esc((window.kcI18n && window.kcI18n.t || ((x, a) => x.replace("{1}", a)))("Download {1}", m.file.name))}</span></button>` : `<div class="muted">${esc(m.file.name)} was saved to your downloads.</div>`}${metaHtml(m)}`;
   else if (m.tool === "compare-models" && m.content) {
     const parts = m.content.split(/\n\n---\n\n/);
@@ -8344,7 +8427,7 @@ async function addFiles(files) {
 function renderPending() {
   const el = $("#pending");
   el.classList.toggle("hidden", !pendingAtt.length);
-  el.innerHTML = pendingAtt.map((a, i) => `<div class="pa">${a.kind === "img" ? `<img src="${a.data}" alt="">` : `<span class="filepill">${I.file}${esc(a.name)}</span>`}<button class="x" data-rm="${i}" aria-label="Remove">\xD7</button></div>`).join("");
+  el.innerHTML = pendingAtt.map((a, i) => `<div class="pa">${a.kind === "img" ? `<img src="${picSrc(a.data)}" alt="">` : `<span class="filepill">${I.file}${esc(a.name)}</span>`}<button class="x" data-rm="${i}" aria-label="Remove">\xD7</button></div>`).join("");
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const canRecord = !!(((_a = navigator.mediaDevices) == null ? void 0 : _a.getUserMedia) && window.MediaRecorder);
@@ -8748,7 +8831,7 @@ function shareAsHtml(c) {
   const title = esc(c.title || "KC conversation");
   const msgs = c.msgs.map((m) => {
     const cls = m.role === "user" ? "user" : "ai";
-    const content = m.image ? `<img src="${m.image}" alt="Shared image" loading="lazy" decoding="async" style="max-width:100%;border-radius:8px">` : m.error ? `<div style="color:#e53e3e">${esc(m.error)}</div>` : `<div>${md(m.content || "")}</div>`;
+    const content = m.image ? `<img src="${picSrc(m.image)}" alt="Shared image" loading="lazy" decoding="async" style="max-width:100%;border-radius:8px">` : m.error ? `<div style="color:#e53e3e">${esc(m.error)}</div>` : `<div>${md(m.content || "")}</div>`;
     return `<div class="${cls}">${content}</div>`;
   }).join("\n");
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title>
@@ -9496,9 +9579,9 @@ $("#importBtn").onclick = () => {
     const j = JSON.parse(box.value);
     if (!Array.isArray(j.chats)) throw 0;
     const have = new Set(S.chats.map((c) => c.id));
-    S.chats = [...S.chats, ...j.chats.filter((c) => !have.has(c.id))];
-    if (j.chain) S.chain = j.chain;
-    if (j.system != null) S.system = j.system;
+    S.chats = [...S.chats, ...cleanChats(j.chats).filter((c) => !have.has(c.id) && have.add(c.id))];
+    if (Array.isArray(j.chain)) S.chain = j.chain.filter((x) => isObj(x) && PROVIDERS[x.p] && typeof x.m === "string" && /^[\w.:@/-]{1,160}$/.test(x.m)).map((x) => ({ p: x.p, m: x.m, on: x.on !== false }));
+    if (typeof j.system === "string") S.system = j.system.slice(0, 2e4);
     save();
     box.value = "";
     box.classList.add("hidden");
@@ -13379,7 +13462,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       toast("Reading your chats\u2026");
       const data = await kcImport.file(f);
       const known = new Set(S.chats.map((c) => c.id));
-      const incoming = data.chats.filter((c) => {
+      const incoming = cleanChats(data.chats).filter((c) => {
         if (known.has(c.id)) return false;
         known.add(c.id);
         return true;
