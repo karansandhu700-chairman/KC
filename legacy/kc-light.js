@@ -2,7 +2,13 @@
   "use strict";
   const H = document.documentElement, NS = "http://www.w3.org/2000/svg";
   let made = 0, late = null;
-  const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches || !!window.KC_BATTERY, dark = () => !H.hasAttribute("data-light"), word = (s) => window.T ? T(s) : s;
+  const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches || !!window.KC_BATTERY, dark = () => !H.hasAttribute("data-light"), word = (s) => {
+    try {
+      return window.kcI18n ? kcI18n.t(s) : s;
+    } catch (_) {
+      return s;
+    }
+  };
   const css = document.createElement("style");
   css.textContent = `
 .kcl{display:inline-block;position:relative;width:var(--w,56px);height:calc(var(--w,56px)/2);padding:0;margin:0;border:0;background:none;flex:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:999px;overflow:visible;box-shadow:none;min-width:0;min-height:0}
