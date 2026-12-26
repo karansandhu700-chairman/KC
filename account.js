@@ -450,7 +450,7 @@ let wantOwner="";
 async function openOwner(where){
   if(!A||!A.session){ wantOwner=where||"home"; gate(true); return; }
   if(!A.owner){ say("Only the owner can open this."); return; }
-  try{ if(!window.kcOwner||!kcOwner.open) await loadScript("kc-owner.js?v=1");
+  try{ if(!window.kcOwner||!kcOwner.open) await loadScript("kc-owner.js?v=2");
     await kcOwner.open({sheet:sheetEl,wait:SKEL,call:call,session:()=>A&&A.session,user:()=>A||{},say:say,badge:payWatch,server:CFG.url,lock:{ready:()=>PASS.ready,get ok(){ return PASS.ok; },sign:PASS.sign},account:openAccount,earn:openEarn,plans:()=>window.kcPlan&&kcPlan.open(),github:gitMake,
       logins:j=>{ WAYS.github=j.github; WAYS.google=j.google; WAYS.mail=!!j.mail; try{ localStorage.setItem("kc-logins",JSON.stringify({google:j.google,github:j.github,mail:!!j.mail})); }catch(_){} }},where); }
   catch(e){ say(e.message); }

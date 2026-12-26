@@ -1079,7 +1079,7 @@
       return;
     }
     try {
-      if (!window.kcOwner || !kcOwner.open) await loadScript("legacy/kc-owner.js?v=1");
+      if (!window.kcOwner || !kcOwner.open) await loadScript("legacy/kc-owner.js?v=2");
       await kcOwner.open({
         sheet: sheetEl,
         wait: SKEL,

@@ -1289,7 +1289,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="account.js?v=28"></script>
+<script src="account.js?v=29"></script>
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
 <script src="kc-tools.js?v=15"></script>
@@ -1435,8 +1435,8 @@ function save(){ clearTimeout(saveT); saveT=setTimeout(flush,250); }
    and a job ran twice. Now one tab has the turn (a browser lock). A new tab asks for it: a tab that is doing nothing saves and steps aside at once,
    a tab that is busy keeps it until the person taps "Use KC here". Browsers without locks (old iPhones) work as before. */
 /* Four numbers for the owner: how often a day KC was opened, something was asked, Plans was looked at, somebody went to pay. Once for each opening: no name, no id, and nothing is kept on the device.
-   Not in the Private profile, not in local-only mode, and not when the browser says "do not track". */
-function kcStep(what){ try{ const url=window.KC_CONFIG&&KC_CONFIG.accountsUrl, me=window.kcAccount&&kcAccount.user&&kcAccount.user(); if(!url||(me&&me.owner)||navigator.doNotTrack==="1"||navigator.globalPrivacyControl||S.platinum?.profile==="private"||window.KeyChatLocalOnly?.enabled||!/^(https:)$/.test(location.protocol)) return;
+   Not in the Private profile, not in local-only mode, and not when the browser says "do not track". Test robots are not people, so they never count. */
+function kcStep(what){ try{ const url=window.KC_CONFIG&&KC_CONFIG.accountsUrl, me=window.kcAccount&&kcAccount.user&&kcAccount.user(); if(!url||(me&&me.owner)||navigator.webdriver||navigator.doNotTrack==="1"||navigator.globalPrivacyControl||S.platinum?.profile==="private"||window.KeyChatLocalOnly?.enabled||!/^(https:)$/.test(location.protocol)) return;
   if(kcStep[what]) return; kcStep[what]=1;
   fetch(url,{method:"POST",keepalive:true,body:JSON.stringify({action:"step",what})}).catch(()=>{}); }catch(_){} }
 let kcAside=false, kcTurn=null, kcTalk=null;

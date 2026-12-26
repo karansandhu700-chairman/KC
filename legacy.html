@@ -5668,7 +5668,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="legacy/account.js?v=28"></script>
+<script src="legacy/account.js?v=29"></script>
 <script src="legacy/vendor/marked.min.js"></script>
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/kc-tools.js?v=15"></script>
@@ -5940,7 +5940,7 @@ function kcStep(what) {
   var _a2, _b;
   try {
     const url = window.KC_CONFIG && KC_CONFIG.accountsUrl, me = window.kcAccount && kcAccount.user && kcAccount.user();
-    if (!url || me && me.owner || navigator.doNotTrack === "1" || navigator.globalPrivacyControl || ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private" || ((_b = window.KeyChatLocalOnly) == null ? void 0 : _b.enabled) || !/^(https:)$/.test(location.protocol)) return;
+    if (!url || me && me.owner || navigator.webdriver || navigator.doNotTrack === "1" || navigator.globalPrivacyControl || ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private" || ((_b = window.KeyChatLocalOnly) == null ? void 0 : _b.enabled) || !/^(https:)$/.test(location.protocol)) return;
     if (kcStep[what]) return;
     kcStep[what] = 1;
     fetch(url, { method: "POST", keepalive: true, body: JSON.stringify({ action: "step", what }) }).catch(() => {
