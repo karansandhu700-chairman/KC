@@ -193,8 +193,8 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     const D = { "kc-plan-v1": JSON.stringify({ lic: "KC-aaaa.bbbb", pro: true, licUntil: "2099-01-01", trialStart: "2026-01-01", used: {} }) };
     const { p, ctx } = await open({ store: D, server: { ping: () => ({ ok: true, owner: false, revoked: true }) } }); await p.waitForTimeout(1500);
     ok(await p.evaluate(() => !kcPlan.pro() && !JSON.parse(localStorage.getItem("kc-plan-v1")).lic), "a code the server took back is dropped from the phone"); await ctx.close();
-    const c = await open({ server: { changePassword: () => ({ ok: true, session: "t2-new" }) } }); c.p.on("dialog", d => d.accept("New-river-88"));
-    await c.p.evaluate(() => kcAccount.open()); await c.p.waitForSelector('[data-a="pw"]'); await c.p.click('[data-a="pw"]'); await c.p.waitForTimeout(500);
+    const c = await open({ server: { changePassword: () => ({ ok: true, session: "t2-new" }) } });
+    await c.p.evaluate(() => kcAccount.open()); await c.p.waitForSelector('[data-a="pw"]'); await c.p.click('[data-a="pw"]'); await c.p.fill('.kc-pw [name="old"]', "Blue-river-77"); await c.p.fill('.kc-pw [name="nw"]', "New-river-88"); await c.p.click('.kc-pw [type="submit"]'); await c.p.waitForTimeout(500);
     ok(await c.p.evaluate(() => JSON.parse(localStorage.getItem("kc-account-v1")).session === "t2-new"), "after a password change this phone stays signed in"); await c.ctx.close();
   }
   async function oldPhones() {

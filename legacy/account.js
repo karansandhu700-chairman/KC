@@ -20,14 +20,21 @@
   }
   function load() {
     try {
-      return JSON.parse(localStorage.getItem(KEY) || "null");
+      return JSON.parse(sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || "null");
     } catch (e) {
       return null;
     }
   }
   function save(a) {
     try {
-      a ? localStorage.setItem(KEY, JSON.stringify(a)) : localStorage.removeItem(KEY);
+      const v = a && JSON.stringify(a);
+      if (v && a.short) {
+        sessionStorage.setItem(KEY, v);
+        localStorage.removeItem(KEY);
+      } else {
+        sessionStorage.removeItem(KEY);
+        v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY);
+      }
     } catch (e) {
     }
     window.dispatchEvent(new Event("kc-account"));
@@ -100,7 +107,21 @@
       tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     } catch (e) {
     }
-    return { plan, until, lic, lang, country, tz, from: cameFrom };
+    return { plan, until, lic, lang, country, tz, from: cameFrom, dev: device(), ...asked() };
+  }
+  function device() {
+    const u = navigator.userAgent, os = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /CrOS/.test(u) ? "Chromebook" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : /Linux/.test(u) ? "Linux" : "";
+    if (window.KCNative) return "KC app on " + (os || "phone");
+    const b = /Edg/.test(u) ? "Edge" : /OPR|Opera/.test(u) ? "Opera" : /SamsungBrowser/.test(u) ? "Samsung Internet" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "Browser";
+    return os ? b + " on " + os : b;
+  }
+  function asked() {
+    const o = {};
+    if (gateEl) {
+      if (q("#gShort", gateEl).checked) o.short = true;
+      if (!q("#gNewsF", gateEl).hidden && q("#gNews", gateEl).checked) o.news = true;
+    }
+    return o;
   }
   const css = document.createElement("style");
   css.textContent = `
@@ -156,6 +177,10 @@
 #kcGate .g-link + .g-link{margin-top:-4px}
 #kcGate #gNoPw svg,#kcGate #gGo svg{width:20px;height:20px;margin-inline-end:8px;vertical-align:-4px}
 #kcGate button:focus-visible,#kcGate a:focus-visible,#kcGate summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#kcGate .g-tick{display:flex;align-items:flex-start;gap:12px;min-height:24px;margin:14px 0 0;font-size:14px;line-height:1.45;color:var(--soft);cursor:pointer}
+#kcGate .g-tick input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:22px;height:22px;margin:-1px 0 0;padding:0;border:2px solid #8b8778;border-radius:7px;background:transparent;cursor:pointer}
+#kcGate .g-tick input[type=checkbox]::after{content:none}
+#kcGate .g-tick input[type=checkbox]:checked{border-color:var(--gold);background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314110a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.6 4.6L19 7.6'/%3E%3C/svg%3E") center/16px no-repeat}
 #kcGate .g-err{color:#ffa6a3;font-size:14px;line-height:1.45;margin:12px 0 0}
 #kcGate .g-err:empty{display:none}
 #kcGate #gRecCode{font:600 18px/1.6 ui-monospace,Menlo,monospace;letter-spacing:1px;border:1px solid var(--rule);border-radius:12px;padding:12px;margin-bottom:6px;text-align:center;user-select:all;-webkit-user-select:all}
@@ -176,7 +201,7 @@
 .kc-acc .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .kc-keys{margin:20px 0;max-width:460px}.kc-keys p{margin:2px 0 12px;font-size:14px;color:var(--muted)}
 .kc-key{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--line)}.kc-key svg{width:20px;height:20px;flex:none}.kc-key small{color:var(--muted);font-size:12px;margin-inline-start:auto}
-.kc-keys #kcAddKey{margin-top:10px}
+.kc-keys #kcAddKey{margin-top:10px}.kc-key span small{display:block;margin:2px 0 0}.kc-keys .row{margin:12px 0 0}.kc-pw{max-width:460px;margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:16px}.kc-pw[hidden]{display:none}.kc-pw label{display:block;margin:0 0 12px;font-size:14px}.kc-pw .field{display:block;width:100%;box-sizing:border-box;margin-top:6px;font-size:16px}.kc-pw .row{margin:0}.kc-pwerr{margin:0 0 12px;font-size:14px;color:var(--kd-bad,#e5484d)}.kc-pwerr:empty{display:none}
 .kc-two b small{font-size:14px;font-weight:500;color:var(--muted);margin-inline-start:8px}.kc-two b small.on{color:var(--accent)}.kc-two ol{margin:8px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.5}.kc-two li{margin:0 0 16px}
 .kc-two form{display:flex;gap:8px;margin-top:8px}.kc-two form .field{flex:1 1 0;min-width:0;max-width:180px;font-size:18px;letter-spacing:.12em}
 .kc-qr{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px}.kc-qr svg{width:168px;height:168px;border-radius:8px;flex:none}.kc-qr>div{flex:1 1 160px;display:grid;gap:8px;justify-items:start}.kc-qr a.btn{text-decoration:none}.kc-qr code{font-size:14px;line-height:1.6;word-spacing:.2em}
@@ -259,15 +284,19 @@
       <button type="button" class="g-apple" id="gApple" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.3-.1 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1-2.8-3.9zM13.9 5.1c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>${tr("Continue with Apple")}</button>
       <button type="button" id="gGit" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8a10.2 10.2 0 0 0-3.2 19.9c.5.1.7-.2.7-.5v-1.9c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 .9 1.6 2.4 1.1 3 .9.1-.7.3-1.1.6-1.4-2.3-.2-4.6-1.1-4.6-5a4 4 0 0 1 1-2.7 3.7 3.7 0 0 1 .1-2.7s.9-.3 2.8 1.1a9.7 9.7 0 0 1 5.2 0c1.9-1.4 2.8-1.1 2.8-1.1.5 1.4.2 2.4.1 2.7a4 4 0 0 1 1 2.7c0 3.9-2.3 4.8-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 12 1.8z"/></svg><span></span></button>
       <button type="button" id="gFinger" hidden>${FINGER}<span>${tr("Fingerprint or face")}</span></button>
+      <button type="button" id="gMail" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5"/></svg><span>${tr("Email me a code")}</span></button>
     </div>
     <div class="g-or" id="gOr" hidden>${tr("or")}</div>
     <form id="gForm" onsubmit="return false" novalidate>
       <div class="g-f"><label for="gEmail">${tr("Your email")}</label><input id="gEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" required></div>
-      <div class="g-f" id="gCodeF" hidden><label for="gCode">${tr("Recovery code")}</label><input id="gCode" autocomplete="off" autocapitalize="characters"></div>
+      <div class="g-f" id="gCodeF" hidden><label for="gCode" id="gCodeL">${tr("Recovery code")}</label><input id="gCode" autocomplete="off" autocapitalize="characters"></div>
       <div class="g-f" id="gPwF"><label for="gPw" id="gPwL"></label><div class="g-in"><input id="gPw" type="password" required><button type="button" class="g-eye" id="gEye" aria-controls="gPw">${tr("Show")}</button></div></div>
       <div class="g-f" id="gTwoF" hidden><label for="gTwo">${tr("Code from your authenticator app")}</label><input id="gTwo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" dir="ltr"></div>
+      <label class="g-tick" id="gNewsF" hidden><input type="checkbox" class="tog" id="gNews"><span>${tr("Send me news and offers about KC by email. I can stop this at any time.")}</span></label>
+      <label class="g-tick" id="gShortF" hidden><input type="checkbox" class="tog" id="gShort"><span>${tr("Shared computer: sign me out when I close this tab. My chats stay in this browser.")}</span></label>
       <div class="g-err" id="gErr" role="alert"></div>
       <button class="g-btn" id="gGo" type="submit"></button>
+      <button type="button" class="g-link" id="gAgain" hidden>${tr("Send a new code")}</button>
       <button type="button" class="g-link" id="gNoPw" hidden></button>
     </form>
     <button type="button" id="gSkip">${tr("Try without an account")}</button>
@@ -280,6 +309,11 @@
       <details><summary>${tr("What KC keeps about you")}</summary><p>${tr("KC keeps your email, name, country, language and plan so we can run your account and support you. Your password is stored only as a scrambled hash. Your chats are saved on your phone. Your messages go to an AI company so it can write the answer. You can delete your account any time in the menu, under Account.")} <a href="privacy.html" target="_blank" rel="noopener">${tr("Privacy Policy")}</a></p></details></div>
   </div>`;
     document.body.appendChild(gateEl);
+    let pc = false;
+    try {
+      pc = !window.KCNative && matchMedia("(hover:hover) and (pointer:fine)").matches;
+    } catch (_) {
+    }
     let mode = "signup", goText = "", finger = false;
     const err = (t) => {
       q("#gErr", gateEl).textContent = t || "";
@@ -290,7 +324,8 @@
       const T = {
         signup: ["Create your KC account", "Free. No card needed.", "Create account", "Already have an account? Sign in", "Make a password (8+ characters)"],
         login: ["Sign in to KC", "Use the email and password you made for KC.", "Sign in", "New to KC? Create an account", "Your password"],
-        reset: ["Set a new password", "Type your email, the recovery code you saved, and a new password.", "Save new password", "Back to sign in", "New password (8+ characters)"]
+        reset: ["Set a new password", WAYS.mail ? "Type the code from the email, or the recovery code you saved, and a new password." : "Type your email, the recovery code you saved, and a new password.", "Save new password", "Back to sign in", "New password (8+ characters)"],
+        code: ["Sign in to KC", tr("We sent a code to {1}.", q("#gEmail", gateEl).value.trim()) + " " + tr("Look in the spam folder too."), "Sign in", "Back to sign in", "Your password"]
       }[m];
       q("#gTitle", gateEl).textContent = tr(T[0]);
       q("#gSub", gateEl).innerHTML = (m === "signup" ? `<span>${esc(tr("Ask in any language. Get the finished file."))}</span> ` : "") + `<span>${esc(tr(T[1]))}</span>`;
@@ -299,7 +334,17 @@
       q("#gSwap", gateEl).textContent = tr(T[3]);
       q("#gPwL", gateEl).textContent = tr(T[4]);
       q("#gPw", gateEl).autocomplete = m === "login" ? "current-password" : "new-password";
-      q("#gCodeF", gateEl).hidden = m !== "reset";
+      const code = q("#gCode", gateEl), six = m === "code";
+      q("#gCodeF", gateEl).hidden = m !== "reset" && !six;
+      q("#gCodeL", gateEl).textContent = tr(six ? "6-digit code" : m === "reset" && WAYS.mail ? "Code from the email, or recovery code" : "Recovery code");
+      code.value = "";
+      code.inputMode = six ? "numeric" : "text";
+      code.autocomplete = six || WAYS.mail ? "one-time-code" : "off";
+      code.maxLength = six ? 7 : 40;
+      q("#gAgain", gateEl).hidden = !six && !(m === "reset" && WAYS.mail);
+      q("#gAgain", gateEl).textContent = tr(six ? "Send a new code" : "Email me a code");
+      q("#gNewsF", gateEl).hidden = m !== "signup";
+      q("#gShortF", gateEl).hidden = m === "signup" || m === "reset" || !pc;
       q("#gTwoF", gateEl).hidden = true;
       q("#gTwo", gateEl).value = "";
       q("#gForgot", gateEl).hidden = m !== "login";
@@ -307,7 +352,8 @@
     };
     const lockWay = (on) => {
       finger = on;
-      q("#gPwF", gateEl).hidden = on;
+      q("#gPwF", gateEl).hidden = on || mode === "code";
+      q("#gMail", gateEl).hidden = !WAYS.mail || mode === "reset" || mode === "code";
       const b = q("#gNoPw", gateEl);
       b.hidden = mode !== "signup" || !PASS.ok;
       b.innerHTML = on ? esc(tr("Use a password instead")) : FINGER + "<span>" + esc(tr("No password: use my fingerprint or face")) + "</span>";
@@ -337,6 +383,29 @@
     q("#gEye", gateEl).onclick = () => eye(q("#gPw", gateEl).type === "password");
     q("#gSwap", gateEl).onclick = () => show(mode === "signup" ? "login" : mode === "login" ? "signup" : "login");
     q("#gForgot", gateEl).onclick = () => show("reset");
+    gateEl.redraw = () => lockWay(finger);
+    const good = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q("#gEmail", gateEl).value.trim());
+    const post = async (b, to) => {
+      err("");
+      if (!good()) {
+        err(tr("Type your email first."));
+        q("#gEmail", gateEl).focus();
+        return;
+      }
+      b.disabled = true;
+      try {
+        await call("sendCode", { email: q("#gEmail", gateEl).value.trim() });
+        if (!gateEl) return;
+        if (to) show(to);
+        else say(tr("We sent a code to {1}.", q("#gEmail", gateEl).value.trim()));
+        q("#gCode", gateEl).focus();
+      } catch (e) {
+        err(e.message);
+      }
+      b.disabled = false;
+    };
+    q("#gMail", gateEl).onclick = () => post(q("#gMail", gateEl), "code");
+    q("#gAgain", gateEl).onclick = () => post(q("#gAgain", gateEl));
     q("#gSkip", gateEl).onclick = () => {
       skipGate();
       if (!q("#cookieBanner:not(.hidden)")) say(tr("Using KC without an account. Sign in any time in the menu."));
@@ -348,13 +417,14 @@
       err("");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err(tr("Type a valid email."));
       const own = mode === "signup" && finger;
-      if (!own && pw.length < (mode === "login" ? 1 : 8)) return err(tr("Use at least 8 characters for your password."));
+      if (mode === "code" && !/^\s*\d{3}\s?\d{3}\s*$/.test(q("#gCode", gateEl).value)) return err(tr("Type the 6 digits from the email."));
+      if (!own && mode !== "code" && pw.length < (mode === "login" ? 1 : 8)) return err(tr("Use at least 8 characters for your password."));
       const go = q("#gGo", gateEl);
       try {
         go.disabled = true;
         const base = Object.assign({ email, password: own ? PASS.word() : pw }, context());
         const key = own ? await PASS.make(email) : null;
-        const j = mode === "signup" ? await call("signup", base) : mode === "login" ? await call("login", Object.assign(base, { code2: q("#gTwo", gateEl).value })) : await call("resetPassword", Object.assign(base, { code: q("#gCode", gateEl).value }));
+        const j = mode === "signup" ? await call("signup", base) : mode === "login" ? await call("login", Object.assign(base, { code2: q("#gTwo", gateEl).value })) : mode === "code" ? await call("verifyCode", Object.assign(context(), { email, code: q("#gCode", gateEl).value, code2: q("#gTwo", gateEl).value })) : await call("resetPassword", Object.assign(base, { code: q("#gCode", gateEl).value, code2: q("#gTwo", gateEl).value }));
         if (key) {
           await call("passAdd", Object.assign({ session: j.session }, key));
           PASS.here(true);
@@ -364,6 +434,7 @@
         if (j.recovery) {
           q("#gTitle", gateEl).textContent = tr("Save your recovery code");
           q("#gSub", gateEl).hidden = q("#gSkip", gateEl).hidden = q("#gForm", gateEl).hidden = q("#gSwap", gateEl).hidden = q("#gForgot", gateEl).hidden = q(".g-fast", gateEl).hidden = q("#gGoogle", gateEl).hidden = q("#gOr", gateEl).hidden = true;
+          j.short = asked().short;
           q("#gRecCode", gateEl).textContent = j.recovery;
           q("#gRec", gateEl).hidden = false;
           q("#gRecOk", gateEl).onclick = () => done(j);
@@ -499,6 +570,7 @@
     const mine = PASS.word(), h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("mine:" + mine)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
     try {
       localStorage.setItem("kc-mine", mine);
+      if (asked().short) sessionStorage.setItem("kc-short", "1");
     } catch (_) {
     }
     location.href = CFG.url + "/auth/github?o=" + encodeURIComponent(location.origin) + "&h=" + h;
@@ -525,6 +597,13 @@
     }
     gate(true);
     if (!gateEl) return;
+    try {
+      if (sessionStorage.getItem("kc-short")) {
+        q("#gShort", gateEl).checked = true;
+        sessionStorage.removeItem("kc-short");
+      }
+    } catch (_) {
+    }
     const tell = (t) => {
       if (gateEl) {
         gateEl.classList.remove("g-wait");
@@ -541,6 +620,7 @@
   function socialButtons() {
     if (window.KCNative) return;
     askWays();
+    if (gateEl.redraw) gateEl.redraw();
     const google_id = CFG.clientId || WAYS.google || "";
     const git = q("#gGit", gateEl);
     git.hidden = !WAYS.github;
@@ -596,7 +676,9 @@
     });
   }
   function done(j) {
+    const short = j.short || asked().short;
     A = { session: j.session, email: j.email, name: j.name || "", owner: !!j.owner, ping: Date.now() };
+    if (short) A.short = true;
     try {
       localStorage.removeItem("kc-gate-skipped");
       localStorage.setItem("kc-welcomed", "1");
@@ -607,7 +689,7 @@
     save(A);
     gate();
     nav();
-    say(tr("Signed in as {1}", j.email));
+    say(j.nopw ? tr("Your email is confirmed. The password from before was removed for your safety. Set a new one in Account.") : tr("Signed in as {1}", j.email));
     if (wantOwner) {
       const w2 = wantOwner;
       wantOwner = "";
@@ -655,11 +737,16 @@
       return;
     }
     const s = sheetEl("kcAccount", tr("Account"));
+    const plan = window.kcPlan && !window.KCNative, pro = plan && kcPlan.pro() && !kcPlan.inTrial();
     q(".bd", s).innerHTML = `<div class="kd-scene kd-w-blue"><div class="kc-who"><b data-noi18n>${esc(A.name || A.email.split("@")[0])}</b><span data-noi18n>${esc(A.email)}</span></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>
-    <div class="row"><button class="btn ghost" data-a="pw">${tr("Change password")}</button><button class="btn ghost" data-a="out">${tr("Sign out")}</button><button class="btn danger" data-a="del">${tr("Delete my account")}</button></div>
-    <p style="font-size:14px;color:var(--muted)">${tr("Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.")}</p><div id="kcKeys"></div><div id="kcTwo"></div>`;
+    <div class="row">${plan ? `<button class="btn ${pro ? "ghost" : ""}" data-a="plans">${pro ? tr("You have KC Pro") : tr("Get KC Pro")}</button>` : ""}<button class="btn ghost" data-a="pw">${tr("Change password")}</button><button class="btn ghost" data-a="out">${tr("Sign out")}</button></div>
+    <form class="kc-pw" hidden><label>${tr("Your current password")}<input class="field" name="old" type="password" autocomplete="current-password"></label><label>${tr("New password (8+ characters)")}<input class="field" name="nw" type="password" autocomplete="new-password"></label><p class="kc-pwerr" role="alert"></p><div class="row"><button type="submit" class="btn">${tr("Save new password")}</button><button type="button" class="btn ghost" data-a="pwno">${tr("Cancel")}</button></div></form>
+    <div id="kcKeys"></div><div id="kcTwo"></div><div id="kcDevs"></div><div id="kcNews"></div>
+    <div class="kc-keys"><b>${tr("Delete my account")}</b><p>${tr("Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.")}</p><div class="kc-del"><button type="button" class="btn danger" data-a="del">${tr("Delete my account")}</button></div></div>`;
     passRows(q("#kcKeys", s));
     twoRows(q("#kcTwo", s));
+    devRows(q("#kcDevs", s));
+    newsRow(q("#kcNews", s));
     if (A.owner) {
       const own = document.createElement("div"), b = document.createElement("button");
       own.className = "row";
@@ -675,26 +762,44 @@
       own.append(b);
       q(".kd-scene", s).after(own);
     }
+    const f = q(".kc-pw", s), bad = (t) => {
+      q(".kc-pwerr", f).textContent = t;
+    };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      bad("");
+      if (f.nw.value.length < 8) return bad(tr("Use at least 8 characters for your password."));
+      const b = q("[type=submit]", f);
+      b.disabled = true;
+      try {
+        const j = await call("changePassword", { session: A.session, old: f.old.value, password: f.nw.value, short: !!A.short });
+        if (j.session) {
+          A.session = j.session;
+          save(A);
+        }
+        f.reset();
+        f.hidden = true;
+        say(tr("Password changed. Your other devices are signed out."));
+        devRows(q("#kcDevs", s));
+      } catch (err) {
+        bad(err.message);
+      }
+      b.disabled = false;
+    };
     q(".bd", s).onclick = async (e) => {
       const b = e.target.closest("[data-a]");
       if (!b) return;
-      if (b.dataset.a === "pw") {
-        const old = prompt(tr("Your current password"));
-        if (old === null) return;
-        const nw = prompt(tr("New password (8+ characters)"));
-        if (!nw) return;
-        try {
-          const j = await call("changePassword", { session: A.session, old, password: nw });
-          if (j.session) {
-            A.session = j.session;
-            save(A);
-          }
-          say(tr("Password changed. Your other devices are signed out."));
-        } catch (err) {
-          say(err.message);
-        }
+      const a = b.dataset.a;
+      if (a === "plans") {
+        s.classList.remove("show");
+        kcPlan.open();
       }
-      if (b.dataset.a === "out") {
+      if (a === "pw" || a === "pwno") {
+        f.hidden = a === "pwno" || !f.hidden;
+        bad("");
+        if (!f.hidden) f.old.focus();
+      }
+      if (a === "out") {
         await quiet();
         save(null);
         A = null;
@@ -703,8 +808,14 @@
         nav();
         gate();
       }
-      if (b.dataset.a === "del") {
-        if (!confirm(tr("Delete your KC account? This cannot be undone.") + (document.documentElement.classList.contains("kc-store") ? "\n\n" + tr("A subscription bought through Apple or Google keeps charging until you cancel it in your phone's subscription settings.") : ""))) return;
+      if (a === "del" || a === "delno") {
+        const w = q(".kc-del", s);
+        w.innerHTML = a === "delno" ? `<button type="button" class="btn danger" data-a="del">${tr("Delete my account")}</button>` : `<p role="alert">${tr("Delete your KC account? This cannot be undone.")}${document.documentElement.classList.contains("kc-store") ? " " + tr("A subscription bought through Apple or Google keeps charging until you cancel it in your phone's subscription settings.") : ""}</p><div class="row"><button type="button" class="btn danger" data-a="delyes">${tr("Yes, delete it")}</button><button type="button" class="btn ghost" data-a="delno">${tr("Keep it")}</button></div>`;
+        const n = q("[data-a=delno]", w);
+        if (n) n.focus();
+      }
+      if (a === "delyes") {
+        b.disabled = true;
         try {
           await call("deleteAccount", { session: A.session });
           quiet(true);
@@ -717,6 +828,7 @@
           say(tr("Your account is deleted"));
         } catch (err) {
           say(err.message);
+          b.disabled = false;
         }
       }
     };
@@ -764,6 +876,120 @@
     };
     draw([]);
     await list();
+  }
+  async function devRows(box) {
+    let sure = false;
+    const list = async () => {
+      let j;
+      try {
+        j = await call("devices", { session: A.session });
+      } catch (_) {
+        return;
+      }
+      if (!box.isConnected || !j.rows) return;
+      draw(j);
+    };
+    const land = (c) => {
+      try {
+        return c ? new Intl.DisplayNames([document.documentElement.lang || "en"], { type: "region" }).of(c) : "";
+      } catch (_) {
+        return c || "";
+      }
+    }, day = (t) => new Date(t).toLocaleDateString(document.documentElement.lang || void 0, { day: "numeric", month: "long" });
+    const draw = (j) => {
+      const others = j.rows.filter((r) => r.id !== j.here);
+      box.innerHTML = `<div class="kc-keys"><b>${tr("Where you are signed in")}</b><p>${tr("Something you don't know? Sign it out and change your password.")}</p>${j.rows.map((r) => `<div class="kc-key" data-d="${esc(r.id)}"><span><span data-noi18n>${esc(r.name || "KC")}</span><small>${r.id === j.here ? tr("This device") : tr("Last here on {1}", day(r.last))}${r.country ? ", " + esc(land(r.country)) : ""}</small></span>${r.id === j.here ? "" : `<button type="button" class="btn ghost" style="margin-inline-start:auto">${tr("Sign out")}</button>`}</div>`).join("")}
+      ${others.length ? `<div class="row">${sure ? `<button type="button" class="btn danger" data-all>${tr("Yes, sign out everywhere else")}</button><button type="button" class="btn ghost" data-no>${tr("Cancel")}</button>` : `<button type="button" class="btn ghost" data-ask>${tr("Sign out everywhere else")}</button>`}</div>` : ""}
+      ${WAYS.mail && j.proved === false ? `<div class="kc-prove"><p style="margin-top:14px">${tr("Your email is not confirmed yet. Confirm it, so you can always get back in.")}</p><div class="row"><button type="button" class="btn ghost" data-prove>${tr("Email me a code")}</button></div></div>` : ""}</div>`;
+      box.querySelectorAll("[data-d] button").forEach((b) => {
+        b.onclick = async () => {
+          b.disabled = true;
+          try {
+            await call("devices", { session: A.session, end: b.closest("[data-d]").dataset.d });
+            say(tr("Signed out there."));
+          } catch (e) {
+            say(e.message);
+          }
+          await list();
+        };
+      });
+      const on = (s, f) => {
+        const b = q(s, box);
+        if (b) b.onclick = () => f(b);
+      };
+      on("[data-ask]", () => {
+        sure = true;
+        draw(j);
+      });
+      on("[data-no]", () => {
+        sure = false;
+        draw(j);
+      });
+      on("[data-all]", async (b) => {
+        b.disabled = true;
+        try {
+          const r = await call("devices", { session: A.session, all: true, dev: device(), short: !!A.short });
+          A.session = r.session;
+          save(A);
+          sure = false;
+          say(tr("Signed out everywhere else."));
+        } catch (e) {
+          say(e.message);
+        }
+        await list();
+      });
+      on("[data-prove]", async (b) => {
+        b.disabled = true;
+        try {
+          await call("sendCode", { email: A.email });
+        } catch (e) {
+          say(e.message);
+          b.disabled = false;
+          return;
+        }
+        if (!box.isConnected) return;
+        const w = q(".kc-prove", box);
+        w.innerHTML = `<p style="margin-top:14px">${esc(tr("We sent a code to {1}.", A.email))}</p><form class="row"><input class="field" inputmode="numeric" autocomplete="one-time-code" maxlength="7" dir="ltr" placeholder="123456" aria-label="${esc(tr("6-digit code"))}" style="max-width:150px"><button type="submit" class="btn">${tr("Confirm")}</button></form>`;
+        const f = q("form", w);
+        q("input", f).focus();
+        f.onsubmit = async (e) => {
+          e.preventDefault();
+          try {
+            await call("confirmMail", { session: A.session, code: q("input", f).value });
+            say(tr("Your email is confirmed."));
+            await list();
+          } catch (x) {
+            say(x.message);
+          }
+        };
+      });
+    };
+    await list();
+  }
+  async function newsRow(box) {
+    let on;
+    try {
+      const j = await call("news", { session: A.session });
+      on = j.yes === true;
+    } catch (_) {
+      return;
+    }
+    const draw = () => {
+      if (!box.isConnected) return;
+      box.innerHTML = `<div class="kc-keys kc-two"><b>${tr("News by email")} <small class="${on ? "on" : ""}">${on ? tr("On") : tr("Off")}</small></b><p>${tr("Send me news and offers about KC by email. I can stop this at any time.")}</p><button type="button" class="btn ghost">${on ? tr("Turn off") : tr("Turn on")}</button></div>`;
+      const b = q("button", box);
+      b.onclick = async () => {
+        b.disabled = true;
+        try {
+          on = (await call("news", { session: A.session, yes: !on })).yes;
+          draw();
+        } catch (e) {
+          say(e.message);
+          b.disabled = false;
+        }
+      };
+    };
+    draw();
   }
   async function twoRows(box) {
     let on = false;
@@ -870,8 +1096,9 @@
         logins: (j) => {
           WAYS.github = j.github;
           WAYS.google = j.google;
+          WAYS.mail = !!j.mail;
           try {
-            localStorage.setItem("kc-logins", JSON.stringify({ google: j.google, github: j.github }));
+            localStorage.setItem("kc-logins", JSON.stringify({ google: j.google, github: j.github, mail: !!j.mail }));
           } catch (_) {
           }
         }

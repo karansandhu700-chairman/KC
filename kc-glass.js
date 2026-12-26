@@ -12,7 +12,7 @@ const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;","
 /* display font is bundled in fonts/ (works offline) */
 const orb=(cls="")=>`<span class="kc-orb ${cls}" aria-hidden="true"><img src="kc-mark-192.png" alt="" width="64" height="64" draggable="false"></span>`;
 
-function account(){ try{ return JSON.parse(localStorage.getItem("kc-account-v1")||"null")||{}; }catch(_){ return {}; } }
+function account(){ try{ return JSON.parse(sessionStorage.getItem("kc-account-v1")||localStorage.getItem("kc-account-v1")||"null")||{}; }catch(_){ return {}; } }
 function firstName(){ const a=account(); const n=(a.name||"").trim()||(a.email||"").split("@")[0]||""; return n?n.split(/[\s._-]+/)[0].replace(/^./,c=>c.toUpperCase()):""; }
 function greeting(){ const h=new Date().getHours(), n=firstName();
   const g=h<5?tr("Up late"):h<12?tr("Good morning"):h<17?tr("Good afternoon"):tr("Good evening");

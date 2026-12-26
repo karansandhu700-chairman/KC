@@ -13,7 +13,7 @@
   const orb = (cls = "") => `<span class="kc-orb ${cls}" aria-hidden="true"><img src="kc-mark-192.png" alt="" width="64" height="64" draggable="false"></span>`;
   function account() {
     try {
-      return JSON.parse(localStorage.getItem("kc-account-v1") || "null") || {};
+      return JSON.parse(sessionStorage.getItem("kc-account-v1") || localStorage.getItem("kc-account-v1") || "null") || {};
     } catch (_) {
       return {};
     }

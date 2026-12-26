@@ -9,7 +9,7 @@ const b64u=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".s
 (async()=>{
   try{
     /* Same rules as plans.js: the owner (signed in as owner) and the 3-day free trial are let through; everyone else needs a signed licence. */
-    try{ if((JSON.parse(localStorage.getItem("kc-account-v1")||"null")||{}).owner===true){ document.documentElement.style.visibility=""; return; } }catch(_){}
+    try{ if((JSON.parse(sessionStorage.getItem("kc-account-v1")||localStorage.getItem("kc-account-v1")||"null")||{}).owner===true){ document.documentElement.style.visibility=""; return; } }catch(_){}
     const D0=JSON.parse(localStorage.getItem("kc-plan-v1")||"{}");
     const T=D0.trialStart, began=typeof T==="number"?T:Date.parse(T+"T23:59:59Z"); /* the moment KC first opened; older phones stored only the date */
     if(!D0.lic&&T&&Date.now()-began<3*864e5){ document.documentElement.style.visibility=""; return; }

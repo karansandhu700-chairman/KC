@@ -15,7 +15,7 @@ const ok = (t, v, more) => {
 console.log = (...a) => {
   if (!String(a[0]).startsWith('{"at"')) log(...a);
 };
-console.error = (...a) => said.push(a.join(" "));
+console.error = (...a) => /Warning/.test(a.join(" ")) || said.push(a.join(" "));
 const W = (await import(new URL("./worker.js", import.meta.url))).default,
   db = new DatabaseSync(":memory:");
 db.exec(fs.readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));

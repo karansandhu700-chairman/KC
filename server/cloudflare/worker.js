@@ -46,10 +46,10 @@ async function ipLimit(req, env) {
   const row = await env.DB.prepare("INSERT INTO rate_limits(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n").bind(key, hour).first();
   if (row && row.n > AUTH_LIMIT) throw new Error("Too many requests. Try again in a few minutes.");
 }
-const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer"]);
+const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "e65bbac2a92c";
+const KC_VERSION = "c3a9452f17cf";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -231,7 +231,16 @@ const ACTIONS = {
   /* Forgot password: the recovery code shown once at sign-up sets a new password and gives a new code. */
   async resetPassword(q, env) {
     const email = cleanEmail(q.email), row = await env.DB.prepare("SELECT * FROM passwords WHERE email=?").bind(email).first();
-    const wrong = "That email and recovery code don't match.";
+    const wrong = "That email and recovery code don't match.", six = /^\s*\d{3}\s?\d{3}\s*$/.test(String(q.code || ""));
+    /* six digits are a code KC sent by email. It proves the address, so it sets the first password too; two-step sign-in is still asked. */
+    if (six) {
+      const pw = String(q.password || ""); checkPassword(pw, email); await mailCodeOk(env, email, q.code); const wait = await secondStep(env, email, q); if (wait) return wait;
+      if (!row && !(await env.DB.prepare("SELECT 1 FROM users WHERE email=?").bind(email).first())) throw new Error("There is no KC account with this email yet. Create one.");
+      const id = await sha("user:" + email), salt = randHex(16), code = recoveryCode(); await secTable(env);
+      await env.DB.batch([env.DB.prepare("UPDATE codes SET expires=0 WHERE email=?").bind(email), env.DB.prepare("INSERT INTO account_sec(user_id,verified_at) VALUES(?1,?2) ON CONFLICT(user_id) DO UPDATE SET verified_at=?2").bind(id, Date.now()),
+        env.DB.prepare("INSERT INTO passwords(email,salt,hash,rec_hash,fails,locked_until,created_at) VALUES(?,?,?,?,0,0,?) ON CONFLICT(email) DO UPDATE SET salt=excluded.salt, hash=excluded.hash, rec_hash=excluded.rec_hash, fails=0, locked_until=0").bind(email, salt, await pwHash(env, pw, salt), await sha("rec:" + email + ":" + normCode(code) + ":" + env.SECRET), Date.now())]);
+      await endSessions(env, id); await dropPasskeys(env, email); return Object.assign(await signedIn(env, email, "", "Password", q), { recovery: code });
+    }
     if (!row) throw new Error(wrong);
     if (row.locked_until > Date.now()) throw new Error("Too many wrong tries. Wait " + Math.ceil((row.locked_until - Date.now()) / 60000) + " min and try again.");
     if (await sha("rec:" + email + ":" + normCode(q.code) + ":" + env.SECRET) !== row.rec_hash) {
@@ -261,7 +270,7 @@ const ACTIONS = {
     /* every other phone is signed out; this one gets a fresh session */
     const was = await readSession(env, q.session); await endSessions(env, u.id); await env.DB.prepare("UPDATE devices SET ended=? WHERE user_id=? AND id<>? AND ended=0").bind(Date.now(), u.id, was.dev).run();
     if (isOwner(env, u.email)) await logOwner(env, "security", "password changed", "Every other phone and computer was signed out.");
-    return { ok: true, session: await makeSession(env, u.id, u.email, { dev: was.dev }) };
+    return { ok: true, session: await makeSession(env, u.id, u.email, { dev: was.dev, short: q.short === true }) };
   },
   async google(q, env) {
     if (!q.idToken) throw new Error("Missing Google token");
@@ -355,9 +364,17 @@ const ACTIONS = {
       if (id && !/^[\w-]{10,90}\.apps\.googleusercontent\.com$/.test(id)) throw new Error("That isn't a Google client ID. It ends in .apps.googleusercontent.com");
       await save("login-google", id); c.google = id;
     }
+    /* Brevo: the key is checked there, the sender is the address the owner confirmed there, and one real letter goes to the owner */
+    if (q.mail !== undefined) {
+      await proven(env, u, q); const key = String(q.mail).trim(); if (!/^xkeysib-[\w-]{40,120}$/.test(key)) throw new Error("That isn't a Brevo API key. It starts with xkeysib-. The SMTP key is a different one.");
+      const all = ((await brevo(key, "senders")).senders || []).filter(s => s.active), from = (all.find(s => s.email === u.email) || all[0] || {}).email; if (!from) throw new Error("Brevo has no confirmed sender yet. Open Senders there, add your email and press the link Brevo sends you.");
+      await brevo(key, "smtp/email", { sender: { email: from, name: "KC" }, to: [{ email: ownMails(env)[0] }], subject: "KC can send emails now", textContent: "This letter came from KC through Brevo, so it works.\n\nCustomers can now sign in with a code by email and set a new password when they forgot it.\n\nKC" });
+      await save("login-mail", JSON.stringify({ from, key: await lock(env, key) })); await logOwner(env, "security", "emails switched on", "KC sends sign-in codes through Brevo, from " + from + ".");
+    }
+    if (q.off === "mail") { await env.DB.prepare("DELETE FROM kc_state WHERE k='login-mail'").run(); await logOwner(env, "security", "emails switched off", "KC sends no emails any more. The key was deleted."); }
     if (q.off === "github") { await env.DB.prepare("DELETE FROM kc_state WHERE k='login-github'").run(); c.github = null; }
     loginMem = null;
-    return { ok: true, google: c.google || String(env.GOOGLE_CLIENT_ID || ""), github: !!c.github, state: await signedNote(env, { do: "make", o: String(q.origin || "") }, 60 * 60e3) };
+    return { ok: true, google: c.google || String(env.GOOGLE_CLIENT_ID || ""), github: !!c.github, mail: await loginConf(env, true).then(x => x.mail ? x.mail.from : env.EMAIL && env.MAIL_FROM ? env.MAIL_FROM : ""), state: await signedNote(env, { do: "make", o: String(q.origin || "") }, 60 * 60e3) };
   },
   /* Owner only: customers and money, from what is really written down. The owner's own accounts and test payments never count. */
   async money(q, env) {
@@ -443,33 +460,31 @@ const ACTIONS = {
   },
   async sendCode(q, env) {
     const email = cleanEmail(q.email);
-    if (!env.EMAIL || !env.MAIL_FROM) throw new Error("Email codes are not switched on. Please use Google sign-in.");
+    if (!(await loginsOn(env)).mail) throw new Error(NO_MAIL);
     const now = Date.now(), row = await env.DB.prepare("SELECT * FROM codes WHERE email=?").bind(email).first();
     let count = 0, windowStart = now;
     if (row) {
       if (now - row.window_start < 6 * 3600e3) { count = row.sent_count; windowStart = row.window_start; }
       if (row.expires - 540e3 > now) throw new Error("Wait a minute before asking for another code.");
     }
-    if (count >= 5) throw new Error("Too many codes. Try again later or use Google sign-in.");
+    if (count >= 5) throw new Error("Too many codes. Try again later, or sign in another way.");
     const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
     await env.DB.prepare("INSERT INTO codes(email,code_hash,expires,tries,sent_count,window_start) VALUES(?,?,?,0,?,?) ON CONFLICT(email) DO UPDATE SET code_hash=excluded.code_hash, expires=excluded.expires, tries=0, sent_count=excluded.sent_count, window_start=excluded.window_start")
       .bind(email, await sha(email + ":" + code + ":" + env.SECRET), now + 600e3, count + 1, windowStart).run();
-    await env.EMAIL.send({ from: env.MAIL_FROM, to: email, subject: "Your KC sign-in code: " + code,
-      text: "Your KC sign-in code is " + code + "\n\nIt works for 10 minutes. If you did not ask for it, ignore this email.\n\nKC" });
+    await sendMail(env, email, "Your KC code: " + code, "Your KC code is " + code + "\n\nIt works for 10 minutes. KC never asks for it by phone or in a chat. If you did not ask for it, ignore this email: without the code nobody gets in.\n\nKC");
     return { ok: true };
   },
   async verifyCode(q, env) {
-    const email = cleanEmail(q.email), row = await env.DB.prepare("SELECT * FROM codes WHERE email=?").bind(email).first();
-    if (!row || row.expires < Date.now()) throw new Error("That code is wrong or has expired.");
-    if (row.tries >= 5) throw new Error("Too many wrong codes. Ask for a new one.");
-    if (await sha(email + ":" + String(q.code || "").trim() + ":" + env.SECRET) !== row.code_hash) {
-      await env.DB.prepare("UPDATE codes SET tries=tries+1 WHERE email=?").bind(email).run();
-      throw new Error("That code is wrong or has expired.");
-    }
+    const email = cleanEmail(q.email); await mailCodeOk(env, email, q.code);
     const wait = await secondStep(env, email, q); if (wait) return wait;
     await env.DB.prepare("UPDATE codes SET expires=0 WHERE email=?").bind(email).run();
-    await provedEmail(env, email);
-    return signedIn(env, email, String(q.name || "").slice(0, 80), "Email code", q);
+    const gone = await provedEmail(env, email), o = await signedIn(env, email, String(q.name || "").slice(0, 80), "Email code", q); if (gone) o.nopw = true; return o;
+  },
+  /* "This email is mine", from inside an account: with it, a sign-in by code or Google later leaves the password alone */
+  async confirmMail(q, env) {
+    const u = await session(env, q.session); await mailCodeOk(env, u.email, q.code); await secTable(env); const at = Date.now();
+    await env.DB.batch([env.DB.prepare("UPDATE codes SET expires=0 WHERE email=?").bind(u.email), env.DB.prepare("INSERT INTO account_sec(user_id,verified_at) VALUES(?1,?2) ON CONFLICT(user_id) DO UPDATE SET verified_at=?2").bind(u.id, at)]);
+    return { ok: true, proved: true };
   },
   async ping(q, env) {
     const u = await session(env, q.session);
@@ -662,7 +677,7 @@ const ACTIONS = {
     let ended = false; if (open && (b.way === "card" || b.way === "paypal")) try { ended = (await stopSubs(env, email, true)).length > 0; } catch (_) { /* the owner sees that it is still running */ }
     if (u || await perDay(env, "wd:notice", 5)) try { await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE email=?").bind(String(env.OWNER_EMAIL || "").trim().toLowerCase()).all()).results.map(x => x.token); if (to.length) await pushTo(env, to, "Someone wants their money back", (b ? "KC Pro, " : "") + "answer within 14 days. Open KC, Payments.", {}); } catch (_) { /* it is on the owner's page all the same */ }
     /* the receipt by email too, when the owner has switched email on */
-    let mailed = false; if (u && env.EMAIL && env.MAIL_FROM) try { await env.EMAIL.send({ from: env.MAIL_FROM, to: email, subject: "KC: your withdrawal " + id, text: "KC received your withdrawal.\n\nNumber: " + id + "\nReceived: " + new Date(t).toUTCString() + "\nName: " + name + "\nEmail: " + email + "\nWithdrawal from: " + said + (open ? "\nYou get back: " + (b.back / 100).toFixed(2) + " " + String(b.currency).toUpperCase() : "") + "\n\nKC, Karandeep Singh Sandhu" }); mailed = true; } catch (_) { /* the receipt on the screen can be saved */ }
+    let mailed = false; if (u) try { await sendMail(env, email, "KC: your withdrawal " + id, "KC received your withdrawal.\n\nNumber: " + id + "\nReceived: " + new Date(t).toUTCString() + "\nName: " + name + "\nEmail: " + email + "\nWithdrawal from: " + said + (open ? "\nYou get back: " + (b.back / 100).toFixed(2) + " " + String(b.currency).toUpperCase() : "") + "\n\nKC, Karandeep Singh Sandhu"); mailed = true; } catch (_) { /* the receipt on the screen can be saved */ }
     return { ok: true, id, at: t, email, name, said, ended, mailed, late: !!(b && b.late), back: open ? { amount: b.back, of: b.amount, currency: b.currency } : null };
   },
   /* Owner: who withdrew, what to send back, and "done" */
@@ -683,7 +698,7 @@ const ACTIONS = {
     const [s, set, all] = await Promise.all([shop(env), paySet(env), ppAll(env)]), pay = all.find(a => a.now);
     let card = !!(env.STRIPE_SECRET && env.STRIPE_WEBHOOK && !env.STRIPE_WAITS) && !set.off.includes("card"), paypal = !!pay && !set.off.includes("paypal");
     if ((card && stripeTestKey(env)) || (paypal && !pay.live)) { let u = null; try { u = q.session ? await session(env, q.session) : null; } catch (_) {} const may = !!u && mayTestPay(env, u.email); if (stripeTestKey(env)) card = card && may; if (paypal && !pay.live) paypal = may; }
-    return { ok: true, card, proAI: !!env.AI || !!(pp && env[pp.envKey] && env.PRO_MODEL), proLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || (pp && env[pp.envKey] && env.PRO_MODEL ? 60 : s.limits.max)), link: set.off.includes("link") ? null : set.link, order: set.order, paypal, month: s.month, year: s.year, on: s.on, limits: s.limits, codes: s.codes.length > 0 };
+    return { ok: true, card, proAI: !!env.AI || !!(pp && env[pp.envKey] && env.PRO_MODEL), proLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || (pp && env[pp.envKey] && env.PRO_MODEL ? 60 : s.limits.max)), link: set.off.includes("link") ? null : set.link, order: set.order, paypal, month: s.month, year: s.year, on: s.on, limits: s.limits, codes: s.codes.length > 0, ...(paypal ? { ppcur: [...PP_CURS] } : {}) };
   },
   /* Stripe Checkout as a subscription: card, Apple Pay, Google Pay. It renews by itself each month or year
      until the customer cancels, and every renewal extends Pro automatically (see the webhook). Money goes to the
@@ -898,7 +913,7 @@ const ACTIONS = {
         for (const c of new Set([...Object.keys(clean), ...Object.keys(s[plan])])) if (clean[c] !== s[plan][c]) said.push((plan === "year" ? "Yearly" : "Monthly") + " " + c.toUpperCase() + ": " + (s[plan][c] ? inWords(s[plan][c], c) : "none") + " to " + (clean[c] ? inWords(clean[c], c) : "none")); next[plan] = clean; }
     }
     if (q.sale !== undefined) { const [plan, on] = String(q.sale).split(":"); if (!["month", "year"].includes(plan)) throw new Error("Bad request"); next.on[plan] = on === "on"; said.push((plan === "year" ? "Yearly" : "Monthly") + " plan " + (next.on[plan] ? "is for sale" : "is not for sale")); }
-    if (q.limits !== undefined) { let l; try { l = JSON.parse(String(q.limits)); } catch { throw new Error("Bad request"); } const most = { guest: 100, free: 300, pro: 2000, max: 200, trial: 30 }; for (const k of Object.keys(LIMITS)) if (l[k] !== undefined) { const n = Math.round(Number(l[k])); if (!(n >= (k === "trial" ? 0 : 1) && n <= most[k])) throw new Error("That number is out of range (at most " + most[k] + ")."); if (n !== next.limits[k]) said.push({ guest: "Answers a day without an account", free: "Answers a day, free account", pro: "Answers a day, Pro", max: "KC 1 Max a day, Pro", trial: "Free trial days" }[k] + ": " + next.limits[k] + " to " + n); next.limits[k] = n; } if (next.limits.pro < next.limits.free) throw new Error("Pro can't have fewer answers than a free account."); }
+    if (q.limits !== undefined) { let l; try { l = JSON.parse(String(q.limits)); } catch { throw new Error("Bad request"); } const most = { guest: 100, free: 300, pro: 2000, max: 200, trial: 30, chats: 300, files: 100, images: 50 }; for (const k of Object.keys(LIMITS)) if (l[k] !== undefined) { const n = Math.round(Number(l[k])); if (!(n >= (k === "trial" ? 0 : 1) && n <= most[k])) throw new Error("That number is out of range (at most " + most[k] + ")."); if (n !== next.limits[k]) said.push({ guest: "Answers a day without an account", free: "Answers a day, free account", pro: "Answers a day, Pro", max: "KC 1 Max a day, Pro", trial: "Free trial days", chats: "Free plan, messages a day", files: "Free plan, files a day", images: "Free plan, pictures a day" }[k] + ": " + next.limits[k] + " to " + n); next.limits[k] = n; } if (next.limits.pro < next.limits.free) throw new Error("Pro can't have fewer answers than a free account."); }
     if (q.code !== undefined) { const code = String(q.code).trim().toUpperCase(), n = Math.round(Number(q.offer)), until = /^\d{4}-\d\d-\d\d$/.test(q.until || "") ? q.until : ""; if (!/^[A-Z0-9]{3,20}$/.test(code)) throw new Error("A code has 3 to 20 letters and numbers, without spaces."); if (!(n >= 5 && n <= 90)) throw new Error("The discount goes from 5 to 90 percent."); if (next.codes.length >= 30) throw new Error("There are already 30 codes. Delete one first."); if (next.codes.some(c => c.code === code)) throw new Error("This code already exists."); next.codes.push({ code, off: n, until, plan: ["month", "year"].includes(q.plan) ? q.plan : "", at: Date.now() }); said.push("Code " + code + ": " + n + "% off the first payment" + (until ? " until " + until : "")); }
     if (q.dropCode !== undefined) { next.codes = next.codes.filter(c => c.code !== q.dropCode); said.push("Code " + String(q.dropCode).slice(0, 20) + " deleted"); }
     if (said.length) { await statePut(env, "shop", next); shopMem = null; for (let i = 0; i < said.length; i += 5) await logOwner(env, "price", "prices and plans", said.slice(i, i + 5).join(". ") + "."); await tellOwner(env, "KC: prices or plans changed", said[0] + (said.length > 1 ? " and " + (said.length - 1) + " more." : ".")); }
@@ -932,12 +947,12 @@ const ACTIONS = {
   /* Stop paying automatically, in two taps, without writing to anyone. Pro stays to the end of the paid days. */
   async endSub(q, env) { const u = await session(env, q.session), done = await stopSubs(env, u.email); if (!done.length) throw new Error("There is no automatic payment on this account."); const r = await env.DB.prepare("SELECT pro_until FROM users WHERE email=?").bind(u.email).first(); return { ok: true, until: r ? r.pro_until : null }; },
   /* Does this discount code work, and what is the first payment then? */
-  async offer(q, env) { let u = null; try { u = q.session ? await session(env, q.session) : null; } catch (_) {} await moneyTables(env); await ownerTables(env); const p = await priceFor(env, { plan: q.plan, cur: q.cur, code: q.code }, null, u && u.email); return { ok: true, plan: p.plan, cur: p.cur, amount: p.amount, first: p.first, code: p.code }; },
+  async offer(q, env) { let u = null; try { u = q.session ? await session(env, q.session) : null; } catch (_) {} await moneyTables(env); await ownerTables(env); const p = await priceFor(env, { plan: q.plan, cur: q.cur, code: q.code }, null, u && u.email), s = await shop(env); return { ok: true, plan: p.plan, cur: p.cur, amount: p.amount, first: p.first, code: p.code, off: p.code ? s.codes.find(c => c.code === p.code).off : 0 }; },
   /* ---------- where this account is signed in ---------- */
   async devices(q, env) {
     const u = await session(env, q.session), me = await readSession(env, q.session); await ownerTables(env); if (q.end) { await env.DB.prepare("UPDATE devices SET ended=? WHERE id=? AND user_id=?").bind(Date.now(), String(q.end), u.id).run(); }
-    if (q.all === true) { await endSessions(env, u.id); await env.DB.prepare("UPDATE devices SET ended=? WHERE user_id=? AND ended=0").bind(Date.now(), u.id).run(); if (isOwner(env, u.email)) await logOwner(env, "security", "signed out everywhere", "Every phone and computer was signed out."); return { ok: true, session: await makeSession(env, u.id, u.email, { dev: await newDevice(env, u.id, q, "") }) }; }
-    return { ok: true, here: me.dev || "", rows: (await env.DB.prepare("SELECT id, name, country, way, first, last FROM devices WHERE user_id=? AND ended=0 ORDER BY last DESC LIMIT 30").bind(u.id).all()).results };
+    if (q.all === true) { await endSessions(env, u.id); await env.DB.prepare("UPDATE devices SET ended=? WHERE user_id=? AND ended=0").bind(Date.now(), u.id).run(); if (isOwner(env, u.email)) await logOwner(env, "security", "signed out everywhere", "Every phone and computer was signed out."); return { ok: true, session: await makeSession(env, u.id, u.email, { dev: await newDevice(env, u.id, q, ""), short: q.short === true }) }; }
+    await secTable(env); return { ok: true, here: me.dev || "", proved: !!(await env.DB.prepare("SELECT verified_at FROM account_sec WHERE user_id=?").bind(u.id).first())?.verified_at, rows: (await env.DB.prepare("SELECT id, name, country, way, first, last FROM devices WHERE user_id=? AND ended=0 ORDER BY last DESC LIMIT 30").bind(u.id).all()).results };
   },
   /* KC's news by email: only for people who said yes, with the words they saw and when. Off again with one tap. */
   async news(q, env) {
@@ -1018,17 +1033,23 @@ async function endSessions(env, userId, forget) {
 }
 /* Google, Apple or an emailed code proved who owns this email. The first time that happens, a password someone set earlier
    by plain sign-up is removed and its sign-ins end: it may belong to somebody who only typed this address. */
+/* the 6 digits KC sent to this address: ten minutes, five tries */
+async function mailCodeOk(env, email, said) {
+  const wrong = "That code is wrong or has expired.", row = await env.DB.prepare("SELECT * FROM codes WHERE email=?").bind(email).first();
+  if (!row || row.expires < Date.now()) throw new Error(wrong); if (row.tries >= 5) throw new Error("Too many wrong codes. Ask for a new one.");
+  if (await sha(email + ":" + String(said || "").replace(/\s/g, "") + ":" + env.SECRET) !== row.code_hash) { await env.DB.prepare("UPDATE codes SET tries=tries+1 WHERE email=?").bind(email).run(); throw new Error(wrong); }
+}
 async function provedEmail(env, email) {
   await secTable(env);
   const id = await sha("user:" + email);
-  if ((await env.DB.prepare("SELECT verified_at FROM account_sec WHERE user_id=?").bind(id).first())?.verified_at) return;
-  const steps = [env.DB.prepare("INSERT INTO account_sec(user_id,verified_at) VALUES(?1,?2) ON CONFLICT(user_id) DO UPDATE SET verified_at=?2").bind(id, Date.now())];
+  if ((await env.DB.prepare("SELECT verified_at FROM account_sec WHERE user_id=?").bind(id).first())?.verified_at) return false;
+  let gone = false; const steps = [env.DB.prepare("INSERT INTO account_sec(user_id,verified_at) VALUES(?1,?2) ON CONFLICT(user_id) DO UPDATE SET verified_at=?2").bind(id, Date.now())];
   if (await env.DB.prepare("SELECT 1 FROM passwords WHERE email=?").bind(email).first()) {
     await endSessions(env, id);
-    steps.push(env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(email));
+    steps.push(env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(email)); gone = true;
   }
   await dropPasskeys(env, email); await dropTwoStep(env, email); /* added before anyone proved the email was theirs */
-  await env.DB.batch(steps);
+  await env.DB.batch(steps); return gone; /* true: a password from before was taken away */
 }
 /* ---------- signing in without a password ---------- */
 async function passTable(env) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS passkeys (id TEXT PRIMARY KEY, email TEXT NOT NULL, pub TEXT NOT NULL, alg INTEGER NOT NULL, host TEXT NOT NULL, device TEXT, counter INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, used_at INTEGER)").run(); }
@@ -1103,14 +1124,31 @@ async function lock(env, text) { const iv = crypto.getRandomValues(new Uint8Arra
 async function unlock(env, s) { const [iv, b] = String(s).split("."); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64url(iv) }, await lockKey(env), unb64url(b))); }
 async function loginConf(env, now) {
   if (loginMem && !now && Date.now() - loginMem.at < 60e3 && loginMem.db === env.DB) return loginMem.v;
-  const v = { google: "", github: null };
+  const v = { google: "", github: null, mail: null };
   try {
-    const { results } = await env.DB.prepare("SELECT k,v FROM kc_state WHERE k IN ('login-google','login-github')").all();
-    for (const r of results) { if (r.k === "login-google") v.google = r.v || ""; else if (r.v) { const g = JSON.parse(r.v); v.github = { id: g.id, secret: await unlock(env, g.secret), page: g.page }; } }
+    const { results } = await env.DB.prepare("SELECT k,v FROM kc_state WHERE k IN ('login-google','login-github','login-mail')").all();
+    for (const r of results) { if (r.k === "login-google") v.google = r.v || ""; else if (r.k === "login-mail") { if (r.v) { const m = JSON.parse(r.v); v.mail = { from: m.from, key: await unlock(env, m.key) }; } } else if (r.v) { const g = JSON.parse(r.v); v.github = { id: g.id, secret: await unlock(env, g.secret), page: g.page }; } }
   } catch (_) { /* no table yet: nothing is switched on */ }
   loginMem = { at: Date.now(), v, db: env.DB }; return v;
 }
-async function loginsOn(env) { const c = await loginConf(env); return { google: (c.google || String(env.GOOGLE_CLIENT_ID || "")).split(",")[0].trim(), github: !!c.github }; }
+async function loginsOn(env) { const c = await loginConf(env); return { google: (c.google || String(env.GOOGLE_CLIENT_ID || "")).split(",")[0].trim(), github: !!c.github, mail: !!(c.mail || (env.EMAIL && env.MAIL_FROM)) }; }
+/* Email. Cloudflare's Email Service when it is set up (EMAIL, MAIL_FROM), else Brevo with the key the owner pasted in the owner
+   panel: free for 300 letters a day. KC stops at 280 a day, and the last 30 of them are kept for KC's own notes to the owner. */
+const MAIL_DAY = 280, NO_MAIL = "Email codes are not switched on. Please sign in another way.";
+async function sendMail(env, to, subject, text, mine) {
+  const m = env.EMAIL && env.MAIL_FROM ? null : (await loginConf(env)).mail;
+  if (!m && !(env.EMAIL && env.MAIL_FROM)) throw new Error(NO_MAIL);
+  if (!m) { await env.EMAIL.send({ from: env.MAIL_FROM, to, subject, text }); return; }
+  const day = new Date().toISOString().slice(0, 10); await env.DB.prepare("CREATE TABLE IF NOT EXISTS rate_limits (k TEXT PRIMARY KEY, n INTEGER, t INTEGER)").run();
+  const n = await env.DB.prepare("INSERT INTO rate_limits(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n").bind("mail:" + day, Math.floor(Date.now() / AUTH_WINDOW) + 48).first();
+  if (n && n.n > (mine ? MAIL_DAY : MAIL_DAY - 30)) throw new Error("KC has sent all its emails for today. Please sign in another way.");
+  await brevo(m.key, "smtp/email", { sender: { email: m.from, name: "KC" }, to: [{ email: to }], subject, textContent: text });
+}
+async function brevo(key, path, body) {
+  let r; try { r = await fetch("https://api.brevo.com/v3/" + path, { method: body ? "POST" : "GET", headers: { "api-key": key, Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(9000) }); } catch (_) { throw new Error("The email company didn't answer. Try again in a minute."); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new Error("Brevo does not know this key. Copy it again, all of it. It starts with xkeysib-."); if (!r.ok) throw new Error("The email company refused: " + String(j.message || r.status).slice(0, 140)); return j;
+}
 /* GitHub sign-in.
    /auth/github        the person leaves for GitHub
    /auth/github/done   GitHub sends them back: read their verified email, hand the app a one-time ticket
@@ -1210,7 +1248,7 @@ async function ownerTables(env) {
 async function logOwner(env, area, what, detail, about) { await ownerTables(env); await env.DB.prepare("INSERT INTO owner_log(at,area,what,about,detail) VALUES(?,?,?,?,?)").bind(Date.now(), area, what, about || null, String(detail || "").slice(0, 400)).run(); }
 /* the owner hears about it on every phone and computer where notices are on */
 async function tellOwner(env, title, body) {
-  try { await statePut(env, "owner-words", { title, body, at: Date.now() }); await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE email=?").bind(ownMails(env)[0]).all()).results.map(x => x.token); if (to.length) await pushTo(env, to, title, body, {}); } catch (_) { /* it is in the history all the same */ }
+  try { await statePut(env, "owner-words", { title, body, at: Date.now() }); await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE email=?").bind(ownMails(env)[0]).all()).results.map(x => x.token); if (to.length) await pushTo(env, to, title, body, {}); if ((await loginConf(env)).mail || (env.EMAIL && env.MAIL_FROM)) await sendMail(env, ownMails(env)[0], title, body + "\n\nKC", true); } catch (_) { /* it is in the history all the same */ }
 }
 async function payChanged(env, what, detail) { await logOwner(env, "pay", what, detail); await tellOwner(env, "KC: your payment settings changed", detail + " If this wasn't you, open the owner panel, Security."); }
 /* the password, with the same rest after five wrong tries wherever it is asked */
@@ -1245,7 +1283,8 @@ async function passkeyOk(env, q) {
    Amounts are in hundredths of the currency. A new price is for new customers: whoever pays every month keeps the price they agreed to. */
 const NO_CENTS = new Set(["jpy", "huf", "twd", "krw", "vnd", "clp"]); /* KC only asks whole amounts in these */
 const SELL_CURS = ["usd", "eur", "gbp", "inr", "aed", "aud", "cad", "chf", "czk", "dkk", "hkd", "huf", "ils", "jpy", "mxn", "nok", "nzd", "php", "pln", "sek", "sgd", "thb", "twd"];
-const LIMITS = { guest: 30, free: 100, pro: 300, max: 30, trial: 3 };
+/* chats, files, images: what the app counts for people without Pro; the others are answers from KC's own AI, counted here */
+const LIMITS = { guest: 30, free: 100, pro: 300, max: 30, trial: 3, chats: 25, files: 3, images: 3 };
 let shopMem = null;
 async function shop(env, now) {
   if (shopMem && !now && Date.now() - shopMem.at < 60e3 && shopMem.db === env.DB) return shopMem.v;
@@ -1265,7 +1304,7 @@ async function priceFor(env, q, curs, email) {
   const amount = s[plan][cur]; let first = amount, code = "";
   if (!(amount > 0)) throw new Error("This plan has no price in your currency yet.");
   if (q.code) {
-    const c = codeOf(s, q.code, plan); if (!c) throw new Error("This code doesn't work any more.");
+    const c = codeOf(s, q.code, plan); if (!c) throw new Error("This code doesn't work. Check the letters, or it has ended.");
     if (email && await env.DB.prepare("SELECT 1 FROM money m JOIN money_more x ON x.id=m.id WHERE m.email=? AND x.code=? AND m.kind='paid'").bind(email, c.code).first()) throw new Error("You already used this code.");
     first = cut(amount, c.off, cur); code = c.code;
   }
@@ -1334,7 +1373,7 @@ async function ppToken(a) {
   ppTokens.set(k, { v: j.access_token, until: Date.now() + Math.max(120, Number(j.expires_in) || 300) * 1000 }); return j.access_token;
 }
 /* body: sent as JSON. raw: sent as it is. once: the same request again gives PayPal's first answer and does nothing twice. */
-async function ppAsk(a, path, { method, body, raw, once } = {}) {
+async function ppAsk(a, path, { method, body, raw, once } = /** @type {{ method?: string, body?: any, raw?: string, once?: string }} */ ({})) {
   const r = await fetch((a.live ? PP_AT.live : PP_AT.test) + path, { method: method || (body || raw ? "POST" : "GET"), headers: { Authorization: "Bearer " + await ppToken(a), "Content-Type": "application/json", Accept: "application/json", Prefer: "return=representation", ...(once ? { "PayPal-Request-Id": String(once).slice(0, 100) } : {}) }, ...(body || raw ? { body: raw || JSON.stringify(body) } : {}), signal: AbortSignal.timeout(15000) });
   const j = r.status === 204 ? {} : await r.json().catch(() => ({}));
   if (r.ok) return j;
@@ -1529,7 +1568,7 @@ async function settle(env, force) {
   }
   const all = await ppAll(env, true), mine = all.find(a => a.now); if (all.length) out.paypal = {};
   for (const a of all.filter(x => x.live)) {
-    const me = out.paypal[a.tag] = {}, b = await ppAsk(a, "/v1/reporting/balances?currency_code=ALL").catch(e => ({ no: e.status === 403 ? "off" : "later" })); if (b.no) me.no = b.no; else me.balance = (b.balances || []).map(y => ({ currency: String(y.currency).toLowerCase(), first: !!y.primary, available: y.available_balance ? toCents(y.available_balance.value) : null, held: y.withheld_balance ? toCents(y.withheld_balance.value) : null, total: toCents(y.total_balance?.value) }));
+    const me = out.paypal[a.tag] = /** @type {any} */ ({}), b = await ppAsk(a, "/v1/reporting/balances?currency_code=ALL").catch(e => ({ no: e.status === 403 ? "off" : "later" })); if (b.no) me.no = b.no; else me.balance = (b.balances || []).map(y => ({ currency: String(y.currency).toLowerCase(), first: !!y.primary, available: y.available_balance ? toCents(y.available_balance.value) : null, held: y.withheld_balance ? toCents(y.withheld_balance.value) : null, total: toCents(y.total_balance?.value) }));
     if (b.no) continue; const time = ms => new Date(ms).toISOString().replace(/\.\d+/, ""), l = await ppAsk(a, "/v1/reporting/transactions?fields=transaction_info&page_size=500&page=1&start_date=" + time(t - 30 * 864e5) + "&end_date=" + time(t)).catch(() => null); me.told = !!l;
     for (const { transaction_info: y } of (l && l.transaction_details) || []) if (/^T04/.test(y.transaction_event_code || "")) await put("pp-" + y.transaction_id, "paypal", Date.parse(y.transaction_initiation_date) || t, null, toCents(y.transaction_amount?.value), String(y.transaction_amount?.currency_code || "").toLowerCase(), { S: "paid", P: "pending", V: "failed", D: "failed" }[y.transaction_status] || "pending");
   }

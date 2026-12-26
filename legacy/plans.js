@@ -10,19 +10,41 @@
     { id: "pro", name: "Pro", price: { usd: 5, inr: 299, eur: 5, gbp: 4, aed: 19 }, kind: "month" },
     { id: "proyear", name: "Pro yearly", price: { usd: 49, inr: 2999, eur: 49, gbp: 39, aed: 179 }, kind: "year" }
   ];
-  const CURS = { USD: { k: "usd", sym: "$", loc: "en-US" }, EUR: { k: "eur", sym: "\u20AC", loc: "de-DE" }, GBP: { k: "gbp", sym: "\xA3", loc: "en-GB" }, INR: { k: "inr", sym: "\u20B9", loc: "en-IN" }, AED: { k: "aed", sym: "AED ", loc: "en-AE" } };
-  const EURO = /^(AT|BE|CY|DE|EE|ES|FI|FR|GR|HR|IE|IT|LT|LU|LV|MT|NL|PT|SI|SK)$/;
+  const BASE = { USD: ["$", "en-US"], EUR: ["\u20AC", "de-DE"], GBP: ["\xA3", "en-GB"], INR: ["\u20B9", "en-IN"], AED: ["AED ", "en-AE"] };
+  let CURS = {}, CONF = null;
+  const WHOLE = /^(jpy|huf|twd|krw|vnd|clp)$/;
+  function curs(list) {
+    CURS = {};
+    for (const k of list) {
+      const C = k.toUpperCase();
+      let b = BASE[C];
+      if (!b) {
+        let sym = C + " ";
+        try {
+          const s = new Intl.NumberFormat("en", { style: "currency", currency: C, currencyDisplay: "narrowSymbol" }).formatToParts(1).find((x) => x.type === "currency").value;
+          if (s && !/^[A-Za-z$]+$/.test(s)) sym = s;
+        } catch (_) {
+        }
+        b = [sym, "en-US"];
+      }
+      CURS[C] = { k, sym: b[0], loc: b[1] };
+    }
+  }
+  try {
+    CONF = JSON.parse(localStorage.getItem("kc-pay-config") || "null");
+    if (CONF && !CONF.month) CONF = null;
+  } catch (_) {
+  }
+  curs(CONF ? Object.keys(CONF.month) : ["usd", "eur", "gbp", "inr", "aed"]);
+  const EURO = /^(AT|BE|BG|CY|DE|EE|ES|FI|FR|GR|HR|IE|IT|LT|LU|LV|MT|NL|PT|SI|SK)$/, LANDS = { IN: "INR", GB: "GBP", AE: "AED", AU: "AUD", CA: "CAD", CH: "CHF", CZ: "CZK", DK: "DKK", HK: "HKD", HU: "HUF", IL: "ILS", JP: "JPY", MX: "MXN", NO: "NOK", NZ: "NZD", PH: "PHP", PL: "PLN", SE: "SEK", SG: "SGD", TH: "THB", TW: "TWD" };
   function guessCur() {
     try {
       const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
       for (const l of langs) {
         const r = (String(l).split("-")[1] || "").toUpperCase();
         if (!r) continue;
-        if (r === "IN") return "INR";
-        if (r === "GB") return "GBP";
-        if (r === "AE") return "AED";
-        if (EURO.test(r)) return "EUR";
-        return "USD";
+        const c = EURO.test(r) ? "EUR" : LANDS[r];
+        return c && CURS[c] ? c : "USD";
       }
     } catch (e) {
     }
@@ -59,26 +81,36 @@
     }
   }
   const today = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-  const TRIAL = 3 * 864e5;
+  let DAYS = D.trialLen === void 0 ? 3 : D.trialLen;
   if (!D.trialStart && !D.lic) {
     D.trialStart = Date.now();
     save();
+  }
+  function trialSet(n) {
+    if (!D.trialStart || !(n >= 0)) return;
+    const at = typeof D.trialStart === "number" ? D.trialStart : 0, was = D.trialLen;
+    D.trialLen = was === void 0 ? Date.now() - at < 6e5 ? n : Math.max(3, n) : Math.max(was, n);
+    if (D.trialLen !== was) {
+      DAYS = D.trialLen;
+      save();
+    }
+    if (!D.lic) D.pro = inTrial();
   }
   function trialEnds() {
     const v = D.trialStart;
     if (!v) return 0;
     const at = typeof v === "number" ? v : Date.parse(v + "T23:59:59Z");
-    return at ? at + TRIAL : 0;
+    return at ? at + DAYS * 864e5 : 0;
   }
   function trialDaysLeft() {
     if (!D.trialStart) return -1;
-    return Math.max(0, Math.min(3, Math.ceil((trialEnds() - Date.now()) / 864e5)));
+    return Math.max(0, Math.min(DAYS, Math.ceil((trialEnds() - Date.now()) / 864e5)));
   }
   function inTrial() {
     return !D.lic && trialDaysLeft() > 0;
   }
   function trialExpired() {
-    return !!D.trialStart && trialDaysLeft() === 0 && !D.lic;
+    return !!D.trialStart && DAYS > 0 && trialDaysLeft() === 0 && !D.lic;
   }
   D.pro = inTrial();
   verify(D.lic).then((p) => {
@@ -107,6 +139,7 @@
   const tr = (k, ...a) => window.kcI18n ? window.kcI18n.t(k, ...a) : a.reduce((s, v, i) => s.replace("{" + (i + 1) + "}", v), k);
   const q = (s, r) => (r || document).querySelector(s);
   const FREE_LIMITS = { chat: 25, file: 3, image: 3 };
+  let PRODAY = 300;
   const GATED = { studio: "Studio", earn: "Earn desk", sync: "Sync", resume: "This CV design" };
   function has(feature) {
     if (feature === "sync") return D.pro && D.sync;
@@ -175,7 +208,7 @@
   function showUpgradeWall(kind, cap) {
     const canBuy = !N || STORE;
     const msg = canBuy ? { chat: "You've used today's {1} free messages. Pro has 300 a day.", file: "You've made today's {1} free files. Pro has no daily limit.", image: "You've made today's {1} free images. Pro has no daily limit." } : { chat: "You've used today's {1} free messages. They start again tomorrow.", file: "You've made today's {1} free files. They start again tomorrow.", image: "You've made today's {1} free images. They start again tomorrow." };
-    say(tr(msg[kind] || msg.chat, cap));
+    say(tr(msg[kind] || msg.chat, cap).replace("300", String(PRODAY)));
     if (canBuy) open();
   }
   const css = document.createElement("style");
@@ -207,6 +240,13 @@
 .pw-fine{text-align:center;font-size:14px;color:var(--muted);margin:10px 0 12px}
 .pw-pay .pl-steps{margin-bottom:12px}
 .pw-foot{margin-top:18px}
+#plans .pw-ai summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;font-size:16px;font-weight:600;cursor:pointer;list-style:none}#plans .pw-ai summary::-webkit-details-marker{display:none}#plans .pw-ai summary:after{content:"";width:9px;height:9px;margin:0 4px 4px 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}#plans .pw-ai[open] summary:after{transform:rotate(225deg);margin:4px 4px 0 0}
+#plans .pw-back{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin:0 0 6px;padding:0 10px 0 0;border:0;background:none;color:var(--muted);font:inherit;font-size:15px;cursor:pointer}#plans .pw-back svg{width:18px;height:18px}
+#plans .pw-sum{margin:0 0 18px}#plans .pw-sum h2{margin:0;font:700 26px/1.2 var(--kc-display,inherit);letter-spacing:-.02em}#plans .pw-sum .big{margin:6px 0 0;font-size:38px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#plans .pw-sum p{margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--muted)}
+#plans .pw-ways{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}#plans .pw-ways .pw-cta{min-height:54px}#plans .pw-ways .pw-cta.two{background:var(--hover);color:inherit;border:1px solid var(--line)}#plans .pw-ways small{display:block;margin:-2px 0 6px;text-align:center;font-size:13px;line-height:1.45;color:var(--muted)}
+#plans .pw-off{margin:0 0 14px}#plans .pw-off summary{min-height:44px;display:flex;align-items:center;font-size:15px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none}#plans .pw-off summary::-webkit-details-marker{display:none}
+#plans .pw-done{text-align:center;padding:26px 0 8px}#plans .pw-done svg{width:64px;height:64px;color:var(--accent)}#plans .pw-done h2{margin:14px 0 0;font:700 30px/1.15 var(--kc-display,inherit);letter-spacing:-.02em}#plans .pw-done p{margin:10px auto 0;max-width:34em;font-size:16px;line-height:1.5}#plans .pw-done p.soft{color:var(--muted);font-size:15px}#plans .pw-done .pw-cta{margin:24px 0 0}
+#plans .pw-mine{margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;font-size:15px;line-height:1.5}#plans .pw-mine b{display:block}#plans .pw-mine .row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}#plans .pw-mine .btn{min-height:44px}
 .pl-note{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 0}
 .pl-why{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.55}
 .pl-why b{display:block;margin-bottom:4px}
@@ -256,6 +296,8 @@
   function open() {
     step("plans");
     PAYING = false;
+    DONE = null;
+    STOP = false;
     if (D.licYear) PICK = "proyear";
     cardCheck();
     if (!N) subCheck();
@@ -277,20 +319,25 @@
     } catch (e) {
     }
   };
-  function ANNUAL() {
-    const c = CURS[D.cur] || CURS.USD, p = (id) => TIERS.find((t) => t.id === id).price[c.k] || 0;
-    return tr("Save {1}", c.sym + (p("pro") * 12 - p("proyear")).toLocaleString(c.loc));
+  const cents = (plan, C) => {
+    const k = C.toLowerCase();
+    if (CONF) return Number((CONF[plan === "year" ? "year" : "month"] || {})[k]) || 0;
+    const x = TIERS.find((x2) => x2.kind === (plan === "year" ? "year" : "month"));
+    return Math.round((x.price[k] || 0) * 100);
+  };
+  function show(n, C) {
+    const c = CURS[C] || { sym: C + " ", loc: "en-US" }, v = n / 100, d = v % 1 ? 2 : 0;
+    return c.sym + v.toLocaleString(c.loc, { minimumFractionDigits: d, maximumFractionDigits: d });
   }
-  function money(t) {
-    const c = CURS[D.cur] || CURS.USD;
-    return c.sym + Number(t.price[c.k] || 0).toLocaleString(c.loc);
+  function saves() {
+    return cents("month", D.cur) * 12 - cents("year", D.cur);
   }
-  function price(t) {
-    if (!t.price.usd) return "Free";
-    const v = money(t);
-    return v;
+  function money(x) {
+    return show(cents(x.kind, D.cur), D.cur);
   }
   let CARD = null, PROAI = 0;
+  const REVOLUT_LINK = "https://revolut.me/kittiz0f9";
+  let WAYS = { paypal: false, card: false, link: { url: REVOLUT_LINK, name: "Revolut" }, order: ["paypal", "card", "link"], codes: false }, ON = { month: true, year: true };
   function accounts() {
     const url = window.KC_CONFIG && window.KC_CONFIG.accountsUrl, me = window.kcAccount && window.kcAccount.user && window.kcAccount.user();
     return { url, me };
@@ -303,28 +350,44 @@
     const r = await fetch(a.url, { method: "POST", body: JSON.stringify(body) });
     return r.json();
   }
+  function take(j) {
+    if (!j) return;
+    CARD = !!j.card;
+    PROAI = j.proAI ? Number(j.proLimit) || 0 : 0;
+    WAYS = { paypal: !!j.paypal, card: !!j.card, link: j.link === void 0 ? { url: REVOLUT_LINK, name: "Revolut" } : j.link, order: j.order || ["paypal", "card", "link"], codes: !!j.codes && !!(j.paypal || j.card) };
+    ON = j.on || { month: true, year: true };
+    if (j.month && j.month.usd && j.year && j.year.usd) {
+      CONF = j;
+      curs(Object.keys(j.month));
+      if (!CURS[D.cur] || !D.curSet) D.cur = guessCur();
+    }
+    const l = j.limits || {};
+    if (l.chats) FREE_LIMITS.chat = l.chats;
+    if (l.files) FREE_LIMITS.file = l.files;
+    if (l.images) FREE_LIMITS.image = l.images;
+    if (l.pro) PRODAY = l.pro;
+    if (l.trial !== void 0) trialSet(l.trial);
+  }
   function cardCheck() {
     if (CARD !== null) return;
     CARD = false;
-    let c = null;
-    try {
-      c = JSON.parse(localStorage.getItem("kc-pay-config") || "null");
-    } catch (_) {
-    }
-    if (c) {
-      CARD = !!c.card;
-      PROAI = Number(c.proAI) || 0;
-    }
+    const pic = () => JSON.stringify([WAYS, ON, CONF && CONF.month, CONF && CONF.year, FREE_LIMITS, PRODAY, PROAI, DAYS]);
+    if (CONF) take(CONF);
     srv("payConfig").then((j) => {
       if (!j || j.ok === false) return;
-      const was = CARD + "|" + PROAI;
-      CARD = !!j.card;
-      PROAI = j.proAI ? Number(j.proLimit) || 0 : 0;
+      const was = pic();
+      take(j);
       try {
-        localStorage.setItem("kc-pay-config", JSON.stringify({ card: CARD, proAI: PROAI, t: Date.now() }));
+        localStorage.setItem("kc-pay-config", JSON.stringify(j));
       } catch (_) {
       }
-      if (was !== CARD + "|" + PROAI && sheet.classList.contains("show")) render();
+      if (was !== pic()) {
+        if (sheet.classList.contains("show")) render();
+        try {
+          updateUsageHint();
+        } catch (_) {
+        }
+      }
     }).catch(() => {
     });
   }
@@ -338,18 +401,14 @@
     }).catch(() => {
     });
   }
-  const REVOLUT_LINK = "https://revolut.me/kittiz0f9";
-  function held(t) {
-    return t.id === "free" ? !D.pro : t.id === "pro" || t.id === "proyear" ? D.pro && t.id === (D.licYear ? "proyear" : "pro") : D.sync && D.pro;
-  }
   function daysLeft() {
     if (!D.licUntil) return Infinity;
     return Math.ceil((/* @__PURE__ */ new Date(D.licUntil + "T23:59:59") - /* @__PURE__ */ new Date()) / 864e5);
   }
   const ROWS = [
-    ["AI chat", "25/day", "300/day"],
-    ["File exports (PDF, Word, Excel)", "3/day", "No KC limit"],
-    ["AI image generation", "3/day", "No KC limit"],
+    ["AI chat", () => FREE_LIMITS.chat, () => PRODAY],
+    ["File exports (PDF, Word, Excel)", () => FREE_LIMITS.file, "No KC limit"],
+    ["AI image generation", () => FREE_LIMITS.image, "No KC limit"],
     ["Websites and apps in Code", true, true],
     ["AI agents", true, true],
     ["KC agent while KC is closed", "1 job", "5 jobs"],
@@ -359,7 +418,7 @@
     ["Studio: plan, build and spec", false, true]
   ];
   const TICK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>';
-  let PICK = "pro", PAYING = false, AGREE = false;
+  let PICK = "pro", PAYING = false, AGREE = false, ONCE = false, CODE = null, DONE = null, NOTE = "", STOP = false;
   const AGREED = "Start Pro now. If I withdraw within 14 days, I get my money back minus the days already used.";
   function withdrawOpen() {
     (window.kcWithdraw ? Promise.resolve() : loadScript("legacy/kc-withdraw.js?v=1")).then(() => kcWithdraw.open({ sheet: window.kcAccount.sheet, signed: () => {
@@ -375,9 +434,9 @@
     const u = usedToday, L = FREE_LIMITS;
     return `<div class="pl-use"><div><b>${u("chat")}/${L.chat}</b><span>${tr("Messages")}</span></div><div><b>${u("file")}/${L.file}</b><span>${tr("Files")}</span></div><div><b>${u("image")}/${L.image}</b><span>${tr("Images")}</span></div></div>`;
   };
-  const cell = (v) => v === true ? TICK : v === false ? "\u2013" : "<small>" + esc(tr(v)) + "</small>";
+  const cell = (v) => v === true ? TICK : v === false ? "\u2013" : "<small>" + esc(typeof v === "function" ? tr("{1}/day", String(v())) : tr(v)) + "</small>";
   const tableHtml = () => {
-    const rows = PROAI ? [ROWS[0], ["KC 1 Max", "1/day", PROAI + "/day"]].concat(ROWS.slice(1)) : ROWS;
+    const rows = PROAI ? [ROWS[0], ["KC 1 Max", () => 1, () => PROAI]].concat(ROWS.slice(1)) : ROWS;
     return `<div class="pw-table"><div class="pw-row pw-head"><span>${tr("Features")}</span><span>${tr("Free")}</span><span class="pro">Pro</span></div>
     ${rows.map((r) => `<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${cell(r[1])}</span><span class="c pro">${cell(r[2])}</span></div>`).join("")}</div>`;
   };
@@ -451,67 +510,132 @@
     }
     btn.disabled = false;
   }
+  const planOf = () => PICK === "proyear" ? "year" : "month";
+  const payCur = (way) => way === "paypal" && CONF && CONF.ppcur && !CONF.ppcur.includes(D.cur.toLowerCase()) ? "USD" : D.cur;
+  const first = (way, plan) => {
+    const C = payCur(way), n = cents(plan || planOf(), C), unit = WHOLE.test(C.toLowerCase()) ? 100 : 1;
+    return CODE && way !== "link" ? Math.max(unit, Math.round(n * (100 - CODE.off) / 100 / unit) * unit) : n;
+  };
+  const ways = () => WAYS.order.filter((w) => w === "link" ? WAYS.link : WAYS[w]);
+  const dayOf = (v) => {
+    const d = new Date(typeof v === "string" && v.length === 10 ? v + "T12:00:00" : v);
+    try {
+      return d.toLocaleDateString(document.documentElement.lang || void 0, { day: "numeric", month: "long", year: "numeric" });
+    } catch (_) {
+      return d.toDateString();
+    }
+  };
+  const renews = () => !!(SUB && /active|trialing|past_due/.test(SUB.status || ""));
+  const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  function mineHtml() {
+    if (!renews()) return "";
+    const y = SUB.plan === "year", n = SUB.amount ? show(SUB.amount, String(SUB.currency || "usd").toUpperCase()) : "", who = SUB.way === "paypal" ? "PayPal" : "Stripe";
+    return `<div class="pw-mine"><b>${n ? tr(y ? "{1} every year" : "{1} every month", n) + ", " + who : tr(y ? "Renews every year" : "Renews every month") + ", " + who}</b>${SUB.status === "past_due" ? tr("The last payment didn't go through. Sign in at {1} and check your card there.", who) : SUB.next_at ? tr("Next payment: {1}", dayOf(SUB.next_at)) : ""}
+    ${STOP ? `<div role="alert" style="margin-top:12px">${tr("Stop the automatic payment? Pro stays on to the end of the days you paid for.")}<div class="row"><button class="btn" data-act="stopyes">${tr("Yes, stop it")}</button><button class="btn ghost" data-act="stopno">${tr("Keep it")}</button></div></div>` : `<div class="row"><button class="btn ghost" data-act="stop">${tr("Stop renewing")}</button>${SUB.way === "card" ? `<button class="btn ghost" data-act="manage">${tr("Manage card subscription")}</button>` : ""}</div>`}</div>`;
+  }
+  function doneHtml() {
+    return `<div class="pw-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="${DONE.wait ? "M12 6.8V12l3.4 2.1" : "m7.8 12.4 2.9 2.9 5.6-6"}"/></svg><h2>${DONE.wait ? tr("Almost there") : tr("Pro is on. Thank you")}</h2>
+    <p>${DONE.wait ? tr("{1} is still checking your payment. Pro turns on by itself when it is done.", DONE.way) : D.licUntil ? tr("Pro until {1}.", dayOf(D.licUntil)) : ""}${!DONE.wait && renews() ? " " + tr("It renews by itself. You can stop it here in Plans.") : ""}</p>
+    ${DONE.wait ? "" : `<p class="soft">${tr("{1} sends the receipt to your email.", DONE.way)} ${tr("KC's own AI answers 300 questions a day with Pro. With your own API key there is no limit.").replace("300", String(PRODAY))}</p>`}
+    <button class="pw-cta" data-act="start">${DONE.wait ? tr("Close") : tr("Start using Pro")}</button></div>`;
+  }
+  function payHtml() {
+    const y = planOf() === "year", l = ways(), auto = l.some((w) => w !== "link"), once = ONCE || !auto, shownBy = l.find((w) => w !== "link") || "link", C = payCur(shownBy), full = cents(planOf(), C), now = first(shownBy), nows = show(now, C);
+    const say1 = once ? tr(y ? "{1} once, for 366 days of Pro. Nothing is charged after that." : "{1} once, for 31 days of Pro. Nothing is charged after that.", nows) : tr(y ? "{1} now, then {2} every year until you stop it." : "{1} now, then {2} every month until you stop it.", nows, show(full, C));
+    let h = `<button type="button" class="pw-back" data-act="back">${BACK}${tr("Plans")}</button><div class="pw-sum"><h2>KC Pro, ${y ? tr("Yearly") : tr("Monthly")}</h2><div class="big">${nows}</div><p>${say1}${CODE ? " " + tr("Code {1} is in the price.", esc(CODE.code)) : ""}${once ? "" : " " + tr("You stop it yourself in Plans, with two taps.")}</p></div>`;
+    if (auto) h += `<div class="pw-seg" role="radiogroup" aria-label="${tr("Pay once")}"><button data-act="auto" role="radio" aria-checked="${!once}" class="${once ? "" : "on"}">${tr(y ? "Renews every year" : "Renews every month")}</button><button data-act="once" role="radio" aria-checked="${once}" class="${once ? "on" : ""}">${tr("Pay once")}</button></div>`;
+    if (WAYS.codes && !CODE) h += `<details class="pw-off"><summary>${tr("I have a discount code")}</summary><div class="pl-code"><input id="pwCode" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${tr("Discount code")}" placeholder="${tr("Discount code")}"><button class="btn ghost" data-act="offer">${tr("Activate")}</button></div></details>`;
+    h += `<label class="pw-agree"><input type="checkbox" class="tog" id="pwAgree" ${AGREE ? "checked" : ""}><span>${tr(AGREED)}</span></label><div class="pw-ways">`;
+    l.forEach((w, i) => {
+      const amt = show(first(w), payCur(w)), cls = "pw-cta" + (i ? " two" : "");
+      if (w === "paypal") h += `<button class="${cls}" data-act="paypal">${tr("Pay {1} with PayPal", amt)}</button><small>${tr("With your PayPal account, or in many countries with a card on PayPal's page.")}${payCur(w) !== D.cur ? " " + tr("PayPal takes this payment in US dollars.") : ""}</small>`;
+      else if (w === "card") h += `<button class="${cls}" data-act="card">${tr("Pay {1} with Card / Apple Pay / Google Pay", amt)}</button>`;
+      else if (once) h += `<a class="${cls}" data-act="revolut" href="${esc(WAYS.link.url)}" target="_blank" rel="noopener">${tr("Pay {1} with Revolut", amt).replace("Revolut", esc(WAYS.link.name || "Revolut"))}</a>`;
+    });
+    h += `</div>`;
+    if (WAYS.link && once) {
+      const amt = show(first("link"), D.cur), nm = esc(WAYS.link.name || "Revolut");
+      h += `<ol class="pl-steps" ${auto ? `aria-label="${nm}"` : ""}><li>${tr("Pay {1} on the Revolut page. Type the amount yourself.", amt).replace("Revolut", nm)}</li><li>${tr("Put {1} in the note, so we can match your payment.", esc(accounts().me && accounts().me.email || tr("your KC email")))}</li><li>${tr("Come back to KC. Pro turns on by itself while we check the payment.")}</li></ol>`;
+    }
+    return h + `<p class="pw-fine">${tr("You pay on the payment company's own page. KC never sees your card number.")}</p><p class="pl-note" style="text-align:center"><a href="terms.html" target="_blank" rel="noopener">${tr("Terms of Service")}</a> \xB7 <a href="#withdraw" data-act="withdraw">${tr("Withdraw from a purchase")}</a></p>`;
+  }
   function render() {
     if (N) {
       renderApp();
       return;
     }
-    const t = TIERS.find((x) => x.id === PICK) || TIERS[1], amt = money(t), left = daysLeft();
-    let h = `<div class="pw-hero kd-scene kd-w-blue"><div><h2>${D.pro && left > 5 ? tr("You have KC Pro") : tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>`;
+    if (DONE) {
+      q("#plansBody").innerHTML = doneHtml();
+      return;
+    }
+    if (!ON.month && ON.year) PICK = "proyear";
+    else if (!ON.year && PICK === "proyear" && ON.month) PICK = "pro";
+    const left = daysLeft(), buy = (inTrial() || !D.pro || left <= 5) && !renews(), sold = (ON.month || ON.year) && ways().length > 0;
+    if (PAYING && buy && sold) {
+      q("#plansBody").innerHTML = (NOTE ? `<div class="pw-status warn" role="status">${NOTE}</div>` : "") + payHtml();
+      return;
+    }
+    const x = TIERS.find((x2) => x2.id === PICK) || TIERS[1];
+    let h = `<div class="pw-hero kd-scene kd-w-blue"><div><h2>${D.pro && D.lic && left > 5 ? tr("You have KC Pro") : tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>`;
+    if (NOTE) h += `<div class="pw-status warn" role="status">${NOTE}</div>`;
     if (inTrial()) {
       const tl = trialDaysLeft();
       h += `<div class="pw-status${tl <= 1 ? " warn" : ""}"><b>${tr("Free Pro trial, days left: {1}", tl)}</b>
       <span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI ? " KC 1 Max: " + tr("1 free try a day.") : ""}</span></div>`;
     } else if (D.pro && D.lic) {
-      h += `<div class="pw-status${left <= 5 ? " warn" : ""}"><b>${left <= 5 ? tr("Pro ends on {1}.", esc(D.licUntil)) : tr("You have Pro")}</b>
-      <span>${tr("Licensed to {1}. Thank you.", esc(D.licFor || "you"))}${D.licUntil && left > 5 ? " " + tr("Pro until {1}.", esc(D.licUntil)) : ""}${left <= 5 ? " " + tr("Pay again to keep it.") : ""}</span></div>`;
+      const ends = left <= 5 && !renews();
+      h += `<div class="pw-status${ends ? " warn" : ""}"><b>${ends ? tr("Pro ends on {1}.", dayOf(D.licUntil)) : D.licUntil ? tr("Pro until {1}.", dayOf(D.licUntil)) : tr("You have Pro")}</b>
+      <span>${tr("Licensed to {1}. Thank you.", esc(D.licFor || "you"))}${ends ? " " + tr("Pay again to keep it.") : ""}</span></div>`;
     } else if (trialExpired()) {
       h += `<div class="pw-status warn"><b>${tr("Your free trial has ended.")}</b><span>${tr("KC stays free with daily limits. Pro raises them.")}</span></div>`;
     } else if (D.licExpired) {
       h += `<div class="pw-status warn"><b>${tr("Your Pro has ended.")}</b><span>${tr("Pay again to keep it.")}</span></div>`;
     }
+    h += mineHtml();
     if (!D.pro) h += useHtml();
-    if (inTrial() || !D.pro || left <= 5) {
-      const tm = TIERS.find((x) => x.id === "pro"), ty = TIERS.find((x) => x.id === "proyear");
+    if (buy && !sold) h += `<div class="pw-status">${tr("Pro is not for sale right now. If you have it, nothing changes for you.")}</div>`;
+    if (buy && sold) {
+      const save2 = saves();
       h += `<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
-      <button data-pick="pro" role="radio" aria-checked="${PICK === "pro"}" class="${PICK === "pro" ? "on" : ""}"><span>${tr("Monthly")}</span><b>${tm ? money(tm) : ""}</b><small>/ ${tr("month")}</small></button>
-      <button data-pick="proyear" role="radio" aria-checked="${PICK === "proyear"}" class="lift ${PICK === "proyear" ? "on" : ""}"><i>${ANNUAL()}</i><span>${tr("Yearly")}</span><b>${ty ? money(ty) : ""}</b><small>/ ${tr("year")}</small></button></div>`;
+      ${ON.month ? `<button data-pick="pro" role="radio" aria-checked="${PICK === "pro"}" class="${PICK === "pro" ? "on" : ""}"><span>${tr("Monthly")}</span><b>${money(TIERS[1])}</b><small>/ ${tr("month")}</small></button>` : ""}
+      ${ON.year ? `<button data-pick="proyear" role="radio" aria-checked="${PICK === "proyear"}" class="lift ${PICK === "proyear" ? "on" : ""}">${ON.month && save2 > 0 ? `<i>${tr("Save {1}", show(save2, D.cur))}</i>` : ""}<span>${tr("Yearly")}</span><b>${money(TIERS[2])}</b><small>/ ${tr("year")}</small></button>` : ""}</div>
+      <button class="pw-cta" data-act="pay">${tr("Upgrade for {1}", money(x) + (x.kind === "year" ? " / " + tr("year") : " / " + tr("month")))}</button>
+      <p class="pw-fine">${ways().some((w) => w !== "link") ? tr("Pay once, or let it renew and stop any time.") : tr("Renews only when you pay again. Nothing is charged automatically.")}</p>`;
     }
     h += tableHtml();
-    h += `<div class="pw-ai"><b>${tr("Who pays for the AI?")}</b>
+    h += `<details class="pw-ai"><summary>${tr("Who pays for the AI?")}</summary>
       <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free models")}</b>${tr("Work with no key and no payment. They have daily limits set by the provider.")}</div></div>
       <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free keys")}</b>${tr("Google, Groq and others give free API keys. Paste one in Settings for faster models.")}</div></div>
       <div class="pw-ai-row"><span class="dot y"></span><div><b>${tr("Paid models")}</b>${tr("Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.")}</div></div>
-      ${PROAI ? `<div class="pw-ai-row"><span class="dot g"></span><div><b>KC 1 Max</b>${tr("Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.", String(PROAI))}</div></div>` : `<p>${tr("Pro pays for the app, not for AI usage. That is why it costs so little.")}</p>`}</div>`;
-    if (inTrial() || !D.pro || left <= 5) {
-      if (PAYING) {
-        const stripeReady = CARD === true;
-        h += `<div class="pw-pay">
-        <label class="pw-agree"><input type="checkbox" class="tog" id="pwAgree" ${AGREE ? "checked" : ""}><span>${tr(AGREED)}</span></label>
-        <div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">`;
-        if (stripeReady) h += `<button class="pw-cta" data-act="card" style="background:var(--accent);color:var(--accentText)">${tr("Pay {1} with Card / Apple Pay / Google Pay", amt)}</button>
-        <p class="pw-fine" style="margin:-4px 0 4px">${PICK === "proyear" ? tr("Card renews by itself each year. Cancel any time.") : tr("Card renews by itself each month. Cancel any time.")}</p>`;
-        h += `<a class="pw-cta" data-act="revolut" href="${esc(REVOLUT_LINK)}" target="_blank" rel="noopener" style="${stripeReady ? "background:var(--hover);color:inherit;border:1px solid var(--line)" : "background:var(--accent);color:var(--accentText)"}">${tr("Pay {1} with Revolut", amt)}</a>
-        </div>
-        <ol class="pl-steps"><li>${tr("Pay {1} on the Revolut page. Type the amount yourself.", amt)}</li><li>${tr("Put {1} in the note, so we can match your payment.", esc(accounts().me && accounts().me.email || tr("your KC email")))}</li><li>${tr("Come back to KC. Pro turns on by itself while we check the payment.")}</li></ol></div>`;
-      } else {
-        h += `<button class="pw-cta" data-act="pay">${tr("Upgrade for {1}", amt + (t.kind === "year" ? " / " + tr("year") : " / " + tr("month")))}</button>`;
-      }
-      h += `<p class="pw-fine">${CARD ? tr("Revolut: renews only when you pay again.") : tr("Renews only when you pay again. Nothing is charged automatically.")}</p>
-      <div class="pl-code"><input id="plCode" placeholder="${tr("Have a code? KC-\u2026")}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Licence code"><button class="btn ghost" data-act="code">${tr("Activate")}</button></div>`;
-    }
-    h += `<div class="pw-foot"><div class="pl-seg">${Object.keys(CURS).map((c) => `<button data-cur="${c}" class="${D.cur === c ? "on" : ""}">${c}</button>`).join("")}</div>
-      ${SUB && SUB.status !== "canceled" ? `<button class="btn ghost" data-act="manage" style="width:100%;margin:0 0 10px">${tr("Manage card subscription")}</button>` : ""}
-      <p class="pl-note">${CARD ? tr("Paying by card starts a subscription that renews by itself; cancel any time in Manage card subscription and Pro lasts to the end of what you paid for. Paying by Revolut lasts 31 days (monthly) or 366 days (yearly); pay again to renew.") : tr("Monthly Pro lasts 31 days from your code, yearly lasts 366 days. To renew, pay again and you get a new code. Nothing is ever charged automatically, so you stop simply by not paying.")}</p>
-      <p class="pl-note">${tr("Payment is by Revolut on Revolut's own secure page. Your code works on any device.")}</p>
-      <p class="pl-note">${tr("KC's own AI answers 300 questions a day with Pro. With your own API key there is no limit.")}</p>
+      ${PROAI ? `<div class="pw-ai-row"><span class="dot g"></span><div><b>KC 1 Max</b>${tr("Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.", String(PROAI))}</div></div>` : `<p>${tr("Pro pays for the app, not for AI usage. That is why it costs so little.")}</p>`}</details>`;
+    if (buy) h += `<div class="pl-code"><input id="plCode" placeholder="${tr("Have a code? KC-\u2026")}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${tr("Licence code")}"><button class="btn ghost" data-act="code">${tr("Activate")}</button></div>`;
+    const list = Object.keys(CURS);
+    h += `<div class="pw-foot">${!buy ? "" : list.length > 5 ? `<select class="field" data-curs aria-label="${tr("Currency")}" style="max-width:320px;margin:0 0 14px">${list.map((c) => `<option${D.cur === c ? " selected" : ""}>${c}</option>`).join("")}</select>` : `<div class="pl-seg">${list.map((c) => `<button data-cur="${c}" class="${D.cur === c ? "on" : ""}">${c}</button>`).join("")}</div>`}
+      <p class="pl-note">${tr("KC's own AI answers 300 questions a day with Pro. With your own API key there is no limit.").replace("300", String(PRODAY))}</p>
       <p class="pl-note"><a href="terms.html" target="_blank" rel="noopener">${tr("Terms of Service")}</a> \xB7 <a href="#withdraw" data-act="withdraw">${tr("Withdraw from a purchase")}</a></p></div>`;
     q("#plansBody").innerHTML = h;
+  }
+  const top = () => {
+    q("#plansBody").scrollTop = 0;
+  };
+  async function useCode(code, quiet) {
+    const j = await srv("offer", { code, plan: planOf(), cur: D.cur.toLowerCase() });
+    if (!j || !j.ok) {
+      CODE = null;
+      if (!quiet || j) say(j && j.error || "KC's server didn't answer properly. Please try again in a minute.");
+    } else CODE = { code: j.code, off: j.off, plan: j.plan };
+    render();
   }
   q("#plansBody").addEventListener("change", (e) => {
     if (e.target.id === "pwAgree") {
       AGREE = e.target.checked;
       e.target.closest("label").classList.remove("miss");
+    }
+    if (e.target.matches("[data-curs]") && CURS[e.target.value]) {
+      D.cur = e.target.value;
+      D.curSet = true;
+      save();
+      render();
     }
   });
   q("#plansBody").addEventListener("click", async (e) => {
@@ -532,7 +656,7 @@
       withdrawOpen();
       return;
     }
-    if ((t.dataset.act === "revolut" || t.dataset.act === "card") && !AGREE) {
+    if (/^(revolut|card|paypal)$/.test(t.dataset.act || "") && !AGREE) {
       e.preventDefault();
       const c = q("#pwAgree");
       if (c) {
@@ -551,17 +675,66 @@
     }
     if (t.dataset.pick) {
       PICK = t.dataset.pick;
+      CODE = null;
       render();
+      return;
+    }
+    if (t.dataset.act === "back") {
+      PAYING = false;
+      NOTE = "";
+      render();
+      top();
+      return;
+    }
+    if (t.dataset.act === "start") {
+      sheet.classList.remove("show");
+      DONE = null;
+      return;
+    }
+    if (t.dataset.act === "auto" || t.dataset.act === "once") {
+      ONCE = t.dataset.act === "once";
+      render();
+      return;
+    }
+    if (t.dataset.act === "offer") {
+      const c = (q("#pwCode") || {}).value || "";
+      if (!c.trim()) return;
+      t.disabled = true;
+      await useCode(c).catch(() => say("KC's server didn't answer properly. Please try again in a minute."));
+      if (t.isConnected) t.disabled = false;
+      return;
+    }
+    if (t.dataset.act === "stop" || t.dataset.act === "stopno") {
+      STOP = t.dataset.act === "stop";
+      render();
+      return;
+    }
+    if (t.dataset.act === "stopyes") {
+      t.disabled = true;
+      try {
+        const j = await srv("endSub");
+        if (!j || !j.ok) throw new Error(j && j.error || "KC's server didn't answer properly. Please try again in a minute.");
+        SUB = null;
+        STOP = false;
+        render();
+        say(tr("Stopped. Nothing more is charged."));
+      } catch (x) {
+        say(x.message);
+        t.disabled = false;
+      }
       return;
     }
     if (t.dataset.act === "pay") {
       step("pay");
       PAYING = true;
+      NOTE = "";
       cardCheck();
       render();
+      top();
       return;
     }
-    if (t.dataset.act === "card" || t.dataset.act === "manage") {
+    if (t.dataset.act === "card" || t.dataset.act === "paypal" || t.dataset.act === "manage") {
+      const act = t.dataset.act;
       const a = accounts();
       if (!a.me || !a.me.session) {
         say("Sign in so Pro turns on for your account");
@@ -575,9 +748,9 @@
       const was = t.textContent;
       t.textContent = tr("Opening the secure payment page\u2026");
       try {
-        const j = await srv(t.dataset.act === "card" ? "checkout" : "billingPortal", { plan: PICK === "proyear" ? "year" : "month", cur: (D.cur || "USD").toLowerCase(), origin: location.origin, agreed: AGREE });
+        const j = await srv(act === "card" ? "checkout" : act === "paypal" ? "payPal" : "billingPortal", act === "manage" ? { origin: location.origin } : Object.assign({ plan: planOf(), cur: payCur(act).toLowerCase(), once: ONCE, shown: first(act), origin: location.origin, agreed: AGREE }, CODE ? { code: CODE.code } : {}));
         if (j && j.ok && j.url) {
-          try {
+          if (act === "card") try {
             localStorage.setItem("kc-card-pending", String(Date.now()));
           } catch (_) {
           }
@@ -695,11 +868,24 @@
           const p = await verify(j.code);
           if (p && !p.expired && (!D.licUntil || (p.x || "9999") > D.licUntil || !D.pro)) {
             await activateCode(j.code);
-            say("Pro is on. Thank you");
+            let card = false;
             try {
+              card = !!localStorage.getItem("kc-card-pending");
               localStorage.removeItem("kc-card-pending");
             } catch (_) {
             }
+            if (card && !N) {
+              await srv("subscription").then((k) => {
+                SUB = k && k.sub || null;
+              }).catch(() => {
+              });
+              DONE = { way: "Stripe" };
+              PAYING = false;
+              CODE = null;
+              render();
+              sheet.classList.add("show");
+              top();
+            } else say("Pro is on. Thank you");
             break;
           }
         }
@@ -709,13 +895,116 @@
     }
     fetching = false;
   }
+  let asking = false;
+  async function payPalBack() {
+    if (asking || N) return;
+    let b = null;
+    try {
+      b = JSON.parse(localStorage.getItem("kc-paypal-back") || "null");
+    } catch (_) {
+    }
+    if (!b) return;
+    const forget = () => {
+      try {
+        localStorage.removeItem("kc-paypal-back");
+      } catch (_) {
+      }
+    };
+    if (Date.now() - b.at > 864e5) {
+      forget();
+      return;
+    }
+    const a = accounts();
+    if (!a.me || !a.me.session) {
+      say("Sign in so Pro can turn on for your account");
+      try {
+        window.kcAccount && window.kcAccount.open && window.kcAccount.open();
+      } catch (_) {
+      }
+      return;
+    }
+    asking = true;
+    const thanks = async (wait) => {
+      if (!wait) await srv("subscription").then((j) => {
+        SUB = j && j.sub || null;
+      }).catch(() => {
+      });
+      DONE = { way: "PayPal", wait };
+      PAYING = false;
+      CODE = null;
+      render();
+      sheet.classList.add("show");
+      top();
+    };
+    say(tr("Turning Pro on\u2026"));
+    try {
+      for (let i = 0; i < 8; i++) {
+        let j = null;
+        try {
+          j = await srv("payPalDone", b.sub ? { sub: b.sub, idem: "done-" + b.at + "-" + i } : { order: b.order, idem: "done-" + b.at + "-" + i });
+        } catch (_) {
+        }
+        if (j && j.ok && j.paid) {
+          if (j.code) await activateCode(j.code);
+          forget();
+          if (!j.code) pickUpLicence(8);
+          await thanks(false);
+          break;
+        }
+        if (j && j.ok === false && !/busy|minute|answer/i.test(j.error || "")) {
+          forget();
+          say(j.error);
+          break;
+        }
+        if (i === 7 || j && j.ok && !j.waits && i > 2) {
+          await thanks(true);
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 2500));
+      }
+    } finally {
+      asking = false;
+    }
+  }
+  (function() {
+    if (N) return;
+    let u;
+    try {
+      u = new URL(location.href);
+    } catch (_) {
+      return;
+    }
+    const s = u.searchParams, paid = s.get("paid");
+    if (paid === null) return;
+    const id = s.get("subscription_id") || "", tok = s.get("token") || "";
+    for (const k of ["paid", "subscription_id", "ba_token", "token", "PayerID"]) s.delete(k);
+    try {
+      history.replaceState(null, "", u.pathname + (s.toString() ? "?" + s : "") + u.hash);
+    } catch (_) {
+    }
+    try {
+      if (paid === "paypal" && (id || tok)) localStorage.setItem("kc-paypal-back", JSON.stringify(Object.assign({ at: Date.now() }, id ? { sub: id } : { order: tok })));
+      else if (paid === "1") localStorage.setItem("kc-card-pending", String(Date.now()));
+    } catch (_) {
+    }
+    if (paid === "0") setTimeout(() => {
+      open();
+      PAYING = true;
+      NOTE = tr("You came back without paying. Nothing was charged.");
+      render();
+    }, 900);
+  })();
+  setTimeout(payPalBack, 1500);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) payPalBack();
+  });
   function cardFollowUp() {
     let pend = 0;
     try {
       pend = Number(localStorage.getItem("kc-card-pending") || 0);
     } catch (_) {
     }
-    if (/[?&]paid=1\b/.test(location.search) || pend && Date.now() - pend < 36e5) {
+    if (pend && Date.now() - pend < 36e5) {
       pickUpLicence(15);
       return;
     }
@@ -757,10 +1046,9 @@
   });
   setTimeout(autoClaim, 3e3);
   q("#plansBody").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && e.target.id === "plCode") {
-      const b = q('[data-act="code"]');
-      if (b) b.click();
-    }
+    if (e.key !== "Enter") return;
+    const b = e.target.id === "plCode" ? q('[data-act="code"]') : e.target.id === "pwCode" ? q('[data-act="offer"]') : null;
+    if (b) b.click();
   });
   document.addEventListener("click", (e) => {
     const earn = e.target.closest("#earnNav");

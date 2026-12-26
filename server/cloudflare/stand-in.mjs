@@ -167,11 +167,19 @@ export async function town(origin = "https://kc-app.pages.dev") {
     },
   });
   const env = { DB: { prepare: st, batch: async (l) => Promise.all(l.map((x) => x.run())) }, AI: { run: async () => ({ response: "ok" }) }, SECRET: "town", OWNER_EMAIL: "owner@example.com", OWNER_SIGNUP: "on", ORIGINS: origin, LIC_PRIVATE_KEY: JSON.stringify(await C.subtle.exportKey("jwk", kp.privateKey)) };
-  const T = { env, db, W, stripe: { moves: [], lines: [], needs: [], asked: [] }, letters: [] };
+  const T = { env, db, W, stripe: { moves: [], lines: [], needs: [], asked: [] }, letters: [], brevo: "xkeysib-" + "a1b2".repeat(16) + "-Test", senders: [{ id: 1, email: "owner@example.com", active: true }] };
   const soon = (d) => Math.floor(Date.now() / 1000) + d * 86400;
   globalThis.fetch = async (u, o = {}) => {
     u = String(u);
     if (isPayPal(u)) return paypal(u, o);
+    if (u.startsWith("https://api.brevo.com/v3/")) {
+      if (o.headers["api-key"] !== T.brevo) return Response.json({ code: "unauthorized", message: "Key not found" }, { status: 401 });
+      if (u.endsWith("/senders")) return Response.json({ senders: T.senders });
+      if (T.refuse) return Response.json({ code: "bad_request", message: T.refuse }, { status: 400 });
+      const m = JSON.parse(o.body);
+      T.letters.push({ from: m.sender.email, to: m.to[0].email, subject: m.subject, text: m.textContent });
+      return Response.json({ messageId: "<1@brevo>" }, { status: 201 });
+    }
     if (!u.startsWith("https://api.stripe.com/v1/")) throw new TypeError("no way out of the test: " + u);
     const p = u.slice(26),
       s = T.stripe;
