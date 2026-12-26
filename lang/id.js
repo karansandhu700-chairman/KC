@@ -1817,6 +1817,12 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "You already used this code.":"Anda sudah memakai kode ini.",
 "The price has changed. Look at it again before you pay.":"Harganya berubah. Lihat lagi sebelum membayar.",
 "Card payments are switched off right now.":"Pembayaran kartu sedang tidak aktif.",
-"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"AI KC sedang dimatikan sebentar, jadi Pro belum bisa dibeli. Tidak ada yang ditagih."
+"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"AI KC sedang dimatikan sebentar, jadi Pro belum bisa dibeli. Tidak ada yang ditagih.",
+"Email me a code":"Kirimi saya kode",
+"6-digit code":"Kode 6 angka",
+"We sent a code to {1}.":"Kami mengirim kode ke {1}.",
+"GitHub sign-in was cancelled.":"Masuk dengan GitHub dibatalkan.",
+"GitHub sign-in is off right now. Use your email and password.":"Masuk dengan GitHub sedang tidak aktif. Pakai email dan kata sandi Anda.",
+"GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.":"GitHub tidak memberikan email yang sudah Anda konfirmasi. Konfirmasi satu di GitHub, atau pakai email dan kata sandi di sini."
 };
 if(window.kcI18n)kcI18n.ready("id");

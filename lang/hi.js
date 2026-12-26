@@ -176,7 +176,7 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "Sign in":"साइन इन करें",
 "Use another email":"दूसरा ईमेल इस्तेमाल करें",
 "Type a valid email.":"सही ईमेल लिखें।",
-"We sent a code to {1}.":"हमने {1} पर कोड भेजा है।",
+"We sent a code to {1}.":"हमने {1} पर कोड भेज दिया है।",
 "KC keeps your email, name, country, language and plan so we can run your account and support you. Your chats are saved on your phone. Your messages go to an AI company so it can write the answer. You can delete your account any time in the menu, under Account.":"KC आपका ईमेल, नाम, देश, भाषा और प्लान रखता है ताकि आपका अकाउंट चला सके और मदद कर सके। आपकी चैट आपके फ़ोन पर ही रहती है और कभी अपलोड नहीं होती। आप कभी भी मेनू में Account से अपना अकाउंट मिटा सकते हैं।",
 "Signed in as {1}":"{1} के रूप में साइन इन",
 "Account":"अकाउंट",
@@ -1855,6 +1855,9 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "You already used this code.":"आप यह कोड पहले इस्तेमाल कर चुके हैं।",
 "The price has changed. Look at it again before you pay.":"कीमत बदल गई है। भुगतान से पहले फिर देखें।",
 "Card payments are switched off right now.":"कार्ड से भुगतान अभी बंद है।",
-"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC का AI थोड़ी देर के लिए बंद है, इसलिए Pro अभी नहीं खरीदा जा सकता। कुछ नहीं कटा।"
+"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC का AI थोड़ी देर के लिए बंद है, इसलिए Pro अभी नहीं खरीदा जा सकता। कुछ नहीं कटा।",
+"GitHub sign-in was cancelled.":"GitHub से साइन इन रद्द हुआ।",
+"GitHub sign-in is off right now. Use your email and password.":"GitHub से साइन इन अभी बंद है। अपना ईमेल और पासवर्ड इस्तेमाल करें।",
+"GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.":"GitHub ने आपका पक्का किया हुआ ईमेल नहीं दिया। GitHub पर एक पक्का करें या यहाँ ईमेल और पासवर्ड इस्तेमाल करें।"
 };
 if(window.kcI18n)kcI18n.ready("hi");

@@ -1817,6 +1817,12 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "You already used this code.":"你已經用過這個優惠碼。",
 "The price has changed. Look at it again before you pay.":"價格已變動。付款前請再看一次。",
 "Card payments are switched off right now.":"信用卡付款目前已關閉。",
-"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC 的 AI 暫時關閉，因此現在無法購買 Pro。沒有扣款。"
+"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC 的 AI 暫時關閉，因此現在無法購買 Pro。沒有扣款。",
+"Email me a code":"用郵件發驗證碼",
+"6-digit code":"6 位驗證碼",
+"We sent a code to {1}.":"我們已向 {1} 傳送驗證碼。",
+"GitHub sign-in was cancelled.":"已取消 GitHub 登入。",
+"GitHub sign-in is off right now. Use your email and password.":"GitHub 登入目前已關閉。請使用電子信箱和密碼。",
+"GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.":"GitHub 沒有提供你已確認的電子信箱。請在 GitHub 確認一個，或在這裡使用電子信箱和密碼。"
 };
 if(window.kcI18n)kcI18n.ready("zht");

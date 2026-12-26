@@ -197,7 +197,7 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Free. Takes a few seconds.":"مجاني. يستغرق ثوانٍ.",
 "or":"أو",
 "Your email":"بريدك الإلكتروني",
-"Email me a code":"أرسل لي رمزًا",
+"Email me a code":"أرسل لي رمزًا بالبريد",
 "6-digit code":"رمز من 6 أرقام",
 "Your name (optional)":"اسمك (اختياري)",
 "Sign in":"تسجيل الدخول",
@@ -1874,6 +1874,9 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "You already used this code.":"استخدمت هذا الرمز من قبل.",
 "The price has changed. Look at it again before you pay.":"تغيّر السعر. انظر إليه مرة أخرى قبل الدفع.",
 "Card payments are switched off right now.":"الدفع بالبطاقة متوقف الآن.",
-"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"الذكاء الاصطناعي في KC متوقف للحظة، لذلك لا يمكن شراء Pro الآن. لم يُخصم أي مبلغ."
+"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"الذكاء الاصطناعي في KC متوقف للحظة، لذلك لا يمكن شراء Pro الآن. لم يُخصم أي مبلغ.",
+"GitHub sign-in was cancelled.":"أُلغي تسجيل الدخول عبر GitHub.",
+"GitHub sign-in is off right now. Use your email and password.":"تسجيل الدخول عبر GitHub متوقف الآن. استخدم بريدك وكلمة مرورك.",
+"GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.":"لم يشارك GitHub بريدًا أكّدته هناك. أكّد واحدًا في GitHub أو استخدم البريد وكلمة المرور هنا."
 };
 if(window.kcI18n)kcI18n.ready("ar");

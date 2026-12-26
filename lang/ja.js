@@ -1817,6 +1817,12 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "You already used this code.":"このコードはすでに使用済みです。",
 "The price has changed. Look at it again before you pay.":"価格が変わりました。支払う前にもう一度ご確認ください。",
 "Card payments are switched off right now.":"カード払いは現在オフです。",
-"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC の AI が一時的に停止しているため、今は Pro を購入できません。請求はありません。"
+"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC の AI が一時的に停止しているため、今は Pro を購入できません。請求はありません。",
+"Email me a code":"コードをメールで受け取る",
+"6-digit code":"6桁のコード",
+"We sent a code to {1}.":"{1} にコードを送りました。",
+"GitHub sign-in was cancelled.":"GitHub でのサインインをキャンセルしました。",
+"GitHub sign-in is off right now. Use your email and password.":"GitHub でのサインインは現在オフです。メールアドレスとパスワードを使ってください。",
+"GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.":"GitHub から確認済みのメールアドレスを受け取れませんでした。GitHub で確認するか、ここでメールアドレスとパスワードを使ってください。"
 };
 if(window.kcI18n)kcI18n.ready("ja");

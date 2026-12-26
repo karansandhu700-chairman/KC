@@ -1817,6 +1817,12 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "You already used this code.":"Bu kodu zaten kullandın.",
 "The price has changed. Look at it again before you pay.":"Fiyat değişti. Ödemeden önce tekrar bak.",
 "Card payments are switched off right now.":"Kartla ödeme şu anda kapalı.",
-"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC'nin yapay zekâsı kısa süreliğine kapalı, bu yüzden Pro şu anda satın alınamıyor. Hiçbir şey çekilmedi."
+"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC'nin yapay zekâsı kısa süreliğine kapalı, bu yüzden Pro şu anda satın alınamıyor. Hiçbir şey çekilmedi.",
+"Email me a code":"Bana kod gönder",
+"6-digit code":"6 haneli kod",
+"We sent a code to {1}.":"{1} adresine kod gönderdik.",
+"GitHub sign-in was cancelled.":"GitHub ile giriş iptal edildi.",
+"GitHub sign-in is off right now. Use your email and password.":"GitHub ile giriş şu anda kapalı. E-postanı ve şifreni kullan.",
+"GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.":"GitHub orada doğruladığın bir e-posta paylaşmadı. GitHub'da birini doğrula ya da burada e-posta ve şifre kullan."
 };
 if(window.kcI18n)kcI18n.ready("tr");

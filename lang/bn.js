@@ -1817,6 +1817,12 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "You already used this code.":"আপনি এই কোড আগেই ব্যবহার করেছেন।",
 "The price has changed. Look at it again before you pay.":"দাম বদলেছে। পেমেন্টের আগে আবার দেখুন।",
 "Card payments are switched off right now.":"কার্ডে পেমেন্ট এখন বন্ধ।",
-"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC-এর AI কিছুক্ষণের জন্য বন্ধ, তাই এখন Pro কেনা যাবে না। কিছু কাটা হয়নি।"
+"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC-এর AI কিছুক্ষণের জন্য বন্ধ, তাই এখন Pro কেনা যাবে না। কিছু কাটা হয়নি।",
+"Email me a code":"আমাকে কোড ইমেল করুন",
+"6-digit code":"৬ সংখ্যার কোড",
+"We sent a code to {1}.":"আমরা {1}-এ একটি কোড পাঠিয়েছি।",
+"GitHub sign-in was cancelled.":"GitHub দিয়ে সাইন ইন বাতিল হয়েছে।",
+"GitHub sign-in is off right now. Use your email and password.":"GitHub দিয়ে সাইন ইন এখন বন্ধ। আপনার ইমেল ও পাসওয়ার্ড ব্যবহার করুন।",
+"GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.":"GitHub আপনার নিশ্চিত করা কোনো ইমেল দেয়নি। GitHub-এ একটি নিশ্চিত করুন, অথবা এখানে ইমেল ও পাসওয়ার্ড ব্যবহার করুন।"
 };
 if(window.kcI18n)kcI18n.ready("bn");

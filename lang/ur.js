@@ -1817,6 +1817,12 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "You already used this code.":"آپ یہ کوڈ پہلے استعمال کر چکے ہیں۔",
 "The price has changed. Look at it again before you pay.":"قیمت بدل گئی ہے۔ ادائیگی سے پہلے دوبارہ دیکھیں۔",
 "Card payments are switched off right now.":"کارڈ سے ادائیگی ابھی بند ہے۔",
-"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC کا AI تھوڑی دیر کے لیے بند ہے، اس لیے Pro ابھی نہیں خریدا جا سکتا۔ کچھ نہیں کٹا۔"
+"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC کا AI تھوڑی دیر کے لیے بند ہے، اس لیے Pro ابھی نہیں خریدا جا سکتا۔ کچھ نہیں کٹا۔",
+"Email me a code":"مجھے کوڈ ای میل کریں",
+"6-digit code":"6 ہندسوں کا کوڈ",
+"We sent a code to {1}.":"ہم نے {1} پر کوڈ بھیج دیا ہے۔",
+"GitHub sign-in was cancelled.":"GitHub سے سائن ان منسوخ ہو گیا۔",
+"GitHub sign-in is off right now. Use your email and password.":"GitHub سے سائن ان ابھی بند ہے۔ اپنی ای میل اور پاس ورڈ استعمال کریں۔",
+"GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.":"GitHub نے آپ کی تصدیق شدہ ای میل نہیں دی۔ GitHub پر ایک کی تصدیق کریں یا یہاں ای میل اور پاس ورڈ استعمال کریں۔"
 };
 if(window.kcI18n)kcI18n.ready("ur");

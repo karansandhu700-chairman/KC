@@ -1817,6 +1817,12 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "You already used this code.":"Вы уже использовали этот код.",
 "The price has changed. Look at it again before you pay.":"Цена изменилась. Посмотрите её ещё раз перед оплатой.",
 "Card payments are switched off right now.":"Оплата картой сейчас отключена.",
-"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"ИИ KC ненадолго отключён, поэтому купить Pro сейчас нельзя. Ничего не списано."
+"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"ИИ KC ненадолго отключён, поэтому купить Pro сейчас нельзя. Ничего не списано.",
+"Email me a code":"Прислать код на почту",
+"6-digit code":"Код из 6 цифр",
+"We sent a code to {1}.":"Мы отправили код на {1}.",
+"GitHub sign-in was cancelled.":"Вход через GitHub отменён.",
+"GitHub sign-in is off right now. Use your email and password.":"Вход через GitHub сейчас отключён. Используйте почту и пароль.",
+"GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.":"GitHub не передал подтверждённую почту. Подтвердите её в GitHub или войдите здесь по почте и паролю."
 };
 if(window.kcI18n)kcI18n.ready("ru");

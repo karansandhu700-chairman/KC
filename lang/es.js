@@ -197,13 +197,13 @@ window.kcLang=window.kcLang||{};kcLang.es={
 "Free. Takes a few seconds.":"Gratis. Tarda unos segundos.",
 "or":"o",
 "Your email":"Tu correo",
-"Email me a code":"Envíame un código",
-"6-digit code":"Código de 6 dígitos",
+"Email me a code":"Enviarme un código",
+"6-digit code":"Código de 6 cifras",
 "Your name (optional)":"Tu nombre (opcional)",
 "Sign in":"Iniciar sesión",
 "Use another email":"Usar otro correo",
 "Type a valid email.":"Escribe un correo válido.",
-"We sent a code to {1}.":"Enviamos un código a {1}.",
+"We sent a code to {1}.":"Hemos enviado un código a {1}.",
 "KC keeps your email, name, country, language and plan so we can run your account and support you. Your chats are saved on your phone. Your messages go to an AI company so it can write the answer. You can delete your account any time in the menu, under Account.":"KC guarda tu correo, nombre, país, idioma y plan para gestionar tu cuenta y ayudarte. Tus chats se quedan en tu móvil y nunca se suben. Puedes borrar tu cuenta cuando quieras en el menú, en Cuenta.",
 "Signed in as {1}":"Sesión iniciada como {1}",
 "Account":"Cuenta",
@@ -1874,6 +1874,9 @@ window.kcLang=window.kcLang||{};kcLang.es={
 "You already used this code.":"Ya usaste este código.",
 "The price has changed. Look at it again before you pay.":"El precio ha cambiado. Míralo de nuevo antes de pagar.",
 "Card payments are switched off right now.":"Los pagos con tarjeta están desactivados ahora.",
-"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"La IA de KC está apagada un momento, así que Pro no se puede comprar ahora. No se cobró nada."
+"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"La IA de KC está apagada un momento, así que Pro no se puede comprar ahora. No se cobró nada.",
+"GitHub sign-in was cancelled.":"Se canceló el inicio con GitHub.",
+"GitHub sign-in is off right now. Use your email and password.":"El inicio con GitHub está desactivado ahora. Usa tu correo y contraseña.",
+"GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.":"GitHub no compartió un correo confirmado allí. Confirma uno en GitHub o usa correo y contraseña aquí."
 };
 if(window.kcI18n)kcI18n.ready("es");

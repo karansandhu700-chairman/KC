@@ -1817,6 +1817,12 @@ window.kcLang=window.kcLang||{};kcLang.fr={
 "You already used this code.":"Vous avez déjà utilisé ce code.",
 "The price has changed. Look at it again before you pay.":"Le prix a changé. Regardez-le de nouveau avant de payer.",
 "Card payments are switched off right now.":"Les paiements par carte sont désactivés pour le moment.",
-"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"L'IA de KC est coupée un instant, donc Pro ne peut pas être acheté maintenant. Rien n'a été débité."
+"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"L'IA de KC est coupée un instant, donc Pro ne peut pas être acheté maintenant. Rien n'a été débité.",
+"Email me a code":"M'envoyer un code",
+"6-digit code":"Code à 6 chiffres",
+"We sent a code to {1}.":"Nous avons envoyé un code à {1}.",
+"GitHub sign-in was cancelled.":"Connexion avec GitHub annulée.",
+"GitHub sign-in is off right now. Use your email and password.":"La connexion avec GitHub est désactivée pour le moment. Utilisez votre e-mail et votre mot de passe.",
+"GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.":"GitHub n'a pas transmis d'e-mail confirmé. Confirmez-en un chez GitHub, ou utilisez e-mail et mot de passe ici."
 };
 if(window.kcI18n)kcI18n.ready("fr");

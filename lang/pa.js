@@ -1791,6 +1791,14 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "You already used this code.":"ਤੁਸੀਂ ਇਹ ਕੋਡ ਪਹਿਲਾਂ ਹੀ ਵਰਤ ਚੁੱਕੇ ਹੋ।",
 "The price has changed. Look at it again before you pay.":"ਕੀਮਤ ਬਦਲ ਗਈ ਹੈ। ਭੁਗਤਾਨ ਤੋਂ ਪਹਿਲਾਂ ਫਿਰ ਦੇਖੋ।",
 "Card payments are switched off right now.":"ਕਾਰਡ ਨਾਲ ਭੁਗਤਾਨ ਹੁਣ ਬੰਦ ਹੈ।",
-"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC ਦਾ AI ਥੋੜ੍ਹੀ ਦੇਰ ਲਈ ਬੰਦ ਹੈ, ਇਸ ਲਈ Pro ਹੁਣ ਨਹੀਂ ਖਰੀਦਿਆ ਜਾ ਸਕਦਾ। ਕੁਝ ਨਹੀਂ ਕੱਟਿਆ ਗਿਆ।"
+"KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.":"KC ਦਾ AI ਥੋੜ੍ਹੀ ਦੇਰ ਲਈ ਬੰਦ ਹੈ, ਇਸ ਲਈ Pro ਹੁਣ ਨਹੀਂ ਖਰੀਦਿਆ ਜਾ ਸਕਦਾ। ਕੁਝ ਨਹੀਂ ਕੱਟਿਆ ਗਿਆ।",
+"Email me a code":"ਮੈਨੂੰ ਕੋਡ ਈਮੇਲ ਕਰੋ",
+"6-digit code":"6 ਅੰਕਾਂ ਦਾ ਕੋਡ",
+"We sent a code to {1}.":"ਅਸੀਂ {1} 'ਤੇ ਕੋਡ ਭੇਜ ਦਿੱਤਾ ਹੈ।",
+"GitHub sign-in was cancelled.":"GitHub ਨਾਲ ਸਾਈਨ ਇਨ ਰੱਦ ਹੋ ਗਿਆ।",
+"GitHub sign-in is off right now. Use your email and password.":"GitHub ਨਾਲ ਸਾਈਨ ਇਨ ਹੁਣ ਬੰਦ ਹੈ। ਆਪਣੀ ਈਮੇਲ ਅਤੇ ਪਾਸਵਰਡ ਵਰਤੋ।",
+"GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.":"GitHub ਨੇ ਤੁਹਾਡੀ ਪੱਕੀ ਕੀਤੀ ਈਮੇਲ ਨਹੀਂ ਦਿੱਤੀ। GitHub 'ਤੇ ਇੱਕ ਪੱਕੀ ਕਰੋ ਜਾਂ ਇੱਥੇ ਈਮੇਲ ਅਤੇ ਪਾਸਵਰਡ ਵਰਤੋ।",
+"Activate":"ਚਾਲੂ ਕਰੋ",
+"Licence code":"ਲਾਇਸੈਂਸ ਕੋਡ"
 };
 if(window.kcI18n)kcI18n.ready("pa");
