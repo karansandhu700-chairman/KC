@@ -13,14 +13,17 @@
   }
   function label(el) {
     for (var i = 0; el && i < 4; i++, el = el.parentElement) {
-      var t = el.getAttribute && (el.getAttribute("aria-label") || el.getAttribute("data-act") || el.getAttribute("data-a") || el.id);
-      if (t) return String(t).slice(0, 40);
-      if (el.tagName === "BUTTON" || el.tagName === "A") {
-        var x = (el.textContent || "").replace(/\s+/g, " ").trim();
-        if (x) return x.slice(0, 40);
-      }
+      var t = el.getAttribute && (el.getAttribute("data-act") || el.getAttribute("data-a") || el.id);
+      if (t && /^[\w-]{1,40}$/.test(t)) return t;
+      if (el.tagName === "BUTTON" || el.tagName === "A") return el.tagName.toLowerCase() + "." + String(el.getAttribute("class") || "").split(" ")[0].slice(0, 30);
     }
     return "";
+  }
+  function plain(t) {
+    return String(t || "").replace(/(Unexpected token[^,\n]*,\s*)?(["'\u201c])[^\n]{0,400}?["'\u201d](\.{3})?\s*(?=is not valid JSON)/g, "(text) ").replace(/([#?][\w-]*)=[^\s"')]*?(?=(:\d+){0,2}([\s"')]|$))/g, "$1");
+  }
+  function place() {
+    return location.pathname + location.hash.replace(/[=?].*$/, "").slice(0, 30);
   }
   document.addEventListener("click", function(e) {
     var l = label(e.target);
@@ -30,14 +33,14 @@
     }
   }, true);
   window.addEventListener("hashchange", function() {
-    steps.push("open " + location.hash.slice(0, 30));
+    steps.push("open " + location.hash.replace(/[=?].*$/, "").slice(0, 30));
     if (steps.length > 8) steps.shift();
   });
   function key(m, src, line) {
     return String(m).slice(0, 120) + "|" + src + "|" + line;
   }
   function add(m, src, line, stack) {
-    m = String(m || "").slice(0, 500);
+    m = plain(m).slice(0, 500);
     if (!m) return;
     var k = key(m, src, line);
     if (sentThisVisit[k]) return;
@@ -52,10 +55,10 @@
     }
     queue.push({
       m,
-      src: String(src || "").slice(0, 300),
+      src: plain(src).slice(0, 300),
       line: line || "",
-      stack: String(stack || "").slice(0, 3e3),
-      page: location.pathname + location.hash.slice(0, 30),
+      stack: plain(stack).slice(0, 3e3),
+      page: place(),
       ua: navigator.userAgent.slice(0, 200),
       v: VER,
       steps: steps.slice(),

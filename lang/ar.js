@@ -1786,6 +1786,10 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Your own computer or server":"حاسوبك أو خادمك الخاص",
 "KC 1 Mini (on this phone)":"KC 1 Mini (على هذا الهاتف)",
 "KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"نموذج KC الخاص. يعمل على هذا الهاتف دون إنترنت ولا يرسل شيئًا. نزّله مرة واحدة من الذكاء المحلي.",
-"Find a provider (e.g. Ollama, OpenCode)":"ابحث عن مزوّد (مثل Ollama وOpenCode)"
+"Find a provider (e.g. Ollama, OpenCode)":"ابحث عن مزوّد (مثل Ollama وOpenCode)",
+"Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.":"تُرسل رسائلك وصوتك وصورك إلى خادم KC وإلى خدمات الذكاء الاصطناعي التي أضفت لها مفتاحك الخاص، ولا تُرسل أبدًا إلى خدمات مجانية أخرى. يبحث KC في الويب فقط عندما تضغط على «بحث». وعندما يكون KC مشغولًا، تنتظر.",
+"You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.":"لقد استخدمت ذكاء KC لهذا اليوم. النصوص والإجابات الطويلة تستهلك أكثر من القصيرة. يعود عند منتصف الليل بتوقيت UTC.",
+"Too many messages came from this connection today. Sign in first, or write to the address on KC's Support page.":"وصلت اليوم رسائل كثيرة جدًا من هذا الاتصال. سجّل الدخول أولًا، أو اكتب إلى العنوان الموجود في صفحة الدعم في KC.",
+"KC doesn't make pictures like that. Ask for something else.":"لا ينشئ KC صورًا كهذه. اطلب شيئًا آخر."
 };
 if(window.kcI18n)kcI18n.ready("ar");

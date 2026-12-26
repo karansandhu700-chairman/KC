@@ -124,7 +124,7 @@
     });
     const li = lastUser(messages || []);
     const q = li >= 0 ? textOf(messages[li].content) : "";
-    const auto = !opts.search && !opts.vision && !opts.noAuto && q.length < 600 && NEEDS.test(q.replace(/\[Attached file:[\s\S]*$/, ""));
+    const auto = !opts.search && !S.ownOnly && !opts.vision && !opts.noAuto && q.length < 600 && NEEDS.test(q.replace(/\[Attached file:[\s\S]*$/, ""));
     if (!opts.search && !auto || blocked() || !q.trim()) return orig(messages, opts, onToken, signal);
     if (hasSearchModel(opts)) {
       try {

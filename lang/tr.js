@@ -1729,6 +1729,10 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Your own computer or server":"Kendi bilgisayarın veya sunucun",
 "KC 1 Mini (on this phone)":"KC 1 Mini (bu telefonda)",
 "KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"KC'nin kendi modeli. Bu telefonda, çevrimdışı çalışır ve hiçbir yere bir şey göndermez. Yerel yapay zekâ bölümünden bir kez indir.",
-"Find a provider (e.g. Ollama, OpenCode)":"Sağlayıcı bul (ör. Ollama, OpenCode)"
+"Find a provider (e.g. Ollama, OpenCode)":"Sağlayıcı bul (ör. Ollama, OpenCode)",
+"Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.":"Mesajların, sesin ve resimlerin KC'nin sunucusuna ve kendi anahtarını eklediğin yapay zekâ hizmetlerine gider, başka ücretsiz hizmetlere asla gitmez. KC web'de yalnızca Ara'ya dokunduğunda arama yapar. KC meşgulse beklersin.",
+"You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.":"Bugünkü KC yapay zekâ hakkını kullandın. Uzun metinler ve uzun yanıtlar kısalardan daha fazlasını harcar. Gece yarısı UTC'de geri gelir.",
+"Too many messages came from this connection today. Sign in first, or write to the address on KC's Support page.":"Bugün bu bağlantıdan çok fazla mesaj geldi. Önce giriş yap ya da KC'nin Destek sayfasındaki adrese yaz.",
+"KC doesn't make pictures like that. Ask for something else.":"KC böyle resimler yapmaz. Başka bir şey iste."
 };
 if(window.kcI18n)kcI18n.ready("tr");

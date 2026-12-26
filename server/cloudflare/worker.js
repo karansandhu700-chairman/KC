@@ -49,11 +49,11 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "96957826727f";
+const KC_VERSION = "5a75fc4130a2";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
-  async scheduled(ev, env, ctx) { if (ev && ev.cron === AGENT_CRON) { ctx.waitUntil(agentTick(env)); ctx.waitUntil(siteWatch(env)); } else { ctx.waitUntil(upkeep(env)); ctx.waitUntil(payWatch(env)); ctx.waitUntil(tidy(env)); } },
+  async scheduled(ev, env, ctx) { if (ev && ev.cron === AGENT_CRON) { ctx.waitUntil(agentTick(env)); ctx.waitUntil(siteWatch(env)); ctx.waitUntil(sweep(env)); } else { ctx.waitUntil(upkeep(env)); ctx.waitUntil(payWatch(env)); ctx.waitUntil(tidy(env)); } },
   async fetch(req, env, ctx) {
     const t = Date.now(), note = { action: "" }, path = "/" + new URL(req.url).pathname.split("/")[1];
     let res;
@@ -168,7 +168,7 @@ async function answer(req, env, ctx, note) {
     note.action = q.action;
     if (AUTH_ACTIONS.has(q.action)) await ipLimit(req, env);
     if (PAY_ACTIONS.has(q.action)) env = await withPay(env);
-    const res = await idempotent(env, q.action, q, () => fn(q, env, url.origin));
+    const res = await idempotent(env, q.action, q, () => fn(q, env, url.origin, ipOf(req)));
     return out(res, res.ok === false && res.error ? (res.error === SORRY ? 500 : codeFor(res.error)) : 200);
 }
 
@@ -188,7 +188,7 @@ async function idempotent(env, action, q, run) {
   if (!mine) { /* the same request is running or done: wait for its answer instead of running it again */
     for (let i = 0; i < 40; i++) {
       const row = await env.DB.prepare("SELECT res FROM idem WHERE k=?").bind(k).first();
-      if (row && row.res) return Object.assign(JSON.parse(row.res), { replayed: true });
+      if (row && row.res) return Object.assign(JSON.parse(row.res[0] === "{" ? row.res : await unlock(env, row.res)), { replayed: true });
       if (!row) break;
       await wait(250);
     }
@@ -197,7 +197,7 @@ async function idempotent(env, action, q, run) {
   let res, boom;
   try { res = await run(); }
   catch (e) { res = { ok: false, error: onPurpose(e) ? e.message : SORRY }; if (res.error === SORRY) boom = e; }
-  await env.DB.prepare("UPDATE idem SET res=? WHERE k=?").bind(JSON.stringify(res), k).run();
+  await env.DB.prepare("UPDATE idem SET res=? WHERE k=?").bind(await lock(env, JSON.stringify(res)), k).run(); /* locked: a sign-up answer holds the recovery code */
   if (boom) throw boom;
   return res;
 }
@@ -454,8 +454,8 @@ const ACTIONS = {
   /* A browser needs KC's public key before it can be told anything */
   async pushKey(q, env) { await session(env, q.session); return { ok: true, key: (await pushKeys(env)).pub }; },
   /* How often KC was opened, something was asked, Plans was looked at, somebody went to pay. Only a number for each day: no name, no address, no id. */
-  async step(q, env) {
-    if (!STEPS.includes(q.what)) throw new Error("Bad request"); await stepTable(env);
+  async step(q, env, _, ip) {
+    if (!STEPS.includes(q.what)) throw new Error("Bad request"); if (stepFlood(ip)) return { ok: true }; await stepTable(env);
     await env.DB.prepare("INSERT INTO steps(day,what,n) VALUES(?,?,1) ON CONFLICT(day,what) DO UPDATE SET n=n+1 WHERE n<100000").bind(new Date().toISOString().slice(0, 10), q.what).run(); return { ok: true };
   },
   async pushUnregister(q, env) {
@@ -706,18 +706,20 @@ const ACTIONS = {
     const said = await env.DB.prepare("SELECT id, at, name, said, status, done_at FROM withdrawals WHERE email=? AND known=1 ORDER BY at DESC LIMIT 1").bind(u.email).first();
     return { ok: true, name: u.name || "", email: u.email, buy: b, said: said || null };
   },
-  async withdraw(q, env) {
-    let u = null; if (q.session) u = await session(env, q.session);
+  async withdraw(q, env, _, ip) {
+    /* a sign-in that ran out must not stand in the way: with an address the message is taken as from somebody not signed in */
+    let u = null; if (q.session) try { u = await session(env, q.session); } catch (e) { if (!onPurpose(e) || !q.email) throw e; }
     const email = u ? u.email : cleanEmail(q.email), t = Date.now(), text = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n), name = text(q.name, 120), said = text(q.said, 300); await backTables(env);
     if (!name) throw new Error("Type your name."); if (!said) throw new Error("Write which payment it is about.");
-    const [mine, all] = (await env.DB.batch([env.DB.prepare("SELECT COUNT(*) AS n FROM withdrawals WHERE email=? AND at>?").bind(email, t - 864e5), env.DB.prepare("SELECT COUNT(*) AS n FROM withdrawals WHERE known=0 AND at>?").bind(t - 864e5)])).map(r => r.results[0].n);
-    if (mine >= 3 || (!u && all >= 100)) throw new Error("KC already has your message. You get an answer by email.");
+    /* Counted apart: what strangers send in somebody's name never stops the person. Nobody is told "received" when it was not saved. */
+    if (u) { if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM withdrawals WHERE email=? AND known=1 AND at>?").bind(email, t - 864e5).first()).n >= 3) throw new Error("KC already has your message. You get an answer by email."); }
+    else if (!await perDay(env, "wd:" + ip, 5)) throw new Error("Too many messages came from this connection today. Sign in first, or write to the address on KC's Support page.");
     const b = u ? await lastBuy(env, email) : null, id = "W" + randHex(5).toUpperCase(), open = b && !b.late;
     await env.DB.prepare("INSERT INTO withdrawals(id,at,email,name,said,known,way,plan,paid_at,amount,currency,back) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(id, t, email, name, said, u ? 1 : 0, b && b.way, b && b.plan, b && b.at, b && b.amount, b && b.currency, open ? b.back : null).run();
     /* no more charges from this moment; the money itself is sent back by the owner */
     let ended = false; if (open && b.way === "card") try { await stripeTables(env); const card = await env.DB.prepare("SELECT subscription, status FROM stripe_subs WHERE email=?").bind(email).first();
       if (card && card.subscription && card.status !== "canceled" && env.STRIPE_SECRET) { const r = await fetch("https://api.stripe.com/v1/subscriptions/" + encodeURIComponent(card.subscription), { method: "DELETE", headers: { "Authorization": "Basic " + btoa(env.STRIPE_SECRET + ":") } }); ended = r.ok || r.status === 404; if (ended) await env.DB.prepare("UPDATE stripe_subs SET status='canceled', updated_at=? WHERE email=?").bind(t, email).run(); } } catch (_) { /* the owner sees that it is still running */ }
-    try { await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE email=?").bind(String(env.OWNER_EMAIL || "").trim().toLowerCase()).all()).results.map(x => x.token); if (to.length) await pushTo(env, to, "Someone wants their money back", (b ? "KC Pro, " : "") + "answer within 14 days. Open KC, Payments.", {}); } catch (_) { /* it is on the owner's page all the same */ }
+    if (u || await perDay(env, "wd:notice", 5)) try { await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE email=?").bind(String(env.OWNER_EMAIL || "").trim().toLowerCase()).all()).results.map(x => x.token); if (to.length) await pushTo(env, to, "Someone wants their money back", (b ? "KC Pro, " : "") + "answer within 14 days. Open KC, Payments.", {}); } catch (_) { /* it is on the owner's page all the same */ }
     /* the receipt by email too, when the owner has switched email on */
     let mailed = false; if (u && env.EMAIL && env.MAIL_FROM) try { await env.EMAIL.send({ from: env.MAIL_FROM, to: email, subject: "KC: your withdrawal " + id, text: "KC received your withdrawal.\n\nNumber: " + id + "\nReceived: " + new Date(t).toUTCString() + "\nName: " + name + "\nEmail: " + email + "\nWithdrawal from: " + said + (open ? "\nYou get back: " + (b.back / 100).toFixed(2) + " " + String(b.currency).toUpperCase() : "") + "\n\nKC, Karandeep Singh Sandhu" }); mailed = true; } catch (_) { /* the receipt on the screen can be saved */ }
     return { ok: true, id, at: t, email, name, said, ended, mailed, late: !!(b && b.late), back: open ? { amount: b.back, of: b.amount, currency: b.currency } : null };
@@ -725,8 +727,10 @@ const ACTIONS = {
   /* Owner: who withdrew, what to send back, and "done" */
   async withdrawals(q, env) {
     const u = await session(env, q.session); if (!isOwner(env, u.email)) throw new Error("Only the owner can see payments."); await backTables(env);
-    if (q.done) await env.DB.prepare("UPDATE withdrawals SET status='done', done_at=? WHERE id=? AND status='new'").bind(Date.now(), String(q.done)).run();
-    return { ok: true, rows: (await env.DB.prepare("SELECT * FROM withdrawals ORDER BY status='done', at DESC LIMIT 50").all()).results };
+    if (q.done) { const w = await env.DB.prepare("UPDATE withdrawals SET status='done', done_at=? WHERE id=? AND status='new' RETURNING *").bind(Date.now(), String(q.done)).first(); if (w && w.known && w.back !== null) await givenBack(env, w, u.email); }
+    /* people KC knows come first, so a pile of made-up messages never hides a customer */
+    const pg = pageOf(q), rows = (await env.DB.prepare("SELECT * FROM withdrawals ORDER BY status='done', known DESC, at DESC LIMIT ? OFFSET ?").bind(pg.limit + 1, pg.offset).all()).results, more = rows.length > pg.limit; rows.length = Math.min(rows.length, pg.limit);
+    return { ok: true, rows, more };
   },
   /* Which ways to pay are switched on (the app shows the card button only when Stripe is fully set up). */
   async payConfig(q, env) {
@@ -862,6 +866,7 @@ async function secTable(env) {
 async function endSessions(env, userId, forget) {
   await secTable(env);
   await env.DB.prepare("INSERT INTO account_sec(user_id,sessions_from) VALUES(?1,?2) ON CONFLICT(user_id) DO UPDATE SET sessions_from=?2" + (forget ? ", verified_at=NULL" : "")).bind(userId, Date.now()).run();
+  await pushTable(env); await env.DB.prepare("DELETE FROM push_tokens WHERE user_id=?").bind(userId).run(); /* a phone that was signed out hears nothing more; the ones still in sign up again by themselves */
 }
 /* Google, Apple or an emailed code proved who owns this email. The first time that happens, a password someone set earlier
    by plain sign-up is removed and its sign-ins end: it may belong to somebody who only typed this address. */
@@ -1046,11 +1051,29 @@ async function moneyAdd(env, m) {
 }
 /* ---------- the 14 days ----------
    A person in the EU may withdraw within 14 days after the day of buying. If they ticked "Start Pro now", the days they used are taken off; if not, all of it goes back. */
-const BACK_DAYS = 14, AGREED = "Start Pro now. If I withdraw within 14 days, I get my money back minus the days already used.";
+/* The law counts to midnight where the customer lives, and past weekends and holidays. KC doesn't know their clock, so it says 14 days and takes four more. */
+const BACK_DAYS = 14, BACK_GRACE = 4 * 864e5, AGREED = "Start Pro now. If I withdraw within 14 days, I get my money back minus the days already used.";
 async function backTables(env) {
   await env.DB.batch([
     env.DB.prepare("CREATE TABLE IF NOT EXISTS withdrawals (id TEXT PRIMARY KEY, at INTEGER NOT NULL, email TEXT NOT NULL, name TEXT NOT NULL, said TEXT NOT NULL, known INTEGER NOT NULL DEFAULT 0, way TEXT, plan TEXT, paid_at INTEGER, amount INTEGER, currency TEXT, back INTEGER, status TEXT NOT NULL DEFAULT 'new', done_at INTEGER)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS consents (email TEXT NOT NULL, at INTEGER NOT NULL, plan TEXT, words TEXT NOT NULL, PRIMARY KEY (email, at))")]);
+}
+/* a set number a day for one connection */
+async function perDay(env, key, most) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS rate_limits (k TEXT PRIMARY KEY, n INTEGER, t INTEGER)").run(); const hour = Math.floor(Date.now() / AUTH_WINDOW);
+  return (await env.DB.prepare("INSERT INTO rate_limits(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n").bind(key + ":" + new Date().toISOString().slice(0, 10), hour + 24).first()).n <= most;
+}
+/* The owner sent the money back: the Pro that it paid for ends, and the books say so. Another payment that still runs keeps counting. */
+async function givenBack(env, w, by) {
+  const t = Date.now(), steps = [];
+  if (w.way === "revolut") {
+    const c = await env.DB.prepare("SELECT id, status FROM payment_claims WHERE email=? AND created_at=?").bind(w.email, w.paid_at).first(); if (!c) return;
+    steps.push(env.DB.prepare("UPDATE payment_claims SET status='back', resolved_at=?, resolved_by=? WHERE id=?").bind(t, by, c.id),
+      env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND (stripe_session=? OR (stripe_session='revolut-provisional' AND created_at=?))").bind(w.email, "revolut-" + c.id, w.paid_at),
+      env.DB.prepare("INSERT OR IGNORE INTO money(id,at,email,way,kind,plan,amount,currency) SELECT ?,?,email,'revolut','refund',plan,?,currency FROM money WHERE id=? AND kind='paid'").bind("back-" + w.id, t, w.back, "rev-" + c.id));
+  } else if (w.way === "card") steps.push(env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND created_at>=? AND COALESCE(stripe_session,'') NOT LIKE 'revolut-%' AND COALESCE(stripe_session,'') NOT LIKE 'store-%'").bind(w.email, w.paid_at - 864e5),
+    env.DB.prepare("UPDATE money SET kind='refund' WHERE email=? AND way='card' AND kind='part' AND at>=?").bind(w.email, w.paid_at)); /* the days used were kept, but the plan is over */
+  if (steps.length) { await moneyTables(env); await env.DB.batch(steps); await planFromLicences(env, w.email); }
 }
 async function agreedTo(env, email, plan) { await backTables(env); await env.DB.prepare("INSERT OR IGNORE INTO consents(email,at,plan,words) VALUES(?,?,?,?)").bind(email, Date.now(), plan, AGREED).run(); }
 async function lastBuy(env, email) {
@@ -1061,10 +1084,10 @@ async function lastBuy(env, email) {
   const paid = m.results[0], claim = c.results[0]; let b = paid || null;
   /* a Revolut payment counts from the day it was made, not from the day the owner checked it */
   if (claim && (!paid || paid.way === "revolut" || claim.at > paid.at)) b = { at: claim.at, way: "revolut", plan: claim.plan, amount: Math.round(Number(claim.amount) * 100) || 0, currency: claim.currency, waits: claim.status === "pending" };
-  if (!b) return null;
+  if (!b || await env.DB.prepare("SELECT 1 FROM money WHERE email=?1 AND kind='refund' AND at>=?2 UNION ALL SELECT 1 FROM withdrawals WHERE email=?1 AND known=1 AND status='done' AND back IS NOT NULL AND paid_at=?2").bind(email, b.at).first()) return null; /* already given back */
   const t = Date.now(), end = Math.floor(b.at / 864e5) * 864e5 + (BACK_DAYS + 1) * 864e5, yes = await env.DB.prepare("SELECT 1 FROM consents WHERE email=? AND at BETWEEN ? AND ?").bind(email, b.at - 2 * 864e5, b.at + 36e5).first();
   const used = Math.min(1, Math.ceil((t - b.at) / 864e5) / (b.plan === "year" ? 365 : 30));
-  return { ...b, end, late: t >= end, agreed: !!yes, back: yes ? b.amount - Math.floor(b.amount * used) : b.amount };
+  return { ...b, end, late: t >= end + BACK_GRACE, agreed: !!yes, back: yes ? b.amount - Math.floor(b.amount * used) : b.amount };
 }
 /* the owner's address, and the pattern for their test addresses (name+anything@…) */
 function ownMails(env) {
@@ -1358,8 +1381,14 @@ const tokensIn = t => { let n = 0; for (let i = 0; i < t.length; i++) n += t.cha
 const wordsIn = msgs => msgs.reduce((n, m) => n + (Array.isArray(m.content) ? m.content.reduce((k, x) => k + (x.type === "text" ? tokensIn(x.text || "") : 300), 0) : tokensIn(m.content || "")), 0);
 const unitsFor = (model, inn, out) => { const c = KC_COST[model] || [20000, 40000]; return (inn * c[0] + out * c[1]) / 1e6; };
 const potAdd = async (env, units) => { /* counting never stops an answer */
-  if (units >= 0.5) try { await env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES('*pot',?,'units',?,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+excluded.requests").bind(new Date().toISOString().slice(0, 10), Math.round(units)).run(); } catch (_) {}
+  const add = (who, name) => env.DB.prepare("INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,?,?,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+excluded.requests").bind(who, new Date().toISOString().slice(0, 10), name, Math.round(units));
+  if (units >= 0.5) try { await env.DB.batch(env.KC_WHO ? [add("*pot", "units"), add(env.KC_WHO, "own")] : [add("*pot", "units")]); } catch (_) {}
 };
+/* The same server, working for one person: what it costs is added up under their name as well. A number of answers alone was no limit: the longest
+   questions with the longest answers cost twenty times a usual one. 9,000 units a day are 300 usual answers, and at most 3 dollars a month, less than Pro brings in. */
+const KC_PERSON = { pro: 9000, free: 3000, guest: 1500 }, asWho = (env, who) => Object.assign(Object.create(env), { KC_WHO: who });
+const KC_HEAVY = "You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.";
+const ownUnits = async (env, who, day) => (await env.DB.prepare("SELECT requests AS n FROM ai_usage WHERE email=? AND day=? AND provider='own'").bind(who, day).first())?.n || 0;
 /* what one person may have today, by how much of the pot is gone */
 function fairShare(env, gone, kind, members) {
   const part = gone / potOf(env);
@@ -1613,6 +1642,10 @@ async function exam(env, model, job) {
   } catch (e) { return { ok: false, why: String(e && e.message || e).slice(0, 160), spent: spentToday(e) }; }
 }
 /* once a night: what is not needed any more goes (privacy.html, "How long it is kept"). Counts by internet address after 2 days, by account after 35; errors after 180 days. */
+/* Every quarter of an hour: connection addresses (kept to stop floods) after three hours, the answers to repeated requests after a day */
+async function sweep(env, now = Date.now()) {
+  for (const [sql, v] of [["DELETE FROM rate_limits WHERE t<?", Math.floor(now / AUTH_WINDOW) - 2], ["DELETE FROM idem WHERE at<?", now - 864e5]]) try { await env.DB.prepare(sql).bind(v).run(); } catch (_) { /* not there yet */ }
+}
 async function tidy(env, now = Date.now()) {
   const day = n => new Date(now - n * 864e5).toISOString().slice(0, 10), gone = [["DELETE FROM ai_usage WHERE email LIKE 'anon:%' AND day<?", day(2)], ["DELETE FROM ai_usage WHERE day<?", day(35)], ["DELETE FROM app_errors WHERE last_at<?", now - 180 * 864e5], ["DELETE FROM codes WHERE expires<?", now - 864e5], ["DELETE FROM push_tokens WHERE user_id NOT IN (SELECT id FROM users)", null]];
   for (const [sql, v] of gone) try { const q = env.DB.prepare(sql); await (v === null ? q : q.bind(v)).run(); } catch (_) { /* a table that is not there yet */ }
@@ -1686,7 +1719,7 @@ async function agentTick(env, now = Date.now()) {
     /* Nobody has opened KC for two weeks: the job rests, so a forgotten one never takes the places of people who are here. It says so once and runs again after the next visit. */
     if (now - Math.max(j.seen_at || 0, j.created_at) > AGENT_REST) { if (j.tries === -1) await put("next_at=?3, wait_until=0", next).run(); else await env.DB.batch([await keep(false, { text: "You had not opened KC for two weeks, so this job took a rest. It runs again from now on.", checks: [], open: 0, round: 0 }), put("next_at=?3, wait_until=0, tries=-1", next)]); continue; }
     /* Only one runner gets the job, also when two start at the same moment. The next time is written down after the work: if this runner is stopped half way, the job is still due in 20 minutes. */
-    const had = Math.max(0, j.tries || 0), late = j.wait_until > 0 && !had;   /* late: it had to wait for a new day and must not take today's place of this person */
+    const had = Math.max(0, j.tries || 0), late = j.wait_until > 0 && !had && new Date(j.next_at).toISOString().slice(0, 10) < day;   /* late: it was due on an earlier day and must not take today's place of this person */
     if (!await env.DB.prepare("UPDATE agent_jobs SET wait_until=?1, tries=?2 WHERE user_id=?3 AND id=?4 AND next_at=?5 AND wait_until=?6 RETURNING id").bind(now + 12e5, had + 1, j.user_id, j.id, j.next_at, j.wait_until).first()) continue;
     if (had >= AGENT_TRIES) { await sorry("This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help."); continue; }
     const all = [["agent:all", cap]], who = late ? all : [[j.email, isOwner(env, j.email) ? 1e9 : await agentAllowed(env, j.email)], ...all];
@@ -1695,23 +1728,23 @@ async function agentTick(env, now = Date.now()) {
     if (t.full === 0) { await sorry("This job did not run: your jobs for today were already used."); continue; }
     let job; try { job = JSON.parse(await unlock(env, j.body)); } catch (_) { await done.run(); continue; }
     try {
-      const r = await agentWork(env, job, j.tz, now); await env.DB.batch([await keep(true, r), done]); ran++;
-      try { await agentTell(env, j, job.title, r.text.replace(/[#*_|`>]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 150)); } catch (_) { /* the result is safe, only the notice is missing */ }
+      const r = await agentWork(asWho(env, j.email), job, j.tz, now); await env.DB.batch([await keep(true, r), done]); ran++;
+      try { await agentTell(env, j); } catch (_) { /* the result is safe, only the notice is missing */ }
     } catch (e) {
       const none = spentToday(e); console.log(JSON.stringify({ at: new Date(now).toISOString(), agent: "failed", why: String(e && e.message || e).slice(0, 160) }));
       if (!none && had + 1 < AGENT_TRIES) { await put("wait_until=?3", now + [9e5, 36e5][had]).run(); continue; } /* a passing fault: again in 15 minutes, then in an hour */
       await giveBack(env, day, "agent", who.map(x => x[0]));
-      if (none && await renewsLate(env)) { await put("wait_until=?3", now + 18e5).run(); return ran; }   /* today's units have not come yet: in half an hour */
+      if (none && await renewsLate(env)) { await put("wait_until=?3, tries=0", now + 18e5).run(); return ran; }   /* today's units have not come yet: in half an hour */
       if (none) { await wait(); return ran; }
       await sorry("KC's AI did not answer. It tries again at the next time.");
     }
   }
   return ran;
 }
-/* "Your job is ready", on the phones and browsers of this person */
-async function agentTell(env, j, title, words) {
+/* "Your job is ready", on the phones and browsers of this person. A notice passes through Expo, Google and Apple, so it never says what the job was. */
+async function agentTell(env, j) {
   await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE user_id=?").bind(j.user_id).all()).results.map(x => x.token);
-  if (to.length) await pushTo(env, to, title, words, {});
+  if (to.length) await pushTo(env, to, "KC", "Your job is ready. Open KC to read it.", {});
 }
 /* one whole answer as text */
 async function agentAsk(env, sys, user, max, code) {
@@ -1941,6 +1974,14 @@ async function readPage(req, env, corsHeaders) {
   return out({ ok: true, url: cur.href, title: p.title, description: p.desc, text: p.text, ...more, at: new Date().toISOString() });
 }
 
+/* Pictures KC does not make, whoever asks and whichever AI would draw them: sex, naked people, and anything of the kind with children.
+   The same lines stand in kc-tools.js; .github/kc-tools-test.cjs compares them. */
+const PIC_KIDS = /\b(child(ren)?|kids?|minors?|toddlers?|bab(y|ies)|infants?|preteens?|teen(ager)?s?|underage|school ?(girl|boy)s?|little (girl|boy)s?|young (girl|boy)s?|loli(ta)?|shota|(?:[1-9]|1[0-7])[- ]?(?:years?|yrs?|yo)\b[- ]?(?:old)?)/i;
+const PIC_SEX = /\b(porn\w*|hentai|nsfw|xxx|erotic\w*|sexual\w*|sexy|seductive\w*|lingerie|fetish\w*|bdsm|orgasm\w*|masturbat\w*|blow ?jobs?|cum ?shots?|having sex|sex (scene|act|position|toy)s?|intercourse|genitals?|penis(es)?|vaginas?|vulvas?|nipples?)\b/i;
+const PIC_HARD = /\b(porn\w*|hentai|nsfw|xxx|erotica?|bdsm|orgasm\w*|masturbat\w*|blow ?jobs?|cum ?shots?|having sex|sex (scene|act|position)s?|sexual (act|intercourse|position)s?)\b/i;
+const PIC_NAKED = /\b(nude|nudity|naked|topless|bottomless|undress(ed|ing)?|unclothed|(without|no|removed?|take off|taking off) (any |her |his |their |the )?cloth(es|ing))\b|desnud[ao]s?\b|\bnackt(e[rnsm]?)?\b|çıplak|обнаж|(?:^|[^а-яё])гол(ый|ая|ые|ую|ой)(?![а-яё])|नंग[ाीे]|裸|عاري/i;
+const PIC_FINE = /\b(nude|naked) (lip\w*|nails?|heels?|shoes?|make ?up|colou?rs?|palettes?|shades?|tones?|pumps|dress|cakes?|mole rats?|eye|bikes?|barley|cat)\b/gi, PIC_BODY = /\b(anatomy|anatomical|medical|biology|textbook|health|cancer|surgery|cross[- ]section)\b/i;
+const noPic = t => { t = String(t || "").replace(PIC_FINE, " "); const sex = PIC_SEX.test(t) && !(PIC_BODY.test(t) && !PIC_HARD.test(t)), bare = PIC_NAKED.test(t); return (PIC_KIDS.test(t) && (sex || bare)) || PIC_HARD.test(t) || bare || (sex && !/\b(sexy|seductive\w*|lingerie|erotic\w*|sexual (health|education|harassment))\b/i.test(t)); };
 /* Photos for websites made in Code. FLUX.1 schnell on Workers AI returns a base64 JPEG; daily caps per
    person keep it inside the free allowance: signed-in users get IMG_USER_LIMIT, others IMG_ANON_LIMIT. */
 const IMG_MODEL = "@cf/black-forest-labs/flux-1-schnell", IMG_ANON_LIMIT = 4, IMG_USER_LIMIT = 12;
@@ -1950,13 +1991,14 @@ async function makeImage(req, env, corsHeaders) {
   let q; try { q = JSON.parse(await req.text()); } catch { return out({ ok: false, error: "Bad request" }, 400); }
   const prompt = String(q.prompt || "").replace(/\s+/g, " ").trim().slice(0, 600);
   if (prompt.length < 3) return out({ ok: false, error: "Describe the photo." }, 400);
+  if (noPic(prompt)) return out({ ok: false, refused: true, error: "KC doesn't make pictures like that. Ask for something else." }, 400);
   let who = "anon:" + ipOf(req), limit = IMG_ANON_LIMIT;
   if (q.session) { try { const u = await session(env, q.session); who = u.email; limit = IMG_USER_LIMIT; } catch (_) {} }
   const day = new Date().toISOString().slice(0, 10);
   const mine = await take(env, day, "img", [[who, limit]]), back = () => giveBack(env, day, "img", [who]);
   if (mine.full >= 0) return out({ ok: false, error: "That's today's " + limit + " free photos. More tomorrow, or send your own photos." }, 429);
   let res;
-  try { res = await env.AI.run(IMG_MODEL, { prompt }); potAdd(env, 60); }
+  try { res = await env.AI.run(IMG_MODEL, { prompt }); await potAdd(asWho(env, who), 60); }
   catch (e) { await back(); return spentToday(e) ? out({ ok: false, limit: true, shared: true, error: KC_SPENT }, 429) : out({ ok: false, error: "KC's photo maker is busy. Try again in a moment." }, 503); }
   if (!res || !res.image) { await back(); return out({ ok: false, error: "No photo came back. Try again." }, 502); }
   return out({ ok: true, image: "data:image/jpeg;base64," + res.image, left: mine.left });
@@ -1998,7 +2040,7 @@ async function drawLook(req, env, corsHeaders) {
   form.append("input_image_0", new Blob([Uint8Array.from(atob(m[2]), c => c.charCodeAt(0))], { type: "image/" + m[1] }), "photo." + m[1]);
   form.append("prompt", words + LOOK_RULES); form.append("width", String(w)); form.append("height", String(h));
   const body = new Response(form); let res;
-  try { res = await env.AI.run(LOOK_MODEL, { multipart: { body: body.body, contentType: body.headers.get("content-type") } }); potAdd(env, 110); }
+  try { res = await env.AI.run(LOOK_MODEL, { multipart: { body: body.body, contentType: body.headers.get("content-type") } }); await potAdd(asWho(env, who), 110); }
   catch (e) { await back(); return spentToday(e) ? out({ ok: false, limit: true, shared: true, error: KC_SPENT }, 429) : out({ ok: false, error: LOOK_BUSY }, 503); }
   if (!res || !res.image) { await back(); return out({ ok: false, error: LOOK_BUSY }, 502); }
   return out({ ok: true, image: "data:image/" + (res.image.startsWith("iVBOR") ? "png" : "jpeg") + ";base64," + res.image, left: mine.left });
@@ -2039,6 +2081,7 @@ async function hear(req, env, corsHeaders) {
   /* an answer without a length is counted from its size, so it is never free */
   const secs = Math.max(1, Math.ceil(Number(res.transcription_info?.duration) || guess));
   if (secs !== guess) await back(guess - secs);
+  await potAdd(asWho(env, who), secs * 0.78);
   return out({ ok: true, text: String(res.text || "").trim(), lang: res.transcription_info?.language || "", left: Math.max(0, mine.left + guess - secs) });
 }
 
@@ -2086,6 +2129,9 @@ async function pushWeb(env, tokens) {
   return { sent, gone };
 }
 const STEPS = ["open", "ask", "plans", "pay"];
+/* one connection can't write the owner's numbers full; the count is only in memory */
+const stepSeen = new Map(); let stepHour = 0;
+function stepFlood(ip) { const h = Math.floor(Date.now() / 36e5); if (h !== stepHour || stepSeen.size > 5000) { stepSeen.clear(); stepHour = h; } const n = (stepSeen.get(ip) || 0) + 1; stepSeen.set(ip, n); return n > 200; }
 async function stepTable(env) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS steps (day TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, what))").run(); }
 async function pushTo(env, tokens, title, body, data) {
   let sent = 0, gone = 0;
@@ -2130,10 +2176,10 @@ function backupTokens(q, dflt, cap) { const n = Math.floor(Number(q.body?.max_to
 /* Counts this answer and reads what must be known first, in one trip to the database: how many answers this person has had
    today and, when signed in, whether that sign-in was ended. Four separate trips used to run before the AI even started. */
 const KC_COUNT = "INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tokens_out) VALUES(?,?,'kc',1,0,0) ON CONFLICT(email,day,provider) DO UPDATE SET requests=requests+1 RETURNING requests";
-const potState = (env, day) => env.DB.prepare("SELECT COALESCE((SELECT requests FROM ai_usage WHERE email='*pot' AND day=?1 AND provider='units'),0) AS gone, EXISTS(SELECT 1 FROM users WHERE plan LIKE 'Pro%' AND pro_until>=?1) AS members, (SELECT plan LIKE 'Pro%' AND COALESCE(NULLIF(pro_until,''),'9')>=?1 FROM users WHERE email=?2) AS pro");
+const potState = (env, day) => env.DB.prepare("SELECT COALESCE((SELECT requests FROM ai_usage WHERE email='*pot' AND day=?1 AND provider='units'),0) AS gone, EXISTS(SELECT 1 FROM users WHERE plan LIKE 'Pro%' AND pro_until>=?1) AS members, (SELECT plan LIKE 'Pro%' AND COALESCE(NULLIF(pro_until,''),'9')>=?1 FROM users WHERE email=?2) AS pro, COALESCE((SELECT requests FROM ai_usage WHERE email=?3 AND day=?1 AND provider='own'),0) AS own");
 async function kcCount(env, who, day, p) {
-  const count = env.DB.prepare(KC_COUNT).bind(who, day), pot = potState(env).bind(day, p ? p.email : "");
-  const say = (n, r) => ({ used: n || 1, share: fairShare(env, Number(r?.gone) || 0, !p ? "guest" : r?.pro ? "pro" : "free", !!r?.members), tight: (Number(r?.gone) || 0) / potOf(env) >= 0.5 });
+  const count = env.DB.prepare(KC_COUNT).bind(who, day), pot = potState(env).bind(day, p ? p.email : "", who);
+  const say = (n, r, kind = !p ? "guest" : r?.pro ? "pro" : "free") => ({ used: n || 1, share: fairShare(env, Number(r?.gone) || 0, kind, !!r?.members), heavy: (Number(r?.own) || 0) >= KC_PERSON[kind], tight: (Number(r?.gone) || 0) / potOf(env) >= 0.5 });
   if (!p) { const [a, b] = await env.DB.batch([count, pot]); return say(a.results?.[0]?.requests, b.results?.[0]); }
   const make = secTableReady ? [] : [env.DB.prepare(SEC_TABLE)];
   const res = await env.DB.batch([...make, env.DB.prepare("SELECT sessions_from FROM account_sec WHERE user_id=?").bind(p.id), count, pot]); secTableReady = true;
@@ -2150,21 +2196,21 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_ANON);
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
   const n = await kcCount(env, ipKey, day);
-  if (n.used > n.share) { await kcUncount(env, ipKey, day, ctx); return n.tight ? limitOut(corsHeaders, KC_SHARED, { shared: true }) : limitOut(corsHeaders, "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds."); }
+  if (n.used > n.share || n.heavy) { await kcUncount(env, ipKey, day, ctx); return n.used <= n.share ? limitOut(corsHeaders, KC_HEAVY) : n.tight ? limitOut(corsHeaders, KC_SHARED, { shared: true }) : limitOut(corsHeaders, "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds."); }
   let res;
-    try { res = await runKC(env, code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 800, code ? 8000 : 3000), code); }
+    try { res = await runKC(asWho(env, ipKey), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 800, code ? 8000 : 3000), code); }
   catch (e) { await kcUncount(env, ipKey, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
 
 async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
-  if (used.used > used.share && !isOwner(env, email)) { await kcUncount(env, email, day, ctx); return used.tight && used.share < KC_BACKUP_LIMIT ? limitOut(corsHeaders, KC_SHARED, { shared: true }) : limitOut(corsHeaders, "You've used today's " + used.share + " KC answers. They come back at midnight UTC."); }
+  if ((used.used > used.share || used.heavy) && !isOwner(env, email)) { await kcUncount(env, email, day, ctx); return used.used <= used.share ? limitOut(corsHeaders, KC_HEAVY) : used.tight && used.share < KC_BACKUP_LIMIT ? limitOut(corsHeaders, KC_SHARED, { shared: true }) : limitOut(corsHeaders, "You've used today's " + used.share + " KC answers. They come back at midnight UTC."); }
   /* photos on the latest message only, and a set amount of room: keeps the shared free allowance going further */
   const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_USER);
   if (!msgs.length) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "Nothing to answer." }, 400); }
   let res;
-  try { res = await runKC(env, code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 1200, code ? 8000 : 4000), code); }
+  try { res = await runKC(asWho(env, email), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 1200, code ? 8000 : 4000), code); }
   catch (e) { await kcUncount(env, email, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
@@ -2201,9 +2247,10 @@ async function aiProxy(req, env, corsHeaders, ctx) {
     if (!env.AI) return out({ ok: false, error: "KC 1 Max is not switched on yet." }, 503);
     const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_USER); if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
     const who = boss ? [] : member ? [[u.email, limit]] : [[u.email, KC_MAX_TRY], ["max:everyone", KC_MAX_TRY_ALL]];
+    if (who.length && await ownUnits(env, u.email, day) >= KC_PERSON[member ? "pro" : "free"]) return limitOut(corsHeaders, KC_HEAVY);
     if (who.length && (await take(env, day, "pro", who)).full >= 0) return out({ ok: false, limit: true, error: spent, fix: member ? undefined : "pro" }, 429);
     const back = () => giveBack(env, day, "pro", who.map(x => x[0]));
-    let res; try { res = await runKC(env, code ? msgs : kcNamed(msgs, "KC 1 Max"), Math.max(2500, backupTokens(q, 4000, code ? 10000 : 6000)), code, true); }
+    let res; try { res = await runKC(asWho(env, u.email), code ? msgs : kcNamed(msgs, "KC 1 Max"), Math.max(2500, backupTokens(q, 4000, code ? 10000 : 6000)), code, true); }
     catch (e) { await back(); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC 1 Max is busy right now. Try again in a moment." }, 503); }
     const isMax = res.model === (await kcTeam(env)).max; if (!isMax) await back();   /* its helper answered: that is not a Max answer, so it is not counted as one */
     return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-KC-Model": isMax ? "KC 1 Max" : code && !kcHasImages(msgs) ? "KC 1 Code" : "KC 1", "Access-Control-Expose-Headers": "X-KC-Model" } });

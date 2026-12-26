@@ -82,8 +82,8 @@ if(typeof orig!=="function") return;
 window.routeChat=async function(messages, opts, onToken, signal){
   opts=opts||{}; onToken=onToken||(()=>{});
   const li=lastUser(messages||[]); const q=li>=0?textOf(messages[li].content):"";
-  /* Code changes the person's own files: "my number is …" or "the price is …" there is no question for the web */
-  const auto=!opts.search && !opts.vision && !opts.noAuto && q.length<600 && NEEDS.test(q.replace(/\[Attached file:[\s\S]*$/,""));
+  /* Code changes the person's own files: "my number is …" or "the price is …" there is no question for the web. With "Only KC's own AI" on, words go to a search service only when Search was tapped. */
+  const auto=!opts.search && !S.ownOnly && !opts.vision && !opts.noAuto && q.length<600 && NEEDS.test(q.replace(/\[Attached file:[\s\S]*$/,""));
   if((!opts.search && !auto) || blocked() || !q.trim()) return orig(messages,opts,onToken,signal);
   if(hasSearchModel(opts)){
     /* the search model first; if it is busy or gone, the free sources below still answer */

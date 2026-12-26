@@ -1729,6 +1729,10 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Your own computer or server":"自分のパソコンやサーバー",
 "KC 1 Mini (on this phone)":"KC 1 Mini（このスマホ上）",
 "KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"KC 自身のモデル。このスマホの中でオフラインでも動き、何も送信しません。「ローカル AI」で一度だけダウンロードします。",
-"Find a provider (e.g. Ollama, OpenCode)":"提供元を探す（例：Ollama、OpenCode）"
+"Find a provider (e.g. Ollama, OpenCode)":"提供元を探す（例：Ollama、OpenCode）",
+"Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.":"メッセージ、音声、画像は、KC のサーバーと、自分のキーを追加した AI サービスにだけ送られ、ほかの無料サービスには送られません。KC がウェブを検索するのは、検索をタップしたときだけです。KC が混み合っているときは待つことになります。",
+"You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.":"今日の KC の AI を使い切りました。長い文章や長い回答は、短いものより多く消費します。UTC の午前 0 時に戻ります。",
+"Too many messages came from this connection today. Sign in first, or write to the address on KC's Support page.":"今日、この接続からのメッセージが多すぎます。先にサインインするか、KC のサポートページにあるアドレスへ書いてください。",
+"KC doesn't make pictures like that. Ask for something else.":"KC はそのような画像を作りません。別のものを頼んでください。"
 };
 if(window.kcI18n)kcI18n.ready("ja");

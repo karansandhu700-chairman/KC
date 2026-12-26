@@ -1729,6 +1729,10 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "Your own computer or server":"آپ کا اپنا کمپیوٹر یا سرور",
 "KC 1 Mini (on this phone)":"KC 1 Mini (اس فون پر)",
 "KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"KC کا اپنا ماڈل۔ اسی فون پر، آف لائن چلتا ہے اور کہیں کچھ نہیں بھیجتا۔ لوکل AI میں ایک بار ڈاؤن لوڈ کریں۔",
-"Find a provider (e.g. Ollama, OpenCode)":"فراہم کنندہ تلاش کریں (مثلاً Ollama، OpenCode)"
+"Find a provider (e.g. Ollama, OpenCode)":"فراہم کنندہ تلاش کریں (مثلاً Ollama، OpenCode)",
+"Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.":"آپ کے پیغامات، آواز اور تصویریں KC کے سرور اور ان AI سروسز کو جاتی ہیں جن کی اپنی کلید آپ نے شامل کی ہے، کسی اور مفت سروس کو کبھی نہیں۔ KC ویب پر صرف تب تلاش کرتا ہے جب آپ تلاش پر ٹیپ کریں۔ جب KC مصروف ہو تو آپ انتظار کرتے ہیں۔",
+"You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.":"آپ نے آج کی KC AI استعمال کر لی ہے۔ لمبی تحریریں اور لمبے جواب چھوٹوں سے زیادہ استعمال کرتے ہیں۔ یہ آدھی رات UTC پر واپس آتی ہے۔",
+"Too many messages came from this connection today. Sign in first, or write to the address on KC's Support page.":"آج اس کنکشن سے بہت زیادہ پیغامات آئے۔ پہلے سائن ان کریں، یا KC کے سپورٹ صفحے پر دیے گئے پتے پر لکھیں۔",
+"KC doesn't make pictures like that. Ask for something else.":"KC ایسی تصویریں نہیں بناتا۔ کچھ اور مانگیں۔"
 };
 if(window.kcI18n)kcI18n.ready("ur");

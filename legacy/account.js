@@ -1232,10 +1232,14 @@ Date: ${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}`;
       bd.innerHTML = `<p>${esc(e.message)}</p>`;
       return;
     }
-    const cash = (a, c) => money(a / 100, c), day = (t) => new Date(t).toLocaleDateString();
-    bd.innerHTML = `<div class="row"><button class="btn ghost" data-ptab="pending">${tr("Payments")}</button></div><p style="color:var(--muted);font-size:14px;max-width:620px">${tr("The law gives you 14 days to send the money back, the same way it was paid. Do it at Stripe or in Revolut, then tap Done here.")}</p>` + (j.rows.length ? j.rows.map((r) => `<div class="kc-pay" style="border:1px solid var(--line,#3333);border-radius:12px;padding:12px 14px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:18px">${r.back != null ? esc(cash(r.back, r.currency)) : tr("Check by hand")}</b><span style="color:var(--muted);font-size:14px">${esc(day(r.at))}</span></div>
+    const draw = () => {
+      const cash = (a, c) => money(a / 100, c), day = (t) => new Date(t).toLocaleDateString();
+      bd.innerHTML = `<div class="row"><button class="btn ghost" data-ptab="pending">${tr("Payments")}</button></div><p style="color:var(--muted);font-size:14px;max-width:620px">${tr("The law gives you 14 days to send the money back, the same way it was paid. Do it at Stripe or in Revolut, then tap Done here.")}</p>` + (j.rows.length ? j.rows.map((r) => `<div class="kc-pay" style="border:1px solid var(--line,#3333);border-radius:12px;padding:12px 14px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:18px">${r.back != null ? esc(cash(r.back, r.currency)) : tr("Check by hand")}</b><span style="color:var(--muted);font-size:14px">${esc(day(r.at))}</span></div>
       <div data-noi18n style="margin-top:2px;word-break:break-word">${esc(r.name)}, ${esc(r.email)}</div><div data-noi18n style="color:var(--muted);font-size:14px;margin-top:2px">${esc(r.id)} \xB7 ${esc(r.said)}</div>${r.known ? "" : `<div style="color:#e5a33a;font-size:14px;margin-top:4px">${tr("This person was not signed in. Compare the email with your payments first.")}</div>`}
-      <div style="font-size:14px;margin-top:6px">${r.status === "done" ? tr("Done on {1}", esc(day(r.done_at))) : tr("Answer before {1}", esc(day(r.at + 14 * 864e5)))}</div>${r.status === "done" ? "" : `<div class="row" style="margin-top:10px"><button class="btn" data-back="${esc(r.id)}">${tr("Done")}</button></div>`}</div>`).join("") : `<p>${tr("Nobody has asked for money back.")}</p>`);
+      <div style="font-size:14px;margin-top:6px">${r.status === "done" ? tr("Done on {1}", esc(day(r.done_at))) : tr("Answer before {1}", esc(day(r.at + 14 * 864e5)))}</div>${r.status === "done" ? "" : `<div class="row" style="margin-top:10px"><button class="btn" data-back="${esc(r.id)}">${tr("Done")}</button></div>`}</div>`).join("") : `<p>${tr("Nobody has asked for money back.")}</p>`) + MORE(j);
+      moreRows(bd, j, "rows", () => call("withdrawals", { session: A.session, offset: j.rows.length }), draw);
+    };
+    draw();
     bd.onclick = (e) => {
       const t = e.target.closest("[data-ptab]");
       if (t) return openPayments("pending");

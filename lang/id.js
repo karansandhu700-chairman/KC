@@ -1729,6 +1729,10 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Your own computer or server":"Komputer atau server milikmu",
 "KC 1 Mini (on this phone)":"KC 1 Mini (di ponsel ini)",
 "KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"Model milik KC. Berjalan di ponsel ini, bisa offline, tidak mengirim apa pun. Unduh sekali di AI lokal.",
-"Find a provider (e.g. Ollama, OpenCode)":"Cari penyedia (mis. Ollama, OpenCode)"
+"Find a provider (e.g. Ollama, OpenCode)":"Cari penyedia (mis. Ollama, OpenCode)",
+"Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.":"Pesan, suara, dan gambarmu dikirim ke server KC dan ke layanan AI yang kuncinya kamu tambahkan sendiri, tidak pernah ke layanan gratis lain. KC mencari di web hanya saat kamu mengetuk Cari. Saat KC sibuk, kamu menunggu.",
+"You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.":"Jatah AI KC hari ini sudah habis. Teks dan jawaban panjang memakai lebih banyak daripada yang pendek. Tersedia lagi pada tengah malam UTC.",
+"Too many messages came from this connection today. Sign in first, or write to the address on KC's Support page.":"Terlalu banyak pesan dari koneksi ini hari ini. Masuk dulu, atau tulis ke alamat di halaman Bantuan KC.",
+"KC doesn't make pictures like that. Ask for something else.":"KC tidak membuat gambar seperti itu. Minta yang lain."
 };
 if(window.kcI18n)kcI18n.ready("id");

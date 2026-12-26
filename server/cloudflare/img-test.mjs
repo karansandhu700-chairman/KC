@@ -10,6 +10,7 @@ const ok=(c,l)=>{console.log((c?'PASS ':'FAIL ')+l); if(!c) process.exitCode=1;}
 let g=await (await W.fetch(new Request('https://w/',{method:'GET'}),env)).json(); ok(g.images===true,'GET says photos are on');
 let r=await call({prompt:'barbershop interior, warm light'}); ok(r.ok&&r.image==='data:image/jpeg;base64,QUJD'&&runs[0][0]==='@cf/black-forest-labs/flux-1-schnell'&&runs[0][1].prompt.startsWith('barbershop'),'makes a photo');
 r=await call({prompt:'x'}); ok(!r.ok&&r.s===400,'refuses an empty description');
+{ const n=runs.length; r=await call({prompt:'a naked woman'},O,'4.4.4.4'); ok(!r.ok&&r.refused&&runs.length===n&&!db.prepare("SELECT 1 FROM ai_usage WHERE email='anon:4.4.4.4' AND requests>0").get(),'a harmful request is refused before the AI is asked, and not counted'); }
 r=await call({prompt:'a cafe'},'https://evil.example'); ok(!r.ok&&r.s===403,'other websites refused');
 for(let i=0;i<3;i++) await call({prompt:'cafe '+i}); r=await call({prompt:'one more'}); ok(!r.ok&&r.s===429,'anonymous daily cap of 4');
 r=await call({prompt:'other person'},O,'5.6.7.8'); ok(r.ok,'cap is per person');

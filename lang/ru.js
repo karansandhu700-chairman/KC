@@ -1729,6 +1729,10 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Your own computer or server":"Ваш компьютер или сервер",
 "KC 1 Mini (on this phone)":"KC 1 Mini (на этом телефоне)",
 "KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"Собственная модель KC. Работает на этом телефоне без интернета и ничего не отправляет. Скачайте один раз в разделе «Локальный ИИ».",
-"Find a provider (e.g. Ollama, OpenCode)":"Найти провайдера (например, Ollama, OpenCode)"
+"Find a provider (e.g. Ollama, OpenCode)":"Найти провайдера (например, Ollama, OpenCode)",
+"Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.":"Ваши сообщения, голос и изображения отправляются на сервер KC и в сервисы ИИ, для которых вы добавили свой ключ, и никогда в другие бесплатные. KC ищет в интернете, только когда вы нажимаете «Поиск». Если KC занят, вы ждёте.",
+"You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.":"Вы израсходовали ИИ KC на сегодня. Длинные тексты и длинные ответы расходуют больше, чем короткие. Он вернётся в полночь по UTC.",
+"Too many messages came from this connection today. Sign in first, or write to the address on KC's Support page.":"Сегодня с этого подключения пришло слишком много сообщений. Сначала войдите или напишите на адрес на странице поддержки KC.",
+"KC doesn't make pictures like that. Ask for something else.":"KC не делает такие изображения. Попросите что-нибудь другое."
 };
 if(window.kcI18n)kcI18n.ready("ru");

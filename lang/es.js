@@ -1786,6 +1786,10 @@ window.kcLang=window.kcLang||{};kcLang.es={
 "Your own computer or server":"Tu propio ordenador o servidor",
 "KC 1 Mini (on this phone)":"KC 1 Mini (en este teléfono)",
 "KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"El modelo propio de KC. Funciona en este teléfono, sin conexión, y no envía nada. Descárgalo una vez en IA local.",
-"Find a provider (e.g. Ollama, OpenCode)":"Buscar un proveedor (p. ej. Ollama, OpenCode)"
+"Find a provider (e.g. Ollama, OpenCode)":"Buscar un proveedor (p. ej. Ollama, OpenCode)",
+"Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.":"Tus mensajes, tu voz y tus imágenes van al servidor de KC y a los servicios de IA en los que añadiste tu propia clave, nunca a otros gratuitos. KC solo busca en la web cuando tocas Buscar. Si KC está ocupado, esperas.",
+"You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.":"Has usado la IA de KC de hoy. Los textos y las respuestas largas gastan más que los cortos. Vuelve a medianoche UTC.",
+"Too many messages came from this connection today. Sign in first, or write to the address on KC's Support page.":"Hoy llegaron demasiados mensajes desde esta conexión. Inicia sesión primero o escribe a la dirección de la página de soporte de KC.",
+"KC doesn't make pictures like that. Ask for something else.":"KC no hace imágenes así. Pide otra cosa."
 };
 if(window.kcI18n)kcI18n.ready("es");

@@ -1,5 +1,5 @@
 {
-  "updated": "25 December 2026",
+  "updated": "26 December 2026",
   "operator": "Karandeep Singh Sandhu",
   "contact": "karansandhu700@gmail.com",
   "privacy": {
@@ -16,11 +16,11 @@
       ],
       [
         "How answers are made",
-        "To answer you, the text of your message, and any photo or file you attach, is sent to the AI model that writes the answer. That is KC's own server (which uses Cloudflare Workers AI) or one of the AI providers KC uses, such as Groq, OpenRouter, Google Gemini, OVHcloud, Mistral, Pollinations and LLM7, or a provider you add with your own key. Puter is used only if you choose to sign in to Puter. Each provider handles that data under its own privacy policy. In the Private profile and local-only mode your messages stay on your device. The phone app asks for your permission before the first message is sent. You can take it back any time in Settings, under AI permission."
+        "To answer you, the text of your message, and any photo or file you attach, is sent to the AI model that writes the answer. That is KC's own server (which uses Cloudflare Workers AI) or one of the AI providers KC uses, such as Groq, OpenRouter, Google Gemini, OVHcloud, Mistral, Pollinations and LLM7, or a provider you add with your own key. Puter is used only if you choose to sign in to Puter. Each provider handles that data under its own privacy policy. In the Private profile and local-only mode your messages stay on your device. With \"Only KC's own AI\" switched on (Settings, Security), they go only to KC's server and to providers you added with your own key. The phone app asks for your permission before the first message is sent. You can take it back any time in Settings, under AI permission."
       ],
       [
         "Your voice",
-        "When you talk to KC, dictate or record a voice note, the recording is sent to KC's own server, which uses Cloudflare Workers AI to turn it into words. KC does not keep the recording or the words on its server; it only counts the seconds, for the daily free minutes. If you added your own key for a provider that can hear, such as Groq, the recording goes to that provider instead. The microphone is on only while you are recording or talking. In the Private profile recordings are not sent anywhere. Answers are read aloud by your phone's or browser's own voice."
+        "When you dictate or talk to KC in a browser that has its own speech recognition (for example Chrome, Edge or Safari), that browser's maker (Google, Microsoft or Apple) turns your voice into words under its own privacy policy, and KC gets only the words. In other browsers, for voice notes, and always when \"Only KC's own AI\" is switched on, the recording is sent to KC's own server, which uses Cloudflare Workers AI to turn it into words. KC does not keep the recording or the words on its server; it only counts the seconds, for the daily free minutes. If you added your own key for a provider that can hear, such as Groq, the recording goes to that provider instead. The microphone is on only while you are recording or talking. In the Private profile and local-only mode KC does not listen. Answers are read aloud by your phone's or browser's own voice; some of those voices are an online service of its maker. In the Private profile and with \"Only KC's own AI\" on, KC uses only voices that work on your device."
       ],
       [
         "Turning your photo into a picture",
@@ -28,7 +28,7 @@
       ],
       [
         "Web search",
-        "When KC searches the web for you, only the search words are sent, to Groq's browser search or to free sources: GDELT (news), Wikipedia and Open-Meteo (weather)."
+        "When KC searches the web for you, the search words go to free sources: GDELT (news), Wikipedia and Open-Meteo (weather). KC does this when you tap Search, and by itself when a question needs facts of today. If you added your own Groq key, Groq does the search and gets the chat, as with any other AI provider. With \"Only KC's own AI\" switched on, KC searches only when you tap Search; in the Private profile and local-only mode it never does."
       ],
       [
         "KC agent",
@@ -36,15 +36,15 @@
       ],
       [
         "Photos in the phone app",
-        "When you take or pick a photo in the KC phone app while signed in, a copy is stored in KC's photo storage, linked to your account, so it can be shown in your chat. It is deleted when you delete your account."
+        "Photos you take or pick in the KC phone app stay on your phone and are sent to the AI together with your message. KC's server keeps no copy."
       ],
       [
         "Notifications",
-        "If you turn on notifications, KC stores the address your phone or browser gives for them with your account, so it can tell you that a job is ready or send you messages about KC. A notice to a browser travels through its maker (Google, Apple, Mozilla or Microsoft) and is empty: the words are added on your device. Turn them off in your phone's Settings at any time."
+        "If you turn on notifications, KC stores the address your phone or browser gives for them with your account, so it can tell you that a job is ready or send you messages about KC. A notice to a browser travels through its maker (Google, Apple, Mozilla or Microsoft) and is empty: the words are added on your device. A notice to the phone app travels through Expo and then Google or Apple. It says that a job is ready, never what the job was, or it holds a message about KC. When you change your password or delete your account, KC forgets these addresses. Turn notifications off in your phone's Settings at any time."
       ],
       [
         "Usage limits",
-        "KC counts how many AI answers each account (or, when not signed in, each internet address) uses per day, to keep the free allowance fair. It does not store what you asked. Counts by internet address are deleted after 2 days, counts by account after 35 days."
+        "KC counts how many AI answers each account (or, when not signed in, each internet address) uses per day, to keep the free allowance fair. It does not store what you asked. Counts by internet address are deleted after 2 days, counts by account after 35 days. To stop floods of sign-in tries and messages, KC also counts requests for each internet address and deletes those counts after a few hours, at the latest after two days. So that a double tap never pays or signs up twice, KC keeps its answer to such a request for about a day, locked."
       ],
       [
         "Two-step sign-in",
@@ -64,7 +64,7 @@
       ],
       [
         "Error reports",
-        "When something breaks, KC sends a technical report so it can be fixed: the error text, the screen, the app version, the device or browser type, and the last few app steps. Reports do not include your chats."
+        "When something breaks, KC sends a technical report so it can be fixed: the error text, the screen, the app version, the device or browser type, and which buttons were tapped last, by their names in the code, not by the words on them. Reports do not include your chats or their titles."
       ],
       [
         "Reporting an answer",
@@ -92,7 +92,7 @@
       ],
       [
         "Keeping and deleting",
-        "Your account data is kept while you have an account. Delete it any time: open the menu, then Account, then Delete my account. This removes your account, synced data, licences and stored photos from KC's server, and cancels a card subscription. Records of payments you made are kept as long as tax and accounting rules require. A subscription bought through Apple or Google must be cancelled in your phone's subscription settings. Chats on your device are removed when you delete the app or clear its data. If you can't open the app, see the page \"Delete your KC account\" or write to the contact below."
+        "Your account data is kept while you have an account. Delete it any time: open the menu, then Account, then Delete my account. This removes your account, synced data, jobs, licences and notification addresses from KC's server, and cancels a card subscription. The locked answers and counts described above disappear by themselves within two days. Records of payments you made are kept as long as tax and accounting rules require. A subscription bought through Apple or Google must be cancelled in your phone's subscription settings. Chats on your device are removed when you delete the app or clear its data. If you can't open the app, see the page \"Delete your KC account\" or write to the contact below."
       ],
       [
         "Children",
@@ -114,7 +114,7 @@
     "sections": [
       [
         "The service",
-        "KC is an AI assistant for chatting, writing, building websites and making images and files. You are chatting with a computer program, not a person. Answers come from AI models and can be wrong. Pictures KC makes carry a hidden note that says an AI made them; please leave it in. Check anything important, and do not rely on KC for medical, legal or financial decisions."
+        "KC is an AI assistant for chatting, writing, building websites and making images and files. You are chatting with a computer program, not a person. Answers come from AI models and can be wrong. Pictures KC makes and saves carry a hidden note that says an AI made them; please leave it in. Check anything important, and do not rely on KC for medical, legal or financial decisions."
       ],
       [
         "Your account",
@@ -138,7 +138,7 @@
       ],
       [
         "Changing your mind: 14 days",
-        "If you bought Pro on the website, you can withdraw within 14 days after you paid, without saying why. Open KC, then Plans, then Withdraw from a purchase (or add #withdraw to KC's address), fill in your name and email and press Confirm withdrawal. You get a receipt with the date and time that you can save. You can also write to the contact below. Because you ask for Pro to start at once, KC gives back what you paid minus the days already used, within 14 days, the same way you paid. A card subscription ends at the same moment."
+        "If you bought Pro on the website, you can withdraw within 14 days after you paid, without saying why. Open KC, then Plans, then Withdraw from a purchase (or add #withdraw to KC's address), fill in your name and email and press Confirm withdrawal. You get a receipt with the date and time that you can save. You can also write to the contact below. KC gives your money back within 14 days, the same way you paid: everything, or, if you ticked before paying that Pro should start at once, what you paid minus the days already used. If you are signed in, a card subscription ends at the same moment; if not, as soon as KC has found your payment. When the money has been sent back, Pro ends."
       ],
       [
         "If something does not work",

@@ -189,7 +189,7 @@
     if (!("Notification" in window)) return false; if (Notification.permission === "default") await Notification.requestPermission(); if (Notification.permission !== "granted") return false;
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
     const reg = await navigator.serviceWorker.ready, key = Uint8Array.from(atob((await tell("pushKey")).key.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)), sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    await (await caches.open("kc-words")).put(new URL("kc-push-words", location.href), new Response(JSON.stringify({ title: "KC", body: T("Your job is ready. Tap to read it.") }))); await tell("pushRegister", { token: sub.endpoint, platform: "web" }); return true;
+    await (await caches.open("kc-words")).put(new URL("kc-push-words", location.href), new Response(JSON.stringify({ title: "KC", body: T("Your job is ready. Tap to read it.") }))); await tell("pushRegister", { token: sub.endpoint, platform: "web" }); try { localStorage.setItem("kc-rung", session().slice(-12)); } catch (_) { /* asked again next time */ } return true;
   }
   async function saveRepeat() {
     const goal = $("#kagGoal", page).value.trim(), err = $("#kagErr", page); if (!goal) { err.textContent = T("Write what KC should do."); return; }
@@ -228,6 +228,8 @@
   /* what the server did while KC was closed becomes a chat here */
   async function inbox() {
     if (!session() || !server()) return 0; const mine = autos().filter(t => t.away); if (!mine.length && !(S.dropAway || []).length) return 0;
+    /* a new sign-in: the server forgot this device's address for notices when the old one ended */
+    if (mine.length && "Notification" in window && Notification.permission === "granted" && localStorage.getItem("kc-rung") !== session().slice(-12)) ring().catch(() => {});
     for (const id of S.dropAway || []) try { await tell("agentDrop", { id }); S.dropAway = S.dropAway.filter(x => x !== id); } catch (_) { break; }
     const r = await tell("agentInbox", { since: S.agentSeen || 0 }); let n = 0;
     for (const o of r.done || []) { S.agentSeen = Math.max(S.agentSeen || 0, o.at); const t = mine.find(x => x.id === o.job); if (!t) continue; t.last = o.at; t.lastOk = !!o.ok; t.lastErr = o.ok ? "" : o.text; if (!o.ok) continue;

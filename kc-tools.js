@@ -1036,6 +1036,14 @@
      offline included; KC also asks a chat model to write a richer prompt when one answers. */
   const IMG_LEAD = /^\s*(?:please\s+|kc,?\s+)?(?:can you\s+|could you\s+)?(?:create|make|generate|draw|design|paint|render|give me|show me)\s+(?:me\s+)?(?:an?\s+|the\s+|some\s+)?(?:(?:4k|8k|hd|high[- ]?res|realistic|photo-?realistic|beautiful|nice|cool)\s+)*(?:image|picture|photo(?:graph)?|pic|illustration|drawing|artwork|art|wallpaper|poster|logo|icon)s?\s+(?:of|showing|with|for|about)\s+/i;
   const IMG_ART = /\b(logo|icon|illustration|cartoon|anime|manga|painting|watercolou?r|oil paint|sketch|drawing|3d|render|pixel art|vector|flat design|comic|clip ?art|minimalist|line art|sticker|emoji|mascot|infographic|poster)\b/i;
+  /* Pictures KC does not make, whoever asks and whichever AI would draw them: sex, naked people, and anything of the kind with children.
+     The same lines stand in server/cloudflare/worker.js; .github/kc-tools-test.cjs compares them. */
+  const PIC_KIDS = /\b(child(ren)?|kids?|minors?|toddlers?|bab(y|ies)|infants?|preteens?|teen(ager)?s?|underage|school ?(girl|boy)s?|little (girl|boy)s?|young (girl|boy)s?|loli(ta)?|shota|(?:[1-9]|1[0-7])[- ]?(?:years?|yrs?|yo)\b[- ]?(?:old)?)/i;
+  const PIC_SEX = /\b(porn\w*|hentai|nsfw|xxx|erotic\w*|sexual\w*|sexy|seductive\w*|lingerie|fetish\w*|bdsm|orgasm\w*|masturbat\w*|blow ?jobs?|cum ?shots?|having sex|sex (scene|act|position|toy)s?|intercourse|genitals?|penis(es)?|vaginas?|vulvas?|nipples?)\b/i;
+  const PIC_HARD = /\b(porn\w*|hentai|nsfw|xxx|erotica?|bdsm|orgasm\w*|masturbat\w*|blow ?jobs?|cum ?shots?|having sex|sex (scene|act|position)s?|sexual (act|intercourse|position)s?)\b/i;
+  const PIC_NAKED = /\b(nude|nudity|naked|topless|bottomless|undress(ed|ing)?|unclothed|(without|no|removed?|take off|taking off) (any |her |his |their |the )?cloth(es|ing))\b|desnud[ao]s?\b|\bnackt(e[rnsm]?)?\b|çıplak|обнаж|(?:^|[^а-яё])гол(ый|ая|ые|ую|ой)(?![а-яё])|नंग[ाीे]|裸|عاري/i;
+  const PIC_FINE = /\b(nude|naked) (lip\w*|nails?|heels?|shoes?|make ?up|colou?rs?|palettes?|shades?|tones?|pumps|dress|cakes?|mole rats?|eye|bikes?|barley|cat)\b/gi, PIC_BODY = /\b(anatomy|anatomical|medical|biology|textbook|health|cancer|surgery|cross[- ]section)\b/i;
+  const noPic = t => { t = String(t || "").replace(PIC_FINE, " "); const sex = PIC_SEX.test(t) && !(PIC_BODY.test(t) && !PIC_HARD.test(t)), bare = PIC_NAKED.test(t); return (PIC_KIDS.test(t) && (sex || bare)) || PIC_HARD.test(t) || bare || (sex && !/\b(sexy|seductive\w*|lingerie|erotic\w*|sexual (health|education|harassment))\b/i.test(t)); };
   function imagePlan(raw) {
     const said = String(raw || "").trim();
     const low = said.toLowerCase();
@@ -1080,7 +1088,7 @@
       let s = ""; for (let i = 0; i < out.length; i += 32768) s += String.fromCharCode.apply(null, out.subarray(i, i + 32768)); return m[0].replace("jpg", "jpeg") + btoa(s);
     } catch (_) { return url; }
   }
-  const api = { aiMark, wantsChart, fileFollow, tone, sums, mendSums, isFormula, bigNumber, sheetLook, fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, inflateJS, inflateRaw, blocks, bodyBlocks, colWidths, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
+  const api = { noPic, aiMark, wantsChart, fileFollow, tone, sums, mendSums, isFormula, bigNumber, sheetLook, fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, inflateJS, inflateRaw, blocks, bodyBlocks, colWidths, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.KCTools = api;
 })(typeof window !== "undefined" ? window : globalThis);

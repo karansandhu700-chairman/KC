@@ -79,7 +79,7 @@ jobs:
       - name: Paying, withdrawing with a receipt, messages left, Money back
         run: node .github/buyer-check.cjs
       - name: Chats from ChatGPT and Claude come in on the device
-        run: node .github/import-check.cjs && node .github/import-safe-check.cjs
+        run: node .github/import-check.cjs && node .github/import-safe-check.cjs && node .github/backup-check.cjs
       - name: Pictures made by KC say so inside the file
         run: node .github/mark-check.cjs
       - name: Only KC's own AI, nobody else gets the words

@@ -469,6 +469,10 @@
     const reg = await navigator.serviceWorker.ready, key = Uint8Array.from(atob((await tell("pushKey")).key.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)), sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
     await (await caches.open("kc-words")).put(new URL("kc-push-words", location.href), new Response(JSON.stringify({ title: "KC", body: T("Your job is ready. Tap to read it.") })));
     await tell("pushRegister", { token: sub.endpoint, platform: "web" });
+    try {
+      localStorage.setItem("kc-rung", session().slice(-12));
+    } catch (_) {
+    }
     return true;
   }
   async function saveRepeat() {
@@ -598,6 +602,8 @@
     if (!session() || !server()) return 0;
     const mine = autos().filter((t) => t.away);
     if (!mine.length && !(S.dropAway || []).length) return 0;
+    if (mine.length && "Notification" in window && Notification.permission === "granted" && localStorage.getItem("kc-rung") !== session().slice(-12)) ring().catch(() => {
+    });
     for (const id of S.dropAway || []) try {
       await tell("agentDrop", { id });
       S.dropAway = S.dropAway.filter((x) => x !== id);

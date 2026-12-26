@@ -5,7 +5,7 @@
 <script src="phone-model.js?v=3"></script>
 <script src="i18n.js?v=48"></script>
 <script src="kc-config.js?v=4"></script>
-<script src="kc-errors.js?v=1" data-build="95"></script>
+<script src="kc-errors.js?v=2" data-build="95"></script>
 <script src="kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -1104,7 +1104,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <div class="hint" style="margin-bottom:12px">The PIN and Face ID are checked on this phone only. Nothing is sent anywhere.</div>
     <div class="sec">Who may answer</div>
     <div class="sgrp"><label class="srow"><span>Only KC's own AI</span><input type="checkbox" id="ownOnly"></label></div>
-    <div class="hint" style="margin-bottom:12px">Your messages go to KC's server and to AI services where you added your own key, never to other free ones. When KC is busy, you wait.</div>
+    <div class="hint" style="margin-bottom:12px">Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.</div>
     </div>
     <div class="spage" data-page="storage">
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1425,6 +1425,10 @@ const idb = {
   set(k,v){ return new Promise((res,rej)=>{ const t=this.db.transaction("kv","readwrite"); t.objectStore("kv").put(v,k); t.oncomplete=res; t.onerror=()=>rej(t.error); }); },
 };
 let saveT=null, useIDB=false;
+/* The two switches that keep words on this device or with KC are also written apart, so a second open tab knows at once and an older copy of the settings never wins. */
+function kcKeep(){ try{ localStorage.setItem("kc-keep",JSON.stringify({own:!!S.ownOnly,priv:S.platinum?.profile==="private"})); }catch(_){} }
+function kcKept(){ let k=null; try{ k=JSON.parse(localStorage.getItem("kc-keep")||"null"); }catch(_){} if(!k) return; S.ownOnly=!!k.own; const p=S.platinum||(S.platinum={profile:"balanced"}); if(k.priv) p.profile="private"; else if(p.profile==="private") p.profile="balanced"; const x=document.getElementById("ownOnly"); if(x) x.checked=S.ownOnly; }
+addEventListener("storage",e=>{ if(e.key!=="kc-keep") return; kcKept(); try{ renderMode(); }catch(_){} });
 function save(){ clearTimeout(saveT); saveT=setTimeout(flush,250); }
 /* ---------- one tab at a time ----------
    KC keeps everything on this device and writes it as one piece. With two tabs open the last one to save used to win: a new chat could disappear,
@@ -1486,7 +1490,7 @@ async function load(){
   let saved=null;
   try{ await idb.open(); useIDB=true; saved=await idb.get("state"); }catch{ useIDB=false; }
   if(!saved){ try{ saved=JSON.parse(localStorage.getItem(LSKEY)||"null"); }catch{} } // migrate v1
-  S = Object.assign(blank(), saved||{});
+  S = Object.assign(blank(), saved||{}); kcKept();
   window.KC_BATTERY=!!S.battery;
   S.relay = Object.assign({url:"",token:""}, S.relay||{});
   S.platinum = Object.assign({profile:"balanced"}, S.platinum||{});
@@ -1574,6 +1578,8 @@ function defaultChain(){
 /* ============ Helpers ============ */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* A page with a picture address of a free picture service sends the words in that address there as soon as it is shown */
+const noFree = html => S.ownOnly||S.platinum?.profile==="private" ? String(html).replace(/https?:\/\/(?:image|gen)\.pollinations\.ai\/[^"'\s)<>]*/gi,"") : html;
 /* The address of a picture or a film in a message, ready for an attribute: nothing else than a picture's own data, a file of this page or the web. */
 const picSrc = u => { u=String(u||""); return /^(data:(image|video)\/[\w.+-]+[;,]|blob:|https?:\/\/)/i.test(u)||/^[\w-][\w./-]*$/.test(u) ? esc(u) : ""; };
 /* Chats from a file, a pasted backup or KC's old address are somebody else's words until they are rebuilt here: known fields only, each with its own
@@ -2021,7 +2027,9 @@ function imgDims(src){ return new Promise(res=>{ const i=new Image(); i.onload=(
 async function generateImage(said, signal){
   const trail=[], t0=performance.now();
   const plan=window.KCTools?.imagePlan ? KCTools.imagePlan(said) : {prompt:said,shape:"square",hi:false,asked8k:false};
+  const no=()=>Object.assign(new Error((window.kcI18n&&kcI18n.t||(x=>x))("KC doesn't make pictures like that. Ask for something else.")),{trail}); if(window.KCTools?.noPic?.(said)) throw no();
   const prompt=await imagePrompt(said, plan, signal);
+  if(window.KCTools?.noPic?.(prompt)) throw no(); /* said in another language: seen once it is English */
   if(signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true,trail});
   const sq=plan.shape==="square", tall=plan.shape==="portrait";
   const one=async(r,m)=>{
@@ -2037,7 +2045,7 @@ async function generateImage(said, signal){
       out="data:"+(d.mimeType||d.mime_type||"image/png")+";base64,"+d.data;
     } else if(r.kind==="pollinations"){
       const [w,h]=sq?[1024,1024]:tall?[768,1344]:[1344,768];
-      const resp=await fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt.slice(0,1200))}?width=${w}&height=${h}&nologo=true&seed=${Date.now()%100000}&model=${m}`,{signal});
+      const resp=await fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt.slice(0,1200))}?width=${w}&height=${h}&nologo=true&safe=true&seed=${Date.now()%100000}&model=${m}`,{signal});
       if(!resp.ok) throw new Error(`${resp.status} pollinations`);
       const blob=await resp.blob(); if(!/^image\//.test(blob.type)) throw new Error("no image returned");
       out=await new Promise((res,rej)=>{ const rd=new FileReader(); rd.onload=()=>res(rd.result); rd.onerror=rej; rd.readAsDataURL(blob); });
@@ -2739,6 +2747,8 @@ const canRecord=!!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder)
 let srBad=false, vCtx=null, dict=null;
 if(!canRecord && !SR) $("#micBtn").classList.add("hidden");
 const voicePrivate=()=>!!(window.KeyChatLocalOnly?.enabled||S.platinum?.profile==="private");
+/* The browser's speech recognition is a service of its maker (Google, Microsoft, Apple): not in the Private profile, and not with "Only KC's own AI" */
+const srOn=()=>!!SR&&!srBad&&!S.ownOnly&&!voicePrivate();
 const micBlocked=()=>toast(T3("The microphone is blocked. Allow it for KC in your browser or phone settings, then try again."));
 const T3=(t,...v)=>window.kcI18n?kcI18n.t(t,...v):t.replace(/\{(\d)\}/g,(m,n)=>v[n-1]??m);
 /* Called inside a tap: phones only allow sound measuring and reading aloud that starts from a tap. */
@@ -2787,9 +2797,9 @@ async function recordVoice(o){
 /* Dictation into any text box: tap, speak, tap again. */
 async function dictate(btn,ta,done){
   if(dict){ dict.stop(); return; } voiceWake();
-  if(voicePrivate()&&!(SR&&!srBad)){ toast(T3("Private mode is on, so your voice never leaves this phone. Turn it off in Settings to use voice.")); return; }
+  if(voicePrivate()){ toast(T3("Private mode is on, so your voice never leaves this phone. Turn it off in Settings to use voice.")); return; }
   const start=ta.value, off=()=>{ dict=null; btn.classList.remove("listening"); }, put=t=>{ ta.value=(start?start.replace(/\s+$/,"")+" ":"")+t; done(); };
-  if(SR&&!srBad){ const s=new SR(); let heard=false, bad=false; s.interimResults=true; s.lang=(window.kcI18n?.speechLang()||navigator.language||"en-US"); dict=s; btn.classList.add("listening");
+  if(srOn()){ const s=new SR(); let heard=false, bad=false; s.interimResults=true; s.lang=(window.kcI18n?.speechLang()||navigator.language||"en-US"); dict=s; btn.classList.add("listening");
     s.onresult=e=>{ heard=true; put([...e.results].map(r=>r[0].transcript).join("")); };
     s.onerror=e=>{ if(heard||/aborted|no-speech/.test(e.error)) return; bad=true; };
     s.onend=()=>{ off(); if(bad&&canRecord){ srBad=true; dictate(btn,ta,done); } else if(bad) micBlocked(); };
@@ -2822,7 +2832,8 @@ function say(text, onDone, opt){
   ss.resume();
   const u=new SpeechSynthesisUtterance(text);
   /* The chosen voice, unless the text is in another language: then a voice for that language. */
-  const want=window.kcI18n?.textLang(text)||"", two=l=>l.replace("_","-").split("-")[0].toLowerCase(), base=two(want), vs=ss.getVoices();
+  const want=window.kcI18n?.textLang(text)||"", two=l=>l.replace("_","-").split("-")[0].toLowerCase(), base=two(want), quiet=S.ownOnly||voicePrivate(), vs=ss.getVoices().filter(v=>!quiet||v.localService!==false); /* some voices are an online service: not when words must stay here */
+  if(quiet&&!vs.length&&ss.getVoices().length){ toast("Read aloud isn't available here"); return false; }
   let v=vs.find(v=>v.name===S.voice);
   if(base&&(!v||two(v.lang)!==base)){ const m=vs.find(x=>x.lang.replace("_","-").toLowerCase()===want.toLowerCase())||vs.find(x=>two(x.lang)===base); if(m) v=m; u.lang=want; }
   if(opt&&opt.other){ const l=two((v&&v.lang)||want||document.documentElement.lang||"en"), same=vs.filter(x=>two(x.lang)===l&&x!==v&&!(v&&x.name===v.name)&&!JOKE.test(x.name)), w=same.find(x=>v&&x.lang===v.lang)||same[0]; if(w&&v){ v=w; u.lang=w.lang; } else u.pitch=.7; }
@@ -2851,7 +2862,7 @@ function setArtTab(t){ const pv=t==="preview"; $("#artFrame").style.display=pv?"
 function openArtifact(i,k){ const a=artifactsOf(curChat()?.msgs[i]?.content)[k]; if(!a){ toast("Couldn't open that page"); return; }
   artCur=a; $("#artTitle").textContent=a.title;
   const csp="<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' data:; img-src data: blob:; font-src data:; media-src data: blob:\">";
-  $("#artFrame").srcdoc=csp+a.code; $("#artCode").textContent=a.code; setArtTab("preview"); openSheet("#artSheet"); }
+  $("#artFrame").srcdoc=csp+noFree(a.code); $("#artCode").textContent=a.code; setArtTab("preview"); openSheet("#artSheet"); }
 $("#artBack").onclick=()=>$("#artSheet").classList.remove("show");
 $("#artSeg").onclick=e=>{ const b=e.target.closest("[data-artab]"); if(b) setArtTab(b.dataset.artab); };
 $("#artCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(artCur?.code||""); toast("Code copied"); }catch{ toast("Couldn't copy"); } };
@@ -2968,7 +2979,7 @@ const SPEED_HINT={instant:"Quickest, with short replies.",balanced:"Good answers
 const PLATINUM_PROFILES={fast:{speed:"instant",label:"Fast"},balanced:{speed:"balanced",label:"Balanced"},expert:{speed:"deep",label:"Expert"},private:{speed:"balanced",label:"Private"}};
 function setPlatinumProfile(profile){
   const p=PLATINUM_PROFILES[profile]||PLATINUM_PROFILES.balanced;
-  S.platinum=Object.assign({},S.platinum||{}, {profile}); S.speed=p.speed; save(); renderRouting(); renderMode(); renderPlatinum();
+  S.platinum=Object.assign({},S.platinum||{}, {profile}); S.speed=p.speed; kcKeep(); save(); renderRouting(); renderMode(); renderPlatinum();
   toast("Platinum profile: "+p.label);
 }
 function renderPlatinum(){
@@ -3192,7 +3203,7 @@ document.addEventListener("click",async e=>{
     const branch={id:crypto.randomUUID(),title:(c.title||"Chat")+" (branch)",msgs:c.msgs.slice(0,i),updated:Date.now(),project:c.project||""};
     S.chats.unshift(branch); S.cur=branch.id; save(); renderAll(); input.focus(); toast("Chat copied. The first one is kept."); return; }
   const cb=t.closest(".cp"); if(cb){ try{ await navigator.clipboard.writeText(cb.closest("pre").querySelector("code").innerText); cb.textContent="Copied"; setTimeout(()=>cb.textContent="Copy",1500);}catch{ toast("Couldn't copy"); } return; }
-  const pv=t.closest(".pv"); if(pv){ $("#previewFrame").srcdoc=pv.closest("pre").querySelector("code").innerText; openSheet("#preview"); return; }
+  const pv=t.closest(".pv"); if(pv){ $("#previewFrame").srcdoc=noFree(pv.closest("pre").querySelector("code").innerText); openSheet("#preview"); return; }
   const idl=t.closest("[data-imgdl]"); if(idl){ const m=curChat()?.msgs[+idl.dataset.imgdl]; if(m?.image){ fetch(m.image).then(r=>r.blob()).then(async b=>saveBlob(new Uint8Array(await b.arrayBuffer()),"kc-image-"+Date.now()+(/png/.test(b.type)?".png":".jpg"),b.type||"image/jpeg")).catch(e=>toast("Couldn't save: {1}",e.message)); } return; }
   const dlBtn=t.closest("[data-dl]");
   if(dlBtn){ const m=curChat()?.msgs[+dlBtn.dataset.dl]; if(!m?.file||!m.file.b64&&!m.file.text) return;
@@ -3440,7 +3451,7 @@ async function aiPhotos(a,ideas,onStep){
       const p=nextPhoto(a.files); a.files[p]=KCTools.aiMark(await shrinkDataUrl(j.image,1600,.82)); paths.push(p);
     }catch(e){ error=e.message||""; break; } }
   return {paths,error}; }
-function openPreview(){ const h=buildPage(); if(h==null){ toast("No page to show yet"); return false; } $("#previewFrame").srcdoc=h; openSheet("#preview"); return true; }
+function openPreview(){ const h=buildPage(); if(h==null){ toast("No page to show yet"); return false; } $("#previewFrame").srcdoc=noFree(h); openSheet("#preview"); return true; }
 /* Some models write tool calls in their own format instead of KC's tags, and people saw raw code such as
    "<|tool_call>call:web-scrape {URL: …}<tool_call|>" while nothing happened. Turn those into KC's tags, so the work is done,
    and take out what is left. live: the answer is still arriving, so an unfinished call is hidden, not shown. */
@@ -3880,7 +3891,7 @@ async function vTurn(text){ if(!vOn) return;
   const m=curChat()?.msgs.at(-1); if(!m?.content||!window.speechSynthesis){ vListen(); return; }
   vSet("speaking",T3("Speaking… tap here to interrupt")); if(!say(plain(m.content), ()=>{ if(vOn) vListen(); })) vListen(); }
 async function vListen(){ if(!vOn) return; $("#vsend").classList.add("hidden");
-  if(SR&&!srBad){ vSet("listening",T3("Listening…")); let said="", bad=""; vSR=new SR(); vSR.interimResults=true; vSR.lang=(window.kcI18n?.speechLang()||navigator.language||"en-US");
+  if(srOn()){ vSet("listening",T3("Listening…")); let said="", bad=""; vSR=new SR(); vSR.interimResults=true; vSR.lang=(window.kcI18n?.speechLang()||navigator.language||"en-US");
     vSR.onresult=e=>{ said=[...e.results].map(r=>r[0].transcript).join(""); vSet("listening",said||T3("Listening…")); };
     vSR.onerror=e=>{ if(!/aborted|no-speech/.test(e.error)) bad=e.error; };
     vSR.onend=()=>{ vSR=null; if(!vOn) return; if(bad&&!said){ srBad=true; if(canRecord) vListen(); else { micBlocked(); vStop(); } return; } vTurn(said.trim()); };
@@ -3897,7 +3908,7 @@ $("#vend").onclick=vStop; $("#vfullEnd").onclick=vStop;
 /* Interrupt: tap the status (or the orb) while KC is speaking; it stops talking and listens again. */
 ["#vtxt","#vfullTxt","#vfull .orb"].forEach(q=>{ const el=document.querySelector(q); if(el) el.addEventListener("click",e=>{ if(vOn&&$("#vbar").dataset.st==="speaking"){ e.stopPropagation(); window.speechSynthesis?.cancel(); } }); }); $("#vsend").onclick=()=>vRec?.send();
 $("#voiceFull").onchange=e=>{ S.voiceFull=e.target.checked; save(); };
-$("#ownOnly").onchange=e=>{ S.ownOnly=e.target.checked; save(); };
+$("#ownOnly").onchange=e=>{ S.ownOnly=e.target.checked; kcKeep(); save(); };
 /* ---- Approval card (replaces browser confirm) ---- */
 function approve(o){ return new Promise(res=>{
   $("#apTag").textContent=o.tag||"Check first"; $("#apWho").textContent=o.who||""; $("#apTitle").textContent=o.title||"";
@@ -4469,7 +4480,7 @@ var homeGoal=false;
 <script src="kc-design.js?v=4"></script>
 <script src="kc-glass.js?v=20"></script>
 <script src="kc-files.js?v=4"></script>
-<script src="kc-search.js?v=6"></script>
+<script src="kc-search.js?v=7"></script>
 <script src="kc-native.js?v=6"></script>
 <script src="kc-cloud.js?v=5"></script>
 <script src="kc-puter.js?v=6"></script>

@@ -1729,6 +1729,10 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Your own computer or server":"你自己的电脑或服务器",
 "KC 1 Mini (on this phone)":"KC 1 Mini（在这部手机上）",
 "KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.":"KC 自己的模型。在这部手机上运行，可离线使用，不发送任何内容。在“本地 AI”中下载一次即可。",
-"Find a provider (e.g. Ollama, OpenCode)":"查找服务商（如 Ollama、OpenCode）"
+"Find a provider (e.g. Ollama, OpenCode)":"查找服务商（如 Ollama、OpenCode）",
+"Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.":"你的消息、语音和图片只会发送到 KC 的服务器以及你添加了自己密钥的 AI 服务，绝不会发送给其他免费服务。只有当你点按“搜索”时，KC 才会上网搜索。KC 繁忙时需要等待。",
+"You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.":"你今天的 KC AI 已用完。长文本和长回答比短的消耗更多。UTC 午夜恢复。",
+"Too many messages came from this connection today. Sign in first, or write to the address on KC's Support page.":"今天来自此网络连接的消息过多。请先登录，或写信到 KC 支持页面上的地址。",
+"KC doesn't make pictures like that. Ask for something else.":"KC 不制作这类图片。请换个要求。"
 };
 if(window.kcI18n)kcI18n.ready("zh");
