@@ -4,6 +4,7 @@
 import { DatabaseSync } from "node:sqlite";
 import fs from "fs";
 import { webcrypto as C } from "node:crypto";
+import { PP, LIVE, NEXT, TEST, accounts, iso, usd, capture, charge, isPayPal, paypal } from "./stand-in.mjs";
 let good = 0,
   bad = 0;
 const ok = (t, v, more) => {
@@ -16,7 +17,7 @@ const log = console.log,
 console.log = (...a) => {
   if (!String(a[0]).startsWith('{"at"')) log(...a);
 };
-console.error = (...a) => said.push(a.join(" "));
+console.error = (...a) => /^\(node:/.test(a[0]) || said.push(a.join(" ")); /* Node's own notes about itself are not KC's */
 const W = (await import(new URL("./worker.js", import.meta.url))).default,
   db = new DatabaseSync(":memory:");
 db.exec(fs.readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
@@ -124,43 +125,6 @@ function hold(method, path, body) {
   if (specs.length && !/^\/v1\/(oauth2|identity|payments\/sale)/.test(path)) misfits.push(method + " " + path + ": not in PayPal's description");
 }
 
-/* ---------- a small PayPal ---------- */
-const PP = { calls: [], once: new Map(), n: 1, live: true, down: false, noBalance: false };
-const LIVE = { id: "AliveClientId".padEnd(60, "x"), secret: "ELiveSecret".padEnd(60, "y") },
-  NEXT = { id: "AotherClientId".padEnd(60, "x"), secret: "EOtherSecret".padEnd(60, "y") },
-  TEST = { id: "AtestClientId".padEnd(60, "x"), secret: "ETestSecret".padEnd(60, "y") };
-const accounts = {
-  [LIVE.id]: { ...LIVE, live: true, hooks: {}, subs: {}, orders: {}, plans: {}, caps: {} },
-  [NEXT.id]: { ...NEXT, live: true, hooks: {}, subs: {}, orders: {}, plans: {}, caps: {} },
-  [TEST.id]: { ...TEST, live: false, hooks: {}, subs: {}, orders: {}, plans: {}, caps: {} },
-};
-const code = (p) => (p + (PP.n++).toString(36).toUpperCase().padStart(16, "0")).slice(-17),
-  iso = (t) => new Date(t).toISOString().replace(/\.\d+/, ""),
-  usd = (v, c = "USD") => ({ value: v, currency_code: c });
-const no = (status, issue, description) => Response.json({ name: status === 403 ? "NOT_AUTHORIZED" : "UNPROCESSABLE_ENTITY", message: "The request failed", details: [{ issue, description }] }, { status });
-function capture(a, order) {
-  const u = order.purchase_units[0],
-    c = { id: code("C"), status: PP.hold ? "PENDING" : "COMPLETED", ...(PP.hold ? { status_details: { reason: "RECEIVING_PREFERENCE_MANDATES_MANUAL_ACTION" } } : {}), amount: u.amount, custom_id: u.custom_id, create_time: iso(Date.now()) };
-  const g = Number(u.amount.value),
-    fee = +(g * 0.0539 + 0.3).toFixed(2);
-  if (!PP.hold) c.seller_receivable_breakdown = { gross_amount: u.amount, paypal_fee: usd(fee.toFixed(2), u.amount.currency_code), net_amount: usd((g - fee).toFixed(2), u.amount.currency_code) };
-  a.caps[c.id] = c;
-  u.payments = { captures: [c] };
-  order.status = "COMPLETED";
-  return c;
-}
-/* one charge of a subscription, as PayPal lists it */
-function charge(a, s, value) {
-  const p = a.plans[s.plan_id],
-    cur = p.billing_cycles[0].pricing_scheme.fixed_price.currency_code,
-    g = Number(value ?? p.billing_cycles.at(-1).pricing_scheme.fixed_price.value),
-    fee = +(g * 0.0539 + 0.3).toFixed(2);
-  const t = { id: code("T"), status: "COMPLETED", amount_with_breakdown: { gross_amount: usd(g.toFixed(2), cur), fee_amount: usd(fee.toFixed(2), cur), net_amount: usd((g - fee).toFixed(2), cur) }, time: iso(Date.now()) };
-  s.tx.push(t);
-  a.caps[t.id] = { id: t.id, status: "COMPLETED", amount: t.amount_with_breakdown.gross_amount };
-  s.billing_info = { next_billing_time: iso(Date.now() + 30 * 864e5) };
-  return t;
-}
 const stripeCalls = [];
 let stripeSays = null;
 globalThis.fetch = async (u, o = {}) => {
@@ -173,101 +137,10 @@ globalThis.fetch = async (u, o = {}) => {
     return (stripeSays && stripeSays(p, b, method)) || Response.json({ id: "x", url: "https://checkout.stripe.com/x", data: [] });
   }
   if (u.startsWith("https://exp.host") || u.startsWith("https://push.example")) return Response.json({ data: [] });
-  const m = /^https:\/\/api-m\.(sandbox\.)?paypal\.com(\/[^?]*)(\?.*)?$/.exec(u);
-  if (!m) throw new Error("unexpected address " + u);
-  if (PP.down) throw new TypeError("fetch failed");
-  const live = !m[1],
-    path = m[2],
-    auth = String(o.headers.Authorization || "");
-  if (path === "/v1/oauth2/token") {
-    const [id, secret] = atob(auth.replace("Basic ", "")).split(":"),
-      a = accounts[id];
-    if (!a || a.secret !== secret || a.live !== live) return Response.json({ error: "invalid_client", error_description: "Client Authentication failed" }, { status: 401 });
-    return Response.json({ access_token: "tok:" + id, expires_in: 32400 });
-  }
-  const a = accounts[auth.replace("Bearer tok:", "")];
-  if (!a || a.live !== live) return Response.json({ error: "invalid_token" }, { status: 401 });
-  const body = o.body ? JSON.parse(o.body) : null,
-    id = o.headers["PayPal-Request-Id"];
-  PP.calls.push({ method, path, body, id, a, raw: o.body, q: m[3] });
-  hold(method, path, body);
-  if (PP.fail && PP.fail(method, path)) return no(422, "SUBSCRIPTION_CANNOT_BE_CANCELLED", "PayPal can't do this now.");
-  if (id && PP.once.has(a.id + id)) return Response.json(PP.once.get(a.id + id));
-  const keep = (x) => {
-    if (id) PP.once.set(a.id + id, structuredClone(x));
-    return Response.json(x, { status: 201 });
-  };
-  let r;
-  if (path === "/v1/catalogs/products") return keep({ id: "PROD-" + code("P"), ...body });
-  if (path === "/v1/billing/plans") {
-    if (PP.personal) return no(403, "PERMISSION_DENIED", "You do not have permission to access or perform operations on this resource.");
-    const x = { id: "P-" + code("L").padEnd(24, "0"), status: "ACTIVE", ...body };
-    a.plans[x.id] = x;
-    return keep(x);
-  }
-  if (path === "/v1/notifications/webhooks") {
-    if (method === "GET") return Response.json({ webhooks: Object.values(a.hooks) });
-    if (Object.values(a.hooks).some((h) => h.url === body.url)) return no(400, "WEBHOOK_URL_ALREADY_EXISTS", "Webhook URL already exists.");
-    const x = { id: code("H"), ...body };
-    a.hooks[x.id] = x;
-    return Response.json(x, { status: 201 });
-  }
-  if ((r = /^\/v1\/notifications\/webhooks\/(\w+)$/.exec(path))) {
-    delete a.hooks[r[1]];
-    return new Response(null, { status: 204 });
-  }
-  if (path === "/v1/notifications/verify-webhook-signature") {
-    /* PayPal checks the letters it sent, so a message that was changed on the way fails */
-    const exact = o.body.slice(o.body.indexOf('"webhook_event":') + 16, -1);
-    return Response.json({ verification_status: a.hooks[body.webhook_id] && body.transmission_sig === "sig:" + exact.length + ":" + JSON.parse(exact).id ? "SUCCESS" : "FAILURE" });
-  }
-  if (path.startsWith("/v1/identity/oauth2/userinfo")) return Response.json({ payer_id: "PAYER123", verified_account: "true", emails: [{ value: "shop@example.com", primary: true }] });
-  if (path === "/v1/billing/subscriptions") {
-    const x = { id: "I-" + code("S").slice(5), status: "APPROVAL_PENDING", plan_id: body.plan_id, custom_id: body.custom_id, tx: [], links: [{ rel: "approve", href: "https://www.paypal.com/webapps/billing/subscriptions?ba_token=BA-1" }] };
-    a.subs[x.id] = x;
-    return keep(x);
-  }
-  if ((r = /^\/v1\/billing\/subscriptions\/([\w-]+)(\/\w+)?$/.exec(path))) {
-    const s = a.subs[r[1]];
-    if (!s) return no(404, "INVALID_RESOURCE_ID", "Requested resource ID was not found.");
-    if (r[2] === "/transactions") return Response.json({ transactions: s.tx });
-    if (r[2] === "/cancel") {
-      if (s.status === "CANCELLED") return no(422, "SUBSCRIPTION_STATUS_INVALID", "Invalid subscription status for cancel action.");
-      s.status = "CANCELLED";
-      return new Response(null, { status: 204 });
-    }
-    return Response.json(s);
-  }
-  if (path === "/v2/checkout/orders") {
-    const x = { id: code("O"), status: "PAYER_ACTION_REQUIRED", purchase_units: body.purchase_units, links: [] };
-    x.links.push({ rel: "payer-action", href: "https://www.paypal.com/checkoutnow?token=" + x.id });
-    a.orders[x.id] = x;
-    return keep(x);
-  }
-  if ((r = /^\/v2\/checkout\/orders\/(\w+)(\/capture)?$/.exec(path))) {
-    const x = a.orders[r[1]];
-    if (!x) return no(404, "INVALID_RESOURCE_ID", "Specified resource ID does not exist.");
-    if (!r[2]) return Response.json(x);
-    if (x.status === "COMPLETED") return no(422, "ORDER_ALREADY_CAPTURED", "Order already captured.");
-    if (x.status !== "APPROVED") return no(422, "ORDER_NOT_APPROVED", "Payer has not yet approved the Order for payment.");
-    capture(a, x);
-    const said = keep(x);
-    if (!PP.live) await new Promise((f) => setTimeout(f, 5)); /* the answer takes a moment, so both hear "paid" together */
-    return said;
-  }
-  if ((r = /^\/v2\/payments\/captures\/(\w+)\/refund$/.exec(path))) {
-    const c = a.caps[r[1]];
-    if (!c) return no(404, "INVALID_RESOURCE_ID", "Specified resource ID does not exist.");
-    const v = Number(body.amount?.value || c.amount.value);
-    c.back = (c.back || 0) + v;
-    if (c.back > Number(c.amount.value) + 0.001) return no(422, "REFUND_AMOUNT_EXCEEDED", "The refund amount must be less than or equal to the capture amount.");
-    c.status = c.back + 0.001 > Number(c.amount.value) ? "REFUNDED" : "PARTIALLY_REFUNDED";
-    return keep({ id: code("R"), status: "COMPLETED", amount: usd(v.toFixed(2), c.amount.currency_code), create_time: iso(Date.now()) });
-  }
-  if (path === "/v1/reporting/balances") return PP.noBalance ? no(403, "PERMISSION_DENIED", "Not allowed") : Response.json({ balances: [{ currency: "USD", primary: true, total_balance: usd("52.10"), available_balance: usd("43.20"), withheld_balance: usd("8.90") }] });
-  if (path === "/v1/reporting/transactions") return Response.json({ transaction_details: [{ transaction_info: { transaction_id: "BANK1", transaction_event_code: "T0403", transaction_initiation_date: iso(Date.now() - 864e5), transaction_amount: usd("-40.00"), transaction_status: "S" } }, { transaction_info: { transaction_id: "PAY1", transaction_event_code: "T0002", transaction_amount: usd("5.00"), transaction_status: "S" } }] });
-  throw new Error("unexpected PayPal address " + method + " " + path);
+  if (!isPayPal(u)) throw new Error("unexpected address " + u);
+  return paypal(u, o);
 };
+PP.check = hold;
 
 let ip = 1;
 const act = async (o) => {

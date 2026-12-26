@@ -1289,7 +1289,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="account.js?v=26"></script>
+<script src="account.js?v=27"></script>
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
 <script src="kc-tools.js?v=15"></script>
@@ -1657,7 +1657,7 @@ function kcExamplesOpen(){ kcExLoad().then(X=>X.gallery()).catch(e=>toast(e.mess
 /* KC agent (kc-agent.js): gets a goal, plans, does the work, checks it, fixes it. Loaded the first time someone uses it. */
 let agentReady=null;
 let modelsReady=null; function kcModelsLoad(){ return modelsReady||(modelsReady=loadScript("kc-models.js?v=1").then(()=>window.kcModels).catch(e=>{ modelsReady=null; throw e; })); }
-function kcAgentLoad(){ return agentReady||(agentReady=loadScript("kc-agent-core.js?v=2").then(()=>loadScript("kc-agent.js?v=2")).then(()=>window.kcAgent).catch(e=>{ agentReady=null; throw e; })); }
+function kcAgentLoad(){ return agentReady||(agentReady=loadScript("kc-agent-core.js?v=2").then(()=>loadScript("kc-agent.js?v=3")).then(()=>window.kcAgent).catch(e=>{ agentReady=null; throw e; })); }
 function kcAgentOpen(){ kcAgentLoad().then(A=>A.open()).catch(e=>toast(e.message)); }
 function kcAgentStart(goal,o){ return kcAgentLoad().then(A=>A.start(goal,o)).catch(e=>toast(e.message)); }
 function fillAgents(root,msgs){ if(root.querySelector(".kagslot:empty")) kcAgentLoad().then(A=>A.fill(root,msgs)).catch(()=>{}); }
@@ -4464,10 +4464,10 @@ var homeGoal=false;
 <script src="local-ai.js?v=3"></script>
 <script src="photo-edit.js?v=2"></script>
 <script src="centres.js?v=8"></script>
-<script>/* the owner's own desk: other people never download it */try{ if(localStorage.getItem("kc-owner")==="1"||location.hash==="#owner") document.write('<script src="earn.js?v=3"><\/script>'); }catch(e){}</script>
+<script>/* the owner's own desk: other people never download it */try{ if(localStorage.getItem("kc-owner")==="1") document.write('<script src="earn.js?v=3"><\/script>'); }catch(e){}</script>
 <script src="resume.js?v=4"></script>
 <script src="plans.js?v=26"></script>
-<script src="two-sections.js?v=10"></script>
+<script src="two-sections.js?v=11"></script>
 <script src="phone-build.js?v=7"></script>
 <script src="kc-site-starter.js?v=7"></script>
 <script src="agents.js?v=8"></script>

@@ -5668,7 +5668,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="legacy/account.js?v=26"></script>
+<script src="legacy/account.js?v=27"></script>
 <script src="legacy/vendor/marked.min.js"></script>
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/kc-tools.js?v=15"></script>
@@ -6466,7 +6466,7 @@ function kcModelsLoad() {
   }));
 }
 function kcAgentLoad() {
-  return agentReady || (agentReady = loadScript("legacy/kc-agent-core.js?v=2").then(() => loadScript("legacy/kc-agent.js?v=2")).then(() => window.kcAgent).catch((e) => {
+  return agentReady || (agentReady = loadScript("legacy/kc-agent-core.js?v=2").then(() => loadScript("legacy/kc-agent.js?v=3")).then(() => window.kcAgent).catch((e) => {
     agentReady = null;
     throw e;
   }));
@@ -13539,13 +13539,13 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/photo-edit.js?v=2"></script>
 <script src="legacy/centres.js?v=8"></script>
 <script>try {
-  if (localStorage.getItem("kc-owner") === "1" || location.hash === "#owner") document.write('<script src="legacy/earn.js?v=3"><\/script>');
+  if (localStorage.getItem("kc-owner") === "1") document.write('<script src="legacy/earn.js?v=3"><\/script>');
 } catch (e) {
 }
 </script>
 <script src="legacy/resume.js?v=4"></script>
 <script src="legacy/plans.js?v=26"></script>
-<script src="legacy/two-sections.js?v=10"></script>
+<script src="legacy/two-sections.js?v=11"></script>
 <script src="legacy/phone-build.js?v=7"></script>
 <script src="legacy/kc-site-starter.js?v=7"></script>
 <script src="legacy/agents.js?v=8"></script>

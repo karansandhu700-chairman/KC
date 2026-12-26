@@ -174,7 +174,6 @@
 .kc-acc th,.kc-acc td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;white-space:nowrap}
 .kc-acc th{position:sticky;top:0;background:var(--panel,var(--bg))}
 .kc-acc .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-.kc-acc .stat{font-size:24px;font-weight:600;margin:0 0 2px}
 .kc-keys{margin:20px 0;max-width:460px}.kc-keys p{margin:2px 0 12px;font-size:14px;color:var(--muted)}
 .kc-key{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--line)}.kc-key svg{width:20px;height:20px;flex:none}.kc-key small{color:var(--muted);font-size:12px;margin-inline-start:auto}
 .kc-keys #kcAddKey{margin-top:10px}
@@ -182,11 +181,7 @@
 .kc-two form{display:flex;gap:8px;margin-top:8px}.kc-two form .field{flex:1 1 0;min-width:0;max-width:180px;font-size:18px;letter-spacing:.12em}
 .kc-qr{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px}.kc-qr svg{width:168px;height:168px;border-radius:8px;flex:none}.kc-qr>div{flex:1 1 160px;display:grid;gap:8px;justify-items:start}.kc-qr a.btn{text-decoration:none}.kc-qr code{font-size:14px;line-height:1.6;word-spacing:.2em}
 @media (hover:hover) and (pointer:fine){.kc-acc .kc-qr [data-open]{display:none}} /* on a computer the codes are on the phone */
-.kc-part{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;max-width:560px;border-top:1px solid var(--line);font-size:16px}
-.kc-sw{flex:none;width:52px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.kc-sw i{display:block;width:48px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background-color .15s}.kc-sw i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:var(--text)}
-.kc-sw[aria-checked=true] i{background:#cda650}.kc-sw[aria-checked=true] i:after{inset-inline-start:23px;background:#14110a}
-.kc-way{max-width:560px;padding:16px 0 20px;border-bottom:1px solid var(--line)}.kc-way:last-child{border:0}.kc-way h3{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 14px;margin:0 0 6px;font-size:18px}.kc-way h3 span{overflow-wrap:anywhere}.kc-way h3 small{font-size:14px;font-weight:500;color:var(--muted)}.kc-way h3 small.on{color:var(--accent)}
-.kc-way p,.kc-way ol{margin:0 0 12px;font-size:14px;line-height:1.5}.kc-way ol{padding-inline-start:20px}.kc-way li{margin:0 0 6px}.kc-way code{font-size:12px;word-break:break-all}.kc-way .field{width:100%;box-sizing:border-box;margin:0 0 10px}.kc-way label{display:block;font-size:14px;margin:0 0 6px}.kc-lead{max-width:560px;font-size:15px;line-height:1.5;color:var(--muted)}
+.kc-paybadge{margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#cda650;color:#14110a;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .kc-sk{display:grid;gap:10px;padding:6px 0}
 .kc-sk div{height:34px;border-radius:12px;background:linear-gradient(90deg,var(--raise2,rgba(127,127,127,.12)) 25%,rgba(127,127,127,.22) 50%,var(--raise2,rgba(127,127,127,.12)) 75%);background-size:300% 100%;animation:kcSk 1.3s ease-in-out infinite}
 .kc-sk div:first-child{width:45%;height:26px}
@@ -450,7 +445,7 @@
         if (!key) throw new Error(tr("This browser can't use the phone's lock. Make a password instead."));
         return { id: c.id, key: b64(key), alg: r.getPublicKeyAlgorithm(), auth: b64(r.getAuthenticatorData()), client: b64(r.clientDataJSON), device: kind() };
       },
-      async enter() {
+      async sign() {
         const ask = (await call("passStart")).challenge;
         let c;
         try {
@@ -458,7 +453,10 @@
         } catch (e) {
           throw said(e);
         }
-        const j = await call("passIn", Object.assign({ id: c.id, client: b64(c.response.clientDataJSON), auth: b64(c.response.authenticatorData), sig: b64(c.response.signature) }, context()));
+        return { id: c.id, client: b64(c.response.clientDataJSON), auth: b64(c.response.authenticatorData), sig: b64(c.response.signature) };
+      },
+      async enter() {
+        const j = await call("passIn", Object.assign(await P.sign(), context()));
         P.here(true);
         return j;
       }
@@ -515,7 +513,7 @@
     if (m[1] === "kcmade") {
       loaded(() => {
         say(tr(m[2] === "github" ? "The GitHub button is on. Everyone sees it now." : "GitHub didn't make it. Nothing was changed. Try again."));
-        if (A && A.owner) openLogins();
+        if (A && A.owner) openOwner("app/logins");
       });
       return;
     }
@@ -610,6 +608,11 @@
     gate();
     nav();
     say(tr("Signed in as {1}", j.email));
+    if (wantOwner) {
+      const w2 = wantOwner;
+      wantOwner = "";
+      openOwner(w2);
+    }
   }
   function sheetEl(id, title) {
     let s = q("#" + id);
@@ -637,9 +640,6 @@
       }
     });
   }
-  function openMoney() {
-    (window.kcMoney ? Promise.resolve() : loadScript("legacy/kc-money.js?v=1")).then(() => kcMoney.open({ sheet: sheetEl, wait: SKEL, call, session: () => A && A.session, payments: (k) => openPayments(k || "pending"), say })).catch((e) => say(e.message));
-  }
   async function quiet(gone) {
     try {
       const reg = await navigator.serviceWorker.getRegistration(), sub = reg && reg.pushManager && await reg.pushManager.getSubscription();
@@ -661,21 +661,19 @@
     passRows(q("#kcKeys", s));
     twoRows(q("#kcTwo", s));
     if (A.owner) {
-      const own = document.createElement("div");
+      const own = document.createElement("div"), b = document.createElement("button");
       own.className = "row";
-      own.id = "kcOwner";
-      [[tr("Money"), openMoney], [tr("Payments"), () => openPayments("pending")], [tr("Card payments"), openCards], [tr("Customers"), openCustomers], [tr("App errors"), () => openErrors("open")], [tr("Sign-in buttons"), openLogins], [tr("Parts of KC"), openParts], [tr("Copies of KC"), openCopies]].concat([[tr("Earn (owner only)"), openEarn]]).forEach(([t, f]) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "btn ghost";
-        b.textContent = t;
-        b.onclick = () => {
-          s.classList.remove("show");
-          f();
-        };
-        own.append(b);
-      });
-      q(".bd", s).append(own);
+      own.id = "ownerRow";
+      own.setAttribute("data-noi18n", "");
+      b.type = "button";
+      b.className = "btn";
+      b.textContent = "Open the owner panel";
+      b.onclick = () => {
+        s.classList.remove("show");
+        openOwner();
+      };
+      own.append(b);
+      q(".kd-scene", s).after(own);
     }
     q(".bd", s).onclick = async (e) => {
       const b = e.target.closest("[data-a]");
@@ -840,488 +838,87 @@
     }
     draw();
   }
-  async function openParts() {
-    const s = sheetEl("kcParts", tr("Parts of KC")), bd = q(".bd", s);
-    bd.innerHTML = SKEL();
-    s.classList.add("show");
-    const ask = (o) => call("switches", Object.assign({ session: A.session }, o || {})), P = [["ai", tr("Free AI answers")], ["images", tr("Making pictures")], ["looks", tr("Photo looks")], ["voice", tr("Voice")], ["read", tr("Reading web pages")], ["agent", tr("KC agent while KC is closed")]];
-    const draw = (j) => {
-      bd.innerHTML = `<p style="color:var(--muted);font-size:14px;max-width:560px">${tr("If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.")}</p>` + P.map(([k, n]) => {
-        const on = !j.off.includes(k);
-        return `<div class="kc-part"><span>${n}</span><button type="button" class="kc-sw" role="switch" aria-checked="${on}" aria-label="${esc(n)}" data-part="${k}"><i></i></button></div>`;
-      }).join("");
-      bd.querySelectorAll("[data-part]").forEach((b) => {
-        b.onclick = async () => {
-          const on = b.getAttribute("aria-checked") !== "true";
-          b.setAttribute("aria-checked", String(on));
-          b.disabled = true;
-          try {
-            draw(await ask({ part: b.dataset.part, on }));
-          } catch (e) {
-            say(e.message);
-            draw(j);
-          }
-        };
-      });
-    };
-    try {
-      draw(await ask());
-    } catch (e) {
-      bd.innerHTML = `<p>${esc(e.message)}</p>`;
-    }
-  }
-  async function openLogins() {
-    const s = sheetEl("kcLogins", tr("Sign-in buttons")), bd = q(".bd", s);
-    bd.innerHTML = SKEL();
-    s.classList.add("show");
-    const ask = (o) => call("loginSetup", Object.assign({ session: A.session, origin: location.origin }, o || {}));
-    const row = (name, on, body) => `<section class="kc-way"><h3><span>${name}</span><small class="${on ? "on" : ""}">${on ? tr("On") : tr("Off")}</small></h3>${body}</section>`;
-    const draw = (j) => {
-      WAYS.github = j.github;
-      WAYS.google = j.google;
-      try {
-        localStorage.setItem("kc-logins", JSON.stringify({ google: j.google, github: j.github }));
-      } catch (_) {
-      }
-      bd.innerHTML = row(tr("Fingerprint or face"), true, `<p>${tr("Works for everyone already. Nothing to set up.")}</p>`) + row("GitHub", j.github, j.github ? `<button type="button" class="btn ghost" data-off>${tr("Switch off")}</button>` : `<p>${tr("Free. GitHub opens with everything filled in. Press its green button and you come back here.")}</p><button type="button" class="btn" data-git>${tr("Switch on GitHub")}</button>`) + row("Google", !!j.google, `<p>${tr("Free, about 10 minutes, once. Google wants the owner to do it.")}</p><ol><li>${tr("Open {1} and sign in.", "<b data-noi18n>console.cloud.google.com/auth</b>")}</li><li>${tr("Get started: app name KC, your email, External.")}</li><li>${tr("Audience: press Publish app.")}</li><li>${tr("Clients, Create client, Web application. Add this JavaScript origin:")}<br><code data-noi18n>https://kc-app.pages.dev</code></li><li>${tr("Copy the client ID and paste it here. Not the secret.")}</li></ol><input class="field" id="kcGid" placeholder="\u2026apps.googleusercontent.com" aria-label="Google client ID" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(j.google)}"><button type="button" class="btn ghost" data-goo>${tr("Save")}</button>`) + row("Apple", !!CFG.appleId, `<p>${tr("Apple gives this only with its paid developer account, 99 dollars a year.")}</p>`);
-      const act = (sel, fn) => {
-        const b = q(sel, bd);
-        if (b) b.onclick = async () => {
-          b.disabled = true;
-          try {
-            await fn();
-          } catch (e) {
-            say(e.message);
-          }
-          b.disabled = false;
-        };
-      };
-      act("[data-off]", async () => draw(await ask({ off: "github" })));
-      act("[data-goo]", async () => {
-        draw(await ask({ google: q("#kcGid", bd).value.trim() }));
-        say(tr("Saved"));
-      });
-      act("[data-git]", async () => {
-        const f = document.createElement("form"), i = document.createElement("input"), at = location.origin + location.pathname.replace(/[^/]*$/, "");
-        f.method = "post";
-        f.action = "https://github.com/settings/apps/new?state=" + encodeURIComponent(j.state);
-        i.type = "hidden";
-        i.name = "manifest";
-        i.value = JSON.stringify({ name: "KC AI chat app", url: at, description: "Sign in to KC with GitHub. KC reads your confirmed email and your name, nothing else.", hook_attributes: { url: CFG.url + "/auth/github/hook", active: false }, redirect_url: CFG.url + "/auth/github/made", callback_urls: [CFG.url + "/auth/github/done"], public: true, default_permissions: { emails: "read" }, default_events: [] });
-        f.append(i);
-        document.body.append(f);
-        f.submit();
-      });
-    };
-    try {
-      draw(await ask());
-    } catch (e) {
-      bd.innerHTML = `<p>${esc(e.message)}</p>`;
-    }
-  }
-  async function openCards() {
-    const s = sheetEl("kcCards", tr("Card payments")), bd = q(".bd", s), at = "<b data-noi18n>dashboard.stripe.com/apikeys</b>";
-    bd.innerHTML = SKEL();
-    s.classList.add("show");
-    const ask = (o) => call("stripeSetup", Object.assign({ session: A.session }, o || {}));
-    const draw = (j) => {
-      const works = j.on && j.live && j.ready !== false, how = !j.on ? "" : !j.live ? tr("This is a test key: only you can try it, with Stripe's test card. No real money moves.") : j.ready === false ? tr("Stripe can't take money for you yet. Finish the form about you and your bank at {1}.", "<b data-noi18n>dashboard.stripe.com</b>") : j.payout === false ? tr("Customers can pay. To send the money to your bank, Stripe still needs something from you: look at {1}.", "<b data-noi18n>dashboard.stripe.com</b>") : tr("Everything works. Customers can pay by card, Apple Pay and Google Pay.");
-      bd.innerHTML = `<section class="kc-way"><h3><span>${tr("Card, Apple Pay, Google Pay")}</span><small class="${works ? "on" : ""}">${!j.on ? tr("Off") : !j.live ? tr("Test") : works ? tr("On") : tr("Not yet")}</small></h3>${how ? `<p>${how}</p>` : `<p>${tr("Opening a Stripe account costs nothing. Stripe keeps a small part of each payment.")}</p>`}
-      ${j.on && j.live ? "" : `<ol><li>${tr("Open {1} and sign in.", at)}</li><li>${tr("Finish the form about you and your bank, if Stripe asks for it.")}</li><li>${tr("Leave test mode (the sandbox). Then copy the secret key: it starts with {1}.", "<b data-noi18n>sk_live_</b>")}</li><li>${tr("Paste it here. KC does the rest, locks the key away and never shows it again.")}</li></ol>
-      <label for="kcSk">${tr("Secret key")}</label><input class="field" id="kcSk" type="password" autocomplete="off" spellcheck="false" placeholder="sk_live_\u2026">`}
-      <div class="row">${j.on && j.live ? "" : `<button type="button" class="btn" data-on>${tr("Switch on card payments")}</button>`}${j.on && j.live && !works ? `<button type="button" class="btn" data-again>${tr("Refresh")}</button>` : ""}${j.here ? `<button type="button" class="btn ghost" data-off>${tr("Switch off")}</button>` : ""}</div></section>`;
-      const act = (sel, fn) => {
-        const b = q(sel, bd);
-        if (b) b.onclick = async () => {
-          b.disabled = true;
-          const was = b.textContent;
-          b.textContent = tr("One moment\u2026");
-          try {
-            await fn();
-          } catch (e) {
-            say(e.message);
-            b.disabled = false;
-            b.textContent = was;
-          }
-        };
-      };
-      act("[data-on]", async () => {
-        const f = q("#kcSk", bd), v = f.value.trim();
-        if (!v) {
-          f.focus();
-          throw new Error(tr("Paste the secret key first."));
-        }
-        const r = await ask({ key: v });
-        f.value = "";
-        draw(r);
-        if (r.live && r.ready !== false) say(tr("Card payments are on."));
-      });
-      act("[data-again]", async () => draw(await ask()));
-      act("[data-off]", async () => draw(await ask({ off: true })));
-    };
-    try {
-      draw(await ask());
-    } catch (e) {
-      bd.innerHTML = `<p>${esc(e.message)}</p>`;
-    }
-  }
-  async function openCopies() {
-    const s = sheetEl("kcCopies", tr("Copies of KC")), bd = q(".bd", s);
-    bd.innerHTML = SKEL();
-    s.classList.add("show");
-    const ask = (o) => call("copies", Object.assign({ session: A.session }, o || {})), day = (t) => new Date(t).toLocaleDateString(document.documentElement.lang || void 0, { day: "numeric", month: "long", year: "numeric" });
-    const letter = (h) => `Subject: Copyright infringement notice, ${h}
-
-I am the owner of the copyright in the software, texts and design of KC (https://kc-app.pages.dev/).
-
-This address publishes a copy of it without my permission: https://${h}/
-Please remove it, or disable access to it.
-
-I have a good faith belief that this use is not authorised by the copyright owner, its agent or the law. The information in this notice is accurate and, under penalty of perjury, I am the owner of the copyright described above.
-
-Name and signature: ${A.name || ""}
-Email: ${A.email}
-Date: ${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}`;
-    const draw = (j) => {
-      bd.innerHTML = j.copies.length ? `<p class="kc-lead">${tr("Look at the address first: is it really KC? Then send the letter to the company that hosts it.")}</p>` + j.copies.map((c) => `<section class="kc-way"><h3><span data-noi18n>${esc(c.host)}</span><small>${tr("Opened {1} times, last on {2}", c.hits, day(c.last))}</small></h3><div class="row"><button type="button" class="btn" data-letter="${esc(c.host)}">${tr("Copy the letter")}</button><button type="button" class="btn ghost" data-drop="${esc(c.host)}">${tr("Done")}</button></div></section>`).join("") : `<p class="kc-lead">${tr("No copy has been seen. If someone puts KC on another address, visitors there see a message and a button to the real KC, and the address appears here.")}</p>`;
-    };
-    bd.onclick = async (e) => {
-      const b = e.target.closest("[data-letter],[data-drop]");
-      if (!b) return;
-      if (b.dataset.letter) {
-        try {
-          await navigator.clipboard.writeText(letter(b.dataset.letter));
-          say(tr("Copied"));
-        } catch (_) {
-          say(tr("Couldn't copy"));
-        }
-        return;
-      }
-      b.disabled = true;
-      try {
-        draw(await ask({ drop: b.dataset.drop }));
-      } catch (err) {
-        say(err.message);
-        b.disabled = false;
-      }
-    };
-    try {
-      draw(await ask());
-    } catch (e) {
-      bd.innerHTML = `<p>${esc(e.message)}</p>`;
-    }
-  }
-  const MORE = (j) => j.more ? `<div class="row"><button type="button" class="btn ghost" data-more>${tr("Show more")}</button></div>` : "";
-  function moreRows(bd, j, key, get, again) {
-    const b = q("[data-more]", bd);
-    if (b) b.onclick = async (e) => {
-      e.stopPropagation();
-      b.disabled = true;
-      try {
-        const p = await get(), id = (x) => x.id || x.fp, have = new Set(j[key].map(id));
-        j[key] = j[key].concat(p[key].filter((x) => !have.has(id(x))));
-        j.more = p.more && p[key].length > 0;
-        again();
-      } catch (err) {
-        b.disabled = false;
-        say(err.message);
-      }
-    };
-  }
-  let LAST = {};
-  const fresh = () => {
-    if (LAST.who !== A.session) LAST = { who: A.session };
-  };
-  async function openCustomers() {
-    fresh();
-    const s = sheetEl("kcCustomers", tr("Customers"));
-    const bd = q(".bd", s);
-    if (LAST.list) drawCustomers(bd, LAST.list);
-    else bd.innerHTML = SKEL();
-    s.classList.add("show");
-    try {
-      const j = await call("list", { session: A.session });
-      LAST.list = j;
-      drawCustomers(bd, j);
-    } catch (err) {
-      if (!LAST.list) bd.innerHTML = `<p>${esc(err.message)}</p>`;
-      else say(err.message);
-    }
-  }
-  function drawCustomers(bd, j) {
-    const pc = Math.max(j.head.indexOf("Plan"), 0);
-    const total = j.total != null ? j.total : j.rows.length, pro = j.pro != null ? j.pro : j.rows.filter((r) => /^Pro/.test(r[pc] || "")).length, more = j.rows.length < total;
-    bd.innerHTML = `<div class="row" style="gap:24px"><div><div class="stat">${total}</div>${tr("customers")}</div><div><div class="stat">${pro}</div>${tr("on Pro")}</div></div>
-      <div class="row"><button class="btn" data-a="pdf">${tr("Download PDF")}</button></div>
-      <div style="overflow:auto"><table><thead><tr>${j.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${j.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-      ${more ? `<div class="row"><button class="btn ghost" data-a="more">${tr("Show more")} (${j.rows.length} / ${total})</button></div>` : ""}`;
-    q("[data-a=pdf]", bd).onclick = async () => {
-      try {
-        say(tr("Making the PDF\u2026"));
-        const p = await call("pdf", { session: A.session });
-        const bin = atob(p.base64), u8 = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-        const url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" }));
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = p.name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4e3);
-      } catch (err) {
-        say(err.message);
-      }
-    };
-    const mb = q("[data-a=more]", bd);
-    if (mb) mb.onclick = async () => {
-      mb.disabled = true;
-      try {
-        const p = await call("list", { session: A.session, offset: j.rows.length });
-        j.rows = j.rows.concat(p.rows);
-        j.total = p.rows.length ? p.total : j.rows.length;
-        j.pro = p.pro;
-        drawCustomers(bd, j);
-      } catch (err) {
-        mb.disabled = false;
-        say(err.message);
-      }
-    };
-  }
-  async function openErrors(status) {
-    status = status === "fixed" ? "fixed" : "open";
-    fresh();
-    const s = sheetEl("kcErrors", tr("App errors"));
-    const bd = q(".bd", s), key = "err-" + status;
-    if (LAST[key]) drawErrors(bd, status, LAST[key]);
-    else bd.innerHTML = SKEL();
-    s.classList.add("show");
-    try {
-      const j = await call("errors", { session: A.session, status });
-      LAST[key] = j;
-      drawErrors(bd, status, j);
-    } catch (err) {
-      if (!LAST[key]) bd.innerHTML = `<p>${esc(err.message)}</p>`;
-      else say(err.message);
-    }
-  }
-  function drawErrors(bd, status, j) {
-    const ago = (t) => {
-      const m = Math.round((Date.now() - t) / 6e4);
-      return m < 60 ? m + " min" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " d";
-    };
-    const tab = (k, l) => `<button class="btn ${status === k ? "" : "ghost"}" data-tab="${k}">${l}</button>`;
-    bd.innerHTML = `<div class="row">${tab("open", tr("Open"))}${tab("fixed", tr("Fixed"))}</div>
-      <p style="color:var(--muted);font-size:14px">${status === "open" ? j.rows.length ? tr("Errors customers hit, newest first. Nobody had to report them.") : tr("No open errors. KC is clean right now.") : tr("Marked fixed. If one comes back it moves to Open again.")}</p>
-      ${j.models ? `<details class="kc-err" style="border:1px solid var(--line,#3333);border-radius:12px;padding:10px 12px;margin:8px 0"><summary><b>${tr("AI models in use")}</b> <span style="font-size:14px;color:var(--muted)">${tr("checked")} ${ago(j.models.at)}</span></summary><div style="font-size:14px;margin-top:8px;word-break:break-word">${Object.entries(j.models.team || {}).map((x) => esc(x[0]) + ": " + esc(String(x[1]).split("/").pop())).join("<br>")}${(j.models.log || []).map((x) => `<p style="margin:8px 0 0">${esc(new Date(x.at).toLocaleDateString())}: ${esc(x.t)}</p>`).join("")}</div></details>` : ""}
-      ${j.rows.map((r) => `<div class="kc-err" style="border:1px solid var(--line,#3333);border-radius:12px;padding:10px 12px;margin:8px 0">
-        <b style="word-break:break-word">${esc(r.message)}</b>
-        <div style="font-size:14px;color:var(--muted);margin-top:4px">${r.count} ${tr("times")} \xB7 ${r.users} ${tr("phones")} \xB7 ${tr("last")} ${ago(r.last_at)} \xB7 ${esc(r.page || "")} \xB7 v${esc(r.app_ver || "?")}</div>
-        ${r.steps ? `<div style="font-size:14px;margin-top:4px">${tr("Steps")}: ${esc(r.steps)}</div>` : ""}
-        <details style="font-size:12px;margin-top:4px"><summary>${tr("Details")}</summary><div style="word-break:break-all">${esc(r.source || "")}<br>${esc(r.ua || "")}</div><pre style="white-space:pre-wrap;font-size:12px">${esc(r.stack || "")}</pre></details>
-        ${status === "open" ? `<button class="btn ghost" data-fix="${esc(r.fp)}" style="margin-top:6px">${tr("Mark fixed")}</button>` : ""}
-      </div>`).join("")}${MORE(j)}`;
-    moreRows(bd, j, "rows", () => call("errors", { session: A.session, status, offset: j.rows.length }), () => drawErrors(bd, status, j));
-    bd.onclick = async (e) => {
-      const t = e.target.closest("[data-tab]");
-      if (t) {
-        openErrors(t.dataset.tab);
-        return;
-      }
-      const f = e.target.closest("[data-fix]");
-      if (f) {
-        const card = f.closest(".kc-err"), at = card.nextSibling, parent = card.parentNode, fp = f.dataset.fix;
-        const kept = LAST["err-open"] && LAST["err-open"].rows.slice();
-        card.remove();
-        if (kept) LAST["err-open"].rows = kept.filter((r) => r.fp !== fp);
-        delete LAST["err-fixed"];
-        say(tr("Marked fixed"));
-        try {
-          await call("errorFixed", { session: A.session, fp });
-        } catch (err) {
-          parent.insertBefore(card, at);
-          if (kept) LAST["err-open"].rows = kept;
-          say(err.message);
-        }
-      }
-    };
-  }
-  const money = (a, c) => {
-    c = String(c || "usd").toUpperCase();
-    try {
-      return new Intl.NumberFormat(void 0, { style: "currency", currency: c, maximumFractionDigits: 2 }).format(Number(a) || 0);
-    } catch (_) {
-      return a + " " + c;
-    }
-  };
-  const agoTxt = (t) => {
-    const m = Math.max(0, Math.round((Date.now() - t) / 6e4));
-    return m < 60 ? m + " min" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " d";
-  };
-  function payBadge(n) {
-    const b = q("#paymentsNav");
-    if (!b) return;
-    let d = q(".kc-paybadge", b);
-    if (!n) {
-      if (d) d.remove();
+  let wantOwner = "";
+  async function openOwner(where) {
+    if (!A || !A.session) {
+      wantOwner = where || "home";
+      gate(true);
       return;
     }
-    if (!d) {
-      d = document.createElement("span");
-      d.className = "kc-paybadge";
-      d.style.cssText = "margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent,#d4af37);color:#111;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center";
-      b.appendChild(d);
+    if (!A.owner) {
+      say("Only the owner can open this.");
+      return;
     }
-    d.textContent = n > 99 ? "99+" : String(n);
+    try {
+      if (!window.kcOwner || !kcOwner.open) await loadScript("legacy/kc-owner.js?v=1");
+      await kcOwner.open({
+        sheet: sheetEl,
+        wait: SKEL,
+        call,
+        session: () => A && A.session,
+        user: () => A || {},
+        say,
+        badge: payWatch,
+        server: CFG.url,
+        lock: { ready: () => PASS.ready, get ok() {
+          return PASS.ok;
+        }, sign: PASS.sign },
+        account: openAccount,
+        earn: openEarn,
+        plans: () => window.kcPlan && kcPlan.open(),
+        github: gitMake,
+        logins: (j) => {
+          WAYS.github = j.github;
+          WAYS.google = j.google;
+          try {
+            localStorage.setItem("kc-logins", JSON.stringify({ google: j.google, github: j.github }));
+          } catch (_) {
+          }
+        }
+      }, where);
+    } catch (e) {
+      say(e.message);
+    }
+  }
+  function gitMake(state) {
+    const f = document.createElement("form"), i = document.createElement("input"), at = location.origin + location.pathname.replace(/[^/]*$/, "");
+    f.method = "post";
+    f.action = "https://github.com/settings/apps/new?state=" + encodeURIComponent(state);
+    i.type = "hidden";
+    i.name = "manifest";
+    i.value = JSON.stringify({ name: "KC AI chat app", url: at, description: "Sign in to KC with GitHub. KC reads your confirmed email and your name, nothing else.", hook_attributes: { url: CFG.url + "/auth/github/hook", active: false }, redirect_url: CFG.url + "/auth/github/made", callback_urls: [CFG.url + "/auth/github/done"], public: true, default_permissions: { emails: "read" }, default_events: [] });
+    f.append(i);
+    document.body.append(f);
+    f.submit();
   }
   async function payWatch() {
     if (!(A && A.owner && A.session) || document.hidden) return;
     payLast = Date.now();
     try {
-      const j = await call("pendingPayments", { session: A.session, status: "pending" });
-      LAST.who = A.session;
-      LAST["pay-pending"] = j;
-      payBadge(j.pending);
+      const j = await call("pendingPayments", { session: A.session, status: "pending" }), b = q("#ownerNav");
+      let d = b && q(".kc-paybadge", b);
+      if (b && j.pending) {
+        if (!d) {
+          d = document.createElement("span");
+          d.className = "kc-paybadge";
+          b.appendChild(d);
+        }
+        d.textContent = j.pending > 99 ? "99+" : String(j.pending);
+      } else if (d) d.remove();
       let seen = [];
       try {
         seen = JSON.parse(localStorage.getItem("kc-pay-seen") || "[]");
       } catch (_) {
       }
-      const fresh2 = j.claims.filter((c) => !seen.includes(c.id));
-      if (fresh2.length) {
-        const c = fresh2[0];
-        say(fresh2.length === 1 ? tr("New payment to confirm: {1} from {2}. Check Revolut, then open Payments.", money(c.amount, c.currency), c.email) : tr("{1} new payments to confirm. Check Revolut, then open Payments.", fresh2.length));
+      if (j.claims.some((c) => !seen.includes(c.id))) {
+        say("A customer says they paid. Check it in the owner panel.");
         try {
-          localStorage.setItem("kc-pay-seen", JSON.stringify(j.claims.map((c2) => c2.id).slice(0, 200)));
+          localStorage.setItem("kc-pay-seen", JSON.stringify(j.claims.map((c) => c.id).slice(0, 200)));
         } catch (_) {
         }
       }
-      if (q("#kcPayments.show")) openPayments(PAYTAB, true);
     } catch (_) {
     }
-  }
-  let PAYTAB = "pending";
-  async function openPayments(status, quiet2) {
-    if (status === "back") return openBack();
-    status = ["pending", "approved", "rejected"].includes(status) ? status : "pending";
-    PAYTAB = status;
-    fresh();
-    const s = sheetEl("kcPayments", tr("Payments"));
-    const bd = q(".bd", s), key = "pay-" + status;
-    if (LAST[key]) drawPayments(bd, status, LAST[key]);
-    else if (!quiet2) bd.innerHTML = SKEL();
-    s.classList.add("show");
-    try {
-      const j = await call("pendingPayments", { session: A.session, status });
-      LAST[key] = j;
-      payBadge(j.pending);
-      drawPayments(bd, status, j);
-    } catch (err) {
-      if (!LAST[key]) bd.innerHTML = `<p>${esc(err.message)}</p>`;
-      else if (!quiet2) say(err.message);
-    }
-  }
-  async function openBack(done2) {
-    const s = sheetEl("kcPayments", tr("Payments")), bd = q(".bd", s);
-    if (!done2) bd.innerHTML = SKEL();
-    s.classList.add("show");
-    let j;
-    try {
-      j = await call("withdrawals", { session: A.session, done: done2 || "" });
-    } catch (e) {
-      bd.innerHTML = `<p>${esc(e.message)}</p>`;
-      return;
-    }
-    const draw = () => {
-      const cash = (a, c) => money(a / 100, c), day = (t) => new Date(t).toLocaleDateString();
-      bd.innerHTML = `<div class="row"><button class="btn ghost" data-ptab="pending">${tr("Payments")}</button></div><p style="color:var(--muted);font-size:14px;max-width:620px">${tr("The law gives you 14 days to send the money back, the same way it was paid. Do it at Stripe or in Revolut, then tap Done here.")}</p>` + (j.rows.length ? j.rows.map((r) => `<div class="kc-pay" style="border:1px solid var(--line,#3333);border-radius:12px;padding:12px 14px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:18px">${r.back != null ? esc(cash(r.back, r.currency)) : tr("Check by hand")}</b><span style="color:var(--muted);font-size:14px">${esc(day(r.at))}</span></div>
-      <div data-noi18n style="margin-top:2px;word-break:break-word">${esc(r.name)}, ${esc(r.email)}</div><div data-noi18n style="color:var(--muted);font-size:14px;margin-top:2px">${esc(r.id)} \xB7 ${esc(r.said)}</div>${r.known ? "" : `<div style="color:#e5a33a;font-size:14px;margin-top:4px">${tr("This person was not signed in. Compare the email with your payments first.")}</div>`}
-      <div style="font-size:14px;margin-top:6px">${r.status === "done" ? tr("Done on {1}", esc(day(r.done_at))) : tr("Answer before {1}", esc(day(r.at + 14 * 864e5)))}</div>${r.status === "done" ? "" : `<div class="row" style="margin-top:10px"><button class="btn" data-back="${esc(r.id)}">${tr("Done")}</button></div>`}</div>`).join("") : `<p>${tr("Nobody has asked for money back.")}</p>`) + MORE(j);
-      moreRows(bd, j, "rows", () => call("withdrawals", { session: A.session, offset: j.rows.length }), draw);
-    };
-    draw();
-    bd.onclick = (e) => {
-      const t = e.target.closest("[data-ptab]");
-      if (t) return openPayments("pending");
-      const b = e.target.closest("[data-back]");
-      if (b) {
-        b.disabled = true;
-        openBack(b.dataset.back);
-      }
-    };
-  }
-  function drawPayments(bd, status, j) {
-    const tab = (k, l) => `<button class="btn ${status === k ? "" : "ghost"}" data-ptab="${k}">${l}${k === "pending" && j.pending ? " \xB7 " + j.pending : ""}</button>`;
-    const month = (j.month || []).map((m) => money(m.total, m.currency)).join(" + ") || money(0, "usd");
-    const card = (c) => {
-      const h = c.history || { claims: 1, rejected: 0 }, left2 = Math.ceil((c.provisional_until - Date.now()) / 864e5);
-      const warn = h.rejected ? `<div style="color:#e5a33a;font-size:14px;margin-top:4px">${tr("Rejected before: {1} time(s). Check carefully.", h.rejected)}</div>` : "";
-      return `<div class="kc-pay" data-id="${c.id}" style="border:1px solid var(--line,#3333);border-radius:12px;padding:12px 14px;margin:8px 0">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:18px">${esc(money(c.amount, c.currency))}</b><span style="color:var(--muted);font-size:14px">${esc(agoTxt(c.created_at))}</span></div>
-      <div style="margin-top:2px;word-break:break-all">${esc(c.email)}</div>
-      <div style="color:var(--muted);font-size:14px;margin-top:2px">${c.plan === "year" ? tr("Yearly") : tr("Monthly")} \xB7 ${h.claims} ${tr("payment(s) so far")}${status === "pending" ? " \xB7 " + (left2 > 0 ? tr("short Pro ends in {1} d", left2) : tr("short Pro has ended")) : ""}</div>
-      ${warn}
-      ${status === "pending" ? `<div class="row" style="margin-top:10px;gap:8px"><button class="btn" data-pok="${c.id}">${tr("Received, confirm")}</button><button class="btn ghost" data-pno="${c.id}">${tr("Not received")}</button></div>` : ""}
-    </div>`;
-    };
-    bd.innerHTML = `<div class="row" style="gap:24px;margin-bottom:6px"><div><div class="stat">${j.pending || 0}</div>${tr("to confirm")}</div><div><div class="stat" style="font-size:18px">${esc(month)}</div>${tr("confirmed this month")}</div></div>
-    <div class="row">${tab("pending", tr("To confirm"))}${tab("approved", tr("Confirmed"))}${tab("rejected", tr("Rejected"))}${tab("back", tr("Money back"))}</div>
-    <p style="color:var(--muted);font-size:14px">${status === "pending" ? j.claims.length ? tr("Open Revolut, find a payment of this amount, then confirm it here. The customer already has Pro for 7 days; confirming gives the full month or year.") : tr("Nothing to confirm. New payments show here and KC tells you.") : ""}</p>
-    ${j.claims.map(card).join("")}${MORE(j)}`;
-    moreRows(bd, j, "claims", () => call("pendingPayments", { session: A.session, status, offset: j.claims.length }), () => drawPayments(bd, status, j));
-    bd.onclick = async (e) => {
-      const t = e.target.closest("[data-ptab]");
-      if (t) {
-        openPayments(t.dataset.ptab);
-        return;
-      }
-      const okB = e.target.closest("[data-pok]"), noB = e.target.closest("[data-pno]");
-      if (!okB && !noB) return;
-      const id = Number((okB || noB).dataset[okB ? "pok" : "pno"]);
-      const kept = { ...j, claims: j.claims.slice() }, now = { ...j, claims: j.claims.filter((c) => c.id !== id), pending: Math.max(0, (j.pending || 1) - 1) };
-      LAST["pay-pending"] = now;
-      payBadge(now.pending);
-      drawPayments(bd, status, now);
-      delete LAST["pay-approved"];
-      delete LAST["pay-rejected"];
-      const back = () => {
-        LAST["pay-pending"] = kept;
-        payBadge(kept.pending);
-        if (bd.isConnected) drawPayments(bd, status, kept);
-      };
-      const send = async () => {
-        try {
-          await call(okB ? "approvePayment" : "rejectPayment", { session: A.session, id });
-        } catch (err) {
-          back();
-          say(err.message);
-        }
-      };
-      if (okB) {
-        say(tr("Confirmed. Their full Pro is on."));
-        send();
-        return;
-      }
-      if (!window.kcUndoToast) {
-        say(tr("Rejected. Pro is off for them."));
-        send();
-        return;
-      }
-      let undone = false, sent = false;
-      const go = () => {
-        if (undone || sent) return;
-        sent = true;
-        send();
-      };
-      const T = setTimeout(go, 6e3);
-      addEventListener("pagehide", go, { once: true });
-      window.kcUndoToast(tr("Rejected. Pro is off for them."), () => {
-        if (sent) return;
-        undone = true;
-        clearTimeout(T);
-        back();
-      }, 6e3);
-    };
   }
   function navBtn(id, label, icon, fn) {
     let b = q("#" + id);
@@ -1346,12 +943,9 @@ Date: ${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}`;
     const acc = navBtn("accountNav", tr("Account"), '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', openAccount);
     acc.hidden = false;
     acc.lastChild.textContent = A ? tr("Account") : tr("Sign in");
-    const cus = navBtn("customersNav", tr("Customers"), '<path d="M16 19c0-2.2-1.8-4-4-4H6c-2.2 0-4 1.8-4 4M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 19c0-1.9-1.3-3.5-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>', openCustomers);
-    cus.hidden = !(A && A.owner);
-    const er = navBtn("errorsNav", tr("App errors"), '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', () => openErrors("open"));
-    er.hidden = !(A && A.owner);
-    const pay = navBtn("paymentsNav", tr("Payments"), '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>', () => openPayments("pending"));
-    pay.hidden = !(A && A.owner);
+    const own = navBtn("ownerNav", "Owner panel", '<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/>', () => openOwner());
+    own.setAttribute("data-noi18n", "");
+    own.hidden = !(A && A.owner);
     if (A && A.owner && !payTimer) {
       payTimer = setInterval(payWatch, 30 * 60 * 1e3);
       setTimeout(payWatch, 4e3);
@@ -1378,9 +972,20 @@ Date: ${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}`;
       });
     }
   }
+  function ownerLink() {
+    const m = /^#owner(?:\/([\w/]*))?$/.exec(location.hash);
+    if (!m) return;
+    try {
+      history.replaceState(null, "", location.pathname + location.search);
+    } catch (_) {
+    }
+    openOwner(m[1]);
+  }
   backFrom();
   fromLink();
   gate();
   loaded(start);
-  window.kcAccount = { on: true, sheet: sheetEl, user: () => A, open: openAccount, customers: openCustomers, errors: openErrors, payments: openPayments, money: openMoney, cards: openCards, copies: openCopies, logins: openLogins, context, finish: done };
+  loaded(ownerLink);
+  addEventListener("hashchange", ownerLink);
+  window.kcAccount = { on: true, sheet: sheetEl, user: () => A, open: openAccount, owner: openOwner, context, finish: done };
 })();

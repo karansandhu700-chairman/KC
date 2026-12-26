@@ -20,14 +20,13 @@ document.head.appendChild(css);
 function tidy(){
   const code=$("#agentBtn"), want=window.kcI18n?window.kcI18n.t("Code"):"Code"; if(code&&code.textContent!==want) code.textContent=want; /* in the screen language, or this and i18n.js fight forever */
   /* any section button a later script adds to the sidebar is hidden the same way */
-  document.querySelectorAll(".snav .navitem").forEach(b=>{ if(!["quickSettings","archiveView","accountNav","installNav","kdNav"].includes(b.id)) b.style.display="none"; });
+  document.querySelectorAll(".snav .navitem").forEach(b=>{ if(!["quickSettings","archiveView","accountNav","ownerNav","installNav","kdNav"].includes(b.id)) b.style.display="none"; });
 }
 
 /* Earn is the owner's own business desk, not a feature for people using KC.
-   It shows only on a phone where the owner has opened KC once with #owner (and #user turns it off).
+   It opens from the owner panel. A phone that has the "kc-owner" mark also has it in the menu (#user turns that off).
    Its data was always kept on that phone only. */
-try{ if(location.hash==="#owner"){ localStorage.setItem("kc-owner","1"); history.replaceState(null,"",location.pathname); }
-     if(location.hash==="#user"){ localStorage.removeItem("kc-owner"); history.replaceState(null,"",location.pathname); } }catch(_){}
+try{ if(location.hash==="#user"){ localStorage.removeItem("kc-owner"); history.replaceState(null,"",location.pathname); } }catch(_){}
 const OWNER=(()=>{try{return localStorage.getItem("kc-owner")==="1"}catch(_){return false}})();
 const SV=d=>`<i class="sic"><svg viewBox="0 0 24 24">${d}</svg></i>`;
 const ICONS={"Models":SV('<path d="M4 7h16M4 12h16M4 17h10"/>'),"Deep thinking":SV('<path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3zM10 20h4"/>'),"Model & speed":SV('<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>'),"KC model":SV('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),

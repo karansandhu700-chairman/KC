@@ -467,7 +467,7 @@
     if (Notification.permission !== "granted") return false;
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
     const reg = await navigator.serviceWorker.ready, key = Uint8Array.from(atob((await tell("pushKey")).key.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)), sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    await (await caches.open("kc-words")).put(new URL("kc-push-words", location.href), new Response(JSON.stringify({ title: "KC", body: T("Your job is ready. Tap to read it.") })));
+    await (await caches.open("kc-words")).put(new URL("kc-push-words", location.href), new Response(JSON.stringify({ title: "KC", body: T("Your job is ready. Tap to read it."), ask: window.kcAccount && kcAccount.user && (kcAccount.user() || {}).owner && window.KC_CONFIG.accountsUrl || void 0 })));
     await tell("pushRegister", { token: sub.endpoint, platform: "web" });
     try {
       localStorage.setItem("kc-rung", session().slice(-12));

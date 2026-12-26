@@ -16,14 +16,10 @@
     const code = $("#agentBtn"), want = window.kcI18n ? window.kcI18n.t("Code") : "Code";
     if (code && code.textContent !== want) code.textContent = want;
     document.querySelectorAll(".snav .navitem").forEach((b) => {
-      if (!["quickSettings", "archiveView", "accountNav", "installNav", "kdNav"].includes(b.id)) b.style.display = "none";
+      if (!["quickSettings", "archiveView", "accountNav", "ownerNav", "installNav", "kdNav"].includes(b.id)) b.style.display = "none";
     });
   }
   try {
-    if (location.hash === "#owner") {
-      localStorage.setItem("kc-owner", "1");
-      history.replaceState(null, "", location.pathname);
-    }
     if (location.hash === "#user") {
       localStorage.removeItem("kc-owner");
       history.replaceState(null, "", location.pathname);
