@@ -218,11 +218,18 @@
       await nap(620);
       if (!dead && o.done) o.done(r);
     }
+    let hurry = null;
     async function wrong(r, code) {
-      const miss = r.left !== void 0 || r.miss === true, left = r.left === void 0 ? 9 : Number(r.left);
+      const skip = new Promise((x) => {
+        hurry = x;
+      }), rest = (ms) => Promise.race([nap(ms), skip]), miss = r.left !== void 0 || r.miss === true, left = r.left === void 0 ? 9 : Number(r.left);
       is = "wrong";
       el.dataset.is = is;
       V.red = miss ? 1 : 0;
+      if (miss && left > 0) {
+        inp.value = "";
+        inp.readOnly = false;
+      }
       to("sh", 1, 460, (x) => x).then(() => {
         V.sh = 0;
       });
@@ -234,19 +241,22 @@
       to("a1", 1, 420, inout);
       const words = r.left === void 0 ? r.error : left > 1 ? tr("Wrong code. {1} tries left.", left) : left === 1 ? tr("Wrong code. 1 try left.") : tr("Too many wrong codes. Ask for a new one.");
       tell(words, true);
-      await nap(1e3);
+      await rest(1e3);
       if (dead) return;
       if (miss) {
         for (let i = 5; i >= 0; i--) to("d" + i, 0, 150, out, (5 - i) * 45);
-        await nap(420);
+        await rest(420);
         if (dead) return;
+        for (let i = 0; i < 6; i++) {
+          T.delete("d" + i);
+          V["d" + i] = 0;
+        }
         shown = ["", "", "", "", "", ""];
-        inp.value = "";
         tell("", true, `<s dir="ltr">${esc(code.slice(0, 3) + " " + code.slice(3))}</s>${esc(words)}`);
       }
+      hurry = null;
       V.a0 = V.a1 = V.b0 = V.b1 = V.red = 0;
-      T.delete("a0");
-      T.delete("a1");
+      ["a0", "a1", "b0", "b1"].forEach((k) => T.delete(k));
       to("bang", 0, 160);
       is = "typing";
       el.dataset.is = is;
@@ -254,14 +264,20 @@
       if (!miss) type(inp.value.slice(0, 5)), inp.value = inp.value.slice(0, 5);
       inp.focus({ preventScroll: true });
       kick();
+      if (miss && inp.value) took();
     }
-    inp.addEventListener("input", () => {
+    const took = () => {
       const m = /(\d{3})[\s-]?(\d{3})/.exec(inp.value), v = m ? m[1] + m[2] : inp.value.replace(/\D/g, "").slice(0, 6);
       if (inp.value !== v) inp.value = v;
+      if (is === "wrong") {
+        if (v && hurry) hurry();
+        return;
+      }
       if (say.classList.contains("bad") && v) tell("");
       type(v);
       if (v.length === 6) check();
-    });
+    };
+    inp.addEventListener("input", took);
     const foc = () => {
       V.foc = document.activeElement === inp ? 1 : 0;
       kick();
@@ -286,7 +302,7 @@
           return;
         }
         const m = /(?:^|\D)(\d{3})[\s-]?(\d{3})(?!\d)/.exec(t);
-        if (!m || is !== "typing") {
+        if (!m || is === "checking" || is === "right") {
           tell(tr("No 6-digit code copied yet."));
           return;
         }
