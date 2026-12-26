@@ -41,7 +41,9 @@ css.textContent=`
 #kcB .tools::-webkit-scrollbar{display:none}
 #kcB .seg{display:flex;background:var(--ink);border-radius:12px;padding:3px;flex:none;border:1px solid var(--line)}
 #kcB .seg button{border:0;background:none;border-radius:8px;padding:6px 12px;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px;transition:color .15s,background .15s}
-#kcB .seg button svg{width:15px;height:15px}
+#kcB .seg button svg{width:16px;height:16px;flex:none}#kcB .seg{position:relative}#kcB .seg button{position:relative;z-index:1}
+/* only the chosen one says its name, the others wait as pictures */
+#kcB .seg button{gap:0}#kcB .seg button span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap}#kcB .seg button.on span{max-width:110px;opacity:1;margin-inline-start:7px}@media (prefers-reduced-motion:no-preference){#kcB .seg button span{transition:max-width .3s cubic-bezier(.22,1,.36,1),opacity .2s,margin .3s cubic-bezier(.22,1,.36,1)}}#kcB .seg .kd-pill{display:none}
 #kcB .seg button.on{background:var(--well);color:var(--gold2);box-shadow:inset 0 0 0 1px #c8a15a33}
 #kcB .pill{border:1px solid var(--line);border-radius:12px;padding:7px 12px;font-size:14px;background:none;color:var(--mute);flex:none;white-space:nowrap;display:flex;align-items:center;gap:6px}
 #kcB .pill:hover{color:var(--tx)}
@@ -105,7 +107,7 @@ css.textContent=`
 #kcB .tips li{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 #kcB .tips li::before{content:"";flex:none;width:6px;height:6px;margin-top:6px;border-radius:50%;background:var(--gold)}
 #kcB .tips li.ok::before{background:#7fc28b}
-@media (max-width:560px){#kcB .seg button span,#kcB .pill.ic span{display:none}#kcB .seg button{padding:7px 9px}#kcB .pill.ic{padding:7px 8px}#kcB .tools{gap:4px;padding:0 6px 10px}}
+@media (max-width:560px){#kcB .pill.ic span{display:none}#kcB .seg button{padding:7px 9px}#kcB .pill.ic{padding:7px 8px}#kcB .tools{gap:4px;padding:0 6px 10px}}
 @media (prefers-reduced-motion:reduce){#kcB .rig,#kcB .kcb-sheet{transition:none;animation:none}}
 `;
 document.head.appendChild(css);

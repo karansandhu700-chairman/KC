@@ -184,6 +184,8 @@ html[data-light] #kcGate .g-lang .kc-langbtn{background:rgba(255,255,255,.72);co
 .kc-keys{margin:20px 0;max-width:460px}.kc-keys p{margin:2px 0 12px;font-size:14px;color:var(--muted)}
 .kc-key{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--line)}.kc-key svg{width:20px;height:20px;flex:none}.kc-key small{color:var(--muted);font-size:12px;margin-inline-start:auto}
 .kc-keys #kcAddKey{margin-top:10px}.kc-key span small{display:block;margin:2px 0 0}.kc-keys .row{margin:12px 0 0}.kc-pw{max-width:460px;margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:16px}.kc-pw[hidden]{display:none}.kc-pw label{display:block;margin:0 0 12px;font-size:14px}.kc-pw .field{display:block;width:100%;box-sizing:border-box;margin-top:6px;font-size:16px}.kc-pw .row{margin:0}.kc-pwerr{margin:0 0 12px;font-size:14px;color:var(--kd-bad,#e5484d)}.kc-pwerr:empty{display:none}
+.kc-lock{display:inline-flex;align-items:center;gap:12px;min-height:52px;margin-top:4px;padding:5px 20px 5px 6px;border:1px solid var(--kd-rule);border-radius:14px;background:var(--kd-raise);color:var(--kd-text);font:inherit;font-weight:500;cursor:pointer}[dir=rtl] .kc-lock{padding:5px 6px 5px 20px}.kc-lock i{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--kd-rule);color:var(--kd-text)}.kc-lock[data-on="1"] i{background:var(--kd-gold,#cda650);color:#14110a}.kc-lock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.kc-lock .s{transform:translate(0,-3px) rotate(-16deg);transform-origin:8px 11px}.kc-lock[data-on="1"] .s{transform:none}.kc-lock:disabled{opacity:.5}
+@media (prefers-reduced-motion:no-preference){.kc-lock.go[data-on="1"] .s{animation:kcShut .5s .12s cubic-bezier(.3,1.5,.5,1) backwards}.kc-lock.go[data-on=""] .s{animation:kcShut .4s .12s cubic-bezier(.3,1.3,.5,1) reverse backwards}@keyframes kcShut{0%{transform:translate(0,-3px) rotate(-16deg)}100%{transform:none}}}
 .kc-two b small{font-size:14px;font-weight:500;color:var(--muted);margin-inline-start:8px}.kc-two b small.on{color:var(--accent)}.kc-two ol{margin:8px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.5}.kc-two li{margin:0 0 16px}
 .kc-six{margin:14px 0 0}.kc-acc .kcd,.kc-acc .kcd-box,.kc-acc .kcd-row{margin-inline:0}.kc-acc .kcd{max-width:344px}
 .kc-acc .g-tel{display:flex;max-width:420px;border:1px solid var(--line);border-radius:14px;background:var(--panel2,transparent)}.kc-acc .g-tel:focus-within{outline:2px solid var(--accent);outline-offset:-1px}
@@ -254,7 +256,7 @@ function gate(explicit){
   /* "Ask in any language." on one line, "Get the finished file." on the next: the first sentence and the rest, in every language */
   const said=tr("Ask in any language. Get the finished file."), cut=/^(.+?[.。।!?۔։።។…])\s*(\S.*)$/.exec(said)||[0,said,""];
   G.innerHTML=`<div class="g-sky" aria-hidden="true"></div>
-  <div class="g-top"><div class="g-lang" data-kclangslot data-noi18n>${window.kcI18n&&kcI18n.button?kcI18n.button():""}</div><div class="g-light" data-kclight></div></div>
+  <div class="g-top"><div class="g-lang" data-kclangslot data-noi18n>${window.kcI18n&&kcI18n.button?kcI18n.button():""}</div><div class="g-light" data-kclight="60" style="margin-inline-start:auto"></div></div>
   <div class="g-home">
     <i class="g-brand" role="img" aria-label="KC"></i>
     <h2 class="g-hero${/^[\u0000-\u024f\u1e00-\u1eff\u2000-\u206f\u0370-\u03ff\u0400-\u04ff]+$/.test(cut[1])?" g-it":""}" id="gHero"><em>${esc(cut[1])}</em> <b>${esc(cut[2])}</b></h2>
@@ -384,6 +386,7 @@ function gate(explicit){
     let y0=0, on=false, moved=0; b.onpointerdown=e=>{ on=true; y0=e.clientY; moved=0; clearTimeout(lift.t); try{ b.setPointerCapture(e.pointerId); }catch(_){} };
     b.onpointermove=e=>{ if(!on||!lift) return; moved=Math.max(0,y0-e.clientY); const p=Math.min(1,moved/(innerHeight*.42)); G.toggleAttribute("data-pull",moved>4); G.style.setProperty("--p",p.toFixed(3)); k.style.opacity=moved>4?1:0; k.style.transform=`translate(${e.clientX-innerWidth/2}px,${e.clientY}px)`; };
     const up=()=>{ if(!on||!lift) return; on=false; if(moved>innerHeight*.12) return rise(); if(moved>4){ G.style.setProperty("--p","0"); k.style.opacity=0; G.removeAttribute("data-pull"); lift.t=setTimeout(rise,3000); } }; b.onpointerup=up; b.onpointercancel=up; b.onclick=()=>{ if(moved<=4) rise(); }; }
+  if(window.kcLight) kcLight.fill(G); /* else it comes by itself when KC has loaded */
   const see=new MutationObserver(()=>{ if(sky) sky.light(document.documentElement.hasAttribute("data-light")); }); see.observe(document.documentElement,{attributes:true,attributeFilter:["data-light"]});
   /* the sheet stays above the phone's keyboard */
   const vv=window.visualViewport, kb=()=>{ const h=Math.max(0,innerHeight-vv.height-vv.offsetTop); G.style.setProperty("--kb",(h>80?h:0)+"px"); }; if(vv){ vv.addEventListener("resize",kb); vv.addEventListener("scroll",kb); }
@@ -565,9 +568,9 @@ async function twoRows(box){
   let on=false; const ask=(a,o)=>call(a,Object.assign({session:A.session},o||{}));
   try{ const j=await ask("twoStep"); if(!j.can) return; on=j.on; }catch(_){ return; } /* an older server, or no connection: nothing to show */
   const T=b=>`<div class="kc-keys kc-two"><b>${tr("Two-step sign-in")} <small class="${on?"on":""}">${on?tr("On"):tr("Off")}</small></b>${b}</div>`;
-  const six=(a,done)=>codeFile().then(()=>{ const h=q(".kc-six",box); if(h) kcCode(h,{id:"kcTwoCode",bare:true,check:async c=>{ try{ return await ask(a,{code2:c}); }catch(e){ return {error:e.message,miss:true}; } },done:r=>{ on=r.on; draw(); say(done); }}); }).catch(e=>say(e.message));
-  function draw(){ if(!box.isConnected) return;
-    box.innerHTML=T(`<p>${on?tr("Signing in with your password also asks for a code from your authenticator app. Lost that phone? Forgot password and your recovery code let you back in."):tr("After your password, KC also asks for a code from an app on your phone. Someone who steals your password still can't get in.")}</p><button type="button" class="btn ghost">${on?tr("Turn off"):tr("Turn on")}</button>`);
+  const six=(a,done)=>codeFile().then(()=>{ const h=q(".kc-six",box); if(h) kcCode(h,{id:"kcTwoCode",bare:true,check:async c=>{ try{ return await ask(a,{code2:c}); }catch(e){ return {error:e.message,miss:true}; } },done:r=>{ on=r.on; draw(true); say(done); }}); }).catch(e=>say(e.message));
+  function draw(moved){ if(!box.isConnected) return; /* a lock that closes and opens */
+    box.innerHTML=T(`<p>${on?tr("Signing in with your password also asks for a code from your authenticator app. Lost that phone? Forgot password and your recovery code let you back in."):tr("After your password, KC also asks for a code from an app on your phone. Someone who steals your password still can't get in.")}</p><button type="button" class="kc-lock${moved?" go":""}" data-on="${on?1:""}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s" d="M8 11V7.500a4 4 0 0 1 8 0V11"/><rect x="5" y="11" width="14" height="9.500" rx="2.500"/></svg></i><span>${on?tr("Turn off"):tr("Turn on")}</span></button>`);
     q("button",box).onclick=on?off:start; }
   function off(){ box.innerHTML=T(`<p>${tr("Type the 6 digits your authenticator app shows now.")}</p><div class="kc-six"></div>`); six("twoOff",tr("Two-step sign-in is off.")); }
   async function start(){ const b=q("button",box); b.disabled=true; let j;

@@ -70,6 +70,10 @@ jobs:
         run: node .github/styles-check.cjs
       - name: Signing in (fingerprint, GitHub, the owner's setup)
         run: BASE=http://localhost:8765/ node .github/login-check.cjs
+      - name: Dark and light switch
+        run: BASE=http://localhost:8765/ node .github/light-check.cjs
+      - name: Tabs and switches
+        run: BASE=http://localhost:8765/ node .github/tabs-look-check.cjs
       - name: Code by email, devices, news and account deletion
         run: BASE=http://localhost:8765/ node .github/signin-check.cjs
       - name: PayPal and card, once and monthly, discount codes, on the Plans screen

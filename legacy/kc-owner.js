@@ -59,6 +59,7 @@
 #kcPanel .ow-nav{display:flex;border-top:1px solid var(--kd-line);background:var(--sheet);padding-bottom:env(safe-area-inset-bottom)}
 #kcPanel .ow-nav button{flex:1 1 0;min-width:0;min-height:58px;padding:7px 2px 6px;border:0;background:none;color:var(--kd-soft);font:inherit;font-size:12px;line-height:1.2;display:grid;justify-items:center;align-content:center;gap:4px;cursor:pointer}
 #kcPanel .ow-nav button[aria-current]{color:var(--kd-text);font-weight:600}#kcPanel .ow-nav button[aria-current] svg{color:var(--kd-mark)}
+@media (max-width:899px){#kcPanel .ow-nav button{position:relative}#kcPanel .ow-nav button svg{position:relative;z-index:1}#kcPanel .ow-nav button[aria-current] svg{color:#14110a}#kcPanel .ow-nav button[aria-current]::after{content:"";position:absolute;left:50%;top:5px;width:50px;height:30px;margin-left:-25px;border-radius:999px;background:var(--kd-gold,#cda650)}}
 #kcPanel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #kcPanel .ow-nav [data-wide]{display:none}
 @media (min-width:900px){#kcPanel .bd{grid-template-columns:232px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}#kcPanel .ow-nav{order:-1;flex-direction:column;gap:2px;border:0;border-right:1px solid var(--kd-line);padding:8px 12px 20px}
@@ -70,7 +71,8 @@
 #kcPanel p{margin:0 0 12px;max-width:66ch}#kcPanel .ow-soft{color:var(--kd-soft);font-size:14px}#kcPanel small{font-size:14px;color:var(--kd-soft)}
 #kcPanel .ow-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:4px -20px 8px;padding:4px 20px;position:sticky;top:-4px;background:var(--sheet);z-index:2}
 #kcPanel .ow-tabs::-webkit-scrollbar{display:none}
-#kcPanel .ow-tabs button{flex:none;min-height:44px;padding:0 14px;border:1px solid transparent;border-radius:999px;background:none;color:var(--kd-soft);font:inherit;font-size:15px;cursor:pointer}#kcPanel .ow-tabs button[aria-selected=true]{border-color:var(--kd-rule);background:var(--kd-raise);color:var(--kd-text);font-weight:600}
+#kcPanel .ow-tabs button{flex:none;min-height:44px;padding:0 14px;border:1px solid transparent;border-radius:999px;background:none;color:var(--kd-soft);font:inherit;font-size:15px;cursor:pointer}#kcPanel .ow-tabs button{position:relative}#kcPanel .ow-tabs button[aria-selected=true]{color:var(--kd-text);font-weight:600}#kcPanel .ow-tabs button[aria-selected=true]::after{content:"";position:absolute;left:13px;right:13px;bottom:3px;height:3px;border-radius:3px;background:var(--kd-gold,#cda650)}
+#kcPanel .bd{position:relative}#kcPanel .bd.kd-slide .ow-tabs button[aria-selected=true]::after,#kcPanel .ow-nav.kd-slide button[aria-current]::after{opacity:0}#kcPanel .bd>.kd-pill{z-index:3}#kcPanel .ow-nav{position:relative}#kcPanel .ow-nav button{position:relative;z-index:1;transition:color .2s}#kcPanel .ow-nav svg{transition:color .2s}#kcPanel .ow-nav.kd-slide button[aria-current]{background:none}
 @media (min-width:900px){#kcPanel .ow-tabs{margin-inline:0;padding-inline:0}}
 /* what to do */
 #kcPanel .ow-todo{margin:20px 0 0;border:1px solid var(--kd-bar);border-radius:16px;overflow:hidden}#kcPanel .ow-todo ol{list-style:none;margin:0;padding:0}#kcPanel .ow-todo li+li{border-top:1px solid var(--kd-line)}#kcPanel .ow-todo details{border:0;border-top:1px solid var(--kd-line)}#kcPanel .ow-todo summary{padding:0 16px;font-size:15px}#kcPanel .ow-todo details li:first-child{border-top:1px solid var(--kd-line)}
@@ -104,7 +106,11 @@
 #kcPanel .ow-way{padding:20px 0 24px;border-bottom:1px solid var(--kd-line)}#kcPanel .ow-way>h3{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between;align-items:baseline;margin:0 0 8px}#kcPanel .ow-way>h3 small{font-weight:500}#kcPanel .ow-way .on{color:var(--kd-good)}
 #kcPanel details{border-bottom:1px solid var(--kd-line)}#kcPanel summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:6px 0;cursor:pointer;font-weight:500;list-style:none}#kcPanel summary::-webkit-details-marker{display:none}#kcPanel summary:after{content:"";flex:none;width:9px;height:9px;margin:0 6px 4px;border:solid var(--kd-soft);border-width:0 2px 2px 0;transform:rotate(45deg)}#kcPanel details[open]>summary:after{transform:rotate(225deg);margin-bottom:-4px}#kcPanel details>div{padding:0 0 14px}
 #kcPanel .kc-sw{flex:none;width:52px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}#kcPanel .kc-sw i{display:block;width:48px;height:28px;border-radius:999px;background:var(--kd-rule);position:relative;transition:background-color .15s}#kcPanel .kc-sw i:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--kd-text)}
-#kcPanel .kc-sw[aria-checked=true] i{background:#cda650}#kcPanel .kc-sw[aria-checked=true] i:after{left:23px;background:#14110a}#kcPanel .kc-sw:disabled{opacity:.5}
+#kcPanel .kc-sw[aria-checked=true] i{background:#cda650}#kcPanel .kc-sw[aria-checked=true] i:after{transform:translateX(20px);background:#14110a}
+@media (prefers-reduced-motion:no-preference){#kcPanel .kc-sw.kc-el[aria-checked=true] i:after{animation:owOn .42s var(--kd-ease)}#kcPanel .kc-sw.kc-el[aria-checked=false] i:after{animation:owOff .42s var(--kd-ease)}@keyframes owOn{0%{transform:none}38%{transform:translateX(11px) scale(1.55,.84)}72%{transform:translateX(21px) scale(.93,1.05)}100%{transform:translateX(20px)}}@keyframes owOff{0%{transform:translateX(20px)}38%{transform:translateX(9px) scale(1.55,.84)}72%{transform:translateX(-1px) scale(.93,1.05)}100%{transform:none}}
+#kcPanel .ow-dial.kc-el[aria-checked=true] .r{animation:owTurn .6s var(--kd-ease)}#kcPanel .ow-dial.kc-el[aria-checked=false] .r{animation:owTurn .5s var(--kd-ease) reverse}@keyframes owTurn{0%{stroke-dashoffset:100}100%{stroke-dashoffset:0}}}
+/* a part of KC is switched on and off like a machine: a ring that fills round the power sign */
+#kcPanel .ow-dial{width:52px;height:52px}#kcPanel .ow-dial svg{width:48px;height:48px;fill:none;stroke-width:2.600}#kcPanel .ow-dial .d{fill:var(--kd-raise);stroke:none}#kcPanel .ow-dial .t{stroke:var(--kd-rule)}#kcPanel .ow-dial .r{stroke:var(--kd-gold,#cda650);stroke-linecap:butt;stroke-dasharray:100 100;stroke-dashoffset:100}#kcPanel .ow-dial .p{stroke:var(--kd-soft);stroke-width:2.200}#kcPanel .ow-dial[aria-checked=true] .r{stroke-dashoffset:0}#kcPanel .ow-dial[aria-checked=true] .p{stroke:var(--kd-text)}#kcPanel .kc-sw:disabled{opacity:.5}
 #kcPanel .ow-sw{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;border-bottom:1px solid var(--kd-line)}#kcPanel .ow-sw p{margin:0;font-size:14px;color:var(--kd-soft)}
 #kcPanel table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}#kcPanel :is(td,th){padding:10px 0;border-bottom:1px solid var(--kd-line);text-align:left;font-weight:400;background:none;position:static;white-space:normal;color:var(--kd-text)}#kcPanel th{font-size:14px;color:var(--kd-soft)}#kcPanel :is(td,th)+:is(td,th){text-align:right;padding-left:14px;white-space:nowrap}#kcPanel .ow-sums th+th{white-space:normal;vertical-align:bottom}@media (max-width:599px){#kcPanel .ow-sums{font-size:14px}#kcPanel .ow-sums :is(td,th)+:is(td,th){padding-left:8px}#kcPanel .ow-sums th{font-size:13px}}#kcPanel tr.sum td{font-weight:600}
 #kcPanel .ow-prices td{padding:6px 0}#kcPanel .ow-prices td+td{padding-left:10px}#kcPanel .ow-prices input{text-align:right;min-width:86px}#kcPanel .ow-prices td:last-child{width:44px}#kcPanel .ow-x{width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--kd-soft);font-size:20px;cursor:pointer}
@@ -200,7 +206,9 @@
       if (v.after) v.after();
     } catch (e) {
       if (me2 !== turn) return;
+      const x = $(".ow-tabs") ? $(".ow-tabs").scrollLeft : 0;
       inn.innerHTML = head + `<p style="margin-top:16px">${E(e.message)}</p><button type="button" class="btn" data-do="again">Try again</button>`;
+      if ($(".ow-tabs")) $(".ow-tabs").scrollLeft = x;
     }
     inn.style.opacity = "";
   }
@@ -1024,7 +1032,7 @@
   const PARTS = [["ai", "Free AI answers", "While it is off, nobody can buy Pro"], ["images", "Making pictures"], ["looks", "Photo looks"], ["voice", "Voice"], ["read", "Reading web pages"], ["agent", "KC agent while KC is closed"]];
   VIEW["app/parts"] = async () => {
     const j = await ask("switches");
-    return { html: `<p style="margin-top:12px">If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.</p>${PARTS.map(([k, n, t]) => onoff("part-" + k, !j.off.includes(k), n, t).replace(`data-do="part-${k}"`, `data-do="part" data-part="${k}"`)).join("")}` };
+    return { html: `<p style="margin-top:12px">If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.</p>${PARTS.map(([k, n, t]) => onoff("part-" + k, !j.off.includes(k), n, t).replace(`data-do="part-${k}"`, `data-do="part" data-part="${k}"`).replace('class="kc-sw"', 'class="kc-sw ow-dial"').replace("<i></i>", '<svg viewBox="0 0 48 48" aria-hidden="true"><circle class="d" cx="24" cy="24" r="17"/><g transform="rotate(-90 24 24)"><circle class="t" cx="24" cy="24" r="21"/><circle class="r" cx="24" cy="24" r="21" pathLength="100"/></g><path class="p" d="M24 16.500v7M19.200 19.400a7 7 0 1 0 9.600 0"/></svg>')).join("")}` };
   };
   DO.part = async (d) => {
     await ask("switches", { part: d.part, on: !!d.on });

@@ -105,12 +105,25 @@ function chart(d){
        +(x.n?`<g class="grow" style="animation-delay:${i*28}ms;transform-origin:0 ${base}px"><rect class="body" x="${px}" y="${y(x.n)}" width="${bw}" height="${h}" rx="3"/><rect class="cap" x="${px}" y="${y(x.n)}" width="${bw}" height="3" rx="1.5"/></g>`:"")
        +(last||(d.length-1-i)%4===0?`<text class="x" x="${px+bw/2}" y="${H-6}" text-anchor="middle">${E(last?dname(x.t,{weekday:"short"}):dname(x.t,{day:"numeric"}))}</text>`:"")+`</g>`; }).join("")+"</svg>";
 }
-/* ---------- the chosen option slides to its new place (Transitions.dev, tabs sliding) ---------- */
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".sheet .seg button"); if(!b||still()||!b.animate) return;
-  const bar=b.parentNode, was=bar.querySelector("button.on"); if(!was||was===b) return; const R=bar.getBoundingClientRect(), a=was.getBoundingClientRect(), z=b.getBoundingClientRect(), look=getComputedStyle(was), bg=look.backgroundColor, sh=look.boxShadow;
-  setTimeout(()=>{ if(!bar.isConnected||!b.classList.contains("on")) return; const p=document.createElement("span"); p.className="kd-pill"; p.style.cssText=`width:${z.width}px;height:${z.height}px;background:${bg};box-shadow:${sh}`; bar.appendChild(p); bar.classList.add("kd-slide");
-    const at=r=>`translate(${r.left-R.left-bar.clientLeft}px,${r.top-R.top-bar.clientTop}px)`, m=p.animate([{transform:at(a),width:a.width+"px"},{transform:at(z),width:z.width+"px"}],{duration:250,easing:"cubic-bezier(.22,1,.36,1)"});
-    m.onfinish=m.oncancel=()=>{ p.remove(); bar.classList.remove("kd-slide"); }; },0); },true);
+/* ---------- bars of choices: the mark of the chosen one travels to its new place ----------
+   Chat|Code: a pill that floats over. Settings, Preview|Code: it stretches over both and lets go. Owner pages: a line under the word.
+   Only the journey is drawn here (one passing element); standing still, everything is plain CSS. */
+const BARS=[[".seg2",".on","float"],[".seg",".on","stretch"],[".ow-tabs","[aria-selected=true]","line"],[".ow-nav","[aria-current]","icon"]];
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("button"); if(!b||still()||!b.animate) return;
+  const k=BARS.find(x=>b.parentNode.matches(x[0])); if(!k) return; const seen=x=>x.getClientRects().length&&x.getBoundingClientRect().width, was=[...b.parentNode.children].find(x=>x.matches(k[1])&&seen(x)); if(!was||was===b) return;
+  const spot=x=>{ const r=x.getBoundingClientRect(); if(k[2]==="line") return {left:r.left+14,top:r.bottom-6,width:r.width-28,height:3}; if(k[2]==="icon"){ const c=innerWidth>=900?r:x.querySelector("svg").getBoundingClientRect(), m=innerWidth>=900?0:1; return {left:c.left-m*14,top:c.top-m*4,width:c.width+m*28,height:c.height+m*8}; } return {left:r.left,top:r.top,width:r.width,height:r.height}; };
+  const a=spot(was), look=getComputedStyle(was,k[2]==="line"||(k[2]==="icon"&&innerWidth<900)?"::after":null), bg=look.backgroundColor, sh=look.boxShadow, round=look.borderRadius; let n=0;
+  const next=()=>{ /* the page may have drawn the bar again, or gone to another screen with the same bar */
+    const bar=[b.parentNode,...document.querySelectorAll(k[0])].find(x=>x.isConnected&&seen(x)&&[...x.children].some(y=>y.matches(k[1])&&seen(y)&&(x!==b.parentNode||y!==was)&&y.textContent!==was.textContent)); if(!bar){ if(++n<12) requestAnimationFrame(next); return; }
+    const now=[...bar.children].find(x=>x.matches(k[1])&&seen(x)), host=(k[2]==="line"&&bar.closest("#kcPanel .bd"))||bar, H=host.getBoundingClientRect(), z=spot(now); if(Math.abs(z.left-a.left)>(k[2]==="float"?170:2000)) return; /* the other screen has its bar elsewhere: nothing should fly across */ if(getComputedStyle(host).position==="static") host.style.position="relative";
+    const p=document.createElement("span"), at=r=>({transform:`translate(${r.left-H.left-host.clientLeft+(host===bar?bar.scrollLeft:0)}px,${r.top-H.top-host.clientTop}px)`,width:r.width+"px"}); host.querySelectorAll(":scope>.kd-pill").forEach(x=>x.remove()); p.className="kd-pill"; p.setAttribute("aria-hidden","true"); p.style.cssText=`height:${z.height}px;background:${bg};box-shadow:${sh};border-radius:${round}`; host.appendChild(p); host.classList.add("kd-slide");
+    const l=Math.min(a.left,z.left), both={left:l,top:z.top,width:Math.max(a.left+a.width,z.left+z.width)-l}, near=(1-.86)/2*both.width, m=k[2]==="float"||k[2]==="icon"?p.animate([at(a),at(z)],{duration:320,easing:k[2]==="icon"?"cubic-bezier(.3,1.1,.5,1)":"cubic-bezier(.3,1.28,.5,1)"}):p.animate([Object.assign(at(a),{easing:"cubic-bezier(.4,0,.5,1)"}),Object.assign(at({left:both.left+near*.3,top:z.top,width:both.width-near*.6}),{offset:.42,easing:"cubic-bezier(.22,1.2,.36,1)"}),at(z)],{duration:k[2]==="line"?300:360});
+    m.onfinish=m.oncancel=()=>{ p.remove(); if(!host.querySelector(":scope>.kd-pill")) host.classList.remove("kd-slide"); }; }; setTimeout(next,0); },true);
+/* switches: the thumb stretches on its way. The owner's switches are drawn again when the server has answered, so wait for that one. */
+const spring=x=>{ x.classList.remove("kc-el"); void x.offsetWidth; x.classList.add("kc-el"); setTimeout(()=>x.classList.remove("kc-el"),700); };
+document.addEventListener("change",e=>{ const x=e.target; if(x.matches&&x.matches("input[type=checkbox]:not(.tog)")&&!still()) spring(x); },true);
+document.addEventListener("click",e=>{ const x=e.target.closest&&e.target.closest(".kc-sw"); if(!x||still()) return; const was=x.getAttribute("aria-checked"), id=x.getAttribute("aria-labelledby"); let n=0;
+  const t=setInterval(()=>{ const y=document.querySelector(`.kc-sw[aria-labelledby="${id}"]`); if(y&&y.getAttribute("aria-checked")!==was){ clearInterval(t); spring(y); } else if(++n>120) clearInterval(t); },50); },true);
 let el=null, back=null, watch=null;
 function busy(){ return !!document.querySelector(".composer .box.busy"); }
 function live(){ if(!el||el.hidden) return; const b=busy(), o=$("canvas[data-orb]",el), s=$(".kd-live",el); if(o) o.dataset.orb=b?"solving":"breathing"; say(s,tr(b?"KC is answering":"KC is ready")); }

@@ -41,8 +41,9 @@ html[data-light]:root body .seg2{background:var(--kd-hover)!important}
 html:root body .seg2 button{position:relative;min-height:36px;padding:0 16px!important;border-radius:999px!important;font-size:14px!important;font-weight:500}
 html:root body .seg2 button::after{content:"";position:absolute;inset:-4px 0}
 html:root body .seg2#kcCodeSeg button#aTitleBtn{min-width:0;flex:none;display:block}#kcCodeSeg #aTitleBtn svg{display:none}
-html:root body .seg2 button.on{background:var(--kd-rule)!important;color:var(--kd-text)!important;box-shadow:none!important;font-weight:600}
-html[data-light]:root body .seg2 button.on{background:#fff!important}
+html:root body .seg2{position:relative}html:root body .seg2 button{z-index:1;transition:color .18s}
+html:root body .seg2 button.on{background:var(--kd-text)!important;color:#14110a!important;box-shadow:none!important;font-weight:600}
+html[data-light]:root body .seg2 button.on{background:#1b1a17!important;color:#fff!important}
 html:root body .kc-orb{filter:none!important}
 #kcTempBtn[hidden],.navitem[hidden]{display:none!important}
 #kcTempBtn.on{background:var(--kd-text)!important;color:var(--kd-ground)!important}
@@ -222,7 +223,7 @@ html:root body .kc-centre > .kd-scene{min-height:132px;margin:-14px -14px 14px;p
 /* Settings and the menu: the small pictures get a colour, so a row is found by eye; in the menu it is the colour of the page it opens */
 html:root body .side .snav .navitem{gap:14px;padding:8px 12px}
 html:root body .side .snav .navitem svg{box-sizing:border-box;width:30px;height:30px;padding:6px;border-radius:8px;background:var(--w,#2b5be0);color:var(--wi,#fff)}
-#kagNav{--w:#cda650;--wi:#14110a}#projNav{--w:#ff704e;--wi:#14110a}#tasksNav{--w:#f0b942;--wi:#14110a}#appsNav{--w:#0f7444;--wi:#fff}#kdNav{--w:#ff8ba4;--wi:#14110a}
+#kagNav{--w:#cda650;--wi:#14110a}#projNav{--w:#ff704e;--wi:#14110a}#tasksNav{--w:#f0b942;--wi:#14110a}#appsNav{--w:#0f7444;--wi:#fff}#kdNav{--w:#ff8ba4;--wi:#14110a}#lightNav{--w:#e7e7ee;--wi:#14110a}
 html:root body #settings .sgrp .srow{padding-inline:12px}
 html:root body #settings .sgrp .srow .sic{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--w);color:var(--wi)}
 html:root body #settings .sgrp .srow .sic svg{width:18px;height:18px;color:inherit;stroke:currentColor}
@@ -411,7 +412,17 @@ html:root body .sheet .sgrp,html:root body #settings .sgrp{background:var(--kd-p
 html:root body .sheet .seg{position:relative;border-radius:999px!important;padding:4px;background:var(--kd-ground)!important;border:1px solid var(--kd-line)!important}
 html:root body .sheet .seg button{position:relative;z-index:1;min-height:36px;border-radius:999px!important}
 html:root body .sheet .seg button.on{background:var(--kd-raise)!important;color:var(--kd-text)!important;box-shadow:inset 0 0 0 1px var(--kd-rule)!important}
-html:root body .sheet .seg.kd-slide button.on,html:root body .seg2.kd-slide button.on{background:transparent!important;box-shadow:none!important}
+html:root body .sheet .seg.kd-slide button.on,html:root body .seg2.kd-slide button.on,html:root body #kcB .seg.kd-slide button.on{background:transparent!important;box-shadow:none!important}
+/* a thin line between two choices that are not chosen */
+html:root body .sheet .seg button:not(.on)+button:not(.on)::before{content:"";position:absolute;inset-inline-start:-2px;top:50%;height:14px;margin-top:-7px;width:1px;background:var(--kd-rule)}
+html:root body .sheet .seg button svg{width:16px;height:16px;margin-inline-end:7px;vertical-align:-3px}
+/* on or off, as a rocker: the pressed half lies deeper */
+html:root body #brainSeg{display:flex!important;padding:5px 5px 8px;border-radius:14px!important;background:#0b0b0d!important;border-color:var(--kd-rule)!important}
+html:root body #brainSeg button{flex:1 1 0;min-width:0;border-radius:0!important;min-height:44px;color:#b9b6ab!important;background:linear-gradient(#34353a,#26272b)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #131316!important}
+html:root body #brainSeg button:first-child{border-start-start-radius:10px!important;border-end-start-radius:10px!important}html:root body #brainSeg button:last-child{border-start-end-radius:10px!important;border-end-end-radius:10px!important}
+html:root body #brainSeg button.on{color:#fff!important;font-weight:600;background:linear-gradient(#141518,#1d1e22)!important;box-shadow:inset 0 3px 7px rgba(0,0,0,.75),inset 0 -1px 0 rgba(255,255,255,.1)!important}
+html:root body #brainSeg button::before{display:none}html:root body #brainSeg .kd-pill{display:none}
+html:root body #brainSeg button.on::after{content:"";display:inline-block;width:6px;height:6px;margin-inline-start:8px;border-radius:50%;background:var(--kd-gold);vertical-align:2px}
 .kd-pill{position:absolute;z-index:0;top:0;left:0;border-radius:999px;pointer-events:none}
 .lx-badge{border-radius:999px;letter-spacing:0}.lx-badge.pro{background:var(--kd-gold)}
 /* buttons: brass for the one main action, a quiet plate for the rest, red words for deleting */
@@ -471,6 +482,17 @@ html:root body input[type=checkbox]:not(.tog){-webkit-appearance:none;appearance
 html:root body input[type=checkbox]:not(.tog)::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:none;transition:transform .18s var(--kd-ease)}
 html:root body input[type=checkbox]:not(.tog):checked{background:var(--kd-gold)}
 html:root body input[type=checkbox]:not(.tog):checked::after{background:var(--kd-ink);transform:translateX(18px)}
+@media (prefers-reduced-motion:no-preference){
+html:root body input[type=checkbox]:not(.tog):active::after{transform:scaleX(1.22);transform-origin:left}html:root body input[type=checkbox]:not(.tog):checked:active::after{transform:translateX(18px) scaleX(1.22);transform-origin:right}
+html:root body input[type=checkbox].kc-el:not(.tog):checked::after{animation:kcOn .42s var(--kd-ease)}html:root body input[type=checkbox].kc-el:not(.tog):not(:checked)::after{animation:kcOff .42s var(--kd-ease)}
+@keyframes kcOn{0%{transform:none}38%{transform:translateX(10px) scale(1.55,.84)}72%{transform:translateX(19px) scale(.93,1.05)}100%{transform:translateX(18px)}}
+@keyframes kcOff{0%{transform:translateX(18px)}38%{transform:translateX(8px) scale(1.55,.84)}72%{transform:translateX(-1px) scale(.93,1.05)}100%{transform:none}}
+}
+/* read aloud: while KC speaks, the button shows the voice moving */
+html:root body .msg .acts .wv{display:none;align-items:center;gap:2px;height:16px}html:root body .msg .acts .wv b{width:2.5px;height:16px;border-radius:2px;background:currentColor;transform:scaleY(.3)}
+html:root body .msg .acts [data-speak].on{flex:none;width:58px;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;background:var(--kd-text)!important;color:#14110a!important}html[data-light]:root body .msg .acts [data-speak].on{background:#1b1a17!important;color:#fff!important}html:root body .msg .acts [data-speak].on .wv{display:flex}
+@media (prefers-reduced-motion:no-preference){html:root body .msg .acts [data-speak].on .wv b{animation:kcWave .9s ease-in-out infinite alternate}html:root body .msg .acts .wv b:nth-child(2){animation-delay:-.55s!important}html:root body .msg .acts .wv b:nth-child(3){animation-delay:-.2s!important}html:root body .msg .acts .wv b:nth-child(4){animation-delay:-.75s!important}html:root body .msg .acts .wv b:nth-child(5){animation-delay:-.4s!important}
+@keyframes kcWave{0%{transform:scaleY(.22)}45%{transform:scaleY(.95)}70%{transform:scaleY(.45)}100%{transform:scaleY(.8)}}}
 html:root body input[type=checkbox]:not(.tog):disabled{opacity:.45;cursor:default}
 html:root body input[type=checkbox]:focus-visible{outline:2px solid var(--kd-mark);outline-offset:2px}
 

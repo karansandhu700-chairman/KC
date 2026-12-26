@@ -5289,7 +5289,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="keychat-v28.css?v=2">
 <link rel="stylesheet" href="native.css?v=39">
 <link rel="stylesheet" href="kc-glass.css?v=32">
-<link rel="stylesheet" href="kc-design.css?v=9">
+<link rel="stylesheet" href="kc-design.css?v=10">
 <style>#platinumBtn,
 #platinumNav,
 #agentNav {
@@ -5366,6 +5366,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
       <button class="navitem" id="agentNav"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Workspace</button>
       <button class="navitem" id="quickSettings" type="button">Settings</button>
       <button class="navitem" id="installNav" type="button" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Install KC</button>
+      <div class="navitem kcl-row" id="lightNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><span>Dark mode</span><i data-kclight="48"></i></div>
     </nav>
     <div class="sdiv"></div>
     <div class="chats" id="chats"></div>
@@ -5444,6 +5445,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <div class="hint">Battery saver reduces motion and power use.</div>
     </div>
     <div class="spage" data-page="background">
+      <div class="kcl-big"><div data-kclight="148"></div><b aria-hidden="true">Dark mode</b></div>
       <div class="hint" style="margin:0 0 10px">Four calm themes, chosen for readability. Light themes switch the app to light mode.</div>
     <div class="bgs" id="bgList"></div>
     </div>
@@ -5536,7 +5538,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <div class="sheet" id="artSheet"><div class="card" style="height:min(92dvh,900px)">
   <div class="hd"><button class="iconbtn" id="artBack" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="artTitle">Page</b><span style="display:flex;gap:4px"><button class="iconbtn" id="artCopy" aria-label="Copy code"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button class="iconbtn" id="artDl" aria-label="Download HTML"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></span></div>
   <div class="bd" style="display:flex;flex-direction:column;gap:10px;height:calc(100% - 60px)">
-    <div class="seg" id="artSeg"><button class="on" data-artab="preview">Preview</button><button data-artab="code">Code</button></div>
+    <div class="seg" id="artSeg"><button class="on" data-artab="preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.800"/></svg>Preview</button><button data-artab="code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>Code</button></div>
     <iframe id="artFrame" sandbox="allow-scripts" title="Page preview" style="flex:1;width:100%;border:0;border-radius:12px;background:#fff"></iframe>
     <pre id="artCode" style="display:none;flex:1;overflow:auto;margin:0;padding:12px;border-radius:12px;background:var(--panel);font-size:12px;white-space:pre-wrap"></pre>
   </div></div></div>
@@ -7465,7 +7467,7 @@ function msgHtml(m, i, last) {
   } else body = `<div class="b" dir="auto">${md(m.content)}</div>${mailBtns(m)}${metaHtml(m)}`;
   const asChat = m.tool && m.tool !== "chat" && !m.error ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
   const canvasBtn = m.content && m.content.length > 50 && !m.logo ? `<button data-canvas="${i}" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>` : "";
-  const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}</button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred ? "on" : ""}">${I.star}</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : ""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : ""}">${I.down}</button>` : ""}${m.content && !m.error ? `<button data-report="${i}" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>` : ""}${last && !m.agent ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}</div>`;
+  const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}<i class="wv" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i></button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred ? "on" : ""}">${I.star}</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : ""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : ""}">${I.down}</button>` : ""}${m.content && !m.error ? `<button data-report="${i}" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>` : ""}${last && !m.agent ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}</div>`;
   return `<div class="msg ai" data-i="${i}">${m.check && window.kcCards ? kcCards.checkHtml(m.check) : ""}${body}${asChat}${m.error || m.agent && !m.content ? "" : artCards(m, i)}${m.agent && !m.content ? "" : acts}</div>`;
 }
 function mailBtns(m) {
@@ -11963,11 +11965,18 @@ document.querySelectorAll(".sheet").forEach((s) => {
     document.head.appendChild(s);
   }
   box.innerHTML = BG.map((b) => `<button type="button" data-bg="${b[0]}"><i style="background:${b[2]}"></i><span>${b[1]}</span></button>`).join("");
+  const pick = (id) => {
+    set("kc-bg", id);
+    set(LIGHT.includes(id) ? "kc-bg-light" : "kc-bg-dark", id);
+    apply();
+  };
   box.onclick = (e) => {
     const b = e.target.closest("button");
-    if (!b) return;
-    set("kc-bg", b.dataset.bg);
-    apply();
+    if (b) pick(b.dataset.bg);
+  };
+  window.kcTheme = (dark) => {
+    const was = get(dark ? "kc-bg-dark" : "kc-bg-light");
+    pick(BG.some((b) => b[0] === was) && LIGHT.includes(was) !== dark ? was : dark ? "black" : "platinum");
   };
   apply();
 })();
@@ -13545,12 +13554,12 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 </script>
 <script src="legacy/resume.js?v=4"></script>
 <script src="legacy/plans.js?v=28"></script>
-<script src="legacy/two-sections.js?v=11"></script>
+<script src="legacy/two-sections.js?v=12"></script>
 <script src="legacy/phone-build.js?v=7"></script>
 <script src="legacy/kc-site-starter.js?v=7"></script>
 <script src="legacy/agents.js?v=8"></script>
 <script src="legacy/live-preview.js?v=6"></script>
-<script src="legacy/kc-browser.js?v=10"></script>
+<script src="legacy/kc-browser.js?v=11"></script>
 <script src="legacy/open-routes.js?v=2"></script>
 <script src="legacy/projects.js?v=9"></script>
 <script src="legacy/deep-research.js?v=7"></script>
@@ -13562,7 +13571,8 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/tasks.js?v=9"></script>
 <script src="legacy/live-video.js?v=3"></script>
 <script src="legacy/connected-apps.js?v=7"></script>
-<script src="legacy/kc-design.js?v=4"></script>
+<script src="legacy/kc-design.js?v=5"></script>
+<script src="legacy/kc-light.js?v=1"></script>
 <script src="legacy/kc-glass.js?v=22"></script>
 <script src="legacy/kc-files.js?v=4"></script>
 <script src="legacy/kc-search.js?v=9"></script>
