@@ -9,7 +9,7 @@ console.log = (...a) => { if (!String(a[0]).startsWith('{"at"')) log(...a); };
 const W = (await import(new URL("./worker.js", import.meta.url))).default, db = new DatabaseSync(":memory:");
 db.exec(fs.readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
 const st = (sql) => ({ a: [], bind(...x) { this.a = x; return this; }, first() { return db.prepare(sql).get(...this.a) || null; }, run() { return { success: true, results: db.prepare(sql).all(...this.a) }; }, all() { return { results: db.prepare(sql).all(...this.a) }; } });
-const HOME = "https://kc-app.pages.dev", env = { DB: { prepare: st, batch: async (s) => s.map((x) => x.run()) }, SECRET: "s", OWNER_EMAIL: "owner@example.com", OWNER_SIGNUP: "on", ORIGINS: HOME, GOOGLE_CLIENT_ID: "x" };
+const HOME = "https://kc-app.pages.dev", env = { DB: { prepare: st, batch: async (s) => s.map((x) => x.run()) }, SECRET: "s", OWNER_EMAIL: "owner@example.com", OWNER_SIGNUP: "on", ORIGINS: HOME, KC_WATCH: "off", GOOGLE_CLIENT_ID: "x" };
 let ip = 1;
 const ask = (path, body, h = {}, method = "POST") => W.fetch(new Request("https://kc.test" + path, { method, headers: { "CF-Connecting-IP": "10.0.0." + ip, ...h }, ...(method === "POST" ? { body } : {}) }), env, { waitUntil() {} });
 const act = async (o, origin = HOME) => { ip++; const r = await ask("/", JSON.stringify(o), { Origin: origin }); return { status: r.status, ...(await r.json()) }; };

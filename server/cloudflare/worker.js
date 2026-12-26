@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "39bda1eda1a1";
+const KC_VERSION = "7a055f0328c1";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -2573,8 +2573,8 @@ async function reportErrors(req, env, corsHeaders) {
 /* Once an hour: the app's page and three files it cannot start without. Two tries, 20 seconds apart, so one hiccup is not an alarm.
    A failure is in the owner's list App errors. The full check with a real browser is .github/live-robot.cjs, four times a day. */
 async function siteWatch(env, now = Date.now()) {
-  if (env.KC_WATCH !== "on" || new Date(now).getUTCMinutes() >= 15) return "";
-  const site = String(env.ORIGINS || "").split(",")[0].trim(); if (!site) return "";
+  const site = String(env.ORIGINS || "").split(",")[0].trim(); if (!site || new Date(now).getUTCMinutes() >= 15) return "";
+  if (env.KC_WATCH ? env.KC_WATCH !== "on" : site !== new URL(PP_SITE).origin) return ""; /* KC's real address is watched by itself, also when the setting got lost in an upload */
   const look = async () => { for (const [f, has] of [["/", "kc-config.js"], ["/kc-config.js", "accountsUrl"], ["/sw.js", "CACHE"], ["/account.js", "signup"]]) {
     try { const r = await fetch(site + f, { cf: { cacheTtl: 0 }, signal: AbortSignal.timeout(10000) }); if (!r.ok) return f + " answered " + r.status; if (!(await r.text()).includes(has)) return f + " is not the right file"; } catch (e) { return f + " did not answer"; } } return ""; };
   let bad = await look(); if (bad) { await new Promise(r => setTimeout(r, env.KC_WATCH_WAIT || 20000)); bad = await look(); }

@@ -8,7 +8,7 @@ const kp = await C.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, tr
 const fresh = (extra = {}) => {
   const db = new DatabaseSync(":memory:"); db.exec(fs.readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
   const S = (sql) => ({ sql, _a: [], bind(...a) { this._a = a; return this; }, _run() { return db.prepare(sql).all(...this._a); }, async first() { return this._run()[0] || null; }, async run() { this._run(); return {}; }, async all() { return { results: this._run() }; } });
-  return { db, DB: { prepare: S, batch: async (l) => { const r = []; for (const s of l) r.push({ results: s._run() }); return r; } }, SECRET: "secret", OWNER_EMAIL: OWNER, OWNER_SIGNUP: "on", ORIGINS: "", LIC_PRIVATE_KEY: LIC, ...extra };
+  return { db, DB: { prepare: S, batch: async (l) => { const r = []; for (const s of l) r.push({ results: s._run() }); return r; } }, SECRET: "secret", OWNER_EMAIL: OWNER, OWNER_SIGNUP: "on", ORIGINS: "", KC_WATCH: "off", LIC_PRIVATE_KEY: LIC, ...extra };
 };
 let n = 0; const at = async (t, f) => { const real = Date.now; Date.now = () => t; try { return await f(); } finally { Date.now = real; } };
 const call = async (env, o, ip) => (await W.fetch(new Request("https://w/", { method: "POST", headers: { "CF-Connecting-IP": ip || "10.0." + ((n / 250) | 0) + "." + (n++ % 250) }, body: JSON.stringify(o) }), env, { waitUntil() {} })).json();

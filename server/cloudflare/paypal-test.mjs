@@ -53,7 +53,7 @@ const env = {
   AI: {},
   OWNER_EMAIL: "the_owner@example.com",
   OWNER_SIGNUP: "on",
-  ORIGINS: HOME,
+  ORIGINS: HOME, KC_WATCH: "off",
   LIC_PRIVATE_KEY: JSON.stringify(await C.subtle.exportKey("jwk", kp.privateKey)),
 };
 

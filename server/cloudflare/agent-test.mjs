@@ -8,7 +8,7 @@ const fresh = (extra = {}) => {
   const S = (sql) => ({ sql, _a: [], bind(...a) { this._a = a; return this; },
     _run() { return db.prepare(sql).all(...this._a); },
     async first() { return this._run()[0] || null; }, async run() { this._run(); return {}; }, async all() { return { results: this._run() }; } });
-  return { db, DB: { prepare: S, batch: async (l) => { const r = []; for (const s of l) r.push({ results: s._run() }); return r; } }, SECRET: "secret", OWNER_EMAIL: OWNER, ORIGINS: "", ...extra };
+  return { db, DB: { prepare: S, batch: async (l) => { const r = []; for (const s of l) r.push({ results: s._run() }); return r; } }, SECRET: "secret", OWNER_EMAIL: OWNER, ORIGINS: "", KC_WATCH: "off", ...extra };
 };
 const sse = (t) => new ReadableStream({ start(c) { const e = new TextEncoder(); for (const p of t.match(/[\s\S]{1,40}/g) || [""]) c.enqueue(e.encode("data: " + JSON.stringify({ response: p }) + "\n\n")); c.enqueue(e.encode("data: [DONE]\n\n")); c.close(); } });
 const call = async (env, o) => (await W.fetch(new Request("https://w/", { method: "POST", headers: { "CF-Connecting-IP": "1.2.3." + Math.floor(Math.random() * 250) }, body: JSON.stringify(o) }), env, { waitUntil() {} })).json();
