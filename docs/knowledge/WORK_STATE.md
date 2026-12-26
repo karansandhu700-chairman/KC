@@ -1,12 +1,11 @@
 # Where the work stands, 26 December 2026
 
-**Live:** app `c7deaeb` on kc-app.pages.dev, server `7c0ad3faa861`. **Test site:** `f167b50`. **Work branch:** everything newer, tested, not live.
+**Live since 26 Dec 2026, 04:30 UTC:** app `c0d12b4` on kc-app.pages.dev, server `5a75fc4130a2` (Cloudflare version `5e9c20b9`), database steps 0001 to 0008. Before that: app `c7deaeb`, server `7c0ad3faa861`; the old server runs on the new database too. **Test site:** `f167b50`.
 
 ## Next, in this order
 
-1. The owner's yes to going live, and the GitHub secret `CLOUDFLARE_API_TOKEN`.
-2. Server with database steps 0004 to 0008, test site, live site (`RELEASE_CHECKLIST.md`).
-3. Then the repository private, and a small public one that sends old visitors on.
+1. The GitHub secret `CLOUDFLARE_API_TOKEN` (owner), then the protected copy of the site.
+2. Then the repository private, and a small public one that sends old visitors on.
 
 ## Waiting for the owner
 
