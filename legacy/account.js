@@ -144,6 +144,7 @@ html[data-light] #kcGate{--text:#14110a;--soft:#5d574c;--rule:#dccfc6;--field:#f
 #kcGate .g-hero em{display:block;font-style:normal}#kcGate .g-hero b{display:block;font-weight:700}
 #kcGate .g-hero.g-it em{font:italic 400 1.08em/1.1 "Iowan Old Style","Palatino Linotype",Palatino,ui-serif,Georgia,serif;letter-spacing:-.02em}
 [dir=rtl] #kcGate .g-hero,#kcGate .g-hero:not(.g-it){letter-spacing:0;line-height:1.25}
+:lang(ja) #kcGate .g-word{font-size:11.5px;letter-spacing:-.02em}:lang(ja) #kcGate :is(.g-hero,h1#gTitle){word-break:auto-phrase;line-break:strict;letter-spacing:0}:lang(ja) #kcGate .g-hero{font-size:clamp(24px,7vw,32px)}:lang(ja) #kcGate h1#gTitle{font-size:23px}
 #kcGate .g-mid{flex:1 1 auto;min-height:104px;display:grid;place-items:center}
 #kcGate .g-word{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;font-size:13px;font-weight:700;line-height:1.1;color:#fff;background:radial-gradient(circle at 50% 35%,rgba(120,20,50,.35),rgba(50,8,28,.72));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 0 18px rgba(255,190,210,.35)}
 html[data-light] #kcGate .g-word{color:#5a1428;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.75),rgba(255,226,230,.7));box-shadow:inset 0 0 0 1.5px #fff,inset 0 0 18px rgba(230,90,130,.35)}
