@@ -983,10 +983,16 @@
     "غي[ّ]?ر|بد[ّ]?ل|[أا]ضف|احذف|[أا]زل|اجعل|ترجم|صح[ّ]?ح|اختصر)(?=$|[\\s,.:!،])", "iu"),
     F_CHANGE2 = /(?:değiştir|ekle|sil(?:in)?|çıkar|kaldır|kısalt|çevir|düzelt|yap)[.!\s]*$|(?:बदल|जोड़|हटा|मिटा|निकाल|अनुवाद|ठीक कर|छोटा कर|बढ़ा|घटा)|(?:ਬਦਲ|ਜੋੜ|ਹਟਾ|ਮਿਟਾ|ਅਨੁਵਾਦ|ਠੀਕ ਕਰ)|(?:বদল|পরিবর্তন|যোগ কর|সরা|মুছ|অনুবাদ|ঠিক কর)|(?:بدل|تبدیل|شامل کر|ہٹا|نکال|ترجمہ|درست کر|مختصر کر)|(?:badal|jod|hata|nikal|kar) (?:do|de|dijiye)\b|[改换換]|替换|添加|加上|加入|删除|删掉|去掉|翻译|缩短|変更|変えて|替えて|追加|削除|消して|翻訳|修正|短く/iu,
     F_KIND = [["pptx", /\b(?:power ?point|pptx?|slides?|slide ?deck|presentation|folien|präsentation|presentaci[oó]n|présentation|apresenta[cç][aã]o|презентаци\w*|sunum|presentasi)\b|презентаци|عرض تقديمي|پریزنٹیشن|प्रेजेंटेशन|प्रस्तुति|ਪੇਸ਼ਕਾਰੀ|প্রেজেন্টেশন|幻灯片|演示|スライド|パワポ/iu], ["docx", /\b(?:word|docx?)\b|ворд|وورد|ورڈ|वर्ड|ਵਰਡ|ওয়ার্ড|ワード/iu], ["xlsx", /\b(?:excel|xlsx?|spreadsheet|tabelle|planilha|tableur|hoja de c[aá]lculo)\b|эксель|[إا]كسل|ایکسل|एक्सेल|ਐਕਸਲ|এক্সেল|エクセル|表格/iu], ["csv", /\bcsv\b/i], ["pdf", /\bpdf\b|بي دي إف|پی ڈی ایف|पीडीएफ|ਪੀਡੀਐਫ|পিডিএফ/iu]];
+  /* "make it a word file" turns the last file into Word; "make an excel budget: rent 650" is a new file with a subject of its own */
+  function ownSubject(t) {
+    if (/[:：]\s*\S\S/.test(t)) return true;
+    const m = /^\W*(?:(?:please|now|ok(?:ay)?|and|also|then|can you|could you)[\s,]+)*(?:make|create|generate|write|build|prepare|produce|give me|i need|i want)\b(.*)$/i.exec(t); if (!m || /\b(?:the|this|that|these|my)\s+\w/i.test(m[1])) return false;
+    return /\p{L}{3,}/u.test(m[1].replace(/\b(?:with|but|and)\b.*$/i, "").replace(/\b(?:me|us|it|them|this|that|these|a|an|as|in|into|to|from|out|one|another|new|same|also|too|again|instead|now|please|here|file|files|document|doc|version|copy|format|sheet|deck|microsoft|ms|word|docx?|excel|xlsx?|spreadsheet|csv|pdf|power ?point|pptx?|slides?|presentation)\b/gi, " "));
+  }
   function fileFollow(text, kind) {
     const t = String(text || "").trim(); if (!t || t.length > 600 || /```/.test(t)) return null;
     const to = F_KIND.find(k => k[1].test(t)), short = t.length < 60, about = /\b(?:about|on|for|of(?!\s+(?:it|this|that|these|them)\b)|über|sobre|sur|pour|para|про|о|об|tentang|hakkında)\s+\S/iu.test(t);
-    if (to && short && !about && !/[?？؟]$/.test(t)) return to[0] === kind ? null : { to: to[0] };
+    if (to && short && !about && !ownSubject(t) && !/[?？؟]$/.test(t)) return to[0] === kind ? null : { to: to[0] };
     if (to && to[0] !== kind) return null;
     const ask = /[?？؟]\s*$/.test(t) && !/^\W*(?:can|could|would|will|kannst|können|puedes|podrías|peux|pouvez|pode|можешь|можете|bisa)\b/iu.test(t); if (ask) return null;
     return F_CHANGE.test(t.replace(/^\W*(?:can|could|would|will) you (?:please )?/i, "")) || F_CHANGE2.test(t) ? { change: true } : null;

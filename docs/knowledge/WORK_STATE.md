@@ -5,9 +5,8 @@
 ## Next, in this order
 
 1. The owner's yes to going live, and the GitHub secret `CLOUDFLARE_API_TOKEN`.
-2. When Cloudflare's free AI is open again: KC 1 Max with a hard question, one real agent job, one photo look.
-3. Server with database steps 0004 to 0008, test site, live site (`RELEASE_CHECKLIST.md`).
-4. Then the repository private, and a small public one that sends old visitors on.
+2. Server with database steps 0004 to 0008, test site, live site (`RELEASE_CHECKLIST.md`).
+3. Then the repository private, and a small public one that sends old visitors on.
 
 ## Waiting for the owner
 

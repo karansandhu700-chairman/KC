@@ -230,6 +230,8 @@ ok(/\/Type \/Page[ \/]/.test(pdfStr) && pdfStr.includes("startxref"), "pdf has a
   const C=[["make it a word file","pdf","docx"],["as pdf please","docx","pdf"],["now as a PowerPoint","pdf","pptx"],["export as excel","pdf","xlsx"],["als Word-Datei bitte","pdf","docx"],["en Excel por favor","pdf","xlsx"],["इसे पीडीएफ बना दो","docx","pdf"],["把它做成PDF","docx","pdf"],["ملف وورد من فضلك","pdf","docx"]];
   const N=[["thanks!","pdf"],["what is the capital of France?","pdf"],["make a pdf of our menu","docx"],["make a pdf about cats","docx"],["what should I change?","pdf"],["Who is Dana?","pdf"],["danke","pdf"],["how do I open a pdf?","docx"],["Write a poem about the sea","pdf"],["draw a cat","pdf"],["make a website for my bakery","pdf"]];
   for (const [q, k] of Y) ok((T.fileFollow(q, k) || {}).change === true, "changes the last file: " + q);
+  for (const q of ["make an excel budget: rent 650, food 320", "create a word invoice", "Make a PDF quote: 30 mugs", "please make an excel shopping list", "haz un excel: alquiler 650"]) ok(!(T.fileFollow(q, "pptx") || {}).to, "a new file, not the last one again: " + q);
+  for (const q of ["make a word file", "make it an excel sheet", "please create a pdf version", "make the quote a word file", "now give me that as pdf", "make a powerpoint with bigger text"]) ok(!!(T.fileFollow(q, "csv") || {}).to, "still the last file: " + q);
   for (const [q, k, to] of C) ok((T.fileFollow(q, k) || {}).to === to, "turns the last file into " + to + ": " + q);
   for (const [q, k] of N) ok(T.fileFollow(q, k) === null, "leaves the last file alone: " + q);
 }

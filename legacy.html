@@ -6842,8 +6842,15 @@ function kcSession() {
     return "";
   }
 }
+function dated(msgs) {
+  const at = msgs.findIndex((m) => m.role === "system"), had = at >= 0 ? msgs[at].content : "";
+  if (at >= 0 && (typeof had !== "string" || /\btoday is\b/i.test(had))) return msgs;
+  const line = "Today is " + (/* @__PURE__ */ new Date()).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ". Use this day whenever a date or a year is needed (a letter, a quote, a footer); don't mention it otherwise.";
+  return at < 0 ? [{ role: "system", content: line }, ...msgs] : msgs.map((m, i) => i === at ? { ...m, content: had + "\n\n" + line } : m);
+}
 async function routeChat(messages, opts, onToken, signal) {
   var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s;
+  messages = dated(messages);
   const cl = candidates(opts), privateMode = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private", pinAllowed = opts.pin && configured(opts.pin.p) && (!privateMode || ((_b = PROVIDERS[opts.pin.p]) == null ? void 0 : _b.tier) === "local"), list = pinAllowed ? [opts.pin, ...cl.filter((e) => !(e.p === opts.pin.p && e.m === opts.pin.m))] : cl, trail = [], t0 = performance.now();
   if (!list.length) throw Object.assign(new Error(((_c = S.platinum) == null ? void 0 : _c.profile) === "private" ? "Private profile needs an active local provider. Open Settings, then AI models." : opts.search ? "Web search did not answer just now. Try again in a minute." : opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." : ((_d = window.KeyChatLocalOnly) == null ? void 0 : _d.enabled) ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Centres \u2192 AI Model Centre \u2192 KC model to download it." : "No model is free to take this right now. The no-key models are shared by everyone, so they run out."), { trail, fix: ((_e = window.KeyChatLocalOnly) == null ? void 0 : _e.enabled) ? void 0 : "key" });
   const member = !!((_g = (_f = window.kcPlan) == null ? void 0 : _f.pro) == null ? void 0 : _g.call(_f)) && !((_i = (_h = window.kcPlan) == null ? void 0 : _h.inTrial) == null ? void 0 : _i.call(_h)), maxPicked = S.mode === "fixed" && ((_j = S.fixed) == null ? void 0 : _j.p) === "kcpro";
@@ -7958,13 +7965,13 @@ async function makeFile(kind, userText, c, signal, onStage, o) {
   const ASKS = {
     pdf: `Write the full contents of a document about: ${topic}
 
-Use markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
+Use markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Never invent a fact about the user, their business, their customer or a price: where a name, address or number is missing, write it in square brackets, like [address]. A date that follows from today, such as the last valid day, is not missing: work it out and write it. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
     docx: `Write the full contents of a document about: ${topic}
 
-Use markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
+Use markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Never invent a fact about the user, their business, their customer or a price: where a name, address or number is missing, write it in square brackets, like [address]. A date that follows from today, such as the last valid day, is not missing: work it out and write it. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
     xlsx: `Produce a table of: ${topic}
 
-Reply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no currency symbols, commas or units, so they stay numeric in a spreadsheet; put the unit in the column header instead. Never work out a total or a product yourself: write it as an Excel formula, like =SUM(B2:B6) or =B2*C2 (the header is row 1, the first row of data is row 2). End with a total row where a total makes sense.`,
+Reply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no currency symbols, commas or units, so they stay numeric in a spreadsheet; if the user named a currency or unit, put that one in the column header, like "Amount (EUR)"; if not, leave the header without one. Never work out a total or a product yourself: write it as an Excel formula, like =SUM(B2:B6) or =B2*C2 (the header is row 1, the first row of data is row 2). End with a total row where a total makes sense.`,
     csv: `Produce a table of: ${topic}
 
 Reply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no symbols or thousands separators.`,
@@ -8022,7 +8029,7 @@ Write the whole ${WHAT} again with that change made. Keep everything the change 
   if (!text) throw new Error("The model returned nothing to put in the file.");
   onStage(BUILD[kind] || BUILD.pdf);
   const heading = ((/^#\s+(.+)$/m.exec(text) || [])[1] || "").replace(/\[[^\]]*\]/g, "").replace(/[*_`#]/g, "").replace(/\s+(?:for|to|of|by)\s*$/i, "").trim();
-  const safe = from ? from.name.replace(/\.\w+$/, "") : KCTools.fileName(CV ? (heading || "my") + " cv" : kind !== "xlsx" && kind !== "csv" && kind !== "zip" && heading ? heading : fromChat ? "chat" : topic);
+  const safe = from ? from.name.replace(/\.\w+$/, "") : KCTools.fileName(CV ? (heading || "my") + " cv" : kind !== "xlsx" && kind !== "csv" && kind !== "zip" && heading ? heading : fromChat ? "chat" : (/^([^:\n]{3,60}):\s/.exec(topic) || ["", topic])[1]);
   const day = from ? from.day : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), subject = from ? from.topic : topic;
   const { bytes, name, mime, swapped } = await buildFile(kind, text, safe, subject, day);
   return { file: { name, mime, size: bytes.length, kind, text, topic: subject, day }, bytes, meta: r.meta, swapped };

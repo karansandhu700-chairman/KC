@@ -1859,7 +1859,14 @@ async function carryOn(messages,opts,got,onToken,signal,e,long){
   if(!out) return null; const left=!!(out.meta&&(out.meta.cut||out.meta.partial)); return {...out,text:got.trimEnd().replace(/\n+_\(answer was cut off by the provider\)_$/,""),meta:{...out.meta,cut:left||undefined}}; }
 /* The signed-in KC account's session (account.js keeps it), so the server knows who is asking. */
 function kcSession(){ try{ return window.kcAccount?.user?.()?.session||""; }catch(_){ return ""; } }
+/* An AI does not know what day it is: without this a quote was dated two years ago. The day of the person's own device, once per request. */
+function dated(msgs){
+  const at=msgs.findIndex(m=>m.role==="system"), had=at>=0?msgs[at].content:""; if(at>=0&&(typeof had!=="string"||/\btoday is\b/i.test(had))) return msgs;
+  const line="Today is "+new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+". Use this day whenever a date or a year is needed (a letter, a quote, a footer); don't mention it otherwise.";
+  return at<0 ? [{role:"system",content:line},...msgs] : msgs.map((m,i)=>i===at?{...m,content:had+"\n\n"+line}:m);
+}
 async function routeChat(messages, opts, onToken, signal){
+  messages=dated(messages);
   const cl=candidates(opts), privateMode=S.platinum?.profile==="private", pinAllowed=opts.pin&&configured(opts.pin.p)&&(!privateMode||PROVIDERS[opts.pin.p]?.tier==="local"), list=pinAllowed?[opts.pin,...cl.filter(e=>!(e.p===opts.pin.p&&e.m===opts.pin.m))]:cl, trail=[], t0=performance.now();
   if(!list.length) throw Object.assign(new Error(S.platinum?.profile==="private" ? "Private profile needs an active local provider. Open Settings, then AI models." : opts.search ? "Web search did not answer just now. Try again in a minute." :
     opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." :
@@ -2477,9 +2484,9 @@ async function makeFile(kind, userText, c, signal, onStage, o){
   const topic = KCTools.topicOf(userText);
   const fromChat = !String(userText || "").trim();   /* bare "/pdf": no subject given */
   const ASKS = {
-    pdf:  `Write the full contents of a document about: ${topic}\n\nUse markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
-    docx: `Write the full contents of a document about: ${topic}\n\nUse markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
-    xlsx: `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no currency symbols, commas or units, so they stay numeric in a spreadsheet; put the unit in the column header instead. Never work out a total or a product yourself: write it as an Excel formula, like =SUM(B2:B6) or =B2*C2 (the header is row 1, the first row of data is row 2). End with a total row where a total makes sense.`,
+    pdf:  `Write the full contents of a document about: ${topic}\n\nUse markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Never invent a fact about the user, their business, their customer or a price: where a name, address or number is missing, write it in square brackets, like [address]. A date that follows from today, such as the last valid day, is not missing: work it out and write it. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
+    docx: `Write the full contents of a document about: ${topic}\n\nUse markdown: one # title, ## sections, short paragraphs, - bullets where they fit, and a table for prices, quantities, dates or comparisons. Never invent a fact about the user, their business, their customer or a price: where a name, address or number is missing, write it in square brackets, like [address]. A date that follows from today, such as the last valid day, is not missing: work it out and write it. Write the document itself and nothing else: no preamble, no "here is", no closing remark.`,
+    xlsx: `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no currency symbols, commas or units, so they stay numeric in a spreadsheet; if the user named a currency or unit, put that one in the column header, like "Amount (EUR)"; if not, leave the header without one. Never work out a total or a product yourself: write it as an Excel formula, like =SUM(B2:B6) or =B2*C2 (the header is row 1, the first row of data is row 2). End with a total row where a total makes sense.`,
     csv:  `Produce a table of: ${topic}\n\nReply with one markdown table and nothing else. First row is the header. Keep numbers as bare numbers with no symbols or thousands separators.`,
     pptx: `Write a slide deck about: ${topic}\n\nUse markdown: one # title for the deck, then one short line under it as the subtitle; then each slide as ## Slide title followed by 3-5 short - bullets (under 12 words each, no full stops). Every slide title says the point of that slide as a short sentence, never just "Overview" or "Costs". If a slide is about one number, start its first bullet with that number. Never invent figures: use the user's, or leave numbers out. Make the number of slides the user asked for, otherwise 6 to 8. End with a slide that sums up or gives next steps. Write in the language the request is written in. Write the deck itself and nothing else: no preamble, no notes, no "Slide 1:" labels.`,
     zip:  `Produce the files for: ${topic}\n\nGive every file as a fenced code block. On the line directly above each block write only the file name, like path/name.ext. No preamble and no explanation between blocks.`
@@ -2522,7 +2529,7 @@ Write the CV itself and nothing else: no preamble, no notes.${userText&&!/^\s*(?
   onStage(BUILD[kind] || BUILD.pdf);
   /* A short, readable name: the document's own title (or the CV owner's name), else the topic; letters of every language kept. */
   const heading = ((/^#\s+(.+)$/m.exec(text)||[])[1]||"").replace(/\[[^\]]*\]/g,"").replace(/[*_`#]/g,"").replace(/\s+(?:for|to|of|by)\s*$/i,"").trim();
-  const safe = from ? from.name.replace(/\.\w+$/,"") : KCTools.fileName(CV ? (heading||"my")+" cv" : kind!=="xlsx"&&kind!=="csv"&&kind!=="zip"&&heading ? heading : fromChat ? "chat" : topic);
+  const safe = from ? from.name.replace(/\.\w+$/,"") : KCTools.fileName(CV ? (heading||"my")+" cv" : kind!=="xlsx"&&kind!=="csv"&&kind!=="zip"&&heading ? heading : fromChat ? "chat" : (/^([^:\n]{3,60}):\s/.exec(topic)||["",topic])[1]);   /* "budget: rent 650, food 320" is called budget */
   const day = from ? from.day : new Date().toISOString().slice(0,10), subject = from ? from.topic : topic;
   const {bytes, name, mime, swapped} = await buildFile(kind, text, safe, subject, day);
   /* the words are kept, not the bytes: smaller, KC can show and change them, and the file is written again from them when it is saved */

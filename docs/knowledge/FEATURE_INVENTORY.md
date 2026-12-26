@@ -8,8 +8,8 @@ Status on 25 December 2026, on the work branch. "Verified" means a named check r
 |---|---|---|---|
 | Chat with streaming answers, stop, edit, try again, several chats | IMPLEMENTED + VERIFIED | press-all-check, keychat-check; answers recorded, not live AI | KEEP EXISTING |
 | KC 1 (everyday questions) | IMPLEMENTED + VERIFIED | real-ai.mjs with Cloudflare's real AI on 25 Dec; live site still runs the version before | KEEP EXISTING |
-| KC 1 Max (Pro) | IMPLEMENTED BUT UNVERIFIED | Waits for tonight's free AI units (planned 26 Dec, 01:35 UTC) | UPGRADE EXISTING |
-| KC 1 Code | IMPLEMENTED BUT UNVERIFIED | Same | UPGRADE EXISTING |
+| KC 1 Max (Pro) | IMPLEMENTED + VERIFIED | real-ai.mjs on 26 Dec with Cloudflare's real AI: a price sum with waste, profit and VAT solved right in 13 s. Two questions, not a quality study | UPGRADE EXISTING |
+| KC 1 Code | IMPLEMENTED + VERIFIED | real-ai.mjs on 26 Dec: a tip calculator in 18 s, no errors, right sum. One page only | UPGRADE EXISTING |
 | KC 1 Mini, on the phone itself | IMPLEMENTED BUT UNVERIFIED | Loads and answers in a computer browser; not tried on a real phone | KEEP EXISTING |
 | Spare helpers when KC 1 is busy, and the person's own keys | IMPLEMENTED + VERIFIED | kc-models-check, npm test | KEEP EXISTING |
 | Fair share of the free AI | IMPLEMENTED + VERIFIED | npm test | ADD NEW CAPABILITY |
@@ -25,7 +25,7 @@ Status on 25 December 2026, on the work branch. "Verified" means a named check r
 | Websites and small apps with preview, styles and changes in plain words | IMPLEMENTED + VERIFIED | code-check, site-builder-check | KEEP EXISTING |
 | Word, Excel, PowerPoint, PDF, CSV, ZIP | IMPLEMENTED + VERIFIED | kc-tools-test, files-check | KEEP EXISTING |
 | Logos, charts, CV, quotations | IMPLEMENTED + VERIFIED | logo-check, cards-check, examples-check | KEEP EXISTING |
-| Pictures from words; photo looks; background change | IMPLEMENTED + VERIFIED | look-test, img-test; one real photo planned tonight | KEEP EXISTING |
+| Pictures from words; photo looks; background change | IMPLEMENTED + VERIFIED | look-test, img-test; one real photo on 26 Dec, 2 s | KEEP EXISTING |
 | Hidden "made by AI" note in pictures | IMPLEMENTED + VERIFIED | mark-check | ADD NEW CAPABILITY |
 | Studio for Pro: plan, build and spec | IMPLEMENTED + VERIFIED | store-rules-check | KEEP EXISTING |
 | Publishing a made page at a link | IMPLEMENTED BUT UNVERIFIED | backup-check with a pretend Puter: link, taken name, update, Private profile. Never tried with a real Puter account | KEEP EXISTING |
@@ -35,8 +35,8 @@ Status on 25 December 2026, on the work branch. "Verified" means a named check r
 
 | Feature | Status | Evidence | Decision |
 |---|---|---|---|
-| Plans, works, checks its own result, learns | IMPLEMENTED + VERIFIED | agent-test, agent-screen-check (recorded AI) | UPGRADE EXISTING |
-| Jobs that repeat, also when KC is closed | IMPLEMENTED + VERIFIED | server agent-test; a real job is planned tonight | UPGRADE EXISTING |
+| Plans, works, checks its own result, learns | IMPLEMENTED + VERIFIED | agent-test, agent-screen-check (recorded AI); one real job on 26 Dec, 18 s | UPGRADE EXISTING |
+| Jobs that repeat, also when KC is closed | IMPLEMENTED + VERIFIED | server agent-test; one real job through the new server code on 26 Dec, 4 s | UPGRADE EXISTING |
 | Stop, carry on later, three tries, daily limits | IMPLEMENTED + VERIFIED | agent-test | UPGRADE EXISTING |
 | "Your job is ready" on a phone or computer with KC closed | PARTIALLY IMPLEMENTED | Signing and storing verified (push-test). No notice has travelled through Google or Apple yet, because the server part is not live | ADD NEW CAPABILITY |
 | Corrections also reach the jobs on the server | MISSING | Known gap: only new jobs get them | UPGRADE EXISTING |
@@ -89,8 +89,8 @@ Status on 25 December 2026, on the work branch. "Verified" means a named check r
 
 ## Count
 
-- IMPLEMENTED + VERIFIED: 30
-- IMPLEMENTED BUT UNVERIFIED: 6
+- IMPLEMENTED + VERIFIED: 32
+- IMPLEMENTED BUT UNVERIFIED: 4
 - PARTIALLY IMPLEMENTED: 2
 - MISSING: 1
 - OWNER APPROVAL GATED: 5
