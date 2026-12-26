@@ -1,10 +1,10 @@
 /* The bars of choices and the switches: the mark really travels from the old choice to the new one, ends exactly on it, leaves nothing behind,
    and nothing moves for people who asked their device for less motion. BASE=http://localhost:8765/ */
-const { chromium } = require('playwright'); const BASE = process.env.BASE || 'http://localhost:8765/';
+const engine = require('playwright')[process.env.BROWSER || 'chromium']; /* BROWSER=webkit: the engine of Safari */ const BASE = process.env.BASE || 'http://localhost:8765/';
 const ONLY = process.env.VIEW || ''; /* phone, computer, arabic or rest; empty: all */
 (async () => {
   let bad = 0; const ok = (n, v, m) => { console.log((v ? 'PASS ' : 'FAIL ') + n + (v ? '' : ' ' + JSON.stringify(m))); if (!v) bad++; };
-  const b = await chromium.launch(); const D = await (await import('../server/cloudflare/stand-in.mjs')).town(new URL(BASE).origin); let n = 0;
+  const b = await engine.launch(); const D = await (await import('../server/cloudflare/stand-in.mjs')).town(new URL(BASE).origin); let n = 0;
   const open = async (o) => { const x = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', ...o }), p = await x.newPage(); p.errs = []; p.on('pageerror', e => { if (!/sandboxed/.test(e.message)) p.errs.push(e.message); });
     await x.route(/^https:\/\/kc-accounts/, async r => { const q = r.request(); n++; const rq = new Request('https://kc.test/' + q.url().split('/').slice(3).join('/'), { method: q.method(), redirect: 'manual', headers: { Origin: new URL(BASE).origin, 'CF-Connecting-IP': '10.7.' + (n % 200) + '.1' }, body: q.method() === 'POST' ? q.postData() : undefined }), a = await D.raw(rq); await r.fulfill({ status: a.status, headers: Object.fromEntries(a.headers), body: Buffer.from(await a.arrayBuffer()) }); });
     await x.route(u => !/localhost|127\.0\.0\.1|kc-accounts/.test(u.host), r => r.abort());

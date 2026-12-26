@@ -4,7 +4,7 @@ name: Safari engine check
 on:
   push:
     branches: [main]
-    paths: ["*.js", "*.html", "*.css", lang/**, legacy/**, .github/store-rules-check.cjs, .github/workflows/safari-check.yml]
+    paths: ["*.js", "*.html", "*.css", lang/**, legacy/**, .github/store-rules-check.cjs, .github/signin-check.cjs, .github/light-check.cjs, .github/tabs-look-check.cjs, .github/workflows/safari-check.yml]
   workflow_dispatch:
 
 permissions:
@@ -29,3 +29,30 @@ jobs:
           sleep 1
           docker run --rm --ipc=host --network=host -v "$PWD:/kc:ro" -e BROWSER=webkit -e LIBGL_ALWAYS_SOFTWARE=1 -e NODE_PATH=/pw/node_modules -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
             mcr.microsoft.com/playwright:v1.56.1-noble bash -c 'mkdir -p /pw && cd /pw && npm init -y > /dev/null && npm install --no-audit --no-fund playwright@1.56.1 | tail -1 && cd /kc && node .github/store-rules-check.cjs'
+
+  # the screens people touch first: sign-in with codes, the dark and light switch, tabs and switches, with pictures to look at
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [signin, light, tabs]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Safari's engine
+        run: docker pull -q mcr.microsoft.com/playwright:v1.56.1-noble
+      - name: ${{ matrix.what }} in Safari's engine
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
+          sleep 1; mkdir -p shots; chmod 777 shots
+          case "${{ matrix.what }}" in signin) CMD="VIEW=phone node .github/signin-check.cjs /shots";; light) CMD="SHOT=/shots node .github/light-check.cjs";; tabs) CMD="VIEW=phone node .github/tabs-look-check.cjs";; esac
+          docker run --rm --ipc=host --network=host -v "$PWD:/kc:ro" -v "$PWD/shots:/shots" -e CMD="$CMD" -e BROWSER=webkit -e BASE=http://localhost:8765/ -e LIBGL_ALWAYS_SOFTWARE=1 -e NODE_PATH=/pw/node_modules -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+            mcr.microsoft.com/playwright:v1.56.1-noble bash -c 'mkdir -p /pw && cd /pw && npm init -y > /dev/null && npm install --no-audit --no-fund playwright@1.56.1 | tail -1 && cd /kc && node -v && eval "$CMD"'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: safari-${{ matrix.what }}
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 5

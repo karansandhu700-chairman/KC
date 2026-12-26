@@ -6,11 +6,11 @@ if (!process.env.VIEW) {
   const run = v => new Promise(f => { const p = spawn(process.execPath, ['--no-warnings', __filename, ...process.argv.slice(2)], { env: { ...process.env, VIEW: v }, stdio: ['ignore', 'pipe', 'inherit'] }); let t = ''; p.stdout.on('data', d => { t += d; }); p.on('close', c => f([c, t])); });
   Promise.all(['phone', 'computer'].map(run)).then(r => { for (const [, t] of r) process.stdout.write(t.split('\n').filter(l => !l.startsWith('{"at"')).join('\n')); process.exit(r.some(x => x[0]) ? 1 : 0); }); return;
 }
-const { chromium } = require('playwright');
+const engine = require('playwright')[process.env.BROWSER || 'chromium']; /* BROWSER=webkit: the engine of Safari */
 const BASE = process.env.BASE || 'http://127.0.0.1:8765/', OUT = process.argv[2], v = process.env.VIEW, phone = v === 'phone';
 let bad = 0, n = 0; const ok = (c, t, more) => { n++; if (!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + v + ': ' + t + (c || more === undefined ? '' : ': ' + JSON.stringify(more).slice(0, 600))); };
 (async () => {
-  const { town } = await import(path.join(__dirname, '../server/cloudflare/stand-in.mjs')), T = await town(new URL(BASE).origin), b = await chromium.launch(), one = (s, ...a) => T.db.prepare(s).get(...a); let calls = [];
+  const { town } = await import(path.join(__dirname, '../server/cloudflare/stand-in.mjs')), T = await town(new URL(BASE).origin), b = await engine.launch(), one = (s, ...a) => T.db.prepare(s).get(...a); let calls = [];
   const device = async (o = {}) => {
     const c = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1366, height: 768 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: OUT ? 2 : 1, serviceWorkers: 'block', locale: 'en-US', colorScheme: process.env.LIGHT ? 'light' : 'dark', ...(o.ua ? { userAgent: o.ua } : {}) }), p = await c.newPage(); p.setDefaultTimeout(9000); p.errs = []; p.on('pageerror', e => { if (!/sandboxed/.test(e.message)) p.errs.push(e.message); });
     await c.route(/^https:\/\/kc-accounts/, async r => { const q = r.request(), body = q.postData(); try { calls.push(JSON.parse(body || '{}')); } catch (_) { /* a file */ }
