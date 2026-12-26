@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "c3a9452f17cf";
+const KC_VERSION = "611166e80e7f";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -359,22 +359,23 @@ const ACTIONS = {
   async loginSetup(q, env) {
     const u = await session(env, q.session); if (!isOwner(env, u.email)) throw new Error("Only the owner can do this.");
     const c = await loginConf(env, true), save = async (k, v) => { await stateTable(env); await env.DB.prepare("INSERT INTO kc_state(k,v,at) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at").bind(k, v, Date.now()).run(); };
+    if (q.google !== undefined || q.mail !== undefined || q.off || q.make === true) await proven(env, u, q);
     if (q.google !== undefined) {
       const id = String(q.google).trim();
       if (id && !/^[\w-]{10,90}\.apps\.googleusercontent\.com$/.test(id)) throw new Error("That isn't a Google client ID. It ends in .apps.googleusercontent.com");
-      await save("login-google", id); c.google = id;
+      await save("login-google", id); c.google = id; await logOwner(env, "security", id ? "Google sign-in switched on" : "Google sign-in switched off", "");
     }
     /* Brevo: the key is checked there, the sender is the address the owner confirmed there, and one real letter goes to the owner */
     if (q.mail !== undefined) {
-      await proven(env, u, q); const key = String(q.mail).trim(); if (!/^xkeysib-[\w-]{40,120}$/.test(key)) throw new Error("That isn't a Brevo API key. It starts with xkeysib-. The SMTP key is a different one.");
+      const key = String(q.mail).trim(); if (!/^xkeysib-[\w-]{40,120}$/.test(key)) throw new Error("That isn't a Brevo API key. It starts with xkeysib-. The SMTP key is a different one.");
       const all = ((await brevo(key, "senders")).senders || []).filter(s => s.active), from = (all.find(s => s.email === u.email) || all[0] || {}).email; if (!from) throw new Error("Brevo has no confirmed sender yet. Open Senders there, add your email and press the link Brevo sends you.");
       await brevo(key, "smtp/email", { sender: { email: from, name: "KC" }, to: [{ email: ownMails(env)[0] }], subject: "KC can send emails now", textContent: "This letter came from KC through Brevo, so it works.\n\nCustomers can now sign in with a code by email and set a new password when they forgot it.\n\nKC" });
       await save("login-mail", JSON.stringify({ from, key: await lock(env, key) })); await logOwner(env, "security", "emails switched on", "KC sends sign-in codes through Brevo, from " + from + ".");
     }
     if (q.off === "mail") { await env.DB.prepare("DELETE FROM kc_state WHERE k='login-mail'").run(); await logOwner(env, "security", "emails switched off", "KC sends no emails any more. The key was deleted."); }
-    if (q.off === "github") { await env.DB.prepare("DELETE FROM kc_state WHERE k='login-github'").run(); c.github = null; }
+    if (q.off === "github") { await env.DB.prepare("DELETE FROM kc_state WHERE k='login-github'").run(); c.github = null; await logOwner(env, "security", "GitHub sign-in switched off", ""); }
     loginMem = null;
-    return { ok: true, google: c.google || String(env.GOOGLE_CLIENT_ID || ""), github: !!c.github, mail: await loginConf(env, true).then(x => x.mail ? x.mail.from : env.EMAIL && env.MAIL_FROM ? env.MAIL_FROM : ""), state: await signedNote(env, { do: "make", o: String(q.origin || "") }, 60 * 60e3) };
+    return { ok: true, google: c.google || String(env.GOOGLE_CLIENT_ID || ""), github: !!c.github, mail: await loginConf(env, true).then(x => x.mail ? x.mail.from : env.EMAIL && env.MAIL_FROM ? env.MAIL_FROM : ""), ...(q.make === true ? { state: await signedNote(env, { do: "make", o: String(q.origin || "") }, 60 * 60e3) } : {}) };
   },
   /* Owner only: customers and money, from what is really written down. The owner's own accounts and test payments never count. */
   async money(q, env) {
@@ -458,7 +459,7 @@ const ACTIONS = {
     const { sent, gone } = await pushTo(env, results.map(r => r.token), title, body, q.url ? { url: String(q.url) } : {});
     return { ok: true, phones: results.length, sent, removed: gone };
   },
-  async sendCode(q, env) {
+  async sendCode(q, env, me, ip) {
     const email = cleanEmail(q.email);
     if (!(await loginsOn(env)).mail) throw new Error(NO_MAIL);
     const now = Date.now(), row = await env.DB.prepare("SELECT * FROM codes WHERE email=?").bind(email).first();
@@ -467,11 +468,12 @@ const ACTIONS = {
       if (now - row.window_start < 6 * 3600e3) { count = row.sent_count; windowStart = row.window_start; }
       if (row.expires - 540e3 > now) throw new Error("Wait a minute before asking for another code.");
     }
-    if (count >= 5) throw new Error("Too many codes. Try again later, or sign in another way.");
+    if (count >= 5 || !await perDay(env, "codes:" + ip, 20)) throw new Error("Too many codes. Try again later, or sign in another way.");
     const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
     await env.DB.prepare("INSERT INTO codes(email,code_hash,expires,tries,sent_count,window_start) VALUES(?,?,?,0,?,?) ON CONFLICT(email) DO UPDATE SET code_hash=excluded.code_hash, expires=excluded.expires, tries=0, sent_count=excluded.sent_count, window_start=excluded.window_start")
       .bind(email, await sha(email + ":" + code + ":" + env.SECRET), now + 600e3, count + 1, windowStart).run();
-    await sendMail(env, email, "Your KC code: " + code, "Your KC code is " + code + "\n\nIt works for 10 minutes. KC never asks for it by phone or in a chat. If you did not ask for it, ignore this email: without the code nobody gets in.\n\nKC");
+    try { await sendMail(env, email, "Your KC code: " + code, "Your KC code is " + code + "\n\nIt works for 10 minutes. KC never asks for it by phone or in a chat. If you did not ask for it, ignore this email: without the code nobody gets in.\n\nKC"); }
+    catch (e) { await env.DB.prepare("UPDATE codes SET expires=0 WHERE email=?").bind(email).run(); throw e; }
     return { ok: true };
   },
   async verifyCode(q, env) {
@@ -1035,9 +1037,11 @@ async function endSessions(env, userId, forget) {
    by plain sign-up is removed and its sign-ins end: it may belong to somebody who only typed this address. */
 /* the 6 digits KC sent to this address: ten minutes, five tries */
 async function mailCodeOk(env, email, said) {
-  const wrong = "That code is wrong or has expired.", row = await env.DB.prepare("SELECT * FROM codes WHERE email=?").bind(email).first();
-  if (!row || row.expires < Date.now()) throw new Error(wrong); if (row.tries >= 5) throw new Error("Too many wrong codes. Ask for a new one.");
-  if (await sha(email + ":" + String(said || "").replace(/\s/g, "") + ":" + env.SECRET) !== row.code_hash) { await env.DB.prepare("UPDATE codes SET tries=tries+1 WHERE email=?").bind(email).run(); throw new Error(wrong); }
+  const wrong = "That code is wrong or has expired."; /* counted first, in one step: a hundred tries at the same moment are still a hundred tries */
+  const row = await env.DB.prepare("UPDATE codes SET tries=tries+1 WHERE email=? RETURNING code_hash, expires, tries").bind(email).first();
+  if (!row || row.expires < Date.now()) throw new Error(wrong); if (row.tries > 5) throw new Error("Too many wrong codes. Ask for a new one.");
+  if (await sha(email + ":" + String(said || "").replace(/\s/g, "") + ":" + env.SECRET) !== row.code_hash) throw new Error(wrong);
+  await env.DB.prepare("UPDATE codes SET tries=tries-1 WHERE email=?").bind(email).run(); /* the right one is no wrong try */
 }
 async function provedEmail(env, email) {
   await secTable(env);
@@ -1172,7 +1176,7 @@ async function githubAuth(req, env, allowed) {
       if (!r.ok || !j.client_id || !j.client_secret) return go(home(note.o) + "#kcmade=no");
       await stateTable(env);
       await env.DB.prepare("INSERT INTO kc_state(k,v,at) VALUES('login-github',?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at").bind(JSON.stringify({ id: j.client_id, secret: await lock(env, j.client_secret), page: String(j.html_url || "") }), Date.now()).run();
-      loginMem = null;
+      loginMem = null; await logOwner(env, "security", "GitHub sign-in switched on", "");
       return go(home(note.o) + "#kcmade=github");
     }
     if (step === "/done" && note.do === "github") {

@@ -54,7 +54,9 @@ await call({action:'passDrop',session:ann,id:R.id}); r=await call({action:'passI
 r=await (await get('/')).json(); ok(r.logins&&r.logins.google===''&&r.logins.github===false,'at first no Google or GitHub button');
 r=await call({action:'loginSetup',session:ann}); ok(!r.ok&&/Only the owner/.test(r.error),'a customer cannot open the setup');
 r=await call({action:'signup',email:'owner@example.com',password:'long owner pass 77'}); const own=r.session;
-r=await call({action:'loginSetup',session:own,origin:APP}); ok(r.ok&&r.state&&!r.github,'the owner can'); const make=r.state;
+r=await call({action:'loginSetup',session:own,origin:APP}); ok(r.ok&&!r.state&&!r.github,'the owner can look');
+r=await call({action:'loginSetup',session:own,origin:APP,make:true}); ok(!r.ok&&/Confirm it's you/.test(r.error),'a change asks the owner who is there'); const proof=(await call({action:'ownerProof',session:own,password:'long owner pass 77'})).proof;
+r=await call({action:'loginSetup',session:own,origin:APP,make:true,proof}); ok(r.ok&&!!r.state,'with the password: go'); const make=r.state;
 const mails={v:[{email:'dee@example.com',primary:true,verified:true}]}; const seen=[];
 globalThis.fetch=async(u,o={})=>{ u=String(u); seen.push(u); const J=(j,k=true)=>({ok:k,status:k?200:404,json:async()=>j});
   if(u.includes('/app-manifests/')) return u.includes('goodcode123')?J({client_id:'Iv1.abc',client_secret:'topsecret',html_url:'https://github.com/apps/kc'}):J({message:'Not Found'},false);
@@ -86,11 +88,11 @@ L=await at('/auth/github/done?code=usercode&state='+encodeURIComponent(make)); o
   await new Promise(z=>setTimeout(z,5)); mails.v=[{email:'fay@example.com',primary:true,verified:true}]; L=await at('/auth/github/done?code=usercode&state='+encodeURIComponent(st)); r=await call({action:'ticket',ticket:L.split('#kcin=')[1],mine}); ok(r.ok,'Fay proves the email is hers');
   const a=await call({action:'login',email:'fay@example.com',password:'wooden boat 55'}), b=await call({action:'passIn',...F.sign(await ask())}), c=await call({action:'ping',session:s}); ok(!a.ok&&!b.ok&&!c.ok,'the squatter loses the password, the fingerprint and the open session'); }
 /* Google: the owner pastes the ID in KC */
-r=await call({action:'loginSetup',session:own,google:'my secret'}); ok(!r.ok&&/isn't a Google client ID/.test(r.error),'a wrong Google ID is refused');
-r=await call({action:'loginSetup',session:own,google:'123456789012-abcdef.apps.googleusercontent.com'}); ok(r.ok,'the Google ID is saved');
+r=await call({action:'loginSetup',session:own,proof,google:'my secret'}); ok(!r.ok&&/isn't a Google client ID/.test(r.error),'a wrong Google ID is refused');
+r=await call({action:'loginSetup',session:own,proof,google:'123456789012-abcdef.apps.googleusercontent.com'}); ok(r.ok,'the Google ID is saved');
 r=await (await get('/')).json(); ok(r.logins.google.startsWith('123456789012-'),'the Google button is on');
 r=await call({action:'google',idToken:'gus@example.com|123456789012-abcdef.apps.googleusercontent.com'}); ok(r.ok&&r.email==='gus@example.com','Google signs in');
 r=await call({action:'google',idToken:'gus@example.com|999999999999-other.apps.googleusercontent.com'}); ok(!r.ok,'a token made for another app is refused');
-r=await call({action:'loginSetup',session:own,off:'github'}); r=await (await get('/')).json(); ok(r.logins.github===false,'the owner can switch GitHub off again');
+r=await call({action:'loginSetup',session:own,proof,off:'github'}); r=await (await get('/')).json(); ok(r.logins.github===false,'the owner can switch GitHub off again');
 L=await at('/auth/github?o='+encodeURIComponent(APP)+'&h='+h); ok(L.endsWith('#kcin=off'),'an old button then says so');
 console.log(fails?`\n${fails} FAILED`:'\nALL PASS'); process.exit(fails?1:0);

@@ -56,6 +56,12 @@ const second = digits();
 for (let i = 0; i < 5; i++) await act({ action: "verifyCode", email: "ann@example.com", code: "000000" });
 ok("after five wrong tries even the right code is dead", /Too many wrong codes/.test((await act({ action: "verifyCode", email: "ann@example.com", code: second })).error));
 
+later();
+await act({ action: "sendCode", email: "ann@example.com" });
+const rush = digits(),
+  many = await Promise.all(Array.from({ length: 24 }, (_, i) => act({ action: "verifyCode", email: "ann@example.com", code: String(200000 + i) })));
+ok("24 tries at the same moment: only five count, then the code is dead", many.filter((x) => /wrong or has expired/.test(x.error)).length <= 5 && !(await act({ action: "verifyCode", email: "ann@example.com", code: rush })).ok, many.map((x) => x.error));
+
 /* ---------- a password from before the email was confirmed ---------- */
 await T.join("bob@example.com");
 await act({ action: "sendCode", email: "bob@example.com" });
@@ -98,6 +104,11 @@ T.db.prepare("UPDATE rate_limits SET n=1 WHERE k LIKE 'mail:%'").run();
 T.refuse = "Sender is not valid";
 ok("what the email company says is passed on", /refused: Sender is not valid/.test((await act({ action: "sendCode", email: "fay@example.com" })).error));
 T.refuse = "";
+ok("a letter that didn't go out makes nobody wait", (await act({ action: "sendCode", email: "fay@example.com" })).ok);
+const from = (ip, n) => T.raw(new Request("https://kc.test/", { method: "POST", headers: { "CF-Connecting-IP": ip }, body: JSON.stringify({ action: "sendCode", email: `p${n}@example.com` }) })).then((x) => x.json());
+let sent = 0;
+for (let i = 0; i < 24; i++) sent += (await from("10.9.9.9", i)).ok ? 1 : 0;
+ok("one connection gets at most 20 codes a day, another still gets one", sent === 20 && (await from("10.9.9.10", 99)).ok, sent);
 r = await T.boss({ action: "loginSetup", off: "mail" });
 ok("off: the key is deleted and the button goes", r.mail === "" && !T.db.prepare("SELECT 1 FROM kc_state WHERE k='login-mail'").get() && (await logins()).mail === false, r);
 ok("on and off are in the history, without the key", T.db.prepare("SELECT COUNT(*) n FROM owner_log WHERE what LIKE 'emails switched%'").get().n === 2 && !JSON.stringify(T.db.prepare("SELECT * FROM owner_log").all()).includes("xkeysib"));
