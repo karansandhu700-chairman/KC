@@ -104,6 +104,7 @@
     return false;
   }
   async function mergeAndSave(part, value) {
+    if (typeof indexedDB === "undefined" || !indexedDB) return false;
     if (blocked && !key) return false;
     if (!key) {
       const rec2 = await read();
@@ -156,7 +157,12 @@
     return mergeAndSave("premium", premium);
   }
   async function restore() {
-    const rec = await read();
+    let rec;
+    try {
+      rec = await read();
+    } catch (e) {
+      return clone(bundle);
+    }
     if (!rec) return clone(bundle);
     if (!key) {
       const out = await unlock();

@@ -67,6 +67,7 @@ const ok = (c, l, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
     ok(same.squares > 300 && same.bad === 0, name + ': every square of the picture is drawn as it should be', same);
     await p.locator('#kcTwo .kc-two form').scrollIntoViewIfNeeded(); await shot(p, '10-two-setup-' + name);
     await p.fill('#kcTwo .kc-two input', codeOf(key) === '000000' ? '111111' : '000000'); await p.click('#kcTwo .kc-two form button'); await p.waitForFunction(() => /wrong/i.test(document.querySelector('#toast').textContent)); ok(await seen(p, '.kc-qr svg'), name + ': a wrong code keeps the step open');
+    const left = 30e3 - (Date.now() % 30e3); if (left < 6000) await p.waitForTimeout(left + 200); /* the code of 30 seconds ago is still good, the one of 60 seconds ago is not */
     await p.fill('#kcTwo .kc-two input', codeOf(key, -1)); await p.click('#kcTwo .kc-two form button'); await p.waitForSelector('#kcTwo .kc-two small.on'); await p.waitForTimeout(400); await shot(p, '11-two-on-' + name);
     await p.click('[data-a=out]'); await p.waitForTimeout(300); await p.click('#gSwap'); ok(!await seen(p, '#gTwo'), name + ': the code box is not there before it is needed'); await p.fill('#gEmail', name + '2@example.com'); await p.fill('#gPw', 'two step pass 9'); await p.click('#gGo');
     await p.waitForSelector('#gTwo', { state: 'visible' }); ok(!await who(p) && !(await p.textContent('#gErr')), name + ': the password alone does not sign in, KC asks for the code without scolding'); await p.waitForTimeout(300); await shot(p, '12-two-ask-' + name);

@@ -200,6 +200,11 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
   async function oldPhones() {
     const { p, ctx, errs } = await open({ path: "legacy.html" });
     ok(await p.evaluate(() => /<strong>hi<\/strong>/.test(marked.parse("**hi**")) && [...document.scripts].filter(s => /vendor/.test(s.src)).every(s => /legacy\/vendor/.test(s.src))), "old phones: answers are formatted (own copy of the libraries)"); ok(!errs.length, "old phones: no page errors", errs); await ctx.close();
+    /* a browser that has no big storage at all (seen on a customer's device, 25 December 2026) */
+    for (const page of ["", "legacy.html"]) {
+      const v = await visit("robots.txt"); await v.p.addInitScript(() => { delete Window.prototype.indexedDB; }); await v.p.goto(URL_ + page, { waitUntil: "load" });
+      const up = await v.ready().then(() => true, () => false); ok(up && !v.errs.length, (page || "index.html") + ": KC opens in a browser without indexedDB", v.errs); await v.ctx.close();
+    }
   }
   /* the pages people find in search, and the links from them into the app; nobody is signed in here */
   async function visit(path, pc, userAgent) {
