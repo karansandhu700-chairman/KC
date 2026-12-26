@@ -809,7 +809,7 @@ html[data-light] #agent #aFSeg button.on{background:#fff}
 </style>
 <link rel="stylesheet" href="keychat-premium.css?v=2">
 <style>#preview .bd{flex-direction:column;padding:4px 12px 12px;min-height:0}#preview .preview-controls{flex:none}#preview .hint{flex:none;margin:0 0 8px}#preview .preview-stage{flex:1 1 0;min-height:0}.preview-controls{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.preview-controls button{padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}.preview-controls button[aria-pressed=true]{outline:2px solid var(--accent)}.preview-stage{width:100%;overflow:auto;display:flex;justify-content:center;background:var(--bg2);border-radius:12px}.preview-stage #previewFrame{max-width:100%;min-height:60vh;transition:width .2s} @media(prefers-reduced-motion:reduce){.preview-stage #previewFrame{transition:none}}</style>
-<link rel="stylesheet" href="premium-features.css?v=35-ui-fix"><style>
+<link rel="stylesheet" href="premium-features.css?v=36-ui-fix"><style>
 #settings [data-page="plugins"]{max-width:36rem;margin:auto}
 #settings [data-page="plugins"] .search{border-radius:12px;background:var(--bg2);border:0;padding:10px 14px}
 #settings #plugList{border:0;background:transparent;padding:0}
@@ -1040,7 +1040,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
           <button class="send" id="sendBtn" aria-label="Send" disabled><svg viewBox="0 0 24 24" id="sendIco"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
         </div>
       </div>
-      <div class="fine"><span id="usageHint"></span>Free models can make mistakes. Check important answers. <button class="helplink" id="helpBtn">What can KC do?</button></div>
+      <div class="fine"><span id="usageHint"></span>You are chatting with AI. It can make mistakes, so check important answers. <button class="helplink" id="helpBtn">What can KC do?</button></div>
     </div>
     <input type="file" id="file" class="hidden" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.xml,.log,.docx,.js,.ts,.py">
   </main>
@@ -1101,10 +1101,13 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <div class="hint" id="lockState"></div>
     <div class="lockrow"><button class="btn" id="lkSet">Create a password</button><button class="btn ghost" id="lkFaceSet">Turn on Face ID</button><button class="btn ghost" id="lkCodeBtn">New recovery code</button><button class="btn ghost" id="lkOff">Turn off</button></div>
     <div class="hint" style="margin-bottom:12px">The PIN and Face ID are checked on this phone only. Nothing is sent anywhere.</div>
+    <div class="sec">Who may answer</div>
+    <div class="sgrp"><label class="srow"><span>Only KC's own AI</span><input type="checkbox" id="ownOnly"></label></div>
+    <div class="hint" style="margin-bottom:12px">Your messages go to KC's server and to AI services where you added your own key, never to other free ones. When KC is busy, you wait.</div>
     </div>
     <div class="spage" data-page="storage">
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn ghost" id="copyExport">Copy backup of chats</button><button class="btn ghost" id="transferExport" type="button">Download chat transfer</button><button class="btn ghost" id="transferImport" type="button">Import chat transfer</button><input type="file" id="transferFile" accept=".json,application/json" hidden><div class="hint">Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.</div>
+      <button class="btn ghost" id="copyExport">Copy backup of chats</button><button class="btn ghost" id="transferExport" type="button">Download chat transfer</button><button class="btn ghost" id="transferImport" type="button">Import chats</button><input type="file" id="transferFile" accept=".json,.zip,application/json,application/zip" hidden><div class="hint">Coming from ChatGPT or Claude? Export your data there, then import the file here. It is read on this device only.</div><div class="hint">Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.</div>
       <button class="btn ghost" id="importBtn">Restore from backup</button>
       <button class="btn danger" id="wipe">Delete everything</button>
     </div>
@@ -1426,6 +1429,11 @@ function save(){ clearTimeout(saveT); saveT=setTimeout(flush,250); }
    KC keeps everything on this device and writes it as one piece. With two tabs open the last one to save used to win: a new chat could disappear,
    and a job ran twice. Now one tab has the turn (a browser lock). A new tab asks for it: a tab that is doing nothing saves and steps aside at once,
    a tab that is busy keeps it until the person taps "Use KC here". Browsers without locks (old iPhones) work as before. */
+/* Four numbers for the owner: how often a day KC was opened, something was asked, Plans was looked at, somebody went to pay. Once for each opening: no name, no id, and nothing is kept on the device.
+   Not in the Private profile, not in local-only mode, and not when the browser says "do not track". */
+function kcStep(what){ try{ const url=window.KC_CONFIG&&KC_CONFIG.accountsUrl, me=window.kcAccount&&kcAccount.user&&kcAccount.user(); if(!url||(me&&me.owner)||navigator.doNotTrack==="1"||navigator.globalPrivacyControl||S.platinum?.profile==="private"||window.KeyChatLocalOnly?.enabled||!/^(https:)$/.test(location.protocol)) return;
+  if(kcStep[what]) return; kcStep[what]=1;
+  fetch(url,{method:"POST",keepalive:true,body:JSON.stringify({action:"step",what})}).catch(()=>{}); }catch(_){} }
 let kcAside=false, kcTurn=null, kcTalk=null;
 const kcFlag=(k,v)=>{ try{ if(v){ sessionStorage.setItem(k,"1"); return true; } const had=sessionStorage.getItem(k)==="1"; sessionStorage.removeItem(k); return had; }catch(_){ return false; } };
 const kcWorking=()=>!!(busy||(typeof aBusy!=="undefined"&&aBusy)||($("#input")&&$("#input").value.trim())||(window.kcAgent&&kcAgent.running&&(S.chats||[]).some(c=>c.kcAgent&&kcAgent.running(c))));
@@ -1572,6 +1580,7 @@ function configured(p){
   const d=PROVIDERS[p]; if(!d) return false;
   if(d.phone) return !!window.kcPhone?.ready;
   if(d.relay && !S.relay.url) return false;
+  if(S.ownOnly && d.keyless && p!=="kc" && p!=="kcpro") return false;   /* "Only KC's own AI": never a free service of somebody else; the person's own keys still work */
   const k=S.keys[p];
   if(d.keyless) return !(k && k.ok===false);
   if(d.custom) return !!(k && k.base && k.ok!==false && (d.tier!=="mine" || k.key || k.ok===true));   /* an added router needs its key or a passing test first */
@@ -1632,7 +1641,7 @@ function md(text){
     const html = farPics(DOMPurify.sanitize(marked.parse(text, {breaks:true, gfm:true})));
     return html.replace(/<pre><code( class="language-([\w+-]+)")?>/g, (_,__,lang)=>{
       const l=(lang||"code").toLowerCase(); const prev=/^(html|svg|xml)$/.test(l) ? `<button class="pv">Preview</button>` : "";
-      return `<pre><div class="ph"><span>${esc(l)}</span>${prev}<button class="cp">Copy</button></div><code${lang?` class="language-${esc(lang)}"`:""}>`; });
+      return `<pre><div class="ph"><span>${esc(l)}</span>${prev}<button class="cp">Copy</button></div><code tabindex="0"${lang?` class="language-${esc(lang)}"`:""}>`; });
   }
   return "<p>"+esc(text).replace(/\n/g,"<br>")+"</p>";
 }
@@ -1953,7 +1962,10 @@ async function routeChat(messages, opts, onToken, signal){
     /* KC's own AI said today's free answers are used: say that plainly, with the one step that helps */
     const kcLimit = bad.find(t => t.p === "kc" && code(t) === 429 && /today/i.test(t.why || "")) || (S.kcLimit && S.kcLimit.until > Date.now() && (/for everyone/i.test(S.kcLimit.why) || kcSession() ? !/account/i.test(S.kcLimit.why) : /account/i.test(S.kcLimit.why)) ? S.kcLimit : null);   /* the limit seen earlier, if it was for the same signed-in or signed-out state */
     /* used up for everybody: an account does not help, the time does */
+    if (kcLimit && /not back yet/i.test(kcLimit.why)) { const again = Math.max(S.kcLimit?.until || 0, Date.now() + 6e4);   /* the new day's units come late from Cloudflare */
+      throw Object.assign(new Error(T3("KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.", new Date(again).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))), { trail, fix: "key", limit: true, busy: true, again }); }
     if (kcLimit && /for everyone/i.test(kcLimit.why)) { throw Object.assign(new Error(T3("KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.", kcBack())), { trail, fix: "key", limit: true, busy: true, again: Math.floor(Date.now() / 864e5 + 1) * 864e5 }); }
+    if (kcLimit && /smaller share/i.test(kcLimit.why)) throw Object.assign(new Error(T3("Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.", kcBack())), { trail, fix: "key", limit: true, busy: true, again: Math.floor(Date.now() / 864e5 + 1) * 864e5 });
     if (kcLimit) throw Object.assign(new Error(String(kcLimit.why).replace(/^429\s*/, "")), { trail, fix: kcSession() ? "" : "signup", limit: true });
     let msg;
     if (!parts.length) msg = "No model answered. Open What was tried below to see what each one said.";
@@ -2014,7 +2026,7 @@ async function generateImage(said, signal){
       out = b ? "data:image/png;base64,"+b : u;
     }
     /* Full size is kept (up to 4096 px); only the file format changes, to keep chats small. */
-    const data = out.startsWith("data:") ? await shrinkDataUrl(out, 4096, .93) : out;
+    const data = out.startsWith("data:") ? KCTools.aiMark(await shrinkDataUrl(out, 4096, .93)) : out;
     const [w,h]=await imgDims(data);
     return {data, w, h, plan, prompt, meta:{p:r.p,provider:PROVIDERS[r.p].name,model:m,ms:Math.round(performance.now()-t0),failovers:trail.length,trail,prompt}};
   };
@@ -2074,7 +2086,7 @@ async function editPhoto(pic, instruction, signal){
         const j=await resp.json(); const b=j.data?.[0]?.b64_json, u=j.data?.[0]?.url; if(!b&&!u) throw new Error("no picture came back");
         out=b?"data:image/png;base64,"+b:u;
       }
-      const data=out.startsWith("data:")?await shrinkDataUrl(out,1536,.9):out;
+      const data=out.startsWith("data:")?KCTools.aiMark(await shrinkDataUrl(out,1536,.9),true):out;
       trail.push({p:r.p,m,ok:true,ms:Math.round(performance.now()-t0)});
       return {data, meta:{p:r.p,provider:PROVIDERS[r.p].name,model:m,ms:Math.round(performance.now()-t0),failovers:trail.length-1,trail}};
     }catch(err){ if(signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true,trail}); trail.push({p:r.p,m,ok:false,why:err instanceof TypeError?netWhy(err):err.message}); }
@@ -2261,7 +2273,7 @@ async function send(override){
              : (window.kcCards && kcCards.wants(text)) ? {tool:"chat"} /* a scam check, a letter, a quiz: answered in the chat, whatever words the pasted message holds */
              : (window.KCTools ? KCTools.intent(text,{hasImage,imageNow}) : {tool:"chat"});
   const kind=want.tool==="image"?"image":["pdf","docx","xlsx","csv","zip","pptx"].includes(want.tool)?"file":"chat";
-  if(window.kcPlan && !kcPlan.useOrWall(kind)) return;
+  if(window.kcPlan && !kcPlan.useOrWall(kind)) return; kcStep("ask");
   const c=ensureChat(text||att[0]?.name);
   if(old) c.msgs.splice(editIdx);
   cancelEdit();
@@ -2274,10 +2286,9 @@ async function send(override){
 function updateUsageHint(){
   const el=$("#usageHint"); if(!el) return;
   const plan=window.kcPlan; if(!plan||plan.pro()){ el.textContent=""; return; }
-  const left=plan.limitLeft("chat");
-  if(left<=5&&left>0) el.textContent=left+" messages left today. ";
-  else if(left<=0) el.innerHTML='<a href="#" onclick="kcPlan.open();return false" style="color:var(--accent)">Today\'s free messages are used up</a> ';
-  else el.textContent="";
+  const left=plan.limitLeft("chat"), all=plan.FREE_LIMITS.chat;   /* always said, so nobody is surprised in the middle of something */
+  if(left>=all) el.textContent=""; else if(left>0) el.textContent=T3("{1} of {2} free messages left today.",left,all)+" ";
+  else el.innerHTML=`<a href="#plans" style="color:var(--accent)">${esc(T3("Today's free messages are used up. More at {1}.",kcBack()))}</a> `;
 }
 async function compareAnswer(c){
   const ai={role:"assistant",content:"",tool:"compare-models"}; c.msgs.push(ai); c.updated=Date.now(); renderAll();
@@ -2871,7 +2882,7 @@ function provHtml(p){
 }
 let openGroups=new Set(["nokey","free"]);
 function renderSettings(){
-  $("#voiceFull").checked=!!S.voiceFull;
+  $("#voiceFull").checked=!!S.voiceFull; $("#ownOnly").checked=!!S.ownOnly;
   document.querySelectorAll("#perfSeg button").forEach(x=>x.classList.toggle("on",(x.dataset.perf==="battery")===!!S.battery));
   const q=$("#provQ").value.toLowerCase().trim();
   $("#provList").innerHTML=GROUPS.map(([g,label])=>{
@@ -3259,16 +3270,8 @@ $("#canvas").addEventListener("click",e=>{
   setTimeout(updateUsageHint,500);
   /* KC Brain: read the daily quality ranking a few seconds after start, then check again every few hours while open */
   setTimeout(()=>brainUpgrade(false),6000); setInterval(()=>brainUpgrade(false),3*3600*1000);
-  /* Ask for notification permission after 3rd chat, once */
-  setTimeout(()=>{
-    if(!("Notification" in window)||Notification.permission!=="default") return;
-    const chatCount=Object.keys(S.chats||{}).length;
-    if(chatCount>=3&&!S.notifAsked){
-      S.notifAsked=true; save();
-      toast("Turn on notifications to get AI tips and updates");
-      setTimeout(()=>Notification.requestPermission(),2000);
-    }
-  },5000);
+  /* KC asks for notices only when there is something to tell: a repeated job (kc-agent.js) */
+  kcStep("open");
   /* Rating prompt after 10 chats */
   setTimeout(()=>{
     const chatCount=Object.keys(S.chats||{}).length;
@@ -3406,7 +3409,7 @@ async function aiPhotos(a,ideas,onStep){
   for(const d of ideas.slice(0,4)){ try{ onStep&&onStep(paths.length);
       const r=await fetch(window.KC_CONFIG.accountsUrl+"/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:String(d).slice(0,400)+". Editorial photograph, natural light, no text, no logos, no watermark.",session:kcSession()})});
       const j=await r.json(); if(!j||!j.ok||!isPhoto(j.image)){ error=(j&&j.error)||""; break; }
-      const p=nextPhoto(a.files); a.files[p]=await shrinkDataUrl(j.image,1600,.82); paths.push(p);
+      const p=nextPhoto(a.files); a.files[p]=KCTools.aiMark(await shrinkDataUrl(j.image,1600,.82)); paths.push(p);
     }catch(e){ error=e.message||""; break; } }
   return {paths,error}; }
 function openPreview(){ const h=buildPage(); if(h==null){ toast("No page to show yet"); return false; } $("#previewFrame").srcdoc=h; openSheet("#preview"); return true; }
@@ -3866,6 +3869,7 @@ $("#vend").onclick=vStop; $("#vfullEnd").onclick=vStop;
 /* Interrupt: tap the status (or the orb) while KC is speaking; it stops talking and listens again. */
 ["#vtxt","#vfullTxt","#vfull .orb"].forEach(q=>{ const el=document.querySelector(q); if(el) el.addEventListener("click",e=>{ if(vOn&&$("#vbar").dataset.st==="speaking"){ e.stopPropagation(); window.speechSynthesis?.cancel(); } }); }); $("#vsend").onclick=()=>vRec?.send();
 $("#voiceFull").onchange=e=>{ S.voiceFull=e.target.checked; save(); };
+$("#ownOnly").onchange=e=>{ S.ownOnly=e.target.checked; save(); };
 /* ---- Approval card (replaces browser confirm) ---- */
 function approve(o){ return new Promise(res=>{
   $("#apTag").textContent=o.tag||"Check first"; $("#apWho").textContent=o.who||""; $("#apTitle").textContent=o.title||"";
@@ -3965,7 +3969,7 @@ $("#tidyBtn").onclick=()=>{ const bad=e=>{ const s=st(e.p,e.m), n=s.ok+s.fail; r
     catch(e){ $("#lkMsg").textContent="Face ID didn't work. Enter your password."; } }
   $("#lkFace").onclick=face;
   $("#lkForgot").onclick=()=>{ if(get()?.rh){ $("#rcIn").value=""; rcMode("enter"); } else erase(); };
-  function renderLock(){ const L=get(); $("#lockState").textContent=L?(L.cred?"Password and Face ID are on.":"Password is on."):"Off. Anyone who opens the app can read your chats.";
+  function renderLock(){ const L=get(); $("#lockState").dataset.locked=L?"1":""; $("#lockState").textContent=L?(L.cred?"Password and Face ID are on.":"Password is on."):"Off. Anyone who opens the app can read your chats.";
     $("#lkSet").textContent=L?"Change password":"Create a password"; $("#lkOff").style.display=must()?"none":(L?"":"none"); $("#lkCodeBtn").style.display=L?"":"none"; $("#lkFaceSet").style.display=L&&window.PublicKeyCredential?"":"none"; $("#lkFaceSet").textContent=L?.cred?"Turn off Face ID":"Turn on Face ID"; }
   $("#lkSet").onclick=()=>show("set");
   $("#lkOff").onclick=async()=>{ if(await approve({tag:"Less private",who:"App lock",title:"Turn off the PIN and Face ID",rows:[["After this","The app opens without a PIN",""]]})){ put(null); renderLock(); toast("App lock is off"); } };
@@ -4152,7 +4156,7 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
     const P=(typeof plugs==="function")?plugs():[]; $("#sumPlug").textContent=P.length?P.length+" added":"None";
     const m=(S.memory||[]).length; $("#sumMem").textContent=m?m+(m===1?" fact":" facts"):"Empty";
     $("#sumPers").textContent=(S.system||"").trim()?"Custom":"Default";
-    $("#sumLock").textContent=/^Off/.test($("#lockState").textContent)?"Off":"On";
+    $("#sumLock").textContent=$("#lockState").dataset.locked?"On":"Off";   /* not from the words: they are translated */
     const ready=Object.keys(PROVIDERS).filter(configured).length; $("#sumProv").textContent=ready+" ready";
     const tz=getComputedStyle(document.documentElement).getPropertyValue("--tz").trim()||"1"; $("#sumTs").textContent=Math.round(parseFloat(tz)*100)+"%";
     const bgb=document.querySelector("#bgList button.on span"); $("#sumBg").textContent=bgb?bgb.textContent:"";
@@ -4401,13 +4405,10 @@ var homeGoal=false;
  file.addEventListener("change",async()=>{
    const f=file.files[0];file.value="";if(!f)return;
    try{
-     if(f.size>50000000)throw Error("File exceeds 50 MB");
-     const data=JSON.parse(await f.text());
-     if(data.format!=="key-chat-transfer"||data.version!==1||!Array.isArray(data.chats))throw Error("Not a KC transfer file");
-     if(!data.chats.every(c=>c && typeof c.id==="string" && typeof c.title==="string" && Array.isArray(c.msgs)))throw Error("Invalid chat data");
+     if(!window.kcImport) await loadScript("kc-import.js?v=1"); toast("Reading your chats…"); const data=await kcImport.file(f);
      const known=new Set(S.chats.map(c=>c.id));const incoming=data.chats.filter(c=>{if(known.has(c.id))return false;known.add(c.id);return true;});
-     S.chats.push(...incoming);save();renderAll();toast("Added {1} chats. The ones you had are still here.",incoming.length);
-   }catch(e){toast("Couldn't move the chats: {1}",e.message);}
+     S.chats.push(...incoming);S.chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderAll();toast("Added {1} chats. The ones you had are still here.",incoming.length);
+   }catch(e){toast("Couldn't move the chats: {1}",T3(e.message));}
  });
 })();
 </script>
@@ -4432,7 +4433,7 @@ var homeGoal=false;
 <script src="study.js?v=2"></script>
 <script src="kc-cards.js?v=2"></script>
 <script src="kc-links.js?v=2"></script>
-<script src="kc-looks.js?v=1"></script>
+<script src="kc-looks.js?v=2"></script>
 <script src="tasks.js?v=9"></script>
 <script src="live-video.js?v=3"></script>
 <script src="connected-apps.js?v=7"></script>
@@ -4442,7 +4443,7 @@ var homeGoal=false;
 <script src="kc-search.js?v=6"></script>
 <script src="kc-native.js?v=6"></script>
 <script src="kc-cloud.js?v=5"></script>
-<script src="kc-puter.js?v=5"></script>
+<script src="kc-puter.js?v=6"></script>
 <script src="kc-publish.js?v=3"></script>
 <script src="kc-apprun.js?v=1"></script>
 <script src="kc-tempchat.js?v=4"></script>

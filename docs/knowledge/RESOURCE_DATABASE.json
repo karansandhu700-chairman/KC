@@ -1,0 +1,157 @@
+{
+  "updated": "2026-12-25",
+  "decisions": [
+    "KEEP EXISTING",
+    "UPGRADE EXISTING",
+    "ADD NEW CAPABILITY",
+    "INTEGRATE",
+    "ADAPT",
+    "INDEPENDENTLY IMPLEMENT",
+    "REPLACE WITH APPROVAL",
+    "LEARN CONCEPT ONLY",
+    "MONITOR",
+    "REJECT"
+  ],
+  "resources": [
+    {
+      "name": "PushForge",
+      "url": "https://github.com/draphy/pushforge",
+      "kind": "library",
+      "decision": "ADAPT",
+      "why": "Shows how a Worker signs web push. KC signs its own, empty notices instead, so no library is loaded."
+    },
+    {
+      "name": "Declarative Web Push",
+      "url": "https://webkit.org/blog/16535/meet-declarative-web-push/",
+      "kind": "standard",
+      "decision": "MONITOR",
+      "why": "Safari's way without a service worker. KC's notices are empty on purpose, so the older way fits better."
+    },
+    {
+      "name": "LibreChat chat import",
+      "url": "https://www.librechat.ai/docs/features/import_convos",
+      "kind": "open source",
+      "decision": "INDEPENDENTLY IMPLEMENT",
+      "why": "Explains the ChatGPT export tree. KC reads it with its own code: kc-import.js."
+    },
+    {
+      "name": "ts-fsrs",
+      "url": "https://github.com/open-spaced-repetition/ts-fsrs",
+      "kind": "library, MIT",
+      "decision": "MONITOR",
+      "why": "When to show a flash card again. Useful later for the study tools."
+    },
+    {
+      "name": "Chrome Translator API",
+      "url": "https://developer.chrome.com/docs/ai/translator-api",
+      "kind": "browser feature",
+      "decision": "MONITOR",
+      "why": "Free translation on the device, only in Chrome on computers."
+    },
+    {
+      "name": "Chrome Prompt API",
+      "url": "https://developer.chrome.com/docs/ai/prompt-api",
+      "kind": "browser feature",
+      "decision": "MONITOR",
+      "why": "Free small model on the device. Needs a strong computer and 22 GB of free space."
+    },
+    {
+      "name": "MCP 2026-07-28",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http.md",
+      "kind": "standard",
+      "decision": "UPGRADE EXISTING",
+      "why": "KC's connected apps speak version 2025-06-18, which servers still accept."
+    },
+    {
+      "name": "MCP Apps",
+      "url": "https://github.com/modelcontextprotocol/ext-apps",
+      "kind": "standard",
+      "decision": "MONITOR",
+      "why": "Small screens from connected apps inside a chat. Too young."
+    },
+    {
+      "name": "LiveCodes",
+      "url": "https://github.com/live-codes/livecodes",
+      "kind": "open source, MIT",
+      "decision": "LEARN CONCEPT ONLY",
+      "why": "Runs many languages in the page. KC's own preview covers websites."
+    },
+    {
+      "name": "Pyodide",
+      "url": "https://github.com/pyodide/pyodide",
+      "kind": "open source, MPL-2.0",
+      "decision": "MONITOR",
+      "why": "Python in the browser. 10 MB or more to download, against KC's speed goal."
+    },
+    {
+      "name": "awesome-design-md",
+      "url": "https://github.com/VoltAgent/awesome-design-md",
+      "kind": "collection",
+      "decision": "LEARN CONCEPT ONLY",
+      "why": "Style descriptions. KC has its own style notes in kc-site-trends.js."
+    },
+    {
+      "name": "OpenUI",
+      "url": "https://github.com/thesysdev/openui",
+      "kind": "open source",
+      "decision": "LEARN CONCEPT ONLY",
+      "why": "Answers as parts of a screen. KC has cards that do this."
+    },
+    {
+      "name": "mesm-tts",
+      "url": "https://huggingface.co/mesmertech/mesm-tts",
+      "kind": "model",
+      "decision": "MONITOR",
+      "why": "A voice that could speak offline."
+    },
+    {
+      "name": "Harper",
+      "url": "https://writewithharper.com/",
+      "kind": "open source",
+      "decision": "REJECT",
+      "why": "English spelling only; KC serves 75 languages."
+    },
+    {
+      "name": "PWABuilder",
+      "url": "https://www.pwabuilder.com/",
+      "kind": "tool",
+      "decision": "INTEGRATE",
+      "why": "Makes the Microsoft Store package from the website. Steps in mobile/LAUNCH.md, part 9."
+    },
+    {
+      "name": "IPTC digital source types",
+      "url": "https://cv.iptc.org/newscodes/digitalsourcetype/",
+      "kind": "standard",
+      "decision": "ADD NEW CAPABILITY",
+      "why": "The hidden note in pictures that an AI made them. In kc-tools.js, aiMark."
+    },
+    {
+      "name": "Cloudflare Workers AI",
+      "url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "kind": "service",
+      "decision": "KEEP EXISTING",
+      "why": "KC's own AI. 10,000 free units a day, then $0.011 per 1,000 units."
+    },
+    {
+      "name": "Dodo Payments",
+      "url": "https://docs.dodopayments.com/miscellaneous/faq",
+      "kind": "service",
+      "decision": "REPLACE WITH APPROVAL",
+      "why": "Sells in its own name and takes people without a registered business. Only the owner can open an account."
+    },
+    {
+      "name": "Stripe",
+      "url": "https://stripe.com/legal/ssa/hu",
+      "kind": "service",
+      "decision": "KEEP EXISTING",
+      "why": "Built and tested in test mode. In Hungary only for registered businesses."
+    },
+    {
+      "name": "Uptodown",
+      "url": "https://en.uptodown.com/developer-console",
+      "kind": "store",
+      "decision": "REPLACE WITH APPROVAL",
+      "why": "Free Android store. Needs an account from the owner."
+    }
+  ]
+}

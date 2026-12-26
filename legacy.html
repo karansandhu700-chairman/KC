@@ -4945,7 +4945,7 @@ html[data-light] #agent #aFSeg button.on {
   }
 }
 </style>
-<link rel="stylesheet" href="premium-features.css?v=35-ui-fix"><style>#settings [data-page=plugins] {
+<link rel="stylesheet" href="premium-features.css?v=36-ui-fix"><style>#settings [data-page=plugins] {
   max-width: 36rem;
   margin: auto;
 }
@@ -5411,7 +5411,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
           <button class="send" id="sendBtn" aria-label="Send" disabled><svg viewBox="0 0 24 24" id="sendIco"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
         </div>
       </div>
-      <div class="fine"><span id="usageHint"></span>Free models can make mistakes. Check important answers. <button class="helplink" id="helpBtn">What can KC do?</button></div>
+      <div class="fine"><span id="usageHint"></span>You are chatting with AI. It can make mistakes, so check important answers. <button class="helplink" id="helpBtn">What can KC do?</button></div>
     </div>
     <input type="file" id="file" class="hidden" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.xml,.log,.docx,.js,.ts,.py">
   </main>
@@ -5472,10 +5472,13 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <div class="hint" id="lockState"></div>
     <div class="lockrow"><button class="btn" id="lkSet">Create a password</button><button class="btn ghost" id="lkFaceSet">Turn on Face ID</button><button class="btn ghost" id="lkCodeBtn">New recovery code</button><button class="btn ghost" id="lkOff">Turn off</button></div>
     <div class="hint" style="margin-bottom:12px">The PIN and Face ID are checked on this phone only. Nothing is sent anywhere.</div>
+    <div class="sec">Who may answer</div>
+    <div class="sgrp"><label class="srow"><span>Only KC's own AI</span><input type="checkbox" id="ownOnly"></label></div>
+    <div class="hint" style="margin-bottom:12px">Your messages go to KC's server and to AI services where you added your own key, never to other free ones. When KC is busy, you wait.</div>
     </div>
     <div class="spage" data-page="storage">
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn ghost" id="copyExport">Copy backup of chats</button><button class="btn ghost" id="transferExport" type="button">Download chat transfer</button><button class="btn ghost" id="transferImport" type="button">Import chat transfer</button><input type="file" id="transferFile" accept=".json,application/json" hidden><div class="hint">Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.</div>
+      <button class="btn ghost" id="copyExport">Copy backup of chats</button><button class="btn ghost" id="transferExport" type="button">Download chat transfer</button><button class="btn ghost" id="transferImport" type="button">Import chats</button><input type="file" id="transferFile" accept=".json,.zip,application/json,application/zip" hidden><div class="hint">Coming from ChatGPT or Claude? Export your data there, then import the file here. It is read on this device only.</div><div class="hint">Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.</div>
       <button class="btn ghost" id="importBtn">Restore from backup</button>
       <button class="btn danger" id="wipe">Delete everything</button>
     </div>
@@ -5895,6 +5898,18 @@ function save() {
   clearTimeout(saveT);
   saveT = setTimeout(flush, 250);
 }
+function kcStep(what) {
+  var _a2, _b;
+  try {
+    const url = window.KC_CONFIG && KC_CONFIG.accountsUrl, me = window.kcAccount && kcAccount.user && kcAccount.user();
+    if (!url || me && me.owner || navigator.doNotTrack === "1" || navigator.globalPrivacyControl || ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private" || ((_b = window.KeyChatLocalOnly) == null ? void 0 : _b.enabled) || !/^(https:)$/.test(location.protocol)) return;
+    if (kcStep[what]) return;
+    kcStep[what] = 1;
+    fetch(url, { method: "POST", keepalive: true, body: JSON.stringify({ action: "step", what }) }).catch(() => {
+    });
+  } catch (_) {
+  }
+}
 let kcAside = false, kcTurn = null, kcTalk = null;
 const kcFlag = (k, v) => {
   try {
@@ -6190,6 +6205,7 @@ function configured(p) {
   if (!d) return false;
   if (d.phone) return !!((_a2 = window.kcPhone) == null ? void 0 : _a2.ready);
   if (d.relay && !S.relay.url) return false;
+  if (S.ownOnly && d.keyless && p !== "kc" && p !== "kcpro") return false;
   const k = S.keys[p];
   if (d.keyless) return !(k && k.ok === false);
   if (d.custom) return !!(k && k.base && k.ok !== false && (d.tier !== "mine" || k.key || k.ok === true));
@@ -6368,7 +6384,7 @@ function md(text) {
     return html.replace(/<pre><code( class="language-([\w+-]+)")?>/g, (_, __, lang) => {
       const l = (lang || "code").toLowerCase();
       const prev = /^(html|svg|xml)$/.test(l) ? `<button class="pv">Preview</button>` : "";
-      return `<pre><div class="ph"><span>${esc(l)}</span>${prev}<button class="cp">Copy</button></div><code${lang ? ` class="language-${esc(lang)}"` : ""}>`;
+      return `<pre><div class="ph"><span>${esc(l)}</span>${prev}<button class="cp">Copy</button></div><code tabindex="0"${lang ? ` class="language-${esc(lang)}"` : ""}>`;
     });
   }
   return "<p>" + esc(text).replace(/\n/g, "<br>") + "</p>";
@@ -6701,7 +6717,7 @@ function kcSession() {
   }
 }
 async function routeChat(messages, opts, onToken, signal) {
-  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r;
+  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s;
   const cl = candidates(opts), privateMode = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private", pinAllowed = opts.pin && configured(opts.pin.p) && (!privateMode || ((_b = PROVIDERS[opts.pin.p]) == null ? void 0 : _b.tier) === "local"), list = pinAllowed ? [opts.pin, ...cl.filter((e) => !(e.p === opts.pin.p && e.m === opts.pin.m))] : cl, trail = [], t0 = performance.now();
   if (!list.length) throw Object.assign(new Error(((_c = S.platinum) == null ? void 0 : _c.profile) === "private" ? "Private profile needs an active local provider. Open Settings, then AI models." : opts.search ? "Web search did not answer just now. Try again in a minute." : opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." : ((_d = window.KeyChatLocalOnly) == null ? void 0 : _d.enabled) ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Centres \u2192 AI Model Centre \u2192 KC model to download it." : "No model is free to take this right now. The no-key models are shared by everyone, so they run out."), { trail, fix: ((_e = window.KeyChatLocalOnly) == null ? void 0 : _e.enabled) ? void 0 : "key" });
   const member = !!((_g = (_f = window.kcPlan) == null ? void 0 : _f.pro) == null ? void 0 : _g.call(_f)) && !((_i = (_h = window.kcPlan) == null ? void 0 : _h.inTrial) == null ? void 0 : _i.call(_h)), maxPicked = S.mode === "fixed" && ((_j = S.fixed) == null ? void 0 : _j.p) === "kcpro";
@@ -6928,9 +6944,14 @@ async function routeChat(messages, opts, onToken, signal) {
     if (rejFree.length) parts.push(`${joinList(rejFree)} turned the request away, which usually means it now wants a key`);
     if (wasBusy) parts.push("some models were busy");
     const kcLimit = bad.find((t) => t.p === "kc" && code(t) === 429 && /today/i.test(t.why || "")) || (S.kcLimit && S.kcLimit.until > Date.now() && (/for everyone/i.test(S.kcLimit.why) || kcSession() ? !/account/i.test(S.kcLimit.why) : /account/i.test(S.kcLimit.why)) ? S.kcLimit : null);
+    if (kcLimit && /not back yet/i.test(kcLimit.why)) {
+      const again = Math.max(((_s = S.kcLimit) == null ? void 0 : _s.until) || 0, Date.now() + 6e4);
+      throw Object.assign(new Error(T3("KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.", new Date(again).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))), { trail, fix: "key", limit: true, busy: true, again });
+    }
     if (kcLimit && /for everyone/i.test(kcLimit.why)) {
       throw Object.assign(new Error(T3("KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.", kcBack())), { trail, fix: "key", limit: true, busy: true, again: Math.floor(Date.now() / 864e5 + 1) * 864e5 });
     }
+    if (kcLimit && /smaller share/i.test(kcLimit.why)) throw Object.assign(new Error(T3("Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.", kcBack())), { trail, fix: "key", limit: true, busy: true, again: Math.floor(Date.now() / 864e5 + 1) * 864e5 });
     if (kcLimit) throw Object.assign(new Error(String(kcLimit.why).replace(/^429\s*/, "")), { trail, fix: kcSession() ? "" : "signup", limit: true });
     let msg;
     if (!parts.length) msg = "No model answered. Open What was tried below to see what each one said.";
@@ -7032,7 +7053,7 @@ async function generateImage(said, signal) {
       if (!b && !u) throw new Error("no image returned");
       out = b ? "data:image/png;base64," + b : u;
     }
-    const data = out.startsWith("data:") ? await shrinkDataUrl(out, 4096, 0.93) : out;
+    const data = out.startsWith("data:") ? KCTools.aiMark(await shrinkDataUrl(out, 4096, 0.93)) : out;
     const [w, h] = await imgDims(data);
     return { data, w, h, plan, prompt: prompt2, meta: { p: r.p, provider: PROVIDERS[r.p].name, model: m, ms: Math.round(performance.now() - t0), failovers: trail.length, trail, prompt: prompt2 } };
   };
@@ -7113,7 +7134,7 @@ async function editPhoto(pic, instruction, signal) {
         if (!b && !u) throw new Error("no picture came back");
         out = b ? "data:image/png;base64," + b : u;
       }
-      const data = out.startsWith("data:") ? await shrinkDataUrl(out, 1536, 0.9) : out;
+      const data = out.startsWith("data:") ? KCTools.aiMark(await shrinkDataUrl(out, 1536, 0.9), true) : out;
       trail.push({ p: r.p, m, ok: true, ms: Math.round(performance.now() - t0) });
       return { data, meta: { p: r.p, provider: PROVIDERS[r.p].name, model: m, ms: Math.round(performance.now() - t0), failovers: trail.length - 1, trail } };
     } catch (err) {
@@ -7489,6 +7510,7 @@ async function send(override) {
   const want = ff ? { tool: ff.to || fm.file.kind, prompt: text, from: fm.file, to: ff.to } : compareMode ? { tool: "chat" } : imageNow && window.kcLooks && kcLooks.find(text) ? { tool: "edit-image", prompt: text } : imageOn && text ? { tool: "image", prompt: text } : window.kcCards && kcCards.wants(text) ? { tool: "chat" } : window.KCTools ? KCTools.intent(text, { hasImage, imageNow }) : { tool: "chat" };
   const kind = want.tool === "image" ? "image" : ["pdf", "docx", "xlsx", "csv", "zip", "pptx"].includes(want.tool) ? "file" : "chat";
   if (window.kcPlan && !kcPlan.useOrWall(kind)) return;
+  kcStep("ask");
   const c = ensureChat(text || ((_a2 = att[0]) == null ? void 0 : _a2.name));
   if (old) c.msgs.splice(editIdx);
   cancelEdit();
@@ -7513,10 +7535,10 @@ function updateUsageHint() {
     el.textContent = "";
     return;
   }
-  const left = plan.limitLeft("chat");
-  if (left <= 5 && left > 0) el.textContent = left + " messages left today. ";
-  else if (left <= 0) el.innerHTML = `<a href="#" onclick="kcPlan.open();return false" style="color:var(--accent)">Today's free messages are used up</a> `;
-  else el.textContent = "";
+  const left = plan.limitLeft("chat"), all = plan.FREE_LIMITS.chat;
+  if (left >= all) el.textContent = "";
+  else if (left > 0) el.textContent = T3("{1} of {2} free messages left today.", left, all) + " ";
+  else el.innerHTML = `<a href="#plans" style="color:var(--accent)">${esc(T3("Today's free messages are used up. More at {1}.", kcBack()))}</a> `;
 }
 async function compareAnswer(c) {
   const ai = { role: "assistant", content: "", tool: "compare-models" };
@@ -8817,6 +8839,7 @@ let openGroups = /* @__PURE__ */ new Set(["nokey", "free"]);
 function renderSettings() {
   var _a2;
   $("#voiceFull").checked = !!S.voiceFull;
+  $("#ownOnly").checked = !!S.ownOnly;
   document.querySelectorAll("#perfSeg button").forEach((x) => x.classList.toggle("on", x.dataset.perf === "battery" === !!S.battery));
   const q = $("#provQ").value.toLowerCase().trim();
   $("#provList").innerHTML = GROUPS.map(([g, label]) => {
@@ -10001,16 +10024,7 @@ $("#canvas").addEventListener("click", (e) => {
   setTimeout(updateUsageHint, 500);
   setTimeout(() => brainUpgrade(false), 6e3);
   setInterval(() => brainUpgrade(false), 3 * 3600 * 1e3);
-  setTimeout(() => {
-    if (!("Notification" in window) || Notification.permission !== "default") return;
-    const chatCount = Object.keys(S.chats || {}).length;
-    if (chatCount >= 3 && !S.notifAsked) {
-      S.notifAsked = true;
-      save();
-      toast("Turn on notifications to get AI tips and updates");
-      setTimeout(() => Notification.requestPermission(), 2e3);
-    }
-  }, 5e3);
+  kcStep("open");
   setTimeout(() => {
     const chatCount = Object.keys(S.chats || {}).length;
     if (chatCount >= 10 && !S.ratingAsked) {
@@ -10288,7 +10302,7 @@ async function aiPhotos(a, ideas, onStep) {
         break;
       }
       const p = nextPhoto(a.files);
-      a.files[p] = await shrinkDataUrl(j.image, 1600, 0.82);
+      a.files[p] = KCTools.aiMark(await shrinkDataUrl(j.image, 1600, 0.82));
       paths.push(p);
     } catch (e) {
       error = e.message || "";
@@ -11684,6 +11698,10 @@ $("#voiceFull").onchange = (e) => {
   S.voiceFull = e.target.checked;
   save();
 };
+$("#ownOnly").onchange = (e) => {
+  S.ownOnly = e.target.checked;
+  save();
+};
 function approve(o) {
   return new Promise((res) => {
     $("#apTag").textContent = o.tag || "Check first";
@@ -12036,6 +12054,7 @@ $("#tidyBtn").onclick = () => {
   };
   function renderLock() {
     const L = get();
+    $("#lockState").dataset.locked = L ? "1" : "";
     $("#lockState").textContent = L ? L.cred ? "Password and Face ID are on." : "Password is on." : "Off. Anyone who opens the app can read your chats.";
     $("#lkSet").textContent = L ? "Change password" : "Create a password";
     $("#lkOff").style.display = must() ? "none" : L ? "" : "none";
@@ -12589,7 +12608,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       const m = (S.memory || []).length;
       $("#sumMem").textContent = m ? m + (m === 1 ? " fact" : " facts") : "Empty";
       $("#sumPers").textContent = (S.system || "").trim() ? "Custom" : "Default";
-      $("#sumLock").textContent = /^Off/.test($("#lockState").textContent) ? "Off" : "On";
+      $("#sumLock").textContent = $("#lockState").dataset.locked ? "On" : "Off";
       const ready = Object.keys(PROVIDERS).filter(configured).length;
       $("#sumProv").textContent = ready + " ready";
       const tz = getComputedStyle(document.documentElement).getPropertyValue("--tz").trim() || "1";
@@ -13348,10 +13367,9 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
     file.value = "";
     if (!f) return;
     try {
-      if (f.size > 5e7) throw Error("File exceeds 50 MB");
-      const data = JSON.parse(await f.text());
-      if (data.format !== "key-chat-transfer" || data.version !== 1 || !Array.isArray(data.chats)) throw Error("Not a KC transfer file");
-      if (!data.chats.every((c) => c && typeof c.id === "string" && typeof c.title === "string" && Array.isArray(c.msgs))) throw Error("Invalid chat data");
+      if (!window.kcImport) await loadScript("legacy/kc-import.js?v=1");
+      toast("Reading your chats\u2026");
+      const data = await kcImport.file(f);
       const known = new Set(S.chats.map((c) => c.id));
       const incoming = data.chats.filter((c) => {
         if (known.has(c.id)) return false;
@@ -13359,11 +13377,12 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
         return true;
       });
       S.chats.push(...incoming);
+      S.chats.sort((a, b) => (b.updated || 0) - (a.updated || 0));
       save();
       renderAll();
       toast("Added {1} chats. The ones you had are still here.", incoming.length);
     } catch (e) {
-      toast("Couldn't move the chats: {1}", e.message);
+      toast("Couldn't move the chats: {1}", T3(e.message));
     }
   });
 })();
@@ -13393,7 +13412,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/study.js?v=2"></script>
 <script src="legacy/kc-cards.js?v=2"></script>
 <script src="legacy/kc-links.js?v=2"></script>
-<script src="legacy/kc-looks.js?v=1"></script>
+<script src="legacy/kc-looks.js?v=2"></script>
 <script src="legacy/tasks.js?v=9"></script>
 <script src="legacy/live-video.js?v=3"></script>
 <script src="legacy/connected-apps.js?v=7"></script>
@@ -13403,7 +13422,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-search.js?v=6"></script>
 <script src="legacy/kc-native.js?v=6"></script>
 <script src="legacy/kc-cloud.js?v=5"></script>
-<script src="legacy/kc-puter.js?v=5"></script>
+<script src="legacy/kc-puter.js?v=6"></script>
 <script src="legacy/kc-publish.js?v=3"></script>
 <script src="legacy/kc-apprun.js?v=1"></script>
 <script src="legacy/kc-tempchat.js?v=4"></script>

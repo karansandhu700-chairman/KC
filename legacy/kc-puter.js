@@ -49,7 +49,7 @@
   const blocked = () => {
     var _a, _b;
     try {
-      return ((_a = S.platinum) == null ? void 0 : _a.profile) === "private" || !!((_b = window.KeyChatLocalOnly) == null ? void 0 : _b.enabled);
+      return ((_a = S.platinum) == null ? void 0 : _a.profile) === "private" || !!S.ownOnly || !!((_b = window.KeyChatLocalOnly) == null ? void 0 : _b.enabled);
     } catch (_) {
       return false;
     }

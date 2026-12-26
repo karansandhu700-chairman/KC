@@ -29,7 +29,7 @@ function load(){
   return loading;
 }
 const signedIn=()=>{ try{ return !!(window.puter&&puter.auth&&puter.auth.isSignedIn()); }catch(_){ return false; } };
-const blocked=()=>{ try{ return S.platinum?.profile==="private"||!!window.KeyChatLocalOnly?.enabled; }catch(_){ return false; } };
+const blocked=()=>{ try{ return S.platinum?.profile==="private"||!!S.ownOnly||!!window.KeyChatLocalOnly?.enabled; }catch(_){ return false; } };
 /* someone who signed in before: load Puter quietly so the backup is ready without a tap */
 try{ if(localStorage.getItem(FLAG)==="1" && !blocked()) setTimeout(()=>load().catch(()=>{}),1500); }catch(_){}
 

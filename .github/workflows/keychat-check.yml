@@ -76,6 +76,14 @@ jobs:
         run: node .github/agent-screen-check.cjs
       - name: Two tabs of KC at once lose nothing
         run: node .github/tabs-check.cjs
+      - name: Paying, withdrawing with a receipt, messages left, Money back
+        run: node .github/buyer-check.cjs
+      - name: Chats from ChatGPT and Claude come in on the device
+        run: node .github/import-check.cjs
+      - name: Pictures made by KC say so inside the file
+        run: node .github/mark-check.cjs
+      - name: Only KC's own AI, nobody else gets the words
+        run: node .github/own-only-check.cjs
       - name: KC 1, the model family
         run: node .github/kc-models-check.cjs
       - name: Every language, and the list to choose one

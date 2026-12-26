@@ -1322,7 +1322,37 @@ ${xref}
     while (/.-(?:and|or|the|of|for|with|a|an|to|in|on|at|by|&)$/.test(n)) n = n.replace(/-[^-]+$/, "");
     return n || "document";
   }
-  const api = { wantsChart, fileFollow, tone, sums, mendSums, isFormula, bigNumber, sheetLook, fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, inflateJS, inflateRaw, blocks, bodyBlocks, colWidths, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
+  function aiMark(url, mixed) {
+    const m = /^data:image\/(jpeg|jpg|png);base64,/.exec(url || "");
+    if (!m) return url;
+    try {
+      const b = Uint8Array.from(atob(url.slice(m[0].length)), (c) => c.charCodeAt(0)), kind = mixed ? "compositeWithTrainedAlgorithmicMedia" : "trainedAlgorithmicMedia";
+      const xmp = utf8('<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreatorTool="KC" Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/' + kind + '"/></rdf:RDF></x:xmpmeta><?xpacket end="w"?>');
+      const glue = (l) => {
+        const o = new Uint8Array(l.reduce((n, x) => n + x.length, 0));
+        let p = 0;
+        for (const x of l) {
+          o.set(x, p);
+          p += x.length;
+        }
+        return o;
+      };
+      let out;
+      if (b[0] === 255 && b[1] === 216) {
+        const at = b[2] === 255 && b[3] === 224 ? 4 + b[4] * 256 + b[5] : 2, head = utf8("http://ns.adobe.com/xap/1.0/\0"), n = head.length + xmp.length + 2;
+        out = glue([b.subarray(0, at), new Uint8Array([255, 225, n >> 8, n & 255]), head, xmp, b.subarray(at)]);
+      } else if (b[0] === 137 && b[1] === 80) {
+        const be = (n) => new Uint8Array([n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255]), body = glue([utf8("iTXtXML:com.adobe.xmp\0\0\0\0\0"), xmp]);
+        out = glue([b.subarray(0, 33), be(body.length - 4), body, be(crc32(body)), b.subarray(33)]);
+      } else return url;
+      let s = "";
+      for (let i = 0; i < out.length; i += 32768) s += String.fromCharCode.apply(null, out.subarray(i, i + 32768));
+      return m[0].replace("jpg", "jpeg") + btoa(s);
+    } catch (_) {
+      return url;
+    }
+  }
+  const api = { aiMark, wantsChart, fileFollow, tone, sums, mendSums, isFormula, bigNumber, sheetLook, fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, inflateJS, inflateRaw, blocks, bodyBlocks, colWidths, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.KCTools = api;
 })(typeof window !== "undefined" ? window : globalThis);

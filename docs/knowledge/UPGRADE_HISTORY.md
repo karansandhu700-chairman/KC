@@ -1,0 +1,11 @@
+# What changed
+
+| Date | Version | Main things |
+|---|---|---|
+| 26 Dec 2026 | work branch | Withdrawal with receipt, import from ChatGPT and Claude, "your job is ready" with KC closed, day counts without people, AI note in pictures, nightly clean-up, new terms and privacy page, late free AI |
+| 25 Dec 2026 | `b9d1e93`, work branch | Owner's money page, fair share of the free AI, 13 KC agent faults, two tabs |
+| 25 Dec 2026 | `f167b50`, test site | KC 1 family, examples for everything, made files shown in the chat, copy protection, publishing by GitHub |
+| 25 Dec 2026 | `c7deaeb`, **live** | KC agent, photo looks, explainer videos, 75 languages, two-step sign-in, passkeys, health check |
+| Before | `docs/AUDIT-48.md` | The 48-point check |
+
+The server that is live is version `7c0ad3faa861`. The one on the work branch is in `VERSION` at the top of `server/cloudflare/worker.js`.

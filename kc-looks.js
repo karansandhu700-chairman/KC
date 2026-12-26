@@ -30,7 +30,7 @@ async function run(data,id,signal){
   const res=await fetch(window.KC_CONFIG.accountsUrl+"/look",{method:"POST",signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({photo:small,look:id,shape:r>1.2?"wide":r<.83?"tall":"square",...(s?{session:s}:{})})});
   const j=await res.json().catch(()=>({}));
   if(!res.ok||!j.image) throw Object.assign(new Error(res.status===404?FACT:j.error||FACT),{soft:true});
-  return {data:j.image,left:j.left,meta:{provider:"KC",model:"FLUX.2 klein",ms:0}}; }
+  return {data:window.KCTools?KCTools.aiMark(j.image,true):j.image,left:j.left,meta:{provider:"KC",model:"FLUX.2 klein",ms:0}}; }
 
 let pick=null;
 function photo(id){ const f=document.createElement("input"); f.type="file"; f.accept="image/*"; f.hidden=true; document.body.append(f);

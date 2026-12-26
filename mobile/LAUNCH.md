@@ -142,7 +142,8 @@ learn.microsoft.com, "Publish a Progressive Web App to the Microsoft Store" and 
    Microsoft checks your identity with a government ID and a selfie. Only you can do this part.
 2. **Choose the right account type; it can't be changed later.** Microsoft says the individual account is for projects
    "not in relation to their business, trade, or profession". KC sells a paid plan, so the honest choice is **Company**. It is
-   also free, and asks for a D-U-N-S number or business papers and a few working days of checking.
+   also free, but it asks for a D-U-N-S number or business papers, and a private person has none. So register as a sole
+   proprietor first (in Hungary: egyéni vállalkozó). Stripe asks for the same thing before it pays out real money.
 3. Partner Center > Apps and games > **New product** > **MSIX or PWA app**. Reserve the name `KC: AI Chat & Website Builder`.
 4. Product management > **Product Identity**: copy Package ID, Publisher ID and Publisher display name.
 5. pwabuilder.com: enter `https://kc-app.pages.dev/` > Start > **Package For Stores** > Windows > Generate Package. Paste the three

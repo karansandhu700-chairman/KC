@@ -8,11 +8,11 @@
     "sections": [
       [
         "Your account",
-        "When you create an account KC keeps your email, the name you give, your country, language and time zone, your plan, how you signed in and when. If you use a password it is stored only as a scrambled hash, never as text. If you sign in with Apple or Google, KC receives the email and name they share with us (Apple may give a private relay email instead)."
+        "When you create an account KC keeps your email, the name you give, your country, language and time zone, your plan, how you signed in and when. It also keeps the name of the website or link that brought you here (for example a search engine), so we know which places are worth our time. If you use a password it is stored only as a scrambled hash, never as text. If you add a passkey (your phone's face, finger or lock), KC keeps only its public key, which can't be used to sign in anywhere; your face and finger never leave your device. If you sign in with Apple, Google or GitHub, KC receives the email and name they share with us (Apple may give a private relay email instead)."
       ],
       [
         "Your chats",
-        "Chats are stored on your phone or computer. They are uploaded to KC's server only if you use Sync, so the same account can see them on another device. If you never sync, KC's server has no copy of your chat history."
+        "Chats are stored on your phone or computer. They are uploaded to KC's server only if you use Sync, so the same account can see them on another device. If you never sync, KC's server has no copy of your chat history. A chat file you import from ChatGPT or Claude is read on your device and is not uploaded."
       ],
       [
         "How answers are made",
@@ -40,11 +40,11 @@
       ],
       [
         "Notifications",
-        "If you turn on notifications, KC stores your phone's push token with your account so it can send you messages about KC. Turn them off in your phone's Settings at any time."
+        "If you turn on notifications, KC stores the address your phone or browser gives for them with your account, so it can tell you that a job is ready or send you messages about KC. A notice to a browser travels through its maker (Google, Apple, Mozilla or Microsoft) and is empty: the words are added on your device. Turn them off in your phone's Settings at any time."
       ],
       [
         "Usage limits",
-        "KC counts how many AI answers each account (or, when not signed in, each internet address) uses per day, to keep the free allowance fair. It does not store what you asked."
+        "KC counts how many AI answers each account (or, when not signed in, each internet address) uses per day, to keep the free allowance fair. It does not store what you asked. Counts by internet address are deleted after 2 days, counts by account after 35 days."
       ],
       [
         "Two-step sign-in",
@@ -53,6 +53,10 @@
       [
         "Server log",
         "KC's server writes one line for each request and keeps it for a few days to find problems: the time, which part of KC was asked, whether it worked and how fast. It holds no name, email, internet address or words of yours."
+      ],
+      [
+        "Visits, as plain numbers",
+        "KC counts how often a day it was opened, something was asked, Plans was looked at and somebody went to pay. It is one number a day for each, with no name, email, internet address or device, and nothing is saved on your device for it. It is not counted in the Private profile, in local-only mode, or when your browser asks not to be tracked."
       ],
       [
         "Saved on your device",
@@ -68,11 +72,23 @@
       ],
       [
         "Payments",
-        "Payments are handled by the payment provider you use (Revolut or Stripe on the website, or Apple or Google in the phone app). KC never sees your card number. For purchases in the phone app, a service called RevenueCat tells KC that a purchase was made; it gets an account number, not your email. KC keeps a record of the plan, amount, currency and status of each payment."
+        "Payments are handled by the payment provider you use (Revolut or Stripe on the website, or Apple or Google in the phone app). KC never sees your card number. For purchases in the phone app, a service called RevenueCat tells KC that a purchase was made; it gets an account number, not your email. KC keeps a record of the plan, amount, currency and status of each payment, and the words you agreed to before paying. If you withdraw from a purchase, KC keeps your name, email, the purchase and the time."
       ],
       [
         "Where data is kept",
         "KC's server and storage run on Cloudflare. Data may be processed in other countries by KC and the providers named above."
+      ],
+      [
+        "Data that leaves your country",
+        "Cloudflare, Stripe, RevenueCat, Expo, Google, Apple, GitHub and most of the AI providers named above are companies in the United States or work worldwide. Where the law asks for it, data goes to them under the EU-US Data Privacy Framework or the European Commission's standard contract terms, as each of them describes in its own privacy policy."
+      ],
+      [
+        "Why KC may use your data",
+        "To give you what you asked for (your account, answers, sync, jobs and payments): the contract with you. To keep KC safe, fair and working (limits, server log, error reports, reported answers, plain visit numbers, where customers come from): KC's legitimate interest, and you can object. Notifications, the microphone, photos and sending messages to AI providers from the phone app: your consent, which you can take back at any time. Records of payments and withdrawals: the law asks for them."
+      ],
+      [
+        "How long it is kept",
+        "Account and synced data: until you delete your account. Results of KC agent's jobs on the server: 14 days. Sign-in codes: a day. Error reports and reported answers: 180 days after they were last seen. Usage counts: 2 or 35 days, as described above. Server log: a few days. Payments, the words you agreed to and withdrawals: as long as tax and consumer law require."
       ],
       [
         "Keeping and deleting",
@@ -80,11 +96,11 @@
       ],
       [
         "Children",
-        "KC is not meant for children under 13, and KC does not knowingly collect their data."
+        "KC is not meant for children under 13, and KC does not knowingly collect their data. In some countries you must be older to agree to this yourself (in Hungary and several other EU countries, 16); if you are younger, a parent has to agree for you."
       ],
       [
         "Your rights",
-        "You can ask to see, correct or delete your data. Use the contact below. Where the law gives you more rights (for example in the EU, UK or California), KC follows them."
+        "You can ask to see, correct or delete your data. Use the contact below. You can also ask for a copy you can take elsewhere, ask KC to use less of it, object, and take back a consent. KC answers within one month and it costs nothing. KC makes no decisions about you by computer alone that have legal effects. Where the law gives you more rights (for example in the EU, UK or California), KC follows them. If you think KC did something wrong with your data, you can complain to the data protection authority where you live; in Hungary that is NAIH (naih.hu)."
       ],
       [
         "Changes",
@@ -98,7 +114,7 @@
     "sections": [
       [
         "The service",
-        "KC is an AI assistant for chatting, writing, building websites and making images and files. Answers come from AI models and can be wrong. Check anything important, and do not rely on KC for medical, legal or financial decisions."
+        "KC is an AI assistant for chatting, writing, building websites and making images and files. You are chatting with a computer program, not a person. Answers come from AI models and can be wrong. Pictures KC makes carry a hidden note that says an AI made them; please leave it in. Check anything important, and do not rely on KC for medical, legal or financial decisions."
       ],
       [
         "Your account",
@@ -118,7 +134,15 @@
       ],
       [
         "Plans and payments",
-        "KC has a free plan and Pro plans billed monthly or yearly. Prices are shown before you pay. A plan renews only as described when you buy it, and you can cancel before the next period. Purchases made through the App Store or Google Play follow their refund rules."
+        "KC has a free plan and Pro plans billed monthly or yearly. Prices are shown before you pay. A plan renews only as described when you buy it, and you can cancel before the next period. A card plan renews by itself every month or year until you cancel it in KC under Plans, Manage card subscription; Pro then lasts to the end of what you paid for. A payment by Revolut never renews by itself. Purchases made through the App Store or Google Play are cancelled and refunded there, under their rules. KC never raises the price of a plan you already have without telling you at least 30 days before and letting you cancel."
+      ],
+      [
+        "Changing your mind: 14 days",
+        "If you bought Pro on the website, you can withdraw within 14 days after you paid, without saying why. Open KC, then Plans, then Withdraw from a purchase (or add #withdraw to KC's address), fill in your name and email and press Confirm withdrawal. You get a receipt with the date and time that you can save. You can also write to the contact below. Because you ask for Pro to start at once, KC gives back what you paid minus the days already used, within 14 days, the same way you paid. A card subscription ends at the same moment."
+      ],
+      [
+        "If something does not work",
+        "You have the rights that consumer law gives you when a digital service is faulty or not as described: KC has to put it right, and if it can't, you can ask for a lower price or end the contract. Nothing in these terms takes away rights that the law of your country gives you."
       ],
       [
         "Changes and availability",
@@ -126,7 +150,7 @@
       ],
       [
         "Liability",
-        "KC is provided as is. To the extent the law allows, KC is not liable for indirect losses or for losses caused by relying on AI answers."
+        "KC is provided as is. KC does not limit its liability for harm done on purpose or by gross negligence, or for injury. For everything else, to the extent the law allows, KC is not liable for indirect losses or for losses caused by relying on AI answers."
       ],
       [
         "Ending",
@@ -134,7 +158,15 @@
       ],
       [
         "Changes to these terms",
-        "If these terms change, the new version is shown here with a new date. Using KC after that means you accept them."
+        "If these terms change, the new version is shown here with a new date. If a change matters to you as a paying customer, KC tells you in the app at least 30 days before; if you don't agree, you can cancel and get the unused days back."
+      ],
+      [
+        "Complaints",
+        "Write to the contact below first; KC answers within 30 days. If you are a consumer in the EU and we can't agree, you can go to a consumer body or court where you live. In Hungary that is the conciliation board (békéltető testület) of your county."
+      ],
+      [
+        "Hosting",
+        "KC runs on Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA (cloudflare.com)."
       ]
     ]
   }

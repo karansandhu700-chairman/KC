@@ -102,7 +102,7 @@ function useOrWall(kind,n){
 }
 function showUpgradeWall(kind,cap){
   const canBuy=!N||STORE;
-  const msg=canBuy?{chat:"You've used today's {1} free messages. Pro has no daily limit.",file:"You've made today's {1} free files. Pro has no daily limit.",image:"You've made today's {1} free images. Pro has no daily limit."}
+  const msg=canBuy?{chat:"You've used today's {1} free messages. Pro has 300 a day.",file:"You've made today's {1} free files. Pro has no daily limit.",image:"You've made today's {1} free images. Pro has no daily limit."}
     :{chat:"You've used today's {1} free messages. They start again tomorrow.",file:"You've made today's {1} free files. They start again tomorrow.",image:"You've made today's {1} free images. They start again tomorrow."};
   say(tr(msg[kind]||msg.chat,cap)); if(canBuy) open();
 }
@@ -112,6 +112,7 @@ css.textContent=`
 #plans .bd{overflow-y:auto;padding:4px max(16px,calc((100% - 680px)/2)) 20px}
 .pw-status{border:1px solid var(--accent);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;line-height:1.5}
 .pw-status.warn{border-color:#e5a50a}
+.pw-agree{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;line-height:1.5;cursor:pointer}html:root body .pw-agree input[type=checkbox].tog{-webkit-appearance:none;appearance:none;width:24px;height:24px;flex:none;margin:0;border:2px solid var(--muted);border-radius:7px;background:transparent;cursor:pointer}html:root body .pw-agree input[type=checkbox].tog::after{content:none}html:root body .pw-agree input[type=checkbox].tog:checked{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315161a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.6 4.6L19 7.6'/%3E%3C/svg%3E") center/18px no-repeat}.pw-agree.miss{border-color:#e5a50a}
 .pw-status b{display:block}
 .pw-seg{display:flex;background:var(--hover);border-radius:999px;padding:4px;margin:0 0 14px}
 .pw-seg button{flex:1;border:0;background:none;border-radius:999px;padding:10px 6px;font-size:14px;font-weight:600;color:var(--muted)}
@@ -172,7 +173,8 @@ sheet.innerHTML=`<div class="card">
   <div class="bd" id="plansBody"></div></div>`;
 document.body.appendChild(sheet);
 sheet.addEventListener("click",e=>{ if(e.target===sheet||e.target.closest("[data-close]")) sheet.classList.remove("show"); });
-function open(){ PAYING=false; if(D.licYear) PICK="proyear"; cardCheck(); if(!N) subCheck(); render(); sheet.classList.add("show"); storeOpen(); }
+const step=w=>{ try{ kcStep(w); }catch(_){} };
+function open(){ step("plans"); PAYING=false; if(D.licYear) PICK="proyear"; cardCheck(); if(!N) subCheck(); render(); sheet.classList.add("show"); storeOpen(); }
 
 const nav=document.createElement("button");
 nav.className="navitem"; nav.id="plansNav"; nav.type="button";
@@ -215,9 +217,9 @@ function daysLeft(){ if(!D.licUntil) return Infinity; return Math.ceil((new Date
 /* Comparison rows: [feature, free, pro]. true = included, false = not, a string = what you get. */
 /* Only things that are true today: every "false" on the free side is really blocked without Pro, every limit is really counted. */
 const ROWS=[
- ["AI chat","25/day","Unlimited"],
- ["File exports (PDF, Word, Excel)","3/day","Unlimited"],
- ["AI image generation","3/day","Unlimited"],
+ ["AI chat","25/day","300/day"],
+ ["File exports (PDF, Word, Excel)","3/day","No KC limit"],
+ ["AI image generation","3/day","No KC limit"],
  ["Websites and apps in Code",true,true],
  ["AI agents",true,true],
  ["KC agent while KC is closed","1 job","5 jobs"],
@@ -227,7 +229,10 @@ const ROWS=[
  ["Studio: plan, build and spec",false,true]
 ];
 const TICK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>';
-let PICK="pro", PAYING=false;
+let PICK="pro", PAYING=false, AGREE=false;
+/* what the person agrees to before paying; the server keeps the same words (worker.js, AGREED) */
+const AGREED="Start Pro now. If I withdraw within 14 days, I get my money back minus the days already used.";
+function withdrawOpen(){ (window.kcWithdraw?Promise.resolve():loadScript("kc-withdraw.js?v=1")).then(()=>kcWithdraw.open({sheet:window.kcAccount.sheet,signed:()=>{ const m=accounts().me; return !!(m&&m.session); },ask:async(a,o)=>{ const j=await srv(a,o); if(!j||!j.ok) throw new Error(j&&j.error||"KC's server didn't answer properly. Please try again in a minute."); return j; }})).catch(e=>say(e.message)); }
 const useHtml=()=>{ const u=usedToday, L=FREE_LIMITS; return `<div class="pl-use"><div><b>${u("chat")}/${L.chat}</b><span>${tr("Messages")}</span></div><div><b>${u("file")}/${L.file}</b><span>${tr("Files")}</span></div><div><b>${u("image")}/${L.image}</b><span>${tr("Images")}</span></div></div>`; };
 const cell=v=>v===true?TICK:v===false?"–":"<small>"+esc(tr(v))+"</small>";
 const tableHtml=()=>{ const rows=PROAI?[ROWS[0],["KC 1 Max","1/day",PROAI+"/day"]].concat(ROWS.slice(1)):ROWS;
@@ -281,7 +286,7 @@ function render(){
     h+=`<div class="pw-status${left<=5?" warn":""}"><b>${left<=5?tr("Pro ends on {1}.",esc(D.licUntil)):tr("You have Pro")}</b>
       <span>${tr("Licensed to {1}. Thank you.",esc(D.licFor||"you"))}${D.licUntil&&left>5?" "+tr("Pro until {1}.",esc(D.licUntil)):""}${left<=5?" "+tr("Pay again to keep it."):""}</span></div>`;
   } else if(trialExpired()){
-    h+=`<div class="pw-status warn"><b>${tr("Your free trial has ended.")}</b><span>${tr("KC stays free with daily limits. Pro removes them.")}</span></div>`;
+    h+=`<div class="pw-status warn"><b>${tr("Your free trial has ended.")}</b><span>${tr("KC stays free with daily limits. Pro raises them.")}</span></div>`;
   } else if(D.licExpired){
     h+=`<div class="pw-status warn"><b>${tr("Your Pro has ended.")}</b><span>${tr("Pay again to keep it.")}</span></div>`;
   }
@@ -300,6 +305,7 @@ function render(){
     if(PAYING){
       const stripeReady=CARD===true;
       h+=`<div class="pw-pay">
+        <label class="pw-agree"><input type="checkbox" class="tog" id="pwAgree" ${AGREE?"checked":""}><span>${tr(AGREED)}</span></label>
         <div style="display:flex;flex-direction:column;gap:10px;margin:0 0 14px">`;
       if(stripeReady) h+=`<button class="pw-cta" data-act="card" style="background:var(--accent);color:var(--accentText)">${tr("Pay {1} with Card / Apple Pay / Google Pay",amt)}</button>
         <p class="pw-fine" style="margin:-4px 0 4px">${PICK==="proyear"?tr("Card renews by itself each year. Cancel any time."):tr("Card renews by itself each month. Cancel any time.")}</p>`;
@@ -315,20 +321,25 @@ function render(){
   h+=`<div class="pw-foot"><div class="pl-seg">${Object.keys(CURS).map(c=>`<button data-cur="${c}" class="${D.cur===c?"on":""}">${c}</button>`).join("")}</div>
       ${SUB&&SUB.status!=="canceled"?`<button class="btn ghost" data-act="manage" style="width:100%;margin:0 0 10px">${tr("Manage card subscription")}</button>`:""}
       <p class="pl-note">${CARD?tr("Paying by card starts a subscription that renews by itself; cancel any time in Manage card subscription and Pro lasts to the end of what you paid for. Paying by Revolut lasts 31 days (monthly) or 366 days (yearly); pay again to renew."):tr("Monthly Pro lasts 31 days from your code, yearly lasts 366 days. To renew, pay again and you get a new code. Nothing is ever charged automatically, so you stop simply by not paying.")}</p>
-      <p class="pl-note">${tr("Payment is by Revolut on Revolut's own secure page. Your code works on any device.")}</p></div>`;
+      <p class="pl-note">${tr("Payment is by Revolut on Revolut's own secure page. Your code works on any device.")}</p>
+      <p class="pl-note">${tr("KC's own AI answers 300 questions a day with Pro. With your own API key there is no limit.")}</p>
+      <p class="pl-note"><a href="terms.html" target="_blank" rel="noopener">${tr("Terms of Service")}</a> · <a href="#withdraw" data-act="withdraw">${tr("Withdraw from a purchase")}</a></p></div>`;
   q("#plansBody").innerHTML=h;
 }
+q("#plansBody").addEventListener("change",e=>{ if(e.target.id==="pwAgree"){ AGREE=e.target.checked; e.target.closest("label").classList.remove("miss"); } });
 q("#plansBody").addEventListener("click",async e=>{
   const t=e.target.closest("[data-cur],[data-act],[data-pick]"); if(!t) return;
   if(/^store/.test(t.dataset.act||"")){ storeAct(t.dataset.act,t); return; }
   if(t.dataset.act==="terms"||t.dataset.act==="privacy"){ e.preventDefault(); if(N) N.call("legal",{doc:t.dataset.act}).catch(()=>{}); return; }
-  if(t.dataset.act==="revolut"){ try{ localStorage.setItem("kc-pay-pending",JSON.stringify({at:Date.now(),plan:PICK==="proyear"?"year":"month"})); }catch(_){} return; }
+  if(t.dataset.act==="withdraw"){ e.preventDefault(); withdrawOpen(); return; }
+  if((t.dataset.act==="revolut"||t.dataset.act==="card")&&!AGREE){ e.preventDefault(); const c=q("#pwAgree"); if(c){ c.focus(); c.closest("label").classList.add("miss"); } say("Tick the box above first"); return; }
+  if(t.dataset.act==="revolut"){ try{ localStorage.setItem("kc-pay-pending",JSON.stringify({at:Date.now(),plan:PICK==="proyear"?"year":"month",agreed:true})); }catch(_){} return; }
   if(t.dataset.pick){ PICK=t.dataset.pick; render(); return; }
-  if(t.dataset.act==="pay"){ PAYING=true; cardCheck(); render(); return; }
+  if(t.dataset.act==="pay"){ step("pay"); PAYING=true; cardCheck(); render(); return; }
   if(t.dataset.act==="card"||t.dataset.act==="manage"){
     const a=accounts(); if(!a.me||!a.me.session){ say("Sign in so Pro turns on for your account"); try{ window.kcAccount&&window.kcAccount.open&&window.kcAccount.open(); }catch(_){} return; }
     t.disabled=true; const was=t.textContent; t.textContent=tr("Opening the secure payment page…");
-    try{ const j=await srv(t.dataset.act==="card"?"checkout":"billingPortal",{plan:PICK==="proyear"?"year":"month",cur:(D.cur||"USD").toLowerCase(),origin:location.origin});
+    try{ const j=await srv(t.dataset.act==="card"?"checkout":"billingPortal",{plan:PICK==="proyear"?"year":"month",cur:(D.cur||"USD").toLowerCase(),origin:location.origin,agreed:AGREE});
       if(j&&j.ok&&j.url){ try{ localStorage.setItem("kc-card-pending",String(Date.now())); }catch(_){} location.href=j.url; return; }
       say((j&&j.error)||"Couldn't open the payment page. Try again in a minute"); }
     catch(_){ say(navigator.onLine===false?"You're offline. Connect to the internet and try again.":"KC's server didn't answer properly. Please try again in a minute."); }
@@ -357,7 +368,7 @@ async function autoClaim(){
   if(!me||!me.session){ say("Sign in so Pro can turn on for your account"); try{ window.kcAccount&&window.kcAccount.open&&window.kcAccount.open(); }catch(_){} return; }
   claiming=true;
   try{
-    const r=await fetch(url,{method:"POST",body:JSON.stringify({action:"claimPayment",session:me.session,plan:pend.plan,cur:(D.cur||"USD").toLowerCase(),idem:"pay-"+pend.at+"-"+(pend.plan==="year"?"year":"month")})}); const j=await r.json();
+    const r=await fetch(url,{method:"POST",body:JSON.stringify({action:"claimPayment",session:me.session,plan:pend.plan,agreed:pend.agreed===true,cur:(D.cur||"USD").toLowerCase(),idem:"pay-"+pend.at+"-"+(pend.plan==="year"?"year":"month")})}); const j=await r.json();
     if(j&&j.ok&&j.code){ const p=await activateCode(j.code); try{ localStorage.removeItem("kc-pay-pending"); }catch(_){} if(p) say("Pro is on. Thank you"); }
     else if(j&&j.error){ try{ localStorage.removeItem("kc-pay-pending"); }catch(_){} say(j.error); }
   }catch(e){}
@@ -403,7 +414,8 @@ document.addEventListener("click",e=>{
 
 /* Studio sends unlicensed visitors here with #plans. */
 if(location.hash==="#plans") setTimeout(open,0);
-window.addEventListener("hashchange",function(){ if(location.hash==="#plans") open(); });
+if(location.hash==="#withdraw") setTimeout(()=>{ if(window.kcAccount&&kcAccount.sheet) withdrawOpen(); },600);
+window.addEventListener("hashchange",function(){ if(location.hash==="#plans") open(); if(location.hash==="#withdraw") withdrawOpen(); });
 
 /* The server took this code back (payment rejected or refunded): forget it on this phone too. */
 function drop(){ if(!D.lic) return; D.lic=""; D.licFor=""; D.licUntil=""; D.licYear=false; D.licExpired=false; D.sync=false; D.pro=inTrial(); save(); if(sheet.classList.contains("show")) render(); }

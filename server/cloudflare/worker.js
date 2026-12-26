@@ -49,11 +49,11 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "97db9f83e54e";
+const KC_VERSION = "96957826727f";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
-  async scheduled(ev, env, ctx) { if (ev && ev.cron === AGENT_CRON) { ctx.waitUntil(agentTick(env)); ctx.waitUntil(siteWatch(env)); } else { ctx.waitUntil(upkeep(env)); ctx.waitUntil(payWatch(env)); } },
+  async scheduled(ev, env, ctx) { if (ev && ev.cron === AGENT_CRON) { ctx.waitUntil(agentTick(env)); ctx.waitUntil(siteWatch(env)); } else { ctx.waitUntil(upkeep(env)); ctx.waitUntil(payWatch(env)); ctx.waitUntil(tidy(env)); } },
   async fetch(req, env, ctx) {
     const t = Date.now(), note = { action: "" }, path = "/" + new URL(req.url).pathname.split("/")[1];
     let res;
@@ -176,7 +176,7 @@ async function answer(req, env, ctx, note) {
    The same key from the same person gets the first answer back and the action never runs twice, so a double tap,
    a retry after a dropped connection or a second tab never charges or claims twice. Keys live for a day. */
 const IDEM_ACTIONS = new Set(["claimPayment", "approvePayment", "rejectPayment", "checkout", "billingPortal", "deleteAccount",
-  "syncPut", "sendPush", "signup", "changePassword", "resetPassword", "pushRegister", "pushUnregister", "errorFixed", "agentSave", "agentDrop"]);
+  "syncPut", "sendPush", "signup", "changePassword", "resetPassword", "pushRegister", "pushUnregister", "errorFixed", "agentSave", "agentDrop", "withdraw"]);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function idempotent(env, action, q, run) {
   const key = String(q.idem || "");
@@ -407,7 +407,7 @@ const ACTIONS = {
   /* Owner only: customers and money, from what is really written down. The owner's own accounts and test payments never count. */
   async money(q, env) {
     const u = await session(env, q.session); if (!isOwner(env, u.email)) throw new Error("Only the owner can do this.");
-    await moneyTables(env); await stripeTables(env);
+    await moneyTables(env); await stripeTables(env); await stepTable(env); await backTables(env);
     /* Revolut payments the owner approved before this record existed */
     await env.DB.prepare("INSERT OR IGNORE INTO money(id,at,email,way,kind,plan,amount,currency) SELECT 'rev-'||id, COALESCE(resolved_at,created_at), email, 'revolut', 'paid', plan, CAST(ROUND(CAST(amount AS REAL)*100) AS INTEGER), currency FROM payment_claims WHERE status='approved'").run();
     const days = [7, 30, 90, 365].includes(Number(q.days)) ? Number(q.days) : 30, t = Date.now(), at = t - days * 864e5, text = ms => new Date(ms).toISOString().slice(0, 16).replace("T", " ") + " UTC";
@@ -427,10 +427,12 @@ const ACTIONS = {
       ask(`SELECT c.src, COUNT(DISTINCT c.email) AS n, COUNT(DISTINCT m.email) AS paid FROM came_from c LEFT JOIN money m ON m.email=c.email AND m.kind='paid' WHERE c.at>=?3 AND ${notMe("c.email")} GROUP BY c.src ORDER BY n DESC, c.src LIMIT 8`, at),
       ask(`SELECT COALESCE(NULLIF(country,''),'?') AS country, COUNT(*) AS n FROM users WHERE created_at>=?3 AND ${notMe("email")} GROUP BY 1 ORDER BY n DESC, 1 LIMIT 8`, text(at)),
       ask(`SELECT substr(date(at/1000,'unixepoch'),1,?4) AS d, currency, SUM(CASE kind WHEN 'paid' THEN amount ELSE -amount END) AS sum FROM money WHERE at>=?3 AND kind IN ('paid','refund','part') AND ${notMe("COALESCE(email,'')")} GROUP BY d, currency ORDER BY d`, at, unit),
-      env.DB.prepare("SELECT SUM(CASE WHEN provider='units' THEN requests ELSE 0 END) AS used, SUM(CASE WHEN provider='kc' THEN requests ELSE 0 END) AS answers, SUM(provider='kc' AND requests>0) AS people FROM ai_usage WHERE day=?").bind(new Date(t).toISOString().slice(0, 10))
+      env.DB.prepare("SELECT SUM(CASE WHEN provider='units' THEN requests ELSE 0 END) AS used, SUM(CASE WHEN provider='kc' THEN requests ELSE 0 END) AS answers, SUM(provider='kc' AND requests>0) AS people FROM ai_usage WHERE day=?").bind(new Date(t).toISOString().slice(0, 10)),
+      env.DB.prepare("SELECT what, SUM(n) AS n FROM steps WHERE day>=? GROUP BY what").bind(new Date(at).toISOString().slice(0, 10)),
+      env.DB.prepare("SELECT COUNT(*) AS n FROM withdrawals WHERE status='new'")
     ])).map(r => r.results || []);
     const n = R[0][0] || {}, num = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Number(v) || 0]));
-    return { ok: true, days, now: t, people: num(n), signups: R[1], money: R[2], paying: R[3], cards: R[4], waiting: R[5], sources: R[6], countries: R[7], income: R[8], ai: { size: potOf(env), ...num(R[9][0] || {}) }, stripe: await stripeMoney(env, at) };
+    return { ok: true, days, now: t, people: num(n), signups: R[1], money: R[2], paying: R[3], cards: R[4], waiting: R[5], sources: R[6], countries: R[7], income: R[8], ai: { size: potOf(env), ...num(R[9][0] || {}) }, steps: num(Object.fromEntries(R[10].map(x => [x.what, x.n]))), back: Number(R[11][0]?.n) || 0, stripe: await stripeMoney(env, at) };
   },
   /* Owner only: addresses where a copy of KC was opened. They come from the copies themselves, so look before you accuse. */
   async copies(q, env) {
@@ -443,11 +445,18 @@ const ACTIONS = {
   /* Push notifications: the phone app sends its Expo push token for the signed-in account. */
   async pushRegister(q, env) {
     const u = await session(env, q.session), token = String(q.token || "");
-    if (!/^Expo(nent)?PushToken\[[\w-]{10,80}\]$/.test(token)) throw new Error("That isn't a push token.");
+    if (!webPlace(token) && !/^Expo(nent)?PushToken\[[\w-]{10,80}\]$/.test(token)) throw new Error("That isn't a push token.");
     await pushTable(env);
     await env.DB.prepare("INSERT INTO push_tokens(token,user_id,email,platform,created_at) VALUES(?,?,?,?,?) ON CONFLICT(token) DO UPDATE SET user_id=excluded.user_id, email=excluded.email, platform=excluded.platform")
       .bind(token, u.id, u.email, String(q.platform || "").slice(0, 10), Date.now()).run();
     return { ok: true };
+  },
+  /* A browser needs KC's public key before it can be told anything */
+  async pushKey(q, env) { await session(env, q.session); return { ok: true, key: (await pushKeys(env)).pub }; },
+  /* How often KC was opened, something was asked, Plans was looked at, somebody went to pay. Only a number for each day: no name, no address, no id. */
+  async step(q, env) {
+    if (!STEPS.includes(q.what)) throw new Error("Bad request"); await stepTable(env);
+    await env.DB.prepare("INSERT INTO steps(day,what,n) VALUES(?,?,1) ON CONFLICT(day,what) DO UPDATE SET n=n+1 WHERE n<100000").bind(new Date().toISOString().slice(0, 10), q.what).run(); return { ok: true };
   },
   async pushUnregister(q, env) {
     const u = await session(env, q.session); await pushTable(env);
@@ -463,7 +472,7 @@ const ACTIONS = {
     await pushTable(env);
     const { results } = q.email
       ? await env.DB.prepare("SELECT token FROM push_tokens WHERE email=?").bind(cleanEmail(q.email)).all()
-      : await env.DB.prepare("SELECT token FROM push_tokens").all();
+      : await env.DB.prepare("SELECT token FROM push_tokens WHERE token LIKE 'Expo%'").all();
     const { sent, gone } = await pushTo(env, results.map(r => r.token), title, body, q.url ? { url: String(q.url) } : {});
     return { ok: true, phones: results.length, sent, removed: gone };
   },
@@ -626,6 +635,7 @@ const ACTIONS = {
        full period; reject revokes it. A customer with an unchecked or rejected claim cannot claim again, so a false claim gets one short grant at most. */
     const open = await env.DB.prepare("SELECT 1 FROM payment_claims WHERE email=? AND (status='pending' OR (status='rejected' AND created_at>?))").bind(u.email, Date.now() - 90 * 864e5).first();
     if (open) throw new Error("Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.");
+    if (q.agreed === true) await agreedTo(env, u.email, plan);
     const code = await signLicence(env, u.email, plan, PROVISIONAL_DAYS);
     const until = new Date(Date.now() + PROVISIONAL_DAYS * 864e5).toISOString().slice(0, 10);
     /* one round trip, all or nothing: the licence, the plan and the claim are written together */
@@ -690,6 +700,34 @@ const ACTIONS = {
     await env.DB.batch(steps);
     return { ok: true };
   },
+  /* ---------- changing one's mind within 14 days (EU rules: a button, a statement, a receipt) ---------- */
+  async withdrawInfo(q, env) {
+    const u = await session(env, q.session), b = await lastBuy(env, u.email); await backTables(env);
+    const said = await env.DB.prepare("SELECT id, at, name, said, status, done_at FROM withdrawals WHERE email=? AND known=1 ORDER BY at DESC LIMIT 1").bind(u.email).first();
+    return { ok: true, name: u.name || "", email: u.email, buy: b, said: said || null };
+  },
+  async withdraw(q, env) {
+    let u = null; if (q.session) u = await session(env, q.session);
+    const email = u ? u.email : cleanEmail(q.email), t = Date.now(), text = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n), name = text(q.name, 120), said = text(q.said, 300); await backTables(env);
+    if (!name) throw new Error("Type your name."); if (!said) throw new Error("Write which payment it is about.");
+    const [mine, all] = (await env.DB.batch([env.DB.prepare("SELECT COUNT(*) AS n FROM withdrawals WHERE email=? AND at>?").bind(email, t - 864e5), env.DB.prepare("SELECT COUNT(*) AS n FROM withdrawals WHERE known=0 AND at>?").bind(t - 864e5)])).map(r => r.results[0].n);
+    if (mine >= 3 || (!u && all >= 100)) throw new Error("KC already has your message. You get an answer by email.");
+    const b = u ? await lastBuy(env, email) : null, id = "W" + randHex(5).toUpperCase(), open = b && !b.late;
+    await env.DB.prepare("INSERT INTO withdrawals(id,at,email,name,said,known,way,plan,paid_at,amount,currency,back) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(id, t, email, name, said, u ? 1 : 0, b && b.way, b && b.plan, b && b.at, b && b.amount, b && b.currency, open ? b.back : null).run();
+    /* no more charges from this moment; the money itself is sent back by the owner */
+    let ended = false; if (open && b.way === "card") try { await stripeTables(env); const card = await env.DB.prepare("SELECT subscription, status FROM stripe_subs WHERE email=?").bind(email).first();
+      if (card && card.subscription && card.status !== "canceled" && env.STRIPE_SECRET) { const r = await fetch("https://api.stripe.com/v1/subscriptions/" + encodeURIComponent(card.subscription), { method: "DELETE", headers: { "Authorization": "Basic " + btoa(env.STRIPE_SECRET + ":") } }); ended = r.ok || r.status === 404; if (ended) await env.DB.prepare("UPDATE stripe_subs SET status='canceled', updated_at=? WHERE email=?").bind(t, email).run(); } } catch (_) { /* the owner sees that it is still running */ }
+    try { await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE email=?").bind(String(env.OWNER_EMAIL || "").trim().toLowerCase()).all()).results.map(x => x.token); if (to.length) await pushTo(env, to, "Someone wants their money back", (b ? "KC Pro, " : "") + "answer within 14 days. Open KC, Payments.", {}); } catch (_) { /* it is on the owner's page all the same */ }
+    /* the receipt by email too, when the owner has switched email on */
+    let mailed = false; if (u && env.EMAIL && env.MAIL_FROM) try { await env.EMAIL.send({ from: env.MAIL_FROM, to: email, subject: "KC: your withdrawal " + id, text: "KC received your withdrawal.\n\nNumber: " + id + "\nReceived: " + new Date(t).toUTCString() + "\nName: " + name + "\nEmail: " + email + "\nWithdrawal from: " + said + (open ? "\nYou get back: " + (b.back / 100).toFixed(2) + " " + String(b.currency).toUpperCase() : "") + "\n\nKC, Karandeep Singh Sandhu" }); mailed = true; } catch (_) { /* the receipt on the screen can be saved */ }
+    return { ok: true, id, at: t, email, name, said, ended, mailed, late: !!(b && b.late), back: open ? { amount: b.back, of: b.amount, currency: b.currency } : null };
+  },
+  /* Owner: who withdrew, what to send back, and "done" */
+  async withdrawals(q, env) {
+    const u = await session(env, q.session); if (!isOwner(env, u.email)) throw new Error("Only the owner can see payments."); await backTables(env);
+    if (q.done) await env.DB.prepare("UPDATE withdrawals SET status='done', done_at=? WHERE id=? AND status='new'").bind(Date.now(), String(q.done)).run();
+    return { ok: true, rows: (await env.DB.prepare("SELECT * FROM withdrawals ORDER BY status='done', at DESC LIMIT 50").all()).results };
+  },
   /* Which ways to pay are switched on (the app shows the card button only when Stripe is fully set up). */
   async payConfig(q, env) {
     const pp = AI_PROVIDERS[String(env.PRO_PROVIDER || "openrouter")];
@@ -719,6 +757,7 @@ const ACTIONS = {
       try { const j = await stripe(env, "/v1/billing_portal/sessions", new URLSearchParams({ customer: sub.customer, return_url: back, ...(env.STRIPE_PORTAL ? { configuration: env.STRIPE_PORTAL } : {}) })); return { ok: true, url: j.url, portal: true }; }
       catch (e) { await gone(e); }
     }
+    if (q.agreed === true) await agreedTo(env, u.email, plan);
     const params = new URLSearchParams();
     params.set("mode", "subscription");
     params.set("success_url", back + "?paid=1");
@@ -962,7 +1001,7 @@ async function githubAuth(req, env, allowed) {
   return go(home(note.o) + (step === "/made" ? "#kcmade=no" : "#kcin=no"));
 }
 /* Card payments switched on from KC's own owner page (action stripeSetup). Keys set in Cloudflare by hand still count first. */
-const PAY_ACTIONS = new Set(["payConfig", "checkout", "billingPortal", "deleteAccount"]);
+const PAY_ACTIONS = new Set(["payConfig", "checkout", "billingPortal", "deleteAccount", "withdraw"]);
 let payMem = null;
 async function payConf(env, now) {
   if (payMem && !now && Date.now() - payMem.at < 60e3 && payMem.db === env.DB) return payMem.v;
@@ -1004,6 +1043,28 @@ async function moneyAdd(env, m) {
   await moneyTables(env);
   await env.DB.prepare("INSERT INTO money(id,at,email,way,kind,plan,amount,currency,fee) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET kind=excluded.kind, amount=excluded.amount")
     .bind(String(m.id).slice(0, 160), m.at || Date.now(), m.email || null, m.way, m.kind, m.plan || null, Math.round(Number(m.amount) || 0), String(m.currency || "").toLowerCase().slice(0, 3) || null, m.fee == null ? null : Math.round(m.fee)).run();
+}
+/* ---------- the 14 days ----------
+   A person in the EU may withdraw within 14 days after the day of buying. If they ticked "Start Pro now", the days they used are taken off; if not, all of it goes back. */
+const BACK_DAYS = 14, AGREED = "Start Pro now. If I withdraw within 14 days, I get my money back minus the days already used.";
+async function backTables(env) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS withdrawals (id TEXT PRIMARY KEY, at INTEGER NOT NULL, email TEXT NOT NULL, name TEXT NOT NULL, said TEXT NOT NULL, known INTEGER NOT NULL DEFAULT 0, way TEXT, plan TEXT, paid_at INTEGER, amount INTEGER, currency TEXT, back INTEGER, status TEXT NOT NULL DEFAULT 'new', done_at INTEGER)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS consents (email TEXT NOT NULL, at INTEGER NOT NULL, plan TEXT, words TEXT NOT NULL, PRIMARY KEY (email, at))")]);
+}
+async function agreedTo(env, email, plan) { await backTables(env); await env.DB.prepare("INSERT OR IGNORE INTO consents(email,at,plan,words) VALUES(?,?,?,?)").bind(email, Date.now(), plan, AGREED).run(); }
+async function lastBuy(env, email) {
+  await moneyTables(env); await backTables(env);
+  const [m, c] = await env.DB.batch([
+    env.DB.prepare("SELECT at, way, plan, amount, currency FROM money WHERE email=? AND kind='paid' AND way IN ('card','revolut') ORDER BY at DESC LIMIT 1").bind(email),
+    env.DB.prepare("SELECT created_at AS at, plan, amount, currency, status FROM payment_claims WHERE email=? AND status IN ('pending','approved') ORDER BY created_at DESC LIMIT 1").bind(email)]);
+  const paid = m.results[0], claim = c.results[0]; let b = paid || null;
+  /* a Revolut payment counts from the day it was made, not from the day the owner checked it */
+  if (claim && (!paid || paid.way === "revolut" || claim.at > paid.at)) b = { at: claim.at, way: "revolut", plan: claim.plan, amount: Math.round(Number(claim.amount) * 100) || 0, currency: claim.currency, waits: claim.status === "pending" };
+  if (!b) return null;
+  const t = Date.now(), end = Math.floor(b.at / 864e5) * 864e5 + (BACK_DAYS + 1) * 864e5, yes = await env.DB.prepare("SELECT 1 FROM consents WHERE email=? AND at BETWEEN ? AND ?").bind(email, b.at - 2 * 864e5, b.at + 36e5).first();
+  const used = Math.min(1, Math.ceil((t - b.at) / 864e5) / (b.plan === "year" ? 365 : 30));
+  return { ...b, end, late: t >= end, agreed: !!yes, back: yes ? b.amount - Math.floor(b.amount * used) : b.amount };
 }
 /* the owner's address, and the pattern for their test addresses (name+anything@…) */
 function ownMails(env) {
@@ -1402,7 +1463,11 @@ function launch(env, model, msgs, max_tokens, patient = kcThinks(model)) {
    say so at once, instead of trying the others and calling it "busy". */
 const spentToday = e => /\b4006\b|daily free allocation/i.test(String(e && e.message || e));
 const KC_SPENT = "KC's free AI is used up for today, for everyone. It comes back at midnight UTC.";
-const spentOut = cors => new Response(JSON.stringify({ ok: false, limit: true, shared: true, error: KC_SPENT }), { status: 429, headers: { ...cors, "Content-Type": "application/json", "Retry-After": String(untilMidnight()) } });
+/* Cloudflare says midnight UTC, but on 26 December 2026 it still refused at 01:37 with nothing used that day. When KC itself has used
+   less than half of today's units, the new day has not reached Cloudflare yet: ask again in half an hour, not tomorrow. */
+const renewsLate = async env => { try { const r = await env.DB.prepare("SELECT requests AS n FROM ai_usage WHERE email='*pot' AND day=? AND provider='units'").bind(new Date().toISOString().slice(0, 10)).first(); return (Number(r?.n) || 0) < potOf(env) / 2; } catch (_) { return false; } };
+const KC_LATE = "KC's free AI of today is not back yet, for everyone. KC tries again in half an hour.";
+const spentOut = async (env, cors) => { const late = await renewsLate(env); return new Response(JSON.stringify({ ok: false, limit: true, shared: true, error: late ? KC_LATE : KC_SPENT }), { status: 429, headers: { ...cors, "Content-Type": "application/json", "Retry-After": String(late ? 1800 : untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } }); };
 const KC_HEDGE_MS = 2000, KC_CODE_HEDGE_MS = 8000 /* a working app is worth a few seconds */, KC_STALL_MS = 12000;
 const kcSlow = {};   /* model -> do not start with it until then */
 async function runKC(env, msgs, max_tokens, code, top) {
@@ -1547,6 +1612,11 @@ async function exam(env, model, job) {
     return r.first > (job === "max" ? 15000 : 5000) ? { ok: false, why: "slow to start: " + (r.first / 1000).toFixed(1) + " seconds", ms: r.ms } : { ok: true, ms: r.ms };
   } catch (e) { return { ok: false, why: String(e && e.message || e).slice(0, 160), spent: spentToday(e) }; }
 }
+/* once a night: what is not needed any more goes (privacy.html, "How long it is kept"). Counts by internet address after 2 days, by account after 35; errors after 180 days. */
+async function tidy(env, now = Date.now()) {
+  const day = n => new Date(now - n * 864e5).toISOString().slice(0, 10), gone = [["DELETE FROM ai_usage WHERE email LIKE 'anon:%' AND day<?", day(2)], ["DELETE FROM ai_usage WHERE day<?", day(35)], ["DELETE FROM app_errors WHERE last_at<?", now - 180 * 864e5], ["DELETE FROM codes WHERE expires<?", now - 864e5], ["DELETE FROM push_tokens WHERE user_id NOT IN (SELECT id FROM users)", null]];
+  for (const [sql, v] of gone) try { const q = env.DB.prepare(sql); await (v === null ? q : q.bind(v)).run(); } catch (_) { /* a table that is not there yet */ }
+}
 async function upkeep(env, now = Date.now()) {
   if (!autoModels(env) || !env.AI || typeof env.AI.models !== "function") return null;
   const was = await stateGet(env, "models") || {}, team = teamOf(was), tried = was.tried || {}, log = Array.isArray(was.log) ? was.log.slice(-39) : [], say = t => log.push({ at: now, t });
@@ -1631,6 +1701,7 @@ async function agentTick(env, now = Date.now()) {
       const none = spentToday(e); console.log(JSON.stringify({ at: new Date(now).toISOString(), agent: "failed", why: String(e && e.message || e).slice(0, 160) }));
       if (!none && had + 1 < AGENT_TRIES) { await put("wait_until=?3", now + [9e5, 36e5][had]).run(); continue; } /* a passing fault: again in 15 minutes, then in an hour */
       await giveBack(env, day, "agent", who.map(x => x[0]));
+      if (none && await renewsLate(env)) { await put("wait_until=?3", now + 18e5).run(); return ran; }   /* today's units have not come yet: in half an hour */
       if (none) { await wait(); return ran; }
       await sorry("KC's AI did not answer. It tries again at the next time.");
     }
@@ -1994,8 +2065,31 @@ async function verifyAppleToken(tok, auds) {
 async function pushTable(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS push_tokens (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT NOT NULL, platform TEXT, created_at INTEGER NOT NULL)").run();
 }
+/* ---------- notices in a browser (Web Push) ----------
+   The notice is empty: it only wakes KC on that computer or phone, which shows its own words. So Google, Apple and Mozilla, who carry it, learn nothing.
+   Only their own addresses are accepted, so nobody can make KC's server call another place. */
+const webPlace = t => { let u; try { u = new URL(t); } catch (_) { return null; } return u.protocol === "https:" && !u.port && !u.username && t.length < 900 && /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)+notify\.windows\.com)$/.test(u.hostname) ? u : null; };
+let pushMem = null;
+async function pushKeys(env) {
+  if (pushMem && pushMem.db === env.DB) return pushMem;
+  let k = await stateGet(env, "push-keys");
+  if (!k) { const p = /** @type {CryptoKeyPair} */ (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]));
+    await env.DB.prepare("INSERT OR IGNORE INTO kc_state(k,v,at) VALUES('push-keys',?,?)").bind(JSON.stringify({ pub: b64url(new Uint8Array(/** @type {ArrayBuffer} */ (await crypto.subtle.exportKey("raw", p.publicKey)))), key: await lock(env, JSON.stringify(await crypto.subtle.exportKey("jwk", p.privateKey))) }), Date.now()).run(); k = await stateGet(env, "push-keys"); }
+  return pushMem = { db: env.DB, pub: k.pub, key: await crypto.subtle.importKey("jwk", JSON.parse(await unlock(env, k.key)), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]) };
+}
+async function pushWeb(env, tokens) {
+  let sent = 0, gone = 0; const k = await pushKeys(env), part = o => b64url(enc.encode(JSON.stringify(o)));
+  await Promise.all(tokens.slice(0, 20).map(async t => { const u = webPlace(t); if (!u) return;
+    const head = part({ typ: "JWT", alg: "ES256" }) + "." + part({ aud: u.origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: allowedSites(env)[0] || "https://kc-app.pages.dev" }), sig = b64url(new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k.key, enc.encode(head))));
+    try { const r = await fetch(t, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000), headers: { TTL: "86400", Urgency: "normal", Authorization: "vapid t=" + head + "." + sig + ", k=" + k.pub, "Content-Length": "0" } });
+      if (r.ok) sent++; else if (r.status === 404 || r.status === 410) { gone++; await env.DB.prepare("DELETE FROM push_tokens WHERE token=?").bind(t).run(); } } catch (_) { /* that company did not answer: the result waits in KC */ } }));
+  return { sent, gone };
+}
+const STEPS = ["open", "ask", "plans", "pay"];
+async function stepTable(env) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS steps (day TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, what))").run(); }
 async function pushTo(env, tokens, title, body, data) {
   let sent = 0, gone = 0;
+  const web = tokens.filter(t => t.startsWith("https:")); if (web.length) { ({ sent, gone } = await pushWeb(env, web)); tokens = tokens.filter(t => !t.startsWith("https:")); }
   for (let i = 0; i < tokens.length; i += 100) {
     const batch = tokens.slice(i, i + 100).map(to => ({ to, title, body, sound: "default", data }));
     const r = await fetch("https://exp.host/--/api/v2/push/send", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(batch) });
@@ -2059,7 +2153,7 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   if (n.used > n.share) { await kcUncount(env, ipKey, day, ctx); return n.tight ? limitOut(corsHeaders, KC_SHARED, { shared: true }) : limitOut(corsHeaders, "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds."); }
   let res;
     try { res = await runKC(env, code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 800, code ? 8000 : 3000), code); }
-  catch (e) { await kcUncount(env, ipKey, day, ctx); if (spentToday(e)) return spentOut(corsHeaders); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
+  catch (e) { await kcUncount(env, ipKey, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
 
@@ -2071,7 +2165,7 @@ async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
   if (!msgs.length) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "Nothing to answer." }, 400); }
   let res;
   try { res = await runKC(env, code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 1200, code ? 8000 : 4000), code); }
-  catch (e) { await kcUncount(env, email, day, ctx); if (spentToday(e)) return spentOut(corsHeaders); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
+  catch (e) { await kcUncount(env, email, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
 
@@ -2110,7 +2204,7 @@ async function aiProxy(req, env, corsHeaders, ctx) {
     if (who.length && (await take(env, day, "pro", who)).full >= 0) return out({ ok: false, limit: true, error: spent, fix: member ? undefined : "pro" }, 429);
     const back = () => giveBack(env, day, "pro", who.map(x => x[0]));
     let res; try { res = await runKC(env, code ? msgs : kcNamed(msgs, "KC 1 Max"), Math.max(2500, backupTokens(q, 4000, code ? 10000 : 6000)), code, true); }
-    catch (e) { await back(); if (spentToday(e)) return spentOut(corsHeaders); return out({ ok: false, error: "KC 1 Max is busy right now. Try again in a moment." }, 503); }
+    catch (e) { await back(); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC 1 Max is busy right now. Try again in a moment." }, 503); }
     const isMax = res.model === (await kcTeam(env)).max; if (!isMax) await back();   /* its helper answered: that is not a Max answer, so it is not counted as one */
     return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-KC-Model": isMax ? "KC 1 Max" : code && !kcHasImages(msgs) ? "KC 1 Code" : "KC 1", "Access-Control-Expose-Headers": "X-KC-Model" } });
   }

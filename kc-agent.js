@@ -184,14 +184,21 @@
     $("#kagGoal", page).value = goal || ""; const now = new Date(); $("#kagDay", page).value = now.getDay();
     $("#kagFreq", page).onchange = e => { $("#kagDayBox", page).hidden = e.target.value !== "weekly"; };
   }
+  /* "Your job is ready" also when KC is closed. The browser asks once, and only now, when there is something to tell. */
+  async function ring() {
+    if (!("Notification" in window)) return false; if (Notification.permission === "default") await Notification.requestPermission(); if (Notification.permission !== "granted") return false;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
+    const reg = await navigator.serviceWorker.ready, key = Uint8Array.from(atob((await tell("pushKey")).key.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)), sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    await (await caches.open("kc-words")).put(new URL("kc-push-words", location.href), new Response(JSON.stringify({ title: "KC", body: T("Your job is ready. Tap to read it.") }))); await tell("pushRegister", { token: sub.endpoint, platform: "web" }); return true;
+  }
   async function saveRepeat() {
     const goal = $("#kagGoal", page).value.trim(), err = $("#kagErr", page); if (!goal) { err.textContent = T("Write what KC should do."); return; }
     const j = rep && rep.job, same = j && j.goal === goal && j.status === "done", t = { id: "t" + Date.now().toString(36), title: (same ? j.title : goal).slice(0, 60), prompt: goal.slice(0, 2000), agent: true, freq: $("#kagFreq", page).value, day: +$("#kagDay", page).value, date: "", time: $("#kagTime", page).value || "08:00", on: true, away: $("#kagAway", page).checked, created: Date.now() };
     if (same && K.keepable(j)) t.plan = { title: j.title, done: j.done, assumed: j.assumed, steps: j.steps.map(s => ({ do: s.do, use: s.use, make: s.make, q: s.q })) };
     t.next = window.kcTasks.nextRun(t, Date.now());
-    if (t.away) { const b = $('[data-a="save"]', page); b.disabled = true; try { await tell("agentSave", away(t)); } catch (e) { err.textContent = T(e.message); b.disabled = false; return; } }
-    window.kcTasks.list().unshift(t); save(); try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (_) { /* not on this phone */ }
-    toast(T("Saved. Next run: ") + new Date(t.next).toLocaleString()); home();
+    const far = t.away, may = far ? ring().catch(() => false) : null; if (t.away) { const b = $('[data-a="save"]', page); b.disabled = true; try { await tell("agentSave", away(t)); } catch (e) { err.textContent = T(e.message); b.disabled = false; return; } }
+    window.kcTasks.list().unshift(t); save(); try { if (!far && "Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (_) { /* not on this phone */ }
+    toast(T("Saved. Next run: ") + new Date(t.next).toLocaleString()); home(); if (may) may.then(on => { if (on) toast(T("KC tells you when it is ready, also when KC is closed.")); });
   }
   function begin(say) { const g = say || $("#kagGoal", page).value.trim(); if (!g) { $("#kagGoal", page).focus(); return; } $("#kagGoal", page).value = ""; close(); try { closeSide(); } catch (_) { /* no side menu here */ } start(g); }
   function click(e) {
@@ -241,5 +248,5 @@
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-kag]"); if (b) { e.preventDefault(); e.stopPropagation(); tap(b); } }, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && page && !page.hidden && !document.querySelector(".sheet.show")) close(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { inbox().catch(() => {}); for (const id in timers) { const f = find(id); if (f && f.m.agent.status === "waiting") arm(f.m.agent); } } });   /* a sleeping phone stops the clock */
-  window.kcAgent = { open, close, start, follow, running, fill, runTask, inbox, wake, stop, calc, home, repeat, core: K, away, waits: WAITS };
+  window.kcAgent = { open, close, start, follow, running, fill, runTask, inbox, wake, ring, stop, calc, home, repeat, core: K, away, waits: WAITS };
 })();

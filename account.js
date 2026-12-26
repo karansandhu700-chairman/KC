@@ -339,7 +339,9 @@ function left(){ window.dispatchEvent(new Event("kc-signed-out")); }
 /* The Earn desk is downloaded only on the owner's phone, when it is first opened (the old-phone copy keeps its own file) */
 function openEarn(){ const old=document.querySelector('script[src^="legacy/"]')?"legacy/":""; (window.kcEarn?Promise.resolve():loadScript(old+"earn.js?v=3")).then(()=>kcEarn.open()).catch(e=>{ try{ toast(e.message); }catch(_){} }); }
 /* The money page is the owner's too, and is fetched the same way */
-function openMoney(){ (window.kcMoney?Promise.resolve():loadScript("kc-money.js?v=1")).then(()=>kcMoney.open({sheet:sheetEl,wait:SKEL,call:call,session:()=>A&&A.session,payments:()=>openPayments("pending"),say:say})).catch(e=>say(e.message)); }
+function openMoney(){ (window.kcMoney?Promise.resolve():loadScript("kc-money.js?v=1")).then(()=>kcMoney.open({sheet:sheetEl,wait:SKEL,call:call,session:()=>A&&A.session,payments:k=>openPayments(k||"pending"),say:say})).catch(e=>say(e.message)); }
+/* signing out ends the notices on this device */
+async function quiet(gone){ try{ const reg=await navigator.serviceWorker.getRegistration(), sub=reg&&reg.pushManager&&await reg.pushManager.getSubscription(); if(!sub) return; if(!gone) await Promise.race([call("pushUnregister",{session:A.session,token:sub.endpoint}),new Promise(r=>setTimeout(r,1500))]); await sub.unsubscribe(); }catch(_){} }
 function openAccount(){
   if(!A||!A.session){ gate(true); return; }
   const s=sheetEl("kcAccount",tr("Account"));
@@ -357,9 +359,9 @@ function openAccount(){
     const b=e.target.closest("[data-a]"); if(!b) return;
     if(b.dataset.a==="pw"){ const old=prompt(tr("Your current password")); if(old===null) return; const nw=prompt(tr("New password (8+ characters)")); if(!nw) return;
       try{ const j=await call("changePassword",{session:A.session,old:old,password:nw}); if(j.session){ A.session=j.session; save(A); } say(tr("Password changed. Your other devices are signed out.")); }catch(err){ say(err.message); } }
-    if(b.dataset.a==="out"){ save(null); A=null; left(); s.classList.remove("show"); nav(); gate(); }
+    if(b.dataset.a==="out"){ await quiet(); save(null); A=null; left(); s.classList.remove("show"); nav(); gate(); }
     if(b.dataset.a==="del"){ if(!confirm(tr("Delete your KC account? This cannot be undone.")+(document.documentElement.classList.contains("kc-store")?"\n\n"+tr("A subscription bought through Apple or Google keeps charging until you cancel it in your phone's subscription settings."):""))) return;
-      try{ await call("deleteAccount",{session:A.session}); save(null); A=null; left(); s.classList.remove("show"); nav(); gate(); say(tr("Your account is deleted")); }catch(err){ say(err.message); } }
+      try{ await call("deleteAccount",{session:A.session}); quiet(true); save(null); A=null; left(); s.classList.remove("show"); nav(); gate(); say(tr("Your account is deleted")); }catch(err){ say(err.message); } }
   };
   s.classList.add("show");
 }
@@ -549,12 +551,23 @@ async function payWatch(){
 }
 let PAYTAB="pending";
 async function openPayments(status,quiet){
-  status=["pending","approved","rejected"].includes(status)?status:"pending"; PAYTAB=status; fresh();
+  if(status==="back") return openBack(); status=["pending","approved","rejected"].includes(status)?status:"pending"; PAYTAB=status; fresh();
   const s=sheetEl("kcPayments",tr("Payments")); const bd=q(".bd",s), key="pay-"+status;
   if(LAST[key]) drawPayments(bd,status,LAST[key]); else if(!quiet) bd.innerHTML=SKEL();
   s.classList.add("show");
   try{ const j=await call("pendingPayments",{session:A.session,status:status}); LAST[key]=j; payBadge(j.pending); drawPayments(bd,status,j); }
   catch(err){ if(!LAST[key]) bd.innerHTML=`<p>${esc(err.message)}</p>`; else if(!quiet) say(err.message); }
+}
+/* Owner: people who withdrew within 14 days. KC never moves money: the owner sends it back at Stripe or Revolut, then marks it done. */
+async function openBack(done){
+  const s=sheetEl("kcPayments",tr("Payments")), bd=q(".bd",s); if(!done) bd.innerHTML=SKEL(); s.classList.add("show"); let j;
+  try{ j=await call("withdrawals",{session:A.session,done:done||""}); }catch(e){ bd.innerHTML=`<p>${esc(e.message)}</p>`; return; }
+  const cash=(a,c)=>money(a/100,c), day=t=>new Date(t).toLocaleDateString();
+  bd.innerHTML=`<div class="row"><button class="btn ghost" data-ptab="pending">${tr("Payments")}</button></div><p style="color:var(--muted);font-size:14px;max-width:620px">${tr("The law gives you 14 days to send the money back, the same way it was paid. Do it at Stripe or in Revolut, then tap Done here.")}</p>`+
+    (j.rows.length?j.rows.map(r=>`<div class="kc-pay" style="border:1px solid var(--line,#3333);border-radius:12px;padding:12px 14px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:18px">${r.back!=null?esc(cash(r.back,r.currency)):tr("Check by hand")}</b><span style="color:var(--muted);font-size:14px">${esc(day(r.at))}</span></div>
+      <div data-noi18n style="margin-top:2px;word-break:break-word">${esc(r.name)}, ${esc(r.email)}</div><div data-noi18n style="color:var(--muted);font-size:14px;margin-top:2px">${esc(r.id)} · ${esc(r.said)}</div>${r.known?"":`<div style="color:#e5a33a;font-size:14px;margin-top:4px">${tr("This person was not signed in. Compare the email with your payments first.")}</div>`}
+      <div style="font-size:14px;margin-top:6px">${r.status==="done"?tr("Done on {1}",esc(day(r.done_at))):tr("Answer before {1}",esc(day(r.at+14*864e5)))}</div>${r.status==="done"?"":`<div class="row" style="margin-top:10px"><button class="btn" data-back="${esc(r.id)}">${tr("Done")}</button></div>`}</div>`).join(""):`<p>${tr("Nobody has asked for money back.")}</p>`);
+  bd.onclick=e=>{ const t=e.target.closest("[data-ptab]"); if(t) return openPayments("pending"); const b=e.target.closest("[data-back]"); if(b){ b.disabled=true; openBack(b.dataset.back); } };
 }
 function drawPayments(bd,status,j){
   const tab=(k,l)=>`<button class="btn ${status===k?"":"ghost"}" data-ptab="${k}">${l}${k==="pending"&&j.pending?" · "+j.pending:""}</button>`;
@@ -569,7 +582,7 @@ function drawPayments(bd,status,j){
       ${status==="pending"?`<div class="row" style="margin-top:10px;gap:8px"><button class="btn" data-pok="${c.id}">${tr("Received, confirm")}</button><button class="btn ghost" data-pno="${c.id}">${tr("Not received")}</button></div>`:""}
     </div>`; };
   bd.innerHTML=`<div class="row" style="gap:24px;margin-bottom:6px"><div><div class="stat">${j.pending||0}</div>${tr("to confirm")}</div><div><div class="stat" style="font-size:18px">${esc(month)}</div>${tr("confirmed this month")}</div></div>
-    <div class="row">${tab("pending",tr("To confirm"))}${tab("approved",tr("Confirmed"))}${tab("rejected",tr("Rejected"))}</div>
+    <div class="row">${tab("pending",tr("To confirm"))}${tab("approved",tr("Confirmed"))}${tab("rejected",tr("Rejected"))}${tab("back",tr("Money back"))}</div>
     <p style="color:var(--muted);font-size:14px">${status==="pending"?(j.claims.length?tr("Open Revolut, find a payment of this amount, then confirm it here. The customer already has Pro for 7 days; confirming gives the full month or year."):tr("Nothing to confirm. New payments show here and KC tells you.")):""}</p>
     ${j.claims.map(card).join("")}${MORE(j)}`;
   moreRows(bd,j,"claims",()=>call("pendingPayments",{session:A.session,status:status,offset:j.claims.length}),()=>drawPayments(bd,status,j));
@@ -624,5 +637,5 @@ function start(){
 }
 backFrom(); fromLink(); gate(); loaded(start);
 
-window.kcAccount={on:true, user:()=>A, open:openAccount, customers:openCustomers, errors:openErrors, payments:openPayments, money:openMoney, cards:openCards, copies:openCopies, logins:openLogins, context:context, finish:done};
+window.kcAccount={on:true, sheet:sheetEl, user:()=>A, open:openAccount, customers:openCustomers, errors:openErrors, payments:openPayments, money:openMoney, cards:openCards, copies:openCopies, logins:openLogins, context:context, finish:done};
 })();
