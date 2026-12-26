@@ -46,10 +46,10 @@ async function ipLimit(req, env) {
   const row = await env.DB.prepare("INSERT INTO rate_limits(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n").bind(key, hour).first();
   if (row && row.n > AUTH_LIMIT) throw new Error("Too many requests. Try again in a few minutes.");
 }
-const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail"]);
+const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "c1bb21562ac0";
+const KC_VERSION = "c9b9114d3b05";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -84,7 +84,7 @@ function failed(e, env, ctx, where, cors, sorry = SORRY) {
     const kept = saveErrors(env, [{ m: "Server: " + said, src: "server " + where, stack: e && e.stack, page: "server", v: KC_VERSION, first: true }]).catch(() => {});
     if (ctx && ctx.waitUntil) ctx.waitUntil(kept);
   }
-  return new Response(JSON.stringify({ ok: false, error: message }), { status, headers: { ...cors, "Content-Type": "application/json" } });
+  return new Response(JSON.stringify({ ok: false, error: message, ...(mine && Number.isInteger(e.left) ? { left: e.left } : {}) }), { status, headers: { ...cors, "Content-Type": "application/json" } });
 }
 /* Is KC well? The database answers and the AI is connected. The hourly robot and any uptime service can ask. */
 async function health(env, out) {
@@ -109,6 +109,7 @@ async function answer(req, env, ctx, note) {
     if (req.method === "GET" && new URL(req.url).pathname === "/fresh") return freshFeed(env, ctx, cors);
     if (req.method === "GET" && new URL(req.url).pathname === "/models") { const M = await kcTeam(env); return new Response(JSON.stringify({ ok: true, main: M.main, code: M.code, max: M.max, maxLimit: Math.max(1, Number(env.PRO_DAILY_LIMIT) || (await shop(env)).limits.max), maxTry: KC_MAX_TRY }), { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }); }   /* what KC 1 is built on today */
     if (req.method === "GET" && new URL(req.url).pathname.startsWith("/auth/github")) return githubAuth(req, env, allowed);
+    if (req.method === "GET" && new URL(req.url).pathname === "/auth/telegram") return telegramDoor(req, env, allowed);
     if (req.method === "GET") { const off = await switchedOff(env), on = k => !!env.AI && !off.includes(k); return out({ ok: true, service: "kc-accounts", version: KC_VERSION, backupAI: on("ai"), images: on("images"), looks: on("looks"), voice: on("voice"), photos: !!env.PHOTOS, logins: await loginsOn(env) }); }
     const url = new URL(req.url), part = req.method === "POST" && SWITCHES[url.pathname];
     /* A copy of KC on somebody else's address: it tells its address (home-lock.js), and nothing here answers it. */
@@ -116,6 +117,8 @@ async function answer(req, env, ctx, note) {
     if (req.method === "POST" && url.pathname === "/fresh") return freshPut(req, env, out);
     if (origin && allowed.length && !allowed.includes(origin) && !/^\/(stripe|store|paypal)-webhook$/.test(url.pathname)) return out({ ok: false, error: "This site may not use KC." }, 403);
     if (part && (await switchedOff(env)).includes(part)) return out({ ok: false, off: true, error: "This part of KC is switched off for now. Please try again later." }, 503);
+    /* Messages to KC's Telegram bot, which sends sign-in codes to people who show that the number is theirs */
+    if (req.method === "POST" && url.pathname === "/telegram") return telegramSays(req, env);
     /* Stripe webhook: raw body, not JSON, verified by signature */
     if (req.method === "POST" && url.pathname === "/stripe-webhook") {
       return stripeWebhook(req, await withPay(env), cors);
@@ -209,13 +212,13 @@ async function idempotent(env, action, q, run) {
 const ACTIONS = {
   /* Email + password: each customer makes their own account. No Google, no email service needed. */
   async signup(q, env) {
-    const email = cleanEmail(q.email), pw = String(q.password || "");
+    const email = cleanId(q.email), pw = String(q.password || ""), that = isPhone(email) ? "That phone number" : "That email";
     checkPassword(pw, email);
     /* Sign-up does not prove the email is theirs, so it may only make a NEW account: never add a password to someone who
        signs in with Google or Apple, and never create the owner's account (unless the owner switched OWNER_SIGNUP on). */
     const taken = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM passwords WHERE email=?1) AS pw, (SELECT signin FROM users WHERE email=?1) AS how").bind(email).first();
-    if (taken?.pw || (isOwner(env, email) && env.OWNER_SIGNUP !== "on")) throw new Error("That email already has a KC account. Sign in instead.");
-    if (taken?.how) throw new Error("That email already has a KC account. Sign in with " + (/^(Google|Apple|GitHub)$/.test(taken.how) ? taken.how : "the way you used before") + " instead.");
+    if (taken?.pw || (isOwner(env, email) && env.OWNER_SIGNUP !== "on") || await accountOf(env, email) !== email) throw new Error(that + " already has a KC account. Sign in instead.");
+    if (taken?.how) throw new Error(that + " already has a KC account. Sign in with " + (/^(Google|Apple|GitHub)$/.test(taken.how) ? taken.how : "the way you used before") + " instead.");
     const code = recoveryCode(), salt = randHex(16);
     await env.DB.prepare("INSERT INTO passwords(email,salt,hash,rec_hash,fails,locked_until,created_at) VALUES(?,?,?,?,0,0,?)")
       .bind(email, salt, await pwHash(env, pw, salt), await sha("rec:" + email + ":" + normCode(code) + ":" + env.SECRET), Date.now()).run();
@@ -224,22 +227,22 @@ const ACTIONS = {
     return out;
   },
   async login(q, env) {
-    const email = cleanEmail(q.email); await passwordOk(env, email, q.password);
+    const said = cleanId(q.email), email = await accountOf(env, said); await passwordOk(env, email, q.password, said);
     const wait = await secondStep(env, email, q); if (wait) return wait;
     return signedIn(env, email, String(q.name || "").slice(0, 80), "Password", q);
   },
   /* Forgot password: the recovery code shown once at sign-up sets a new password and gives a new code. */
   async resetPassword(q, env) {
-    const email = cleanEmail(q.email), row = await env.DB.prepare("SELECT * FROM passwords WHERE email=?").bind(email).first();
-    const wrong = "That email and recovery code don't match.", six = /^\s*\d{3}\s?\d{3}\s*$/.test(String(q.code || ""));
-    /* six digits are a code KC sent by email. It proves the address, so it sets the first password too; two-step sign-in is still asked. */
+    const said = cleanId(q.email), email = await accountOf(env, said), row = await env.DB.prepare("SELECT * FROM passwords WHERE email=?").bind(email).first();
+    const wrong = isPhone(said) ? "That phone number and recovery code don't match." : "That email and recovery code don't match.", six = /^\s*\d{3}\s?\d{3}\s*$/.test(String(q.code || ""));
+    /* six digits are a code KC sent to this email or phone. It proves the address, so it sets the first password too; two-step sign-in is still asked. */
     if (six) {
-      const pw = String(q.password || ""); checkPassword(pw, email); await mailCodeOk(env, email, q.code); const wait = await secondStep(env, email, q); if (wait) return wait;
-      if (!row && !(await env.DB.prepare("SELECT 1 FROM users WHERE email=?").bind(email).first())) throw new Error("There is no KC account with this email yet. Create one.");
+      const pw = String(q.password || ""); checkPassword(pw, email); await mailCodeOk(env, said, q.code); const wait = await secondStep(env, email, q); if (wait) return wait;
+      if (!row && !(await env.DB.prepare("SELECT 1 FROM users WHERE email=?").bind(email).first())) throw new Error(isPhone(said) ? "There is no KC account with this phone number yet. Create one." : "There is no KC account with this email yet. Create one.");
       const id = await sha("user:" + email), salt = randHex(16), code = recoveryCode(); await secTable(env);
-      await env.DB.batch([env.DB.prepare("UPDATE codes SET expires=0 WHERE email=?").bind(email), env.DB.prepare("INSERT INTO account_sec(user_id,verified_at) VALUES(?1,?2) ON CONFLICT(user_id) DO UPDATE SET verified_at=?2").bind(id, Date.now()),
+      await env.DB.batch([env.DB.prepare("UPDATE codes SET expires=0 WHERE email=?").bind(said), ...(said === email ? [env.DB.prepare("INSERT INTO account_sec(user_id,verified_at) VALUES(?1,?2) ON CONFLICT(user_id) DO UPDATE SET verified_at=?2").bind(id, Date.now())] : []),
         env.DB.prepare("INSERT INTO passwords(email,salt,hash,rec_hash,fails,locked_until,created_at) VALUES(?,?,?,?,0,0,?) ON CONFLICT(email) DO UPDATE SET salt=excluded.salt, hash=excluded.hash, rec_hash=excluded.rec_hash, fails=0, locked_until=0").bind(email, salt, await pwHash(env, pw, salt), await sha("rec:" + email + ":" + normCode(code) + ":" + env.SECRET), Date.now())]);
-      await endSessions(env, id); await dropPasskeys(env, email); return Object.assign(await signedIn(env, email, "", "Password", q), { recovery: code });
+      await endSessions(env, id); await dropPasskeys(env, email); if (said === email) await dropPhone(env, email); return Object.assign(await signedIn(env, email, "", "Password", q), { recovery: code });
     }
     if (!row) throw new Error(wrong);
     if (row.locked_until > Date.now()) throw new Error("Too many wrong tries. Wait " + Math.ceil((row.locked_until - Date.now()) / 60000) + " min and try again.");
@@ -253,7 +256,7 @@ const ACTIONS = {
     await env.DB.prepare("UPDATE passwords SET salt=?, hash=?, rec_hash=?, fails=0, locked_until=0 WHERE email=?")
       .bind(salt, await pwHash(env, pw, salt), await sha("rec:" + email + ":" + normCode(code) + ":" + env.SECRET), email).run();
     await endSessions(env, await sha("user:" + email));
-    await dropPasskeys(env, email); /* whoever had the account before keeps no way in */
+    await dropPasskeys(env, email); await dropPhone(env, email); /* whoever had the account before keeps no way in */
     await dropTwoStep(env, email); /* the recovery code is also the way back for someone who lost the phone with the codes */
     const out = await signedIn(env, email, "", "Password", q);
     out.recovery = code;
@@ -356,10 +359,10 @@ const ACTIONS = {
     return signedIn(env, t.email, t.name, t.how, q);
   },
   /* Owner only: which sign-in buttons are on, and switching them on without touching code or Cloudflare. */
-  async loginSetup(q, env) {
+  async loginSetup(q, env, me) {
     const u = await session(env, q.session); if (!isOwner(env, u.email)) throw new Error("Only the owner can do this.");
     const c = await loginConf(env, true), save = async (k, v) => { await stateTable(env); await env.DB.prepare("INSERT INTO kc_state(k,v,at) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at").bind(k, v, Date.now()).run(); };
-    if (q.google !== undefined || q.mail !== undefined || q.off || q.make === true) await proven(env, u, q);
+    if (q.google !== undefined || q.mail !== undefined || q.telegram !== undefined || q.sms !== undefined || q.off || q.make === true) await proven(env, u, q);
     if (q.google !== undefined) {
       const id = String(q.google).trim();
       if (id && !/^[\w-]{10,90}\.apps\.googleusercontent\.com$/.test(id)) throw new Error("That isn't a Google client ID. It ends in .apps.googleusercontent.com");
@@ -372,10 +375,27 @@ const ACTIONS = {
       await brevo(key, "smtp/email", { sender: { email: from, name: "KC" }, to: [{ email: ownMails(env)[0] }], subject: "KC can send emails now", textContent: "This letter came from KC through Brevo, so it works.\n\nCustomers can now sign in with a code by email and set a new password when they forgot it.\n\nKC" });
       await save("login-mail", JSON.stringify({ from, key: await lock(env, key) })); await logOwner(env, "security", "emails switched on", "KC sends sign-in codes through Brevo, from " + from + ".");
     }
-    if (q.off === "mail") { await env.DB.prepare("DELETE FROM kc_state WHERE k='login-mail'").run(); await logOwner(env, "security", "emails switched off", "KC sends no emails any more. The key was deleted."); }
+    /* Telegram: the owner makes a bot there and pastes its token. KC checks it and tells Telegram where to report. */
+    if (q.telegram !== undefined) {
+      const key = String(q.telegram).trim(); if (!/^\d{6,14}:[\w-]{30,60}$/.test(key)) throw new Error("That isn't a bot token. It looks like 1234567890:AAE… and comes from BotFather.");
+      const bot = await tg(key, "getMe"), hook = randHex(24); if (!bot.is_bot || !/^\w{4,40}$/.test(bot.username || "")) throw new Error("Telegram did not say the name of this bot. Try again.");
+      await tg(key, "setWebhook", { url: me + "/telegram", secret_token: hook, allowed_updates: ["message"], drop_pending_updates: true });
+      await tg(key, "setMyDescription", { description: "KC sends your sign-in codes here. Start in KC: choose Phone and type your number." }).catch(() => {});
+      await save("login-telegram", JSON.stringify({ bot: bot.username, key: await lock(env, key), hook: await lock(env, hook) })); await logOwner(env, "security", "phone codes by Telegram switched on", "Bot @" + bot.username + ".");
+    }
+    /* SMS: every message costs the owner money at Brevo, so only to chosen countries and only so many a day */
+    if (q.sms !== undefined) {
+      const lands = [...new Set(String(q.sms).split(/[^\d]+/).filter(x => /^[1-9]\d{0,3}$/.test(x)))].slice(0, 40), day = Math.min(500, Math.max(1, Math.round(Number(q.day)) || 20)); if (!lands.length) throw new Error("Type at least one country code, like 36.");
+      if (!c.mail) throw new Error("Switch on codes by email first. SMS uses the same Brevo key.");
+      const left = Number((((await brevo(c.mail.key, "account")).plan || []).find(x => x.type === "sms") || {}).credits) || 0; if (left < 1) throw new Error("Brevo has no SMS credits on your account yet. Buy some there first, then switch this on.");
+      await save("login-sms", JSON.stringify({ lands, day })); await logOwner(env, "security", "phone codes by SMS switched on", "Countries +" + lands.join(", +") + ", at most " + day + " a day.");
+    }
+    if (q.off === "telegram") { if (c.telegram) await tg(c.telegram.key, "deleteWebhook").catch(() => {}); await env.DB.prepare("DELETE FROM kc_state WHERE k='login-telegram'").run(); await logOwner(env, "security", "phone codes by Telegram switched off", "The token was deleted."); }
+    if (q.off === "sms") { await env.DB.prepare("DELETE FROM kc_state WHERE k='login-sms'").run(); await logOwner(env, "security", "phone codes by SMS switched off", ""); }
+    if (q.off === "mail") { await env.DB.prepare("DELETE FROM kc_state WHERE k IN ('login-mail','login-sms')").run(); await logOwner(env, "security", "emails switched off", "KC sends no emails any more. The key was deleted."); }
     if (q.off === "github") { await env.DB.prepare("DELETE FROM kc_state WHERE k='login-github'").run(); c.github = null; await logOwner(env, "security", "GitHub sign-in switched off", ""); }
-    loginMem = null;
-    return { ok: true, google: c.google || String(env.GOOGLE_CLIENT_ID || ""), github: !!c.github, mail: await loginConf(env, true).then(x => x.mail ? x.mail.from : env.EMAIL && env.MAIL_FROM ? env.MAIL_FROM : ""), ...(q.make === true ? { state: await signedNote(env, { do: "make", o: String(q.origin || "") }, 60 * 60e3) } : {}) };
+    loginMem = null; const n = await loginConf(env, true);
+    return { ok: true, google: c.google || String(env.GOOGLE_CLIENT_ID || ""), github: !!c.github, mail: n.mail ? n.mail.from : env.EMAIL && env.MAIL_FROM ? env.MAIL_FROM : "", telegram: n.telegram ? n.telegram.bot : "", sms: n.sms && n.mail ? { ...n.sms, sent: Number((await env.DB.prepare("SELECT n FROM rate_limits WHERE k=?").bind("sms:" + new Date().toISOString().slice(0, 10)).first().catch(() => null))?.n) || 0 } : null, ...(q.make === true ? { state: await signedNote(env, { do: "make", o: String(q.origin || "") }, 60 * 60e3) } : {}) };
   },
   /* Owner only: customers and money, from what is really written down. The owner's own accounts and test payments never count. */
   async money(q, env) {
@@ -454,34 +474,34 @@ const ACTIONS = {
     if (!title || !body) throw new Error("Write a title and a message.");
     await pushTable(env);
     const { results } = q.email
-      ? await env.DB.prepare("SELECT token FROM push_tokens WHERE email=?").bind(cleanEmail(q.email)).all()
+      ? await env.DB.prepare("SELECT token FROM push_tokens WHERE email=?").bind(cleanId(q.email)).all()
       : await env.DB.prepare("SELECT token FROM push_tokens WHERE token LIKE 'Expo%'").all();
     const { sent, gone } = await pushTo(env, results.map(r => r.token), title, body, q.url ? { url: String(q.url) } : {});
     return { ok: true, phones: results.length, sent, removed: gone };
   },
-  async sendCode(q, env, me, ip) {
-    const email = cleanEmail(q.email);
-    if (!(await loginsOn(env)).mail) throw new Error(NO_MAIL);
-    const now = Date.now(), row = await env.DB.prepare("SELECT * FROM codes WHERE email=?").bind(email).first();
-    let count = 0, windowStart = now;
-    if (row) {
-      if (now - row.window_start < 6 * 3600e3) { count = row.sent_count; windowStart = row.window_start; }
-      if (row.expires - 540e3 > now) throw new Error("Wait a minute before asking for another code.");
-    }
-    if (count >= 5 || !await perDay(env, "codes:" + ip, 20)) throw new Error("Too many codes. Try again later, or sign in another way.");
-    const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
-    await env.DB.prepare("INSERT INTO codes(email,code_hash,expires,tries,sent_count,window_start) VALUES(?,?,?,0,?,?) ON CONFLICT(email) DO UPDATE SET code_hash=excluded.code_hash, expires=excluded.expires, tries=0, sent_count=excluded.sent_count, window_start=excluded.window_start")
-      .bind(email, await sha(email + ":" + code + ":" + env.SECRET), now + 600e3, count + 1, windowStart).run();
-    try { await sendMail(env, email, "Your KC code: " + code, "Your KC code is " + code + "\n\nIt works for 10 minutes. KC never asks for it by phone or in a chat. If you did not ask for it, ignore this email: without the code nobody gets in.\n\nKC"); }
-    catch (e) { await env.DB.prepare("UPDATE codes SET expires=0 WHERE email=?").bind(email).run(); throw e; }
-    return { ok: true };
+  async sendCode(q, env, me, ip) { return codeTo(env, cleanId(q.email), q, me, ip); },
+  /* Is this the code? It stays good for the next step (a new password), so the person hears "right" or "wrong" before typing one. */
+  async checkCode(q, env) {
+    const id = cleanId(q.email); await mailCodeOk(env, id, q.code);
+    await env.DB.prepare("UPDATE codes SET expires=? WHERE email=?").bind(Date.now() + CODE_MS, id).run(); return { ok: true };
   },
   async verifyCode(q, env) {
-    const email = cleanEmail(q.email); await mailCodeOk(env, email, q.code);
+    const said = cleanId(q.email), email = await accountOf(env, said); await mailCodeOk(env, said, q.code);
     const wait = await secondStep(env, email, q); if (wait) return wait;
-    await env.DB.prepare("UPDATE codes SET expires=0 WHERE email=?").bind(email).run();
-    const gone = await provedEmail(env, email), o = await signedIn(env, email, String(q.name || "").slice(0, 80), "Email code", q); if (gone) o.nopw = true; return o;
+    await env.DB.prepare("UPDATE codes SET expires=0 WHERE email=?").bind(said).run();
+    /* a phone added to an account opens it, and says nothing about whose the account's email is */
+    const gone = said === email && await provedEmail(env, email), o = await signedIn(env, email, String(q.name || "").slice(0, 80), isPhone(said) ? "Phone code" : "Email code", q); if (gone) o.nopw = true; return o;
   },
+  /* A phone number for an account that signs in with an email: with it the person can sign in and set a new password.
+     The number is written down only after its code came back. The owner's account has no such door: phone numbers get stolen. */
+  async phoneAdd(q, env, me, ip) { const u = await session(env, q.session), id = await phoneFor(env, u, q.phone); return codeTo(env, id, q, me, ip); },
+  async phoneOn(q, env) {
+    const u = await session(env, q.session), id = await phoneFor(env, u, q.phone); await mailCodeOk(env, id, q.code);
+    await env.DB.batch([env.DB.prepare("UPDATE codes SET expires=0 WHERE email=?").bind(id), env.DB.prepare("DELETE FROM phones WHERE email=?").bind(u.email), env.DB.prepare("INSERT INTO phones(phone,email,at) VALUES(?,?,?) ON CONFLICT(phone) DO UPDATE SET email=excluded.email, at=excluded.at").bind(id, u.email, Date.now())]);
+    if ((await loginsOn(env)).mail) try { await sendMail(env, u.email, "KC: a phone number was added", "The phone number " + dots(id) + " can now open your KC account.\n\nIf this wasn't you, open KC, Account, remove the number and change your password.\n\nKC"); } catch (_) { /* the number is added either way */ }
+    return { ok: true, phone: id };
+  },
+  async phoneOff(q, env) { const u = await session(env, q.session); await dropPhone(env, u.email); return { ok: true }; },
   /* "This email is mine", from inside an account: with it, a sign-in by code or Google later leaves the password alone */
   async confirmMail(q, env) {
     const u = await session(env, q.session); await mailCodeOk(env, u.email, q.code); await secTable(env); const at = Date.now();
@@ -668,7 +688,7 @@ const ACTIONS = {
   async withdraw(q, env, _, ip) {
     /* a sign-in that ran out must not stand in the way: with an address the message is taken as from somebody not signed in */
     let u = null; if (q.session) try { u = await session(env, q.session); } catch (e) { if (!onPurpose(e) || !q.email) throw e; }
-    const email = u ? u.email : cleanEmail(q.email), t = Date.now(), text = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n), name = text(q.name, 120), said = text(q.said, 300); await backTables(env);
+    const email = u ? u.email : cleanId(q.email), t = Date.now(), text = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n), name = text(q.name, 120), said = text(q.said, 300); await backTables(env);
     if (!name) throw new Error("Type your name."); if (!said) throw new Error("Write which payment it is about.");
     /* Counted apart: what strangers send in somebody's name never stops the person. Nobody is told "received" when it was not saved. */
     if (u) { if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM withdrawals WHERE email=? AND known=1 AND at>?").bind(email, t - 864e5).first()).n >= 3) throw new Error("KC already has your message. You get an answer by email."); }
@@ -748,7 +768,7 @@ const ACTIONS = {
       try { return { ok: true, url: (await stripe(env, "/v1/checkout/sessions", params, idem)).url }; } catch (e) { await gone(e); }
       params.delete("customer");
     }
-    params.set("customer_email", u.email);
+    if (!isPhone(u.email)) params.set("customer_email", u.email);
     return { ok: true, url: (await stripe(env, "/v1/checkout/sessions", params, idem && (sub === null && had ? idem + "-new" : idem))).url };
   },
   /* The id the phone app gives the App Store / Google Play purchase, so the store never sees the email. */
@@ -845,7 +865,7 @@ const ACTIONS = {
   /* Every payment, with where it is on its way to the bank */
   async earned(q, env) {
     await ownerOf(env, q); await moneyTables(env); await oldClaims(env); const [me, test] = ownMails(env), pg = pageOf({ limit: q.limit || 50, offset: q.offset }), days = Math.min(3700, Math.max(1, Number(q.days) || 3700)), since = Date.now() - days * 864e5;
-    const kind = { paid: "kind='paid'", waiting: "kind IN ('said','wait')", back: "kind IN ('refund','part')", failed: "kind IN ('failed','void','no')" }[q.show] || "1", who = q.who ? cleanEmail(q.who) : "", way = ["paypal", "card", "revolut", "apple", "google"].includes(q.way) ? q.way : "";
+    const kind = { paid: "kind='paid'", waiting: "kind IN ('said','wait')", back: "kind IN ('refund','part')", failed: "kind IN ('failed','void','no')" }[q.show] || "1", who = q.who ? cleanId(q.who) : "", way = ["paypal", "card", "revolut", "apple", "google"].includes(q.way) ? q.way : "";
     const { results } = await env.DB.prepare(`SELECT r.*, u.name, u.id AS user_id FROM (${MONEY_ROWS}) r LEFT JOIN users u ON u.email=r.email WHERE r.at>=?1 AND ${kind} AND (?2='' OR r.email=?2) AND (?3='' OR r.way=?3) AND COALESCE(r.email,'')<>?4 AND COALESCE(r.email,'') NOT LIKE ?5 ESCAPE '!' ORDER BY r.at DESC LIMIT ?6 OFFSET ?7`).bind(since, who, way, me, test, pg.limit + 1, pg.offset).all();
     const more = results.length > pg.limit; results.length = Math.min(results.length, pg.limit);
     return { ok: true, rows: results.map(m => ({ ...m, stage: stageOf(m) })), more, sums: await sums(env, since), moves: (await env.DB.prepare("SELECT * FROM payouts ORDER BY at DESC LIMIT 60").all()).results, costs: (await env.DB.prepare("SELECT * FROM expenses WHERE at>=? ORDER BY at DESC, id DESC LIMIT 200").bind(since).all()).results };
@@ -862,7 +882,7 @@ const ACTIONS = {
     return { ok: true, costs: (await env.DB.prepare("SELECT * FROM expenses ORDER BY at DESC, id DESC LIMIT 200").all()).results };
   },
   async ownerLog(q, env) {
-    await ownerOf(env, q); const pg = pageOf({ limit: q.limit || 50, offset: q.offset }), area = ["pay", "price", "customer", "security", "app"].includes(q.area) ? q.area : "", who = q.about ? cleanEmail(q.about) : "";
+    await ownerOf(env, q); const pg = pageOf({ limit: q.limit || 50, offset: q.offset }), area = ["pay", "price", "customer", "security", "app"].includes(q.area) ? q.area : "", who = q.about ? cleanId(q.about) : "";
     const { results } = await env.DB.prepare("SELECT id, at, area, what, about, detail FROM owner_log WHERE (?1='' OR area=?1) AND (?2='' OR about=?2) ORDER BY id DESC LIMIT ?3 OFFSET ?4").bind(area, who, pg.limit + 1, pg.offset).all();
     return { ok: true, rows: results.slice(0, pg.limit), more: results.length > pg.limit };
   },
@@ -874,7 +894,7 @@ const ACTIONS = {
   },
   /* One customer. Never a password, a code, a card number or what they wrote: KC doesn't have a way to show those here. */
   async person(q, env) {
-    await ownerOf(env, q); await peopleTables(env); const email = cleanEmail(q.who), p = await env.DB.prepare(PEOPLE + " WHERE u.email=?").bind(email).first(); if (!p) throw new Error("KC has no customer with this email.");
+    await ownerOf(env, q); await peopleTables(env); const email = cleanId(q.who), p = await env.DB.prepare(PEOPLE + " WHERE u.email=?").bind(email).first(); if (!p) throw new Error("KC has no customer with this email.");
     const [pay, dev, wd, log, use, keys, two, pw, agreed, subs] = (await env.DB.batch([env.DB.prepare(`SELECT * FROM (${MONEY_ROWS}) WHERE email=? ORDER BY at DESC LIMIT 60`).bind(email), env.DB.prepare("SELECT name, country, way, first, last FROM devices WHERE user_id=? AND ended=0 ORDER BY last DESC LIMIT 20").bind(p.id), env.DB.prepare("SELECT id, at, said, status, back, currency, done_at FROM withdrawals WHERE email=? ORDER BY at DESC LIMIT 20").bind(email),
       env.DB.prepare("SELECT at, what, detail FROM owner_log WHERE about=? ORDER BY id DESC LIMIT 40").bind(email), env.DB.prepare("SELECT day, SUM(CASE WHEN provider='kc' THEN requests ELSE 0 END) AS n FROM ai_usage WHERE email=? AND day>=date('now','-30 day') GROUP BY day ORDER BY day").bind(email), env.DB.prepare("SELECT COUNT(*) AS n FROM passkeys WHERE email=?").bind(email), env.DB.prepare("SELECT COUNT(*) AS n FROM two_step WHERE email=? AND on_at>0").bind(email), env.DB.prepare("SELECT COUNT(*) AS n FROM passwords WHERE email=?").bind(email),
       env.DB.prepare("SELECT at, plan, words FROM consents WHERE email=? ORDER BY at DESC LIMIT 10").bind(email), env.DB.prepare("SELECT id, plan, amount, currency, status, next_at, live, created_at FROM paypal_subs WHERE email=? ORDER BY created_at DESC LIMIT 10").bind(email)])).map(r => r.results || []);
@@ -882,7 +902,7 @@ const ACTIONS = {
   },
   /* What the owner does for or about one customer. Each is written in the history. */
   async personDo(q, env) {
-    const u = await ownerOf(env, q), email = cleanEmail(q.who), what = String(q.what || ""); await peopleTables(env);
+    const u = await ownerOf(env, q), email = cleanId(q.who), what = String(q.what || ""); await peopleTables(env);
     const p = await env.DB.prepare("SELECT id, email, status, plan, pro_until FROM users WHERE email=?").bind(email).first(); if (!p) throw new Error("KC has no customer with this email.");
     if (what === "note") { const text = String(q.text || "").trim().slice(0, 380); if (!text) throw new Error("Write the note first."); await logOwner(env, "customer", "note", text, email); return { ok: true }; }
     await proven(env, u, q); if (isOwner(env, email) && ["pause", "delete", "endpro"].includes(what)) throw new Error("This is your own account.");
@@ -954,7 +974,7 @@ const ACTIONS = {
   async devices(q, env) {
     const u = await session(env, q.session), me = await readSession(env, q.session); await ownerTables(env); if (q.end) { await env.DB.prepare("UPDATE devices SET ended=? WHERE id=? AND user_id=?").bind(Date.now(), String(q.end), u.id).run(); }
     if (q.all === true) { await endSessions(env, u.id); await env.DB.prepare("UPDATE devices SET ended=? WHERE user_id=? AND ended=0").bind(Date.now(), u.id).run(); if (isOwner(env, u.email)) await logOwner(env, "security", "signed out everywhere", "Every phone and computer was signed out."); return { ok: true, session: await makeSession(env, u.id, u.email, { dev: await newDevice(env, u.id, q, ""), short: q.short === true }) }; }
-    await secTable(env); return { ok: true, here: me.dev || "", proved: !!(await env.DB.prepare("SELECT verified_at FROM account_sec WHERE user_id=?").bind(u.id).first())?.verified_at, rows: (await env.DB.prepare("SELECT id, name, country, way, first, last FROM devices WHERE user_id=? AND ended=0 ORDER BY last DESC LIMIT 30").bind(u.id).all()).results };
+    await secTable(env); await phoneTable(env); return { ok: true, here: me.dev || "", phone: isPhone(u.email) ? u.email : (await env.DB.prepare("SELECT phone FROM phones WHERE email=?").bind(u.email).first())?.phone || "", proved: !!(await env.DB.prepare("SELECT verified_at FROM account_sec WHERE user_id=?").bind(u.id).first())?.verified_at, rows: (await env.DB.prepare("SELECT id, name, country, way, first, last FROM devices WHERE user_id=? AND ended=0 ORDER BY last DESC LIMIT 30").bind(u.id).all()).results };
   },
   /* KC's news by email: only for people who said yes, with the words they saw and when. Off again with one tap. */
   async news(q, env) {
@@ -1036,11 +1056,84 @@ async function endSessions(env, userId, forget) {
 /* Google, Apple or an emailed code proved who owns this email. The first time that happens, a password someone set earlier
    by plain sign-up is removed and its sign-ins end: it may belong to somebody who only typed this address. */
 /* the 6 digits KC sent to this address: ten minutes, five tries */
+const CODE_MS = 600e3, sixDigits = () => String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+/* One door for every code: by email, by Telegram (free) or by SMS (only when the owner bought messages). The same limits for all. */
+async function codeTo(env, id, q, me, ip) {
+  const on = await loginsOn(env), phone = isPhone(id), by = !phone ? "mail" : q.by === "sms" && on.sms.some(c => id.startsWith("+" + c)) ? "sms" : on.telegram ? "telegram" : on.sms.some(c => id.startsWith("+" + c)) ? "sms" : "";
+  if (!phone && !on.mail) throw new Error(NO_MAIL);
+  if (!by) throw new Error(on.sms.length ? "KC can't send codes to this country yet. Please sign in another way." : "Phone codes are not switched on. Please sign in another way.");
+  const now = Date.now(), row = await env.DB.prepare("SELECT * FROM codes WHERE email=?").bind(id).first(); let count = 0, windowStart = now;
+  if (row) {
+    if (now - row.window_start < 6 * 3600e3) { count = row.sent_count; windowStart = row.window_start; }
+    if (row.expires - CODE_MS + 60e3 > now && !(by === "telegram" && row.tries === 0)) throw new Error("Wait a minute before asking for another code.");
+  }
+  if (count >= 5 || !await perDay(env, "codes:" + ip, 20)) throw new Error("Too many codes. Try again later, or sign in another way.");
+  /* SMS costs money and thieves send them by the thousand to numbers that pay them: few for one connection, and a limit for all together */
+  if (by === "sms" && (!await perDay(env, "sms:" + ip, 3) || !await perDay(env, "sms", (await loginConf(env)).sms.day))) throw new Error("KC has sent all its messages for today. Please sign in another way.");
+  const code = sixDigits();
+  await env.DB.prepare("INSERT INTO codes(email,code_hash,expires,tries,sent_count,window_start) VALUES(?,?,?,0,?,?) ON CONFLICT(email) DO UPDATE SET code_hash=excluded.code_hash, expires=excluded.expires, tries=0, sent_count=excluded.sent_count, window_start=excluded.window_start")
+    .bind(id, await sha(id + ":" + code + ":" + env.SECRET), now + CODE_MS, count + 1, windowStart).run();
+  try {
+    if (by === "mail") await sendMail(env, id, "Your KC code: " + code, "Your KC code is " + code + "\n\nIt works for 10 minutes. KC never asks for it by phone or in a chat. If you did not ask for it, ignore this email: without the code nobody gets in.\n\nKC");
+    /* the last line lets the phone fill the code in by itself, and only on KC's own address */
+    else if (by === "sms") await brevo((await loginConf(env)).mail.key, "transactionalSMS/send", { sender: "KCApp", recipient: id.slice(1), type: "transactional", content: code + " is your KC code. Never tell it to anyone.\n\n@" + new URL(homeOf(env, "")).hostname + " #" + code });
+  } catch (e) { await env.DB.prepare("UPDATE codes SET expires=0 WHERE email=?").bind(id).run(); throw e; }
+  if (by !== "telegram") return { ok: true, by };
+  /* This code is thrown away: Telegram sends its own when the person has shown there that the number is theirs */
+  const token = randHex(16); await onceTable(env); await env.DB.prepare("INSERT INTO once(k,v,at) VALUES(?,?,?)").bind(await sha("tg:" + token), id, now).run();
+  return { ok: true, by, open: me + "/auth/telegram?t=" + token };
+}
+async function phoneTable(env) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS phones (phone TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, at INTEGER NOT NULL)").run(); }
+/* the account behind what a person typed: a phone number that was added to an account opens that account */
+async function accountOf(env, id) { if (!isPhone(id)) return id; await phoneTable(env); return (await env.DB.prepare("SELECT email FROM phones WHERE phone=?").bind(id).first())?.email || id; }
+async function dropPhone(env, email) { await phoneTable(env); await env.DB.prepare("DELETE FROM phones WHERE email=?").bind(email).run(); }
+/* may this account take this number? */
+async function phoneFor(env, u, said) {
+  const id = cleanPhone(said); if (isOwner(env, u.email)) throw new Error("The owner's account can't be opened with a phone number. That keeps it safe if somebody takes over the number."); if (isPhone(u.email)) throw new Error("You already sign in with a phone number.");
+  const own = await accountOf(env, id);
+  if (own !== u.email && (own !== id || await env.DB.prepare("SELECT 1 FROM users WHERE email=?1 UNION ALL SELECT 1 FROM passwords WHERE email=?1").bind(id).first())) throw new Error("That phone number already has a KC account. Sign in with it, or use another number."); return id;
+}
+/* +36 20 123 4567 as other people may see it */
+const dots = p => p.slice(0, 3) + " ••• ••" + p.slice(-2);
+/* ---------- codes through Telegram ----------
+   Free. The person types their number in KC and opens KC's bot. Telegram knows which number they really have, and tells the bot
+   when they press the button. Only if it is the number they typed does the bot send the 6 digits, and those are typed in KC.
+   KC keeps nothing about their Telegram account. */
+async function tg(key, what, body) {
+  let r; try { r = await fetch("https://api.telegram.org/bot" + key + "/" + what, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(9000) }); } catch (_) { throw new Error("Telegram didn't answer. Try again in a minute."); }
+  const j = await r.json().catch(() => ({})); if (r.status === 401 || r.status === 404) throw new Error("Telegram does not know this token. Copy it again, all of it."); if (!j.ok) throw new Error("Telegram says: " + String(j.description || r.status).slice(0, 140)); return j.result;
+}
+async function telegramDoor(req, env, allowed) {
+  const c = (await loginConf(env)).telegram, t = new URL(req.url).searchParams.get("t") || "", home = homeOf(env, allowed[0]);
+  return new Response(null, { status: 302, headers: { Location: c && /^[0-9a-f]{32}$/.test(t) ? "https://t.me/" + c.bot + "?start=" + t : home, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+}
+async function telegramSays(req, env) {
+  const fine = () => new Response("ok"), c = (await loginConf(env)).telegram, sign = req.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
+  if (!c || await sha(sign) !== await sha(c.hook)) return new Response("no", { status: 403 });
+  let m; try { m = JSON.parse((await req.text()).slice(0, 20000)).message; } catch { return fine(); }
+  if (!m || !m.chat || m.chat.type !== "private" || !m.from) return fine();
+  const say = (text, more) => tg(c.key, "sendMessage", { chat_id: m.chat.id, text, parse_mode: "HTML", link_preview_options: { is_disabled: true }, ...more }), chat = await sha("tgchat:" + m.chat.id), old = "This has expired. Go back to KC and ask for a new code.";
+  try {
+    await onceTable(env); const start = /^\/start ([0-9a-f]{32})$/.exec(String(m.text || ""));
+    if (start) {
+      const row = await env.DB.prepare("SELECT v,at FROM once WHERE k=?").bind(await sha("tg:" + start[1])).first(); if (!row || Date.now() - row.at > CODE_MS) { await say(old); return fine(); }
+      await env.DB.prepare("INSERT INTO once(k,v,at) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, at=excluded.at").bind(chat, row.v, Date.now()).run();
+      await say("<b>KC sign-in</b>\nSomeone typed the number " + dots(row.v) + " in KC. If that was you, press the button below. KC then sends the code here.\n\nIf it wasn't you, do nothing.", { reply_markup: { keyboard: [[{ text: "This is my number", request_contact: true }]], resize_keyboard: true, one_time_keyboard: true } });
+    } else if (m.contact) {
+      if (m.contact.user_id !== m.from.id) { await say("That is somebody else's number. Press the button \"This is my number\"."); return fine(); }
+      const row = await env.DB.prepare("DELETE FROM once WHERE k=? RETURNING v,at").bind(chat).first(), mine = "+" + String(m.contact.phone_number || "").replace(/\D/g, ""); if (!row || Date.now() - row.at > CODE_MS) { await say(old, { reply_markup: { remove_keyboard: true } }); return fine(); }
+      if (mine !== row.v) { await say("Your Telegram has another number than the one typed in KC. Go back to KC and type the number you use in Telegram.", { reply_markup: { remove_keyboard: true } }); return fine(); }
+      const code = sixDigits(); await env.DB.prepare("UPDATE codes SET code_hash=?, expires=?, tries=0 WHERE email=?").bind(await sha(mine + ":" + code + ":" + env.SECRET), Date.now() + CODE_MS, mine).run();
+      await say("Your KC code: <code>" + code + "</code>\n\nType it in KC. It works for 10 minutes. KC never asks for it by phone or in a chat.", { reply_markup: { inline_keyboard: [[{ text: "Copy the code", copy_text: { text: code } }]] } });
+    } else await say("KC sends sign-in codes here. Start in KC: choose Phone, type your number and press Send code.");
+  } catch (e) { console.error(JSON.stringify({ at: new Date().toISOString(), where: "/telegram", error: String(e && e.message || e).slice(0, 200) })); }
+  return fine(); /* anything else makes Telegram send the same message again and again */
+}
 async function mailCodeOk(env, email, said) {
   const wrong = "That code is wrong or has expired."; /* counted first, in one step: a hundred tries at the same moment are still a hundred tries */
   const row = await env.DB.prepare("UPDATE codes SET tries=tries+1 WHERE email=? RETURNING code_hash, expires, tries").bind(email).first();
-  if (!row || row.expires < Date.now()) throw new Error(wrong); if (row.tries > 5) throw new Error("Too many wrong codes. Ask for a new one.");
-  if (await sha(email + ":" + String(said || "").replace(/\s/g, "") + ":" + env.SECRET) !== row.code_hash) throw new Error(wrong);
+  if (!row || row.expires < Date.now()) throw new Error(wrong); if (row.tries > 5) throw Object.assign(new Error("Too many wrong codes. Ask for a new one."), { left: 0 });
+  if (await sha(email + ":" + String(said || "").replace(/\s/g, "") + ":" + env.SECRET) !== row.code_hash) throw Object.assign(new Error(wrong), { left: 5 - row.tries });
   await env.DB.prepare("UPDATE codes SET tries=tries-1 WHERE email=?").bind(email).run(); /* the right one is no wrong try */
 }
 async function provedEmail(env, email) {
@@ -1052,7 +1145,7 @@ async function provedEmail(env, email) {
     await endSessions(env, id);
     steps.push(env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(email)); gone = true;
   }
-  await dropPasskeys(env, email); await dropTwoStep(env, email); /* added before anyone proved the email was theirs */
+  await dropPasskeys(env, email); await dropTwoStep(env, email); await dropPhone(env, email); /* added before anyone proved the email was theirs */
   await env.DB.batch(steps); return gone; /* true: a password from before was taken away */
 }
 /* ---------- signing in without a password ---------- */
@@ -1128,14 +1221,14 @@ async function lock(env, text) { const iv = crypto.getRandomValues(new Uint8Arra
 async function unlock(env, s) { const [iv, b] = String(s).split("."); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64url(iv) }, await lockKey(env), unb64url(b))); }
 async function loginConf(env, now) {
   if (loginMem && !now && Date.now() - loginMem.at < 60e3 && loginMem.db === env.DB) return loginMem.v;
-  const v = { google: "", github: null, mail: null };
+  const v = { google: "", github: null, mail: null, telegram: null, sms: null };
   try {
-    const { results } = await env.DB.prepare("SELECT k,v FROM kc_state WHERE k IN ('login-google','login-github','login-mail')").all();
-    for (const r of results) { if (r.k === "login-google") v.google = r.v || ""; else if (r.k === "login-mail") { if (r.v) { const m = JSON.parse(r.v); v.mail = { from: m.from, key: await unlock(env, m.key) }; } } else if (r.v) { const g = JSON.parse(r.v); v.github = { id: g.id, secret: await unlock(env, g.secret), page: g.page }; } }
+    const { results } = await env.DB.prepare("SELECT k,v FROM kc_state WHERE k IN ('login-google','login-github','login-mail','login-telegram','login-sms')").all();
+    for (const r of results) { if (r.k === "login-google") v.google = r.v || ""; else if (r.k === "login-sms") v.sms = r.v ? JSON.parse(r.v) : null; else if (r.k === "login-telegram") { if (r.v) { const m = JSON.parse(r.v); v.telegram = { bot: m.bot, key: await unlock(env, m.key), hook: await unlock(env, m.hook) }; } } else if (r.k === "login-mail") { if (r.v) { const m = JSON.parse(r.v); v.mail = { from: m.from, key: await unlock(env, m.key) }; } } else if (r.v) { const g = JSON.parse(r.v); v.github = { id: g.id, secret: await unlock(env, g.secret), page: g.page }; } }
   } catch (_) { /* no table yet: nothing is switched on */ }
   loginMem = { at: Date.now(), v, db: env.DB }; return v;
 }
-async function loginsOn(env) { const c = await loginConf(env); return { google: (c.google || String(env.GOOGLE_CLIENT_ID || "")).split(",")[0].trim(), github: !!c.github, mail: !!(c.mail || (env.EMAIL && env.MAIL_FROM)) }; }
+async function loginsOn(env) { const c = await loginConf(env); return { google: (c.google || String(env.GOOGLE_CLIENT_ID || "")).split(",")[0].trim(), github: !!c.github, mail: !!(c.mail || (env.EMAIL && env.MAIL_FROM)), phone: true, telegram: !!c.telegram, sms: c.sms && c.mail ? c.sms.lands : [] }; }
 /* Email. Cloudflare's Email Service when it is set up (EMAIL, MAIL_FROM), else Brevo with the key the owner pasted in the owner
    panel: free for 300 letters a day. KC stops at 280 a day, and the last 30 of them are kept for KC's own notes to the owner. */
 const MAIL_DAY = 280, NO_MAIL = "Email codes are not switched on. Please sign in another way.";
@@ -1256,8 +1349,8 @@ async function tellOwner(env, title, body) {
 }
 async function payChanged(env, what, detail) { await logOwner(env, "pay", what, detail); await tellOwner(env, "KC: your payment settings changed", detail + " If this wasn't you, open the owner panel, Security."); }
 /* the password, with the same rest after five wrong tries wherever it is asked */
-async function passwordOk(env, email, password) {
-  const row = await env.DB.prepare("SELECT * FROM passwords WHERE email=?").bind(email).first(), wrong = "Wrong email or password.";
+async function passwordOk(env, email, password, said) {
+  const row = await env.DB.prepare("SELECT * FROM passwords WHERE email=?").bind(email).first(), wrong = isPhone(said || email) ? "Wrong phone number or password." : "Wrong email or password.";
   if (!row) { await pwHash(env, String(password || ""), "00"); throw new Error(wrong); }
   if (row.locked_until > Date.now()) throw new Error("Too many wrong tries. Wait " + Math.ceil((row.locked_until - Date.now()) / 60000) + " min and try again.");
   if (await pwHash(env, String(password || ""), row.salt) !== row.hash) {
@@ -1642,9 +1735,9 @@ async function spentBy(env, mails) {
    Payments stay in the books without a name to them for as long as the tax law asks. */
 async function wipe(env, u) {
   try { await stopSubs(env, u.email, true); } catch (_) { throw new Error("Could not cancel your subscription, so your account was not deleted. Cancel it in Plans first, then try again."); }
-  await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run();
+  await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run(); await phoneTable(env);
   await env.DB.batch([env.DB.prepare("DELETE FROM sync WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("DELETE FROM passwords WHERE email=?").bind(u.email),
-    env.DB.prepare("DELETE FROM licences WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM ai_usage WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM codes WHERE email=?").bind(u.email)]);
+    env.DB.prepare("DELETE FROM licences WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM codes WHERE email IN (SELECT phone FROM phones WHERE email=?)").bind(u.email), env.DB.prepare("DELETE FROM phones WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM ai_usage WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM codes WHERE email=?").bind(u.email)]);
   try { await moneyTables(env); await env.DB.prepare("DELETE FROM came_from WHERE email=?").bind(u.email).run(); } catch (_) {}
   await env.DB.batch([env.DB.prepare("DELETE FROM paypal_subs WHERE email=?").bind(u.email), env.DB.prepare("DELETE FROM devices WHERE user_id=?").bind(u.id), env.DB.prepare("DELETE FROM news WHERE email=?").bind(u.email), env.DB.prepare("UPDATE owner_log SET about='deleted account' WHERE about=?").bind(u.email)]);
   await dropPasskeys(env, u.email); await dropTwoStep(env, u.email);
@@ -1793,6 +1886,14 @@ function cleanEmail(e) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) || e.length > 120) throw new Error("Type a valid email.");
   return e;
 }
+/* A phone number with its country: +36 20 123 4567, 0036 20 123 4567 */
+const isPhone = x => /^\+\d/.test(String(x || ""));
+function cleanPhone(p) {
+  p = String(p || "").replace(/[\s().\-\u00a0\u2010-\u2015]/g, "").replace(/^00/, "+");
+  if (!/^\+[1-9]\d{6,14}$/.test(p)) throw new Error("Type the phone number with its country, like +36 20 123 4567."); return p;
+}
+/* what people type to say who they are: an email or a phone number */
+function cleanId(x) { return /^[+0-9(][\d\s().\-\u00a0\u2010-\u2015]*$/.test(String(x || "").trim()) ? cleanPhone(String(x).trim()) : cleanEmail(x); }
 function checkPassword(pw, email) {
   if (pw.length < 8) throw new Error("Use at least 8 characters for your password.");
   if (pw.length > 200) throw new Error("That password is too long.");
@@ -1906,7 +2007,7 @@ async function stripeWebhook(req, env, cors) {
   const byCustomer = c => c ? env.DB.prepare("SELECT * FROM stripe_subs WHERE customer=?").bind(c).first() : null;
 
   if (event.type === "checkout.session.completed" && o.payment_status === "paid") {
-    const email = cleanEmail(o.metadata?.email || o.customer_details?.email || o.customer_email || "");
+    const email = cleanId(o.metadata?.email || o.customer_details?.email || o.customer_email || "");
     const plan = o.metadata?.plan === "year" ? "year" : "month";
     await grant(email, plan, o.id, o.metadata?.once === "1"); await wrote(o.id, email, "paid", plan, o.amount_total, o.currency, { ref: o.invoice || o.payment_intent || o.id, code: o.metadata?.code || undefined });
     if (o.mode === "subscription") await setSub(email, o.customer || null, o.subscription || null, plan, "active");

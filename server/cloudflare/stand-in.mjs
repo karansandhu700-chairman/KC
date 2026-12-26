@@ -167,7 +167,7 @@ export async function town(origin = "https://kc-app.pages.dev") {
     },
   });
   const env = { DB: { prepare: st, batch: async (l) => Promise.all(l.map((x) => x.run())) }, AI: { run: async () => ({ response: "ok" }) }, SECRET: "town", OWNER_EMAIL: "owner@example.com", OWNER_SIGNUP: "on", ORIGINS: origin, LIC_PRIVATE_KEY: JSON.stringify(await C.subtle.exportKey("jwk", kp.privateKey)) };
-  const T = { env, db, W, stripe: { moves: [], lines: [], needs: [], asked: [] }, letters: [], brevo: "xkeysib-" + "a1b2".repeat(16) + "-Test", senders: [{ id: 1, email: "owner@example.com", active: true }] };
+  const T = { env, db, W, stripe: { moves: [], lines: [], needs: [], asked: [] }, letters: [], brevo: "xkeysib-" + "a1b2".repeat(16) + "-Test", senders: [{ id: 1, email: "owner@example.com", active: true }], texts: [], credits: 0, bot: "1234567890:AAE" + "x9Y_".repeat(8), tele: [] };
   const soon = (d) => Math.floor(Date.now() / 1000) + d * 86400;
   globalThis.fetch = async (u, o = {}) => {
     u = String(u);
@@ -175,10 +175,23 @@ export async function town(origin = "https://kc-app.pages.dev") {
     if (u.startsWith("https://api.brevo.com/v3/")) {
       if (o.headers["api-key"] !== T.brevo) return Response.json({ code: "unauthorized", message: "Key not found" }, { status: 401 });
       if (u.endsWith("/senders")) return Response.json({ senders: T.senders });
+      if (u.endsWith("/account")) return Response.json({ email: "owner@example.com", plan: [{ type: "free", credits: 300 }, { type: "sms", credits: T.credits }] });
       if (T.refuse) return Response.json({ code: "bad_request", message: T.refuse }, { status: 400 });
       const m = JSON.parse(o.body);
+      if (u.endsWith("/transactionalSMS/send")) {
+        if (!/^\d{6,15}$/.test(m.recipient) || !/^[A-Za-z0-9]{1,11}$/.test(m.sender) || m.content.length > 160) return Response.json({ code: "invalid_parameter", message: "Bad message" }, { status: 400 });
+        T.texts.push(m);
+        return Response.json({ messageId: 1 }, { status: 201 });
+      }
       T.letters.push({ from: m.sender.email, to: m.to[0].email, subject: m.subject, text: m.textContent });
       return Response.json({ messageId: "<1@brevo>" }, { status: 201 });
+    }
+    if (u.startsWith("https://api.telegram.org/bot")) {
+      const [key, what] = u.slice(28).split("/"),
+        m = JSON.parse(o.body);
+      if (key !== T.bot) return Response.json({ ok: false, error_code: 401, description: "Unauthorized" }, { status: 401 });
+      T.tele.push({ what, ...m });
+      return Response.json({ ok: true, result: what === "getMe" ? { id: 1234567890, is_bot: true, username: "KcCodesBot" } : what === "sendMessage" ? { message_id: T.tele.length } : true });
     }
     if (!u.startsWith("https://api.stripe.com/v1/")) throw new TypeError("no way out of the test: " + u);
     const p = u.slice(26),

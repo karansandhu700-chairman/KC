@@ -20,7 +20,7 @@
   }
   function firstName() {
     const a = account();
-    const n = (a.name || "").trim() || (a.email || "").split("@")[0] || "";
+    const n = (a.name || "").trim() || (/^\+/.test(a.email || "") ? "" : (a.email || "").split("@")[0]) || "";
     return n ? n.split(/[\s._-]+/)[0].replace(/^./, (c) => c.toUpperCase()) : "";
   }
   function greeting() {

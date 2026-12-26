@@ -20,7 +20,7 @@ function hero(){
     h.onclick=()=>{ try{ window.kcAccount.open(); }catch(_){} };
     home.prepend(h); }
   const name=(u.name||"").trim()||u.email.split("@")[0];
-  h.querySelector(".lx-av").textContent=(name[0]||"K").toUpperCase();
+  h.querySelector(".lx-av").textContent=(/^\+/.test(name)?"K":name[0]||"K").toUpperCase();
   h.querySelector(".lx-who b").textContent=name;
   h.querySelector(".lx-who small").textContent=u.email;
   const p=plan(), badge=h.querySelector(".lx-badge");

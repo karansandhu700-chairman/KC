@@ -127,3 +127,6 @@ CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, 
 CREATE INDEX IF NOT EXISTS devices_user ON devices(user_id);
 -- Who said yes (or later no) to KC's news by email, when, and to which words
 CREATE TABLE IF NOT EXISTS news (email TEXT PRIMARY KEY, yes INTEGER NOT NULL, at INTEGER NOT NULL, words TEXT NOT NULL);
+-- Phone numbers that people added to their account and proved with a code. With one they can sign in and set a new password.
+-- An account made with a phone number has the number itself in users.email and needs no line here. Only adds a table.
+CREATE TABLE IF NOT EXISTS phones (phone TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, at INTEGER NOT NULL);
