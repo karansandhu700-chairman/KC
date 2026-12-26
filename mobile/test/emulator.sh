@@ -26,7 +26,8 @@ adb shell settings put system screen_off_timeout 1800000; adb shell svc power st
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
 # the test phone sometimes starts without internet; wait for it, so a test never fails for that
 for i in $(seq 1 30); do
-  if adb shell ping -c 1 -W 2 kc-app.pages.dev > /dev/null 2>&1; then echo "The phone has internet after $i tries"; exit 0; fi
+  # GitHub lets no ping through, but the first line shows an address as soon as the phone can look names up
+  if adb shell "ping -c 1 -W 1 kc-app.pages.dev 2>&1" | grep -q "^PING kc-app.pages.dev ("; then echo "The phone has internet after $i tries"; exit 0; fi
   if [ "$i" = 10 ] || [ "$i" = 20 ]; then adb shell cmd connectivity airplane-mode enable; sleep 2; adb shell cmd connectivity airplane-mode disable; fi
   sleep 2
 done
