@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "e24fd275abef";
+const KC_VERSION = "53b65b98084f";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -2430,7 +2430,7 @@ async function sweep(env, now = Date.now()) {
 }
 async function ppTidy(env) { const all = await ppAll(env, true), keep = []; for (const a of all) if (a.now || await ppNeeded(env, a)) keep.push(a); else await ppForget(a); if (keep.length < all.length) await ppSave(env, keep); }
 async function tidy(env, now = Date.now()) {
-  const day = n => new Date(now - n * 864e5).toISOString().slice(0, 10), gone = [["DELETE FROM ai_usage WHERE email LIKE 'anon:%' AND day<?", day(2)], ["DELETE FROM ai_usage WHERE day<?", day(35)], ["DELETE FROM app_errors WHERE last_at<?", now - 180 * 864e5], ["DELETE FROM codes WHERE expires<?", now - 864e5], ["DELETE FROM push_tokens WHERE user_id NOT IN (SELECT id FROM users)", null], ["DELETE FROM devices WHERE last<?", now - 100 * 864e5], ["DELETE FROM paypal_subs WHERE status='APPROVAL_PENDING' AND created_at<?", now - 7 * 864e5]];
+  const day = n => new Date(now - n * 864e5).toISOString().slice(0, 10), gone = [["DELETE FROM ai_usage WHERE email LIKE 'anon:%' AND day<?", day(2)], ["DELETE FROM ai_usage WHERE day<?", day(35)], ["DELETE FROM app_errors WHERE last_at<?", now - 180 * 864e5], ["DELETE FROM codes WHERE expires<?", now - 864e5], ["DELETE FROM once WHERE at<?", now - 36e5], ["DELETE FROM push_tokens WHERE user_id NOT IN (SELECT id FROM users)", null], ["DELETE FROM devices WHERE last<?", now - 100 * 864e5], ["DELETE FROM paypal_subs WHERE status='APPROVAL_PENDING' AND created_at<?", now - 7 * 864e5]];
   for (const [sql, v] of gone) try { const q = env.DB.prepare(sql); await (v === null ? q : q.bind(v)).run(); } catch (_) { /* a table that is not there yet */ }
 }
 async function upkeep(env, now = Date.now()) {

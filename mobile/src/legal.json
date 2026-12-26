@@ -8,7 +8,7 @@
     "sections": [
       [
         "Your account",
-        "When you create an account KC keeps your email, the name you give, your country, language and time zone, your plan, how you signed in and when. It also keeps the name of the website or link that brought you here (for example a search engine), so we know which places are worth our time. So that you can see where your account is open and sign a device out, KC keeps a list of your sign-ins: the kind of device (for example Chrome on Windows), the country, how you signed in and when you were last there. It keeps no exact model and no internet address. If you use a password it is stored only as a scrambled hash, never as text. If you add a passkey (your phone's face, finger or lock), KC keeps only its public key, which can't be used to sign in anywhere; your face and finger never leave your device. If you sign in with Apple, Google or GitHub, KC receives the email and name they share with us (Apple may give a private relay email instead)."
+        "When you create an account KC keeps your email or phone number, the name you give, your country, language and time zone, your plan, how you signed in and when. It also keeps the name of the website or link that brought you here (for example a search engine), so we know which places are worth our time. So that you can see where your account is open and sign a device out, KC keeps a list of your sign-ins: the kind of device (for example Chrome on Windows), the country, how you signed in and when you were last there. It keeps no exact model and no internet address. If you add your phone number to your account, KC keeps it so that you can sign in with it and get a code when you forget your password. KC never uses it for calls, news or offers, and you can remove it in Account. If you use a password it is stored only as a scrambled hash, never as text. If you add a passkey (your phone's face, finger or lock), KC keeps only its public key, which can't be used to sign in anywhere; your face and finger never leave your device. If you sign in with Apple, Google or GitHub, KC receives the email and name they share with us (Apple may give a private relay email instead)."
       ],
       [
         "Your chats",
@@ -43,8 +43,8 @@
         "If you turn on notifications, KC stores the address your phone or browser gives for them with your account, so it can tell you that a job is ready or send you messages about KC. A notice to a browser travels through its maker (Google, Apple, Mozilla or Microsoft) and is empty: the words are added on your device. A notice to the phone app travels through Expo and then Google or Apple. It says that a job is ready, never what the job was, or it holds a message about KC. When you change your password or delete your account, KC forgets these addresses. Turn notifications off in your phone's Settings at any time."
       ],
       [
-        "Emails",
-        "KC writes to you only when there is a reason: a code to sign in or to set a new password, the receipt of a withdrawal, or an answer from support. News and offers come only if you ticked the box for them. You can stop them at any time in the menu, under Account, News by email. KC keeps your choice, the words you agreed to and the time. Emails go out through Brevo, a company in France, or through Cloudflare. They get your address and the text of that email, nothing else."
+        "Emails and codes on your phone",
+        "KC writes to you only when there is a reason: a code to sign in or to set a new password, the receipt of a withdrawal, or an answer from support. News and offers come only if you ticked the box for them. You can stop them at any time in the menu, under Account, News by email. KC keeps your choice, the words you agreed to and the time. Emails go out through Brevo, a company in France, or through Cloudflare. They get your address and the text of that email, nothing else. A code goes to your phone only when you ask for it, in the way you choose. In Telegram, you open KC's bot and share your number with it yourself; Telegram then tells KC your number and which chat to answer, and KC forgets that chat within a day. A text message goes out through Brevo, which gets your number and the text of the message."
       ],
       [
         "Usage limits",
@@ -84,7 +84,7 @@
       ],
       [
         "Data that leaves your country",
-        "Cloudflare, Stripe, PayPal, RevenueCat, Expo, Google, Apple, GitHub and most of the AI providers named above are companies in the United States or work worldwide. Where the law asks for it, data goes to them under the EU-US Data Privacy Framework or the European Commission's standard contract terms, as each of them describes in its own privacy policy."
+        "Cloudflare, Stripe, PayPal, RevenueCat, Expo, Google, Apple, GitHub, Telegram and most of the AI providers named above are companies in the United States or work worldwide. Where the law asks for it, data goes to them under the EU-US Data Privacy Framework or the European Commission's standard contract terms, as each of them describes in its own privacy policy."
       ],
       [
         "Why KC may use your data",
