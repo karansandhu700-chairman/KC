@@ -1,0 +1,384 @@
+{
+ "Sync": "all",
+ "Forgets": "all",
+ "Files made": "all",
+ "Tall": "all",
+ "Next: ": "all",
+ "Code is still working. Try again when it has finished.": "all",
+ "You've made today's {1} free files. Pro has no daily limit.": "all",
+ "You've made today's {1} free images. Pro has no daily limit.": "all",
+ "You've made today's {1} free files. They start again tomorrow.": "all",
+ "You've made today's {1} free images. They start again tomorrow.": "all",
+ "That's today's {1} free minutes of voice. More tomorrow. You can still type.": "all",
+ "Receipt of your withdrawal": "all",
+ "Your withdrawal has arrived": "all",
+ "Your last withdrawal ({1}) is finished.": "all",
+ "Your withdrawal {1} of {2} has arrived. You don't need to send it again.": "all",
+ "Today's KC 1 Max answers are used. KC 1 answers now.": "all",
+ "The examples are in English. KC writes yours in your language.": "all",
+ "A whole job, done by the KC agent": "all",
+ "Changing {1}": "all",
+ "Restored {1}": "all",
+ "Restored {1} memories": "all",
+ "Couldn't open {1}": "all",
+ "You had not opened KC for two weeks, so this job took a rest. It runs again from now on.": "all",
+ "This job did not run: your jobs for today were already used.": "all",
+ "Received": "all",
+ "No KC limit": "all",
+ "KC tells you when it is ready, also when KC is closed.": "all",
+ "Open the studio": "all",
+ "Send me news and offers about KC by email. I can stop this at any time.": [
+  "hu"
+ ],
+ "Keep it": [
+  "hu"
+ ],
+ "Where you are signed in": "all",
+ "Something you don't know? Sign it out and change your password.": [
+  "hu"
+ ],
+ "Last here on {1}": [
+  "hu"
+ ],
+ "Yes, sign out everywhere else": [
+  "hu"
+ ],
+ "Signed out there.": [
+  "hu"
+ ],
+ "Signed out everywhere else.": [
+  "hu"
+ ],
+ "Stop renewing": "all",
+ "{1} is still checking your payment. Pro turns on by itself when it is done.": "all",
+ "The code comes in Telegram and costs nothing.": [
+  "hu"
+ ],
+ "We text you a 6-digit code.": [
+  "hu"
+ ],
+ "Use my recovery code": [
+  "hu"
+ ],
+ "Done. This number opens your account now.": [
+  "hu"
+ ],
+ "Paste code": [
+  "hu"
+ ],
+ "That's right": [
+  "hu"
+ ],
+ "Wrong code. {1} tries left.": [
+  "hu"
+ ],
+ "Wrong code. 1 try left.": [
+  "hu"
+ ],
+ "No 6-digit code copied yet.": [
+  "hu"
+ ],
+ "New code in {1}": [
+  "hu"
+ ],
+ "A new code is on its way.": [
+  "hu"
+ ],
+ "This has expired. Go back to KC and ask for a new code.": [
+  "hu"
+ ],
+ "Sending the form with {1} reloads the page, so what was typed is lost.": "all",
+ "Sign in to let it work while KC is closed.": "all",
+ "Dismiss": "all",
+ "KC agent carries on by itself at {1}, while KC is open.": "all",
+ "KC couldn't reach a model to write the site just now. Send the request again in a minute.": "all",
+ "(after tapping {1})": "all",
+ "Copied (sharing isn't available here)": "all",
+ "Code deletes without asking": "all",
+ "Ready to copy onto the form": "all",
+ "No Code chat matches.": "all",
+ "Contact section": "all",
+ "Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.": "all",
+ "If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.": "all",
+ "Too many tries. Wait {1}s.": "all",
+ "Where should we send your code?": [
+  "hu"
+ ],
+ "Get a code": "all",
+ "Send the code": [
+  "hu"
+ ],
+ "Send me a code": [
+  "hu"
+ ],
+ "Email me a code": [
+  "hu"
+ ],
+ "Send a new code": [
+  "hu"
+ ],
+ "6-digit code": [
+  "hu"
+ ],
+ "We sent a code to {1}.": [
+  "hu"
+ ],
+ "We email you a 6-digit code.": [
+  "hu"
+ ],
+ "Type your phone number.": [
+  "hu"
+ ],
+ "Type your email or phone, the recovery code you saved, and a new password.": [
+  "hu"
+ ],
+ "Type the recovery code you saved.": [
+  "hu"
+ ],
+ "Get your code in Telegram": [
+  "hu"
+ ],
+ "Sign in with your phone number, and get a code there if you forget your password.": [
+  "hu"
+ ],
+ "Type the code from the chat here.": [
+  "hu"
+ ],
+ "Too many wrong codes. Ask for a new one.": [
+  "hu"
+ ],
+ "KC can't send codes to this country yet. Please sign in another way.": [
+  "hu"
+ ],
+ "Phone codes are not switched on. Please sign in another way.": [
+  "hu"
+ ],
+ "Check your phone": "all",
+ "Check your email": [
+  "hu"
+ ],
+ "Sign out": "all",
+ "This device": [
+  "hu"
+ ],
+ "Your email is confirmed.": [
+  "hu"
+ ],
+ "Your email is not confirmed yet. Confirm it, so you can always get back in.": [
+  "hu"
+ ],
+ "News by email": [
+  "hu"
+ ],
+ "{1} sends the receipt to your email.": "all",
+ "GitHub sign-in was cancelled.": "all",
+ "GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.": "all",
+ "That email and recovery code don't match.": [
+  "hu"
+ ],
+ "That phone number and recovery code don't match.": [
+  "hu"
+ ],
+ "Wrong email or password.": [
+  "hu"
+ ],
+ "Wrong phone number or password.": [
+  "hu"
+ ],
+ "You already sign in with a phone number.": [
+  "hu"
+ ],
+ "Telegram shows us that {1} is really yours.": [
+  "hu"
+ ],
+ "Send it as a text message instead": [
+  "hu"
+ ],
+ "Press Start in Telegram.": [
+  "hu"
+ ],
+ "Listen again": "all",
+ "Move up": "all",
+ "Move down": "all",
+ "Pinned": "all",
+ "Open KC": "all",
+ "Translate it": "all",
+ "Talk mode is off: KC didn't hear anyone speaking.": "all",
+ "How it was done": "all",
+ "Backup copied (keys not included). Paste it into Notes to keep it.": "all",
+ "At least 6 characters. Only you can open KC on this device with it.": "all",
+ "Colouring page": "all",
+ "Watercolour": "all",
+ "Build a habit tracker app with daily ticks, streaks and a chart": "all",
+ "That doesn't look like a KC backup": "all",
+ "Make a password (8+ characters)": "all",
+ "Free Pro trial, days left: {1}": "all",
+ "Your Pro trial has ended. KC stays free, with daily limits.": "all",
+ "The free plan has 1 job that runs while KC is closed. Pro has 5.": "all",
+ "KC stays free with daily limits. Pro removes them.": "all",
+ "Classic is free. Modern, Executive, Compact and Bold come with Pro.": "all",
+ "Sign in so Pro turns on for your account": "all",
+ "{1} is part of KC Pro.": "all",
+ "Searching the list sends nothing anywhere, and nothing is run on your device.": "all",
+ "Open AI providers": "all",
+ "Draw a chart of: ": "all",
+ "Open scheduled tasks": "all",
+ "Download chat transfer": "all",
+ "KC doesn't make pictures like that. Ask for something else.": "all",
+ "Tools: {1}": "all",
+ "Parts of KC": "all",
+ "Try my AI agent in KC:": "all",
+ "Unpinned": "all",
+ "Suggest 10 content ideas for a fitness business": "all",
+ "Give me 3 Instagram post ideas for my bakery, with captions.": "all",
+ "Write 3 follow-up messages for someone who didn't reply": "all",
+ "Give me 15 interview questions for a customer service role": "all",
+ "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "all",
+ "Pay {1} with Revolut": "all",
+ "Pay {1} on the Revolut page. Type the amount yourself.": "all",
+ "Pay {1} with Card / Apple Pay / Google Pay": "all",
+ "You've used today's {1} free messages. Pro has 300 a day.": "all",
+ "You've used today's {1} free messages. They start again tomorrow.": "all",
+ "I added {1} photos made by AI to start. Swap in your own: tap + then Add photos.": "all",
+ "I couldn't open {1}: {2}": "all",
+ "Tapping {1} does nothing.": "all",
+ "{1} every month": "all",
+ "{1} is an old {2} file. Save it as .{3} and send it again.": "all",
+ "Everything in Pro is on. After the trial KC stays free, with daily limits.": "all",
+ "The microphone is blocked. Allow it for KC in your browser or phone settings, then try again.": "all",
+ "KC can't find a microphone on this device.": "all",
+ "No photo-reading model was free, so KC read the text in your photo on this phone": "all",
+ "This part of KC is switched off for now. Please try again later.": "all",
+ "Keep KC open until the video is ready.": "all",
+ "Free AI answers": "all",
+ "Only KC's own AI": "all",
+ "Ask AI to fix": "all",
+ "Use my own AI key": "all",
+ "Everyone's free photo pictures are used up for today. They come back at midnight UTC.": "all",
+ "2–3 sentences: who you are and what you're best at": "all",
+ "The 14 days for this payment are over. KC still reads your message and answers by email.": "all",
+ "The 14 days for this payment ended on {1}.": "all",
+ "1 job": "all",
+ "5 jobs": "all",
+ "Last jobs": "all",
+ "Start the job": "all",
+ "Doing the work": "all",
+ "Saved": "all",
+ "{1} saved": "all",
+ "{1} ready": "all",
+ "Copied": "all",
+ "Listen": "all",
+ "Improving it": "all",
+ "Change": "all",
+ "Snow globe": "all",
+ "Clay figure": "all",
+ "Toy in a box": "all",
+ "Sticker": "all",
+ "Knitted doll": "all",
+ "Party poster": "all",
+ "Comic book": "all",
+ "Animated film": "all",
+ "Photo looks": "all",
+ "Creating image…": "all",
+ "Thinking…": "all",
+ "Reading {1}…": "all",
+ "Testing…": "all",
+ "Connecting…": "all",
+ "Signing you in…": "all",
+ "Making a plan": "all",
+ "Checking the result": "all",
+ "Making pictures": "all",
+ "Self-learning": "all",
+ "Recent upgrades": "all",
+ "AI permission": "all",
+ "Command menu": "all",
+ "Current task": "all",
+ "No picture": "all",
+ "Modern": "all",
+ "Friendly": "all",
+ "Handwritten": "all",
+ "Shop sign": "all",
+ "Text size": "all",
+ "Models": "all",
+ "Web tools": "all",
+ "Still empty": "all",
+ "Sign by hand": "all",
+ "Take these with you": "all",
+ "It had to assume": "all",
+ "Carry on": "all",
+ "Turn on": "all",
+ "Turn off": "all",
+ "no result": "all",
+ "See result": "all",
+ "Yes, exactly": "all",
+ "Was this right?": "all",
+ "This did not work": "all",
+ "Done and checked": "all",
+ "Runs by itself": "all",
+ "Repeat by itself": "all",
+ "What it has learned": "all",
+ "Used {1}×, helped {2}×": "all",
+ "One per line": "all",
+ "Write it myself": "all",
+ "Type it again": "all",
+ "Paste a key first": "all",
+ "Add my phone number": "all",
+ "Email": "all",
+ "Create your password": "all",
+ "Checks once a day": "all",
+ "Learns from your votes": "all",
+ "Budgets, savings plans and expense sheets": "all",
+ "Quiz me on world capitals": "all",
+ "It says a relative has a new number": "all",
+ "It pushes you to hurry": "all",
+ "It promises a prize or money you didn't ask for": "all",
+ "It promises easy money or a job without an interview": "all",
+ "It threatens to block your account or call the police": "all",
+ "It asks for a small payment for a parcel, a refund or a form": "all",
+ "It tells you to keep it secret": "all",
+ "It asks for a code, a password or bank details": "all",
+ "It wants gift cards, crypto or a money transfer you can't get back": "all",
+ "It wants you to install an app or share your screen": "all",
+ "Explain this letter and tell me what to do:": "all",
+ "Finds leads, writes pitches and follows up": "all",
+ "Write a cold message for a potential client": "all",
+ "Build me a prospect list with personalised DMs for each": "all",
+ "Camera on. KC will see what you show it each time you speak.": "all",
+ "Camera on": "all",
+ "Camera off": "all",
+ "That's all your free photo pictures for today. Sign in for more, or come back tomorrow.": "all",
+ "That's all your free photo pictures for today. More tomorrow.": "all",
+ "One job uses 5 of your free messages.": "all",
+ "A job for KC agent uses {1} messages, and you have {2} left today.": "all",
+ "Right at the first check: {1} of the last {2} jobs": "all",
+ "Two jobs are already running. Wait for one to finish.": "all",
+ "This job needed too many steps.": "all",
+ "Choose an agent for a special job": "all",
+ "Give it a goal, it does the whole job": "all",
+ "KC agent is still working on the last job.": "all",
+ "You can have 5 jobs that run while KC is closed. Delete one first.": "all",
+ "Nothing yet. When it has to fix a mistake, or when you correct it, it keeps a short rule for the next job.": "all",
+ "AI helpers that do a job for you, start to finish": "all",
+ "Link to the job (optional)": "all",
+ "Got it. Code will read this before its next step.": "all",
+ "Code will ask first": "all",
+ "Code finished: {1}": "all",
+ "Code usage today, tap to set a daily budget": "all",
+ "This Code chat is still working. Tap Stop first.": "all",
+ "Or turn your photo into": "all",
+ "Drawing your photo…": "all",
+ "Learned for next time": "all",
+ "From your correction": "all",
+ "From a mistake it fixed": "all",
+ "What should it get done?": "all",
+ "How it should work": "all",
+ "What it does (one line)": "all",
+ "Switched off: it did not help": "all",
+ "KC agent while KC is closed": "all",
+ "Also when KC is closed": "all",
+ "Upgrade for {1}": "all",
+ "Bringing your own photos…": "all",
+ "Making the change…": "all",
+ "You know them all.": "all",
+ "Go deeper on this topic": "all"
+}
