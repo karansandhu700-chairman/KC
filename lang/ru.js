@@ -871,7 +871,7 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Languages, e.g. English (fluent), Hindi (native)":"Языки, например английский (свободно), хинди (родной)",
 "One per line":"По одному в строке",
 "Heading, e.g. Certifications":"Заголовок, например «Сертификаты»",
-"Job match":"Соответствие вакансии",
+"Job match":"Совпадение",
 "Tracker":"Отклики",
 "Balanced":"Сбалансированно",
 "Instant":"Мгновенно",

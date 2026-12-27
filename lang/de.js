@@ -871,7 +871,7 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "Languages, e.g. English (fluent), Hindi (native)":"Sprachen, z. B. Englisch (fließend), Hindi (Muttersprache)",
 "One per line":"Eins pro Zeile",
 "Heading, e.g. Certifications":"Überschrift, z. B. Zertifikate",
-"Job match":"Stellenabgleich",
+"Job match":"Passung",
 "Tracker":"Bewerbungen",
 "Balanced":"Ausgewogen",
 "Instant":"Sofort",

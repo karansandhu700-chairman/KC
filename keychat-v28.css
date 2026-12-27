@@ -61,7 +61,7 @@ html:not([data-light]) .seg2 button.on,.seg2 button.on{background:var(--raise2);
 #routing .routeSummary{grid-template-columns:repeat(4,minmax(0,1fr))}
 #routing .routeStat{border-radius:12px;padding:10px;min-width:0}
 #routing .routeStat b{white-space:normal;overflow-wrap:anywhere}
-#routing .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;min-width:0}
+#routing .seg{display:grid;grid-template-columns:repeat(3,minmax(min-content,1fr));width:100%;min-width:0}
 #routing .seg button{min-width:0;width:100%}
 #routing .routeTitleRow,#routing .lockrow,#routing .addm{flex-wrap:wrap;min-width:0}
 #routing .addm>*{min-width:0;max-width:100%}

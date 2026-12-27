@@ -26,7 +26,14 @@
     "Withdrawal from": "취소할 구매",
     "{1} now, then {2} every month until you stop it.": "지금 {1} 결제, 이후 해지할 때까지 매월 {2} 결제.",
     "{1} now, then {2} every year until you stop it.": "지금 {1} 결제, 이후 해지할 때까지 매년 {2} 결제.",
-    "Pay {1} with PayPal": "PayPal로 {1} 결제"
+    "Pay {1} with PayPal": "PayPal로 {1} 결제",
+    "Hide": "숨기기",
+    "Flip": "카메라 전환",
+    "Build": "만들기",
+    "Job match": "직무 적합도",
+    "Tracker": "지원 현황",
+    "Learning on": "학습 켜짐",
+    "Learning off": "학습 꺼짐"
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -54,7 +61,14 @@
     " at ": ", ",
     "Confirm withdrawal": "تأیید لغو خرید",
     "Withdrawal from": "لغو خرید",
-    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "سه اندازه: Light، Coder و Max. ممکن است Max برای برخی آیفون‌ها خیلی بزرگ باشد."
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "سه اندازه: Light، Coder و Max. ممکن است Max برای برخی آیفون‌ها خیلی بزرگ باشد.",
+    "Hide": "پنهان کردن",
+    "Flip": "تعویض دوربین",
+    "Build": "ساخت",
+    "Job match": "تطابق شغلی",
+    "Tracker": "درخواست‌ها",
+    "Learning on": "یادگیری روشن",
+    "Learning off": "یادگیری خاموش"
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -77,7 +91,14 @@
     " at ": ", ",
     "Save the receipt": "Lưu xác nhận",
     "Confirm withdrawal": "Xác nhận hủy mua",
-    "Withdrawal from": "Hủy mua"
+    "Withdrawal from": "Hủy mua",
+    "Hide": "Ẩn",
+    "Flip": "Đổi camera",
+    "Build": "Xây dựng",
+    "Job match": "Độ phù hợp",
+    "Tracker": "Đơn ứng tuyển",
+    "Learning on": "Học: bật",
+    "Learning off": "Học: tắt"
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -349,7 +370,15 @@
     "Pro is on. Thank you": "Pro imewashwa. Asante",
     "Start using Pro": "Anza kutumia Pro",
     "Wrong code. 1 try left.": "Msimbo si sahihi. Umebakiza jaribio 1.",
-    "We text you a 6-digit code.": "Tutakutumia msimbo wa tarakimu 6 kwa ujumbe mfupi."
+    "We text you a 6-digit code.": "Tutakutumia msimbo wa tarakimu 6 kwa ujumbe mfupi.",
+    "Hide": "Ficha",
+    "Flip": "Geuza",
+    "Build": "Jenga",
+    "Job match": "Ulinganifu",
+    "Tracker": "Maombi",
+    "Learning on": "Kujifunza kumewashwa",
+    "Learning off": "Kujifunza kumezimwa",
+    "Design": "Muundo"
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -375,7 +404,14 @@
     " at ": ", ",
     "Confirm withdrawal": "Kumpirmahin ang pagkansela ng binili",
     "Withdrawal from": "Kinakanselang binili",
-    "You already used this code.": "Nagamit mo na ang discount code na ito."
+    "You already used this code.": "Nagamit mo na ang discount code na ito.",
+    "Hide": "Itago",
+    "Flip": "Baligtarin",
+    "Build": "Buuin",
+    "Job match": "Tugma sa trabaho",
+    "Tracker": "Mga aplikasyon",
+    "Learning on": "Pagkatuto: naka-on",
+    "Learning off": "Pagkatuto: naka-off"
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -430,7 +466,14 @@
     "You can have 5 jobs that run while KC is closed. Delete one first.": "KC അടച്ചിരിക്കുമ്പോൾ പ്രവർത്തിക്കുന്ന 5 ജോലികൾ വരെ ആകാം. ആദ്യം ഒരെണ്ണം ഇല്ലാതാക്കുക.",
     "One key, many models. Only models ending in :free cost nothing.": "ഒരു ആക്സസ് കീ, പല AI മോഡലുകൾ. പേരിന്റെ അവസാനം :free ഉള്ള മോഡലുകൾ മാത്രമാണ് സൗജന്യം.",
     "Password and Face ID are on.": "പാസ്‌വേഡും Face ID-യും ഓണാണ്.",
-    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "മൂന്ന് വലുപ്പങ്ങൾ: Light, Coder, Max. ചില iPhone-കൾക്ക് Max വളരെ വലുതായേക്കാം."
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "മൂന്ന് വലുപ്പങ്ങൾ: Light, Coder, Max. ചില iPhone-കൾക്ക് Max വളരെ വലുതായേക്കാം.",
+    "Hide": "മറയ്ക്കുക",
+    "Flip": "മാറ്റുക",
+    "Build": "നിർമ്മിക്കുക",
+    "Job match": "ജോലിയുമായുള്ള ചേർച്ച",
+    "Tracker": "അപേക്ഷകൾ",
+    "Learning on": "പഠനം ഓൺ",
+    "Learning off": "പഠനം ഓഫ്"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -461,7 +504,14 @@
     "You get back {1}.": "તમને {1} પાછા મળશે.",
     "{1} of {2} free messages left today.": "આજે {2} માંથી {1} મફત સંદેશા બાકી છે.",
     "Renews every year": "દર વર્ષે રિન્યૂ થાય છે",
-    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "ત્રણ કદ: Light, Coder અને Max. કેટલાક iPhone માટે Max ખૂબ મોટું હોઈ શકે છે."
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "ત્રણ કદ: Light, Coder અને Max. કેટલાક iPhone માટે Max ખૂબ મોટું હોઈ શકે છે.",
+    "Hide": "છુપાવો",
+    "Flip": "બદલો",
+    "Build": "બનાવો",
+    "Job match": "નોકરી સાથે મેળ",
+    "Tracker": "અરજીઓ",
+    "Learning on": "શીખવું ચાલુ",
+    "Learning off": "શીખવું બંધ"
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -498,7 +548,14 @@
     " at ": ", ",
     "Save the receipt": "Salva la ricevuta",
     "Yes, stop it": "Sì, interrompi il pagamento automatico",
-    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "Tre dimensioni: Light, Coder e Max. Max potrebbe essere troppo grande per alcuni iPhone."
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "Tre dimensioni: Light, Coder e Max. Max potrebbe essere troppo grande per alcuni iPhone.",
+    "Hide": "Nascondi",
+    "Flip": "Gira",
+    "Build": "Crea",
+    "Job match": "Idoneità",
+    "Tracker": "Candidature",
+    "Learning on": "Apprendimento attivo",
+    "Learning off": "Apprendimento spento"
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -536,7 +593,15 @@
     "Today's KC 1 Max answers are used. KC 1 answers now.": "Dzisiejsze odpowiedzi KC 1 Max zostały wykorzystane. Teraz odpowiada KC 1.",
     "Check your phone": "Sprawdź telefon",
     " at ": ", ",
-    "Save the receipt": "Zapisz potwierdzenie"
+    "Save the receipt": "Zapisz potwierdzenie",
+    "Hide": "Ukryj",
+    "Flip": "Obróć",
+    "Build": "Buduj",
+    "Job match": "Dopasowanie",
+    "Tracker": "Zgłoszenia",
+    "Learning on": "Nauka włączona",
+    "Learning off": "Nauka wyłączona",
+    "Design": "Wygląd"
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -567,7 +632,14 @@
     "Searching the list sends nothing anywhere, and nothing is run on your device.": "Zoeken in de lijst stuurt niets weg en voert niets uit op uw apparaat.",
     " at ": ", ",
     "Save the receipt": "Bevestiging opslaan",
-    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "Drie formaten: Light, Coder en Max. Max kan voor sommige iPhones te groot zijn."
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "Drie formaten: Light, Coder en Max. Max kan voor sommige iPhones te groot zijn.",
+    "Hide": "Verbergen",
+    "Flip": "Wisselen",
+    "Build": "Bouwen",
+    "Job match": "Match",
+    "Tracker": "Sollicitaties",
+    "Learning on": "Leren aan",
+    "Learning off": "Leren uit"
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -591,7 +663,14 @@
     " at ": ", ",
     "Confirm withdrawal": "కొనుగోలు రద్దును నిర్ధారించండి",
     "Withdrawal from": "రద్దు చేసే కొనుగోలు",
-    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "మూడు పరిమాణాలు: Light, Coder మరియు Max. కొన్ని iPhoneలకు Max చాలా పెద్దది కావచ్చు."
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "మూడు పరిమాణాలు: Light, Coder మరియు Max. కొన్ని iPhoneలకు Max చాలా పెద్దది కావచ్చు.",
+    "Hide": "దాచు",
+    "Flip": "మార్చు",
+    "Build": "నిర్మించు",
+    "Job match": "ఉద్యోగ సరిపోలిక",
+    "Tracker": "దరఖాస్తులు",
+    "Learning on": "నేర్చుకోవడం: ఆన్",
+    "Learning off": "నేర్చుకోవడం: ఆఫ్"
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -658,7 +737,7 @@
     "Phone": "Telefon",
     "Recovery code": "Helyreállító kód",
     "Show": "Mutat",
-    "Hide": "Elrejt",
+    "Hide": "Elrejtés",
     "Your messages go to an AI company so it can write the answer.": "Az üzeneteit egy MI-cég kapja meg, hogy megírja a választ.",
     "Send me news and offers about KC by email. I can stop this at any time.": "Kérek híreket és ajánlatokat a KC-ről e-mailben. Bármikor leállíthatom.",
     "Shared computer: sign me out when I close this tab. My chats stay in this browser.": "Közös számítógép: jelentkeztessen ki, ha bezárom ezt a lapot. A beszélgetéseim ebben a böngészőben maradnak.",
@@ -762,7 +841,14 @@
     "Write an Instagram carousel about: ": "Írj egy Instagram-carouselt erről: ",
     "{1} now, then {2} every month until you stop it.": "Most {1}, majd havonta {2}, amíg le nem mondja.",
     "{1} now, then {2} every year until you stop it.": "Most {1}, majd évente {2}, amíg le nem mondja.",
-    "There is no KC account with this email yet. Create one.": "Ezzel az e-mail-címmel még nincs KC-fiók. Hozzon létre egyet."
+    "There is no KC account with this email yet. Create one.": "Ezzel az e-mail-címmel még nincs KC-fiók. Hozzon létre egyet.",
+    "Flip": "Váltás",
+    "Build": "Építés",
+    "Job match": "Illeszkedés",
+    "Tracker": "Jelentkezések",
+    "Learning on": "Tanulás be",
+    "Learning off": "Tanulás ki",
+    "Design": "Megjelenés"
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -800,7 +886,14 @@
     "Party poster": "Αφίσα για πάρτι",
     " at ": ", ",
     "Save the receipt": "Αποθήκευση της απόδειξης",
-    "Send the code": "Στείλτε τον κωδικό"
+    "Send the code": "Στείλτε τον κωδικό",
+    "Hide": "Απόκρυψη",
+    "Flip": "Εναλλαγή",
+    "Build": "Δημιουργία",
+    "Job match": "Ταίριασμα",
+    "Tracker": "Αιτήσεις",
+    "Learning on": "Μάθηση ενεργή",
+    "Learning off": "Μάθηση ανενεργή"
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -826,7 +919,14 @@
     "You stop it yourself in Plans, with two taps.": "Du stoppar det själv under Abonnemang, med två tryck.",
     " at ": ", ",
     "Save the receipt": "Spara bekräftelsen",
-    "Ready · no key": "Klar · ingen nyckel"
+    "Ready · no key": "Klar · ingen nyckel",
+    "Hide": "Dölj",
+    "Flip": "Växla",
+    "Build": "Bygg",
+    "Job match": "Matchning",
+    "Tracker": "Ansökningar",
+    "Learning on": "Lärande på",
+    "Learning off": "Lärande av"
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -852,7 +952,14 @@
     "You stop it yourself in Plans, with two taps.": "Du stopper det selv under Abonnementer, med to tryk.",
     "Study tutor": "Hjælp til studierne",
     " at ": ", ",
-    "Save the receipt": "Gem kvitteringen"
+    "Save the receipt": "Gem kvitteringen",
+    "Hide": "Skjul",
+    "Flip": "Skift",
+    "Build": "Byg",
+    "Job match": "Match",
+    "Tracker": "Ansøgninger",
+    "Learning on": "Læring til",
+    "Learning off": "Læring fra"
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -884,7 +991,14 @@
     "paused": "на пауза",
     " at ": ", ",
     "Save the receipt": "Запазване на потвърждението",
-    "Signed out there.": "Излязохте от профила си на онова устройство."
+    "Signed out there.": "Излязохте от профила си на онова устройство.",
+    "Hide": "Скриване",
+    "Flip": "Смяна",
+    "Build": "Създаване",
+    "Job match": "Съвпадение",
+    "Tracker": "Кандидатури",
+    "Learning on": "Учене: вкл.",
+    "Learning off": "Учене: изкл."
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -917,7 +1031,14 @@
     "Write an Instagram carousel about: ": "Napiši Instagram karusel o: ",
     "KC's own cloud AI. No key needed. Works for everyone.": "Sopstvena KC veštačka inteligencija na internetu. Ključ nije potreban. Radi za sve.",
     "Turn my notes into a modern one-page CV as a Word file: ": "Pretvori moje beleške u moderan CV na jednoj strani kao Word fajl: ",
-    "Instructions for every chat": "Uputstva za svaki razgovor"
+    "Instructions for every chat": "Uputstva za svaki razgovor",
+    "Hide": "Sakrij",
+    "Flip": "Promeni",
+    "Build": "Napravi",
+    "Job match": "Poklapanje",
+    "Tracker": "Prijave",
+    "Learning on": "Učenje uključeno",
+    "Learning off": "Učenje isključeno"
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -955,7 +1076,14 @@
     "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "Umjetna inteligencija KC je nakratko isključena, pa se Pro trenutačno ne može kupiti. Ništa nije naplaćeno.",
     "The last payment didn't go through. Sign in at {1} and check your card there.": "Zadnje plaćanje nije uspjelo. Prijavite se na {1} i tamo provjerite svoju karticu.",
     "Write an Instagram carousel about: ": "Napiši Instagram carousel o: ",
-    "There are no chats in this file": "U ovoj datoteci nema razgovora"
+    "There are no chats in this file": "U ovoj datoteci nema razgovora",
+    "Hide": "Sakrij",
+    "Flip": "Promijeni",
+    "Build": "Izradi",
+    "Job match": "Podudarnost",
+    "Tracker": "Prijave",
+    "Learning on": "Učenje uključeno",
+    "Learning off": "Učenje isključeno"
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -995,7 +1123,14 @@
     "Copy backup of chats": "Kopēt tērzēšanas dublējumu",
     "{1} now, then {2} every month until you stop it.": "Jūs maksājat {1} tagad un pēc tam {2} katru mēnesi, līdz atceļat abonementu.",
     "Pay {1} with PayPal": "Maksāt {1} ar PayPal",
-    "Yes, sign out everywhere else": "Jā, iziet no konta visās pārējās ierīcēs"
+    "Yes, sign out everywhere else": "Jā, iziet no konta visās pārējās ierīcēs",
+    "Hide": "Paslēpt",
+    "Flip": "Pārslēgt",
+    "Build": "Veidot",
+    "Job match": "Atbilstība",
+    "Tracker": "Pieteikumi",
+    "Learning on": "Mācīšanās ieslēgta",
+    "Learning off": "Mācīšanās izslēgta"
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -1025,7 +1160,14 @@
     "Job coach": "Ajuda per trobar feina",
     "{1} ready": "A punt: {1}",
     " at ": ", ",
-    "Save the receipt": "Desa el justificant"
+    "Save the receipt": "Desa el justificant",
+    "Hide": "Amaga",
+    "Flip": "Gira",
+    "Build": "Crea",
+    "Job match": "Encaix",
+    "Tracker": "Candidatures",
+    "Learning on": "Aprenentatge activat",
+    "Learning off": "Aprenentatge desactivat"
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -1174,7 +1316,14 @@
     "Use my recovery code": "Meld aan met my herstelkode",
     "Coming from ChatGPT or Claude? Export your data there, then import the file here. It is read on this device only.": "Kom jy van ChatGPT of Claude? Voer jou data daar uit en voer die lêer dan hier in. Dit word net op hierdie toestel gelees.",
     "Chart": "Grafiek",
-    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "Drie groottes: Light, Coder en Max. Max kan te groot wees vir sommige iPhones."
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "Drie groottes: Light, Coder en Max. Max kan te groot wees vir sommige iPhones.",
+    "Hide": "Versteek",
+    "Flip": "Wissel",
+    "Build": "Bou",
+    "Job match": "Pas by pos",
+    "Tracker": "Aansoeke",
+    "Learning on": "Leer aan",
+    "Learning off": "Leer af"
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -1198,7 +1347,14 @@
     "Branches": "शाखा",
     " at ": ", ",
     "Confirm withdrawal": "खरेदी रद्द करण्याची पुष्टी करा",
-    "Withdrawal from": "रद्द करायची खरेदी"
+    "Withdrawal from": "रद्द करायची खरेदी",
+    "Hide": "लपवा",
+    "Flip": "बदला",
+    "Build": "तयार करा",
+    "Job match": "नोकरीशी जुळणी",
+    "Tracker": "अर्ज",
+    "Learning on": "शिकणे चालू",
+    "Learning off": "शिकणे बंद"
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -1236,7 +1392,14 @@
     "Give an agent a goal and it works through the steps until it is done.": "תנו לסוכן מטרה והוא עובד שלב אחרי שלב עד שהיא מושגת.",
     "Signed out there.": "נותקתם מהמכשיר ההוא.",
     "KC has sent all its messages for today. Please sign in another way.": "KC כבר שלחה את כל ההודעות שלה להיום. נא להתחבר בדרך אחרת.",
-    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "שלושה גדלים: Light, Coder ו-Max. ייתכן ש-Max גדול מדי לחלק ממכשירי ה-iPhone."
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "שלושה גדלים: Light, Coder ו-Max. ייתכן ש-Max גדול מדי לחלק ממכשירי ה-iPhone.",
+    "Hide": "הסתרה",
+    "Flip": "החלפה",
+    "Build": "בנייה",
+    "Job match": "התאמה",
+    "Tracker": "מועמדויות",
+    "Learning on": "למידה פועלת",
+    "Learning off": "למידה כבויה"
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -1277,7 +1440,14 @@
     "The last payment didn't go through. Sign in at {1} and check your card there.": "Zadnje plačilo ni uspelo. Prijavite se na {1} in tam preverite svojo kartico.",
     "That fingerprint or face isn't linked to this account.": "Ta prstni odtis ali obraz ni povezan s tem računom.",
     "A finished example.": "Dokončan primer.",
-    "Next payment: {1}": "Naslednje plačilo: {1}"
+    "Next payment: {1}": "Naslednje plačilo: {1}",
+    "Hide": "Skrij",
+    "Flip": "Zamenjaj",
+    "Build": "Ustvari",
+    "Job match": "Ujemanje",
+    "Tracker": "Prijave",
+    "Learning on": "Učenje vklopljeno",
+    "Learning off": "Učenje izklopljeno"
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -1320,7 +1490,14 @@
     "Chart from your numbers": "Diagramm teie arvudest",
     "Check your email": "Vaadake oma e-posti",
     "Renews every year": "Tellimus uueneb igal aastal",
-    "No free try of KC 1 Max is left today. KC 1 answers now.": "Olete tänase KC 1 Maxi tasuta proovikorra juba ära kasutanud. Nüüd vastab KC 1."
+    "No free try of KC 1 Max is left today. KC 1 answers now.": "Olete tänase KC 1 Maxi tasuta proovikorra juba ära kasutanud. Nüüd vastab KC 1.",
+    "Hide": "Peida",
+    "Flip": "Vaheta",
+    "Build": "Loo",
+    "Job match": "Sobivus",
+    "Tracker": "Taotlused",
+    "Learning on": "Õppimine sees",
+    "Learning off": "Õppimine väljas"
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -1362,7 +1539,14 @@
     "Send a new code": "ส่งรหัสใหม่ให้ฉัน",
     "Email me a code": "ส่งรหัสเข้าสู่ระบบมาทางอีเมล",
     "Wait a minute before asking for another code.": "โปรดรอหนึ่งนาทีก่อนขอรหัสใหม่",
-    "KC 1 Mini (on this phone)": "KC 1 Mini (บนโทรศัพท์เครื่องนี้)"
+    "KC 1 Mini (on this phone)": "KC 1 Mini (บนโทรศัพท์เครื่องนี้)",
+    "Hide": "ซ่อน",
+    "Flip": "สลับกล้อง",
+    "Build": "สร้าง",
+    "Job match": "ความเหมาะสม",
+    "Tracker": "ใบสมัคร",
+    "Learning on": "เรียนรู้: เปิด",
+    "Learning off": "เรียนรู้: ปิด"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -1387,7 +1571,14 @@
     "KC has sent all its messages for today. Please sign in another way.": "KC telah menghantar semua mesejnya untuk hari ini. Sila log masuk dengan cara lain.",
     "Thinks longer. For hard questions.": "Berfikir lebih lama. Untuk soalan yang sukar.",
     "Look in the spam folder too.": "Semak juga folder spam.",
-    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "Tiga saiz: Light, Coder dan Max. Max mungkin terlalu besar untuk sesetengah iPhone."
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "Tiga saiz: Light, Coder dan Max. Max mungkin terlalu besar untuk sesetengah iPhone.",
+    "Hide": "Sembunyikan",
+    "Flip": "Tukar",
+    "Build": "Bina",
+    "Job match": "Padanan kerja",
+    "Tracker": "Permohonan",
+    "Learning on": "Pembelajaran aktif",
+    "Learning off": "Pembelajaran tidak aktif"
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -1418,7 +1609,14 @@
     " at ": ", ",
     "Save the receipt": "Salvează confirmarea",
     "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "Inteligența artificială KC este oprită pentru moment, așa că Pro nu poate fi cumpărat acum. Nu s-a perceput nimic.",
-    "That fingerprint or face isn't linked to this account.": "Această amprentă sau față nu este asociată acestui cont."
+    "That fingerprint or face isn't linked to this account.": "Această amprentă sau față nu este asociată acestui cont.",
+    "Hide": "Ascunde",
+    "Flip": "Comută",
+    "Build": "Construiește",
+    "Job match": "Potrivire",
+    "Tracker": "Candidaturi",
+    "Learning on": "Învățare pornită",
+    "Learning off": "Învățare oprită"
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -1447,7 +1645,14 @@
     " at ": ", ",
     "Save the receipt": "Зберегти підтвердження",
     "Confirm withdrawal": "Підтвердити відмову",
-    "Withdrawal from": "Відмова від"
+    "Withdrawal from": "Відмова від",
+    "Hide": "Сховати",
+    "Flip": "Перемкнути",
+    "Build": "Створити",
+    "Job match": "Відповідність",
+    "Tracker": "Заявки",
+    "Learning on": "Навчання увімкнено",
+    "Learning off": "Навчання вимкнено"
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -1492,7 +1697,14 @@
     "Ready · no key": "Připraveno · bez klíče",
     "you said no, so nothing was run.": "odpověděli jste ne, takže se nic nespustilo.",
     "There are no chats in this file": "V tomto souboru nejsou žádné chaty",
-    "You already have a recent payment. If Pro is not active, give it a moment.": "Nedávno jste už zaplatili. Pokud plán Pro ještě není aktivní, chvíli prosím počkejte."
+    "You already have a recent payment. If Pro is not active, give it a moment.": "Nedávno jste už zaplatili. Pokud plán Pro ještě není aktivní, chvíli prosím počkejte.",
+    "Hide": "Skrýt",
+    "Flip": "Otočit",
+    "Build": "Vytvořit",
+    "Job match": "Shoda",
+    "Tracker": "Žádosti",
+    "Learning on": "Učení zapnuto",
+    "Learning off": "Učení vypnuto"
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -1536,7 +1748,15 @@
     "Instructions that make KC better at one kind of work, such as contracts or adverts.": "Pokyny, vďaka ktorým je KC lepší v jednom druhu práce, napríklad v zmluvách alebo reklamách.",
     "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "Umelá inteligencia KC je na chvíľu vypnutá, preto sa Pro teraz nedá kúpiť. Nič sme neúčtovali.",
     "Write an Instagram carousel about: ": "Napíš carousel na Instagram na tému: ",
-    "you said no, so nothing was run.": "odpovedali ste nie, takže sa nič nespustilo."
+    "you said no, so nothing was run.": "odpovedali ste nie, takže sa nič nespustilo.",
+    "Hide": "Skryť",
+    "Flip": "Otočiť",
+    "Build": "Vytvoriť",
+    "Job match": "Zhoda",
+    "Tracker": "Žiadosti",
+    "Learning on": "Učenie zapnuté",
+    "Learning off": "Učenie vypnuté",
+    "Design": "Vzhľad"
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -1575,7 +1795,15 @@
     "Coming from ChatGPT or Claude? Export your data there, then import the file here. It is read on this device only.": "Tuletko ChatGPT:stä tai Claudesta? Vie tietosi siellä tiedostoon ja tuo tiedosto sitten tänne. Se luetaan vain tällä laitteella.",
     "This KC account is paused. Write to KC's support to sort it out.": "Tämä KC-tili on keskeytetty. Kirjoita KC:n tukeen, niin asia selvitetään.",
     "Your keys and privacy": "Avaimesi ja yksityisyytesi",
-    "Pay {1} on the Revolut page. Type the amount yourself.": "Maksa {1} Revolut-sivulla. Kirjoita summa itse."
+    "Pay {1} on the Revolut page. Type the amount yourself.": "Maksa {1} Revolut-sivulla. Kirjoita summa itse.",
+    "Hide": "Piilota",
+    "Flip": "Vaihda",
+    "Build": "Rakenna",
+    "Job match": "Sopivuus",
+    "Tracker": "Hakemukset",
+    "Learning on": "Oppiminen päällä",
+    "Learning off": "Oppiminen pois",
+    "Design": "Ulkoasu"
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -1604,7 +1832,14 @@
     "You came back without paying. Nothing was charged.": "Du kom tilbake uten å betale. Ingenting ble belastet.",
     "You stop it yourself in Plans, with two taps.": "Du stopper det selv under Abonnementer, med to trykk.",
     " at ": ", ",
-    "Save the receipt": "Lagre bekreftelsen"
+    "Save the receipt": "Lagre bekreftelsen",
+    "Hide": "Skjul",
+    "Flip": "Bytt",
+    "Build": "Bygg",
+    "Job match": "Match",
+    "Tracker": "Søknader",
+    "Learning on": "Læring på",
+    "Learning off": "Læring av"
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -1648,7 +1883,14 @@
     "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Jūsų žinutės, balsas ir nuotraukos siunčiami į KC serverį ir į DI paslaugas, kurioms pridėjote savo raktą, niekada į kitas nemokamas. KC ieško internete tik tada, kai paspaudžiate paiešką. Kai KC užimtas, turite palaukti.",
     "Copy backup of chats": "Kopijuoti pokalbių atsarginę kopiją",
     "Modern CV in Word": "Šiuolaikiškas CV Word formatu",
-    "Send me a code": "Atsiųskite man prisijungimo kodą"
+    "Send me a code": "Atsiųskite man prisijungimo kodą",
+    "Hide": "Slėpti",
+    "Flip": "Perjungti",
+    "Build": "Kurti",
+    "Job match": "Atitikimas",
+    "Tracker": "Paraiškos",
+    "Learning on": "Mokymasis įjungtas",
+    "Learning off": "Mokymasis išjungtas"
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -1675,7 +1917,14 @@
     "Withdrawal from": "ரத்து செய்யும் வாங்குதல்",
     "You can also just ask for a file in the chat.": "அரட்டையில் நேரடியாக ஒரு ஃபைலைக் கேட்கலாம்.",
     "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "KC-இன் இன்றைய இலவச AI அனைவருக்கும் தீர்ந்துவிட்டது. KC {1} மணிக்கு மீண்டும் முயற்சிக்கும். உங்கள் சொந்த இலவச அணுகல் சாவி இருந்தால், அதுவரை KC தொடர்ந்து பதிலளிக்கும்.",
-    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "மூன்று அளவுகள்: Light, Coder மற்றும் Max. சில iPhone-களுக்கு Max மிகப் பெரியதாக இருக்கலாம்."
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "மூன்று அளவுகள்: Light, Coder மற்றும் Max. சில iPhone-களுக்கு Max மிகப் பெரியதாக இருக்கலாம்.",
+    "Hide": "மறை",
+    "Flip": "மாற்று",
+    "Build": "உருவாக்கு",
+    "Job match": "வேலைப் பொருத்தம்",
+    "Tracker": "விண்ணப்பங்கள்",
+    "Learning on": "கற்றல்: ஆன்",
+    "Learning off": "கற்றல்: ஆஃப்"
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -1711,7 +1960,14 @@
     "Thinks longer. For hard questions.": "ಹೆಚ್ಚು ಸಮಯ ಯೋಚಿಸುತ್ತದೆ. ಕಷ್ಟದ ಪ್ರಶ್ನೆಗಳಿಗೆ.",
     "paid on {1}": "{1} ರಂದು ಪಾವತಿಸಲಾಗಿದೆ",
     "This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.": "ಈ ಕೆಲಸವು ಮುಗಿಯುವ ಮೊದಲು ಮೂರು ಬಾರಿ ನಿಂತಿತು. KC ಮುಂದಿನ ನಿಗದಿತ ಸಮಯದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತದೆ. ಕೆಲಸವನ್ನು ಚಿಕ್ಕದಾಗಿಸಿದರೆ ಸಹಾಯವಾಗಬಹುದು.",
-    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "ಮೂರು ಗಾತ್ರಗಳು: Light, Coder ಮತ್ತು Max. ಕೆಲವು iPhoneಗಳಿಗೆ Max ತುಂಬಾ ದೊಡ್ಡದಾಗಿರಬಹುದು."
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "ಮೂರು ಗಾತ್ರಗಳು: Light, Coder ಮತ್ತು Max. ಕೆಲವು iPhoneಗಳಿಗೆ Max ತುಂಬಾ ದೊಡ್ಡದಾಗಿರಬಹುದು.",
+    "Hide": "ಮರೆಮಾಡಿ",
+    "Flip": "ಬದಲಿಸಿ",
+    "Build": "ನಿರ್ಮಿಸಿ",
+    "Job match": "ಕೆಲಸಕ್ಕೆ ಹೊಂದಿಕೆ",
+    "Tracker": "ಅರ್ಜಿಗಳು",
+    "Learning on": "ಕಲಿಕೆ ಆನ್",
+    "Learning off": "ಕಲಿಕೆ ಆಫ್"
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -1746,7 +2002,14 @@
     "Podcast with two voices": "दुई आवाजको पोडकास्ट",
     "Saved. Send the file to anyone: it opens in any browser.": "सुरक्षित भयो। यो फाइल जसलाई पनि पठाउनुहोस्: यो जुनसुकै ब्राउजरमा खुल्छ।",
     "This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.": "यो काम पूरा हुनुअघि तीन पटक रोकियो। KC ले अर्को तोकिएको समयमा फेरि प्रयास गर्नेछ। काम छोटो बनाउँदा मद्दत हुन सक्छ।",
-    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "तीन आकार: Light, Coder र Max। केही iPhone का लागि Max धेरै ठूलो हुन सक्छ।"
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "तीन आकार: Light, Coder र Max। केही iPhone का लागि Max धेरै ठूलो हुन सक्छ।",
+    "Hide": "लुकाउनुहोस्",
+    "Flip": "बदल्नुहोस्",
+    "Build": "बनाउनुहोस्",
+    "Job match": "जागिर मिलान",
+    "Tracker": "आवेदनहरू",
+    "Learning on": "सिकाइ चालु",
+    "Learning off": "सिकाइ बन्द"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -2687,7 +2950,14 @@
     "Withdrawal from": "Tërheqje nga",
     "Embroidered picture": "Pamje e qëndisur",
     "Turn on Face ID": "Aktivizo Face ID",
-    "Yes, sign out everywhere else": "Po, dil nga llogaria në të gjitha pajisjet e tjera"
+    "Yes, sign out everywhere else": "Po, dil nga llogaria në të gjitha pajisjet e tjera",
+    "Hide": "Fshih",
+    "Flip": "Ndërro",
+    "Build": "Ndërto",
+    "Job match": "Përputhja",
+    "Tracker": "Aplikimet",
+    "Learning on": "Mësimi aktiv",
+    "Learning off": "Mësimi joaktiv"
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -2729,7 +2999,14 @@
     "Turn my notes into a modern one-page CV as a Word file: ": "Претвори ги моите белешки во модерна биографија од една страница како Word датотека: ",
     "Yes, sign out everywhere else": "Да, одјави ме од сите други уреди",
     "Signed out everywhere else.": "Одјавени сте од сите други уреди.",
-    "Searches planned: {1}": "Планирани пребарувања: {1}"
+    "Searches planned: {1}": "Планирани пребарувања: {1}",
+    "Hide": "Скриј",
+    "Flip": "Смени",
+    "Build": "Изгради",
+    "Job match": "Совпаѓање",
+    "Tracker": "Пријави",
+    "Learning on": "Учење вклучено",
+    "Learning off": "Учење исклучено"
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -2781,7 +3058,14 @@
     "Turn off in chat": "Isključi u razgovoru",
     "I withdraw from this contract.": "Odustajem od ovog ugovora.",
     "Chart": "Grafikon",
-    "Keep it": "Ne, zadrži"
+    "Keep it": "Ne, zadrži",
+    "Hide": "Sakrij",
+    "Flip": "Promijeni",
+    "Build": "Napravi",
+    "Job match": "Podudarnost",
+    "Tracker": "Prijave",
+    "Learning on": "Učenje uključeno",
+    "Learning off": "Učenje isključeno"
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -2837,7 +3121,14 @@
     "Practise a job interview with me. The job: ": "Патрэніруй са мной сумоўе на працу. Пасада: ",
     "Your own computer or server": "ШІ на вашым уласным камп'ютары або серверы",
     "That is what you paid, minus the days already used.": "Гэта сума, якую вы заплацілі, мінус ужо выкарыстаныя дні.",
-    "Look in the spam folder too.": "Праверце таксама папку «Спам»."
+    "Look in the spam folder too.": "Праверце таксама папку «Спам».",
+    "Hide": "Схаваць",
+    "Flip": "Змяніць",
+    "Build": "Стварыць",
+    "Job match": "Адпаведнасць",
+    "Tracker": "Заяўкі",
+    "Learning on": "Навучанне ўкл.",
+    "Learning off": "Навучанне выкл."
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -2901,6 +3192,14 @@
     "Chart": "Gráfico",
     "Keep it": "Non, conservar",
     "{1} once, for 31 days of Pro. Nothing is charged after that.": "Paga {1} unha soa vez, por 31 días de Pro. Despois non se cobra nada máis.",
-    "{1} once, for 366 days of Pro. Nothing is charged after that.": "Paga {1} unha soa vez, por 366 días de Pro. Despois non se cobra nada máis."
+    "{1} once, for 366 days of Pro. Nothing is charged after that.": "Paga {1} unha soa vez, por 366 días de Pro. Despois non se cobra nada máis.",
+    "Hide": "Ocultar",
+    "Flip": "Xirar",
+    "Build": "Crear",
+    "Job match": "Encaixe",
+    "Tracker": "Candidaturas",
+    "Learning on": "Aprendizaxe activada",
+    "Learning off": "Aprendizaxe desactivada",
+    "Design": "Deseño"
   }
 }

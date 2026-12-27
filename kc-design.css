@@ -325,6 +325,8 @@ html:root body .apv .r{border-color:var(--kd-line)}
 html:root body .apv .acts button{border-radius:999px;padding:0 20px;font-size:14px}
 html:root body #routing .routeGrid{grid-template-columns:minmax(0,1fr)}
 #routing .seg button,#artSeg button{white-space:nowrap}
+/* long words of other languages: the row gives them room, a sentence takes a second line */
+html:root body #routing .seg button{padding-inline:4px}html:root body #routing #brainSeg button{white-space:normal;line-height:1.2;overflow-wrap:break-word;word-break:break-word}html:root body #routing .lockrow{flex-wrap:wrap}html:root body #routing .lockrow .btn{white-space:normal;max-width:100%;line-height:1.2}
 html:root body #aSet .card > .hd,html:root body #aSet .card > .bd{padding-inline:max(16px,calc((100% - var(--kd-col))/2))}
 html:root body #kcCreateHub .kc-create-shell > header button{width:44px;height:44px;padding:0;display:grid;place-items:center;background:none;border:0;color:var(--kd-text)}
 #kcCreateHub header button svg,#kcNativeDiscover .hd .iconbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}

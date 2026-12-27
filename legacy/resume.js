@@ -476,8 +476,9 @@ ${xref}
   const css = document.createElement("style");
   css.textContent = `
 #kcResume .bd{overflow-y:auto}
-.rs-tabs{display:flex;gap:4px;position:sticky;top:-8px;z-index:2;margin:0 0 12px;padding:8px 0;background:var(--sheet,var(--bg,#fff))}
-.rs-tabs button{flex:1 1 auto;min-width:0;min-height:44px;border:0;background:transparent;color:var(--muted,#666);border-radius:999px;padding:0 8px;font-family:inherit;font-weight:500;font-size:14px;line-height:1.2}
+.rs-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;position:sticky;top:-8px;z-index:2;margin:0 0 12px;padding:8px 0;background:var(--sheet,var(--bg,#fff))}
+.rs-tabs::-webkit-scrollbar{display:none}
+.rs-tabs button{flex:1 1 auto;min-width:min-content;min-height:44px;border:0;background:transparent;color:var(--muted,#666);border-radius:999px;padding:0 6px;font-family:inherit;font-weight:500;font-size:14px;line-height:1.2}
 .rs-tabs button.on{background:var(--hover,#eee);color:var(--text,#111);font-weight:600}
 .rs-card{border:1px solid var(--line,#e3e3e8);border-radius:12px;padding:16px;margin:0 0 12px;background:var(--panel,transparent)}
 .rs-card h4{margin:0 0 8px;font-size:16px;font-weight:600}
