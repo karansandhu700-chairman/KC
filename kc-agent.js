@@ -64,7 +64,7 @@
     const beat = setInterval(() => { job.beat = Date.now(); }, 20000);
     await K.run(job, hands(job, ctl.signal, j => { j.beat = Date.now(); if (Date.now() - kept > 1500) { kept = Date.now(); save(); } paint(m); }), ctl.signal);
     clearInterval(beat); delete RUN[job.id]; if (!Object.keys(RUN).length && typeof busy !== "undefined" && !busy) try { keepAwake(false); } catch (_) { /* old phones */ }
-    finish(c, m); return m;
+    finish(c, m); passOn(); return m;
   }
   /* The AI is busy: the job waits and carries on by itself, with every finished step kept. After four tries without any progress it gives up and says so. */
   const WAITS = [1, 3, 10, 30], timers = {};
@@ -197,7 +197,7 @@
     const j = rep && rep.job, same = j && j.goal === goal && j.status === "done", t = { id: "t" + Date.now().toString(36), title: (same ? j.title : goal).slice(0, 60), prompt: goal.slice(0, 2000), agent: true, freq: $("#kagFreq", page).value, day: +$("#kagDay", page).value, date: "", time: $("#kagTime", page).value || "08:00", on: true, away: $("#kagAway", page).checked, created: Date.now() };
     if (same && K.keepable(j)) t.plan = { title: j.title, done: j.done, assumed: j.assumed, steps: j.steps.map(s => ({ do: s.do, use: s.use, make: s.make, q: s.q })) };
     t.next = window.kcTasks.nextRun(t, Date.now());
-    const far = t.away, may = far ? ring().catch(() => false) : null; if (t.away) { const b = $('[data-a="save"]', page); b.disabled = true; try { await tell("agentSave", away(t)); } catch (e) { err.textContent = T(e.message); b.disabled = false; return; } }
+    const far = t.away, may = far ? ring().catch(() => false) : null; if (t.away) { const b = $('[data-a="save"]', page); b.disabled = true; try { const a = away(t); await tell("agentSave", a); t.told = mark(a); } catch (e) { err.textContent = T(e.message); b.disabled = false; return; } }
     window.kcTasks.list().unshift(t); save(); try { if (!far && "Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (_) { /* not on this phone */ }
     toast(T("Saved. Next run: ") + new Date(t.next).toLocaleString()); home(); if (may) may.then(on => { if (on) toast(T("KC tells you when it is ready, also when KC is closed.")); });
   }
@@ -207,7 +207,7 @@
     if (d.a === "close") close(); else if (d.a === "back") home(); else if (d.a === "begin") begin(); else if (d.a === "repeat") repeat($("#kagGoal", page).value.trim()); else if (d.a === "save") saveRepeat();
     else if (d.a === "team") { close(); if (window.KCAgents) KCAgents.open(); } else if (d.say) { $("#kagGoal", page).value = T(d.say); $("#kagGoal", page).focus(); }
     else if (d.chat) { S.cur = d.chat; close(); try { renderAll(); closeSide(); } catch (_) { /* no side menu here */ } }
-    else if (d.forget) { const M = mind(), was = M.lessons.slice(); M.lessons = was.filter(l => l.id !== d.forget); save(); home(); (window.kcUndoToast || function () {})(T("Deleted"), () => { mind().lessons = was; save(); home(); }); }
+    else if (d.forget) { const M = mind(), was = M.lessons.slice(); M.lessons = was.filter(l => l.id !== d.forget); save(); home(); passOn(); (window.kcUndoToast || function () {})(T("Deleted"), () => { mind().lessons = was; save(); home(); passOn(); }); }
     else if (d.off) { const t = (S.tasks || []).find(x => x.id === d.off); if (!t) return; S.tasks = S.tasks.filter(x => x !== t); save(); home(); if (t.away) tell("agentDrop", { id: t.id }).catch(() => { S.dropAway = (S.dropAway || []).concat(t.id); save(); }); }
   }
   function open() { ui(); page.hidden = false; home(); $(".pb", page).scrollTop = 0; }
@@ -215,10 +215,18 @@
 
   /* ---------- by itself: on this device, and on KC's server while KC is closed ---------- */
   async function tell(action, o) {
-    const r = await fetch(server(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ action, session: session() }, o)) }), j = await r.json().catch(() => null);
+    const r = await fetch(server(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ action, session: session() }, o)), keepalive: action === "agentNotes" }), j = await r.json().catch(() => null);
     if (!j || !j.ok) throw new Error(j && j.error || "KC's server did not answer. Try again in a moment."); return j;
   }
   function away(t) { const L = K.pick(mind(), t.prompt).map(l => ({ when: l.when, do: l.do })); return { id: t.id, goal: t.prompt, title: t.title, next: t.next, every: t.freq === "weekly" ? 7 : 1, done: (t.plan && t.plan.done || []).join("\n").slice(0, 900), notes: L.map(l => l.when + ": " + l.do).join("\n").slice(0, 1500), facts: facts().join("\n").slice(0, 1500), tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "" }; }
+  /* what KC learned, was corrected on or was told to forget also reaches the jobs that already run on the server */
+  const mark = a => [...(a.notes + "\n" + a.facts)].reduce((h, c) => (h * 31 + c.codePointAt(0)) | 0, 7);
+  async function teach() {
+    if (!session() || !server()) return 0; let n = 0;
+    for (const t of autos().filter(t => t.away).slice(0, 5)) { const a = away(t), m = mark(a); if (t.told === m) continue; if (!(await tell("agentNotes", { id: a.id, notes: a.notes, facts: a.facts })).there) continue; t.told = m; n++; }
+    if (n) save(); return n;
+  }
+  const passOn = () => { teach().catch(() => {}); };   /* no internet now: it goes with the next one */
   /* one repeated job, started by tasks.js at its time */
   async function runTask(t) {
     const m = await start(t.prompt, { quiet: true, free: true, task: t.id, title: "⏰ " + t.title, plan: t.plan }); if (!m) throw Object.assign(new Error(T("Two jobs are already running. Wait for one to finish.")), { later: true });
@@ -243,13 +251,13 @@
   }
   /* KC was closed in the middle of a job: it carries on by itself, at most twice, when nobody else is working on it */
   function wake() { if (typeof kcAside !== "undefined" && kcAside) return;
-    inbox().catch(() => {}); const day = Date.now() - 864e5;
+    inbox().catch(() => {}); passOn(); const day = Date.now() - 864e5;
     for (const c of S.chats) { const w = jobOf(c); if (w && w.agent.status === "waiting" && !RUN[w.agent.id]) { if (w.agent.at < day - 864e5) stop(w.agent.id); else arm(w.agent); } }
     for (const c of S.chats) { const m = jobOf(c); if (!m || m.agent.status !== "running" || RUN[m.agent.id]) continue; const j = m.agent; if (Date.now() - (j.beat || 0) < 60000) { setTimeout(wake, 65000); continue; }
       if (j.at < day || (j.woke || 0) >= 2 || Object.keys(RUN).length) { j.status = "stopped"; paint(m); continue; } j.woke = (j.woke || 0) + 1; go(c, m); }
   }
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-kag]"); if (b) { e.preventDefault(); e.stopPropagation(); tap(b); } }, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && page && !page.hidden && !document.querySelector(".sheet.show")) close(); });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { inbox().catch(() => {}); for (const id in timers) { const f = find(id); if (f && f.m.agent.status === "waiting") arm(f.m.agent); } } });   /* a sleeping phone stops the clock */
-  window.kcAgent = { open, close, start, follow, running, fill, runTask, inbox, wake, ring, stop, calc, home, repeat, core: K, away, waits: WAITS };
+  document.addEventListener("visibilitychange", () => { passOn(); if (!document.hidden) { inbox().catch(() => {}); for (const id in timers) { const f = find(id); if (f && f.m.agent.status === "waiting") arm(f.m.agent); } } });   /* a sleeping phone stops the clock */
+  window.kcAgent = { open, close, start, follow, running, fill, runTask, inbox, wake, ring, stop, calc, home, repeat, core: K, away, teach, waits: WAITS };
 })();

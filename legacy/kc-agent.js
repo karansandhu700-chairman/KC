@@ -159,6 +159,7 @@
     } catch (_) {
     }
     finish(c, m);
+    passOn();
     return m;
   }
   const WAITS = [1, 3, 10, 30], timers = {};
@@ -490,7 +491,9 @@
       const b = $('[data-a="save"]', page);
       b.disabled = true;
       try {
-        await tell("agentSave", away(t));
+        const a = away(t);
+        await tell("agentSave", a);
+        t.told = mark(a);
       } catch (e) {
         err.textContent = T(e.message);
         b.disabled = false;
@@ -551,11 +554,13 @@
       M.lessons = was.filter((l) => l.id !== d.forget);
       save();
       home();
+      passOn();
       (window.kcUndoToast || function() {
       })(T("Deleted"), () => {
         mind().lessons = was;
         save();
         home();
+        passOn();
       });
     } else if (d.off) {
       const t = (S.tasks || []).find((x) => x.id === d.off);
@@ -579,7 +584,7 @@
     if (page) page.hidden = true;
   }
   async function tell(action, o) {
-    const r = await fetch(server(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ action, session: session() }, o)) }), j = await r.json().catch(() => null);
+    const r = await fetch(server(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ action, session: session() }, o)), keepalive: action === "agentNotes" }), j = await r.json().catch(() => null);
     if (!j || !j.ok) throw new Error(j && j.error || "KC's server did not answer. Try again in a moment.");
     return j;
   }
@@ -587,6 +592,24 @@
     const L = K.pick(mind(), t.prompt).map((l) => ({ when: l.when, do: l.do }));
     return { id: t.id, goal: t.prompt, title: t.title, next: t.next, every: t.freq === "weekly" ? 7 : 1, done: (t.plan && t.plan.done || []).join("\n").slice(0, 900), notes: L.map((l) => l.when + ": " + l.do).join("\n").slice(0, 1500), facts: facts().join("\n").slice(0, 1500), tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "" };
   }
+  const mark = (a) => [...a.notes + "\n" + a.facts].reduce((h, c) => h * 31 + c.codePointAt(0) | 0, 7);
+  async function teach() {
+    if (!session() || !server()) return 0;
+    let n = 0;
+    for (const t of autos().filter((t2) => t2.away).slice(0, 5)) {
+      const a = away(t), m = mark(a);
+      if (t.told === m) continue;
+      if (!(await tell("agentNotes", { id: a.id, notes: a.notes, facts: a.facts })).there) continue;
+      t.told = m;
+      n++;
+    }
+    if (n) save();
+    return n;
+  }
+  const passOn = () => {
+    teach().catch(() => {
+    });
+  };
   async function runTask(t) {
     const m = await start(t.prompt, { quiet: true, free: true, task: t.id, title: "\u23F0 " + t.title, plan: t.plan });
     if (!m) throw Object.assign(new Error(T("Two jobs are already running. Wait for one to finish.")), { later: true });
@@ -650,6 +673,7 @@
     if (typeof kcAside !== "undefined" && kcAside) return;
     inbox().catch(() => {
     });
+    passOn();
     const day = Date.now() - 864e5;
     for (const c of S.chats) {
       const w = jobOf(c);
@@ -687,6 +711,7 @@
     if (e.key === "Escape" && page && !page.hidden && !document.querySelector(".sheet.show")) close();
   });
   document.addEventListener("visibilitychange", () => {
+    passOn();
     if (!document.hidden) {
       inbox().catch(() => {
       });
@@ -696,5 +721,5 @@
       }
     }
   });
-  window.kcAgent = { open, close, start, follow, running, fill, runTask, inbox, wake, ring, stop, calc, home, repeat, core: K, away, waits: WAITS };
+  window.kcAgent = { open, close, start, follow, running, fill, runTask, inbox, wake, ring, stop, calc, home, repeat, core: K, away, teach, waits: WAITS };
 })();

@@ -39,7 +39,7 @@ Status on 25 December 2026, on the work branch. "Verified" means a named check r
 | Jobs that repeat, also when KC is closed | IMPLEMENTED + VERIFIED | server agent-test; one real job through the new server code on 26 Dec, 4 s | UPGRADE EXISTING |
 | Stop, carry on later, three tries, daily limits | IMPLEMENTED + VERIFIED | agent-test | UPGRADE EXISTING |
 | "Your job is ready" on a phone or computer with KC closed | PARTIALLY IMPLEMENTED | Signing and storing verified (push-test). No notice has travelled through Google or Apple yet, because the server part is not live | ADD NEW CAPABILITY |
-| Corrections also reach the jobs on the server | MISSING | Known gap: only new jobs get them | UPGRADE EXISTING |
+| Corrections, and what KC is told to forget, also reach the jobs on the server | IMPLEMENTED + VERIFIED | agent-test (server), agent-screen-check (app); not live yet | ADD NEW CAPABILITY |
 
 ## Voice and languages
 
@@ -92,6 +92,6 @@ Status on 25 December 2026, on the work branch. "Verified" means a named check r
 - IMPLEMENTED + VERIFIED: 32
 - IMPLEMENTED BUT UNVERIFIED: 4
 - PARTIALLY IMPLEMENTED: 2
-- MISSING: 1
+- MISSING: 0
 - OWNER APPROVAL GATED: 5
 - SUPERSEDED: 1

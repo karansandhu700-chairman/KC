@@ -1659,7 +1659,7 @@ function kcExamplesOpen(){ kcExLoad().then(X=>X.gallery()).catch(e=>toast(e.mess
 /* KC agent (kc-agent.js): gets a goal, plans, does the work, checks it, fixes it. Loaded the first time someone uses it. */
 let agentReady=null;
 let modelsReady=null; function kcModelsLoad(){ return modelsReady||(modelsReady=loadScript("kc-models.js?v=2").then(()=>window.kcModels).catch(e=>{ modelsReady=null; throw e; })); }
-function kcAgentLoad(){ return agentReady||(agentReady=loadScript("kc-agent-core.js?v=2").then(()=>loadScript("kc-agent.js?v=4")).then(()=>window.kcAgent).catch(e=>{ agentReady=null; throw e; })); }
+function kcAgentLoad(){ return agentReady||(agentReady=loadScript("kc-agent-core.js?v=2").then(()=>loadScript("kc-agent.js?v=5")).then(()=>window.kcAgent).catch(e=>{ agentReady=null; throw e; })); }
 function kcAgentOpen(){ kcAgentLoad().then(A=>A.open()).catch(e=>toast(e.message)); }
 function kcAgentStart(goal,o){ return kcAgentLoad().then(A=>A.start(goal,o)).catch(e=>toast(e.message)); }
 function fillAgents(root,msgs){ if(root.querySelector(".kagslot:empty")) kcAgentLoad().then(A=>A.fill(root,msgs)).catch(()=>{}); }

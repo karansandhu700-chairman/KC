@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "394045ce0de6";
+const KC_VERSION = "eb5648e55d01";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -572,6 +572,14 @@ const ACTIONS = {
     const body = await lock(env, JSON.stringify({ goal, title: text(q.title, 60) || goal.slice(0, 60), done: text(q.done, 900), notes: text(q.notes, 1500), facts: text(q.facts, 1500) }));
     await env.DB.prepare("INSERT INTO agent_jobs(user_id,id,email,body,tz,every,next_at,wait_until,created_at,seen_at) VALUES(?1,?2,?3,?4,?5,?6,?7,0,?8,?8) ON CONFLICT(user_id,id) DO UPDATE SET body=?4, tz=?5, every=?6, next_at=?7, wait_until=0, tries=0, seen_at=?8").bind(u.id, id, u.email, body, tz, every, next, now).run();
     return { ok: true, next };
+  },
+  /* What KC learned, was corrected on or was told to forget since the job was saved: only the lessons and the facts change, never the job or its time */
+  async agentNotes(q, env) {
+    const u = await session(env, q.session), id = String(q.id || ""), text = v => String(v || "").slice(0, 1500); await agentTables(env);
+    const row = await env.DB.prepare("SELECT body FROM agent_jobs WHERE user_id=? AND id=?").bind(u.id, id).first(); if (!row) return { ok: true, there: false };
+    const b = JSON.parse(await unlock(env, row.body));
+    await env.DB.prepare("UPDATE agent_jobs SET body=?1 WHERE user_id=?2 AND id=?3 AND body=?4").bind(await lock(env, JSON.stringify({ ...b, notes: text(q.notes), facts: text(q.facts) })), u.id, id, row.body).run();
+    return { ok: true, there: true };
   },
   async agentDrop(q, env) {
     const u = await session(env, q.session), id = String(q.id || ""); await agentTables(env);

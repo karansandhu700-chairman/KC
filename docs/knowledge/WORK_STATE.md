@@ -1,6 +1,8 @@
-# Where the work stands, 26 December 2026
+# Where the work stands, 27 December 2026
 
-**Live since 26 Dec 2026, 04:30 UTC:** app `c0d12b4` on kc-app.pages.dev, server `5a75fc4130a2` (Cloudflare version `5e9c20b9`), database steps 0001 to 0008. Before that: app `c7deaeb`, server `7c0ad3faa861`; the old server runs on the new database too. **Test site:** `f167b50`.
+**Live since 27 Dec 2026, 04:02 UTC:** app `0bec184` (`keychat-v186-new-sign-in`), server `53b65b98084f`, database steps 0001 to 0010. **To go back:** app `55fe9e4`, server `c1bb21562ac0`; the old server runs on the new database too.
+
+**Ready on the work branch, not live:** `keychat-v187-languages`: first screens in 15 more languages, an honest error list for the owner, corrections that reach running jobs, the iPhone app tested without internet.
 
 ## Next, in this order
 
