@@ -46,6 +46,8 @@ const CO = [
 /* what is left of it after that: the text is turned away */
 const COMPANY = /(?:\bfirm|compan|компани|кампані|spole[čc]nos|spoločnos|podjetj|tvrtk|kompani|شرکت|חברת|bedrijf|aziend|empresa|công ty|syarikat|kumpany|kampuni|บริษัท|uzņēmum|ettevõt|företag|maatskappy|εταιρ)\S*\s*KC\b|\bKC\S*\s+(?:įmon|vállalat|cég|şirk|kompaniya|நிறுவன|సంస్థ|కంపెనీ|ಸಂಸ್ಥೆ|ಕಂಪನಿ|കമ്പനി|സ്ഥാപന|કંપની|સંસ્થા|कंपनी|कम्पनी|회사)/iu;
 const UZ = { а: "a", б: "b", в: "v", г: "g", ғ: "g\u2018", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", қ: "q", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ў: "o\u2018", ф: "f", х: "x", ҳ: "h", ц: "ts", ч: "ch", ш: "sh", ъ: "\u2019", э: "e", ю: "yu", я: "ya" };
+/* spelling slips the model makes again and again in one language: "Melk aan" is "milk on", it means "Meld aan" (sign in) */
+const SLIP = { af: [[/\bMelk (aan|jou|af)\b/g, "Meld $1"], [/\bmelk (aan|jou|af)\b/g, "meld $1"], [/([Bb])akkerij/g, "$1akkery"], [/\buitvo\b/g, "uitvoer"], [/lewenslop\b/g, "lewensloop"], [/Slag asseblief (?:aan via 'n ander metode|op 'n ander manier in)/g, "Meld asseblief op 'n ander manier aan"]] };
 const MONEY = /\{\d\}\s*(?:원|บาท|രൂപ|రూపాయ|ரூபா|ರೂಪಾಯ|રૂપિય|रुप|रू|تومان|ریال|ریال|ש[״"]ח|₪|₩|₱|€|\$|(?:eur[aeiouy]\w*|eiro|euro|dollar\w*|ringgit|rupiah|z[lł]ot\w*|kč|korun\w*|ft|forint\w*|lei|lev[aа]|pesos?|kr|kronor|kroner|manat|so['‘’]m|đồng|đ|денар\w*|динар\w*|гривень|гривн\w*|лева?|рубл\w*)(?![\p{L}\p{M}]))|(?:₪|₩|₱|€|\$|\bRM|\bTsh\.?|\bPhp)\s*\{\d\}/iu;
 const NUM = { "1": /\b(?:a|an|one|once|single)\b/i, "2": /\b(?:two|twice)\b/i, "3": /\bthree\b/i, "4": /\bfour\b/i, "5": /\bfive\b/i, "6": /\bsix\b/i, "7": /\bseven(?:th)?\b/i, "8": /\beight\b/i, "9": /\bnine\b/i, "10": /\bten\b/i };
 /* "a minute" may become "1 minute": extra numbers are fine when the English says them in words */
@@ -55,6 +57,7 @@ function repair(code, e, v) {
   if (/[(（]/.test(v) && !/[(]/.test(e)) v = v.replace(/\s*[(（][^()（）]*[)）]/g, "").replace(/\s+([,.!?:;…،؟।])/g, "$1");
   if (code === "th") v = v.replace(/\s*(?:นะ)?(?:ค่ะ|คะ|ครับ)\/(?:นะ)?(?:ค่ะ|คะ|ครับ)/g, ""); /* "ma'am/sir" at the end of Thai sentences: an app speaks without it */
   if (code === "uz") v = v.replace(/\u02bb/g, "\u2018").replace(/\u02bc/g, "\u2019").replace(/[\u0400-\u04ff]/g, c => { const l = UZ[c.toLowerCase()]; return l === undefined ? c : c === c.toLowerCase() ? l : l[0].toUpperCase() + l.slice(1); }); /* Uzbek is written in Latin letters; the model slips into its older Cyrillic spelling, and each letter has one Latin partner */
+  for (const [re, by] of SLIP[code] || []) v = v.replace(re, by);
   if (SPELT[code] && /\bKC\b/.test(e) && !/\bKC\b/.test(v)) v = v.replace(SPELT[code], "KC");
   if (PRO.test(e) && !PRO.test(v) && PLAN[code]) v = v.replace(PLAN[code], "Pro");
   if (PRO.test(e) && !PRO.test(v) && KIND[code]) v = v.replace(KIND[code], (m, w) => (m[0] !== m[0].toLowerCase() ? w[0].toUpperCase() + w.slice(1) : w) + " Pro");

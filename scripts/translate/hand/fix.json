@@ -53,7 +53,8 @@
     "Get a code": "دریافت کد",
     " at ": ", ",
     "Confirm withdrawal": "تأیید لغو خرید",
-    "Withdrawal from": "لغو خرید"
+    "Withdrawal from": "لغو خرید",
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "سه اندازه: Light، Coder و Max. ممکن است Max برای برخی آیفون‌ها خیلی بزرگ باشد."
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -287,7 +288,68 @@
     "Send a new code": "Nitumie msimbo mpya",
     "Send the code": "Nitumie msimbo",
     "Send me a code": "Nitumie msimbo wa kuingia",
-    "KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.": "Modeli ya AI ya KC yenyewe. Inafanya kazi kwenye simu hii bila intaneti, na haitumi data yoyote popote. Ipakue mara moja katika sehemu ya AI ya simu."
+    "KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.": "Modeli ya AI ya KC yenyewe. Inafanya kazi kwenye simu hii bila intaneti, na haitumi data yoyote popote. Ipakue mara moja katika sehemu ya AI ya simu.",
+    "For example: every morning at 8, give me 3 Instagram post ideas for my shop.": "Kwa mfano: kila asubuhi saa mbili (8:00), nipe mawazo 3 ya machapisho ya Instagram kwa duka langu.",
+    "Make a PowerPoint about: ": "Tengeneza wasilisho la PowerPoint kuhusu: ",
+    "Show less": "Onyesha kidogo",
+    "{1} of {2} free messages left today.": "Umebakiza ujumbe {1} kati ya {2} wa bila malipo leo.",
+    "Reading your chats…": "Inasoma mazungumzo yako…",
+    "Made {1} ({2} KB).": "Faili {1} ({2} KB) imetengenezwa.",
+    "that tool doesn't exist on this app.": "zana hiyo haipo katika programu hii.",
+    "Couldn't reach it through your relay. Check the relay in Settings.": "Imeshindikana kuifikia kupitia seva yako ya kati. Angalia seva ya kati katika Mipangilio.",
+    "Set up your relay first: Settings → AI providers → Personal relay.": "Kwanza weka seva yako ya kati: Mipangilio → Watoa huduma za AI → Seva ya kati ya binafsi.",
+    "paid on {1}": "ililipwa tarehe {1}",
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "Kuna ukubwa wa aina tatu: Light, Coder na Max. Max inaweza kuwa kubwa mno kwa baadhi ya iPhone.",
+    "Practise a job interview": "Fanya mazoezi ya mahojiano ya kazi",
+    "A finished example.": "Huu ni mfano uliokamilika.",
+    "Send me news and offers about KC by email. I can stop this at any time.": "Nitumie habari na ofa za KC kwa barua pepe. Ninaweza kusimamisha hili wakati wowote.",
+    "We sent a code to {1}.": "Tumetuma msimbo kwa {1}.",
+    "New code in {1}": "Msimbo mpya baada ya {1}",
+    "This code doesn't work. Check the letters, or it has ended.": "Msimbo huu wa punguzo haufanyi kazi. Angalia herufi zake, au muda wake umeisha.",
+    "Resume": "CV",
+    "Server error {1}": "Hitilafu ya seva {1}",
+    "Type the phone number with its country, like +36 20 123 4567.": "Andika nambari ya simu pamoja na msimbo wa nchi, kama +36 20 123 4567.",
+    "The last payment didn't go through. Sign in at {1} and check your card there.": "Malipo ya mwisho hayakufanikiwa. Ingia kwenye {1} na uangalie kadi yako huko.",
+    "that app isn't connected.": "programu hiyo haijaunganishwa.",
+    "Save the receipt": "Hifadhi risiti",
+    "Signed out there.": "Umetoka kwenye akaunti kwenye kifaa hicho.",
+    "Something you don't know? Sign it out and change your password.": "Unaona kifaa usichokijua? Kiondoe kwenye akaunti yako na ubadilishe nenosiri lako.",
+    "No 6-digit code copied yet.": "Bado hujanakili msimbo wa tarakimu 6.",
+    "Paste code": "Bandika msimbo",
+    "Today's free messages are used up. More at {1}.": "Ujumbe wa bila malipo wa leo umeisha. Utapata zaidi {1}.",
+    "Telegram shows us that {1} is really yours.": "Telegram inatuonyesha kwamba {1} ni nambari yako kweli.",
+    "Phone codes are not switched on. Please sign in another way.": "Misimbo ya simu haijawashwa. Tafadhali ingia kwa njia nyingine.",
+    "Wrong phone number or password.": "Nambari ya simu au nenosiri si sahihi.",
+    "Detailed — thorough with examples": "Kwa kina — maelezo kamili yenye mifano",
+    "Shop sign": "Bango la duka",
+    "Summarise this in 3 bullet points": "Fupisha hii kwa vidokezo 3",
+    "Finished examples": "Mifano iliyokamilika",
+    "Podcast with two voices": "Podikasti yenye sauti mbili",
+    "I run a bakery. Keep answers short and prices in euros.": "Ninaendesha duka la mikate. Toa majibu mafupi na bei kwa euro.",
+    "I withdraw from this contract.": "Ninajiondoa kwenye mkataba huu.",
+    "Copy backup of chats": "Nakili hifadhi rudufu ya mazungumzo",
+    "PayPal is not switched on right now.": "PayPal haijawashwa kwa sasa.",
+    "Couldn't reach it. The server may not allow apps in a browser (CORS); turn on 'Use my relay'.": "Imeshindikana kuifikia. Huenda seva hairuhusu programu za kivinjari (CORS); washa 'Tumia seva yangu ya kati'.",
+    "Off. Anyone who opens the app can read your chats.": "Imezimwa. Yeyote anayefungua programu anaweza kusoma mazungumzo yako.",
+    "Your own computer or server": "AI kwenye kompyuta au seva yako mwenyewe",
+    "Currency": "Sarafu",
+    "One moment…": "Subiri kidogo…",
+    "This has expired. Go back to KC and ask for a new code.": "Muda wake umeisha. Rudi kwenye KC na uombe msimbo mpya.",
+    "That code has expired. Pay again to get a new one": "Muda wa msimbo huo umeisha. Lipa tena ili upate mpya",
+    "Too many wrong codes. Ask for a new one.": "Umeingiza msimbo usio sahihi mara nyingi mno. Omba mpya.",
+    "Post ideas every Monday": "Mawazo ya machapisho kila Jumatatu",
+    "A task runs while KC is open, or the next time you open it.": "Kazi hufanyika wakati KC imefunguliwa, au wakati mwingine utakapoifungua.",
+    "KC Pro, and the day you paid": "KC Pro, na siku uliyolipa",
+    "Uses a connected app": "Inatumia programu iliyounganishwa",
+    "See all": "Onyesha zote",
+    "Show all": "Onyesha zote",
+    "Wrong code. {1} tries left.": "Msimbo si sahihi. Umebakiza majaribio {1}.",
+    "{1} once, for 31 days of Pro. Nothing is charged after that.": "Unalipa {1} mara moja tu na unapata Pro kwa siku 31. Baada ya hapo hutatozwa chochote.",
+    "{1} once, for 366 days of Pro. Nothing is charged after that.": "Unalipa {1} mara moja tu na unapata Pro kwa siku 366. Baada ya hapo hutatozwa chochote.",
+    "Pro is on. Thank you": "Pro imewashwa. Asante",
+    "Start using Pro": "Anza kutumia Pro",
+    "Wrong code. 1 try left.": "Msimbo si sahihi. Umebakiza jaribio 1.",
+    "We text you a 6-digit code.": "Tutakutumia msimbo wa tarakimu 6 kwa ujumbe mfupi."
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -367,7 +429,8 @@
     "That is what you paid, minus the days already used.": "നിങ്ങൾ അടച്ച തുകയിൽ നിന്ന് ഇതിനകം ഉപയോഗിച്ച ദിവസങ്ങളുടെ തുക കുറച്ചതാണിത്.",
     "You can have 5 jobs that run while KC is closed. Delete one first.": "KC അടച്ചിരിക്കുമ്പോൾ പ്രവർത്തിക്കുന്ന 5 ജോലികൾ വരെ ആകാം. ആദ്യം ഒരെണ്ണം ഇല്ലാതാക്കുക.",
     "One key, many models. Only models ending in :free cost nothing.": "ഒരു ആക്സസ് കീ, പല AI മോഡലുകൾ. പേരിന്റെ അവസാനം :free ഉള്ള മോഡലുകൾ മാത്രമാണ് സൗജന്യം.",
-    "Password and Face ID are on.": "പാസ്‌വേഡും Face ID-യും ഓണാണ്."
+    "Password and Face ID are on.": "പാസ്‌വേഡും Face ID-യും ഓണാണ്.",
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "മൂന്ന് വലുപ്പങ്ങൾ: Light, Coder, Max. ചില iPhone-കൾക്ക് Max വളരെ വലുതായേക്കാം."
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -397,7 +460,8 @@
     "Withdrawal from": "રદ કરવાની ખરીદી",
     "You get back {1}.": "તમને {1} પાછા મળશે.",
     "{1} of {2} free messages left today.": "આજે {2} માંથી {1} મફત સંદેશા બાકી છે.",
-    "Renews every year": "દર વર્ષે રિન્યૂ થાય છે"
+    "Renews every year": "દર વર્ષે રિન્યૂ થાય છે",
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "ત્રણ કદ: Light, Coder અને Max. કેટલાક iPhone માટે Max ખૂબ મોટું હોઈ શકે છે."
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -433,7 +497,8 @@
     "GitHub sign-in was cancelled.": "L'accesso con GitHub è stato annullato.",
     " at ": ", ",
     "Save the receipt": "Salva la ricevuta",
-    "Yes, stop it": "Sì, interrompi il pagamento automatico"
+    "Yes, stop it": "Sì, interrompi il pagamento automatico",
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "Tre dimensioni: Light, Coder e Max. Max potrebbe essere troppo grande per alcuni iPhone."
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -501,7 +566,8 @@
     "Draw a chart of: ": "Teken een grafiek van: ",
     "Searching the list sends nothing anywhere, and nothing is run on your device.": "Zoeken in de lijst stuurt niets weg en voert niets uit op uw apparaat.",
     " at ": ", ",
-    "Save the receipt": "Bevestiging opslaan"
+    "Save the receipt": "Bevestiging opslaan",
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "Drie formaten: Light, Coder en Max. Max kan voor sommige iPhones te groot zijn."
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -524,7 +590,8 @@
     "Links, one per line (LinkedIn, portfolio)": "లింక్‌లు, ఒక్కో లైన్‌లో ఒకటి (LinkedIn, పోర్ట్‌ఫోలియో)",
     " at ": ", ",
     "Confirm withdrawal": "కొనుగోలు రద్దును నిర్ధారించండి",
-    "Withdrawal from": "రద్దు చేసే కొనుగోలు"
+    "Withdrawal from": "రద్దు చేసే కొనుగోలు",
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "మూడు పరిమాణాలు: Light, Coder మరియు Max. కొన్ని iPhoneలకు Max చాలా పెద్దది కావచ్చు."
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -1092,7 +1159,22 @@
     "Fitness coach": "Fiksheidsafrigter",
     " at ": ", ",
     "Confirm withdrawal": "Bevestig die kansellasie",
-    "Withdrawal from": "Kansellasie van"
+    "Withdrawal from": "Kansellasie van",
+    "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "KC se KI is vir 'n oomblik afgeskakel, so Pro kan nou nie gekoop word nie. Niks is gehef nie.",
+    "Thinks before it answers. For hard questions, maths and big projects.": "Hierdie KI-model dink voordat dit antwoord. Vir moeilike vrae, wiskunde en groot projekte.",
+    "Practise a job interview": "Oefen vir 'n werksonderhoud",
+    "Practise a job interview with me. The job: ": "Oefen 'n werksonderhoud met my. Die werk: ",
+    "Carry on": "Gaan voort",
+    "Check": "Kontroleer",
+    "Instagram carousel": "Instagram-karrousel",
+    "Done. This number opens your account now.": "Klaar. Hierdie nommer maak nou jou rekening oop.",
+    "Please sign in again.": "Meld asseblief weer aan.",
+    "Save the receipt": "Stoor die kwitansie",
+    "Saved. Send the file to anyone: it opens in any browser.": "Gestoor. Stuur die lêer aan enigiemand: dit maak in enige blaaier oop.",
+    "Use my recovery code": "Meld aan met my herstelkode",
+    "Coming from ChatGPT or Claude? Export your data there, then import the file here. It is read on this device only.": "Kom jy van ChatGPT of Claude? Voer jou data daar uit en voer die lêer dan hier in. Dit word net op hierdie toestel gelees.",
+    "Chart": "Grafiek",
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "Drie groottes: Light, Coder en Max. Max kan te groot wees vir sommige iPhones."
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -1153,7 +1235,8 @@
     "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "הבינה המלאכותית של KC כבויה לרגע, ולכן אי אפשר לקנות Pro כרגע. לא בוצע חיוב.",
     "Give an agent a goal and it works through the steps until it is done.": "תנו לסוכן מטרה והוא עובד שלב אחרי שלב עד שהיא מושגת.",
     "Signed out there.": "נותקתם מהמכשיר ההוא.",
-    "KC has sent all its messages for today. Please sign in another way.": "KC כבר שלחה את כל ההודעות שלה להיום. נא להתחבר בדרך אחרת."
+    "KC has sent all its messages for today. Please sign in another way.": "KC כבר שלחה את כל ההודעות שלה להיום. נא להתחבר בדרך אחרת.",
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "שלושה גדלים: Light, Coder ו-Max. ייתכן ש-Max גדול מדי לחלק ממכשירי ה-iPhone."
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -1303,7 +1386,8 @@
     "Downloading {1}%": "Memuat turun: {1}%",
     "KC has sent all its messages for today. Please sign in another way.": "KC telah menghantar semua mesejnya untuk hari ini. Sila log masuk dengan cara lain.",
     "Thinks longer. For hard questions.": "Berfikir lebih lama. Untuk soalan yang sukar.",
-    "Look in the spam folder too.": "Semak juga folder spam."
+    "Look in the spam folder too.": "Semak juga folder spam.",
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "Tiga saiz: Light, Coder dan Max. Max mungkin terlalu besar untuk sesetengah iPhone."
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -1590,7 +1674,8 @@
     "Confirm withdrawal": "வாங்கியதை ரத்து செய்வதை உறுதிப்படுத்து",
     "Withdrawal from": "ரத்து செய்யும் வாங்குதல்",
     "You can also just ask for a file in the chat.": "அரட்டையில் நேரடியாக ஒரு ஃபைலைக் கேட்கலாம்.",
-    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "KC-இன் இன்றைய இலவச AI அனைவருக்கும் தீர்ந்துவிட்டது. KC {1} மணிக்கு மீண்டும் முயற்சிக்கும். உங்கள் சொந்த இலவச அணுகல் சாவி இருந்தால், அதுவரை KC தொடர்ந்து பதிலளிக்கும்."
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "KC-இன் இன்றைய இலவச AI அனைவருக்கும் தீர்ந்துவிட்டது. KC {1} மணிக்கு மீண்டும் முயற்சிக்கும். உங்கள் சொந்த இலவச அணுகல் சாவி இருந்தால், அதுவரை KC தொடர்ந்து பதிலளிக்கும்.",
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "மூன்று அளவுகள்: Light, Coder மற்றும் Max. சில iPhone-களுக்கு Max மிகப் பெரியதாக இருக்கலாம்."
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -1625,7 +1710,8 @@
     "Modern CV in Word": "Word ನಲ್ಲಿ ಆಧುನಿಕ CV",
     "Thinks longer. For hard questions.": "ಹೆಚ್ಚು ಸಮಯ ಯೋಚಿಸುತ್ತದೆ. ಕಷ್ಟದ ಪ್ರಶ್ನೆಗಳಿಗೆ.",
     "paid on {1}": "{1} ರಂದು ಪಾವತಿಸಲಾಗಿದೆ",
-    "This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.": "ಈ ಕೆಲಸವು ಮುಗಿಯುವ ಮೊದಲು ಮೂರು ಬಾರಿ ನಿಂತಿತು. KC ಮುಂದಿನ ನಿಗದಿತ ಸಮಯದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತದೆ. ಕೆಲಸವನ್ನು ಚಿಕ್ಕದಾಗಿಸಿದರೆ ಸಹಾಯವಾಗಬಹುದು."
+    "This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.": "ಈ ಕೆಲಸವು ಮುಗಿಯುವ ಮೊದಲು ಮೂರು ಬಾರಿ ನಿಂತಿತು. KC ಮುಂದಿನ ನಿಗದಿತ ಸಮಯದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತದೆ. ಕೆಲಸವನ್ನು ಚಿಕ್ಕದಾಗಿಸಿದರೆ ಸಹಾಯವಾಗಬಹುದು.",
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "ಮೂರು ಗಾತ್ರಗಳು: Light, Coder ಮತ್ತು Max. ಕೆಲವು iPhoneಗಳಿಗೆ Max ತುಂಬಾ ದೊಡ್ಡದಾಗಿರಬಹುದು."
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -1659,7 +1745,8 @@
     "Practise a job interview": "जागिरको अन्तर्वार्ताको अभ्यास गर्नुहोस्",
     "Podcast with two voices": "दुई आवाजको पोडकास्ट",
     "Saved. Send the file to anyone: it opens in any browser.": "सुरक्षित भयो। यो फाइल जसलाई पनि पठाउनुहोस्: यो जुनसुकै ब्राउजरमा खुल्छ।",
-    "This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.": "यो काम पूरा हुनुअघि तीन पटक रोकियो। KC ले अर्को तोकिएको समयमा फेरि प्रयास गर्नेछ। काम छोटो बनाउँदा मद्दत हुन सक्छ।"
+    "This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.": "यो काम पूरा हुनुअघि तीन पटक रोकियो। KC ले अर्को तोकिएको समयमा फेरि प्रयास गर्नेछ। काम छोटो बनाउँदा मद्दत हुन सक्छ।",
+    "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "तीन आकार: Light, Coder र Max। केही iPhone का लागि Max धेरै ठूलो हुन सक्छ।"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
