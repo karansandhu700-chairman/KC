@@ -144,11 +144,12 @@ html[data-light] #kcGate{--text:#14110a;--soft:#5d574c;--rule:#dccfc6;--field:#f
 #kcGate .g-hero em{display:block;font-style:normal}#kcGate .g-hero b{display:block;font-weight:700}
 #kcGate .g-hero.g-it em{font:italic 400 1.08em/1.1 "Iowan Old Style","Palatino Linotype",Palatino,ui-serif,Georgia,serif;letter-spacing:-.02em}
 [dir=rtl] #kcGate .g-hero,#kcGate .g-hero:not(.g-it){letter-spacing:0;line-height:1.25}
+@media (max-width:759px){#kcGate .g-hero.g-long{font-size:clamp(22px,6.7vw,31px)}}
 :lang(ja) #kcGate .g-word{font-size:11.5px;letter-spacing:-.02em}:lang(ja) #kcGate :is(.g-hero,h1#gTitle){word-break:auto-phrase;line-break:strict;letter-spacing:0}:lang(ja) #kcGate .g-hero{font-size:clamp(24px,7vw,32px)}:lang(ja) #kcGate h1#gTitle{font-size:23px}
 #kcGate .g-mid{flex:1 1 auto;min-height:104px;display:grid;place-items:center}
 #kcGate .g-word{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;font-size:13px;font-weight:700;line-height:1.1;color:#fff;background:radial-gradient(circle at 50% 35%,rgba(120,20,50,.35),rgba(50,8,28,.72));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 0 18px rgba(255,190,210,.35)}
 html[data-light] #kcGate .g-word{color:#5a1428;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.75),rgba(255,226,230,.7));box-shadow:inset 0 0 0 1.5px #fff,inset 0 0 18px rgba(230,90,130,.35)}
-#kcGate .g-word span{grid-area:1/1;max-width:74px;overflow-wrap:anywhere;hyphens:auto}
+#kcGate .g-word span{grid-area:1/1;display:block;width:76px;hyphens:auto}
 #kcGate .g-acts{flex:none;width:100%;max-width:400px;display:grid;gap:10px}
 #kcGate .g-acts button{min-height:52px;border-radius:999px;border:0;font:inherit;font-size:17px;font-weight:600;padding:0 16px;cursor:pointer}
 #kcGate #gIn{background:var(--b1);color:var(--b1t)}
@@ -416,12 +417,13 @@ html[data-light] #kcGate .g-lang .kc-langbtn{background:rgba(255,255,255,.72);co
     G.setAttribute("role", "dialog");
     G.setAttribute("aria-modal", "true");
     G.tabIndex = -1;
-    const said = tr("Ask in any language. Get the finished file."), cut = /^(.+?[.。।!?۔։።។…])\s*(\S.*)$/.exec(said) || [0, said, ""];
+    const said = tr("Ask in any language. Get the finished file."), cut = /^(.+?[.。।!?۔։።។။…])\s*(\S.*)$/.exec(said) || [0, said, ""];
+    const thin = /^[\u0000-\u024f\u1e00-\u1eff\u2000-\u206f\u0370-\u03ff\u0400-\u04ff]+$/.test(cut[1]), big = (thin ? " g-it" : "") + (said.replace(/\p{M}/gu, "").length > (thin ? 50 : 40) ? " g-long" : "");
     G.innerHTML = `<div class="g-sky" aria-hidden="true"></div>
   <div class="g-top"><div class="g-lang" data-kclangslot data-noi18n>${window.kcI18n && kcI18n.button ? kcI18n.button() : ""}</div><div class="g-light" data-kclight="60" style="margin-inline-start:auto"></div></div>
   <div class="g-home">
     <i class="g-brand" role="img" aria-label="KC"></i>
-    <h2 class="g-hero${/^[\u0000-\u024f\u1e00-\u1eff\u2000-\u206f\u0370-\u03ff\u0400-\u04ff]+$/.test(cut[1]) ? " g-it" : ""}" id="gHero"><em>${esc(cut[1])}</em> <b>${esc(cut[2])}</b></h2>
+    <h2 class="g-hero${big}" id="gHero"><em>${esc(cut[1])}</em> <b>${esc(cut[2])}</b></h2>
     <div class="g-mid"><div class="g-word" aria-hidden="true"><span></span></div></div>
     <div class="g-acts"><button type="button" id="gIn">${tr("Sign in")}</button><button type="button" id="gUp">${tr("Create account")}</button><button type="button" id="gSkip">${tr("Try without an account")}</button></div>
     <p class="g-legal">${tr("Your messages go to an AI company so it can write the answer.")} <a href="terms.html" target="_blank" rel="noopener">${tr("Terms of Service")}</a> <a href="privacy.html" target="_blank" rel="noopener">${tr("Privacy Policy")}</a></p>
@@ -656,13 +658,13 @@ html[data-light] #kcGate .g-lang .kc-langbtn{background:rgba(255,255,255,.72);co
       if (gateEl !== G) return;
       why = p2.why;
       show("code");
-      const phone = p2.kind === "phone", tg = p2.by === "telegram", big = `<b dir="ltr">${esc(p2.id)}</b>`, used = (c) => ({ email: p2.id, code: c });
+      const phone = p2.kind === "phone", tg = p2.by === "telegram", big2 = `<b dir="ltr">${esc(p2.id)}</b>`, used = (c) => ({ email: p2.id, code: c });
       box = kcCode(el("#gSix"), {
         id: "gCode",
         againId: "gAgain",
         icon: phone ? "phone" : "mail",
         title: tr(tg ? "Get your code in Telegram" : phone ? "Check your phone" : "Check your email"),
-        to: tg ? put("Telegram shows us that {1} is really yours.", big) : put("We sent a code to {1}.", big) + (phone ? "" : " " + esc(tr("Look in the spam folder too."))),
+        to: tg ? put("Telegram shows us that {1} is really yours.", big2) : put("We sent a code to {1}.", big2) + (phone ? "" : " " + esc(tr("Look in the spam folder too."))),
         open: p2.open,
         sms: p2.by === "sms",
         wait: tg ? 0 : Math.max(0, 60 - (Date.now() - p2.at) / 1e3),
@@ -820,12 +822,16 @@ html[data-light] #kcGate .g-lang .kc-langbtn{background:rgba(255,255,255,.72);co
     if (x) x.onclick = skipGate;
     const WORDS = ["Website", "Logo", "Image", "Code", "Video", "Files", "Chat"];
     let wn = 0;
-    const word = el(".g-word span");
-    word.textContent = tr(WORDS[0]);
+    const word = el(".g-word span"), write = (t) => {
+      word.textContent = t;
+      word.style.fontSize = "";
+      for (let z = 0.92; z > 0.6 && word.scrollWidth > word.clientWidth; z -= 0.08) word.style.fontSize = z + "em";
+    };
+    write(tr(WORDS[0]));
     const turn = setInterval(() => {
       if (document.hidden || G.dataset.step === "sheet" || calm()) return;
       const next = () => {
-        word.textContent = tr(WORDS[wn = (wn + 1) % WORDS.length]);
+        write(tr(WORDS[wn = (wn + 1) % WORDS.length]));
       };
       if (!word.animate) return next();
       word.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-8px)" }], { duration: 180, easing: "ease-in" }).onfinish = () => {
