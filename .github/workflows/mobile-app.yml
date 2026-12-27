@@ -83,14 +83,8 @@ jobs:
           npx expo prebuild --platform ios --no-install
           cd ios && pod install
           xcodebuild -workspace "$(ls -d *.xcworkspace)" -scheme "$(basename "$(ls -d *.xcworkspace)" .xcworkspace)" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES -quiet build
-      - name: Open the app
-        run: |
-          APP="$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app)"
-          ID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")][-1])')"
-          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
-          xcrun simctl install "$ID" "$APP"; xcrun simctl launch "$ID" app.kc.chat
-          sleep 40; mkdir -p "$RUNNER_TEMP/shots"; xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/shots/iphone.png"
-          xcrun simctl spawn "$ID" launchctl list | grep -q app.kc.chat && echo "PASS the iPhone app is still running after 40 seconds"
+      - name: Open the app as a new customer, with and without internet
+        run: bash mobile/test/iphone-smoke.sh "$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app)" "$RUNNER_TEMP/shots"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: iphone-screenshots, path: "${{ runner.temp }}/shots", if-no-files-found: ignore }
