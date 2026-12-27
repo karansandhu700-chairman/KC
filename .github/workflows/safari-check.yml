@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Playwright's own ready-made image: installing WebKit's system packages here once hung for 15 minutes
       - name: Get Safari's engine
         run: docker pull -q mcr.microsoft.com/playwright:v1.56.1-noble
@@ -39,7 +39,7 @@ jobs:
       matrix:
         what: [signin, light, tabs]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Get Safari's engine
         run: docker pull -q mcr.microsoft.com/playwright:v1.56.1-noble
       - name: ${{ matrix.what }} in Safari's engine
@@ -49,7 +49,7 @@ jobs:
           case "${{ matrix.what }}" in signin) CMD="VIEW=phone node .github/signin-check.cjs /shots";; light) CMD="SHOT=/shots node .github/light-check.cjs";; tabs) CMD="VIEW=phone node .github/tabs-look-check.cjs";; esac
           docker run --rm --ipc=host --network=host -v "$PWD:/kc:ro" -v "$PWD/shots:/shots" -e CMD="$CMD" -e BROWSER=webkit -e BASE=http://localhost:8765/ -e LIBGL_ALWAYS_SOFTWARE=1 -e NODE_PATH=/pw/node_modules -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
             mcr.microsoft.com/playwright:v1.56.1-noble bash -c 'mkdir -p /pw && cd /pw && npm init -y > /dev/null && npm install --no-audit --no-fund playwright@1.56.1 | tail -1 && cd /kc && node -v && eval "$CMD"'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: safari-${{ matrix.what }}
