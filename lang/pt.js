@@ -1097,7 +1097,7 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "Study":"Estudo",
 "new topic":"novo assunto",
 "Every day at ":"Todo dia às ",
-"Every ":"Toda ",
+"Every ":"Toda semana: ",
 " at ":"às ",
 "Once on ":"Uma vez em ",
 "Scheduled task finished: ":"Tarefa agendada concluída: ",

@@ -1080,7 +1080,7 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "new topic":"ਨਵਾਂ ਵਿਸ਼ਾ",
 "Every day at ":"ਹਰ ਰੋਜ਼ ",
 "Every ":"ਹਰ ",
-" at ":"ਵਜੇ ",
+" at ":", ",
 "Once on ":"ਇੱਕ ਵਾਰ ",
 "Scheduled task finished: ":"ਤੈਅ ਕੰਮ ਪੂਰਾ ਹੋਇਆ: ",
 "Scheduled task couldn't run: ":"ਤੈਅ ਕੰਮ ਨਹੀਂ ਚੱਲ ਸਕਿਆ: ",

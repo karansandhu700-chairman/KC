@@ -220,7 +220,10 @@
     "Pay {1} with Revolut": "Revolut로 {1} 결제",
     "New code in {1}": "{1} 후 새 코드 요청 가능",
     "Import chats": "채팅 가져오기",
-    "KC agent carries on by itself at {1}, while KC is open.": "KC가 열려 있으면 KC 에이전트가 {1}에 스스로 계속합니다."
+    "KC agent carries on by itself at {1}, while KC is open.": "KC가 열려 있으면 KC 에이전트가 {1}에 스스로 계속합니다.",
+    "of the job ad's key words are in your resume": "채용 공고의 핵심 단어가 이력서에 있습니다",
+    "questions this week": "개 질문, 이번 주",
+    "question this week": "개 질문, 이번 주"
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -384,7 +387,10 @@
     "Give KC agent a goal. It makes a plan, does the work, checks it and learns from it.": "به عامل KC یک هدف بدهید. برنامه می‌ریزد، کار را انجام می‌دهد، آن را بررسی می‌کند و از آن یاد می‌گیرد.",
     "New code in {1}": "کد جدید تا {1} دیگر",
     "KC agent carries on by itself at {1}, while KC is open.": "عامل KC ساعت {1} خودش ادامه می‌دهد، اگر KC باز باشد.",
-    "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "بیشتر هوش مصنوعی رایگان امروز مصرف شده است، پس سهم هر کس کمتر می‌شود. ساعت {1} دوباره بیشتر می‌شود. اعضای Pro ادامه می‌دهند و کلید رایگان خودتان هم کار می‌کند."
+    "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "بیشتر هوش مصنوعی رایگان امروز مصرف شده است، پس سهم هر کس کمتر می‌شود. ساعت {1} دوباره بیشتر می‌شود. اعضای Pro ادامه می‌دهند و کلید رایگان خودتان هم کار می‌کند.",
+    "of the job ad's key words are in your resume": "از کلمات کلیدی آگهی شغلی در رزومهٔ شما هست",
+    "questions this week": "پرسش در این هفته",
+    "question this week": "پرسش در این هفته"
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -539,7 +545,10 @@
     "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "Phần lớn AI miễn phí của hôm nay đã được dùng, nên mỗi người nhận được ít hơn. Sẽ có thêm lúc {1}. Gói Pro không bị giới hạn này, và khóa miễn phí của riêng bạn cũng vậy.",
     "New code in {1}": "Có thể xin mã mới sau {1}",
     "GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.": "GitHub không chia sẻ email nào bạn đã xác nhận ở đó. Hãy xác nhận một email tại GitHub, hoặc dùng email và mật khẩu ở đây.",
-    "We sent a code to {1}.": "Chúng tôi đã gửi mã đến {1}."
+    "We sent a code to {1}.": "Chúng tôi đã gửi mã đến {1}.",
+    "of the job ad's key words are in your resume": "từ khóa của tin tuyển dụng có trong CV của bạn",
+    "questions this week": "câu hỏi tuần này",
+    "question this week": "câu hỏi tuần này"
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -1001,7 +1010,10 @@
     "Turn on in chat": "Washa kwenye gumzo",
     "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Kiungo hiki kinaweza kuwa cha zamani, au herufi moja si sahihi. Mazungumzo yako ni salama: yamehifadhiwa ndani ya programu, si katika kiungo hiki.",
     "You've used today's {1} free messages. Pro has 300 a day.": "Umetumia ujumbe wote {1} wa bure wa leo. Pro ina ujumbe 300 kwa siku.",
-    "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Ujumbe wako, sauti yako na picha zako huenda kwenye seva ya KC na kwa huduma za AI ambapo umeweka ufunguo wako mwenyewe, kamwe si kwa huduma nyingine za bure. KC hutafuta kwenye mtandao tu unapobonyeza Tafuta. KC ikiwa na shughuli nyingi, utasubiri."
+    "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Ujumbe wako, sauti yako na picha zako huenda kwenye seva ya KC na kwa huduma za AI ambapo umeweka ufunguo wako mwenyewe, kamwe si kwa huduma nyingine za bure. KC hutafuta kwenye mtandao tu unapobonyeza Tafuta. KC ikiwa na shughuli nyingi, utasubiri.",
+    "of the job ad's key words are in your resume": "ya maneno muhimu ya tangazo la kazi yamo kwenye wasifu wako",
+    "questions this week": "maswali wiki hii",
+    "question this week": "swali wiki hii"
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -1140,7 +1152,10 @@
     "Tasks run while KC is open, or the next time you open it.": "Tumatakbo ang mga gawain habang bukas ang KC, o sa susunod na buksan mo ito.",
     "A full report takes a few minutes. Keep KC open while it works.": "Ilang minuto ang buong ulat. Panatilihing bukas ang KC habang gumagana ito.",
     "New code in {1}": "Bagong code pagkalipas ng {1}",
-    "KC agent carries on by itself at {1}, while KC is open.": "Kusang magpapatuloy ang KC agent sa oras na {1}, kung bukas ang KC."
+    "KC agent carries on by itself at {1}, while KC is open.": "Kusang magpapatuloy ang KC agent sa oras na {1}, kung bukas ang KC.",
+    "of the job ad's key words are in your resume": "ng mga pangunahing salita sa anunsyo ng trabaho ay nasa resume mo",
+    "questions this week": "tanong ngayong linggo",
+    "question this week": "tanong ngayong linggo"
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -1436,7 +1451,10 @@
     "KC 1 Mini (on this phone)": "KC 1 Mini (ഈ ഫോണിൽ)",
     "New code in {1}": "പുതിയ കോഡ് {1} കഴിഞ്ഞ്",
     "We sent a code to {1}.": "ഞങ്ങൾ {1} എന്നതിലേക്ക് ഒരു കോഡ് അയച്ചു.",
-    "KC agent carries on by itself at {1}, while KC is open.": "KC തുറന്നിട്ടുണ്ടെങ്കിൽ, KC ഏജന്റ് {1}-ന് സ്വയം തുടരും."
+    "KC agent carries on by itself at {1}, while KC is open.": "KC തുറന്നിട്ടുണ്ടെങ്കിൽ, KC ഏജന്റ് {1}-ന് സ്വയം തുടരും.",
+    "of the job ad's key words are in your resume": "ജോലി പരസ്യത്തിലെ പ്രധാന വാക്കുകൾ നിങ്ങളുടെ സിവിയിലുണ്ട്",
+    "questions this week": "ചോദ്യങ്ങൾ ഈ ആഴ്ച",
+    "question this week": "ചോദ്യം ഈ ആഴ്ച"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -1579,7 +1597,10 @@
     "Free key from Google AI Studio. Lets KC read photos and documents.": "Google AI Studio ની મફત કી. તેનાથી KC ફોટા અને દસ્તાવેજો વાંચી શકે છે.",
     "New code in {1}": "નવો કોડ {1} પછી",
     "KC agent carries on by itself at {1}, while KC is open.": "KC એજન્ટ {1} વાગ્યે જાતે આગળ વધશે, જો KC ખુલ્લું હોય.",
-    "Yes, sign out everywhere else": "હા, બીજાં બધાં ઉપકરણોમાંથી સાઇન આઉટ કરો"
+    "Yes, sign out everywhere else": "હા, બીજાં બધાં ઉપકરણોમાંથી સાઇન આઉટ કરો",
+    "of the job ad's key words are in your resume": "નોકરીની જાહેરાતના મુખ્ય શબ્દો તમારા રેઝ્યૂમેમાં છે",
+    "questions this week": "પ્રશ્નો આ અઠવાડિયે",
+    "question this week": "પ્રશ્ન આ અઠવાડિયે"
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -1718,7 +1739,11 @@
     "Missing": "Mancante",
     "App lock is off": "Blocco dell'app disattivato",
     "New code in {1}": "Nuovo codice tra {1}",
-    "KC agent carries on by itself at {1}, while KC is open.": "L'agente KC riprende da solo alle {1}, se KC è aperto."
+    "KC agent carries on by itself at {1}, while KC is open.": "L'agente KC riprende da solo alle {1}, se KC è aperto.",
+    "of the job ad's key words are in your resume": "delle parole chiave dell'annuncio sono nel tuo curriculum",
+    "questions this week": "domande questa settimana",
+    "question this week": "domanda questa settimana",
+    "Every ": "Ogni settimana: "
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -1891,7 +1916,11 @@
     "Signed out everywhere else.": "Wylogowano na wszystkich innych urządzeniach.",
     "New code in {1}": "Nowy kod za {1}",
     "We sent a code to {1}.": "Wysłaliśmy kod na {1}.",
-    "KC agent carries on by itself at {1}, while KC is open.": "Agent KC sam będzie kontynuować o {1}, jeśli KC będzie otwarte."
+    "KC agent carries on by itself at {1}, while KC is open.": "Agent KC sam będzie kontynuować o {1}, jeśli KC będzie otwarte.",
+    "of the job ad's key words are in your resume": "słów kluczowych z ogłoszenia jest w Twoim CV",
+    "questions this week": "pytań w tym tygodniu",
+    "question this week": "pytanie w tym tygodniu",
+    "Every ": "Co tydzień: "
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -2012,7 +2041,10 @@
     "No KC limit": "Geen KC-limiet",
     "Wrong code. 1 try left.": "Verkeerde code. Nog 1 poging.",
     "New code in {1}": "Nieuwe code over {1}",
-    "KC agent carries on by itself at {1}, while KC is open.": "De KC-agent gaat vanzelf verder om {1}, als KC dan open is."
+    "KC agent carries on by itself at {1}, while KC is open.": "De KC-agent gaat vanzelf verder om {1}, als KC dan open is.",
+    "of the job ad's key words are in your resume": "van de trefwoorden uit de vacature staat in uw cv",
+    "questions this week": "vragen deze week",
+    "question this week": "vraag deze week"
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -2169,7 +2201,10 @@
     "Everything in Pro is on. After the trial KC stays free, with daily limits.": "Pro లోని అన్నీ ఆన్‌లో ఉన్నాయి. ట్రయల్ తర్వాత కూడా KC రోజువారీ పరిమితులతో ఉచితంగానే ఉంటుంది.",
     "Today's KC 1 Max answers are used. KC 1 answers now.": "ఈరోజు KC 1 Max సమాధానాలు అయిపోయాయి. ఇప్పుడు KC 1 సమాధానం ఇస్తుంది.",
     "New code in {1}": "కొత్త కోడ్ {1} తర్వాత",
-    "KC agent carries on by itself at {1}, while KC is open.": "KC తెరిచి ఉంటే, KC ఏజెంట్ {1}కి తనంతట తానే కొనసాగుతుంది."
+    "KC agent carries on by itself at {1}, while KC is open.": "KC తెరిచి ఉంటే, KC ఏజెంట్ {1}కి తనంతట తానే కొనసాగుతుంది.",
+    "of the job ad's key words are in your resume": "ఉద్యోగ ప్రకటనలోని ముఖ్య పదాలు మీ రెజ్యూమెలో ఉన్నాయి",
+    "questions this week": "ప్రశ్నలు ఈ వారం",
+    "question this week": "ప్రశ్న ఈ వారం"
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -2510,7 +2545,10 @@
     "You've used today's {1} free messages. They start again tomorrow.": "A mai {1} ingyenes üzenetet felhasználta. Holnap újakat kap.",
     "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Az üzenetei, a hangja és a képei a KC szerverére és azokhoz az AI-szolgáltatásokhoz kerülnek, amelyekhez saját kulcsot adott meg, más ingyenes szolgáltatáshoz soha. A KC csak akkor keres a weben, ha a Keresés gombra koppint. Ha a KC foglalt, várnia kell.",
     "KC agent carries on by itself at {1}, while KC is open.": "A KC ügynök magától folytatja ekkor: {1}, ha a KC nyitva van.",
-    "This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.": "Ez a feladat háromszor megszakadt, mielőtt elkészült volna. A következő időpontban újra megpróbálja. Egy rövidebb cél segíthet."
+    "This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.": "Ez a feladat háromszor megszakadt, mielőtt elkészült volna. A következő időpontban újra megpróbálja. Egy rövidebb cél segíthet.",
+    "of the job ad's key words are in your resume": "az álláshirdetés kulcsszavaiból szerepel az önéletrajzában",
+    "questions this week": "kérdés ezen a héten",
+    "question this week": "kérdés ezen a héten"
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -2695,7 +2733,11 @@
     "KC's own cloud AI. No key needed. Works for everyone.": "Η τεχνητή νοημοσύνη του KC στο cloud. Δεν χρειάζεται κλειδί. Λειτουργεί για όλους.",
     "Learned for next time": "Τι έμαθε ο βοηθός για την επόμενη φορά",
     "From a mistake it fixed": "Από ένα λάθος που διόρθωσε ο βοηθός",
-    "Today's free messages are used up. More at {1}.": "Τα δωρεάν μηνύματα της ημέρας τελείωσαν. Νέα στις {1}."
+    "Today's free messages are used up. More at {1}.": "Τα δωρεάν μηνύματα της ημέρας τελείωσαν. Νέα στις {1}.",
+    "of the job ad's key words are in your resume": "των λέξεων-κλειδιών της αγγελίας υπάρχουν στο βιογραφικό σας",
+    "questions this week": "ερωτήσεις αυτή την εβδομάδα",
+    "question this week": "ερώτηση αυτή την εβδομάδα",
+    "Every ": "Κάθε εβδομάδα: "
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -2811,7 +2853,10 @@
     "No KC limit": "Ingen KC-gräns",
     "Wrong code. 1 try left.": "Fel kod. 1 försök kvar.",
     "New code in {1}": "Ny kod om {1}",
-    "KC agent carries on by itself at {1}, while KC is open.": "KC-agenten fortsätter av sig själv kl. {1}, om KC är öppet."
+    "KC agent carries on by itself at {1}, while KC is open.": "KC-agenten fortsätter av sig själv kl. {1}, om KC är öppet.",
+    "of the job ad's key words are in your resume": "av jobbannonsens nyckelord finns i ditt CV",
+    "questions this week": "frågor den här veckan",
+    "question this week": "fråga den här veckan"
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -2921,7 +2966,10 @@
     "Wrong code. 1 try left.": "Forkert kode. 1 forsøg tilbage.",
     "Summarise this in 3 bullet points": "Opsummér dette i 3 punkter",
     "New code in {1}": "Ny kode om {1}",
-    "KC agent carries on by itself at {1}, while KC is open.": "KC-agenten fortsætter af sig selv kl. {1}, hvis KC er åben."
+    "KC agent carries on by itself at {1}, while KC is open.": "KC-agenten fortsætter af sig selv kl. {1}, hvis KC er åben.",
+    "of the job ad's key words are in your resume": "af jobopslagets nøgleord står i dit CV",
+    "questions this week": "spørgsmål i denne uge",
+    "question this week": "spørgsmål i denne uge"
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -3053,7 +3101,11 @@
     "You've made today's {1} free images. They start again tomorrow.": "Вашите {1} безплатни изображения за днес са използвани. Утре можете да направите нови.",
     "New code in {1}": "Нов код след {1}",
     "We sent a code to {1}.": "Изпратихме код на {1}.",
-    "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "Повечето от днешния безплатен ИИ е изразходван, затова всеки получава по-малко. Още в {1}. Pro няма това ограничение, а вашият безплатен ключ продължава да работи."
+    "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "Повечето от днешния безплатен ИИ е изразходван, затова всеки получава по-малко. Още в {1}. Pro няма това ограничение, а вашият безплатен ключ продължава да работи.",
+    "of the job ad's key words are in your resume": "от ключовите думи в обявата са в автобиографията ви",
+    "questions this week": "въпроса тази седмица",
+    "question this week": "въпрос тази седмица",
+    "Every ": "Всяка седмица: "
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -3235,7 +3287,11 @@
     "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Link je možda zastareo ili je jedno slovo pogrešno. Vaši razgovori su bezbedni: nalaze se u aplikaciji, a ne u ovom linku.",
     "New code in {1}": "Novi kod za {1}",
     "We sent a code to {1}.": "Poslali smo kod na {1}.",
-    "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "Većina današnje besplatne veštačke inteligencije je potrošena, pa svako dobija manje. Više u {1}. Pro nema to ograničenje, a radi i vaš besplatni ključ."
+    "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "Većina današnje besplatne veštačke inteligencije je potrošena, pa svako dobija manje. Više u {1}. Pro nema to ograničenje, a radi i vaš besplatni ključ.",
+    "of the job ad's key words are in your resume": "ključnih reči iz oglasa je u vašem CV-ju",
+    "questions this week": "pitanja ove nedelje",
+    "question this week": "pitanje ove nedelje",
+    "Every ": "Svake nedelje: "
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -3399,7 +3455,11 @@
     "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Poveznica je možda zastarjela ili je jedno slovo pogrešno. Vaši razgovori su sigurni: nalaze se u aplikaciji, a ne u ovoj poveznici.",
     "We sent a code to {1}.": "Poslali smo kod na {1}.",
     "KC agent carries on by itself at {1}, while KC is open.": "KC agent nastavlja sam u {1}, ako je KC tada otvoren.",
-    "At least 6 characters. Only you can open KC on this device with it.": "Najmanje 6 znakova. Samo vi njome možete otvoriti KC na ovom uređaju."
+    "At least 6 characters. Only you can open KC on this device with it.": "Najmanje 6 znakova. Samo vi njome možete otvoriti KC na ovom uređaju.",
+    "of the job ad's key words are in your resume": "ključnih riječi iz oglasa nalazi se u vašem životopisu",
+    "questions this week": "pitanja ovaj tjedan",
+    "question this week": "pitanje ovaj tjedan",
+    "Every ": "Svaki tjedan: "
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -3624,7 +3684,11 @@
     "Check your phone": "Pārbaudiet savu telefonu",
     "No 6-digit code copied yet.": "6 ciparu kods vēl nav nokopēts.",
     "New code in {1}": "Jauns kods pēc {1}",
-    "Today's free messages are used up. More at {1}.": "Šodienas bezmaksas ziņas ir izlietotas. Jaunas būs plkst. {1}."
+    "Today's free messages are used up. More at {1}.": "Šodienas bezmaksas ziņas ir izlietotas. Jaunas būs plkst. {1}.",
+    "of the job ad's key words are in your resume": "sludinājuma atslēgvārdu ir jūsu CV",
+    "questions this week": "jautājumi šonedēļ",
+    "question this week": "jautājums šonedēļ",
+    "Every ": "Katru nedēļu: "
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -3784,7 +3848,10 @@
     "Check your email": "Mireu el vostre correu",
     "Check your phone": "Mireu el vostre telèfon",
     "New code in {1}": "Codi nou en {1}",
-    "Today's free messages are used up. More at {1}.": "Els missatges gratuïts d'avui s'han acabat. N'hi haurà més a les {1}."
+    "Today's free messages are used up. More at {1}.": "Els missatges gratuïts d'avui s'han acabat. N'hi haurà més a les {1}.",
+    "of the job ad's key words are in your resume": "de les paraules clau de l'anunci són al vostre currículum",
+    "questions this week": "preguntes aquesta setmana",
+    "question this week": "pregunta aquesta setmana"
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -4038,7 +4105,10 @@
     "No KC limit": "Geen KC-limiet nie",
     "Wrong code. 1 try left.": "Verkeerde kode. Nog 1 poging oor.",
     "KC agent carries on by itself at {1}, while KC is open.": "Die KC-agent gaan self voort om {1}, as KC dan oop is.",
-    "New code in {1}": "Nuwe kode oor {1}"
+    "New code in {1}": "Nuwe kode oor {1}",
+    "of the job ad's key words are in your resume": "van die advertensie se sleutelwoorde is in jou CV",
+    "questions this week": "vrae hierdie week",
+    "question this week": "vraag hierdie week"
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -4361,7 +4431,10 @@
     "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "तीन आकार: Light, Coder आणि Max. काही iPhone साठी Max खूप मोठे असू शकते.",
     "You're offline. Voice needs the internet.": "तुम्ही ऑफलाइन आहात. आवाजासाठी इंटरनेट लागते.",
     "No page yet. Ask Code to build one.": "अजून पेज नाही. कोडला एक बनवायला सांगा.",
-    "We sent a code to {1}.": "आम्ही {1} वर कोड पाठवला आहे."
+    "We sent a code to {1}.": "आम्ही {1} वर कोड पाठवला आहे.",
+    "of the job ad's key words are in your resume": "नोकरीच्या जाहिरातीतील महत्त्वाचे शब्द तुमच्या सीव्हीमध्ये आहेत",
+    "questions this week": "प्रश्न या आठवड्यात",
+    "question this week": "प्रश्न या आठवड्यात"
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -4548,7 +4621,10 @@
     "Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.": "תוכנית Pro כוללת מודל מוביל על חשבון KC, עד {1} תשובות ביום. לאחר מכן המודלים החינמיים ממשיכים לענות.",
     "New code in {1}": "קוד חדש בעוד {1}",
     "We sent a code to {1}.": "שלחנו קוד אל {1}.",
-    "Yes, sign out everywhere else": "כן, להתנתק מכל המכשירים האחרים"
+    "Yes, sign out everywhere else": "כן, להתנתק מכל המכשירים האחרים",
+    "of the job ad's key words are in your resume": "ממילות המפתח במודעת הדרושים מופיעות בקורות החיים שלכם",
+    "questions this week": "שאלות השבוע",
+    "question this week": "שאלה השבוע"
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -4767,7 +4843,11 @@
     "That was cancelled, or KC isn't linked to this phone's lock yet. Sign in once another way, then add it in the menu, Account.": "To je bilo preklicano ali pa KC še ni povezan z zaklepom tega telefona. Enkrat se prijavite drugače, nato to dodajte v meniju, Račun.",
     "New code in {1}": "Nova koda čez {1}",
     "We sent a code to {1}.": "Poslali smo kodo na {1}.",
-    "Yes, sign out everywhere else": "Da, odjavi me z vseh drugih naprav"
+    "Yes, sign out everywhere else": "Da, odjavi me z vseh drugih naprav",
+    "of the job ad's key words are in your resume": "ključnih besed iz oglasa je v vašem življenjepisu",
+    "questions this week": "vprašanj ta teden",
+    "question this week": "vprašanje ta teden",
+    "Every ": "Vsak teden: "
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -4944,7 +5024,10 @@
     "Searching the list sends nothing anywhere, and nothing is run on your device.": "Loendist otsimine ei saada midagi kuhugi ja teie seadmes ei käivitata midagi.",
     "{1} is still checking your payment. Pro turns on by itself when it is done.": "{1} kontrollib teie makset veel. Pro lülitub sisse ise, kui kontroll on lõppenud.",
     "New code in {1}": "Uus kood {1} pärast",
-    "We sent a code to {1}.": "Saatsime koodi: {1}."
+    "We sent a code to {1}.": "Saatsime koodi: {1}.",
+    "of the job ad's key words are in your resume": "töökuulutuse märksõnadest on teie CV-s",
+    "questions this week": "küsimust sel nädalal",
+    "question this week": "küsimus sel nädalal"
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -5157,7 +5240,10 @@
     "Couldn't reach it. The server may not allow apps in a browser (CORS); turn on 'Use my relay'.": "เชื่อมต่อไม่ได้ เซิร์ฟเวอร์อาจไม่อนุญาตแอปในเบราว์เซอร์ (CORS) ลองเปิด \"ใช้เซิร์ฟเวอร์ตัวกลางของฉัน\"",
     "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "ลิงก์นี้อาจเก่าแล้ว หรืออาจมีตัวอักษรผิดหนึ่งตัว แชทของคุณปลอดภัย เพราะเก็บไว้ในแอป ไม่ได้อยู่ในลิงก์นี้",
     "New code in {1}": "ขอรหัสใหม่ได้ในอีก {1}",
-    "Too many tries. Wait {1}s.": "ลองหลายครั้งเกินไป รอ {1} วินาที"
+    "Too many tries. Wait {1}s.": "ลองหลายครั้งเกินไป รอ {1} วินาที",
+    "of the job ad's key words are in your resume": "ของคำสำคัญในประกาศงานมีอยู่ในเรซูเม่ของคุณ",
+    "questions this week": "คำถามในสัปดาห์นี้",
+    "question this week": "คำถามในสัปดาห์นี้"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -5319,7 +5405,10 @@
     "Make a PDF quote for: ": "Buat sebut harga PDF untuk: ",
     "Now make your own": "Sekarang buat yang anda sendiri",
     "New code in {1}": "Kod baharu dalam {1}",
-    "Today's free messages are used up. More at {1}.": "Mesej percuma hari ini telah habis. Ada lagi pada {1}."
+    "Today's free messages are used up. More at {1}.": "Mesej percuma hari ini telah habis. Ada lagi pada {1}.",
+    "of the job ad's key words are in your resume": "kata kunci iklan kerja ada dalam resume anda",
+    "questions this week": "soalan minggu ini",
+    "question this week": "soalan minggu ini"
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -5448,7 +5537,11 @@
     "No KC limit": "Fără limită KC",
     "Wrong code. 1 try left.": "Cod greșit. A mai rămas 1 încercare.",
     "You've used today's {1} free messages. Pro has 300 a day.": "Ați folosit cele {1} mesaje gratuite de astăzi. Planul Pro are 300 pe zi.",
-    "New code in {1}": "Cod nou în {1}"
+    "New code in {1}": "Cod nou în {1}",
+    "of the job ad's key words are in your resume": "din cuvintele cheie ale anunțului sunt în CV-ul dvs.",
+    "questions this week": "întrebări săptămâna aceasta",
+    "question this week": "întrebare săptămâna aceasta",
+    "Every ": "În fiecare săptămână: "
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -5594,7 +5687,11 @@
     "The 14 days for this payment ended on {1}.": "14 днів для цього платежу закінчилися {1}.",
     "New code in {1}": "Новий код через {1}",
     "We sent a code to {1}.": "Ми надіслали код на {1}.",
-    "Yes, sign out everywhere else": "Так, вийти на всіх інших пристроях"
+    "Yes, sign out everywhere else": "Так, вийти на всіх інших пристроях",
+    "of the job ad's key words are in your resume": "ключових слів з вакансії є у вашому резюме",
+    "questions this week": "запитань цього тижня",
+    "question this week": "запитання цього тижня",
+    "Every ": "Щотижня: "
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -5775,7 +5872,11 @@
     "We sent a code to {1}.": "Poslali jsme kód na {1}.",
     "KC agent carries on by itself at {1}, while KC is open.": "Agent KC bude v {1} sám pokračovat, pokud bude KC otevřené.",
     "At least 6 characters. Only you can open KC on this device with it.": "Alespoň 6 znaků. Jen vy s ním můžete otevřít KC na tomto zařízení.",
-    "Today's free messages are used up. More at {1}.": "Dnešní bezplatné zprávy jsou vyčerpány. Další budou v {1}."
+    "Today's free messages are used up. More at {1}.": "Dnešní bezplatné zprávy jsou vyčerpány. Další budou v {1}.",
+    "of the job ad's key words are in your resume": "klíčových slov z inzerátu je ve vašem životopise",
+    "questions this week": "otázek tento týden",
+    "question this week": "otázka tento týden",
+    "Every ": "Každý týden: "
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -5956,7 +6057,11 @@
     "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Odkaz môže byť starý alebo je v ňom jedno písmeno nesprávne. Vaše chaty sú v bezpečí: sú uložené v aplikácii, nie v tomto odkaze.",
     "New code in {1}": "Nový kód o {1}",
     "We sent a code to {1}.": "Poslali sme kód na {1}.",
-    "Today's free messages are used up. More at {1}.": "Dnešné bezplatné správy sú vyčerpané. Ďalšie budú o {1}."
+    "Today's free messages are used up. More at {1}.": "Dnešné bezplatné správy sú vyčerpané. Ďalšie budú o {1}.",
+    "of the job ad's key words are in your resume": "kľúčových slov z inzerátu je vo vašom životopise",
+    "questions this week": "otázok tento týždeň",
+    "question this week": "otázka tento týždeň",
+    "Every ": "Každý týždeň: "
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -6140,7 +6245,10 @@
     "You've used today's {1} free messages. They start again tomorrow.": "Päivän {1} ilmaista viestiä on käytetty. Huomenna saat uudet.",
     "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Viestisi, äänesi ja kuvasi menevät KC:n palvelimelle ja tekoälypalveluihin, joihin olet lisännyt oman avaimesi, eivät koskaan muihin ilmaisiin palveluihin. KC hakee verkosta vain, kun painat Hae. Kun KC on ruuhkainen, joudut odottamaan.",
     "New code in {1}": "Uusi koodi {1} kuluttua",
-    "We sent a code to {1}.": "Lähetimme koodin: {1}."
+    "We sent a code to {1}.": "Lähetimme koodin: {1}.",
+    "of the job ad's key words are in your resume": "työpaikkailmoituksen avainsanoista on ansioluettelossasi",
+    "questions this week": "kysymystä tällä viikolla",
+    "question this week": "kysymys tällä viikolla"
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -6256,7 +6364,10 @@
     "No KC limit": "Ingen KC-grense",
     "Wrong code. 1 try left.": "Feil kode. 1 forsøk igjen.",
     "New code in {1}": "Ny kode om {1}",
-    "KC agent carries on by itself at {1}, while KC is open.": "KC-agenten fortsetter av seg selv kl. {1}, hvis KC er åpen."
+    "KC agent carries on by itself at {1}, while KC is open.": "KC-agenten fortsetter av seg selv kl. {1}, hvis KC er åpen.",
+    "of the job ad's key words are in your resume": "av nøkkelordene i stillingsannonsen står i CV-en din",
+    "questions this week": "spørsmål denne uken",
+    "question this week": "spørsmål denne uken"
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -6460,7 +6571,11 @@
     "New code in {1}": "Naujas kodas po {1}",
     "We sent a code to {1}.": "Išsiuntėme kodą į {1}.",
     "Today's free messages are used up. More at {1}.": "Šiandienos nemokamos žinutės išnaudotos. Daugiau bus {1}.",
-    "Yes, sign out everywhere else": "Taip, atjunkite mane visuose kituose įrenginiuose"
+    "Yes, sign out everywhere else": "Taip, atjunkite mane visuose kituose įrenginiuose",
+    "of the job ad's key words are in your resume": "skelbimo raktinių žodžių yra jūsų gyvenimo aprašyme",
+    "questions this week": "klausimai šią savaitę",
+    "question this week": "klausimas šią savaitę",
+    "Every ": "Kas savaitę: "
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -6637,7 +6752,10 @@
     "New code in {1}": "புதிய குறியீடு {1} கழித்து",
     "We sent a code to {1}.": "{1}-க்கு ஒரு குறியீட்டை அனுப்பியுள்ளோம்.",
     "KC agent carries on by itself at {1}, while KC is open.": "KC திறந்திருந்தால், KC முகவர் {1} மணிக்குத் தானாகவே தொடரும்.",
-    "Yes, sign out everywhere else": "ஆம், மற்ற எல்லா சாதனங்களிலிருந்தும் வெளியேறு"
+    "Yes, sign out everywhere else": "ஆம், மற்ற எல்லா சாதனங்களிலிருந்தும் வெளியேறு",
+    "of the job ad's key words are in your resume": "வேலை விளம்பரத்தின் முக்கிய சொற்கள் உங்கள் சுயவிவரத்தில் உள்ளன",
+    "questions this week": "கேள்விகள் இந்த வாரம்",
+    "question this week": "கேள்வி இந்த வாரம்"
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -6881,7 +6999,10 @@
     "KC 1 Mini (on this phone)": "KC 1 Mini (ಈ ಫೋನ್‌ನಲ್ಲಿ)",
     "New code in {1}": "ಹೊಸ ಕೋಡ್ {1} ನಂತರ",
     "We sent a code to {1}.": "ನಾವು {1} ಗೆ ಕೋಡ್ ಕಳುಹಿಸಿದ್ದೇವೆ.",
-    "KC agent carries on by itself at {1}, while KC is open.": "KC ತೆರೆದಿದ್ದರೆ, KC ಏಜೆಂಟ್ {1} ಕ್ಕೆ ತಾನಾಗಿಯೇ ಮುಂದುವರಿಯುತ್ತದೆ."
+    "KC agent carries on by itself at {1}, while KC is open.": "KC ತೆರೆದಿದ್ದರೆ, KC ಏಜೆಂಟ್ {1} ಕ್ಕೆ ತಾನಾಗಿಯೇ ಮುಂದುವರಿಯುತ್ತದೆ.",
+    "of the job ad's key words are in your resume": "ಉದ್ಯೋಗ ಜಾಹೀರಾತಿನ ಪ್ರಮುಖ ಪದಗಳು ನಿಮ್ಮ ರೆಸ್ಯೂಮ್‌ನಲ್ಲಿವೆ",
+    "questions this week": "ಪ್ರಶ್ನೆಗಳು ಈ ವಾರ",
+    "question this week": "ಪ್ರಶ್ನೆ ಈ ವಾರ"
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -7235,7 +7356,11 @@
     "Dark mode": "अँध्यारो मोड",
     "Pro ends on {1}.": "Pro {1} मा सकिन्छ।",
     "Pro until {1}.": "{1} सम्म Pro।",
-    "I run a bakery": "म बेकरी चलाउँछु"
+    "I run a bakery": "म बेकरी चलाउँछु",
+    "of the job ad's key words are in your resume": "जागिर विज्ञापनका मुख्य शब्द तपाईंको सीभीमा छन्",
+    "Today's KC 1 Max answers are used. KC 1 answers now.": "आजका KC 1 Max जवाफ सकिए। अब KC 1 ले जवाफ दिन्छ।",
+    "questions this week": "प्रश्न यो हप्ता",
+    "question this week": "प्रश्न यो हप्ता"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -8321,7 +8446,10 @@
     "Wrong code. 1 try left.": "Kod i gabuar. Ju mbetet 1 provë.",
     "KC agent carries on by itself at {1}, while KC is open.": "Agjenti i KC vazhdon vetë në {1}, nëse KC është i hapur atëherë.",
     "New code in {1}": "Kod i ri pas {1}",
-    "We sent a code to {1}.": "Dërguam një kod te {1}."
+    "We sent a code to {1}.": "Dërguam një kod te {1}.",
+    "of the job ad's key words are in your resume": "e fjalëve kyçe të njoftimit janë në CV-në tuaj",
+    "questions this week": "pyetje këtë javë",
+    "question this week": "pyetje këtë javë"
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -8498,7 +8626,11 @@
     "KC agent carries on by itself at {1}, while KC is open.": "Агентот на KC продолжува сам во {1}, ако KC тогаш е отворен.",
     "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Врската можеби е стара, или една буква е погрешна. Вашите разговори се безбедни: тие се чуваат во апликацијата, а не во оваа врска.",
     "New code in {1}": "Нов код за {1}",
-    "We sent a code to {1}.": "Испративме код на {1}."
+    "We sent a code to {1}.": "Испративме код на {1}.",
+    "of the job ad's key words are in your resume": "од клучните зборови во огласот се во вашето CV",
+    "questions this week": "прашања оваа недела",
+    "question this week": "прашање оваа недела",
+    "Every ": "Секоја седмица: "
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -8733,7 +8865,11 @@
     "New code in {1}": "Novi kod za {1}",
     "Allow KC to run {1}?": "Dopustiti da KC pokrene {1}?",
     "I run a bakery": "Vodim pekaru",
-    "We sent a code to {1}.": "Poslali smo kod na {1}."
+    "We sent a code to {1}.": "Poslali smo kod na {1}.",
+    "of the job ad's key words are in your resume": "ključnih riječi iz oglasa je u vašem životopisu",
+    "questions this week": "pitanja ove sedmice",
+    "question this week": "pitanje ove sedmice",
+    "Every ": "Svake sedmice: "
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -8930,7 +9066,11 @@
     "No KC limit": "Без абмежаванняў KC",
     "Wrong code. 1 try left.": "Няправільны код. Засталася 1 спроба.",
     "KC agent carries on by itself at {1}, while KC is open.": "Агент KC сам працягне ў {1}, калі KC тады будзе адкрыты.",
-    "We sent a code to {1}.": "Мы адправілі код на {1}."
+    "We sent a code to {1}.": "Мы адправілі код на {1}.",
+    "of the job ad's key words are in your resume": "ключавых слоў з вакансіі ёсць у вашым рэзюмэ",
+    "questions this week": "пытанняў на гэтым тыдні",
+    "question this week": "пытанне на гэтым тыдні",
+    "Every ": "Штотыдзень: "
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -9093,6 +9233,9 @@
     "No KC limit": "Sen límite de KC",
     "Wrong code. 1 try left.": "Código incorrecto. Queda 1 intento.",
     "KC agent carries on by itself at {1}, while KC is open.": "O axente de KC continúa só ás {1}, se KC está aberto nese momento.",
-    "New code in {1}": "Novo código en {1}"
+    "New code in {1}": "Novo código en {1}",
+    "of the job ad's key words are in your resume": "das palabras clave da oferta están no seu currículo",
+    "questions this week": "preguntas esta semana",
+    "question this week": "pregunta esta semana"
   }
 }

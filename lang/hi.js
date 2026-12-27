@@ -1143,7 +1143,7 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "new topic":"नया विषय",
 "Every day at ":"हर दिन ",
 "Every ":"हर ",
-" at ":"बजे ",
+" at ":", ",
 "Once on ":"एक बार ",
 "Scheduled task finished: ":"तय काम पूरा हुआ: ",
 "Scheduled task couldn't run: ":"तय काम नहीं चल सका: ",

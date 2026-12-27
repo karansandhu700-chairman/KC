@@ -1097,7 +1097,7 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Study":"Учёба",
 "new topic":"новая тема",
 "Every day at ":"Каждый день в ",
-"Every ":"Каждый ",
+"Every ":"Каждую неделю: ",
 " at ":"в ",
 "Once on ":"Один раз ",
 "Scheduled task finished: ":"Задача по расписанию выполнена: ",

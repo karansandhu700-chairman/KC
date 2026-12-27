@@ -1098,7 +1098,7 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "new topic":"نیا موضوع",
 "Every day at ":"ہر روز ",
 "Every ":"ہر ",
-" at ":"بجے ",
+" at ":"، ",
 "Once on ":"ایک بار ",
 "Scheduled task finished: ":"طے شدہ کام مکمل ہوا: ",
 "Scheduled task couldn't run: ":"طے شدہ کام نہیں چل سکا: ",
