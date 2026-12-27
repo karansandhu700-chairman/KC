@@ -235,7 +235,7 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Add":"إضافة",
 "Applied":"تم التقديم",
 "Interview":"مقابلة",
-"Offer":"عرض",
+"Offer":"عرض عمل",
 "Rejected":"مرفوض",
 "Done. Check every detail before you send it.":"تم. راجع كل التفاصيل قبل الإرسال.",
 "Enter your KC password":"أدخل كلمة مرور KC",
@@ -1875,6 +1875,7 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Type the phone number with its country, like +36 20 123 4567.":"اكتب رقم الهاتف مع رمز البلد، مثل +36 20 123 4567.",
 "Wrong email or password.":"البريد أو كلمة المرور غير صحيحة.",
 "Wrong phone number or password.":"رقم الهاتف أو كلمة المرور غير صحيحة.",
-"You already sign in with a phone number.":"أنت تسجّل الدخول برقم هاتف بالفعل."
+"You already sign in with a phone number.":"أنت تسجّل الدخول برقم هاتف بالفعل.",
+"Certifications":"الشهادات"
 };
 if(window.kcI18n)kcI18n.ready("ar");

@@ -233,10 +233,10 @@ window.kcLang=window.kcLang||{};kcLang.es={
 "Company":"Empresa",
 "Role":"Puesto",
 "Add":"Añadir",
-"Applied":"Enviada",
+"Applied":"Solicitado",
 "Interview":"Entrevista",
 "Offer":"Oferta",
-"Rejected":"Rechazada",
+"Rejected":"Rechazado",
 "Done. Check every detail before you send it.":"Listo. Revisa cada dato antes de enviarlo.",
 "Enter your KC password":"Escribe tu contraseña de KC",
 "Welcome to KC":"Bienvenido a KC",
@@ -1875,6 +1875,7 @@ window.kcLang=window.kcLang||{};kcLang.es={
 "Type the phone number with its country, like +36 20 123 4567.":"Escribe el número con el prefijo del país, por ejemplo +36 20 123 4567.",
 "Wrong email or password.":"Correo o contraseña incorrectos.",
 "Wrong phone number or password.":"Teléfono o contraseña incorrectos.",
-"You already sign in with a phone number.":"Ya entras con un número de teléfono."
+"You already sign in with a phone number.":"Ya entras con un número de teléfono.",
+"Certifications":"Certificaciones"
 };
 if(window.kcI18n)kcI18n.ready("es");

@@ -5,12 +5,15 @@ const root = path.join(__dirname, ".."), URL0 = process.env.KC_URL || "http://12
 const ok = (c, name, more) => { if (!c) bad++; console.log((c ? "PASS " : "FAIL ") + name + (c || more === undefined ? "" : "  " + JSON.stringify(more).slice(0, 600))); };
 const src = fs.readFileSync(path.join(root, "i18n.js"), "utf8"), codes = [...src.slice(src.indexOf("const LANGS={"), src.indexOf("const OWN=")).matchAll(/([a-z]{2,3}):"/g)].map(m => m[1]);
 const words = l => { const w = {}; new Function("window", fs.readFileSync(path.join(root, "lang", l + ".js"), "utf8").replace("window.kcLang=window.kcLang||{};", "var kcLang=window.kcLang={};"))(w); return w.kcLang[l]; };
+/* the headings printed on a finished CV and the steps of a job application: they end up in people's own work */
+const cvSrc = fs.readFileSync(path.join(root, "resume.js"), "utf8"), cvWords = [...new Set([...cvSrc.matchAll(/\bhd\("([^"]+)"\)/g)].map(m => m[1]).concat(JSON.parse(cvSrc.match(/const STATUSES=(\[[^\]]+\])/)[1]), "More"))];
 const list = (s, re) => (s.match(re) || []).sort().join("|");
 (async () => {
   const files = codes.filter(l => l !== "en"), wrong = [], de = words("de"); let least = 1e9, few = "";
   for (const l of files) { let d; try { d = words(l); } catch (e) { wrong.push(l + ": " + e.message); continue; } const n = Object.keys(d).length; if (n < least) { least = n; few = l; }
     for (const k in d) { const v = d[k]; if (typeof v !== "string" || !v.trim()) wrong.push(l + " empty: " + k); else if (list(k, /\{\d\}/g) !== list(v, /\{\d\}/g)) wrong.push(l + " value lost: " + k); else if (list(k, /<\/?[a-z][^>]*>/gi) !== list(v, /<\/?[a-z][^>]*>/gi)) wrong.push(l + " tag lost: " + k); else if (/<script/i.test(v)) wrong.push(l + " script: " + k); }
-    for (const k of ["New chat", "Settings", "Send", "Stop", "Delete", "Cancel", "Choose your language", "Is this a scam?"]) if (!d[k]) wrong.push(l + " has no " + k); }
+    for (const k of ["New chat", "Settings", "Send", "Stop", "Delete", "Cancel", "Choose your language", "Is this a scam?"]) if (!d[k]) wrong.push(l + " has no " + k);
+    if (n > 1200) for (const k of cvWords) if (!d[k]) wrong.push(l + " CV word missing: " + k); }
   ok(codes.length >= 70 && !wrong.length, codes.length + " languages: every file is sound and has the main words", wrong.slice(0, 12)); console.log("     fewest words: " + few + " " + least + " of " + Object.keys(de).length);
   const b = await chromium.launch(); const errs = [];
   const open = async (locale, view, q) => { const c = await b.newContext({ locale, viewport: view || { width: 390, height: 844 }, serviceWorkers: "block" }), p = await c.newPage(); p.on("pageerror", e => { if (!/sandbox/i.test(e.message)) errs.push(locale + ": " + e.message); }); await p.addInitScript(() => localStorage.setItem("kc_cookies", "1")); await p.goto(URL0 + (q || "")); await p.waitForSelector("#kcGate #gHero"); if (await p.locator("#gLift").count()) { await p.click("#gLift", { position: { x: 60, y: 60 }, timeout: 4000 }).catch(async e => { if (await p.locator("#gLift").count()) throw e; }); /* it opens by itself after 3 seconds: a slow machine may come too late to press it */ await p.waitForTimeout(1300); } return { c, p }; };

@@ -1821,6 +1821,12 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Type the phone number with its country, like +36 20 123 4567.":"输入带国家代码的手机号，例如 +36 20 123 4567。",
 "Wrong email or password.":"邮箱或密码错误。",
 "Wrong phone number or password.":"手机号或密码错误。",
-"You already sign in with a phone number.":"你已经在用手机号登录了。"
+"You already sign in with a phone number.":"你已经在用手机号登录了。",
+"Certifications":"证书",
+"Languages":"语言",
+"Applied":"已申请",
+"Interview":"面试",
+"Offer":"录用通知",
+"Rejected":"未录用"
 };
 if(window.kcI18n)kcI18n.ready("zh");

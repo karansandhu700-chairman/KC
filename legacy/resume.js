@@ -209,7 +209,7 @@
       para(R.langs.split(/\s*[,\n]\s*/).filter(Boolean).join("  \xB7  "), M, sz);
     }
     if (R.extra) {
-      heading(R.extraH || "More");
+      heading(extraHead(R));
       for (const b of lines(R.extra)) {
         const ls = wrap(b, sz, false, W - 12);
         ls.forEach((ln, i) => {
@@ -224,6 +224,10 @@
     return pages;
   }
   const hd = (s) => tr(s);
+  function extraHead(R) {
+    const h = (R.extraH || "").trim();
+    return !h || h === "Certifications" ? hd(h || "More") : h;
+  }
   const WA = { "\u2018": "'", "\u2019": "'", "\u201C": '"', "\u201D": '"', "\u2013": "\x96", "\u2014": "\x97", "\u2026": "...", "\u2022": "\x95" };
   const wa = (s) => [...String(s)].map((c) => WA[c] !== void 0 ? WA[c] : c.codePointAt(0) <= 255 ? c : "?").join("");
   const pdfStr = (s) => "(" + wa(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)") + ")";
@@ -365,7 +369,7 @@ ${xref}
     if (R.skills) out.push("", "## " + hd("Skills"), R.skills.split(/\s*[,\n]\s*/).filter(Boolean).join(", "));
     if (R.langs) out.push("", "## " + hd("Languages"), R.langs.split(/\s*[,\n]\s*/).filter(Boolean).join(", "));
     if (R.extra) {
-      out.push("", "## " + (R.extraH || "More"));
+      out.push("", "## " + extraHead(R));
       lines(R.extra).forEach((b) => out.push("- " + b));
     }
     return out.join("\n");
@@ -530,7 +534,7 @@ textarea.rs-f{min-height:70px;resize:vertical}
     <button class="rs-chip" data-act="del" data-list="edu" data-i="${i}">${tr("Remove")}</button></div>`).join("")}
     <div class="rs-row"><button class="btn ghost" data-act="add" data-list="edu">+ ${tr("Add education")}</button></div></div>
   <div class="rs-card"><h4>${tr("Skills")}</h4>${F("skills", "Skills, separated by commas", { area: 1 })}${F("langs", "Languages, e.g. English (fluent), Hindi (native)")}</div>
-  <div class="rs-card"><h4>${tr("More (optional)")}</h4>${F("extraH", "Heading, e.g. Certifications")}${F("extra", "One per line", { area: 1 })}</div>
+  <div class="rs-card"><h4>${tr("More (optional)")}</h4>${F("extraH", "Heading, e.g. Certifications", { v: R.extraH === "Certifications" ? hd("Certifications") : R.extraH })}${F("extra", "One per line", { area: 1 })}</div>
   <div class="rs-row"><button class="btn" data-tab="preview">${tr("See my resume")} \u2192</button></div>`;
   }
   function viewPreview() {

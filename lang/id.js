@@ -1821,6 +1821,12 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Type the phone number with its country, like +36 20 123 4567.":"Ketik nomor telepon dengan kode negaranya, misalnya +36 20 123 4567.",
 "Wrong email or password.":"Email atau kata sandi salah.",
 "Wrong phone number or password.":"Nomor telepon atau kata sandi salah.",
-"You already sign in with a phone number.":"Anda sudah masuk dengan nomor telepon."
+"You already sign in with a phone number.":"Anda sudah masuk dengan nomor telepon.",
+"Certifications":"Sertifikat",
+"Languages":"Bahasa",
+"Applied":"Sudah melamar",
+"Interview":"Wawancara",
+"Offer":"Tawaran kerja",
+"Rejected":"Ditolak"
 };
 if(window.kcI18n)kcI18n.ready("id");

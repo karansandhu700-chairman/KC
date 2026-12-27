@@ -1821,6 +1821,12 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Type the phone number with its country, like +36 20 123 4567.":"Введите номер с кодом страны, например +36 20 123 4567.",
 "Wrong email or password.":"Неверная почта или пароль.",
 "Wrong phone number or password.":"Неверный номер или пароль.",
-"You already sign in with a phone number.":"Вы уже входите по номеру телефона."
+"You already sign in with a phone number.":"Вы уже входите по номеру телефона.",
+"Certifications":"Сертификаты",
+"Languages":"Языки",
+"Applied":"Отклик отправлен",
+"Interview":"Собеседование",
+"Offer":"Предложение о работе",
+"Rejected":"Отказ"
 };
 if(window.kcI18n)kcI18n.ready("ru");

@@ -1821,6 +1821,12 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "Type the phone number with its country, like +36 20 123 4567.":"輸入帶國家程式碼的手機號，例如 +36 20 123 4567。",
 "Wrong email or password.":"電子信箱或密碼錯誤。",
 "Wrong phone number or password.":"手機號或密碼錯誤。",
-"You already sign in with a phone number.":"你已經在用手機號登入了。"
+"You already sign in with a phone number.":"你已經在用手機號登入了。",
+"Certifications":"證書",
+"Languages":"語言",
+"Applied":"已申請",
+"Interview":"面試",
+"Offer":"錄用通知",
+"Rejected":"未錄用"
 };
 if(window.kcI18n)kcI18n.ready("zht");

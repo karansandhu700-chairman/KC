@@ -85,10 +85,12 @@ function layout(R, tplId, accent, measure){
     for(const e of edus) entry([e.degree,e.school].filter(Boolean).join(" — "),e.place,[e.start,e.end].filter(Boolean).join(" – "),[],e.notes); }
   if(R.skills){ heading(hd("Skills")); para(R.skills.split(/\s*[,\n]\s*/).filter(Boolean).join("  ·  "),M,sz); }
   if(R.langs){ heading(hd("Languages")); para(R.langs.split(/\s*[,\n]\s*/).filter(Boolean).join("  ·  "),M,sz); }
-  if(R.extra){ heading(R.extraH||"More"); for(const b of lines(R.extra)){ const ls=wrap(b,sz,false,W-12); ls.forEach((ln,i)=>{ room(sz*LEAD); if(!i) text("•",M+2,sz,{color:accent}); text(ln,M+12,sz); y+=sz*LEAD; }); } }
+  if(R.extra){ heading(extraHead(R)); for(const b of lines(R.extra)){ const ls=wrap(b,sz,false,W-12); ls.forEach((ln,i)=>{ room(sz*LEAD); if(!i) text("•",M+2,sz,{color:accent}); text(ln,M+12,sz); y+=sz*LEAD; }); } }
   pages.push(ops); return pages;
 }
 const hd=s=>tr(s);
+/* The last section starts as "Certifications". Unless the person typed their own heading, it is printed in the language of the other headings. */
+function extraHead(R){ const h=(R.extraH||"").trim(); return !h||h==="Certifications"?hd(h||"More"):h; }
 
 /* ---------- PDF with real text (Latin alphabets) ---------- */
 const WA={"‘":"'","’":"'","“":'"',"”":'"',"–":"\x96","—":"\x97","…":"...","•":"\x95"};
@@ -157,7 +159,7 @@ function resumeMarkdown(R){
     for(const e of edus){ out.push("### "+[e.degree,e.school].filter(Boolean).join(" — ")+([e.start,e.end].filter(Boolean).length?" ("+[e.start,e.end].filter(Boolean).join(" – ")+")":"")); if(e.place) out.push(e.place); if(e.notes) out.push(e.notes); } }
   if(R.skills) out.push("","## "+hd("Skills"),R.skills.split(/\s*[,\n]\s*/).filter(Boolean).join(", "));
   if(R.langs) out.push("","## "+hd("Languages"),R.langs.split(/\s*[,\n]\s*/).filter(Boolean).join(", "));
-  if(R.extra){ out.push("","## "+(R.extraH||"More")); lines(R.extra).forEach(b=>out.push("- "+b)); }
+  if(R.extra){ out.push("","## "+extraHead(R)); lines(R.extra).forEach(b=>out.push("- "+b)); }
   return out.join("\n");
 }
 
@@ -271,7 +273,7 @@ function viewEdit(){
     <button class="rs-chip" data-act="del" data-list="edu" data-i="${i}">${tr("Remove")}</button></div>`).join("")}
     <div class="rs-row"><button class="btn ghost" data-act="add" data-list="edu">+ ${tr("Add education")}</button></div></div>
   <div class="rs-card"><h4>${tr("Skills")}</h4>${F("skills","Skills, separated by commas",{area:1})}${F("langs","Languages, e.g. English (fluent), Hindi (native)")}</div>
-  <div class="rs-card"><h4>${tr("More (optional)")}</h4>${F("extraH","Heading, e.g. Certifications")}${F("extra","One per line",{area:1})}</div>
+  <div class="rs-card"><h4>${tr("More (optional)")}</h4>${F("extraH","Heading, e.g. Certifications",{v:R.extraH==="Certifications"?hd("Certifications"):R.extraH})}${F("extra","One per line",{area:1})}</div>
   <div class="rs-row"><button class="btn" data-tab="preview">${tr("See my resume")} →</button></div>`;
 }
 function viewPreview(){

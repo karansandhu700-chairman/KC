@@ -1821,6 +1821,12 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Type the phone number with its country, like +36 20 123 4567.":"国番号を付けて電話番号を入力してください。例: +36 20 123 4567",
 "Wrong email or password.":"メールかパスワードが違います。",
 "Wrong phone number or password.":"電話番号かパスワードが違います。",
-"You already sign in with a phone number.":"すでに電話番号でサインインしています。"
+"You already sign in with a phone number.":"すでに電話番号でサインインしています。",
+"Certifications":"資格",
+"Languages":"言語",
+"Applied":"応募済み",
+"Interview":"面接",
+"Offer":"内定",
+"Rejected":"不採用"
 };
 if(window.kcI18n)kcI18n.ready("ja");

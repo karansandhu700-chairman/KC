@@ -1821,6 +1821,12 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "Type the phone number with its country, like +36 20 123 4567.":"দেশের কোডসহ ফোন নম্বর লিখুন, যেমন +36 20 123 4567।",
 "Wrong email or password.":"ইমেল বা পাসওয়ার্ড ভুল।",
 "Wrong phone number or password.":"ফোন নম্বর বা পাসওয়ার্ড ভুল।",
-"You already sign in with a phone number.":"আপনি আগে থেকেই ফোন নম্বর দিয়ে সাইন ইন করেন।"
+"You already sign in with a phone number.":"আপনি আগে থেকেই ফোন নম্বর দিয়ে সাইন ইন করেন।",
+"Certifications":"সনদ",
+"Languages":"ভাষা",
+"Applied":"আবেদন করা হয়েছে",
+"Interview":"ইন্টারভিউ",
+"Offer":"চাকরির প্রস্তাব",
+"Rejected":"প্রত্যাখ্যাত"
 };
 if(window.kcI18n)kcI18n.ready("bn");

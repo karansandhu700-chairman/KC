@@ -1821,6 +1821,12 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Type the phone number with its country, like +36 20 123 4567.":"Telefon numarasını ülke koduyla yaz, örneğin +36 20 123 4567.",
 "Wrong email or password.":"E-posta veya şifre yanlış.",
 "Wrong phone number or password.":"Telefon numarası veya şifre yanlış.",
-"You already sign in with a phone number.":"Zaten bir telefon numarasıyla giriş yapıyorsun."
+"You already sign in with a phone number.":"Zaten bir telefon numarasıyla giriş yapıyorsun.",
+"Certifications":"Sertifikalar",
+"Languages":"Diller",
+"Applied":"Başvuruldu",
+"Interview":"Görüşme",
+"Offer":"İş teklifi",
+"Rejected":"Reddedildi"
 };
 if(window.kcI18n)kcI18n.ready("tr");

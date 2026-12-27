@@ -1821,6 +1821,12 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "Type the phone number with its country, like +36 20 123 4567.":"فون نمبر ملک کے کوڈ کے ساتھ لکھیں، جیسے +36 20 123 4567۔",
 "Wrong email or password.":"ای میل یا پاس ورڈ غلط ہے۔",
 "Wrong phone number or password.":"فون نمبر یا پاس ورڈ غلط ہے۔",
-"You already sign in with a phone number.":"آپ پہلے ہی فون نمبر سے سائن ان کرتے ہیں۔"
+"You already sign in with a phone number.":"آپ پہلے ہی فون نمبر سے سائن ان کرتے ہیں۔",
+"Certifications":"اسناد",
+"Languages":"زبانیں",
+"Applied":"درخواست دی",
+"Interview":"انٹرویو",
+"Offer":"ملازمت کی پیشکش",
+"Rejected":"نامنظور"
 };
 if(window.kcI18n)kcI18n.ready("ur");

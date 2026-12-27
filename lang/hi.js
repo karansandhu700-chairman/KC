@@ -208,7 +208,7 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "Add":"जोड़ें",
 "Applied":"आवेदन किया",
 "Interview":"इंटरव्यू",
-"Offer":"ऑफ़र",
+"Offer":"नौकरी का प्रस्ताव",
 "Rejected":"अस्वीकृत",
 "Done. Check every detail before you send it.":"हो गया। भेजने से पहले हर जानकारी जाँच लें।",
 "Enter your KC password":"अपना KC पासवर्ड डालें",
@@ -1856,6 +1856,7 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "Type the phone number with its country, like +36 20 123 4567.":"फ़ोन नंबर देश के कोड के साथ लिखें, जैसे +36 20 123 4567।",
 "Wrong email or password.":"ईमेल या पासवर्ड गलत है।",
 "Wrong phone number or password.":"फ़ोन नंबर या पासवर्ड गलत है।",
-"You already sign in with a phone number.":"आप पहले से फ़ोन नंबर से साइन इन करते हैं।"
+"You already sign in with a phone number.":"आप पहले से फ़ोन नंबर से साइन इन करते हैं।",
+"Certifications":"प्रमाणपत्र"
 };
 if(window.kcI18n)kcI18n.ready("hi");

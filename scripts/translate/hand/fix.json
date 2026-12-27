@@ -125,7 +125,14 @@
     "instructions set": "지침 있음",
     "Place": "장소",
     "Symbol": "기호",
-    "Withdraw from a purchase": "구매 취소하기"
+    "Withdraw from a purchase": "구매 취소하기",
+    "Certifications": "자격증",
+    "Skills": "보유 기술",
+    "Languages": "언어",
+    "Applied": "지원함",
+    "Interview": "면접",
+    "Offer": "채용 제안",
+    "Rejected": "불합격"
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -228,7 +235,13 @@
     "pages read": "صفحه خوانده شد",
     "Place": "مکان",
     "Symbol": "نماد",
-    "Withdraw from a purchase": "لغو یک خرید"
+    "Withdraw from a purchase": "لغو یک خرید",
+    "Certifications": "گواهینامه‌ها",
+    "Languages": "زبان‌ها",
+    "Applied": "درخواست داده شد",
+    "Interview": "مصاحبه",
+    "Offer": "پیشنهاد کار",
+    "Rejected": "رد شد"
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -314,7 +327,13 @@
     "Place": "Địa điểm",
     "Symbol": "Biểu tượng",
     "Live at": "Trực tuyến tại:",
-    "Withdraw from a purchase": "Hủy một giao dịch mua"
+    "Withdraw from a purchase": "Hủy một giao dịch mua",
+    "Certifications": "Chứng chỉ",
+    "Languages": "Ngôn ngữ",
+    "Applied": "Đã ứng tuyển",
+    "Interview": "Phỏng vấn",
+    "Offer": "Được mời nhận việc",
+    "Rejected": "Bị từ chối"
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -678,7 +697,13 @@
     "Role": "Cheo cha kazi",
     "pages read": "kurasa zimesomwa",
     "Symbol": "Alama",
-    "Withdraw from a purchase": "Ghairi ununuzi"
+    "Withdraw from a purchase": "Ghairi ununuzi",
+    "Certifications": "Vyeti",
+    "Languages": "Lugha",
+    "Applied": "Umeomba",
+    "Interview": "Mahojiano",
+    "Offer": "Nimepewa kazi",
+    "Rejected": "Imekataliwa"
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -768,7 +793,13 @@
     "pages read": "pahinang nabasa",
     "Goal mode off": "Naka-off ang goal mode",
     "Symbol": "Simbolo",
-    "Withdraw from a purchase": "Kanselahin ang isang binili"
+    "Withdraw from a purchase": "Kanselahin ang isang binili",
+    "Certifications": "Mga sertipikasyon",
+    "Languages": "Mga wika",
+    "Applied": "Nag-apply na",
+    "Interview": "Panayam",
+    "Offer": "May alok na trabaho",
+    "Rejected": "Hindi natanggap"
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -916,7 +947,13 @@
     "pages read": "പേജുകൾ വായിച്ചു",
     "Black": "കറുപ്പ്",
     "Symbol": "ചിഹ്നം",
-    "Withdraw from a purchase": "ഒരു വാങ്ങൽ റദ്ദാക്കുക"
+    "Withdraw from a purchase": "ഒരു വാങ്ങൽ റദ്ദാക്കുക",
+    "Certifications": "സർട്ടിഫിക്കറ്റുകൾ",
+    "Languages": "ഭാഷകൾ",
+    "Applied": "അപേക്ഷിച്ചു",
+    "Interview": "അഭിമുഖം",
+    "Offer": "ജോലി വാഗ്ദാനം",
+    "Rejected": "നിരസിച്ചു"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -1001,7 +1038,13 @@
     "Education": "શિક્ષણ",
     "pages read": "પાનાં વાંચ્યાં",
     "Symbol": "ચિહ્ન",
-    "Withdraw from a purchase": "ખરીદી રદ કરો"
+    "Withdraw from a purchase": "ખરીદી રદ કરો",
+    "Certifications": "પ્રમાણપત્રો",
+    "Languages": "ભાષાઓ",
+    "Applied": "અરજી કરી",
+    "Interview": "ઇન્ટરવ્યૂ",
+    "Offer": "નોકરીની ઓફર",
+    "Rejected": "નામંજૂર"
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -1086,7 +1129,13 @@
     "Education": "Istruzione e formazione",
     "pages read": "pagine lette",
     "Place": "Luogo",
-    "Symbol": "Simbolo"
+    "Symbol": "Simbolo",
+    "Certifications": "Certificazioni",
+    "Languages": "Lingue",
+    "Applied": "Candidatura inviata",
+    "Interview": "Colloquio",
+    "Offer": "Offerta ricevuta",
+    "Rejected": "Non selezionato"
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -1199,7 +1248,13 @@
     "Goal mode off": "Tryb celu wyłączony",
     "Quick goals": "Szybkie cele",
     "Place": "Miejsce",
-    "Symbol": "Symbol"
+    "Symbol": "Symbol",
+    "Certifications": "Certyfikaty",
+    "Languages": "Języki",
+    "Applied": "Wysłano zgłoszenie",
+    "Interview": "Rozmowa kwalifikacyjna",
+    "Offer": "Oferta pracy",
+    "Rejected": "Odrzucono"
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -1282,7 +1337,13 @@
     "Education": "Opleiding",
     "pages read": "pagina's gelezen",
     "Place": "Plaats",
-    "Symbol": "Symbool"
+    "Symbol": "Symbool",
+    "Certifications": "Certificaten",
+    "Languages": "Talen",
+    "Applied": "Gesolliciteerd",
+    "Interview": "Sollicitatiegesprek",
+    "Offer": "Baan aangeboden",
+    "Rejected": "Afgewezen"
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -1369,7 +1430,13 @@
     "Education": "విద్య",
     "pages read": "పేజీలు చదివింది",
     "Symbol": "చిహ్నం",
-    "Withdraw from a purchase": "కొనుగోలును రద్దు చేయండి"
+    "Withdraw from a purchase": "కొనుగోలును రద్దు చేయండి",
+    "Certifications": "సర్టిఫికెట్లు",
+    "Languages": "భాషలు",
+    "Applied": "దరఖాస్తు చేశారు",
+    "Interview": "ఇంటర్వ్యూ",
+    "Offer": "ఉద్యోగ ఆఫర్",
+    "Rejected": "తిరస్కరించారు"
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -1617,7 +1684,13 @@
     "Education": "Tanulmányok",
     "pages read": "elolvasott oldal",
     "instructions set": "utasításokkal",
-    "Symbol": "Szimbólum"
+    "Symbol": "Szimbólum",
+    "Certifications": "Tanúsítványok",
+    "Languages": "Nyelvek",
+    "Applied": "Jelentkezve",
+    "Interview": "Állásinterjú",
+    "Offer": "Állásajánlat",
+    "Rejected": "Elutasítva"
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -1729,7 +1802,13 @@
     "Education": "Εκπαίδευση",
     "pages read": "σελίδες διαβάστηκαν",
     "Symbol": "Σύμβολο",
-    "Background": "Εικόνα φόντου"
+    "Background": "Εικόνα φόντου",
+    "Certifications": "Πιστοποιήσεις",
+    "Languages": "Γλώσσες",
+    "Applied": "Έγινε αίτηση",
+    "Interview": "Συνέντευξη",
+    "Offer": "Προσφορά εργασίας",
+    "Rejected": "Απορρίφθηκε"
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -1806,7 +1885,13 @@
     "pages read": "sidor lästa",
     "Goal mode off": "Målläge av",
     "Place": "Plats",
-    "Symbol": "Symbol"
+    "Symbol": "Symbol",
+    "Certifications": "Certifieringar",
+    "Languages": "Språk",
+    "Applied": "Sökt",
+    "Interview": "Intervju",
+    "Offer": "Jobberbjudande",
+    "Rejected": "Avslag"
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -1881,7 +1966,13 @@
     "Education": "Uddannelse",
     "pages read": "sider læst",
     "Place": "Sted",
-    "Symbol": "Symbol"
+    "Symbol": "Symbol",
+    "Certifications": "Certificeringer",
+    "Languages": "Sprog",
+    "Applied": "Søgt",
+    "Interview": "Samtale",
+    "Offer": "Jobtilbud",
+    "Rejected": "Afslag"
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -1969,7 +2060,13 @@
     "Education": "Образование",
     "pages read": "прочетени страници",
     "Place": "Място",
-    "Symbol": "Символ"
+    "Symbol": "Символ",
+    "Certifications": "Сертификати",
+    "Languages": "Езици",
+    "Applied": "Кандидатствано",
+    "Interview": "Интервю",
+    "Offer": "Предложение за работа",
+    "Rejected": "Отказ"
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -2084,7 +2181,13 @@
     "Quick goals": "Brzi ciljevi",
     "Place": "Mesto",
     "Symbol": "Simbol",
-    "Withdraw from a purchase": "Odustani od kupovine"
+    "Withdraw from a purchase": "Odustani od kupovine",
+    "Certifications": "Sertifikati",
+    "Languages": "Jezici",
+    "Applied": "Prijavljeno",
+    "Interview": "Razgovor za posao",
+    "Offer": "Ponuda za posao",
+    "Rejected": "Odbijeno"
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -2199,7 +2302,13 @@
     "Goal mode off": "Način rada s ciljem je isključen",
     "Quick goals": "Brzi ciljevi",
     "Place": "Mjesto",
-    "Symbol": "Simbol"
+    "Symbol": "Simbol",
+    "Certifications": "Certifikati",
+    "Languages": "Jezici",
+    "Applied": "Prijavljeno",
+    "Interview": "Razgovor za posao",
+    "Offer": "Ponuda za posao",
+    "Rejected": "Odbijeno"
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -2307,7 +2416,13 @@
     "pages read": "izlasītas lapas",
     "Quick goals": "Ātrie mērķi",
     "Place": "Vieta",
-    "Symbol": "Simbols"
+    "Symbol": "Simbols",
+    "Certifications": "Sertifikāti",
+    "Languages": "Valodas",
+    "Applied": "Pieteikts",
+    "Interview": "Darba intervija",
+    "Offer": "Darba piedāvājums",
+    "Rejected": "Noraidīts"
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -2385,7 +2500,13 @@
     "Education": "Formació",
     "pages read": "pàgines llegides",
     "Place": "Lloc",
-    "Symbol": "Símbol"
+    "Symbol": "Símbol",
+    "Certifications": "Certificacions",
+    "Languages": "Idiomes",
+    "Applied": "Sol·licitat",
+    "Interview": "Entrevista",
+    "Offer": "Oferta rebuda",
+    "Rejected": "Rebutjat"
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -2593,7 +2714,13 @@
     "pages read": "bladsye gelees",
     "Place": "Plek",
     "Symbol": "Simbool",
-    "Withdraw from a purchase": "Kanselleer 'n aankoop"
+    "Withdraw from a purchase": "Kanselleer 'n aankoop",
+    "Certifications": "Sertifikate",
+    "Languages": "Tale",
+    "Applied": "Aansoek gedoen",
+    "Interview": "Onderhoud",
+    "Offer": "Werksaanbod",
+    "Rejected": "Afgekeur"
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -2688,7 +2815,13 @@
     "Goal mode off": "ध्येय मोड बंद",
     "failed": "अयशस्वी झाले",
     "Symbol": "चिन्ह",
-    "Withdraw from a purchase": "खरेदी रद्द करा"
+    "Withdraw from a purchase": "खरेदी रद्द करा",
+    "Certifications": "प्रमाणपत्रे",
+    "Languages": "भाषा",
+    "Applied": "अर्ज केला",
+    "Interview": "मुलाखत",
+    "Offer": "नोकरीची ऑफर",
+    "Rejected": "नाकारले"
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -2808,7 +2941,13 @@
     "Place": "מקום",
     "Symbol": "סמל",
     "Background": "תמונת רקע",
-    "Withdraw from a purchase": "ביטול רכישה"
+    "Withdraw from a purchase": "ביטול רכישה",
+    "Certifications": "הסמכות",
+    "Languages": "שפות",
+    "Applied": "הוגשה מועמדות",
+    "Interview": "ריאיון",
+    "Offer": "הצעת עבודה",
+    "Rejected": "נדחתה"
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -2966,7 +3105,13 @@
     "pages read": "prebranih strani",
     "Goal mode off": "Način cilja je izklopljen",
     "Place": "Kraj",
-    "Symbol": "Simbol"
+    "Symbol": "Simbol",
+    "Certifications": "Certifikati",
+    "Languages": "Jeziki",
+    "Applied": "Prijava poslana",
+    "Interview": "Razgovor za službo",
+    "Offer": "Ponudba za službo",
+    "Rejected": "Zavrnjeno"
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -3081,7 +3226,13 @@
     "Education": "Haridus",
     "pages read": "lehte loetud",
     "Goal mode off": "Eesmärgirežiim on väljas",
-    "Place": "Koht"
+    "Place": "Koht",
+    "Certifications": "Tunnistused",
+    "Languages": "Keeled",
+    "Applied": "Kandideeritud",
+    "Interview": "Tööintervjuu",
+    "Offer": "Tööpakkumine",
+    "Rejected": "Tagasi lükatud"
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -3206,7 +3357,13 @@
     "pages read": "หน้าที่อ่านแล้ว",
     "Place": "สถานที่",
     "Symbol": "สัญลักษณ์",
-    "Withdraw from a purchase": "ยกเลิกการซื้อ"
+    "Withdraw from a purchase": "ยกเลิกการซื้อ",
+    "Certifications": "ใบรับรอง",
+    "Languages": "ภาษา",
+    "Applied": "สมัครแล้ว",
+    "Interview": "สัมภาษณ์",
+    "Offer": "ได้รับข้อเสนองาน",
+    "Rejected": "ไม่ผ่านการคัดเลือก"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -3282,7 +3439,13 @@
     "pages read": "halaman dibaca",
     "Place": "Tempat",
     "Symbol": "Simbol",
-    "Withdraw from a purchase": "Batalkan pembelian"
+    "Withdraw from a purchase": "Batalkan pembelian",
+    "Certifications": "Sijil",
+    "Languages": "Bahasa",
+    "Applied": "Telah memohon",
+    "Interview": "Temu duga",
+    "Offer": "Tawaran kerja",
+    "Rejected": "Ditolak"
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -3368,7 +3531,13 @@
     "Education": "Studii",
     "pages read": "pagini citite",
     "Place": "Loc",
-    "Symbol": "Simbol"
+    "Symbol": "Simbol",
+    "Certifications": "Certificări",
+    "Languages": "Limbi",
+    "Applied": "Aplicat",
+    "Interview": "Interviu",
+    "Offer": "Ofertă primită",
+    "Rejected": "Respins"
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -3468,7 +3637,13 @@
     "Quick goals": "Швидкі цілі",
     "Place": "Місце",
     "Symbol": "Символ",
-    "Withdraw from a purchase": "Відмовитися від покупки"
+    "Withdraw from a purchase": "Відмовитися від покупки",
+    "Certifications": "Сертифікати",
+    "Languages": "Мови",
+    "Applied": "Заявку подано",
+    "Interview": "Співбесіда",
+    "Offer": "Пропозиція роботи",
+    "Rejected": "Відмова"
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -3589,7 +3764,13 @@
     "Role": "Pracovní pozice",
     "pages read": "přečtených stránek",
     "Quick goals": "Rychlé cíle",
-    "Symbol": "Symbol"
+    "Symbol": "Symbol",
+    "Certifications": "Certifikáty",
+    "Languages": "Jazyky",
+    "Applied": "Přihláška odeslána",
+    "Interview": "Pohovor",
+    "Offer": "Nabídka práce",
+    "Rejected": "Zamítnuto"
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -3712,7 +3893,13 @@
     "pages read": "prečítaných stránok",
     "Quick goals": "Rýchle ciele",
     "Place": "Miesto",
-    "Symbol": "Symbol"
+    "Symbol": "Symbol",
+    "Certifications": "Certifikáty",
+    "Languages": "Jazyky",
+    "Applied": "Prihláška odoslaná",
+    "Interview": "Pohovor",
+    "Offer": "Ponuka práce",
+    "Rejected": "Zamietnuté"
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -3832,7 +4019,13 @@
     "pages read": "sivua luettu",
     "Quick goals": "Nopeat tavoitteet",
     "Place": "Paikka",
-    "Symbol": "Symboli"
+    "Symbol": "Symboli",
+    "Certifications": "Sertifikaatit",
+    "Languages": "Kielet",
+    "Applied": "Haettu",
+    "Interview": "Haastattelu",
+    "Offer": "Työtarjous",
+    "Rejected": "Hylätty"
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -3911,7 +4104,13 @@
     "Education": "Utdanning",
     "pages read": "sider lest",
     "Place": "Sted",
-    "Symbol": "Symbol"
+    "Symbol": "Symbol",
+    "Certifications": "Sertifiseringer",
+    "Languages": "Språk",
+    "Applied": "Søkt",
+    "Interview": "Intervju",
+    "Offer": "Jobbtilbud",
+    "Rejected": "Avslag"
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -4036,7 +4235,13 @@
     "Role": "Pareigos",
     "pages read": "perskaityti puslapiai",
     "Quick goals": "Greiti tikslai",
-    "Initials": "Pirmosios vardo raidės"
+    "Initials": "Pirmosios vardo raidės",
+    "Certifications": "Sertifikatai",
+    "Languages": "Kalbos",
+    "Applied": "Paraiška pateikta",
+    "Interview": "Darbo pokalbis",
+    "Offer": "Darbo pasiūlymas",
+    "Rejected": "Atmesta"
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -4131,7 +4336,13 @@
     "pages read": "பக்கங்கள் படிக்கப்பட்டன",
     "Goal mode off": "இலக்கு பயன்முறை ஆஃப்",
     "Symbol": "சின்னம்",
-    "Withdraw from a purchase": "வாங்கியதை ரத்து செய்"
+    "Withdraw from a purchase": "வாங்கியதை ரத்து செய்",
+    "Certifications": "சான்றிதழ்கள்",
+    "Languages": "மொழிகள்",
+    "Applied": "விண்ணப்பித்தது",
+    "Interview": "நேர்காணல்",
+    "Offer": "வேலை வாய்ப்பு வந்தது",
+    "Rejected": "நிராகரிக்கப்பட்டது"
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -4267,7 +4478,13 @@
     "Quick goals": "ತ್ವರಿತ ಗುರಿಗಳು",
     "Symbol": "ಚಿಹ್ನೆ",
     "Initials": "ಹೆಸರಿನ ಮೊದಲಕ್ಷರಗಳು",
-    "Withdraw from a purchase": "ಖರೀದಿಯನ್ನು ರದ್ದುಗೊಳಿಸಿ"
+    "Withdraw from a purchase": "ಖರೀದಿಯನ್ನು ರದ್ದುಗೊಳಿಸಿ",
+    "Certifications": "ಪ್ರಮಾಣಪತ್ರಗಳು",
+    "Languages": "ಭಾಷೆಗಳು",
+    "Applied": "ಅರ್ಜಿ ಸಲ್ಲಿಸಲಾಗಿದೆ",
+    "Interview": "ಸಂದರ್ಶನ",
+    "Offer": "ಉದ್ಯೋಗದ ಆಫರ್",
+    "Rejected": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ"
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -4388,7 +4605,13 @@
     "Goal mode off": "लक्ष्य मोड बन्द भयो",
     "Quick goals": "छिटो सुरु गर्ने लक्ष्यहरू",
     "Symbol": "चिन्ह",
-    "Withdraw from a purchase": "खरिद रद्द गर्नुहोस्"
+    "Withdraw from a purchase": "खरिद रद्द गर्नुहोस्",
+    "Certifications": "प्रमाणपत्रहरू",
+    "Languages": "भाषाहरू",
+    "Applied": "आवेदन दिइयो",
+    "Interview": "अन्तर्वार्ता",
+    "Offer": "जागिरको प्रस्ताव",
+    "Rejected": "अस्वीकृत"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -5412,7 +5635,13 @@
     "Black": "E zezë",
     "Place": "Vendi",
     "Symbol": "Simboli",
-    "Withdraw from a purchase": "Tërhiqu nga një blerje"
+    "Withdraw from a purchase": "Tërhiqu nga një blerje",
+    "Certifications": "Certifikata",
+    "Languages": "Gjuhët",
+    "Applied": "Aplikuar",
+    "Interview": "Intervistë",
+    "Offer": "Ofertë pune",
+    "Rejected": "Refuzuar"
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -5529,7 +5758,13 @@
     "pages read": "прочитани страници",
     "Place": "Место",
     "Symbol": "Симбол",
-    "Withdraw from a purchase": "Откажи се од купување"
+    "Withdraw from a purchase": "Откажи се од купување",
+    "Certifications": "Сертификати",
+    "Languages": "Јазици",
+    "Applied": "Аплицирано",
+    "Interview": "Интервју",
+    "Offer": "Понуда за работа",
+    "Rejected": "Одбиено"
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -5662,7 +5897,13 @@
     "Quick goals": "Brzi ciljevi",
     "Place": "Mjesto",
     "Symbol": "Simbol",
-    "Withdraw from a purchase": "Odustani od kupovine"
+    "Withdraw from a purchase": "Odustani od kupovine",
+    "Certifications": "Certifikati",
+    "Languages": "Jezici",
+    "Applied": "Prijavljeno",
+    "Interview": "Razgovor za posao",
+    "Offer": "Ponuda za posao",
+    "Rejected": "Odbijeno"
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -5799,7 +6040,13 @@
     "Goal mode off": "Рэжым мэты выключаны",
     "Quick goals": "Хуткія мэты",
     "Place": "Месца",
-    "Symbol": "Сімвал"
+    "Symbol": "Сімвал",
+    "Certifications": "Сертыфікаты",
+    "Languages": "Мовы",
+    "Applied": "Заяўка пададзена",
+    "Interview": "Сумоўе",
+    "Offer": "Прапанова працы",
+    "Rejected": "Адмова"
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -5919,6 +6166,12 @@
     "Education": "Formación",
     "pages read": "páxinas lidas",
     "Place": "Lugar",
-    "Symbol": "Símbolo"
+    "Symbol": "Símbolo",
+    "Certifications": "Certificacións",
+    "Languages": "Idiomas",
+    "Applied": "Solicitado",
+    "Interview": "Entrevista",
+    "Offer": "Oferta recibida",
+    "Rejected": "Rexeitado"
   }
 }

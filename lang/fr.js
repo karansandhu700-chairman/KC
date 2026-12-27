@@ -1821,6 +1821,12 @@ window.kcLang=window.kcLang||{};kcLang.fr={
 "Type the phone number with its country, like +36 20 123 4567.":"Saisissez le numéro avec l'indicatif du pays, par exemple +36 20 123 4567.",
 "Wrong email or password.":"E-mail ou mot de passe incorrect.",
 "Wrong phone number or password.":"Numéro ou mot de passe incorrect.",
-"You already sign in with a phone number.":"Vous vous connectez déjà avec un numéro de téléphone."
+"You already sign in with a phone number.":"Vous vous connectez déjà avec un numéro de téléphone.",
+"Certifications":"Certifications",
+"Languages":"Langues",
+"Applied":"Candidature envoyée",
+"Interview":"Entretien",
+"Offer":"Offre reçue",
+"Rejected":"Refusée"
 };
 if(window.kcI18n)kcI18n.ready("fr");
