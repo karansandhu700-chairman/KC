@@ -72,6 +72,8 @@ jobs:
         run: BASE=http://localhost:8765/ node .github/login-check.cjs
       - name: Dark and light switch
         run: BASE=http://localhost:8765/ node .github/light-check.cjs
+      - name: A press at any moment of the dark and light change is never lost
+        run: SEC=30 PAGES=4 BASE=http://localhost:8765/ node .github/light-presses.cjs
       - name: Tabs and switches
         run: BASE=http://localhost:8765/ node .github/tabs-look-check.cjs
       - name: Code by email, devices, news and account deletion

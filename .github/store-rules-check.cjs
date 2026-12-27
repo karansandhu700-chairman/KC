@@ -229,7 +229,7 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
     ok((await h.p.inputValue("#input")).length === 500 && !await h.p.evaluate(() => window.hacked), "a link can only put 500 characters of plain text in the box"); ok(await h.p.evaluate(() => memStrip("Bread is good. [[ ]]") === "Bread is good." && memStrip("Hi [[") === "Hi" && memStrip("Use `[[ ]]` in bash.") === "Use `[[ ]]` in bash."), "an empty [[ ]] left by a model is not shown; in the middle of a text it stays"); ok(!h.errs.length, "ask link: no page errors", h.errs); await h.ctx.close();
   }
   /* the picture that is swiped away the first time, and the way to the form */
-  async function lifted(p) { if (await p.locator("#gLift").count()) { await p.click("#gLift", { position: { x: 60, y: 60 } }); await p.waitForTimeout(1300); } }
+  async function lifted(p) { if (await p.locator("#gLift").count()) { await p.click("#gLift", { position: { x: 60, y: 60 }, timeout: 4000 }).catch(async e => { if (await p.locator("#gLift").count()) throw e; }); /* it opens by itself after 3 seconds: a slow machine may come too late to press it */ await p.waitForTimeout(1300); } }
   async function form(p, w) { await lifted(p); if (!await p.locator("#gEmail").isVisible()) { await p.click(w === "up" ? "#gUp" : "#gIn"); await p.waitForTimeout(600); } }
   async function firstScreen() {
     /* the first screen says what KC is and has its three buttons whole on every size; Create account grows into the sheet with the form */
