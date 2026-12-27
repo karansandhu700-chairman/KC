@@ -39,7 +39,7 @@ Status on 27 December 2026, on the work branch. "Verified" means a named check r
 | Jobs that repeat, also when KC is closed | IMPLEMENTED + VERIFIED | server agent-test; one real job through the new server code on 26 Dec, 4 s | UPGRADE EXISTING |
 | Stop, carry on later, three tries, daily limits | IMPLEMENTED + VERIFIED | agent-test | UPGRADE EXISTING |
 | "Your job is ready" on a phone or computer with KC closed | IMPLEMENTED + VERIFIED | real-push on 27 Dec: a notice signed by KC travelled through Mozilla in half a second, empty. notice-check: what the device then shows. Not tried through Google or Apple | ADD NEW CAPABILITY |
-| Corrections, and what KC is told to forget, also reach the jobs on the server | IMPLEMENTED + VERIFIED | agent-test (server), agent-screen-check (app); not live yet | ADD NEW CAPABILITY |
+| Corrections, and what KC is told to forget, also reach the jobs on the server | IMPLEMENTED + VERIFIED | agent-test (server), agent-screen-check (app); live since 27 Dec | ADD NEW CAPABILITY |
 
 ## Voice and languages
 

@@ -1,8 +1,10 @@
 # Where the work stands, 27 December 2026
 
-**Live since 27 Dec 2026, 04:02 UTC:** app `0bec184` (`keychat-v186-new-sign-in`), server `53b65b98084f`, database steps 0001 to 0010. **To go back:** app `55fe9e4`, server `c1bb21562ac0`; the old server runs on the new database too.
+**Live since 27 Dec 2026, 06:08 UTC:** app `af49170` (`keychat-v187-languages`), server `2f68106a4342`, database steps 0001 to 0010. Checked on the live site as a new customer, on phone and computer. **To go back:** app `0bec184`, server `53b65b98084f`.
 
-**Ready on the work branch, not live:** `keychat-v187-languages`: first screens in 15 more languages, an honest error list for the owner, corrections that reach running jobs (server `2f68106a4342`, tried on the test server at Cloudflare), the iPhone app tested without internet. No database step. A notice has travelled through Mozilla; Google and Apple are not tried.
+**On its way, not live:** machine texts for about 45 languages (translation run on GitHub); they are read and corrected first.
+
+A notice has travelled through Mozilla; Google and Apple are not tried.
 
 ## Next, in this order
 
