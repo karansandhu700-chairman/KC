@@ -181,7 +181,19 @@
     "Chat restored": "채팅이 복원되었습니다",
     "Search skills": "기술 검색",
     "Copy this chat from here": "여기서부터 이 채팅 복사",
-    "Made with KC": "KC로 만들었습니다"
+    "Made with KC": "KC로 만들었습니다",
+    "Summarise a PDF": "PDF 요약하기",
+    "Show archived chats": "보관된 채팅 보기",
+    "What is it called?": "이름이 무엇인가요?",
+    "Making your photo…": "사진을 만드는 중…",
+    "Notifications": "알림",
+    "The preview is open.": "미리보기가 열려 있습니다.",
+    "Untitled page": "제목 없는 페이지",
+    "Business card": "명함",
+    "Archived chats": "보관된 채팅",
+    "Create an image of ": "이미지 생성: ",
+    "New chat in this project": "이 프로젝트에서 새 채팅",
+    "New chat in ": "새 채팅, 프로젝트: "
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -319,7 +331,12 @@
     "Chat restored": "گفتگو بازیابی شد",
     "Bookmark removed": "نشانک حذف شد",
     "Search skills": "جستجو در مهارت‌ها",
-    "Made with KC": "ساخته‌شده با KC"
+    "Made with KC": "ساخته‌شده با KC",
+    "Make photos with AI": "ساخت عکس با هوش مصنوعی",
+    "Connect an app": "اتصال یک برنامه",
+    "Connected apps": "برنامه‌های متصل",
+    "Create an image of ": "یک تصویر بساز از ",
+    "Couldn't read ": "خواندن ممکن نشد: "
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -436,7 +453,16 @@
     "Search skills": "Tìm kỹ năng",
     "Files & artifacts": "Tệp và sản phẩm",
     "The sheets are empty.": "Các trang tính đang trống.",
-    "Made with KC": "Tạo bằng KC"
+    "Made with KC": "Tạo bằng KC",
+    "KC's own model": "Mô hình riêng của KC",
+    "Download full size": "Tải xuống kích thước đầy đủ",
+    "Archived chats": "Cuộc trò chuyện đã lưu trữ",
+    "Download Word": "Tải xuống dưới dạng Word",
+    "Create an image of ": "Tạo một hình ảnh về ",
+    "New chat in this project": "Cuộc trò chuyện mới trong dự án này",
+    "New chat in ": "Cuộc trò chuyện mới trong dự án ",
+    "No readable text in ": "Không có văn bản đọc được trong ",
+    "Close sidebar": "Đóng thanh bên"
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -849,7 +875,25 @@
     "Search skills": "Tafuta ujuzi",
     "Copied all files": "Faili zote zimenakiliwa",
     "Your site is live.": "Tovuti yako iko hewani.",
-    "The sheets are empty.": "Laha za kazi ni tupu."
+    "The sheets are empty.": "Laha za kazi ni tupu.",
+    "Writing your website…": "Inaandika tovuti yako…",
+    "Make photos with AI": "Tengeneza picha kwa AI",
+    "Making your photo…": "Inatengeneza picha yako…",
+    "Writing the document…": "Inaandika hati…",
+    "Writing the report…": "Inaandika ripoti…",
+    "The preview is open.": "Onyesho la awali limefunguliwa.",
+    "Share preview": "Kile watu wanaona unaposhiriki kiungo",
+    "Sourdough bread 4 €": "Mkate wa chachu 4 €",
+    "Couldn't make the PDF: ": "Imeshindwa kutengeneza PDF: ",
+    "Download Word": "Pakua kama Word",
+    "Create an image of ": "Tengeneza picha ya ",
+    "No readable text in ": "Hakuna maandishi yanayosomeka katika ",
+    "Couldn't read ": "Imeshindwa kusoma ",
+    "Couldn't read {1}": "Imeshindwa kusoma {1}",
+    "Couldn't copy": "Imeshindwa kunakili",
+    "Code preview": "Hakiki ya msimbo",
+    "Close sidebar": "Funga upau wa pembeni",
+    "Turn this into a podcast": "Geuza hii kuwa podikasti (podcast)"
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -970,7 +1014,13 @@
     "Search skills": "Maghanap ng mga kasanayan",
     "Files & artifacts": "Mga file at mga gawa",
     "The sheets are empty.": "Walang laman ang mga sheet.",
-    "Made with KC": "Gawa gamit ang KC"
+    "Made with KC": "Gawa gamit ang KC",
+    "Add provider": "Magdagdag ng AI service",
+    "Live preview": "Live na preview",
+    "Business card": "Business card",
+    "Create an image of ": "Lumikha ng isang larawan ng ",
+    "No chats yet": "Wala pang mga chat",
+    "No readable text in ": "Walang mababasang teksto sa "
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -1171,7 +1221,29 @@
     "No page to show yet": "കാണിക്കാൻ ഇതുവരെ പേജില്ല",
     "Copied all files": "എല്ലാ ഫയലുകളും പകർത്തി",
     "Preview size": "പ്രിവ്യൂ വലുപ്പം",
-    "The sheets are empty.": "ഷീറ്റുകൾ ശൂന്യമാണ്."
+    "The sheets are empty.": "ഷീറ്റുകൾ ശൂന്യമാണ്.",
+    "KC's own model": "KC-യുടെ സ്വന്തം മോഡൽ",
+    "What is it called?": "അതിന്റെ പേരെന്താണ്?",
+    "Make photos with AI": "AI ഉപയോഗിച്ച് ചിത്രങ്ങൾ ഉണ്ടാക്കുക",
+    "Making your photo…": "നിങ്ങളുടെ ഫോട്ടോ ഉണ്ടാക്കുന്നു…",
+    "The preview is open.": "പ്രിവ്യൂ തുറന്നിരിക്കുന്നു.",
+    "Files changed: {1}": "മാറ്റിയ ഫയലുകൾ: {1}",
+    "Live preview": "തത്സമയ പ്രിവ്യൂ",
+    "Products and services": "ഉൽപ്പന്നങ്ങളും സേവനങ്ങളും",
+    "WhatsApp or phone number": "WhatsApp അല്ലെങ്കിൽ ഫോൺ നമ്പർ",
+    "Email or phone": "ഇമെയിൽ അല്ലെങ്കിൽ ഫോൺ",
+    "App icon": "ആപ്പ് ഐക്കൺ",
+    "Archived chats": "ആർക്കൈവ് ചെയ്ത ചാറ്റുകൾ",
+    "City (optional)": "നഗരം (നിർബന്ധമില്ല)",
+    "See my resume": "എന്റെ റെസ്യൂമെ കാണുക",
+    "Rename chat": "ചാറ്റിന്റെ പേര് മാറ്റുക",
+    "Create an image of ": "ഇതിന്റെ ഒരു ചിത്രം സൃഷ്ടിക്കുക: ",
+    "New chat in this project": "ഈ പ്രോജക്റ്റിൽ പുതിയ ചാറ്റ്",
+    "No chats yet": "ഇതുവരെ ചാറ്റുകളില്ല",
+    "Couldn't read ": "വായിക്കാനായില്ല: ",
+    "Couldn't read {1}": "{1} വായിക്കാൻ കഴിഞ്ഞില്ല",
+    "Code preview": "കോഡ് പ്രിവ്യൂ",
+    "Translate this into {1}:": "ഇത് {1} ഭാഷയിലേക്ക് വിവർത്തനം ചെയ്യുക:"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -1291,7 +1363,15 @@
     "Chat archived": "ચેટ આર્કાઇવ કરી",
     "Chat restored": "ચેટ પાછી લાવવામાં આવી",
     "Search skills": "કુશળતા શોધો",
-    "Made with KC": "KC વડે બનાવેલું"
+    "Made with KC": "KC વડે બનાવેલું",
+    "Show archived chats": "આર્કાઇવ કરેલી ચેટ્સ બતાવો",
+    "Notifications": "સૂચનાઓ",
+    "Notifications are on": "સૂચનાઓ ચાલુ છે",
+    "The preview is open.": "પૂર્વાવલોકન ખુલ્લું છે.",
+    "Archived chats": "આર્કાઇવ કરેલી ચેટ્સ",
+    "Download Word": "વર્ડ ફાઇલ ડાઉનલોડ કરો",
+    "See my resume": "મારો રેઝ્યૂમે જુઓ",
+    "New chat in this project": "આ પ્રોજેક્ટમાં નવી ચેટ"
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -1317,7 +1397,7 @@
     "You came back without paying. Nothing was charged.": "Sei tornato indietro senza pagare. Non è stato addebitato nulla.",
     "You stop it yourself in Plans, with two taps.": "Lo fermi tu stesso in Piani, con due tocchi.",
     "Write it myself": "Lo scrivo di persona",
-    "About you": "Informazioni su di te",
+    "About you": "Su di te",
     "{1} saved": "Salvato: {1}",
     "{1} ready": "Pronto: {1}",
     "Restored {1}": "Ripristinato: {1}",
@@ -1409,7 +1489,13 @@
     "Saved to memory": "Salvato in memoria",
     "Search skills": "Cerca abilità",
     "Switch on or off": "Attiva o disattiva",
-    "Pixel art": "Pixel art"
+    "Pixel art": "Pixel art",
+    "The business name": "Il nome dell'attività",
+    "Make photos with AI": "Crea foto con l'intelligenza artificiale",
+    "Your own colour": "Il tuo colore",
+    "Archived chats": "Chat archiviate",
+    "Create an image of ": "Crea un'immagine di ",
+    "No readable text in ": "Nessun testo leggibile in "
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -1556,7 +1642,13 @@
     "Search skills": "Szukaj umiejętności",
     "Your site is live.": "Twoja strona jest już online.",
     "The sheets are empty.": "Arkusze są puste.",
-    "Made with KC": "Stworzono w KC"
+    "Made with KC": "Stworzono w KC",
+    "Chat with AI": "Rozmowa ze sztuczną inteligencją",
+    "Your logo": "Twoje logo",
+    "Archived chats": "Zarchiwizowane czaty",
+    "Download Word": "Pobierz jako Word",
+    "See my resume": "Zobacz moje CV",
+    "No readable text in ": "Brak czytelnego tekstu w "
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -1667,7 +1759,11 @@
     "Chat archived": "Gesprek gearchiveerd",
     "Chat restored": "Gesprek teruggezet",
     "Search skills": "Vaardigheden zoeken",
-    "The sheets are empty.": "De werkbladen zijn leeg."
+    "The sheets are empty.": "De werkbladen zijn leeg.",
+    "Download full size": "Downloaden op volledige grootte",
+    "Social media manager": "Socialmediamanager",
+    "No readable text in ": "Geen leesbare tekst in ",
+    "Code preview": "Voorbeeldweergave van code"
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -1787,7 +1883,13 @@
     "Chat restored": "చాట్ పునరుద్ధరించబడింది",
     "Search skills": "నైపుణ్యాలను వెతకండి",
     "Copied all files": "అన్ని ఫైళ్లు కాపీ చేయబడ్డాయి",
-    "Preview size": "ప్రివ్యూ పరిమాణం"
+    "Preview size": "ప్రివ్యూ పరిమాణం",
+    "KC's own model": "KC యొక్క స్వంత మోడల్",
+    "Make photos with AI": "AIతో ఫోటోలు తయారు చేయండి",
+    "Sourdough bread 4 €": "సోర్‌డో బ్రెడ్ 4 €",
+    "Download Word": "Word ఫైల్‌ను డౌన్‌లోడ్ చేయండి",
+    "Create an image of ": "దీని చిత్రాన్ని రూపొందించండి: ",
+    "New chat in this project": "ఈ ప్రాజెక్ట్‌లో కొత్త చాట్"
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -2085,7 +2187,29 @@
     "Screen size": "Képernyőméret",
     "The sheets are empty.": "A munkalapok üresek.",
     "Pixel art": "Pixelművészet",
-    "Made with KC": "KC-vel készült"
+    "Made with KC": "KC-vel készült",
+    "About you": "Önről",
+    "Summarise a PDF": "PDF összefoglalása",
+    "Your address": "Az Ön címe",
+    "Add photos": "Fényképek hozzáadása",
+    "Save video": "Videó mentése",
+    "Save image": "Kép mentése",
+    "Connect an app": "Alkalmazás csatlakoztatása",
+    "The preview is open.": "Az előnézet meg van nyitva.",
+    "No errors": "Nincs hiba",
+    "Sourdough bread 4 €": "Kovászos kenyér 4 €",
+    "Choose a design": "Válasszon megjelenést",
+    "Use this design": "Ezt a megjelenést kérem",
+    "See all designs": "Összes megjelenés",
+    "My colour": "Az én színem",
+    "Archived chats": "Archivált beszélgetések",
+    "Download Word": "Letöltés Word-fájlként",
+    "See my resume": "Önéletrajzom megtekintése",
+    "Explain what I got wrong": "Magyarázd el, mit rontottam el",
+    "Create an image of ": "Készíts egy képet erről: ",
+    "No readable text in ": "Nincs olvasható szöveg itt: ",
+    "Close sidebar": "Oldalsáv bezárása",
+    "Turn this into a podcast": "Alakítsd ezt podcasttá"
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -2234,7 +2358,14 @@
     "Ask AI to edit this…": "Ζητήστε από την τεχνητή νοημοσύνη να το επεξεργαστεί…",
     "The sheets are empty.": "Τα φύλλα εργασίας είναι κενά.",
     "Pixel art": "Pixel art",
-    "Made with KC": "Φτιαγμένο με KC"
+    "Made with KC": "Φτιαγμένο με KC",
+    "KC's own model": "Το μοντέλο του KC",
+    "Last check failed: {1}": "Ο τελευταίος έλεγχος απέτυχε: {1}",
+    "Untitled page": "Σελίδα χωρίς τίτλο",
+    "Email or phone": "Email ή τηλέφωνο",
+    "What is the quiz about?": "Τι αφορά το κουίζ;",
+    "Archived chats": "Αρχειοθετημένες συνομιλίες",
+    "No readable text in ": "Δεν υπάρχει αναγνώσιμο κείμενο στο "
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -2336,7 +2467,17 @@
     "Tap again to publish": "Tryck igen för att publicera",
     "Search skills": "Sök färdigheter",
     "The sheets are empty.": "Kalkylbladen är tomma.",
-    "Made with KC": "Gjord med KC"
+    "Made with KC": "Gjord med KC",
+    "Make photos with AI": "Skapa foton med AI",
+    "Writing the slides…": "Skriver presentationen…",
+    "Writing the report…": "Skriver rapporten…",
+    "Notifications": "Aviseringar",
+    "Notifications are on": "Aviseringar är på",
+    "Sign in first to turn on notifications.": "Logga in först för att slå på aviseringar.",
+    "Archived chats": "Arkiverade chattar",
+    "Deep research": "Djup research",
+    "No readable text in ": "Ingen läsbar text i ",
+    "Page preview": "Förhandsvisning av sidan"
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -2436,7 +2577,12 @@
     "Camera preview": "Forhåndsvisning af kamera",
     "Search skills": "Søg i færdigheder",
     "The sheets are empty.": "Regnearkene er tomme.",
-    "Made with KC": "Lavet med KC"
+    "Made with KC": "Lavet med KC",
+    "Writing your website…": "Skriver din hjemmeside…",
+    "Make photos with AI": "Lav billeder med AI",
+    "Archived chats": "Arkiverede chats",
+    "No readable text in ": "Ingen læsbar tekst i ",
+    "Code preview": "Forhåndsvisning af kode"
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -2557,7 +2703,10 @@
     "Draw a chart of: ": "Начертай диаграма на: ",
     "End date": "Крайна дата",
     "Search skills": "Търсене на умения",
-    "Made with KC": "Създадено с KC"
+    "Made with KC": "Създадено с KC",
+    "The business name": "Името на фирмата",
+    "Create an image of ": "Създай изображение на ",
+    "No readable text in ": "Няма четим текст в "
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -2705,7 +2854,21 @@
     "Chat restored": "Čat je vraćen",
     "Search skills": "Pretražite veštine",
     "Ask AI to edit this…": "Zatražite od AI da ovo izmeni…",
-    "Made with KC": "Napravljeno uz KC"
+    "Made with KC": "Napravljeno uz KC",
+    "Show archived chats": "Prikaži arhivirane čatove",
+    "Live preview": "Pregled uživo",
+    "Untitled page": "Strana bez naslova",
+    "Your own colour": "Vaša boja",
+    "Sourdough bread 4 €": "Hleb od kiselog testa 4 €",
+    "What is the quiz about?": "O čemu je kviz?",
+    "Business card": "Vizitkarta",
+    "See my resume": "Pogledajte moj CV",
+    "Rename chat": "Preimenuj čat",
+    "New chat in this project": "Novi čat u ovom projektu",
+    "New chat in ": "Novi čat u projektu ",
+    "No chats yet": "Još nema čatova",
+    "No readable text in ": "Nema čitljivog teksta u ",
+    "No archived chats.": "Nema arhiviranih čatova."
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -2849,7 +3012,17 @@
     "Chat archived": "Razgovor je arhiviran",
     "Search skills": "Pretraži vještine",
     "Ask AI to edit this…": "Zatražite od umjetne inteligencije da ovo uredi…",
-    "Made with KC": "Napravljeno uz KC"
+    "Made with KC": "Napravljeno uz KC",
+    "Copy link": "Kopiraj poveznicu",
+    "Untitled page": "Stranica bez naslova",
+    "Sourdough bread 4 €": "Kruh od kiselog tijesta 4 €",
+    "Archived chats": "Arhivirani razgovori",
+    "New questions": "Nova pitanja",
+    "New chat in this project": "Novi razgovor u ovom projektu",
+    "New chat in ": "Novi razgovor u projektu ",
+    "No chats yet": "Još nema razgovora",
+    "No readable text in ": "Nema čitljivog teksta u ",
+    "Translate this into {1}:": "Prevedite ovo na {1}:"
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -2992,7 +3165,14 @@
     "Search skills": "Meklēt prasmes",
     "Copied all files": "Visi faili nokopēti",
     "Ask AI to edit this…": "Palūdziet AI to rediģēt…",
-    "Made with KC": "Veidots ar KC"
+    "Made with KC": "Veidots ar KC",
+    "Live preview": "Tiešais priekšskatījums",
+    "Untitled page": "Lapa bez nosaukuma",
+    "Sourdough bread 4 €": "Ierauga maize 4 €",
+    "Write my reply": "Uzraksti manu atbildi",
+    "Create an image of ": "Izveido attēlu: ",
+    "No readable text in ": "Nav lasāma teksta failā ",
+    "No archived chats.": "Nav arhivētu sarunu."
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -3105,7 +3285,13 @@
     "Search skills": "Cerca habilitats",
     "Switch on or off": "Activa o desactiva",
     "The sheets are empty.": "Els fulls de càlcul són buits.",
-    "Made with KC": "Fet amb KC"
+    "Made with KC": "Fet amb KC",
+    "About you": "Sobre vós",
+    "Save video": "Desar el vídeo",
+    "Save image": "Desar la imatge",
+    "Archived chats": "Xats arxivats",
+    "Create an image of ": "Crea una imatge de ",
+    "No readable text in ": "No hi ha text llegible a "
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -3344,7 +3530,18 @@
     "Chat restored": "Gesprek herstel",
     "Search skills": "Soek vaardighede",
     "Preview size": "Voorskougrootte",
-    "The sheets are empty.": "Die werkblaaie is leeg."
+    "The sheets are empty.": "Die werkblaaie is leeg.",
+    "Bookmarked": "Geboekmerk",
+    "Language": "Taal van die toepassing",
+    "Your address": "Jou adres",
+    "Making your photo…": "Jou foto word gemaak…",
+    "Show more": "Wys meer",
+    "Delete project": "Vee projek uit",
+    "No readable text in ": "Geen leesbare teks in ",
+    "Save as PDF": "Stoor as PDF",
+    "No archived chats.": "Geen geargiveerde gesprekke nie.",
+    "Page preview": "Bladsyvoorskou",
+    "Code preview": "Kodevoorskou"
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -3474,7 +3671,11 @@
     "Chat archived": "चॅट संग्रहित केले",
     "Chat restored": "चॅट परत आणले",
     "Search skills": "कौशल्ये शोधा",
-    "Made with KC": "KC वापरून तयार केले"
+    "Made with KC": "KC वापरून तयार केले",
+    "KC's own model": "KC चे स्वतःचे मॉडेल",
+    "The preview is open.": "पूर्वावलोकन उघडले आहे.",
+    "Live preview": "लाइव्ह पूर्वावलोकन",
+    "Create an image of ": "याची प्रतिमा तयार करा: "
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -3626,7 +3827,13 @@
     "Files & artifacts": "קבצים ותוצרים",
     "Copied all files": "כל הקבצים הועתקו",
     "The sheets are empty.": "הגיליונות ריקים.",
-    "Made with KC": "נוצר עם KC"
+    "Made with KC": "נוצר עם KC",
+    "Language": "שפת האפליקציה",
+    "KC's own model": "המודל של KC עצמו",
+    "Download full size": "הורדה בגודל מלא",
+    "No chats yet": "עדיין אין צ'אטים",
+    "No readable text in ": "אין טקסט קריא בקובץ ",
+    "Close sidebar": "סגור את סרגל הצד"
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -3820,7 +4027,14 @@
     "Bookmark removed": "Zaznamek je odstranjen",
     "Search skills": "Iščite veščine",
     "Copied all files": "Vse datoteke so kopirane",
-    "Made with KC": "Narejeno s KC"
+    "Made with KC": "Narejeno s KC",
+    "Other languages": "Drugi jeziki",
+    "Chat with AI": "Pogovor z umetno inteligenco",
+    "Fitness coach": "Fitnes trener",
+    "Sourdough bread 4 €": "Kruh z drožmi 4 €",
+    "New questions": "Nova vprašanja",
+    "No chats yet": "Še ni klepetov",
+    "No readable text in ": "Ni berljivega besedila v "
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -3971,7 +4185,13 @@
     "No page to show yet": "Näidatavat lehte veel pole",
     "Ask AI to edit this…": "Paluge tehisintellektil seda muuta…",
     "The sheets are empty.": "Töölehed on tühjad.",
-    "Made with KC": "Loodud KC abil"
+    "Made with KC": "Loodud KC abil",
+    "Section title": "Jaotise pealkiri",
+    "Sourdough bread 4 €": "Juuretisega leib 4 €",
+    "Rename chat": "Muuda vestluse nime",
+    "Deep research": "Süvauuring",
+    "No readable text in ": "Loetavat teksti pole failis ",
+    "No files yet.": "Faile veel pole."
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -4135,7 +4355,13 @@
     "Chat archived": "เก็บแชทเข้าคลังแล้ว",
     "Search skills": "ค้นหาทักษะ",
     "The sheets are empty.": "แผ่นงานว่างเปล่า",
-    "Made with KC": "สร้างด้วย KC"
+    "Made with KC": "สร้างด้วย KC",
+    "KC's own model": "โมเดลของ KC เอง",
+    "Sourdough bread 4 €": "ขนมปังซาวโดว์ 4 €",
+    "See my resume": "ดูเรซูเม่ของฉัน",
+    "Rename chat": "เปลี่ยนชื่อแชท",
+    "Create an image of ": "สร้างภาพของ ",
+    "New chat in ": "การสนทนาใหม่ในโครงการ "
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -4248,7 +4474,10 @@
     "Chat archived": "Sembang telah diarkibkan",
     "Bookmark removed": "Penanda buku telah dibuang",
     "Search skills": "Cari kemahiran",
-    "The sheets are empty.": "Helaian kerja kosong."
+    "The sheets are empty.": "Helaian kerja kosong.",
+    "What is the quiz about?": "Kuiz ini tentang apa?",
+    "Create an image of ": "Cipta sebuah gambar ",
+    "New chat in ": "Perbualan baharu dalam projek "
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -4361,7 +4590,14 @@
     "This is your design now": "Acesta este acum designul dumneavoastră",
     "Chat archived": "Conversația a fost arhivată",
     "Search skills": "Caută abilități",
-    "Made with KC": "Creat cu KC"
+    "Made with KC": "Creat cu KC",
+    "Language": "Limba aplicației",
+    "Sourdough bread 4 €": "Pâine cu maia 4 €",
+    "Archived chats": "Conversații arhivate",
+    "Create an image of ": "Creează o imagine cu ",
+    "New chat in this project": "Conversație nouă în acest proiect",
+    "New chat in ": "Conversație nouă în proiectul ",
+    "No readable text in ": "Nu există text lizibil în "
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -4495,7 +4731,11 @@
     "Planning the searches…": "Планую пошук…",
     "Chat archived": "Чат заархівовано",
     "Search skills": "Пошук навичок",
-    "Made with KC": "Створено в KC"
+    "Made with KC": "Створено в KC",
+    "Archived chats": "Архівовані чати",
+    "Create an image of ": "Створи зображення: ",
+    "No chats yet": "Поки що немає чатів",
+    "No readable text in ": "Немає читабельного тексту в "
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -4648,7 +4888,14 @@
     "Search skills": "Hledat dovednosti",
     "Copy this chat from here": "Zkopírovat tento chat odtud",
     "The sheets are empty.": "Listy tabulky jsou prázdné.",
-    "Made with KC": "Vytvořeno s KC"
+    "Made with KC": "Vytvořeno s KC",
+    "Writing the document…": "Píšu dokument…",
+    "My website": "Můj web",
+    "Fitness coach": "Fitness trenér",
+    "Sourdough bread 4 €": "Kváskový chléb 4 €",
+    "Download Word": "Stáhnout jako Word",
+    "No readable text in ": "Žádný čitelný text v ",
+    "Couldn't read ": "Nepodařilo se přečíst "
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -4804,7 +5051,15 @@
     "Search skills": "Hľadať zručnosti",
     "Copy this chat from here": "Skopírovať tento chat odtiaľto",
     "The sheets are empty.": "Hárky tabuľky sú prázdne.",
-    "Made with KC": "Vytvorené s KC"
+    "Made with KC": "Vytvorené s KC",
+    "Download full size": "Stiahnuť v plnej veľkosti",
+    "Fitness coach": "Fitness tréner",
+    "Untitled page": "Stránka bez názvu",
+    "Sourdough bread 4 €": "Kváskový chlieb 4 €",
+    "What is the quiz about?": "O čom je kvíz?",
+    "Download Word": "Stiahnuť ako Word",
+    "No readable text in ": "Žiadny čitateľný text v ",
+    "Couldn't read ": "Nepodarilo sa prečítať "
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -4958,7 +5213,11 @@
     "Search skills": "Hae taitoja",
     "No page to show yet": "Ei vielä näytettävää sivua",
     "The sheets are empty.": "Laskentataulukot ovat tyhjiä.",
-    "Made with KC": "Tehty KC:llä"
+    "Made with KC": "Tehty KC:llä",
+    "What is it called?": "Mikä sen nimi on?",
+    "Make photos with AI": "Luo valokuvia tekoälyllä",
+    "Create an image of ": "Luo kuva: ",
+    "No readable text in ": "Ei luettavaa tekstiä: "
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -5065,7 +5324,10 @@
     "Language partner": "Språktreningspartner",
     "Camera preview": "Forhåndsvisning av kamera",
     "Search skills": "Søk i ferdigheter",
-    "The sheets are empty.": "Regnearkene er tomme."
+    "The sheets are empty.": "Regnearkene er tomme.",
+    "Make photos with AI": "Lag bilder med AI",
+    "Archived chats": "Arkiverte chatter",
+    "No readable text in ": "Ingen lesbar tekst i "
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -5231,7 +5493,15 @@
     "Chat restored": "Pokalbis atkurtas",
     "Bookmark removed": "Žymė pašalinta",
     "Search skills": "Ieškoti įgūdžių",
-    "Made with KC": "Sukurta su KC"
+    "Made with KC": "Sukurta su KC",
+    "Connected apps": "Prijungtos programos",
+    "Personal assistant": "Asmeninis asistentas",
+    "Picture could not load": "Nepavyko įkelti nuotraukos",
+    "Sourdough bread 4 €": "Raugo duona 4 €",
+    "Download Word": "Atsisiųsti Word failą",
+    "Full name": "Vardas ir pavardė",
+    "Create an image of ": "Sukurk vaizdą: ",
+    "No readable text in ": "Nėra skaitomo teksto faile "
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -5366,7 +5636,15 @@
     "Chat restored": "உரையாடல் மீட்டமைக்கப்பட்டது",
     "Search skills": "திறன்களைத் தேடு",
     "The sheets are empty.": "தாள்கள் காலியாக உள்ளன.",
-    "Made with KC": "KC மூலம் உருவாக்கப்பட்டது"
+    "Made with KC": "KC மூலம் உருவாக்கப்பட்டது",
+    "Bookmarked": "புக்மார்க் செய்யப்பட்டது",
+    "Writing the slides…": "விளக்கக்காட்சியை எழுதுகிறது…",
+    "Share preview": "இணைப்பைப் பகிரும்போது மக்கள் பார்ப்பது",
+    "Products and services": "தயாரிப்புகளும் சேவைகளும்",
+    "Download Word": "Word கோப்பைப் பதிவிறக்கவும்",
+    "Create an image of ": "இதன் படத்தை உருவாக்கு: ",
+    "New chat in this project": "இந்த திட்டத்தில் புதிய உரையாடல்",
+    "Translate this into {1}:": "இதை {1} மொழிக்கு மொழிபெயர்க்கவும்:"
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -5546,7 +5824,22 @@
     "Search skills": "ಕೌಶಲ್ಯಗಳನ್ನು ಹುಡುಕಿ",
     "No page to show yet": "ತೋರಿಸಲು ಇನ್ನೂ ಪುಟವಿಲ್ಲ",
     "Screen size": "ಪರದೆಯ ಗಾತ್ರ",
-    "Made with KC": "KC ಬಳಸಿ ರಚಿಸಲಾಗಿದೆ"
+    "Made with KC": "KC ಬಳಸಿ ರಚಿಸಲಾಗಿದೆ",
+    "Show archived chats": "ಆರ್ಕೈವ್ ಮಾಡಿದ ಚಾಟ್‌ಗಳನ್ನು ತೋರಿಸು",
+    "Live preview": "ಲೈವ್ ಪೂರ್ವವೀಕ್ಷಣೆ",
+    "Please fill this in.": "ದಯವಿಟ್ಟು ಇದನ್ನು ಭರ್ತಿ ಮಾಡಿ.",
+    "Archived chats": "ಆರ್ಕೈವ್ ಮಾಡಿದ ಚಾಟ್‌ಗಳು",
+    "City (optional)": "ನಗರ (ಐಚ್ಛಿಕ)",
+    "City, country": "ನಗರ, ದೇಶ",
+    "School or university": "ಶಾಲೆ ಅಥವಾ ವಿಶ್ವವಿದ್ಯಾಲಯ",
+    "See my resume": "ನನ್ನ ರೆಸ್ಯೂಮೆ ನೋಡಿ",
+    "Make me a quiz about {1}": "{1} ಬಗ್ಗೆ ನನಗೆ ಒಂದು ಕ್ವಿಝ್ ತಯಾರಿಸಿ",
+    "Create an image of ": "ಇದರ ಚಿತ್ರವನ್ನು ರಚಿಸಿ: ",
+    "New chat in this project": "ಈ ಯೋಜನೆಯಲ್ಲಿ ಹೊಸ ಚಾಟ್",
+    "Explain it more simply": "ಇದನ್ನು ಇನ್ನಷ್ಟು ಸರಳವಾಗಿ ವಿವರಿಸಿ",
+    "Couldn't copy": "ನಕಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+    "Close sidebar": "ಪಕ್ಕದ ಪಟ್ಟಿ ಮುಚ್ಚಿ",
+    "Translate this into {1}:": "ಇದನ್ನು {1} ಭಾಷೆಗೆ ಅನುವಾದಿಸಿ:"
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -5709,7 +6002,17 @@
     "Ask AI to edit this…": "यसलाई सम्पादन गर्न एआईलाई भन्नुहोस्…",
     "Preview size": "पूर्वावलोकनको आकार",
     "The sheets are empty.": "पानाहरू खाली छन्।",
-    "Made with KC": "KC प्रयोग गरेर बनाइएको"
+    "Made with KC": "KC प्रयोग गरेर बनाइएको",
+    "Show archived chats": "संग्रहित च्याटहरू देखाउनुहोस्",
+    "Your address": "तपाईंको ठेगाना",
+    "Live preview": "प्रत्यक्ष पूर्वावलोकन",
+    "Sourdough bread 4 €": "खमिर उठाएको रोटी 4 €",
+    "Logo {1}": "लोगो {1}",
+    "My colour": "मेरो रङ",
+    "Full name": "पूरा नाम",
+    "Create an image of ": "यसको छवि बनाउनुहोस्: ",
+    "New chat in this project": "यस परियोजनामा नयाँ च्याट",
+    "No archived chats.": "कुनै संग्रहित च्याट छैन।"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -6777,7 +7080,20 @@
     "Search skills": "Kërko aftësi",
     "Ask AI to edit this…": "Kërkojini AI-së ta redaktojë këtë…",
     "Your site is live.": "Faqja juaj është aktive.",
-    "Made with KC": "Krijuar me KC"
+    "Made with KC": "Krijuar me KC",
+    "Summarise a PDF": "Përmblidhni një dokument PDF",
+    "Download full size": "Shkarkoni në madhësi të plotë",
+    "Writing the report…": "Po shkruaj raportin…",
+    "Make a simple quiz game": "Krijoni një lojë quiz të thjeshtë",
+    "Sourdough bread 4 €": "Bukë me brumë të thartë 4 €",
+    "What is the quiz about?": "Për çfarë është kuizi?",
+    "City, country": "Qytet, shtet",
+    "Couldn't make the PDF: ": "Nuk u krijua dot PDF-ja: ",
+    "Rename chat": "Riemërto bisedën",
+    "Create an image of ": "Krijo një imazh të ",
+    "No readable text in ": "Nuk ka tekst të lexueshëm në ",
+    "Your site is updated.": "Faqja juaj u përditësua.",
+    "Turn this into a video": "Krijo një video duke përdorur këtë tekst"
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -6938,7 +7254,17 @@
     "Search skills": "Пребарувај вештини",
     "Ask AI to edit this…": "Побарајте од вештачката интелигенција да го уреди ова…",
     "Preview size": "Големина на прегледот",
-    "Made with KC": "Направено со KC"
+    "Made with KC": "Направено со KC",
+    "To finish it, send me:": "За да го завршам, испратете ми:",
+    "Untitled page": "Страница без наслов",
+    "Your own colour": "Вашата боја",
+    "Sourdough bread 4 €": "Леб со квас 4 €",
+    "School or university": "Училиште или универзитет",
+    "See my resume": "Погледнете го моето CV",
+    "Deep research": "Длабоко истражување",
+    "Create an image of ": "Создај слика од ",
+    "No readable text in ": "Нема читлив текст во ",
+    "No files yet.": "Сè уште нема датотеки."
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -7104,7 +7430,19 @@
     "Chat archived": "Chat je arhiviran",
     "Search skills": "Pretražite vještine",
     "Ask AI to edit this…": "Zatražite od AI da ovo uredi…",
-    "Made with KC": "Napravljeno uz KC"
+    "Made with KC": "Napravljeno uz KC",
+    "Bookmarked": "U oznakama",
+    "Show archived chats": "Prikaži arhivirane chatove",
+    "Untitled page": "Stranica bez naslova",
+    "Your own colour": "Vaša boja",
+    "Sourdough bread 4 €": "Hljeb od kiselog tijesta 4 €",
+    "What is the quiz about?": "O čemu je kviz?",
+    "Create an image of ": "Kreirajte sliku: ",
+    "New chat in this project": "Novi chat u ovom projektu",
+    "New chat in ": "Novi chat u projektu ",
+    "No chats yet": "Još nema chatova",
+    "No readable text in ": "Nema čitljivog teksta u ",
+    "No archived chats.": "Nema arhiviranih chatova."
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -7283,7 +7621,21 @@
     "No big gaps found": "Вялікіх прагалаў не знойдзена",
     "Search skills": "Пошук навыкаў",
     "Preview size": "Памер папярэдняга прагляду",
-    "Made with KC": "Зроблена з KC"
+    "Made with KC": "Зроблена з KC",
+    "Bookmarked": "У закладках",
+    "Summarise a PDF": "Коратка перакажыце PDF-файл",
+    "Explain a topic simply": "Растлумачце тэму простымі словамі",
+    "Making your photo…": "Ствараю вашу фатаграфію…",
+    "Download full size": "Спампаваць у поўным памеры",
+    "Chat with AI": "Пагутарыць са штучным інтэлектам",
+    "Connected apps": "Падключаныя праграмы",
+    "Untitled page": "Старонка без назвы",
+    "Logo {1}": "Лагатып {1}",
+    "Please fill this in.": "Калі ласка, запоўніце гэта.",
+    "Choose a design": "Выберыце дызайн",
+    "Archived chats": "Чаты ў архіве",
+    "See my resume": "Паглядзець маё рэзюмэ",
+    "No readable text in ": "Няма чытэльнага тэксту ў "
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -7437,6 +7789,11 @@
     "No page to show yet": "Aínda non hai páxina que mostrar",
     "Switch on or off": "Activar ou desactivar",
     "The sheets are empty.": "As follas de cálculo están baleiras.",
-    "Made with KC": "Feito con KC"
+    "Made with KC": "Feito con KC",
+    "Language": "Idioma da aplicación",
+    "Writing the document…": "Escribindo o documento…",
+    "Use it on my website": "Usar na miña páxina web",
+    "Colours": "Cores",
+    "No chats yet": "Aínda non hai conversas"
   }
 }
