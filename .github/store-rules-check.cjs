@@ -29,7 +29,7 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
       if (o.native) { window.__calls = []; window.KCNative = { platform: "ios", version: "1.0.0", call: (t, a) => { window.__calls.push([t, a || {}]);
         return Promise.resolve({ features: { iap: !!o.iap, save: true }, save: { saved: true }, offers: { month: "£3.99", year: "£38.99" }, buy: { bought: true }, restore: { active: false } }[t] || null); } }; }
     }, { native, iap, lang, store, consent, ping: !!server.ping });
-    const p = await ctx.newPage(); p.on("pageerror", e => { if (!TOOL.test(e.message)) errs.push(e.message); });
+    const p = await ctx.newPage(); p.on("pageerror", e => { if (!TOOL.test(e.message)) errs.push(e.message); }); p.on("crash", () => console.log("NOTE the browser itself crashed on /" + path));
     await p.goto(URL_ + path, { waitUntil: "load" }); await p.waitForFunction(() => window.__keychat && window.__keychat.ready && window.kcPlan, null, { timeout: 20000 }); await p.waitForTimeout(700);
     return { p, ctx, sent, errs, toast: () => p.evaluate(() => [...document.querySelectorAll(".toast,#toast,#kcToast")].map(x => x.textContent).join(" ")) };
   }
@@ -210,7 +210,7 @@ const JSONH = { status: 200, contentType: "application/json", headers: { "Access
   async function visit(path, pc, userAgent) {
     const ctx = await browser.newContext({ ...(pc ? { viewport: { width: 1366, height: 768 } } : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true }), serviceWorkers: "block", ...(userAgent ? { userAgent } : {}) });
     const sent = [], errs = []; await ctx.route(u => u.hostname !== "127.0.0.1", r => { sent.push(decodeURIComponent(r.request().url() + " " + (r.request().postData() || ""))); return r.abort(); });
-    const p = await ctx.newPage(); p.on("pageerror", e => { if (!TOOL.test(e.message)) errs.push(e.message); });
+    const p = await ctx.newPage(); p.on("pageerror", e => { if (!TOOL.test(e.message)) errs.push(e.message); }); p.on("crash", () => console.log("NOTE the browser itself crashed on /" + path));
     await p.goto(URL_ + path, { waitUntil: "load" });
     return { p, ctx, sent, errs, ready: async () => { await p.waitForFunction(() => window.__keychat && window.__keychat.ready && window.kcAccount && window.kcResume, null, { timeout: 20000 }); await p.waitForTimeout(700); },
       free: () => p.evaluate(() => !document.querySelector("#kcGate") && !document.querySelector("#welcome").classList.contains("show")) };
