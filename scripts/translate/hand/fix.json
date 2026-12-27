@@ -68,7 +68,14 @@
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC의 무료 AI는 오늘 모두 쓰였습니다. 모든 사용자가 같습니다. {1}에 다시 돌아옵니다. 내 무료 키가 있으면 그때까지 KC가 계속 답합니다.",
     "No free try of KC 1 Max is left today. KC 1 answers now.": "오늘 KC 1 Max 무료 체험을 이미 썼습니다. 지금은 KC 1이 답합니다.",
     "Puter sign-in was closed.": "Puter 로그인 창이 닫혔습니다.",
-    "Puter sign-in didn't finish.": "Puter 로그인이 끝나지 않았습니다."
+    "Puter sign-in didn't finish.": "Puter 로그인이 끝나지 않았습니다.",
+    "Instructions for every chat": "모든 채팅에 적용할 지침",
+    "Added {1} chats. The ones you had are still here.": "채팅 {1}개를 추가했습니다. 기존 채팅은 그대로 있습니다.",
+    "{1} free models ranked": "무료 모델 {1}개 순위",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC의 무료 음성은 오늘 모두 쓰였습니다. 모든 사용자가 같습니다. {1}에 다시 돌아옵니다. 입력은 계속할 수 있습니다.",
+    "Open agents": "에이전트 열기",
+    "Your agents": "내 에이전트",
+    "e.g. Marketing agent": "예: 마케팅 에이전트"
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -128,7 +135,17 @@
     "Today's free messages are used up. More at {1}.": "پیام‌های رایگان امروز تمام شد. ساعت {1} دوباره می‌توانید بفرستید.",
     "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "هوش مصنوعی رایگان امروز KC هنوز برنگشته است، برای همه. KC ساعت {1} دوباره امتحان می‌کند. با کلید رایگان خودتان، KC تا آن زمان پاسخ می‌دهد.",
     "Puter sign-in was closed.": "پنجرهٔ ورود به Puter بسته شد.",
-    "Puter sign-in didn't finish.": "ورود به Puter کامل نشد."
+    "Puter sign-in didn't finish.": "ورود به Puter کامل نشد.",
+    "{1} free models ranked": "{1} مدل رایگان رتبه‌بندی شد",
+    "+ Create agent": "+ ساخت عامل",
+    "Builds websites and small apps with you": "همراه شما وب‌سایت و برنامه‌های کوچک می‌سازد",
+    "Open agents": "باز کردن عامل‌ها",
+    "Agent deleted": "عامل حذف شد",
+    "Your agents": "عامل‌های شما",
+    "Create agent": "ساخت عامل",
+    "New agent": "عامل جدید",
+    "e.g. Marketing agent": "مثلاً عامل بازاریابی",
+    "Make your own AI agent": "عامل هوش مصنوعی خودتان را بسازید"
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -182,7 +199,17 @@
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Bạn đang tự động trả tiền cho KC Pro. Xem hoặc dừng ở mục Gói.",
     "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "Khoản thanh toán gần nhất của bạn vẫn đang được kiểm tra. Pro vẫn bật trong lúc đó và sẽ được gia hạn ngay khi xác nhận xong.",
     "Puter sign-in was closed.": "Cửa sổ đăng nhập Puter đã đóng.",
-    "Puter sign-in didn't finish.": "Chưa đăng nhập xong vào Puter."
+    "Puter sign-in didn't finish.": "Chưa đăng nhập xong vào Puter.",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Giọng nói miễn phí của KC đã hết cho hôm nay, với tất cả mọi người. Sẽ có lại lúc {1}. Bạn vẫn có thể gõ chữ.",
+    "Open agents": "Mở tác nhân",
+    "Agent deleted": "Đã xóa tác nhân",
+    "Your agents": "Tác nhân của bạn",
+    "+ Create agent": "+ Tạo tác nhân",
+    "Create agent": "Tạo tác nhân",
+    "New agent": "Tác nhân mới",
+    "e.g. Marketing agent": "Ví dụ: Tác nhân tiếp thị",
+    "Agent created": "Đã tạo tác nhân",
+    "Make your own AI agent": "Tạo tác nhân AI của riêng bạn"
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -491,7 +518,21 @@
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "AI ya bure ya KC imekwisha kwa leo, kwa kila mtu. Itarudi saa {1}. Ukiwa na ufunguo wako wa bure, KC inaendelea kujibu hadi wakati huo.",
     "Puter sign-in was closed.": "Dirisha la kuingia Puter limefungwa.",
     "Puter sign-in didn't finish.": "Kuingia Puter hakukukamilika.",
-    "Your Pro has ended.": "Pro yako imekwisha."
+    "Your Pro has ended.": "Pro yako imekwisha.",
+    "2 · Paste the key here": "2. Bandika ufunguo hapa",
+    "{1} free models ranked": "Modeli {1} za bure zimepangwa kwa ubora",
+    "CV, cover letters and interview practice": "CV, barua za maombi na mazoezi ya usaili",
+    "App builder": "Mjenzi wa programu",
+    "Daily scripts, captions and hashtags for videos and reels": "Hati, maelezo na hashtag za kila siku kwa video na reels",
+    "Your AI agents work for you. Give them a goal and they do it — files, posts, plans, everything. Create your own or start from a template.": "Mawakala wako wa AI wanakufanyia kazi. Wape lengo nao watalifanya: faili, machapisho, mipango, kila kitu. Unda wako mwenyewe au anza na kiolezo.",
+    "Open agents": "Fungua mawakala",
+    "Your agents": "Mawakala wako",
+    "+ Create agent": "+ Unda wakala",
+    "Create agent": "Unda wakala",
+    "New agent": "Wakala mpya",
+    "e.g. Marketing agent": "k.m. Wakala wa masoko",
+    "Agent created": "Wakala ameundwa",
+    "Make your own AI agent": "Unda wakala wako mwenyewe wa AI"
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -546,7 +587,16 @@
     "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "Sandaling nakapatay ang AI ng KC, kaya hindi mabibili ang Pro ngayon. Walang siningil sa iyo.",
     "No free try of KC 1 Max is left today. KC 1 answers now.": "Wala nang libreng subok ng KC 1 Max ngayong araw. Ang KC 1 ang sumasagot ngayon.",
     "Puter sign-in was closed.": "Isinara ang pag-sign in sa Puter.",
-    "Puter sign-in didn't finish.": "Hindi natapos ang pag-sign in sa Puter."
+    "Puter sign-in didn't finish.": "Hindi natapos ang pag-sign in sa Puter.",
+    "2 · Paste the key here": "2. I-paste ang key dito",
+    "{1} free models ranked": "{1} libreng modelo ang niranggo",
+    "Open agents": "Buksan ang mga agent",
+    "Agent deleted": "Na-delete ang agent",
+    "+ Create agent": "+ Gumawa ng agent",
+    "Create agent": "Gumawa ng agent",
+    "New agent": "Bagong agent",
+    "e.g. Marketing agent": "hal. Marketing agent",
+    "Agent created": "Nagawa ang agent"
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -639,7 +689,18 @@
     "Puter sign-in was closed.": "Puter സൈൻ ഇൻ വിൻഡോ അടച്ചു.",
     "Puter sign-in didn't finish.": "Puter സൈൻ ഇൻ പൂർത്തിയായില്ല.",
     "Pro trial": "Pro ട്രയൽ",
-    "Coming from ChatGPT or Claude? Export your data there, then import the file here. It is read on this device only.": "ChatGPT-യിൽ നിന്നോ Claude-ൽ നിന്നോ വരുകയാണോ? അവിടെ നിന്ന് നിങ്ങളുടെ ഡാറ്റ എക്സ്പോർട്ട് ചെയ്ത്, ഫയൽ ഇവിടെ ഇംപോർട്ട് ചെയ്യുക. അത് ഈ ഉപകരണത്തിൽ മാത്രമേ വായിക്കൂ."
+    "Coming from ChatGPT or Claude? Export your data there, then import the file here. It is read on this device only.": "ChatGPT-യിൽ നിന്നോ Claude-ൽ നിന്നോ വരുകയാണോ? അവിടെ നിന്ന് നിങ്ങളുടെ ഡാറ്റ എക്സ്പോർട്ട് ചെയ്ത്, ഫയൽ ഇവിടെ ഇംപോർട്ട് ചെയ്യുക. അത് ഈ ഉപകരണത്തിൽ മാത്രമേ വായിക്കൂ.",
+    "{1} free models ranked": "{1} സൗജന്യ മോഡലുകളുടെ റാങ്ക്",
+    "For this, KC's server keeps the goal, the lessons and what KC remembers about you until you delete the job, and results for 14 days. While KC is closed it opens pages named in the goal, but it can't search the web.": "ഇതിനായി, നിങ്ങൾ ഈ ജോലി ഡിലീറ്റ് ചെയ്യുന്നതുവരെ ലക്ഷ്യവും പഠിച്ച കാര്യങ്ങളും KC നിങ്ങളെക്കുറിച്ച് ഓർക്കുന്നതും KC-യുടെ സെർവർ സൂക്ഷിക്കുന്നു, ഫലങ്ങൾ 14 ദിവസവും. KC അടച്ചിരിക്കുമ്പോൾ ലക്ഷ്യത്തിൽ പറഞ്ഞിട്ടുള്ള പേജുകൾ അത് തുറക്കും, പക്ഷേ വെബിൽ തിരയാൻ കഴിയില്ല.",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC-യുടെ സൗജന്യ വോയ്‌സ് ഇന്നത്തേക്ക് തീർന്നു, എല്ലാവർക്കും. {1}-ന് തിരികെ വരും. നിങ്ങൾക്ക് ഇപ്പോഴും ടൈപ്പ് ചെയ്യാം.",
+    "Shop helper": "കടയ്ക്കുള്ള സഹായി",
+    "CV, cover letters and interview practice": "സിവി, കവർ ലെറ്റർ, ഇന്റർവ്യൂ പരിശീലനം",
+    "Money planner": "ബജറ്റ് പ്ലാനർ",
+    "Builds websites and small apps with you": "നിങ്ങളോടൊപ്പം വെബ്സൈറ്റുകളും ചെറിയ ആപ്പുകളും നിർമ്മിക്കുന്നു",
+    "Plans, writes and schedules all your content": "നിങ്ങളുടെ എല്ലാ ഉള്ളടക്കവും ആസൂത്രണം ചെയ്യുന്നു, എഴുതുന്നു, സമയം ക്രമീകരിക്കുന്നു",
+    "Daily scripts, captions and hashtags for videos and reels": "വീഡിയോകൾക്കും റീലുകൾക്കും ദിവസേന സ്ക്രിപ്റ്റ്, അടിക്കുറിപ്പ്, ഹാഷ്ടാഗ്",
+    "Your AI agents work for you. Give them a goal and they do it — files, posts, plans, everything. Create your own or start from a template.": "നിങ്ങളുടെ AI ഏജന്റുകൾ നിങ്ങൾക്കുവേണ്ടി പ്രവർത്തിക്കുന്നു. അവയ്ക്ക് ഒരു ലക്ഷ്യം നൽകുക, അവ അത് ചെയ്യും: ഫയലുകൾ, പോസ്റ്റുകൾ, പദ്ധതികൾ, എല്ലാം. സ്വന്തമായി ഒന്ന് ഉണ്ടാക്കുക, അല്ലെങ്കിൽ ഒരു ടെംപ്ലേറ്റിൽ നിന്ന് തുടങ്ങുക.",
+    "Your agents": "നിങ്ങളുടെ ഏജന്റുകൾ"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -697,7 +758,13 @@
     "Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy.": "મફતમાં ચાલુ રાખો: Puter માં એકવાર સાઇન ઇન કરો (મફત). પછી KC વ્યસ્ત હોય ત્યારે પણ જવાબ આપે છે.",
     "Don't tap the link, pay or reply. Call the company or the person on a number you already have.": "લિંક દબાવશો નહીં, પૈસા ચૂકવશો નહીં અને જવાબ આપશો નહીં. તમારી પાસે પહેલેથી હોય એ નંબર પર કંપની અથવા વ્યક્તિને ફોન કરો.",
     "Puter sign-in was closed.": "Puter સાઇન-ઇન વિન્ડો બંધ થઈ ગઈ.",
-    "Puter sign-in didn't finish.": "Puter સાઇન-ઇન પૂરું થયું નહીં."
+    "Puter sign-in didn't finish.": "Puter સાઇન-ઇન પૂરું થયું નહીં.",
+    "{1} free models ranked": "{1} મફત મોડેલ્સનો ક્રમ",
+    "For this, KC's server keeps the goal, the lessons and what KC remembers about you until you delete the job, and results for 14 days. While KC is closed it opens pages named in the goal, but it can't search the web.": "આ માટે KC નું સર્વર ધ્યેય, શીખેલી વાતો અને KC તમારા વિશે જે યાદ રાખે છે તે તમે આ કાર્ય કાઢી નાખો ત્યાં સુધી રાખે છે, અને પરિણામો 14 દિવસ રાખે છે. KC બંધ હોય ત્યારે તે ધ્યેયમાં લખેલાં પેજ ખોલે છે, પણ વેબ પર શોધી શકતું નથી.",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC નો મફત અવાજ આજ માટે પૂરો થઈ ગયો છે, બધા માટે. તે {1} વાગ્યે પાછો આવશે. તમે હજી ટાઇપ કરી શકો છો.",
+    "Builds websites and small apps with you": "તમારી સાથે વેબસાઇટ અને નાની એપ બનાવે છે",
+    "Plans, writes and schedules all your content": "તમારી બધી સામગ્રીનું આયોજન કરે છે, લખે છે અને સમય ગોઠવે છે",
+    "Your agents": "તમારા એજન્ટ"
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -759,7 +826,9 @@
     "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Gratis, senza carta. Una quota tutta tua, circa 1.000 messaggi al giorno per modello.",
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "L'AI gratuita di KC è finita per oggi, per tutti. Torna alle {1}. Con la tua chiave gratuita KC continua a rispondere fino ad allora.",
     "Puter sign-in was closed.": "La finestra di accesso a Puter è stata chiusa.",
-    "Puter sign-in didn't finish.": "L'accesso a Puter non è stato completato."
+    "Puter sign-in didn't finish.": "L'accesso a Puter non è stato completato.",
+    "{1} free models ranked": "{1} modelli gratuiti in classifica",
+    "+ Create agent": "+ Crea agente"
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -833,7 +902,9 @@
     "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "Dzisiejsza darmowa AI KC jeszcze nie wróciła, dla nikogo. KC spróbuje ponownie o {1}. Z Twoim własnym darmowym kluczem KC odpowiada dalej do tego czasu.",
     "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "AI KC jest na chwilę wyłączona, więc teraz nie można kupić Pro. Nic nie pobrano.",
     "Puter sign-in was closed.": "Okno logowania do Puter zostało zamknięte.",
-    "Puter sign-in didn't finish.": "Logowanie do Puter nie zostało ukończone."
+    "Puter sign-in didn't finish.": "Logowanie do Puter nie zostało ukończone.",
+    "{1} free models ranked": "Darmowe modele w rankingu: {1}",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Darmowy głos KC na dziś się skończył, dla wszystkich. Wróci o {1}. Nadal można pisać."
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -891,7 +962,12 @@
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "De gratis AI van KC is voor vandaag op, voor iedereen. Hij is terug om {1}. Met uw eigen gratis sleutel blijft KC tot dan antwoorden.",
     "Your card is not charged again.": "Er wordt niets meer van uw kaart afgeschreven.",
     "Puter sign-in was closed.": "Het inlogvenster van Puter is gesloten.",
-    "Puter sign-in didn't finish.": "Het inloggen bij Puter is niet voltooid."
+    "Puter sign-in didn't finish.": "Het inloggen bij Puter is niet voltooid.",
+    "{1} free models ranked": "{1} gratis modellen gerangschikt",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "De gratis stem van KC is voor vandaag op, voor iedereen. Hij is terug om {1}. Typen kan nog steeds.",
+    "Plans, writes and schedules all your content": "Plant, schrijft en plaatst al uw content in de agenda",
+    "Open agents": "Agents openen",
+    "e.g. Marketing agent": "bijv. Marketingagent"
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -951,7 +1027,12 @@
     "Don't tap the link, pay or reply. Call the company or the person on a number you already have.": "ఆ లింక్‌ను నొక్కకండి, డబ్బు చెల్లించకండి, సమాధానం ఇవ్వకండి. మీ దగ్గర ముందే ఉన్న నంబర్‌కు ఫోన్ చేసి ఆ కంపెనీతో లేదా వ్యక్తితో మాట్లాడండి.",
     "Puter sign-in was closed.": "Puter సైన్ ఇన్ విండో మూసివేయబడింది.",
     "Puter sign-in didn't finish.": "Puter సైన్ ఇన్ పూర్తి కాలేదు.",
-    "Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy.": "ఉచితంగా కొనసాగించండి: ఒకసారి Puter లోకి సైన్ ఇన్ చేయండి (ఉచితం). ఆ తర్వాత రద్దీగా ఉన్నా KC సమాధానం ఇస్తుంది."
+    "Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy.": "ఉచితంగా కొనసాగించండి: ఒకసారి Puter లోకి సైన్ ఇన్ చేయండి (ఉచితం). ఆ తర్వాత రద్దీగా ఉన్నా KC సమాధానం ఇస్తుంది.",
+    "{1} free models ranked": "{1} ఉచిత మోడల్‌లకు ర్యాంకు",
+    "For this, KC's server keeps the goal, the lessons and what KC remembers about you until you delete the job, and results for 14 days. While KC is closed it opens pages named in the goal, but it can't search the web.": "దీని కోసం KC సర్వర్ లక్ష్యాన్ని, నేర్చుకున్న పాఠాలను, మీ గురించి KC గుర్తుంచుకున్న వాటిని మీరు ఈ పనిని తొలగించే వరకు ఉంచుతుంది, ఫలితాలను 14 రోజులు ఉంచుతుంది. KC మూసి ఉన్నప్పుడు లక్ష్యంలో పేర్కొన్న పేజీలను తెరుస్తుంది, కానీ వెబ్‌లో వెతకలేదు.",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC ఉచిత వాయిస్ ఈ రోజుకు అయిపోయింది, అందరికీ. ఇది {1} కి తిరిగి వస్తుంది. మీరు ఇంకా టైప్ చేయవచ్చు.",
+    "Your agents": "మీ ఏజెంట్లు",
+    "Make your own AI agent": "మీ స్వంత AI ఏజెంట్‌ను తయారు చేసుకోండి"
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -1163,7 +1244,15 @@
     "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "Az ingyenes közös modellek leterheltek, amikor mindenki használja őket. Egy ingyenes kulccsal saját kerete lesz. Körülbelül egy perc, nem kell hozzá kártya, és a kulcs ezen a telefonon marad.",
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "A KC ingyenes MI-je mára elfogyott, mindenkinek. Ekkor tér vissza: {1}. Saját ingyenes kulccsal a KC addig is válaszol.",
     "Puter sign-in was closed.": "A Puter bejelentkezési ablaka bezárult.",
-    "Puter sign-in didn't finish.": "A Puter-bejelentkezés nem fejeződött be."
+    "Puter sign-in didn't finish.": "A Puter-bejelentkezés nem fejeződött be.",
+    "{1} free models ranked": "{1} ingyenes modell rangsorolva",
+    "For this, KC's server keeps the goal, the lessons and what KC remembers about you until you delete the job, and results for 14 days. While KC is closed it opens pages named in the goal, but it can't search the web.": "Ehhez a KC szervere megőrzi a célt, a tanulságokat és azt, amit a KC Önről megjegyzett, amíg Ön nem törli a feladatot, az eredményeket pedig 14 napig. Amikor a KC be van zárva, megnyitja a célban megnevezett oldalakat, de nem tud keresni a weben.",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "A KC ingyenes hangja mára elfogyott, mindenkinek. Ekkor tér vissza: {1}. Írni továbbra is tud.",
+    "Builds websites and small apps with you": "Weboldalakat és kis alkalmazásokat készít Önnel",
+    "New agent": "Új ügynök",
+    "e.g. Marketing agent": "pl. Marketingügynök",
+    "Agent created": "Az ügynök elkészült",
+    "Make your own AI agent": "Készítsen saját MI-ügynököt"
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -1237,7 +1326,18 @@
     "Puter sign-in didn't finish.": "Η σύνδεση στο Puter δεν ολοκληρώθηκε.",
     "Your Pro has ended.": "Το Pro σας έληξε.",
     "Pro until {1}.": "Pro έως τις {1}.",
-    "Pro ends on {1}.": "Το Pro λήγει στις {1}."
+    "Pro ends on {1}.": "Το Pro λήγει στις {1}.",
+    "{1} free models ranked": "Κατάταξη {1} δωρεάν μοντέλων",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Η δωρεάν φωνή του KC τελείωσε για σήμερα, για όλους. Επιστρέφει στις {1}. Μπορείτε ακόμα να πληκτρολογείτε.",
+    "+ Create agent": "+ Δημιουργία βοηθού",
+    "Open agents": "Άνοιγμα βοηθών",
+    "Agent deleted": "Ο βοηθός διαγράφηκε",
+    "Your agents": "Οι βοηθοί σας",
+    "Create agent": "Δημιουργία βοηθού",
+    "New agent": "Νέος βοηθός",
+    "e.g. Marketing agent": "π.χ. Βοηθός μάρκετινγκ",
+    "Agent created": "Ο βοηθός δημιουργήθηκε",
+    "Make your own AI agent": "Φτιάξτε τον δικό σας βοηθό AI"
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -1289,7 +1389,10 @@
     "1 · Get your free key": "1. Hämta din kostnadsfria nyckel",
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC:s kostnadsfria AI är slut för idag, för alla. Den är tillbaka kl. {1}. Med din egen kostnadsfria nyckel fortsätter KC att svara tills dess.",
     "Puter sign-in was closed.": "Puters inloggningsfönster stängdes.",
-    "Puter sign-in didn't finish.": "Inloggningen till Puter slutfördes inte."
+    "Puter sign-in didn't finish.": "Inloggningen till Puter slutfördes inte.",
+    "One key, many models. Only models ending in :free cost nothing.": "En nyckel, många modeller. Bara modeller som slutar på :free är gratis.",
+    "{1} free models ranked": "{1} kostnadsfria modeller rangordnade",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC:s kostnadsfria röst är slut för idag, för alla. Den är tillbaka kl. {1}. Du kan fortfarande skriva."
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -1339,7 +1442,9 @@
     "It renews by itself. You can stop it here in Plans.": "Det fornyes af sig selv. Du kan stoppe det her under Abonnementer.",
     "Today's free messages are used up. More at {1}.": "Dagens gratis beskeder er brugt op. Der kommer flere kl. {1}.",
     "Puter sign-in was closed.": "Login-vinduet til Puter blev lukket.",
-    "Puter sign-in didn't finish.": "Login til Puter blev ikke færdigt."
+    "Puter sign-in didn't finish.": "Login til Puter blev ikke færdigt.",
+    "+ Create agent": "+ Opret agent",
+    "e.g. Marketing agent": "f.eks. Marketingagent"
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -1402,7 +1507,11 @@
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "Безплатният AI на KC свърши за днес, за всички. Връща се в {1}. С ваш собствен безплатен ключ KC продължава да отговаря дотогава.",
     "Puter sign-in was closed.": "Прозорецът за вход в Puter беше затворен.",
     "Puter sign-in didn't finish.": "Входът в Puter не завърши.",
-    "Pro until {1}.": "Pro до {1}."
+    "Pro until {1}.": "Pro до {1}.",
+    "{1} free models ranked": "Класирани безплатни модели: {1}",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Безплатният глас на KC свърши за днес, за всички. Връща се в {1}. Все още можете да пишете.",
+    "+ Create agent": "+ Създай агент",
+    "Make your own AI agent": "Създайте свой собствен AI агент"
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -1466,7 +1575,10 @@
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "Besplatni AI KC-a je potrošen za danas, za sve. Vraća se u {1}. Sa sopstvenim besplatnim ključem KC do tada nastavlja da odgovara.",
     "Your card is not charged again.": "Sa vaše kartice se više ništa ne naplaćuje.",
     "Puter sign-in was closed.": "Prozor za prijavu na Puter je zatvoren.",
-    "Puter sign-in didn't finish.": "Prijava na Puter nije završena."
+    "Puter sign-in didn't finish.": "Prijava na Puter nije završena.",
+    "{1} free models ranked": "Rangiranih besplatnih modela: {1}",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Besplatni glas KC-a je potrošen za danas, za sve. Vraća se u {1}. I dalje možete da kucate.",
+    "Your AI agents work for you. Give them a goal and they do it — files, posts, plans, everything. Create your own or start from a template.": "Vaši AI agenti rade za vas. Dajte im cilj i oni ga ostvare: fajlovi, objave, planovi, sve. Napravite svog ili počnite od šablona."
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -1536,7 +1648,11 @@
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "Besplatni AI KC-a potrošen je za danas, za sve. Vraća se u {1}. S vlastitim besplatnim ključem KC do tada nastavlja odgovarati.",
     "Puter sign-in was closed.": "Prozor za prijavu na Puter je zatvoren.",
     "Puter sign-in didn't finish.": "Prijava na Puter nije završena.",
-    "Pro ends on {1}.": "Pro istječe {1}."
+    "Pro ends on {1}.": "Pro istječe {1}.",
+    "2 · Paste the key here": "2. Zalijepite ključ ovdje",
+    "{1} free models ranked": "Rangiranih besplatnih modela: {1}",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Besplatni glas KC-a potrošen je za danas, za sve. Vraća se u {1}. I dalje možete tipkati.",
+    "e.g. Marketing agent": "npr. Marketinški agent"
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -1602,7 +1718,13 @@
     "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "Šodienas bezmaksas KC MI vēl nav atpakaļ, tas attiecas uz visiem. KC mēģinās vēlreiz plkst. {1}. Ar jūsu paša bezmaksas atslēgu KC turpina atbildēt līdz tam.",
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC bezmaksas MI šodienai ir iztērēts, tas attiecas uz visiem. Tas atgriezīsies plkst. {1}. Ar jūsu paša bezmaksas atslēgu KC turpina atbildēt līdz tam.",
     "Puter sign-in was closed.": "Puter pierakstīšanās logs tika aizvērts.",
-    "Puter sign-in didn't finish.": "Pierakstīšanās Puter netika pabeigta."
+    "Puter sign-in didn't finish.": "Pierakstīšanās Puter netika pabeigta.",
+    "{1} free models ranked": "Sarindoti bezmaksas modeļi: {1}",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC bezmaksas balss šodienai ir iztērēta, tas attiecas uz visiem. Tā atgriezīsies plkst. {1}. Rakstīt joprojām varat.",
+    "+ Create agent": "+ Izveidot aģentu",
+    "Workouts at home, no gym needed": "Treniņi mājās, sporta zāle nav vajadzīga",
+    "Daily scripts, captions and hashtags for videos and reels": "Ikdienas scenāriji, paraksti un tēmturi video un reels ierakstiem",
+    "Your agents": "Jūsu aģenti"
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -1654,7 +1776,9 @@
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Ja pagues KC Pro automàticament. Mira-ho o atura-ho a Plans.",
     "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "El teu últim pagament encara s'està comprovant. Pro continua actiu mentrestant i s'allargarà tan bon punt es confirmi.",
     "Puter sign-in was closed.": "S'ha tancat la finestra d'inici de sessió de Puter.",
-    "Puter sign-in didn't finish.": "L'inici de sessió a Puter no s'ha completat."
+    "Puter sign-in didn't finish.": "L'inici de sessió a Puter no s'ha completat.",
+    "{1} free models ranked": "{1} models gratuïts classificats",
+    "Your agents": "Els vostres agents"
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -1832,7 +1956,15 @@
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC se gratis KI is op vir vandag, vir almal. Dit is terug om {1}. Met jou eie gratis sleutel hou KC aan antwoord tot dan.",
     "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "KC se gratis KI van vandag is nog nie terug nie, vir almal. KC probeer weer om {1}. Met jou eie gratis sleutel hou KC aan antwoord tot dan.",
     "Puter sign-in was closed.": "Die Puter-aanmelding is toegemaak.",
-    "Puter sign-in didn't finish.": "Die Puter-aanmelding is nie voltooi nie."
+    "Puter sign-in didn't finish.": "Die Puter-aanmelding is nie voltooi nie.",
+    "2 · Paste the key here": "2. Plak die sleutel hier",
+    "{1} free models ranked": "{1} gratis modelle op 'n ranglys",
+    "For this, KC's server keeps the goal, the lessons and what KC remembers about you until you delete the job, and results for 14 days. While KC is closed it opens pages named in the goal, but it can't search the web.": "Hiervoor bewaar KC se bediener die doel, die lesse en wat KC van jou onthou totdat jy die taak uitvee, en resultate vir 14 dae. Terwyl KC toe is, maak dit bladsye oop wat in die doel genoem word, maar dit kan nie op die web soek nie.",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC se gratis stem is op vir vandag, vir almal. Dit is terug om {1}. Jy kan steeds tik.",
+    "Builds websites and small apps with you": "Bou webwerwe en klein toepassings saam met jou",
+    "App builder": "App-bouer",
+    "Your agents": "Jou agente",
+    "Make your own AI agent": "Maak jou eie KI-agent"
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -1889,7 +2021,16 @@
     "Don't tap the link, pay or reply. Call the company or the person on a number you already have.": "लिंक दाबू नका, पैसे देऊ नका आणि उत्तर देऊ नका. तुमच्याकडे आधीपासून असलेल्या नंबरवर कंपनीला किंवा त्या व्यक्तीला फोन करा.",
     "Puter sign-in was closed.": "Puter साइन-इन विंडो बंद झाली.",
     "Puter sign-in didn't finish.": "Puter साइन-इन पूर्ण झाले नाही.",
-    "Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.": "GPT, Claude आणि Gemini Pro सारखी आघाडीची मॉडेल्स वापरासाठी पैसे घेतात. तुम्ही तुमची स्वतःची की जोडता आणि पुरवठादाराला थेट त्याच्या दराने पैसे देता. KC वर काहीही जोडत नाही."
+    "Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.": "GPT, Claude आणि Gemini Pro सारखी आघाडीची मॉडेल्स वापरासाठी पैसे घेतात. तुम्ही तुमची स्वतःची की जोडता आणि पुरवठादाराला थेट त्याच्या दराने पैसे देता. KC वर काहीही जोडत नाही.",
+    "2 · Paste the key here": "2. की येथे पेस्ट करा",
+    "{1} free models ranked": "{1} मोफत मॉडेल्सचा क्रम",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC चा मोफत आवाज आजसाठी संपला आहे, सर्वांसाठी. तो {1} वाजता परत येईल. तुम्ही अजूनही टाइप करू शकता.",
+    "Money planner": "बजेट नियोजक",
+    "Plans, writes and schedules all your content": "तुमच्या सर्व मजकुराचे नियोजन, लेखन आणि वेळापत्रक करते",
+    "Open agents": "एजंट उघडा",
+    "Your agents": "तुमचे एजंट",
+    "e.g. Marketing agent": "उदा. मार्केटिंग एजंट",
+    "Make your own AI agent": "तुमचा स्वतःचा AI एजंट तयार करा"
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -1968,7 +2109,16 @@
     "Puter sign-in was closed.": "חלון הכניסה ל-Puter נסגר.",
     "Puter sign-in didn't finish.": "הכניסה ל-Puter לא הושלמה.",
     "Couldn't reach Puter. Check your internet and try again.": "לא הצלחנו להגיע ל-Puter. בדקו את האינטרנט ונסו שוב.",
-    "Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy.": "ממשיכים בחינם: נכנסים פעם אחת ל-Puter (חינם). אחרי זה KC עונה גם כשעמוס."
+    "Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy.": "ממשיכים בחינם: נכנסים פעם אחת ל-Puter (חינם). אחרי זה KC עונה גם כשעמוס.",
+    "{1} free models ranked": "דירוג של {1} מודלים חינמיים",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "הקול החינמי של KC נגמר להיום, לכולם. הוא חוזר בשעה {1}. אפשר עדיין להקליד.",
+    "+ Create agent": "+ יצירת סוכן",
+    "Builds websites and small apps with you": "בונה איתך אתרים ואפליקציות קטנות",
+    "Open agents": "פתיחת הסוכנים",
+    "Your agents": "הסוכנים שלכם",
+    "Create agent": "יצירת סוכן",
+    "e.g. Marketing agent": "למשל: סוכן שיווק",
+    "Agent created": "הסוכן נוצר"
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -2048,7 +2198,48 @@
     "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "Današnja brezplačna UI KC se še ni vrnila, za nikogar. KC poskusi znova ob {1}. S svojim brezplačnim ključem KC do takrat odgovarja naprej.",
     "Puter sign-in was closed.": "Okno za prijavo v Puter je bilo zaprto.",
     "Puter sign-in didn't finish.": "Prijava v Puter ni bila dokončana.",
-    "Pro until {1}.": "Pro do {1}."
+    "Pro until {1}.": "Pro do {1}.",
+    "Your chats are saved. To keep them safe, KC works in one tab at a time.": "Vaši klepeti so shranjeni. Da ostanejo varni, KC deluje samo v enem zavihku hkrati.",
+    "Import chats": "Uvozi klepete",
+    "There are no chats in this file": "V tej datoteki ni klepetov",
+    "You can also just ask for a file in the chat.": "Za datoteko lahko preprosto prosite tudi v klepetu.",
+    "Instructions for every chat": "Navodila za vsak klepet",
+    "Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.": "Ročni prenos med napravami. Datoteke vsebujejo vsebino klepetov in priloge; ključi API niso vključeni. Obstoječi klepeti ostanejo.",
+    "Shared computer: sign me out when I close this tab. My chats stay in this browser.": "Skupni računalnik: odjavi me, ko zaprem ta zavihek. Moji klepeti ostanejo v tem brskalniku.",
+    "Show archived chats": "Pokaži arhivirane klepete",
+    "Temporary chat off.": "Začasni klepet je izklopljen.",
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Začasni klepet: ni shranjen, ni med vašimi klepeti in ne uporablja spomina ter vanj ničesar ne doda.",
+    "Chats": "Klepeti",
+    "Type a command or search chats": "Vnesite ukaz ali iščite po klepetih",
+    "Your chats stay on this phone": "Vaši klepeti ostanejo v tem telefonu",
+    "Your chats are kept on this phone.": "Vaši klepeti so shranjeni v tem telefonu.",
+    "Counted on this device from your saved chats. The counts are not sent anywhere.": "Prešteto v tej napravi iz vaših shranjenih klepetov. Številke se ne pošiljajo nikamor.",
+    "Connect an app and KC can use it in your chats. Anything that changes your data asks you first.": "Povežite aplikacijo in KC jo lahko uporablja v vaših klepetih. Pred vsako spremembo vaših podatkov vas najprej vpraša.",
+    "Give this agent a goal and it will break it into steps and do them all automatically. You'll see each step in the chat.": "Dajte temu agentu cilj, razdelil ga bo na korake in jih samodejno opravil. Vsak korak boste videli v klepetu.",
+    "The logos could not be loaded. Check your connection and open this chat again.": "Logotipov ni bilo mogoče naložiti. Preverite povezavo in znova odprite ta klepet.",
+    "Archived chats": "Arhivirani klepeti",
+    "Branch conversation": "Nadaljuj v kopiji pogovora",
+    "Rename chat": "Preimenuj klepet",
+    "Archive chat": "Arhiviraj klepet",
+    "Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.": "Izbris odstrani vašo e-pošto, ime in paket s seznama strank KC. Vaši klepeti ostanejo v tem telefonu.",
+    "Copied. Paste it in your family chat.": "Kopirano. Prilepite v družinski klepet.",
+    "Turn off temporary chat": "Izklopi začasni klepet",
+    "chats": "klepeti",
+    "New chat in this project": "Nov klepet v tem projektu",
+    "New chat in ": "Nov klepet v projektu ",
+    "KC does not keep your answers. Save or print them before you close this chat.": "KC vaših odgovorov ne hrani. Shranite ali natisnite jih, preden zaprete ta klepet.",
+    "Couldn't save: storage is full. Delete some old chats.": "Shranjevanje ni uspelo: prostor je poln. Izbrišite nekaj starih klepetov.",
+    "Chat restored": "Klepet je obnovljen",
+    "Added {1} chats. The ones you had are still here.": "Dodanih klepetov: {1}. Vaši prejšnji so še vedno tukaj.",
+    "This chat now uses {1}": "Ta klepet zdaj uporablja {1}",
+    "Copy this chat from here": "Kopiraj klepet od tu naprej",
+    "Project deleted. Its chats are still in your chat list.": "Projekt je izbrisan. Njegovi klepeti so še vedno na vašem seznamu klepetov.",
+    "Deleting a project keeps its chats. You find them in your chat list.": "Če izbrišete projekt, njegovi klepeti ostanejo. Najdete jih na seznamu klepetov.",
+    "{1} free models ranked": "Razvrščeni brezplačni modeli: {1}",
+    "For this, KC's server keeps the goal, the lessons and what KC remembers about you until you delete the job, and results for 14 days. While KC is closed it opens pages named in the goal, but it can't search the web.": "Za to strežnik KC hrani cilj, naučeno in to, kar si KC zapomni o vas, dokler ne izbrišete opravila, rezultate pa 14 dni. Ko je KC zaprt, odpira strani, navedene v cilju, ne more pa iskati po spletu.",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Brezplačni glas KC je za danes porabljen, za vse. Vrne se ob {1}. Še vedno lahko tipkate.",
+    "New agent": "Nov agent",
+    "e.g. Marketing agent": "npr. Marketinški agent"
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -2128,7 +2319,11 @@
     "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "Tasuta ühised mudelid on hõivatud, kui kõik neid kasutavad. Tasuta võti annab teile oma limiidi. See võtab umbes minuti, kaarti pole vaja ja võti jääb sellesse telefoni.",
     "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Tasuta, kaarti pole vaja. Teie oma limiit, umbes 1000 sõnumit päevas mudeli kohta.",
     "Puter sign-in was closed.": "Puteri sisselogimisaken suleti.",
-    "Puter sign-in didn't finish.": "Puterisse sisselogimine jäi pooleli."
+    "Puter sign-in didn't finish.": "Puterisse sisselogimine jäi pooleli.",
+    "{1} free models ranked": "Tasuta mudeleid pingereas: {1}",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC tasuta hääl on tänaseks otsas, kõigi jaoks. See tuleb tagasi kell {1}. Kirjutada saate endiselt.",
+    "App builder": "Rakenduste looja",
+    "Your agents": "Teie agendid"
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -2205,7 +2400,18 @@
     "No free try of KC 1 Max is left today. KC 1 answers now.": "วันนี้ใช้สิทธิ์ลอง KC 1 Max ฟรีหมดแล้ว ตอนนี้ KC 1 เป็นผู้ตอบ",
     "Puter sign-in was closed.": "หน้าต่างลงชื่อเข้าใช้ Puter ถูกปิดแล้ว",
     "Puter sign-in didn't finish.": "การลงชื่อเข้าใช้ Puter ยังไม่เสร็จ",
-    "Pro trial": "ทดลองใช้ Pro"
+    "Pro trial": "ทดลองใช้ Pro",
+    "{1} free models ranked": "จัดอันดับโมเดลฟรี {1} ตัว",
+    "For this, KC's server keeps the goal, the lessons and what KC remembers about you until you delete the job, and results for 14 days. While KC is closed it opens pages named in the goal, but it can't search the web.": "สำหรับเรื่องนี้ เซิร์ฟเวอร์ของ KC จะเก็บเป้าหมาย บทเรียน และสิ่งที่ KC จำเกี่ยวกับคุณไว้จนกว่าคุณจะลบงานนี้ และเก็บผลลัพธ์ไว้ 14 วัน เมื่อปิด KC อยู่ ระบบจะเปิดหน้าเว็บที่ระบุในเป้าหมายได้ แต่ค้นหาในเว็บไม่ได้",
+    "Open agents": "เปิดเอเจนต์",
+    "Agent deleted": "ลบเอเจนต์แล้ว",
+    "Your agents": "เอเจนต์ของคุณ",
+    "+ Create agent": "+ สร้างเอเจนต์",
+    "Create agent": "สร้างเอเจนต์",
+    "New agent": "เอเจนต์ใหม่",
+    "e.g. Marketing agent": "เช่น เอเจนต์การตลาด",
+    "Agent created": "สร้างเอเจนต์แล้ว",
+    "Make your own AI agent": "สร้างเอเจนต์ AI ของคุณเอง"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -2258,7 +2464,14 @@
     "Posts, campaigns and growth ideas for your business": "Siaran, kempen dan idea pertumbuhan untuk perniagaan anda",
     "Votes learned from": "Undian setakat ini",
     "Puter sign-in was closed.": "Tetingkap log masuk Puter telah ditutup.",
-    "Puter sign-in didn't finish.": "Log masuk Puter tidak selesai."
+    "Puter sign-in didn't finish.": "Log masuk Puter tidak selesai.",
+    "2 · Paste the key here": "2. Tampal kunci di sini",
+    "{1} free models ranked": "{1} model percuma disusun ikut kedudukan",
+    "Agent deleted": "Ejen dipadamkan",
+    "Your agents": "Ejen anda",
+    "New agent": "Ejen baharu",
+    "e.g. Marketing agent": "cth. Ejen pemasaran",
+    "Agent created": "Ejen dicipta"
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -2319,7 +2532,11 @@
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "AI-ul gratuit al KC s-a terminat pentru azi, pentru toți. Revine la {1}. Cu propria ta cheie gratuită, KC continuă să răspundă până atunci.",
     "Puter sign-in was closed.": "Fereastra de conectare la Puter a fost închisă.",
     "Puter sign-in didn't finish.": "Conectarea la Puter nu s-a încheiat.",
-    "Couldn't reach Puter. Check your internet and try again.": "Nu s-a putut contacta Puter. Verifică internetul și încearcă din nou."
+    "Couldn't reach Puter. Check your internet and try again.": "Nu s-a putut contacta Puter. Verifică internetul și încearcă din nou.",
+    "{1} free models ranked": "{1} modele gratuite clasate",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Vocea gratuită KC s-a terminat pentru azi, pentru toți. Revine la {1}. Poți scrie în continuare.",
+    "Your agents": "Agenții tăi",
+    "Make your own AI agent": "Creează-ți propriul agent AI"
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -2379,7 +2596,9 @@
     "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "ШІ KC на мить вимкнено, тож Pro зараз купити не можна. Нічого не списано.",
     "Puter sign-in was closed.": "Вікно входу в Puter закрили.",
     "Puter sign-in didn't finish.": "Вхід у Puter не завершено.",
-    "Pro trial": "Пробний період Pro"
+    "Pro trial": "Пробний період Pro",
+    "{1} free models ranked": "Безкоштовних моделей у рейтингу: {1}",
+    "+ Create agent": "+ Створити агента"
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -2466,7 +2685,8 @@
     "Puter sign-in was closed.": "Okno přihlášení k Puter bylo zavřeno.",
     "Puter sign-in didn't finish.": "Přihlášení k Puter nebylo dokončeno.",
     "Pro ends on {1}.": "Pro končí {1}.",
-    "Turning Pro on…": "Zapínám Pro…"
+    "Turning Pro on…": "Zapínám Pro…",
+    "{1} free models ranked": "Bezplatné modely v žebříčku: {1}"
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -2548,7 +2768,9 @@
     "KC Pro, and the day you paid": "KC Pro a dátum vašej platby",
     "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Zadarmo, bez karty. Váš vlastný limit, asi 1 000 správ denne na model.",
     "Puter sign-in was closed.": "Okno prihlásenia do Puter bolo zatvorené.",
-    "Puter sign-in didn't finish.": "Prihlásenie do Puter sa nedokončilo."
+    "Puter sign-in didn't finish.": "Prihlásenie do Puter sa nedokončilo.",
+    "{1} free models ranked": "Bezplatné modely v rebríčku: {1}",
+    "Someone shared this agent with you. Check what it does, then tap Create agent to add it.": "Niekto s vami zdieľal tohto agenta. Pozrite sa, čo robí, a potom ťuknite na Vytvoriť agenta a pridajte ho."
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -2624,7 +2846,14 @@
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC:n ilmainen tekoäly on käytetty tältä päivältä, kaikilta. Se palaa klo {1}. Omalla ilmaisella avaimellasi KC vastaa siihen asti.",
     "Puter sign-in was closed.": "Puterin kirjautumisikkuna suljettiin.",
     "Puter sign-in didn't finish.": "Kirjautuminen Puteriin jäi kesken.",
-    "Your Pro has ended.": "Pro on päättynyt."
+    "Your Pro has ended.": "Pro on päättynyt.",
+    "{1} free models ranked": "{1} ilmaista mallia järjestyksessä",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC:n ilmainen ääni on käytetty tältä päivältä, kaikilta. Se palaa klo {1}. Voit yhä kirjoittaa.",
+    "Workouts at home, no gym needed": "Treenejä kotona, kuntosalia ei tarvita",
+    "Builds websites and small apps with you": "Rakentaa verkkosivuja ja pieniä sovelluksia kanssasi",
+    "Your agents": "Agenttisi",
+    "New agent": "Uusi agentti",
+    "e.g. Marketing agent": "esim. Markkinointiagentti"
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -2678,7 +2907,10 @@
     "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Gratis, uten kort. Din egen kvote, omtrent 1000 meldinger per dag per modell.",
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KCs gratis AI er brukt opp for i dag, for alle. Den er tilbake kl. {1}. Med din egen gratis nøkkel fortsetter KC å svare til da.",
     "Puter sign-in was closed.": "Innloggingsvinduet til Puter ble lukket.",
-    "Puter sign-in didn't finish.": "Innloggingen til Puter ble ikke fullført."
+    "Puter sign-in didn't finish.": "Innloggingen til Puter ble ikke fullført.",
+    "{1} free models ranked": "{1} gratis modeller rangert",
+    "For this, KC's server keeps the goal, the lessons and what KC remembers about you until you delete the job, and results for 14 days. While KC is closed it opens pages named in the goal, but it can't search the web.": "For dette lagrer KCs server målet, lærdommene og det KC husker om deg til du sletter oppgaven, og resultatene i 14 dager. Når KC er lukket, åpner den sider som er nevnt i målet, men den kan ikke søke på nettet.",
+    "+ Create agent": "+ Opprett agent"
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -2756,7 +2988,13 @@
     "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "Šiandienos nemokamas KC DI dar negrįžo, visiems. KC vėl bandys {1}. Su savo nemokamu raktu KC iki tol toliau atsakinės.",
     "paid on {1}": "apmokėta {1}",
     "Puter sign-in was closed.": "Puter prisijungimo langas buvo uždarytas.",
-    "Puter sign-in didn't finish.": "Prisijungimas prie Puter nebaigtas."
+    "Puter sign-in didn't finish.": "Prisijungimas prie Puter nebaigtas.",
+    "Every free model is busy. Trying again in {1} s…": "Visi nemokami modeliai užimti. Bandoma vėl po {1} s…",
+    "{1} free models ranked": "Reitinguota nemokamų modelių: {1}",
+    "Job coach": "Karjeros konsultantas",
+    "Plans, writes and schedules all your content": "Planuoja, rašo ir suplanuoja laiką visam jūsų turiniui",
+    "Daily scripts, captions and hashtags for videos and reels": "Kasdieniai scenarijai, antraštės ir grotažymės vaizdo įrašams ir „reels“",
+    "Your agents": "Jūsų agentai"
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -2820,7 +3058,12 @@
     "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "எல்லோரும் பயன்படுத்தும்போது இலவசப் பகிர்வு மாதிரிகள் நெரிசலாகின்றன. ஒரு இலவச விசை உங்களுக்கென தனி அளவைத் தரும். சுமார் ஒரு நிமிடம் ஆகும், அட்டை தேவையில்லை, விசை இந்தத் தொலைபேசியிலேயே இருக்கும்.",
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC-யின் இலவச AI இன்றைக்கு முடிந்துவிட்டது, அனைவருக்கும். {1} மணிக்கு மீண்டும் வரும். உங்கள் சொந்த இலவச விசை இருந்தால் KC அதுவரை பதிலளிக்கும்.",
     "Puter sign-in was closed.": "Puter உள்நுழைவுச் சாளரம் மூடப்பட்டது.",
-    "Puter sign-in didn't finish.": "Puter உள்நுழைவு முடியவில்லை."
+    "Puter sign-in didn't finish.": "Puter உள்நுழைவு முடியவில்லை.",
+    "2 · Paste the key here": "2. விசையை இங்கே ஒட்டவும்",
+    "{1} free models ranked": "{1} இலவச மாதிரிகளின் தரவரிசை",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC-யின் இலவசக் குரல் இன்றைக்கு முடிந்துவிட்டது, அனைவருக்கும். {1} மணிக்கு மீண்டும் வரும். நீங்கள் இன்னும் தட்டச்சு செய்யலாம்.",
+    "Your agents": "உங்கள் முகவர்கள்",
+    "Make your own AI agent": "உங்கள் சொந்த AI முகவரை உருவாக்குங்கள்"
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -2902,7 +3145,12 @@
     "Puter sign-in was closed.": "Puter ಸೈನ್-ಇನ್ ವಿಂಡೋ ಮುಚ್ಚಲಾಗಿದೆ.",
     "Puter sign-in didn't finish.": "Puter ಸೈನ್-ಇನ್ ಪೂರ್ಣಗೊಳ್ಳಲಿಲ್ಲ.",
     "Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy.": "ಉಚಿತವಾಗಿ ಮುಂದುವರಿಯಿರಿ: ಒಮ್ಮೆ Puter ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ (ಉಚಿತ). ನಂತರ ದಟ್ಟಣೆ ಇದ್ದಾಗಲೂ KC ಉತ್ತರಿಸುತ್ತದೆ.",
-    "Pro until {1}.": "Pro {1} ರವರೆಗೆ."
+    "Pro until {1}.": "Pro {1} ರವರೆಗೆ.",
+    "{1} free models ranked": "{1} ಉಚಿತ ಮಾದರಿಗಳ ಶ್ರೇಯಾಂಕ",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC ಯ ಉಚಿತ ಧ್ವನಿ ಇಂದಿಗೆ ಮುಗಿದಿದೆ, ಎಲ್ಲರಿಗೂ. ಇದು {1} ಕ್ಕೆ ಮರಳುತ್ತದೆ. ನೀವು ಇನ್ನೂ ಟೈಪ್ ಮಾಡಬಹುದು.",
+    "Shop helper": "ಅಂಗಡಿ ಸಹಾಯಕ",
+    "Your agents": "ನಿಮ್ಮ ಏಜೆಂಟ್‌ಗಳು",
+    "e.g. Marketing agent": "ಉದಾ. ಮಾರ್ಕೆಟಿಂಗ್ ಏಜೆಂಟ್"
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -2970,7 +3218,15 @@
     "Puter sign-in was closed.": "Puter साइन इन विन्डो बन्द भयो।",
     "Puter sign-in didn't finish.": "Puter साइन इन पूरा भएन।",
     "Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy.": "निःशुल्क जारी राख्नुहोस्: एक पटक Puter मा साइन इन गर्नुहोस् (निःशुल्क)। त्यसपछि व्यस्त हुँदा पनि KC ले जवाफ दिन्छ।",
-    "Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.": "GPT, Claude र Gemini Pro जस्ता शीर्ष मोडेलले प्रयोगको पैसा लिन्छन्। तपाईं आफ्नै की थप्नुहुन्छ र प्रदायकलाई सिधै उसकै मूल्यमा तिर्नुहुन्छ। KC ले केही थप्दैन।"
+    "Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.": "GPT, Claude र Gemini Pro जस्ता शीर्ष मोडेलले प्रयोगको पैसा लिन्छन्। तपाईं आफ्नै की थप्नुहुन्छ र प्रदायकलाई सिधै उसकै मूल्यमा तिर्नुहुन्छ। KC ले केही थप्दैन।",
+    "2 · Paste the key here": "२. कुञ्जी यहाँ टाँस्नुहोस्",
+    "{1} free models ranked": "{1} निःशुल्क मोडेलको श्रेणी",
+    "For this, KC's server keeps the goal, the lessons and what KC remembers about you until you delete the job, and results for 14 days. While KC is closed it opens pages named in the goal, but it can't search the web.": "यसका लागि KC को सर्भरले लक्ष्य, सिकेका कुरा र KC ले तपाईंबारे सम्झेका कुरा तपाईंले यो काम नमेटाउँदासम्म राख्छ, र नतिजा १४ दिनसम्म। KC बन्द हुँदा यसले लक्ष्यमा लेखिएका पृष्ठ खोल्छ, तर वेबमा खोज्न सक्दैन।",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC को निःशुल्क आवाज आजका लागि सकियो, सबैका लागि। यो {1} मा फर्कन्छ। तपाईं अझै टाइप गर्न सक्नुहुन्छ।",
+    "Builds websites and small apps with you": "तपाईंसँग मिलेर वेबसाइट र साना एप बनाउँछ",
+    "Plans, writes and schedules all your content": "तपाईंको सबै सामग्रीको योजना बनाउँछ, लेख्छ र समय मिलाउँछ",
+    "Your agents": "तपाईंका एजेन्टहरू",
+    "Make your own AI agent": "आफ्नै AI एजेन्ट बनाउनुहोस्"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -3955,7 +4211,13 @@
     "Puter sign-in didn't finish.": "Hyrja në Puter nuk përfundoi.",
     "Your Pro has ended.": "Pro juaj ka mbaruar.",
     "Pro until {1}.": "Pro deri më {1}.",
-    "Pro ends on {1}.": "Pro mbaron më {1}."
+    "Pro ends on {1}.": "Pro mbaron më {1}.",
+    "2 · Paste the key here": "2. Ngjite çelësin këtu",
+    "{1} free models ranked": "{1} modele falas të renditura",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Zëri falas i KC-së mbaroi për sot, për të gjithë. Kthehet në orën {1}. Mund të shkruash ende.",
+    "Your AI agents work for you. Give them a goal and they do it — files, posts, plans, everything. Create your own or start from a template.": "Agjentët tuaj AI punojnë për ju. Jepuni një qëllim dhe ata e kryejnë: skedarë, postime, plane, gjithçka. Krijoni tuajin ose filloni nga një model.",
+    "Your agents": "Agjentët tuaj",
+    "Make your own AI agent": "Krijoni agjentin tuaj AI"
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -4028,7 +4290,15 @@
     "Don't tap the link, pay or reply. Call the company or the person on a number you already have.": "Не притискајте на линкот, не плаќајте и не одговарајте. Јавете се на компанијата или лицето на број што веќе го имате.",
     "Puter sign-in was closed.": "Прозорецот за најава на Puter беше затворен.",
     "Puter sign-in didn't finish.": "Најавата на Puter не заврши.",
-    "Couldn't reach Puter. Check your internet and try again.": "Puter не е достапен. Проверете го интернетот и обидете се повторно."
+    "Couldn't reach Puter. Check your internet and try again.": "Puter не е достапен. Проверете го интернетот и обидете се повторно.",
+    "{1} free models ranked": "Рангирани бесплатни модели: {1}",
+    "For this, KC's server keeps the goal, the lessons and what KC remembers about you until you delete the job, and results for 14 days. While KC is closed it opens pages named in the goal, but it can't search the web.": "За ова, серверот на KC ги чува целта, наученото и она што KC го памети за вас додека не ја избришете задачата, а резултатите 14 дена. Кога KC е затворен, отвора страници наведени во целта, но не може да пребарува на интернет.",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Бесплатниот глас на KC е потрошен за денес, за сите. Се враќа во {1}. Сè уште можете да пишувате.",
+    "Plans, writes and schedules all your content": "Ја планира, пишува и закажува целата ваша содржина",
+    "Your agents": "Вашите агенти",
+    "e.g. Marketing agent": "на пр. Маркетинг агент",
+    "Agent created": "Агентот е создаден",
+    "Make your own AI agent": "Направете свој AI агент"
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -4110,7 +4380,12 @@
     "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "Besplatni AI KC-a potrošen je za danas, za sve. Vraća se u {1}. S vlastitim besplatnim ključem KC do tada nastavlja odgovarati.",
     "Puter sign-in was closed.": "Prozor za prijavu na Puter je zatvoren.",
     "Puter sign-in didn't finish.": "Prijava na Puter nije završena.",
-    "Your Pro has ended.": "Vaš Pro je istekao."
+    "Your Pro has ended.": "Vaš Pro je istekao.",
+    "{1} free models ranked": "Rangiranih besplatnih modela: {1}",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Besplatni glas KC-a potrošen je za danas, za sve. Vraća se u {1}. I dalje možete kucati.",
+    "Your AI agents work for you. Give them a goal and they do it — files, posts, plans, everything. Create your own or start from a template.": "Vaši AI agenti rade za vas. Dajte im cilj i oni ga ostvare: datoteke, objave, planovi, sve. Napravite svog ili počnite od predloška.",
+    "Your agents": "Vaši agenti",
+    "e.g. Marketing agent": "npr. Marketinški agent"
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -4204,7 +4479,12 @@
     "Puter sign-in was closed.": "Акно ўваходу Puter закрылі.",
     "Puter sign-in didn't finish.": "Уваход у Puter не завершаны.",
     "Pro trial": "Пробны перыяд Pro",
-    "Turning Pro on…": "Уключаем Pro…"
+    "Turning Pro on…": "Уключаем Pro…",
+    "{1} free models ranked": "Бясплатных мадэляў у рэйтынгу: {1}",
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Бясплатны голас KC на сёння скончыўся, для ўсіх. Ён вернецца ў {1}. Пісаць можна і далей.",
+    "Plans, writes and schedules all your content": "Плануе, піша і расстаўляе па часе ўвесь ваш кантэнт",
+    "Your agents": "Вашы агенты",
+    "Make your own AI agent": "Стварыце ўласнага агента ІІ"
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -4298,6 +4578,9 @@
     "Puter sign-in was closed.": "Pechouse a xanela de acceso a Puter.",
     "Puter sign-in didn't finish.": "O acceso a Puter non se completou.",
     "Turning Pro on…": "Activando Pro…",
-    "You have Pro": "Tes Pro"
+    "You have Pro": "Tes Pro",
+    "{1} free models ranked": "{1} modelos gratuítos clasificados",
+    "Daily scripts, captions and hashtags for videos and reels": "Guións, textos e hashtags diarios para vídeos e reels",
+    "Your agents": "Os seus axentes"
   }
 }
