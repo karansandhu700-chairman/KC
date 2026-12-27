@@ -991,7 +991,9 @@
     "No KC limit": "Hakuna kikomo cha KC",
     "Your withdrawal {1} of {2} has arrived. You don't need to send it again.": "Ombi lako la kughairi {1} la {2} limefika. Huhitaji kulituma tena.",
     "That is what you paid, minus the days already used.": "Hicho ni kiasi ulicholipa, ukitoa siku ulizotumia tayari.",
-    "GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.": "GitHub haikushiriki barua pepe uliyothibitisha huko. Thibitisha moja kwenye GitHub, au tumia barua pepe na nenosiri hapa."
+    "GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.": "GitHub haikushiriki barua pepe uliyothibitisha huko. Thibitisha moja kwenye GitHub, au tumia barua pepe na nenosiri hapa.",
+    "Everything in Pro is on. After the trial KC stays free, with daily limits.": "Kila kitu cha Pro kimewashwa. Baada ya kipindi cha majaribio KC itaendelea kuwa bure, ikiwa na mipaka ya kila siku.",
+    "Turn on in chat": "Washa kwenye gumzo"
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -1415,7 +1417,8 @@
     "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "KC-യുടെ AI തൽക്കാലം ഓഫ് ആണ്, അതിനാൽ Pro ഇപ്പോൾ വാങ്ങാനാവില്ല. പണമൊന്നും ഈടാക്കിയിട്ടില്ല.",
     "We text you a 6-digit code.": "ഞങ്ങൾ നിങ്ങൾക്ക് 6 അക്ക കോഡ് SMS ആയി അയയ്ക്കും.",
     "We email you a 6-digit code.": "ഞങ്ങൾ നിങ്ങൾക്ക് 6 അക്ക കോഡ് ഇമെയിൽ ചെയ്യും.",
-    "Address of the MCP server": "MCP സെർവറിന്റെ വിലാസം"
+    "Address of the MCP server": "MCP സെർവറിന്റെ വിലാസം",
+    "Build a 12-month revenue projection in Excel": "Excel-ൽ 12 മാസത്തെ വരുമാന പ്രവചനം തയ്യാറാക്കുക"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -2134,7 +2137,8 @@
     "Pay {1} on the Revolut page. Type the amount yourself.": "Revolut పేజీలో {1} చెల్లించండి. మొత్తాన్ని మీరే టైప్ చేయండి.",
     "Your withdrawal {1} of {2} has arrived. You don't need to send it again.": "{2} నాటి మీ రద్దు అభ్యర్థన {1} అందింది. మళ్లీ పంపాల్సిన అవసరం లేదు.",
     "Everyone's free photo pictures are used up for today. They come back at midnight UTC.": "ఈ రోజు అందరి ఉచిత ఫోటో చిత్రాలు అయిపోయాయి. UTC అర్ధరాత్రికి మళ్లీ వస్తాయి.",
-    "Copy key": "కీని కాపీ చేయండి"
+    "Copy key": "కీని కాపీ చేయండి",
+    "Everything in Pro is on. After the trial KC stays free, with daily limits.": "Pro లోని అన్నీ ఆన్‌లో ఉన్నాయి. ట్రయల్ తర్వాత కూడా KC రోజువారీ పరిమితులతో ఉచితంగానే ఉంటుంది."
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -2977,7 +2981,10 @@
     "Create an image of ": "Създай изображение на ",
     "No readable text in ": "Няма четим текст в ",
     "No KC limit": "Без ограничение от KC",
-    "Wrong code. 1 try left.": "Грешен код. Остава 1 опит."
+    "Wrong code. 1 try left.": "Грешен код. Остава 1 опит.",
+    "KC agent carries on by itself at {1}, while KC is open.": "Агентът на KC продължава сам в {1}, ако тогава KC е отворен.",
+    "How it was done": "Как е направено",
+    "You've made today's {1} free images. They start again tomorrow.": "Вашите {1} безплатни изображения за днес са използвани. Утре можете да направите нови."
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -4122,7 +4129,30 @@
     "No readable text in ": "אין טקסט קריא בקובץ ",
     "Close sidebar": "סגור את סרגל הצד",
     "No KC limit": "ללא הגבלה של KC",
-    "Wrong code. 1 try left.": "קוד שגוי. נשאר ניסיון 1."
+    "Wrong code. 1 try left.": "קוד שגוי. נשאר ניסיון 1.",
+    "Get a code": "קבלת קוד",
+    "Making a plan": "מכינים תוכנית",
+    "Only KC's own AI": "רק ה-AI של KC",
+    "Write 3 follow-up messages for someone who didn't reply": "כתבו 3 הודעות המשך למישהו שלא ענה",
+    "Learns from your votes": "לומד מהלייקים והדיסלייקים שלכם",
+    "KC agent while KC is closed": "סוכן KC כשהאפליקציה סגורה",
+    "Also when KC is closed": "גם כשאפליקציית KC סגורה",
+    "Code finished: {1}": "הקוד הסתיים: {1}",
+    "Code is still working. Try again when it has finished.": "קוד עדיין עובד. נסו שוב כשיסיים.",
+    "KC agent carries on by itself at {1}, while KC is open.": "סוכן KC ימשיך לבד בשעה {1}, אם KC פתוח אז.",
+    "Your withdrawal {1} of {2} has arrived. You don't need to send it again.": "הודעת הביטול שלכם {1} מיום {2} התקבלה. אין צורך לשלוח אותה שוב.",
+    "How it was done": "איך זה נעשה",
+    "You've made today's {1} free images. Pro has no daily limit.": "{1} התמונות החינמיות שלכם להיום נגמרו. במסלול Pro אין מגבלה יומית.",
+    "You've made today's {1} free images. They start again tomorrow.": "{1} התמונות החינמיות שלכם להיום נגמרו. מחר אפשר ליצור חדשות.",
+    "You've made today's {1} free files. They start again tomorrow.": "{1} הקבצים החינמיים שלכם להיום נגמרו. מחר אפשר ליצור חדשים.",
+    "You've used today's {1} free messages. Pro has 300 a day.": "{1} ההודעות החינמיות שלכם להיום נגמרו. במסלול Pro יש 300 ביום.",
+    "The free plan has 1 job that runs while KC is closed. Pro has 5.": "במסלול החינמי יש משימה 1 שרצה כשאפליקציית KC סגורה. ב-Pro יש 5.",
+    "That recording is too long. KC can hear about 10 minutes at a time.": "ההקלטה ארוכה מדי. KC יכול לשמוע כ-10 דקות בכל פעם.",
+    "KC didn't hear anything. Tap the microphone, speak, then tap again.": "KC לא שמע כלום. הקישו על המיקרופון, דברו והקישו שוב.",
+    "Email to a landlord": "אימייל לבעל הדירה",
+    "A form needs a place to send the answers. Send me your WhatsApp number or email and I'll add the form right away.": "טופס צריך לאן לשלוח את התשובות. שלחו לי מספר WhatsApp או אימייל ואוסיף את הטופס מיד.",
+    "Build a 12-month revenue projection in Excel": "בנו תחזית הכנסות ל-12 חודשים ב-Excel",
+    "I run a bakery. Keep answers short and prices in euros.": "יש לי מאפייה. תשובות קצרות ומחירים באירו."
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -4690,7 +4720,11 @@
     "You've used today's {1} free messages. Pro has 300 a day.": "วันนี้คุณใช้ข้อความฟรีครบ {1} ข้อความแล้ว แพ็กเกจ Pro ได้ 300 ข้อความต่อวัน",
     "Summarise this in 3 bullet points": "สรุปสิ่งนี้เป็น 3 ข้อ",
     "Email to a landlord": "อีเมลถึงเจ้าของบ้านเช่า",
-    "KC can't send codes to this country yet. Please sign in another way.": "KC ยังส่งรหัสไปประเทศนี้ไม่ได้ โปรดเข้าสู่ระบบด้วยวิธีอื่น"
+    "KC can't send codes to this country yet. Please sign in another way.": "KC ยังส่งรหัสไปประเทศนี้ไม่ได้ โปรดเข้าสู่ระบบด้วยวิธีอื่น",
+    "Turn on": "เปิด",
+    "Turn off": "ปิด",
+    "Turn on in chat": "เปิดในแชท",
+    "Couldn't reach it. The server may not allow apps in a browser (CORS); turn on 'Use my relay'.": "เชื่อมต่อไม่ได้ เซิร์ฟเวอร์อาจไม่อนุญาตแอปในเบราว์เซอร์ (CORS) ลองเปิด \"ใช้เซิร์ฟเวอร์ตัวกลางของฉัน\""
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -6040,7 +6074,8 @@
     "Pay {1} with Revolut": "Revolut மூலம் {1} செலுத்துங்கள்",
     "Send me news and offers about KC by email. I can stop this at any time.": "KC பற்றிய செய்திகளையும் சலுகைகளையும் மின்னஞ்சலில் அனுப்புங்கள். இதை நான் எப்போது வேண்டுமானாலும் நிறுத்தலாம்.",
     "Only KC's own AI": "KC-யின் சொந்த AI மட்டும்",
-    "GitHub sign-in is off right now. Use your email and password.": "GitHub உள்நுழைவு தற்போது முடக்கப்பட்டுள்ளது. உங்கள் மின்னஞ்சலையும் கடவுச்சொல்லையும் பயன்படுத்தவும்."
+    "GitHub sign-in is off right now. Use your email and password.": "GitHub உள்நுழைவு தற்போது முடக்கப்பட்டுள்ளது. உங்கள் மின்னஞ்சலையும் கடவுச்சொல்லையும் பயன்படுத்தவும்.",
+    "Everything in Pro is on. After the trial KC stays free, with daily limits.": "Pro திட்டத்தின் அனைத்தும் இயக்கத்தில் உள்ளன. சோதனைக்காலம் முடிந்த பிறகும் KC தினசரி வரம்புகளுடன் இலவசமாகவே இருக்கும்."
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -6277,7 +6312,8 @@
     "That phone number and recovery code don't match.": "ಆ ಫೋನ್ ಸಂಖ್ಯೆ ಮತ್ತು ಮರುಪಡೆಯುವಿಕೆ ಕೋಡ್ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.",
     "This KC account is paused. Write to KC's support to sort it out.": "ಈ KC ಖಾತೆಯನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ನಿಲ್ಲಿಸಲಾಗಿದೆ. ಇದನ್ನು ಸರಿಪಡಿಸಲು KC ಬೆಂಬಲಕ್ಕೆ ಬರೆಯಿರಿ.",
     "That's all your free photo pictures for today. Sign in for more, or come back tomorrow.": "ಇಂದಿನ ನಿಮ್ಮ ಉಚಿತ ಫೋಟೋ ಚಿತ್ರಗಳು ಮುಗಿದಿವೆ. ಹೆಚ್ಚಿನದಕ್ಕೆ ಲಾಗಿನ್ ಮಾಡಿ, ಅಥವಾ ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.",
-    "Address of the MCP server": "MCP ಸರ್ವರ್ ವಿಳಾಸ"
+    "Address of the MCP server": "MCP ಸರ್ವರ್ ವಿಳಾಸ",
+    "A form needs a place to send the answers. Send me your WhatsApp number or email and I'll add the form right away.": "ಫಾರ್ಮ್‌ಗೆ ಉತ್ತರಗಳನ್ನು ಕಳುಹಿಸಲು ಒಂದು ಸ್ಥಳ ಬೇಕು. ನಿಮ್ಮ WhatsApp ಸಂಖ್ಯೆ ಅಥವಾ ಇಮೇಲ್ ಕಳುಹಿಸಿ, ನಾನು ತಕ್ಷಣ ಫಾರ್ಮ್ ಸೇರಿಸುತ್ತೇನೆ."
   },
   "ne": {
     "Save {1}": "{1} बचत",
