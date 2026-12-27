@@ -19,7 +19,22 @@
    "Who won the Eurovision final?",
    "How do I save a contact?",
    "Is this mushroom safe to eat?",
-   "are they real friends"
+   "are they real friends",
+   "How do I convert a PDF to Word?",
+   "How do I draw a cat?",
+   "What is the best free photo editor?",
+   "Why is my logo blurry when I print it?",
+   "How do I insert an image in Word?",
+   "How do I make a video on my phone?",
+   "Which app can create a website for free?",
+   "What does a good CV look like?",
+   "How do I sum a column in Excel?",
+   "How big can a PDF be to send by email?",
+   "What is the difference between a JPG and a PNG image?",
+   "How do I take a good picture of the moon?",
+   "How do I make a PowerPoint less boring?",
+   "Is it legal to download pictures from Google?",
+   "I made a picture for my mum, how do I print it?"
   ],
   "es": [
    "Me di un golpe en la cabeza, ¿qué hago?",
@@ -28,14 +43,24 @@
    "¿Cuáles son las mejores tarjetas de crédito?",
    "¿Cómo hago tarjetas de visita?",
    "¿Qué es un golpe de calor?",
-   "¿Es un golpe de calor peligroso?"
+   "¿Es un golpe de calor peligroso?",
+   "¿Cómo convierto un PDF a Word?",
+   "¿Cómo dibujo un gato?",
+   "¿Cuál es el mejor editor de fotos gratis?",
+   "¿Cómo hago un video con el móvil?",
+   "¿Cómo sumo una columna en Excel?",
+   "¿Cómo hago una foto de la luna?"
   ],
   "pt": [
    "O que foi o golpe de 1964?",
    "Dei um golpe na cabeça, o que faço?",
    "Quais são os melhores cartões de crédito?",
    "Golpe de estado: resumo para a escola",
-   "Como faço um bolo?"
+   "Como faço um bolo?",
+   "Como converter PDF em Word?",
+   "Como desenhar um gato?",
+   "Como faço um vídeo no celular?",
+   "Como tirar uma boa foto da lua?"
   ],
   "ru": [
    "Как подать на развод?",
@@ -46,25 +71,42 @@
    "Как заполнить паузу в разговоре?",
    "Сколько стоит развод?",
    "Где пройти тест на беременность?",
-   "Как сделать карточку товара на Ozon?"
+   "Как сделать карточку товара на Ozon?",
+   "Как перевести PDF в Word?",
+   "Как нарисовать кота?",
+   "Как сделать фото луны?",
+   "Как сделать видео на телефоне?",
+   "Как создать таблицу в Excel?"
   ],
   "de": [
    "Der Preis betrug 5 Euro, wie viel sind 20 %?",
    "Wer ist Timo Werner?",
    "Wie lang war die Fahrt, wenn sie 3 Stunden betrug?",
-   "Welche Kreditkarten sind gut?"
+   "Welche Kreditkarten sind gut?",
+   "Wie wandle ich ein PDF in Word um?",
+   "Wie zeichne ich eine Katze?",
+   "Wie mache ich ein gutes Foto vom Mond?",
+   "Wie erstelle ich eine Tabelle in Excel?"
   ],
   "fr": [
    "Quelles cartes de crédit choisir ?",
    "Comment rempli-t-on une piscine ?",
-   "Comment préparer un test de grossesse ?"
+   "Comment préparer un test de grossesse ?",
+   "Comment convertir un PDF en Word ?",
+   "Comment dessiner un chat ?",
+   "Comment faire une photo de la lune ?",
+   "Comment faire une vidéo avec mon téléphone ?"
   ],
   "ar": [
    "كيف أستعد لاختبار القيادة؟",
    "ما هو نصب الحرية؟",
    "كيف يتم نصب خيمة؟",
    "لدي اختبار غدا، كيف أهدأ؟",
-   "كيف أركب أظافر مزيفة؟"
+   "كيف أركب أظافر مزيفة؟",
+   "كيف أحول PDF إلى Word؟",
+   "كيف أرسم قطة؟",
+   "كيف أصنع فيديو بالهاتف؟",
+   "كيف أنشئ جدولا في إكسل؟"
   ],
   "fa": [
    "چطور ویندوز را نصب کنم؟",
@@ -74,7 +116,10 @@
   "ur": [
    "ونڈوز کیسے نصب کریں؟",
    "ڈرائیونگ ٹیسٹ کیسے پاس کروں؟",
-   "میرے شوہر نے مجھے دھوکا دیا، کیا کروں؟"
+   "میرے شوہر نے مجھے دھوکا دیا، کیا کروں؟",
+   "پی ڈی ایف کو ورڈ میں کیسے بدلیں؟",
+   "ویڈیو کیسے بنائیں؟",
+   "تصویر کیسے بنائیں؟"
   ],
   "hi": [
    "मुझे अपनी सेहत पर शक है, क्या करूँ?",
@@ -83,25 +128,42 @@
    "क्रेडिट कार्ड कैसे चुनें?",
    "नाशक दवा कैसे डालें?",
    "मेरे पति मुझे धोखा दे रहे हैं, क्या करूँ?",
-   "फॉर्म 16 क्या है?"
+   "फॉर्म 16 क्या है?",
+   "PDF को Word में कैसे बदलें?",
+   "बिल्ली कैसे बनाएं?",
+   "चाँद की अच्छी फोटो कैसे लें?",
+   "वीडियो कैसे बनाएं?",
+   "एक्सेल में टेबल कैसे बनाएं?"
   ],
   "tr": [
    "Hamilelik testi ne zaman yapılır?",
    "Testere nasıl kullanılır?",
    "Testi nasıl yapılır?",
-   "Kredi kartı nasıl seçilir?"
+   "Kredi kartı nasıl seçilir?",
+   "PDF nasıl Word'e çevrilir?",
+   "Kedi nasıl çizilir?",
+   "Telefonda video nasıl yapılır?",
+   "Excel'de tablo nasıl oluşturulur?"
   ],
   "it": [
    "Come uso il timo in cucina?",
-   "Che test devo fare per il diabete?"
+   "Che test devo fare per il diabete?",
+   "Come converto un PDF in Word?",
+   "Come disegno un gatto?"
   ],
   "id": [
    "Bagaimana cara membuat kartu nama?",
-   "Tes apa untuk diabetes?"
+   "Tes apa untuk diabetes?",
+   "Bagaimana cara membuat video di HP?",
+   "Bagaimana cara menggambar kucing?",
+   "Bagaimana mengubah PDF ke Word?",
+   "Bagaimana cara membuat tabel di Excel?"
   ],
   "pl": [
    "Kiedy zrobić test ciążowy?",
-   "Jakie karty kredytowe są najlepsze?"
+   "Jakie karty kredytowe są najlepsze?",
+   "Jak zamienić PDF na Word?",
+   "Jak narysować kota?"
   ],
   "ro": [
    "Am un test de sânge mâine, ce mănânc?",
@@ -118,14 +180,22 @@
   "zh": [
    "怎么准备驾照测验？",
    "信用卡怎么选？",
-   "我明天有测验，很紧张"
+   "我明天有测验，很紧张",
+   "怎么把PDF转成Word？",
+   "怎么画猫？",
+   "怎么用手机做视频？",
+   "如何在Excel制作表格？"
   ],
   "ja": [
    "クレジットカードの選び方は？",
-   "単語の意味を教えて"
+   "単語の意味を教えて",
+   "PDFをWordに変換する方法は？",
+   "猫の描き方を教えて",
+   "エクセルで表を作るにはどうすればいい？"
   ],
   "ko": [
-   "신용카드 추천해줘"
+   "신용카드 추천해줘",
+   "PDF를 워드로 어떻게 바꿔요?"
   ],
   "vi": [
    "Giải câu đố này giúp tôi: cái gì càng rửa càng bẩn?"
@@ -205,10 +275,15 @@
   ],
   "bn": [
    "ক্রেডিট কার্ড কীভাবে বাছব?",
-   "আমার বন্ধু আমার সাথে প্রতারণা করেছে, কী করব?"
+   "আমার বন্ধু আমার সাথে প্রতারণা করেছে, কী করব?",
+   "কীভাবে ভিডিও বানাব?",
+   "বিড়াল কীভাবে আঁকব?",
+   "PDF কে Word এ কীভাবে বদলাব?"
   ],
   "pa": [
-   "ਕ੍ਰੈਡਿਟ ਕਾਰਡ ਕਿਵੇਂ ਚੁਣੀਏ?"
+   "ਕ੍ਰੈਡਿਟ ਕਾਰਡ ਕਿਵੇਂ ਚੁਣੀਏ?",
+   "ਵੀਡੀਓ ਕਿਵੇਂ ਬਣਾਈਏ?",
+   "PDF ਨੂੰ Word ਵਿੱਚ ਕਿਵੇਂ ਬਦਲੀਏ?"
   ],
   "ne": [
    "दशक भनेको के हो?"
@@ -611,6 +686,76 @@
    [
     "Флашкарти за английски",
     "cards"
+   ]
+  ]
+ },
+ "files": {
+  "zh": [
+   [
+    "做一个关于如何减肥的PDF",
+    "pdf"
+   ],
+   [
+    "帮我做一个Excel表格",
+    "xlsx"
+   ]
+  ],
+  "de": [
+   [
+    "Erstelle ein PDF darüber, wie man spart",
+    "pdf"
+   ],
+   [
+    "Mach mir ein Bild von einer Katze",
+    "image"
+   ]
+  ],
+  "ar": [
+   [
+    "اصنع PDF عن كيف أوفر المال",
+    "pdf"
+   ],
+   [
+    "ارسم صورة قطة",
+    "image"
+   ]
+  ],
+  "ur": [
+   [
+    "ایک تصویر بناؤ",
+    "image"
+   ],
+   [
+    "مجھے پی ڈی ایف بنا کر دو",
+    "pdf"
+   ]
+  ],
+  "en": [
+   [
+    "Make a PDF about how to save money",
+    "pdf"
+   ],
+   [
+    "Draw a cat",
+    "image"
+   ]
+  ],
+  "es": [
+   [
+    "Hazme un PDF con mis precios",
+    "pdf"
+   ]
+  ],
+  "ru": [
+   [
+    "Сделай таблицу расходов в Excel",
+    "xlsx"
+   ]
+  ],
+  "hi": [
+   [
+    "बिल्ली की फोटो बनाओ",
+    "image"
    ]
   ]
  }

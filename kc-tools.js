@@ -486,7 +486,9 @@
       if (re.test(hiLow) && !(tool === "image" && chart)) return { tool, prompt: t };
     // "I want to know / understand…" is a question, not an order.
     const ML_ASK = /(?:saber|entender|aprender|conocer|savoir|comprendre|apprendre|знать|понять|узнать|أعرف|اعرف|أفهم|افهم|知道|了解|瞭解|明白|bilmek|öğrenmek|ogrenmek|anlamak|tahu|tau|mengerti|جاننا|سمجھنا|জানতে|বুঝতে|wissen|verstehen|lernen|erfahren|知りたい|教えて|ਜਾਣਨਾ|ਸਮਝਣਾ)/i;
-    if (ML_MAKE.test(hiLow) && !ML_ASK.test(hiLow)) for (const [re, tool] of ML_NOUN)
+    // So is a sentence that opens with "how" ("Wie erstelle ich eine Tabelle in Excel?"), or ends with "how to make" in Urdu.
+    const ML_HOW = /^\s*(?:wie\s|كيف|(?:请问|請問)?\s*我?(?:该|該|要)?\s*(?:怎么|怎麼|怎样|怎樣|如何))|(?:کیسے|کس طرح)\s+\S+\s*[؟?۔]?\s*$/i;
+    if (ML_MAKE.test(hiLow) && !ML_ASK.test(hiLow) && !ML_HOW.test(hiLow)) for (const [re, tool] of ML_NOUN)
       if (re.test(hiLow) && !(tool === "image" && (chart || o.imageNow || (o.hasImage && !/(?:dibuja|desenh|dessine|gambarkan|çiz|ciz|нарисуй|ارسم|আঁকো|画|zeichne|描いて)/i.test(hiLow))))) return { tool, prompt: t };
 
     if (ML_LETTER.test(hiLow) && ML_WRITE.test(hiLow) && !ML_ASK.test(hiLow)) return { tool: /pdf/.test(hiLow) ? "pdf" : "docx", prompt: t, doc: "cv" };
