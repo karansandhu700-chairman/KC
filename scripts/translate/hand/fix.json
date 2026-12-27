@@ -298,7 +298,8 @@
     "Make a monthly budget in Excel: I earn 1200": "یک بودجهٔ ماهانه در اکسل بساز: درآمد من ۱۲۰۰ است",
     "Share preview": "پیش‌نمایش اشتراک‌گذاری",
     "Tell it who it is, what it helps with and how to answer. Example: You are my marketing agent. Write social media posts, email campaigns and growth plans for my bakery.": "به آن بگویید چه نقشی دارد، در چه کاری کمک می‌کند و چگونه پاسخ دهد. مثال: تو عامل بازاریابی من هستی. برای نانوایی من پست‌های شبکه‌های اجتماعی، کمپین‌های ایمیلی و برنامه‌های رشد بنویس.",
-    "That is not proof it is safe. If it asks for money or a code, call the company on the number on its own website.": "این ثابت نمی‌کند که پیام امن است. اگر از شما پول یا کد خواست، با شماره‌ای که در وب‌سایت خود شرکت آمده تماس بگیرید."
+    "That is not proof it is safe. If it asks for money or a code, call the company on the number on its own website.": "این ثابت نمی‌کند که پیام امن است. اگر از شما پول یا کد خواست، با شماره‌ای که در وب‌سایت خود شرکت آمده تماس بگیرید.",
+    "Draw a chart of: ": "یک نمودار بکش از: "
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -405,7 +406,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Những thay đổi làm trực tiếp trong mã không có trong thiết kế mới. Để lấy lại chúng, hãy viết \"hoàn tác\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Thiết kế mới. Những thay đổi làm trực tiếp trong mã không có trong thiết kế mới. Để lấy lại chúng, hãy viết \"hoàn tác\".",
     "Press the button \"This is my number\".": "Nhấn nút \"This is my number\".",
-    "Photo looks": "Kiểu ảnh"
+    "Photo looks": "Kiểu ảnh",
+    "Draw a chart of: ": "Vẽ biểu đồ về: "
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -922,7 +924,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Ang mga pagbabagong ginawa mismo sa code ay wala sa bagong disenyo. Para maibalik ang mga ito, isulat ang \"ibalik\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Bagong disenyo. Ang mga pagbabagong ginawa mismo sa code ay wala sa bagong disenyo. Para maibalik ang mga ito, isulat ang \"ibalik\".",
     "Press the button \"This is my number\".": "Pindutin ang button na \"This is my number\".",
-    "Photo looks": "Mga istilo ng larawan"
+    "Photo looks": "Mga istilo ng larawan",
+    "Draw a chart of: ": "Gumuhit ng tsart ng: "
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -1107,7 +1110,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "കോഡിൽ നേരിട്ട് വരുത്തിയ മാറ്റങ്ങൾ പുതിയ ഡിസൈനിൽ ഇല്ല. അവ തിരികെ കിട്ടാൻ \"പഴയപടിയാക്കുക\" എന്ന് എഴുതുക.",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "പുതിയ ഡിസൈൻ. കോഡിൽ നേരിട്ട് വരുത്തിയ മാറ്റങ്ങൾ പുതിയ ഡിസൈനിൽ ഇല്ല. അവ തിരികെ കിട്ടാൻ \"പഴയപടിയാക്കുക\" എന്ന് എഴുതുക.",
     "Press the button \"This is my number\".": "\"This is my number\" എന്ന ബട്ടൺ അമർത്തുക.",
-    "Photo looks": "ഫോട്ടോ ശൈലികൾ"
+    "Photo looks": "ഫോട്ടോ ശൈലികൾ",
+    "Draw a chart of: ": "ഇതിന്റെ ഒരു ചാർട്ട് വരയ്ക്കുക: "
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -1219,7 +1223,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "સીધા કોડમાં કરેલા ફેરફારો નવી ડિઝાઇનમાં નથી. તેમને પાછા મેળવવા માટે \"પાછું લાવો\" લખો.",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "નવી ડિઝાઇન. સીધા કોડમાં કરેલા ફેરફારો નવી ડિઝાઇનમાં નથી. તેમને પાછા મેળવવા માટે \"પાછું લાવો\" લખો.",
     "Press the button \"This is my number\".": "\"This is my number\" બટન દબાવો.",
-    "Photo looks": "ફોટોની શૈલીઓ"
+    "Photo looks": "ફોટોની શૈલીઓ",
+    "Draw a chart of: ": "આનો ચાર્ટ દોરો: "
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -1327,7 +1332,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Le modifiche fatte direttamente nel codice non fanno parte del nuovo design. Per riaverle, scrivi \"annulla\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nuovo design. Le modifiche fatte direttamente nel codice non fanno parte del nuovo design. Per riaverle, scrivi \"annulla\".",
     "Press the button \"This is my number\".": "Premi il pulsante \"This is my number\".",
-    "Photo looks": "Stili per le foto"
+    "Photo looks": "Stili per le foto",
+    "Draw a chart of: ": "Disegna un grafico di: "
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -1467,7 +1473,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Zmiany wprowadzone w samym kodzie nie są częścią nowego wyglądu. Aby je odzyskać, napisz \"cofnij\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nowy wygląd. Zmiany wprowadzone w samym kodzie nie są częścią nowego wyglądu. Aby je odzyskać, napisz \"cofnij\".",
     "Press the button \"This is my number\".": "Naciśnij przycisk \"This is my number\".",
-    "Photo looks": "Style zdjęć"
+    "Photo looks": "Style zdjęć",
+    "Draw a chart of: ": "Narysuj wykres: "
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -1683,7 +1690,8 @@
     "Tap another design or colour below, or say \"undo\" to go back.": "కింద మరో డిజైన్ లేదా రంగును నొక్కండి. వెనక్కి వెళ్లడానికి \"రద్దు చేయి\" అని రాయండి.",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "కొత్త డిజైన్. కోడ్‌లో నేరుగా చేసిన మార్పులు కొత్త డిజైన్‌లో లేవు. వాటిని తిరిగి పొందడానికి \"రద్దు చేయి\" అని రాయండి.",
     "Press the button \"This is my number\".": "\"This is my number\" బటన్‌ను నొక్కండి.",
-    "Photo looks": "ఫోటో శైలులు"
+    "Photo looks": "ఫోటో శైలులు",
+    "Draw a chart of: ": "దీని చార్ట్ గీయండి: "
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -1963,7 +1971,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "A közvetlenül a kódban végzett módosítások nincsenek benne az új megjelenésben. Ha vissza szeretné kapni őket, írja be: \"visszavonás\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Új megjelenés. A közvetlenül a kódban végzett módosítások nincsenek benne az új megjelenésben. Ha vissza szeretné kapni őket, írja be: \"visszavonás\".",
     "Photo looks": "Fotóstílusok",
-    "Make a monthly budget in Excel: I earn 1200": "Készíts havi költségvetést Excelben: a jövedelmem 1200"
+    "Make a monthly budget in Excel: I earn 1200": "Készíts havi költségvetést Excelben: a jövedelmem 1200",
+    "Draw a chart of: ": "Rajzolj diagramot erről: "
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -2104,7 +2113,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Οι αλλαγές που έγιναν απευθείας στον κώδικα δεν περιλαμβάνονται στο νέο σχέδιο. Για να τις πάρετε πίσω, γράψτε \"αναίρεση\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Νέο σχέδιο. Οι αλλαγές που έγιναν απευθείας στον κώδικα δεν περιλαμβάνονται στο νέο σχέδιο. Για να τις πάρετε πίσω, γράψτε \"αναίρεση\".",
     "Press the button \"This is my number\".": "Πατήστε το κουμπί \"This is my number\".",
-    "Photo looks": "Στιλ φωτογραφίας"
+    "Photo looks": "Στιλ φωτογραφίας",
+    "Draw a chart of: ": "Σχεδίασε ένα γράφημα για: "
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -2201,7 +2211,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Ändringar som gjorts direkt i koden ingår inte i den nya designen. Skriv \"ångra\" för att få tillbaka dem.",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Ny design. Ändringar som gjorts direkt i koden ingår inte i den nya designen. Skriv \"ångra\" för att få tillbaka dem.",
     "Press the button \"This is my number\".": "Tryck på knappen \"This is my number\".",
-    "Photo looks": "Fotostilar"
+    "Photo looks": "Fotostilar",
+    "Draw a chart of: ": "Rita ett diagram över: "
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -2296,7 +2307,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Ændringer lavet direkte i koden er ikke med i det nye design. Skriv \"fortryd\" for at få dem tilbage.",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nyt design. Ændringer lavet direkte i koden er ikke med i det nye design. Skriv \"fortryd\" for at få dem tilbage.",
     "Press the button \"This is my number\".": "Tryk på knappen \"This is my number\".",
-    "Photo looks": "Fotostile"
+    "Photo looks": "Fotostile",
+    "Draw a chart of: ": "Tegn et diagram over: "
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -2413,7 +2425,8 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Нов дизайн. Промените, направени направо в кода, не са част от новия дизайн. За да си ги върнете, напишете \"отмени\".",
     "Press the button \"This is my number\".": "Натиснете бутона \"This is my number\".",
     "Photo looks": "Стилове за снимки",
-    "Ready to copy onto the form": "Готово за копиране във формуляра"
+    "Ready to copy onto the form": "Готово за копиране във формуляра",
+    "Draw a chart of: ": "Начертай диаграма на: "
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -2553,7 +2566,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Izmene napravljene direktno u kodu nisu deo novog dizajna. Da ih vratite, napišite \"poništi\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Novi dizajn. Izmene napravljene direktno u kodu nisu deo novog dizajna. Da ih vratite, napišite \"poništi\".",
     "Press the button \"This is my number\".": "Pritisnite dugme \"This is my number\".",
-    "Photo looks": "Stilovi fotografija"
+    "Photo looks": "Stilovi fotografija",
+    "Draw a chart of: ": "Nacrtaj grafikon za: "
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -2690,7 +2704,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Promjene napravljene izravno u kodu nisu dio novog dizajna. Da biste ih vratili, napišite \"poništi\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Novi dizajn. Promjene napravljene izravno u kodu nisu dio novog dizajna. Da biste ih vratili, napišite \"poništi\".",
     "Press the button \"This is my number\".": "Pritisnite gumb \"This is my number\".",
-    "Photo looks": "Stilovi fotografija"
+    "Photo looks": "Stilovi fotografija",
+    "Draw a chart of: ": "Nacrtaj grafikon za: "
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -2824,7 +2839,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Tieši kodā veiktās izmaiņas nav iekļautas jaunajā dizainā. Lai tās atgūtu, uzrakstiet \"atsaukt\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Jauns dizains. Tieši kodā veiktās izmaiņas nav iekļautas jaunajā dizainā. Lai tās atgūtu, uzrakstiet \"atsaukt\".",
     "Press the button \"This is my number\".": "Nospiediet pogu \"This is my number\".",
-    "Photo looks": "Fotoattēlu stili"
+    "Photo looks": "Fotoattēlu stili",
+    "Draw a chart of: ": "Uzzīmē diagrammu: "
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -2927,7 +2943,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Els canvis fets directament al codi no formen part del disseny nou. Per recuperar-los, escriviu \"desfés\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Disseny nou. Els canvis fets directament al codi no formen part del disseny nou. Per recuperar-los, escriviu \"desfés\".",
     "Press the button \"This is my number\".": "Premeu el botó \"This is my number\".",
-    "Photo looks": "Estils de foto"
+    "Photo looks": "Estils de foto",
+    "Draw a chart of: ": "Dibuixa un gràfic de: "
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -3158,7 +3175,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Veranderings wat direk in die kode gemaak is, is nie deel van die nuwe ontwerp nie. Skryf \"ontdoen\" om hulle terug te kry.",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nuwe ontwerp. Veranderings wat direk in die kode gemaak is, is nie deel van die nuwe ontwerp nie. Skryf \"ontdoen\" om hulle terug te kry.",
     "Press the button \"This is my number\".": "Druk die knoppie \"This is my number\".",
-    "Photo looks": "Fotostyle"
+    "Photo looks": "Fotostyle",
+    "Draw a chart of: ": "Teken 'n grafiek van: "
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -3279,7 +3297,9 @@
     "Photo looks": "फोटोच्या शैली",
     "Also when KC is closed": "KC बंद असतानाही",
     "Six more for {1}. Tap one to change it or save it.": "{1} साठी आणखी सहा पर्याय. बदलण्यासाठी किंवा जतन करण्यासाठी एकावर टॅप करा.",
-    "Pay {1} with Card / Apple Pay / Google Pay": "कार्ड / Apple Pay / Google Pay ने {1} भरा"
+    "Pay {1} with Card / Apple Pay / Google Pay": "कार्ड / Apple Pay / Google Pay ने {1} भरा",
+    "Draw a chart of: ": "याचा चार्ट काढा: ",
+    "Practise a job interview with me. The job: ": "माझ्यासोबत नोकरीच्या मुलाखतीचा सराव करा. नोकरी: "
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -3424,7 +3444,8 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "עיצוב חדש. שינויים שנעשו ישירות בקוד אינם חלק מהעיצוב החדש. כדי להחזיר אותם, כתבו \"בטל\".",
     "Press the button \"This is my number\".": "לחצו על הכפתור \"This is my number\".",
     "Photo looks": "סגנונות תמונה",
-    "Make a monthly budget in Excel: I earn 1200": "צרו תקציב חודשי באקסל: ההכנסה שלי היא 1200"
+    "Make a monthly budget in Excel: I earn 1200": "צרו תקציב חודשי באקסל: ההכנסה שלי היא 1200",
+    "Draw a chart of: ": "ציירו תרשים של: "
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -3608,7 +3629,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Spremembe, narejene neposredno v kodi, niso del nove podobe. Če jih želite nazaj, napišite \"razveljavi\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nova podoba. Spremembe, narejene neposredno v kodi, niso del nove podobe. Če jih želite nazaj, napišite \"razveljavi\".",
     "Press the button \"This is my number\".": "Pritisnite gumb \"This is my number\".",
-    "Photo looks": "Slogi fotografij"
+    "Photo looks": "Slogi fotografij",
+    "Draw a chart of: ": "Nariši grafikon za: "
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -3750,7 +3772,9 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Otse koodis tehtud muudatused ei kuulu uude kujundusse. Nende tagasi saamiseks kirjutage \"võta tagasi\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Uus kujundus. Otse koodis tehtud muudatused ei kuulu uude kujundusse. Nende tagasi saamiseks kirjutage \"võta tagasi\".",
     "Press the button \"This is my number\".": "Vajutage nuppu \"This is my number\".",
-    "Photo looks": "Fotostiilid"
+    "Photo looks": "Fotostiilid",
+    "Draw a chart of: ": "Joonista diagramm: ",
+    "Translate this into Spanish, French and German: ": "Tõlgi see hispaania, prantsuse ja saksa keelde: "
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -3906,7 +3930,8 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "ดีไซน์ใหม่ การแก้ไขที่ทำในโค้ดโดยตรงไม่ได้อยู่ในดีไซน์ใหม่ หากต้องการนำกลับมา ให้พิมพ์ \"เลิกทำ\"",
     "Press the button \"This is my number\".": "กดปุ่ม \"This is my number\"",
     "Photo looks": "สไตล์ภาพถ่าย",
-    "Make a monthly budget in Excel: I earn 1200": "ทำงบประมาณรายเดือนใน Excel: รายได้ของฉัน 1200"
+    "Make a monthly budget in Excel: I earn 1200": "ทำงบประมาณรายเดือนใน Excel: รายได้ของฉัน 1200",
+    "Draw a chart of: ": "วาดแผนภูมิของ: "
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -4010,7 +4035,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Perubahan yang dibuat terus dalam kod tidak termasuk dalam reka bentuk baharu. Untuk mendapatkannya semula, tulis \"buat asal\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Reka bentuk baharu. Perubahan yang dibuat terus dalam kod tidak termasuk dalam reka bentuk baharu. Untuk mendapatkannya semula, tulis \"buat asal\".",
     "Press the button \"This is my number\".": "Tekan butang \"This is my number\".",
-    "Photo looks": "Gaya foto"
+    "Photo looks": "Gaya foto",
+    "Draw a chart of: ": "Lukis carta untuk: "
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -4116,7 +4142,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Modificările făcute direct în cod nu fac parte din noul design. Pentru a le recupera, scrieți \"anulează\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Design nou. Modificările făcute direct în cod nu fac parte din noul design. Pentru a le recupera, scrieți \"anulează\".",
     "Press the button \"This is my number\".": "Apăsați butonul \"This is my number\".",
-    "Photo looks": "Stiluri foto"
+    "Photo looks": "Stiluri foto",
+    "Draw a chart of: ": "Desenează un grafic cu: "
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -4244,7 +4271,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Зміни, зроблені в самому коді, не входять до нового дизайну. Щоб повернути їх, напишіть \"скасувати\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Новий дизайн. Зміни, зроблені в самому коді, не входять до нового дизайну. Щоб повернути їх, напишіть \"скасувати\".",
     "Press the button \"This is my number\".": "Натисніть кнопку \"This is my number\".",
-    "Photo looks": "Стилі фото"
+    "Photo looks": "Стилі фото",
+    "Draw a chart of: ": "Намалюй діаграму: "
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -4389,7 +4417,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Změny provedené přímo v kódu nejsou součástí nového vzhledu. Chcete-li je zpět, napište \"vrátit\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nový vzhled. Změny provedené přímo v kódu nejsou součástí nového vzhledu. Chcete-li je zpět, napište \"vrátit\".",
     "Press the button \"This is my number\".": "Stiskněte tlačítko \"This is my number\".",
-    "Photo looks": "Styly fotografií"
+    "Photo looks": "Styly fotografií",
+    "Draw a chart of: ": "Nakresli graf: "
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -4538,7 +4567,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Zmeny urobené priamo v kóde nie sú súčasťou nového vzhľadu. Ak ich chcete späť, napíšte \"vrátiť\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nový vzhľad. Zmeny urobené priamo v kóde nie sú súčasťou nového vzhľadu. Ak ich chcete späť, napíšte \"vrátiť\".",
     "Press the button \"This is my number\".": "Stlačte tlačidlo \"This is my number\".",
-    "Photo looks": "Štýly fotografií"
+    "Photo looks": "Štýly fotografií",
+    "Draw a chart of: ": "Nakresli graf: "
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -4681,7 +4711,8 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Uusi ulkoasu. Suoraan koodiin tehdyt muutokset eivät ole mukana uudessa ulkoasussa. Saat ne takaisin kirjoittamalla \"kumoa\".",
     "Press the button \"This is my number\".": "Paina painiketta \"This is my number\".",
     "Photo looks": "Kuvatyylit",
-    "Teach me HTML in 5 minutes": "Opeta minulle HTML:ää 5 minuutissa"
+    "Teach me HTML in 5 minutes": "Opeta minulle HTML:ää 5 minuutissa",
+    "Draw a chart of: ": "Piirrä kaavio aiheesta: "
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -4783,7 +4814,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Endringer som er gjort direkte i koden, er ikke med i det nye designet. Skriv \"angre\" for å få dem tilbake.",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nytt design. Endringer som er gjort direkte i koden, er ikke med i det nye designet. Skriv \"angre\" for å få dem tilbake.",
     "Press the button \"This is my number\".": "Trykk på knappen \"This is my number\".",
-    "Photo looks": "Fotostiler"
+    "Photo looks": "Fotostiler",
+    "Draw a chart of: ": "Tegn et diagram over: "
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -4940,7 +4972,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Tiesiogiai kode padaryti pakeitimai neįeina į naują dizainą. Norėdami juos susigrąžinti, parašykite \"anuliuoti\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Naujas dizainas. Tiesiogiai kode padaryti pakeitimai neįeina į naują dizainą. Norėdami juos susigrąžinti, parašykite \"anuliuoti\".",
     "Press the button \"This is my number\".": "Paspauskite mygtuką \"This is my number\".",
-    "Photo looks": "Nuotraukų stiliai"
+    "Photo looks": "Nuotraukų stiliai",
+    "Draw a chart of: ": "Nubraižyk diagramą: "
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -5064,7 +5097,8 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "புதிய வடிவமைப்பு. குறியீட்டில் நேரடியாகச் செய்த மாற்றங்கள் புதிய வடிவமைப்பில் இல்லை. அவற்றைத் திரும்பப் பெற \"செயல்தவிர்\" என்று எழுதுங்கள்.",
     "Press the button \"This is my number\".": "\"This is my number\" என்ற பொத்தானை அழுத்தவும்.",
     "Photo looks": "புகைப்பட பாணிகள்",
-    "Here is your own website in every design. Tap one to see it large, then choose. Nothing changes before you tap \"Use this design\".": "உங்கள் சொந்த இணையதளம் ஒவ்வொரு வடிவமைப்பிலும் இங்கே உள்ளது. பெரிதாகப் பார்க்க ஒன்றைத் தட்டி, பிறகு தேர்ந்தெடுங்கள். \"இந்த வடிவமைப்பைப் பயன்படுத்துங்கள்\" என்பதைத் தட்டும் வரை எதுவும் மாறாது."
+    "Here is your own website in every design. Tap one to see it large, then choose. Nothing changes before you tap \"Use this design\".": "உங்கள் சொந்த இணையதளம் ஒவ்வொரு வடிவமைப்பிலும் இங்கே உள்ளது. பெரிதாகப் பார்க்க ஒன்றைத் தட்டி, பிறகு தேர்ந்தெடுங்கள். \"இந்த வடிவமைப்பைப் பயன்படுத்துங்கள்\" என்பதைத் தட்டும் வரை எதுவும் மாறாது.",
+    "Draw a chart of: ": "இதன் விளக்கப்படம் வரையவும்: "
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -5232,7 +5266,8 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "ಹೊಸ ವಿನ್ಯಾಸ. ನೇರವಾಗಿ ಕೋಡ್‌ನಲ್ಲಿ ಮಾಡಿದ ಬದಲಾವಣೆಗಳು ಹೊಸ ವಿನ್ಯಾಸದಲ್ಲಿ ಇಲ್ಲ. ಅವುಗಳನ್ನು ಮರಳಿ ಪಡೆಯಲು \"ರದ್ದುಗೊಳಿಸಿ\" ಎಂದು ಬರೆಯಿರಿ.",
     "Press the button \"This is my number\".": "\"This is my number\" ಬಟನ್ ಒತ್ತಿರಿ.",
     "Photo looks": "ಫೋಟೋ ಶೈಲಿಗಳು",
-    "Also when KC is closed": "KC ಮುಚ್ಚಿದ್ದಾಗಲೂ"
+    "Also when KC is closed": "KC ಮುಚ್ಚಿದ್ದಾಗಲೂ",
+    "Draw a chart of: ": "ಇದರ ಚಾರ್ಟ್ ಬಿಡಿಸಿ: "
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -5384,7 +5419,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "सीधै कोडमा गरिएका परिवर्तनहरू नयाँ डिजाइनमा छैनन्। ती फिर्ता ल्याउन \"उल्टाउनुहोस्\" लेख्नुहोस्।",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "नयाँ डिजाइन। सीधै कोडमा गरिएका परिवर्तनहरू नयाँ डिजाइनमा छैनन्। ती फिर्ता ल्याउन \"उल्टाउनुहोस्\" लेख्नुहोस्।",
     "Press the button \"This is my number\".": "\"This is my number\" बटन थिच्नुहोस्।",
-    "Your page had no styling yet, so I gave it KC's starter style. Ask for any look you want, for example \"dark and gold\" or \"bright and playful\".": "तपाईंको पृष्ठमा अहिलेसम्म कुनै ढाँचा थिएन, त्यसैले मैले यसलाई KC को सुरुवाती ढाँचा दिएँ। तपाईंलाई मनपर्ने जुनसुकै रूप माग्नुहोस्, उदाहरणका लागि \"अँध्यारो र सुनौलो\" वा \"चम्किलो र रमाइलो\"।"
+    "Your page had no styling yet, so I gave it KC's starter style. Ask for any look you want, for example \"dark and gold\" or \"bright and playful\".": "तपाईंको पृष्ठमा अहिलेसम्म कुनै ढाँचा थिएन, त्यसैले मैले यसलाई KC को सुरुवाती ढाँचा दिएँ। तपाईंलाई मनपर्ने जुनसुकै रूप माग्नुहोस्, उदाहरणका लागि \"अँध्यारो र सुनौलो\" वा \"चम्किलो र रमाइलो\"।",
+    "Draw a chart of: ": "यसको चार्ट बनाउनुहोस्: "
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -6438,7 +6474,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Ndryshimet e bëra drejtpërdrejt në kod nuk janë pjesë e dizajnit të ri. Për t'i rikthyer, shkruani \"zhbëj\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Dizajn i ri. Ndryshimet e bëra drejtpërdrejt në kod nuk janë pjesë e dizajnit të ri. Për t'i rikthyer, shkruani \"zhbëj\".",
     "Press the button \"This is my number\".": "Shtypni butonin \"This is my number\".",
-    "Photo looks": "Stile fotosh"
+    "Photo looks": "Stile fotosh",
+    "Draw a chart of: ": "Vizato një grafik për: "
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -6586,7 +6623,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Промените направени директно во кодот не се дел од новиот дизајн. За да ги вратите, напишете \"врати\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Нов дизајн. Промените направени директно во кодот не се дел од новиот дизајн. За да ги вратите, напишете \"врати\".",
     "Press the button \"This is my number\".": "Притиснете го копчето \"This is my number\".",
-    "Photo looks": "Стилови на фотографии"
+    "Photo looks": "Стилови на фотографии",
+    "Draw a chart of: ": "Нацртај графикон за: "
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -6742,7 +6780,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Promjene napravljene direktno u kodu nisu dio novog dizajna. Da ih vratite, napišite \"poništi\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Novi dizajn. Promjene napravljene direktno u kodu nisu dio novog dizajna. Da ih vratite, napišite \"poništi\".",
     "Press the button \"This is my number\".": "Pritisnite dugme \"This is my number\".",
-    "Photo looks": "Stilovi fotografija"
+    "Photo looks": "Stilovi fotografija",
+    "Draw a chart of: ": "Nacrtaj grafikon za: "
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -6911,7 +6950,8 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Змены, зробленыя непасрэдна ў кодзе, не ўваходзяць у новы дызайн. Каб вярнуць іх, напішыце \"адмяніць\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Новы дызайн. Змены, зробленыя непасрэдна ў кодзе, не ўваходзяць у новы дызайн. Каб вярнуць іх, напішыце \"адмяніць\".",
     "Press the button \"This is my number\".": "Націсніце кнопку \"This is my number\".",
-    "Photo looks": "Стылі фота"
+    "Photo looks": "Стылі фота",
+    "Draw a chart of: ": "Намалюй дыяграму: "
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -7053,6 +7093,7 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Os cambios feitos directamente no código non forman parte do novo deseño. Para recuperalos, escriba \"desfacer\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Novo deseño. Os cambios feitos directamente no código non forman parte do novo deseño. Para recuperalos, escriba \"desfacer\".",
     "Press the button \"This is my number\".": "Prema o botón \"This is my number\".",
-    "Photo looks": "Estilos de foto"
+    "Photo looks": "Estilos de foto",
+    "Draw a chart of: ": "Debuxa unha gráfica de: "
   }
 }

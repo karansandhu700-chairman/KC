@@ -459,7 +459,9 @@
   /* "draw a cat" in the other languages: the verb alone is enough */
   const ML_DRAW = /^\s*(?:bitte |por favor,? |пожалуйста,? |من فضلك )?(?:zeichne[nt]? |male? mir |dib[uú]ja(?:me|r)? |desenh[aeo]r? |нарисуй(?:те)? |ارسم(?:ي|وا)? |disegna(?:mi)? |(?:na)?rysuj |teken |请?(?:帮我)?[画畫](?:一|个|個|只|隻|张|張|幅|朵|座))|を描いて|の絵を|\sçiz(?:er misin)?[.!?]?\s*$|(?:আঁকো|আঁকুন|এঁকে দাও)[।.!]?\s*$/i;
   const A_PICTURE = /\b(?:pictures?|photos?|images?|posters?|wallpapers?|imagen|imagem|foto|bild)\b|图片|圖片|写真|صورة|تصویر|तस्वीर|फ़ोटो|картинк/i;
-  const wantsChart = text => { const s = String(text || "").slice(0, 600); return CHART.test(s) && !NO_CHART.test(s); };
+  /* KC's own button "Draw a chart of:" is known by its words in every language */
+  const chartButton = s => { const w = typeof window !== "undefined" && window.kcI18n ? window.kcI18n.t("Draw a chart of: ").trim() : ""; return !!w && s.trim().startsWith(w); };
+  const wantsChart = text => { const s = String(text || "").slice(0, 600); return chartButton(s) || CHART.test(s) && !NO_CHART.test(s); };
 
   function intent(text, opts) {
     const t = String(text || "").trim();
@@ -479,7 +481,7 @@
       const w = window.kcI18n.t(k).trim(); if (w !== k.trim() && t.length > w.length && t.startsWith(w)) return { tool, prompt: t };
     }
 
-    const hiLow = t.toLowerCase(), chart = CHART.test(t) && !A_PICTURE.test(t);
+    const hiLow = t.toLowerCase(), chart = chartButton(t) || CHART.test(t) && !A_PICTURE.test(t);
     if (HI_MAKE.test(hiLow)) for (const [re, tool] of HI_NOUN)
       if (re.test(hiLow) && !(tool === "image" && chart)) return { tool, prompt: t };
     // "I want to know / understand…" is a question, not an order.

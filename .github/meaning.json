@@ -1,0 +1,617 @@
+{
+ "plain": {
+  "en": [
+   "Is it safe to eat raw eggs?",
+   "Is it safe to travel to Egypt in January?",
+   "Are these real diamonds or glass, how can I tell?",
+   "Is this a real word: irregardless?",
+   "What are the best credit cards?",
+   "How do I test my microphone?",
+   "What does the notice period in a contract mean?",
+   "How do I fill a hole in the wall and answer the door?",
+   "How do I make a podcast at home?",
+   "What is a mind map?",
+   "How do I install a door, is it safe?",
+   "Explain the theory of the social contract",
+   "What does the bill of rights say?",
+   "Is it safe to take ibuprofen every day?",
+   "What form of government does India have?",
+   "Who won the Eurovision final?",
+   "How do I save a contact?",
+   "Is this mushroom safe to eat?",
+   "are they real friends"
+  ],
+  "es": [
+   "Me di un golpe en la cabeza, ¿qué hago?",
+   "¿Qué fue el golpe de estado de 1973?",
+   "¿Es seguro viajar a Egipto?",
+   "¿Cuáles son las mejores tarjetas de crédito?",
+   "¿Cómo hago tarjetas de visita?",
+   "¿Qué es un golpe de calor?",
+   "¿Es un golpe de calor peligroso?"
+  ],
+  "pt": [
+   "O que foi o golpe de 1964?",
+   "Dei um golpe na cabeça, o que faço?",
+   "Quais são os melhores cartões de crédito?",
+   "Golpe de estado: resumo para a escola",
+   "Como faço um bolo?"
+  ],
+  "ru": [
+   "Как подать на развод?",
+   "Развод родителей и ребёнок: как помочь?",
+   "Рецепт теста для пиццы",
+   "Какие карточки принимают в метро?",
+   "Сделай карточки товаров для магазина",
+   "Как заполнить паузу в разговоре?",
+   "Сколько стоит развод?",
+   "Где пройти тест на беременность?",
+   "Как сделать карточку товара на Ozon?"
+  ],
+  "de": [
+   "Der Preis betrug 5 Euro, wie viel sind 20 %?",
+   "Wer ist Timo Werner?",
+   "Wie lang war die Fahrt, wenn sie 3 Stunden betrug?",
+   "Welche Kreditkarten sind gut?"
+  ],
+  "fr": [
+   "Quelles cartes de crédit choisir ?",
+   "Comment rempli-t-on une piscine ?",
+   "Comment préparer un test de grossesse ?"
+  ],
+  "ar": [
+   "كيف أستعد لاختبار القيادة؟",
+   "ما هو نصب الحرية؟",
+   "كيف يتم نصب خيمة؟",
+   "لدي اختبار غدا، كيف أهدأ؟",
+   "كيف أركب أظافر مزيفة؟"
+  ],
+  "fa": [
+   "چطور ویندوز را نصب کنم؟",
+   "فردا آزمون رانندگی دارم، چه کار کنم؟",
+   "چطور کولر را نصب کنم؟"
+  ],
+  "ur": [
+   "ونڈوز کیسے نصب کریں؟",
+   "ڈرائیونگ ٹیسٹ کیسے پاس کروں؟",
+   "میرے شوہر نے مجھے دھوکا دیا، کیا کروں؟"
+  ],
+  "hi": [
+   "मुझे अपनी सेहत पर शक है, क्या करूँ?",
+   "अंशक और हर क्या होते हैं?",
+   "दशक का मतलब क्या है?",
+   "क्रेडिट कार्ड कैसे चुनें?",
+   "नाशक दवा कैसे डालें?",
+   "मेरे पति मुझे धोखा दे रहे हैं, क्या करूँ?",
+   "फॉर्म 16 क्या है?"
+  ],
+  "tr": [
+   "Hamilelik testi ne zaman yapılır?",
+   "Testere nasıl kullanılır?",
+   "Testi nasıl yapılır?",
+   "Kredi kartı nasıl seçilir?"
+  ],
+  "it": [
+   "Come uso il timo in cucina?",
+   "Che test devo fare per il diabete?"
+  ],
+  "id": [
+   "Bagaimana cara membuat kartu nama?",
+   "Tes apa untuk diabetes?"
+  ],
+  "pl": [
+   "Kiedy zrobić test ciążowy?",
+   "Jakie karty kredytowe są najlepsze?"
+  ],
+  "ro": [
+   "Am un test de sânge mâine, ce mănânc?",
+   "Cum scriu un testament?"
+  ],
+  "bg": [
+   "Рецепта за тесто за пица",
+   "Как се подава молба за развод?"
+  ],
+  "uk": [
+   "Які банківські картки безкоштовні?",
+   "Рецепт тіста для піци"
+  ],
+  "zh": [
+   "怎么准备驾照测验？",
+   "信用卡怎么选？",
+   "我明天有测验，很紧张"
+  ],
+  "ja": [
+   "クレジットカードの選び方は？",
+   "単語の意味を教えて"
+  ],
+  "ko": [
+   "신용카드 추천해줘"
+  ],
+  "vi": [
+   "Giải câu đố này giúp tôi: cái gì càng rửa càng bẩn?"
+  ],
+  "th": [
+   "ฉันมีสอบพรุ่งนี้ ควรทำอย่างไร"
+  ],
+  "fi": [
+   "Miten haen Visa-kortin?",
+   "Visa vai Mastercard?",
+   "Kuka on Timo Soini?"
+  ],
+  "et": [
+   "Kes on Timo?"
+  ],
+  "hr": [
+   "Koje su najbolje kreditne kartice?"
+  ],
+  "sr": [
+   "Kako da dobijem kreditne kartice?"
+  ],
+  "sl": [
+   "Katere kreditne kartice so najboljše?"
+  ],
+  "cs": [
+   "Jaké jsou nejlepší hokejové kartičky?",
+   "Jak dlouho trvá rozvod?"
+  ],
+  "sk": [
+   "Ako vybaviť rozvod?"
+  ],
+  "mk": [
+   "Кои се најдобрите кредитни картички?",
+   "Како да поднесам барање за развод?"
+  ],
+  "ca": [
+   "Quines són les millors targetes de crèdit?",
+   "M'he donat un cop al cap, què faig?"
+  ],
+  "gl": [
+   "Cales son as mellores tarxetas de crédito?",
+   "Que foi o golpe de estado de 1936?"
+  ],
+  "be": [
+   "Якія банкаўскія карткі лепшыя?"
+  ],
+  "he": [
+   "איך סוגרים כרטיסיות בדפדפן?"
+  ],
+  "am": [
+   "ነገ ፈተና አለብኝ"
+  ],
+  "lo": [
+   "ຂ້ອຍມີຄຳຖາມ"
+  ],
+  "km": [
+   "ខ្ញុំមានសំណួរ"
+  ],
+  "mn": [
+   "Асуулт хариулт гэж юу вэ?"
+  ],
+  "so": [
+   "Waxaan qabaa su'aalo badan"
+  ],
+  "ha": [
+   "Ina da tambayoyi game da aiki"
+  ],
+  "kk": [
+   "Банк карточкалар туралы айтшы"
+  ],
+  "zu": [
+   "Imibuzo yomsebenzi ijwayelekile iyini?"
+  ],
+  "mr": [
+   "अंशक आणि छेद म्हणजे काय?",
+   "दशक म्हणजे काय?"
+  ],
+  "bn": [
+   "ক্রেডিট কার্ড কীভাবে বাছব?",
+   "আমার বন্ধু আমার সাথে প্রতারণা করেছে, কী করব?"
+  ],
+  "pa": [
+   "ਕ੍ਰੈਡਿਟ ਕਾਰਡ ਕਿਵੇਂ ਚੁਣੀਏ?"
+  ],
+  "ne": [
+   "दशक भनेको के हो?"
+  ]
+ },
+ "orders": {
+  "en": [
+   [
+    "Is this a scam? http://x.top",
+    "check"
+   ],
+   [
+    "make me a quiz about rivers",
+    "quiz"
+   ],
+   [
+    "flashcards for Spanish animals",
+    "cards"
+   ],
+   [
+    "Quiz",
+    "quiz"
+   ],
+   [
+    "is this legit? got it on whatsapp",
+    "check"
+   ],
+   [
+    "Is this real?\nYour parcel is held, pay 2.99",
+    "check"
+   ],
+   [
+    "Is it safe to click this link",
+    "check"
+   ],
+   [
+    "is this message fake",
+    "check"
+   ],
+   [
+    "I think I was scammed",
+    "check"
+   ],
+   [
+    "quiz on rivers",
+    "quiz"
+   ],
+   [
+    "Can you quiz me on my notes",
+    "quiz"
+   ],
+   [
+    "explain this contract",
+    "letter"
+   ],
+   [
+    "What does this letter mean?",
+    "letter"
+   ],
+   [
+    "I don't understand the letter I got",
+    "letter"
+   ],
+   [
+    "Explain this notice from my landlord",
+    "letter"
+   ],
+   [
+    "Help me fill in this form",
+    "form"
+   ],
+   [
+    "turn my notes into a podcast",
+    "podcast"
+   ],
+   [
+    "How can I turn this into a podcast?",
+    "podcast"
+   ],
+   [
+    "make a mind map of the heart",
+    "mindmap"
+   ],
+   [
+    "make an explainer video about rivers",
+    "film"
+   ],
+   [
+    "Quiz me on this",
+    "quiz"
+   ]
+  ],
+  "ru": [
+   [
+    "Викторина про реки",
+    "quiz"
+   ],
+   [
+    "Сделай карточки по биологии",
+    "cards"
+   ],
+   [
+    "Карточки для запоминания слов",
+    "cards"
+   ],
+   [
+    "Тест",
+    "quiz"
+   ],
+   [
+    "Это развод? Мне пишут из банка",
+    "check"
+   ],
+   [
+    "Это развод или нет: просят код из СМС",
+    "check"
+   ],
+   [
+    "Это мошенники?",
+    "check"
+   ],
+   [
+    "Сделай викторину о реках",
+    "quiz"
+   ],
+   [
+    "Похоже на развод?",
+    "check"
+   ],
+   [
+    "Составь карточки со словами",
+    "cards"
+   ]
+  ],
+  "ar": [
+   [
+    "اصنع لي اختبار عن الأنهار",
+    "quiz"
+   ],
+   [
+    "اختبرني في التاريخ",
+    "quiz"
+   ],
+   [
+    "هل هذا نصب؟ طلبوا رمز التحقق",
+    "check"
+   ],
+   [
+    "هل هذه الرسالة احتيال؟",
+    "check"
+   ],
+   [
+    "اختبار",
+    "quiz"
+   ]
+  ],
+  "es": [
+   [
+    "Hazme un cuestionario sobre los ríos",
+    "quiz"
+   ],
+   [
+    "Tarjetas de estudio sobre biología",
+    "cards"
+   ],
+   [
+    "Tarjetas",
+    "cards"
+   ],
+   [
+    "¿Es una estafa este mensaje?",
+    "check"
+   ],
+   [
+    "¿Esto es un timo?",
+    "check"
+   ],
+   [
+    "Me llegó este mensaje, ¿es fraude?",
+    "check"
+   ],
+   [
+    "Haz un mapa mental del corazón",
+    "mindmap"
+   ]
+  ],
+  "pt": [
+   [
+    "Isso é golpe? Recebi este SMS",
+    "check"
+   ],
+   [
+    "Faça um quiz sobre rios",
+    "quiz"
+   ],
+   [
+    "Cartões",
+    "cards"
+   ],
+   [
+    "Este site é golpe?",
+    "check"
+   ],
+   [
+    "Caí em um golpe do pix",
+    "check"
+   ],
+   [
+    "Recebi essa mensagem, é golpe?",
+    "check"
+   ]
+  ],
+  "de": [
+   [
+    "Ist das Betrug?",
+    "check"
+   ],
+   [
+    "Mach mir ein Quiz über Flüsse",
+    "quiz"
+   ],
+   [
+    "Lernkarten zu Biologie",
+    "cards"
+   ],
+   [
+    "Ist diese Nachricht Betrug?",
+    "check"
+   ],
+   [
+    "ist das betrug",
+    "check"
+   ],
+   [
+    "Erstelle Karteikarten zu Vokabeln",
+    "cards"
+   ]
+  ],
+  "tr": [
+   [
+    "Test",
+    "quiz"
+   ],
+   [
+    "Bu mesaj dolandırıcı mı?",
+    "check"
+   ],
+   [
+    "Bilgi kartları",
+    "cards"
+   ]
+  ],
+  "hi": [
+   [
+    "क्या यह धोखा है?",
+    "check"
+   ],
+   [
+    "नदियों पर क्विज़ बनाओ",
+    "quiz"
+   ],
+   [
+    "यह मैसेज धोखा तो नहीं?",
+    "check"
+   ],
+   [
+    "मुझे इस लिंक पर शक है",
+    "check"
+   ]
+  ],
+  "zh": [
+   [
+    "给我出一个关于河流的测验",
+    "quiz"
+   ],
+   [
+    "测验",
+    "quiz"
+   ],
+   [
+    "这是诈骗吗",
+    "check"
+   ],
+   [
+    "小测",
+    "quiz"
+   ],
+   [
+    "帮我做一个测验",
+    "quiz"
+   ]
+  ],
+  "fa": [
+   [
+    "آیا این کلاهبرداری است؟",
+    "check"
+   ],
+   [
+    "آزمون",
+    "quiz"
+   ]
+  ],
+  "ur": [
+   [
+    "کیا یہ دھوکہ ہے؟",
+    "check"
+   ],
+   [
+    "دریاؤں پر کوئز بناؤ",
+    "quiz"
+   ],
+   [
+    "یہ میسج دھوکہ ہے؟",
+    "check"
+   ]
+  ],
+  "it": [
+   [
+    "Quiz sui fiumi",
+    "quiz"
+   ],
+   [
+    "È una truffa?",
+    "check"
+   ],
+   [
+    "Schede di studio",
+    "cards"
+   ]
+  ],
+  "fi": [
+   [
+    "Visa",
+    "quiz"
+   ],
+   [
+    "Muistikortit",
+    "cards"
+   ]
+  ],
+  "hr": [
+   [
+    "Kviz o rijekama",
+    "quiz"
+   ],
+   [
+    "Kartice",
+    "cards"
+   ]
+  ],
+  "sw": [
+   [
+    "Chemsha bongo kuhusu mito",
+    "quiz"
+   ]
+  ],
+  "ta": [
+   [
+    "வினாடி வினா",
+    "quiz"
+   ]
+  ],
+  "ko": [
+   [
+    "강에 대한 퀴즈 만들어줘",
+    "quiz"
+   ],
+   [
+    "플래시카드",
+    "cards"
+   ]
+  ],
+  "ro": [
+   [
+    "Test",
+    "quiz"
+   ],
+   [
+    "Cartonașe",
+    "cards"
+   ]
+  ],
+  "vi": [
+   [
+    "Câu đố",
+    "quiz"
+   ],
+   [
+    "Thẻ ghi nhớ",
+    "cards"
+   ]
+  ],
+  "pl": [
+   [
+    "Fiszki z angielskiego",
+    "cards"
+   ]
+  ],
+  "bg": [
+   [
+    "Флашкарти за английски",
+    "cards"
+   ]
+  ]
+ }
+}
