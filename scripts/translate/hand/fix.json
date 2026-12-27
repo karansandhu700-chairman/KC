@@ -1418,7 +1418,8 @@
     "We text you a 6-digit code.": "ഞങ്ങൾ നിങ്ങൾക്ക് 6 അക്ക കോഡ് SMS ആയി അയയ്ക്കും.",
     "We email you a 6-digit code.": "ഞങ്ങൾ നിങ്ങൾക്ക് 6 അക്ക കോഡ് ഇമെയിൽ ചെയ്യും.",
     "Address of the MCP server": "MCP സെർവറിന്റെ വിലാസം",
-    "Build a 12-month revenue projection in Excel": "Excel-ൽ 12 മാസത്തെ വരുമാന പ്രവചനം തയ്യാറാക്കുക"
+    "Build a 12-month revenue projection in Excel": "Excel-ൽ 12 മാസത്തെ വരുമാന പ്രവചനം തയ്യാറാക്കുക",
+    "{1} ready": "{1} തയ്യാർ"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -2634,7 +2635,32 @@
     "No readable text in ": "Δεν υπάρχει αναγνώσιμο κείμενο στο ",
     "No KC limit": "Χωρίς όριο από το KC",
     "Wrong code. 1 try left.": "Λάθος κωδικός. Απομένει 1 προσπάθεια.",
-    "KC agent carries on by itself at {1}, while KC is open.": "Ο βοηθός του KC συνεχίζει μόνος του στις {1}, αν το KC είναι ανοιχτό τότε."
+    "KC agent carries on by itself at {1}, while KC is open.": "Ο βοηθός του KC συνεχίζει μόνος του στις {1}, αν το KC είναι ανοιχτό τότε.",
+    "Open the studio": "Άνοιγμα της σελίδας κώδικα",
+    "A whole job, done by the KC agent": "Μια ολόκληρη εργασία, από τον βοηθό του KC",
+    "New code in {1}": "Νέος κωδικός σε {1}",
+    "Pinned": "Καρφιτσωμένες συνομιλίες",
+    "Talk mode is off: KC didn't hear anyone speaking.": "Η φωνητική συνομιλία τερματίστηκε, επειδή το KC δεν άκουσε κανέναν να μιλά.",
+    "How it was done": "Πώς έγινε",
+    "Try my AI agent in KC:": "Δοκιμάστε τον βοηθό μου AI στο KC:",
+    "Write 3 follow-up messages for someone who didn't reply": "Γράψε 3 μηνύματα υπενθύμισης για κάποιον που δεν απάντησε",
+    "Making a plan": "Φτιάχνει ένα σχέδιο",
+    "AI permission": "Άδεια για την τεχνητή νοημοσύνη",
+    "Copied": "Αντιγράφηκε",
+    "Toy in a box": "Παιχνίδι σε συσκευασία καταστήματος",
+    "Choose an agent for a special job": "Επιλέξτε έναν βοηθό για μια ειδική εργασία",
+    "Give it a goal, it does the whole job": "Δώστε του έναν στόχο και κάνει όλη τη δουλειά",
+    "Also when KC is closed": "Και όταν η εφαρμογή KC είναι κλειστή",
+    "Only KC's own AI": "Μόνο η τεχνητή νοημοσύνη του KC",
+    "Pro is on. Thank you": "Το Pro είναι ενεργό. Ευχαριστούμε",
+    "(one download, then offline).": "(μία λήψη, μετά χωρίς σύνδεση).",
+    "I can't copy another website's design, so this is KC's own in its colours.": "Δεν μπορώ να αντιγράψω το σχέδιο άλλης ιστοσελίδας, οπότε αυτό είναι σχέδιο του KC στα χρώματά της.",
+    "checked": "ελέγχθηκε",
+    "App lock is off": "Το κλείδωμα εφαρμογής είναι ανενεργό",
+    "Download KC's own model once and it answers offline. Nothing leaves this phone.": "Κατεβάστε μία φορά το μοντέλο του KC και απαντά χωρίς σύνδεση. Τίποτα δεν φεύγει από αυτό το τηλέφωνο.",
+    "KC's own cloud AI. No key needed. Works for everyone.": "Η τεχνητή νοημοσύνη του KC στο cloud. Δεν χρειάζεται κλειδί. Λειτουργεί για όλους.",
+    "Learned for next time": "Τι έμαθε ο βοηθός για την επόμενη φορά",
+    "From a mistake it fixed": "Από ένα λάθος που διόρθωσε ο βοηθός"
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -5478,7 +5504,17 @@
     "Couldn't read ": "Nepodarilo sa prečítať ",
     "No KC limit": "Bez obmedzenia KC",
     "Wrong code. 1 try left.": "Nesprávny kód. Zostáva 1 pokus.",
-    "KC agent carries on by itself at {1}, while KC is open.": "Agent KC bude o {1} sám pokračovať, ak bude KC vtedy otvorené."
+    "KC agent carries on by itself at {1}, while KC is open.": "Agent KC bude o {1} sám pokračovať, ak bude KC vtedy otvorené.",
+    "Pinned": "Pripnuté chaty",
+    "Talk mode is off: KC didn't hear anyone speaking.": "Hlasový rozhovor bol ukončený, pretože KC nepočul nikoho hovoriť.",
+    "Also when KC is closed": "Aj keď je aplikácia KC zatvorená",
+    "Pro is on. Thank you": "Pro je zapnuté. Ďakujeme",
+    "KC couldn't reach a model to write the site just now. Send the request again in a minute.": "KC sa teraz nespojil s modelom AI, ktorý napíše stránku. Pošlite žiadosť znova o minútu.",
+    "Pay {1} on the Revolut page. Type the amount yourself.": "Zaplaťte {1} na stránke Revolut. Sumu zadáte sami.",
+    "For example: every morning at 8, give me 3 Instagram post ideas for my shop.": "Napríklad: každé ráno o 8 mi daj 3 nápady na príspevky na Instagram pre môj obchod.",
+    "Your page had no styling yet, so I gave it KC's starter style. Ask for any look you want, for example \"dark and gold\" or \"bright and playful\".": "Vaša stránka ešte nemala žiadny štýl, preto som jej dal úvodný štýl KC. Povedzte, aký vzhľad chcete, napríklad „tmavý a zlatý“ alebo „jasný a hravý“.",
+    "The 14 days for this payment are over. KC still reads your message and answers by email.": "14 dní pre túto platbu uplynulo. KC si vašu správu aj tak prečíta a odpovie e-mailom.",
+    "{1} is still checking your payment. Pro turns on by itself when it is done.": "{1} ešte kontroluje vašu platbu. Pro sa po dokončení zapne samo."
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -6100,7 +6136,9 @@
     "Send me news and offers about KC by email. I can stop this at any time.": "KC பற்றிய செய்திகளையும் சலுகைகளையும் மின்னஞ்சலில் அனுப்புங்கள். இதை நான் எப்போது வேண்டுமானாலும் நிறுத்தலாம்.",
     "Only KC's own AI": "KC-யின் சொந்த AI மட்டும்",
     "GitHub sign-in is off right now. Use your email and password.": "GitHub உள்நுழைவு தற்போது முடக்கப்பட்டுள்ளது. உங்கள் மின்னஞ்சலையும் கடவுச்சொல்லையும் பயன்படுத்தவும்.",
-    "Everything in Pro is on. After the trial KC stays free, with daily limits.": "Pro திட்டத்தின் அனைத்தும் இயக்கத்தில் உள்ளன. சோதனைக்காலம் முடிந்த பிறகும் KC தினசரி வரம்புகளுடன் இலவசமாகவே இருக்கும்."
+    "Everything in Pro is on. After the trial KC stays free, with daily limits.": "Pro திட்டத்தின் அனைத்தும் இயக்கத்தில் உள்ளன. சோதனைக்காலம் முடிந்த பிறகும் KC தினசரி வரம்புகளுடன் இலவசமாகவே இருக்கும்.",
+    "{1} ready": "{1} தயார்",
+    "Shop sign": "கடைப் பெயர்ப்பலகை"
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
