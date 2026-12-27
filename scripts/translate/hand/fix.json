@@ -63,7 +63,12 @@
     "Your photos: tap + then Add photos and I'll put them on the page": "사진을 넣으려면 +를 누르고 사진 추가를 고르세요. 페이지에 넣어 드립니다",
     "Today's free messages are used up. More at {1}.": "오늘의 무료 메시지를 모두 썼습니다. {1}에 다시 쓸 수 있습니다.",
     "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "오늘의 KC 무료 AI는 아직 돌아오지 않았습니다. 모든 사용자가 같습니다. KC가 {1}에 다시 시도합니다. 내 무료 키가 있으면 그때까지 계속 답합니다.",
-    "I added a photo made by AI to start. Swap in your own: tap + then Add photos.": "우선 AI가 만든 사진을 넣었습니다. 내 사진으로 바꾸려면 +를 누르고 사진 추가를 고르세요."
+    "I added a photo made by AI to start. Swap in your own: tap + then Add photos.": "우선 AI가 만든 사진을 넣었습니다. 내 사진으로 바꾸려면 +를 누르고 사진 추가를 고르세요.",
+    "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "무료 공유 모델은 많은 사람이 함께 쓰면 붐빕니다. 무료 키를 넣으면 나만의 사용량이 생깁니다. 1분 정도 걸리고, 카드는 필요 없으며, 키는 이 휴대폰에만 저장됩니다.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC의 무료 AI는 오늘 모두 쓰였습니다. 모든 사용자가 같습니다. {1}에 다시 돌아옵니다. 내 무료 키가 있으면 그때까지 KC가 계속 답합니다.",
+    "No free try of KC 1 Max is left today. KC 1 answers now.": "오늘 KC 1 Max 무료 체험을 이미 썼습니다. 지금은 KC 1이 답합니다.",
+    "Puter sign-in was closed.": "Puter 로그인 창이 닫혔습니다.",
+    "Puter sign-in didn't finish.": "Puter 로그인이 끝나지 않았습니다."
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -121,7 +126,9 @@
     "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "آخرین پرداخت شما هنوز در حال بررسی است. Pro در این مدت روشن می‌ماند و به‌محض تأیید تمدید می‌شود.",
     "Pay again to keep it.": "برای نگه داشتن Pro دوباره پرداخت کنید.",
     "Today's free messages are used up. More at {1}.": "پیام‌های رایگان امروز تمام شد. ساعت {1} دوباره می‌توانید بفرستید.",
-    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "هوش مصنوعی رایگان امروز KC هنوز برنگشته است، برای همه. KC ساعت {1} دوباره امتحان می‌کند. با کلید رایگان خودتان، KC تا آن زمان پاسخ می‌دهد."
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "هوش مصنوعی رایگان امروز KC هنوز برنگشته است، برای همه. KC ساعت {1} دوباره امتحان می‌کند. با کلید رایگان خودتان، KC تا آن زمان پاسخ می‌دهد.",
+    "Puter sign-in was closed.": "پنجرهٔ ورود به Puter بسته شد.",
+    "Puter sign-in didn't finish.": "ورود به Puter کامل نشد."
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -173,7 +180,9 @@
     "Votes learned from": "Số lượt bình chọn đến nay",
     "Come back to KC. Pro turns on by itself while we check the payment.": "Hãy quay lại KC. Pro tự bật trong lúc chúng tôi kiểm tra khoản thanh toán.",
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Bạn đang tự động trả tiền cho KC Pro. Xem hoặc dừng ở mục Gói.",
-    "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "Khoản thanh toán gần nhất của bạn vẫn đang được kiểm tra. Pro vẫn bật trong lúc đó và sẽ được gia hạn ngay khi xác nhận xong."
+    "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "Khoản thanh toán gần nhất của bạn vẫn đang được kiểm tra. Pro vẫn bật trong lúc đó và sẽ được gia hạn ngay khi xác nhận xong.",
+    "Puter sign-in was closed.": "Cửa sổ đăng nhập Puter đã đóng.",
+    "Puter sign-in didn't finish.": "Chưa đăng nhập xong vào Puter."
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -476,7 +485,13 @@
     "Votes learned from": "Kura hadi sasa",
     "Running on free shared models. For answers that never depend on them, get": "Inatumia modeli za bure za pamoja. Kwa majibu yasiyozitegemea, pakua",
     "Your Pro ends soon, days left: {1}. Open Plans to renew.": "Pro yako inaisha hivi karibuni, siku zilizobaki: {1}. Fungua Mipango ili kuongeza muda.",
-    "Your Pro ends today. Open Plans to renew.": "Pro yako inaisha leo. Fungua Mipango ili kuongeza muda."
+    "Your Pro ends today. Open Plans to renew.": "Pro yako inaisha leo. Fungua Mipango ili kuongeza muda.",
+    "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "Modeli za bure za pamoja huwa na shughuli nyingi kila mtu anapozitumia. Ufunguo wa bure unakupa kiasi chako mwenyewe. Inachukua kama dakika moja, haihitaji kadi, na ufunguo unabaki kwenye simu hii.",
+    "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Bure, bila kadi. Kiasi chako mwenyewe, kama ujumbe 1,000 kwa siku kwa kila modeli.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "AI ya bure ya KC imekwisha kwa leo, kwa kila mtu. Itarudi saa {1}. Ukiwa na ufunguo wako wa bure, KC inaendelea kujibu hadi wakati huo.",
+    "Puter sign-in was closed.": "Dirisha la kuingia Puter limefungwa.",
+    "Puter sign-in didn't finish.": "Kuingia Puter hakukukamilika.",
+    "Your Pro has ended.": "Pro yako imekwisha."
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -528,7 +543,10 @@
     "It renews by itself. You can stop it here in Plans.": "Kusa itong nagre-renew. Maaari mo itong itigil dito sa Mga plan.",
     "Your Pro ends soon, days left: {1}. Open Plans to renew.": "Malapit nang matapos ang Pro mo, natitirang araw: {1}. Buksan ang Mga plan para mag-renew.",
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Awtomatiko ka nang nagbabayad para sa KC Pro. Tingnan o itigil ito sa Mga plan.",
-    "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "Sandaling nakapatay ang AI ng KC, kaya hindi mabibili ang Pro ngayon. Walang siningil sa iyo."
+    "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "Sandaling nakapatay ang AI ng KC, kaya hindi mabibili ang Pro ngayon. Walang siningil sa iyo.",
+    "No free try of KC 1 Max is left today. KC 1 answers now.": "Wala nang libreng subok ng KC 1 Max ngayong araw. Ang KC 1 ang sumasagot ngayon.",
+    "Puter sign-in was closed.": "Isinara ang pag-sign in sa Puter.",
+    "Puter sign-in didn't finish.": "Hindi natapos ang pag-sign in sa Puter."
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -614,7 +632,14 @@
     "Renews by itself until you cancel in your phone's subscription settings.": "നിങ്ങളുടെ ഫോണിലെ സബ്സ്ക്രിപ്ഷൻ ക്രമീകരണങ്ങളിൽ റദ്ദാക്കുന്നതുവരെ ഇത് സ്വയം പുതുക്കും.",
     "It renews by itself. You can stop it here in Plans.": "ഇത് സ്വയം പുതുക്കും. ഇവിടെ പ്ലാനുകൾ എന്നതിൽ നിങ്ങൾക്ക് ഇത് നിർത്താം.",
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "നിങ്ങൾ ഇതിനകം KC Pro-യ്ക്ക് സ്വയമേവ പണം നൽകുന്നുണ്ട്. കാണാനോ നിർത്താനോ പ്ലാനുകൾ നോക്കുക.",
-    "Next payment: {1}": "അടുത്ത പേയ്‌മെന്റ്: {1}"
+    "Next payment: {1}": "അടുത്ത പേയ്‌മെന്റ്: {1}",
+    "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "എല്ലാവരും ഉപയോഗിക്കുമ്പോൾ സൗജന്യ പങ്കിട്ട മോഡലുകളിൽ തിരക്കാകും. ഒരു സൗജന്യ കീ നിങ്ങൾക്ക് സ്വന്തം പരിധി നൽകുന്നു. ഏകദേശം ഒരു മിനിറ്റ് മതി, കാർഡ് വേണ്ട, കീ ഈ ഫോണിൽ തന്നെ ഇരിക്കും.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC-യുടെ സൗജന്യ AI ഇന്നത്തേക്ക് തീർന്നു, എല്ലാവർക്കും. {1}-ന് തിരികെ വരും. നിങ്ങളുടെ സ്വന്തം സൗജന്യ കീ ഉണ്ടെങ്കിൽ KC അതുവരെ ഉത്തരം നൽകും.",
+    "No free try of KC 1 Max is left today. KC 1 answers now.": "ഇന്നത്തെ KC 1 Max സൗജന്യ ട്രയൽ തീർന്നു. ഇപ്പോൾ KC 1 ഉത്തരം നൽകുന്നു.",
+    "Puter sign-in was closed.": "Puter സൈൻ ഇൻ വിൻഡോ അടച്ചു.",
+    "Puter sign-in didn't finish.": "Puter സൈൻ ഇൻ പൂർത്തിയായില്ല.",
+    "Pro trial": "Pro ട്രയൽ",
+    "Coming from ChatGPT or Claude? Export your data there, then import the file here. It is read on this device only.": "ChatGPT-യിൽ നിന്നോ Claude-ൽ നിന്നോ വരുകയാണോ? അവിടെ നിന്ന് നിങ്ങളുടെ ഡാറ്റ എക്സ്പോർട്ട് ചെയ്ത്, ഫയൽ ഇവിടെ ഇംപോർട്ട് ചെയ്യുക. അത് ഈ ഉപകരണത്തിൽ മാത്രമേ വായിക്കൂ."
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -669,7 +694,10 @@
     "Renews by itself until you cancel in your phone's subscription settings.": "તમે ફોનના સબ્સ્ક્રિપ્શન સેટિંગ્સમાં રદ ન કરો ત્યાં સુધી આપોઆપ રિન્યૂ થાય છે.",
     "Add <meta name=\"description\"> so people know what it is": "<meta name=\"description\"> ઉમેરો, જેથી લોકોને ખબર પડે કે આ શું છે",
     "Today's free messages are used up. More at {1}.": "આજના મફત સંદેશા પૂરા થયા. વધુ {1} વાગ્યે મળશે.",
-    "Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy.": "મફતમાં ચાલુ રાખો: Puter માં એકવાર સાઇન ઇન કરો (મફત). પછી KC વ્યસ્ત હોય ત્યારે પણ જવાબ આપે છે."
+    "Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy.": "મફતમાં ચાલુ રાખો: Puter માં એકવાર સાઇન ઇન કરો (મફત). પછી KC વ્યસ્ત હોય ત્યારે પણ જવાબ આપે છે.",
+    "Don't tap the link, pay or reply. Call the company or the person on a number you already have.": "લિંક દબાવશો નહીં, પૈસા ચૂકવશો નહીં અને જવાબ આપશો નહીં. તમારી પાસે પહેલેથી હોય એ નંબર પર કંપની અથવા વ્યક્તિને ફોન કરો.",
+    "Puter sign-in was closed.": "Puter સાઇન-ઇન વિન્ડો બંધ થઈ ગઈ.",
+    "Puter sign-in didn't finish.": "Puter સાઇન-ઇન પૂરું થયું નહીં."
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -727,7 +755,11 @@
     "Votes learned from": "Voti finora",
     "That is what you paid, minus the days already used.": "È quanto hai pagato, meno i giorni già usati.",
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Paghi già KC Pro automaticamente. Guarda in Piani per vederlo o fermarlo.",
-    "Today's free messages are used up. More at {1}.": "I messaggi gratuiti di oggi sono finiti. Altri alle {1}."
+    "Today's free messages are used up. More at {1}.": "I messaggi gratuiti di oggi sono finiti. Altri alle {1}.",
+    "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Gratis, senza carta. Una quota tutta tua, circa 1.000 messaggi al giorno per modello.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "L'AI gratuita di KC è finita per oggi, per tutti. Torna alle {1}. Con la tua chiave gratuita KC continua a rispondere fino ad allora.",
+    "Puter sign-in was closed.": "La finestra di accesso a Puter è stata chiusa.",
+    "Puter sign-in didn't finish.": "L'accesso a Puter non è stato completato."
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -799,7 +831,9 @@
     "{1} once, for 366 days of Pro. Nothing is charged after that.": "{1} jednorazowo za 366 dni Pro. Potem nic więcej nie pobieramy.",
     "Pay once, or let it renew and stop any time.": "Zapłać raz albo pozwól, by się odnawiało, i zatrzymaj, kiedy chcesz.",
     "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "Dzisiejsza darmowa AI KC jeszcze nie wróciła, dla nikogo. KC spróbuje ponownie o {1}. Z Twoim własnym darmowym kluczem KC odpowiada dalej do tego czasu.",
-    "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "AI KC jest na chwilę wyłączona, więc teraz nie można kupić Pro. Nic nie pobrano."
+    "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "AI KC jest na chwilę wyłączona, więc teraz nie można kupić Pro. Nic nie pobrano.",
+    "Puter sign-in was closed.": "Okno logowania do Puter zostało zamknięte.",
+    "Puter sign-in didn't finish.": "Logowanie do Puter nie zostało ukończone."
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -853,7 +887,11 @@
     "A subscription bought through Apple or Google keeps charging until you cancel it in your phone's subscription settings.": "Voor een abonnement dat via Apple of Google is gekocht, blijft u betalen totdat u het opzegt in de abonnementsinstellingen van uw telefoon.",
     "Come back to KC. Pro turns on by itself while we check the payment.": "Kom terug naar KC. Pro gaat vanzelf aan terwijl wij de betaling controleren.",
     "It renews by itself. You can stop it here in Plans.": "Het wordt vanzelf verlengd. U kunt het hier stoppen, bij Abonnementen.",
-    "Today's free messages are used up. More at {1}.": "De gratis berichten van vandaag zijn op. Nieuwe om {1}."
+    "Today's free messages are used up. More at {1}.": "De gratis berichten van vandaag zijn op. Nieuwe om {1}.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "De gratis AI van KC is voor vandaag op, voor iedereen. Hij is terug om {1}. Met uw eigen gratis sleutel blijft KC tot dan antwoorden.",
+    "Your card is not charged again.": "Er wordt niets meer van uw kaart afgeschreven.",
+    "Puter sign-in was closed.": "Het inlogvenster van Puter is gesloten.",
+    "Puter sign-in didn't finish.": "Het inloggen bij Puter is niet voltooid."
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -907,7 +945,13 @@
     "A subscription bought through Apple or Google keeps charging until you cancel it in your phone's subscription settings.": "Apple లేదా Google ద్వారా కొన్న సబ్‌స్క్రిప్షన్‌కు, మీ ఫోన్ సబ్‌స్క్రిప్షన్ సెట్టింగ్‌లలో రద్దు చేసే వరకు డబ్బు కట్ అవుతూనే ఉంటుంది.",
     "{1} once, for 366 days of Pro. Nothing is charged after that.": "ఒక్కసారి {1}, 366 రోజుల Pro కోసం. ఆ తర్వాత ఏమీ వసూలు చేయరు.",
     "Made with KC": "KC తో తయారు చేయబడింది",
-    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "ఈ రోజు KC ఉచిత AI ఇంకా తిరిగి రాలేదు, ఇది అందరికీ వర్తిస్తుంది. KC {1} కి మళ్లీ ప్రయత్నిస్తుంది. మీ సొంత ఉచిత కీ ఉంటే KC అప్పటి వరకు సమాధానం ఇస్తూనే ఉంటుంది."
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "ఈ రోజు KC ఉచిత AI ఇంకా తిరిగి రాలేదు, ఇది అందరికీ వర్తిస్తుంది. KC {1} కి మళ్లీ ప్రయత్నిస్తుంది. మీ సొంత ఉచిత కీ ఉంటే KC అప్పటి వరకు సమాధానం ఇస్తూనే ఉంటుంది.",
+    "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "అందరూ వాడినప్పుడు ఉచిత షేర్డ్ మోడల్‌లు బిజీగా ఉంటాయి. ఉచిత కీ మీకు మీ సొంత పరిమితిని ఇస్తుంది. దీనికి ఒక నిమిషం పడుతుంది, కార్డు అవసరం లేదు, కీ ఈ ఫోన్‌లోనే ఉంటుంది.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC ఉచిత AI ఈ రోజుకు అయిపోయింది, అందరికీ. ఇది {1} కి తిరిగి వస్తుంది. మీ సొంత ఉచిత కీ ఉంటే KC అప్పటి వరకు సమాధానం ఇస్తూనే ఉంటుంది.",
+    "Don't tap the link, pay or reply. Call the company or the person on a number you already have.": "ఆ లింక్‌ను నొక్కకండి, డబ్బు చెల్లించకండి, సమాధానం ఇవ్వకండి. మీ దగ్గర ముందే ఉన్న నంబర్‌కు ఫోన్ చేసి ఆ కంపెనీతో లేదా వ్యక్తితో మాట్లాడండి.",
+    "Puter sign-in was closed.": "Puter సైన్ ఇన్ విండో మూసివేయబడింది.",
+    "Puter sign-in didn't finish.": "Puter సైన్ ఇన్ పూర్తి కాలేదు.",
+    "Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy.": "ఉచితంగా కొనసాగించండి: ఒకసారి Puter లోకి సైన్ ఇన్ చేయండి (ఉచితం). ఆ తర్వాత రద్దీగా ఉన్నా KC సమాధానం ఇస్తుంది."
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -1115,7 +1159,11 @@
     "{1} once, for 31 days of Pro. Nothing is charged after that.": "{1} egyszer, 31 nap Próért. Utána semmit nem vonunk le.",
     "{1} once, for 366 days of Pro. Nothing is charged after that.": "{1} egyszer, 366 nap Próért. Utána semmit nem vonunk le.",
     "Today's free messages are used up. More at {1}.": "A mai ingyenes üzenetek elfogytak. Újak ekkor: {1}.",
-    "{1} of {2} free messages left today.": "Mára maradt ingyenes üzenet: {1} / {2}."
+    "{1} of {2} free messages left today.": "Mára maradt ingyenes üzenet: {1} / {2}.",
+    "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "Az ingyenes közös modellek leterheltek, amikor mindenki használja őket. Egy ingyenes kulccsal saját kerete lesz. Körülbelül egy perc, nem kell hozzá kártya, és a kulcs ezen a telefonon marad.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "A KC ingyenes MI-je mára elfogyott, mindenkinek. Ekkor tér vissza: {1}. Saját ingyenes kulccsal a KC addig is válaszol.",
+    "Puter sign-in was closed.": "A Puter bejelentkezési ablaka bezárult.",
+    "Puter sign-in didn't finish.": "A Puter-bejelentkezés nem fejeződött be."
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -1183,7 +1231,13 @@
     "Your Pro ends soon, days left: {1}. Open Plans to renew.": "Το Pro σας λήγει σύντομα, ημέρες που απομένουν: {1}. Ανοίξτε τις Συνδρομές για ανανέωση.",
     "Your Pro ends today. Open Plans to renew.": "Το Pro σας λήγει σήμερα. Ανοίξτε τις Συνδρομές για ανανέωση.",
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Πληρώνετε ήδη αυτόματα για το KC Pro. Δείτε το ή σταματήστε το στις Συνδρομές.",
-    "{1} of {2} free messages left today.": "Απομένουν {1} από {2} δωρεάν μηνύματα για σήμερα."
+    "{1} of {2} free messages left today.": "Απομένουν {1} από {2} δωρεάν μηνύματα για σήμερα.",
+    "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "Τα δωρεάν κοινόχρηστα μοντέλα έχουν πολλή κίνηση όταν τα χρησιμοποιούν όλοι. Ένα δωρεάν κλειδί σας δίνει δικό σας όριο. Θέλει περίπου ένα λεπτό, δεν χρειάζεται κάρτα και το κλειδί μένει σε αυτό το τηλέφωνο.",
+    "Puter sign-in was closed.": "Το παράθυρο σύνδεσης στο Puter έκλεισε.",
+    "Puter sign-in didn't finish.": "Η σύνδεση στο Puter δεν ολοκληρώθηκε.",
+    "Your Pro has ended.": "Το Pro σας έληξε.",
+    "Pro until {1}.": "Pro έως τις {1}.",
+    "Pro ends on {1}.": "Το Pro λήγει στις {1}."
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -1230,7 +1284,12 @@
     "Sales agent": "Säljagent",
     "Votes learned from": "Röster hittills",
     "Today's free messages are used up. More at {1}.": "Dagens gratis meddelanden är slut. Fler kl. {1}.",
-    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "KC:s kostnadsfria AI för idag är inte tillbaka än, för någon. KC försöker igen kl. {1}. Med din egen kostnadsfria nyckel fortsätter KC att svara tills dess."
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "KC:s kostnadsfria AI för idag är inte tillbaka än, för någon. KC försöker igen kl. {1}. Med din egen kostnadsfria nyckel fortsätter KC att svara tills dess.",
+    "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Gratis, inget kort. Din egen kvot, ungefär 1000 meddelanden per dag och modell.",
+    "1 · Get your free key": "1. Hämta din kostnadsfria nyckel",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC:s kostnadsfria AI är slut för idag, för alla. Den är tillbaka kl. {1}. Med din egen kostnadsfria nyckel fortsätter KC att svara tills dess.",
+    "Puter sign-in was closed.": "Puters inloggningsfönster stängdes.",
+    "Puter sign-in didn't finish.": "Inloggningen till Puter slutfördes inte."
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -1278,7 +1337,9 @@
     "Sales agent": "Salgsagent",
     "Votes learned from": "Stemmer indtil nu",
     "It renews by itself. You can stop it here in Plans.": "Det fornyes af sig selv. Du kan stoppe det her under Abonnementer.",
-    "Today's free messages are used up. More at {1}.": "Dagens gratis beskeder er brugt op. Der kommer flere kl. {1}."
+    "Today's free messages are used up. More at {1}.": "Dagens gratis beskeder er brugt op. Der kommer flere kl. {1}.",
+    "Puter sign-in was closed.": "Login-vinduet til Puter blev lukket.",
+    "Puter sign-in didn't finish.": "Login til Puter blev ikke færdigt."
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -1337,7 +1398,11 @@
     "{1} once, for 31 days of Pro. Nothing is charged after that.": "{1} еднократно за 31 дни Pro. След това нищо не се таксува.",
     "{1} once, for 366 days of Pro. Nothing is charged after that.": "{1} еднократно за 366 дни Pro. След това нищо не се таксува.",
     "Pay again to keep it.": "Платете отново, за да запазите Pro.",
-    "Today's free messages are used up. More at {1}.": "Безплатните съобщения за днес свършиха. Нови в {1}."
+    "Today's free messages are used up. More at {1}.": "Безплатните съобщения за днес свършиха. Нови в {1}.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "Безплатният AI на KC свърши за днес, за всички. Връща се в {1}. С ваш собствен безплатен ключ KC продължава да отговаря дотогава.",
+    "Puter sign-in was closed.": "Прозорецът за вход в Puter беше затворен.",
+    "Puter sign-in didn't finish.": "Входът в Puter не завърши.",
+    "Pro until {1}.": "Pro до {1}."
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -1395,7 +1460,13 @@
     "Your Pro ends today. Open Plans to renew.": "Vaš Pro ističe danas. Otvorite Pakete da ga obnovite.",
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Već automatski plaćate KC Pro. Pogledajte ga ili zaustavite u odeljku Paketi.",
     "Today's free messages are used up. More at {1}.": "Današnje besplatne poruke su potrošene. Nove u {1}.",
-    "{1} of {2} free messages left today.": "Danas preostalo besplatnih poruka: {1} od {2}."
+    "{1} of {2} free messages left today.": "Danas preostalo besplatnih poruka: {1} od {2}.",
+    "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "Besplatni zajednički modeli su zauzeti kada ih svi koriste. Besplatan ključ vam daje sopstveni limit. Traje oko minut, ne treba kartica, a ključ ostaje na ovom telefonu.",
+    "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Besplatno, bez kartice. Vaš sopstveni limit, oko 1.000 poruka dnevno po modelu.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "Besplatni AI KC-a je potrošen za danas, za sve. Vraća se u {1}. Sa sopstvenim besplatnim ključem KC do tada nastavlja da odgovara.",
+    "Your card is not charged again.": "Sa vaše kartice se više ništa ne naplaćuje.",
+    "Puter sign-in was closed.": "Prozor za prijavu na Puter je zatvoren.",
+    "Puter sign-in didn't finish.": "Prijava na Puter nije završena."
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -1460,7 +1531,12 @@
     "Your Pro ends today. Open Plans to renew.": "Vaš Pro istječe danas. Otvorite Pakete za obnovu.",
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Već automatski plaćate KC Pro. Pogledajte ga ili zaustavite u odjeljku Paketi.",
     "Today's free messages are used up. More at {1}.": "Današnje besplatne poruke su potrošene. Nove u {1}.",
-    "{1} of {2} free messages left today.": "Danas preostalo besplatnih poruka: {1} od {2}."
+    "{1} of {2} free messages left today.": "Danas preostalo besplatnih poruka: {1} od {2}.",
+    "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Besplatno, bez kartice. Vaš vlastiti limit, oko 1.000 poruka dnevno po modelu.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "Besplatni AI KC-a potrošen je za danas, za sve. Vraća se u {1}. S vlastitim besplatnim ključem KC do tada nastavlja odgovarati.",
+    "Puter sign-in was closed.": "Prozor za prijavu na Puter je zatvoren.",
+    "Puter sign-in didn't finish.": "Prijava na Puter nije završena.",
+    "Pro ends on {1}.": "Pro istječe {1}."
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -1523,7 +1599,10 @@
     "Posts, campaigns and growth ideas for your business": "Ieraksti, kampaņas un izaugsmes idejas jūsu uzņēmumam",
     "Votes learned from": "Balsis līdz šim",
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Jūs jau automātiski maksājat par KC Pro. Apskatiet vai apturiet to sadaļā Plāni.",
-    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "Šodienas bezmaksas KC MI vēl nav atpakaļ, tas attiecas uz visiem. KC mēģinās vēlreiz plkst. {1}. Ar jūsu paša bezmaksas atslēgu KC turpina atbildēt līdz tam."
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "Šodienas bezmaksas KC MI vēl nav atpakaļ, tas attiecas uz visiem. KC mēģinās vēlreiz plkst. {1}. Ar jūsu paša bezmaksas atslēgu KC turpina atbildēt līdz tam.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC bezmaksas MI šodienai ir iztērēts, tas attiecas uz visiem. Tas atgriezīsies plkst. {1}. Ar jūsu paša bezmaksas atslēgu KC turpina atbildēt līdz tam.",
+    "Puter sign-in was closed.": "Puter pierakstīšanās logs tika aizvērts.",
+    "Puter sign-in didn't finish.": "Pierakstīšanās Puter netika pabeigta."
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -1573,7 +1652,9 @@
     "Google, Groq and others give free API keys. Paste one in Settings for faster models.": "Google, Groq i altres ofereixen claus API gratuïtes. Enganxa'n una a Configuració per fer servir models més ràpids.",
     "Votes learned from": "Vots fins ara",
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Ja pagues KC Pro automàticament. Mira-ho o atura-ho a Plans.",
-    "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "El teu últim pagament encara s'està comprovant. Pro continua actiu mentrestant i s'allargarà tan bon punt es confirmi."
+    "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "El teu últim pagament encara s'està comprovant. Pro continua actiu mentrestant i s'allargarà tan bon punt es confirmi.",
+    "Puter sign-in was closed.": "S'ha tancat la finestra d'inici de sessió de Puter.",
+    "Puter sign-in didn't finish.": "L'inici de sessió a Puter no s'ha completat."
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -1746,7 +1827,12 @@
     "Study tutor": "Studietutor",
     "Votes learned from": "Stemme tot dusver",
     "A subscription bought through Apple or Google keeps charging until you cancel it in your phone's subscription settings.": "'n Intekening wat deur Apple of Google gekoop is, hou aan om geld te vra totdat jy dit in jou foon se intekeninginstellings kanselleer.",
-    "Today's free messages are used up. More at {1}.": "Vandag se gratis boodskappe is op. Meer om {1}."
+    "Today's free messages are used up. More at {1}.": "Vandag se gratis boodskappe is op. Meer om {1}.",
+    "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Gratis, geen kaart nodig nie. Jou eie limiet, ongeveer 1 000 boodskappe per dag per model.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC se gratis KI is op vir vandag, vir almal. Dit is terug om {1}. Met jou eie gratis sleutel hou KC aan antwoord tot dan.",
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "KC se gratis KI van vandag is nog nie terug nie, vir almal. KC probeer weer om {1}. Met jou eie gratis sleutel hou KC aan antwoord tot dan.",
+    "Puter sign-in was closed.": "Die Puter-aanmelding is toegemaak.",
+    "Puter sign-in didn't finish.": "Die Puter-aanmelding is nie voltooi nie."
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -1798,7 +1884,12 @@
     "Your Pro ends today. Open Plans to renew.": "तुमचे Pro आज संपते. नूतनीकरणासाठी प्लॅन उघडा.",
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "तुम्ही KC Pro साठी आधीच आपोआप पैसे भरत आहात. पाहण्यासाठी किंवा थांबवण्यासाठी प्लॅन पाहा.",
     "Next payment: {1}": "पुढील पेमेंट: {1}",
-    "{1} of {2} free messages left today.": "आज {2} पैकी {1} मोफत संदेश शिल्लक आहेत."
+    "{1} of {2} free messages left today.": "आज {2} पैकी {1} मोफत संदेश शिल्लक आहेत.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC चे मोफत AI आजसाठी संपले आहे, सर्वांसाठी. ते {1} वाजता परत येईल. तुमची स्वतःची मोफत की असेल तर KC तोपर्यंत उत्तर देत राहील.",
+    "Don't tap the link, pay or reply. Call the company or the person on a number you already have.": "लिंक दाबू नका, पैसे देऊ नका आणि उत्तर देऊ नका. तुमच्याकडे आधीपासून असलेल्या नंबरवर कंपनीला किंवा त्या व्यक्तीला फोन करा.",
+    "Puter sign-in was closed.": "Puter साइन-इन विंडो बंद झाली.",
+    "Puter sign-in didn't finish.": "Puter साइन-इन पूर्ण झाले नाही.",
+    "Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.": "GPT, Claude आणि Gemini Pro सारखी आघाडीची मॉडेल्स वापरासाठी पैसे घेतात. तुम्ही तुमची स्वतःची की जोडता आणि पुरवठादाराला थेट त्याच्या दराने पैसे देता. KC वर काहीही जोडत नाही."
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -1871,7 +1962,13 @@
     "With your PayPal account, or in many countries with a card on PayPal's page.": "עם חשבון ה-PayPal שלך, או במדינות רבות בכרטיס בדף של PayPal.",
     "Pay again to keep it.": "שלמו שוב כדי להמשיך עם Pro.",
     "Today's free messages are used up. More at {1}.": "ההודעות החינמיות של היום נגמרו. עוד בשעה {1}.",
-    "{1} of {2} free messages left today.": "נשארו היום {1} מתוך {2} הודעות חינמיות."
+    "{1} of {2} free messages left today.": "נשארו היום {1} מתוך {2} הודעות חינמיות.",
+    "Free, no card. Your own allowance, about 1,000 messages a day per model.": "חינם, בלי כרטיס. מכסה משלך, כ-1,000 הודעות ביום לכל מודל.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "ה-AI החינמי של KC נגמר להיום, לכולם. הוא חוזר בשעה {1}. עם מפתח חינמי משלך KC ממשיך לענות עד אז.",
+    "Puter sign-in was closed.": "חלון הכניסה ל-Puter נסגר.",
+    "Puter sign-in didn't finish.": "הכניסה ל-Puter לא הושלמה.",
+    "Couldn't reach Puter. Check your internet and try again.": "לא הצלחנו להגיע ל-Puter. בדקו את האינטרנט ונסו שוב.",
+    "Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy.": "ממשיכים בחינם: נכנסים פעם אחת ל-Puter (חינם). אחרי זה KC עונה גם כשעמוס."
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -1945,7 +2042,13 @@
     "Your Pro ends today. Open Plans to renew.": "Vaš Pro se danes izteče. Za podaljšanje odprite Pakete.",
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "KC Pro že plačujete samodejno. Oglejte si ga ali ga ustavite pod Paketi.",
     "Pay again to keep it.": "Plačajte znova, da obdržite Pro.",
-    "Today's free messages are used up. More at {1}.": "Današnja brezplačna sporočila so porabljena. Nova ob {1}."
+    "Today's free messages are used up. More at {1}.": "Današnja brezplačna sporočila so porabljena. Nova ob {1}.",
+    "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "Brezplačni skupni modeli so zasedeni, ko jih uporabljajo vsi. Brezplačen ključ vam da vašo lastno količino. Traja približno minuto, kartica ni potrebna, ključ pa ostane v tem telefonu.",
+    "1 · Get your free key": "1. Pridobite svoj brezplačni ključ",
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "Današnja brezplačna UI KC se še ni vrnila, za nikogar. KC poskusi znova ob {1}. S svojim brezplačnim ključem KC do takrat odgovarja naprej.",
+    "Puter sign-in was closed.": "Okno za prijavo v Puter je bilo zaprto.",
+    "Puter sign-in didn't finish.": "Prijava v Puter ni bila dokončana.",
+    "Pro until {1}.": "Pro do {1}."
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -2021,7 +2124,11 @@
     "Your Pro ends today. Open Plans to renew.": "Teie Pro lõpeb täna. Pikendamiseks avage Paketid.",
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Maksate KC Pro eest juba automaatselt. Vaadake või peatage see Pakettide all.",
     "With your PayPal account, or in many countries with a card on PayPal's page.": "Oma PayPali kontoga või paljudes riikides kaardiga PayPali lehel.",
-    "{1} of {2} free messages left today.": "Täna jäänud tasuta sõnumeid: {1} / {2}."
+    "{1} of {2} free messages left today.": "Täna jäänud tasuta sõnumeid: {1} / {2}.",
+    "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "Tasuta ühised mudelid on hõivatud, kui kõik neid kasutavad. Tasuta võti annab teile oma limiidi. See võtab umbes minuti, kaarti pole vaja ja võti jääb sellesse telefoni.",
+    "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Tasuta, kaarti pole vaja. Teie oma limiit, umbes 1000 sõnumit päevas mudeli kohta.",
+    "Puter sign-in was closed.": "Puteri sisselogimisaken suleti.",
+    "Puter sign-in didn't finish.": "Puterisse sisselogimine jäi pooleli."
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -2093,7 +2200,12 @@
     "It renews by itself. You can stop it here in Plans.": "ต่ออายุเองโดยอัตโนมัติ คุณหยุดได้ที่นี่ในแพ็กเกจ",
     "Your Pro ends soon, days left: {1}. Open Plans to renew.": "Pro ของคุณใกล้หมดแล้ว เหลืออีก {1} วัน เปิดแพ็กเกจเพื่อต่ออายุ",
     "Your Pro ends today. Open Plans to renew.": "Pro ของคุณหมดวันนี้ เปิดแพ็กเกจเพื่อต่ออายุ",
-    "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "คุณจ่ายค่า KC Pro แบบอัตโนมัติอยู่แล้ว ดูหรือหยุดได้ที่แพ็กเกจ"
+    "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "คุณจ่ายค่า KC Pro แบบอัตโนมัติอยู่แล้ว ดูหรือหยุดได้ที่แพ็กเกจ",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "AI ฟรีของ KC สำหรับวันนี้หมดแล้ว สำหรับทุกคน จะกลับมาเวลา {1} ถ้ามีคีย์ฟรีของคุณเอง KC จะตอบต่อไปจนถึงเวลานั้น",
+    "No free try of KC 1 Max is left today. KC 1 answers now.": "วันนี้ใช้สิทธิ์ลอง KC 1 Max ฟรีหมดแล้ว ตอนนี้ KC 1 เป็นผู้ตอบ",
+    "Puter sign-in was closed.": "หน้าต่างลงชื่อเข้าใช้ Puter ถูกปิดแล้ว",
+    "Puter sign-in didn't finish.": "การลงชื่อเข้าใช้ Puter ยังไม่เสร็จ",
+    "Pro trial": "ทดลองใช้ Pro"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -2144,7 +2256,9 @@
     "Marketing agent": "Ejen pemasaran",
     "Sales agent": "Ejen jualan",
     "Posts, campaigns and growth ideas for your business": "Siaran, kempen dan idea pertumbuhan untuk perniagaan anda",
-    "Votes learned from": "Undian setakat ini"
+    "Votes learned from": "Undian setakat ini",
+    "Puter sign-in was closed.": "Tetingkap log masuk Puter telah ditutup.",
+    "Puter sign-in didn't finish.": "Log masuk Puter tidak selesai."
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -2201,7 +2315,11 @@
     "Your Pro ends today. Open Plans to renew.": "Pro expiră astăzi. Deschide Abonamente pentru a reînnoi.",
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Plătești deja automat pentru KC Pro. Îl vezi sau îl oprești în Abonamente.",
     "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "Ultima ta plată este încă în verificare. Pro rămâne activ între timp și se prelungește imediat ce plata este confirmată.",
-    "Today's free messages are used up. More at {1}.": "Mesajele gratuite de azi s-au terminat. Altele la {1}."
+    "Today's free messages are used up. More at {1}.": "Mesajele gratuite de azi s-au terminat. Altele la {1}.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "AI-ul gratuit al KC s-a terminat pentru azi, pentru toți. Revine la {1}. Cu propria ta cheie gratuită, KC continuă să răspundă până atunci.",
+    "Puter sign-in was closed.": "Fereastra de conectare la Puter a fost închisă.",
+    "Puter sign-in didn't finish.": "Conectarea la Puter nu s-a încheiat.",
+    "Couldn't reach Puter. Check your internet and try again.": "Nu s-a putut contacta Puter. Verifică internetul și încearcă din nou."
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -2258,7 +2376,10 @@
     "Stop the automatic payment? Pro stays on to the end of the days you paid for.": "Зупинити автоматичний платіж? Pro працюватиме до кінця оплачених днів.",
     "Pay once, or let it renew and stop any time.": "Заплатіть один раз або дозвольте поновлення й зупиніть будь-коли.",
     "Pay again to keep it.": "Заплатіть ще раз, щоб зберегти Pro.",
-    "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "ШІ KC на мить вимкнено, тож Pro зараз купити не можна. Нічого не списано."
+    "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "ШІ KC на мить вимкнено, тож Pro зараз купити не можна. Нічого не списано.",
+    "Puter sign-in was closed.": "Вікно входу в Puter закрили.",
+    "Puter sign-in didn't finish.": "Вхід у Puter не завершено.",
+    "Pro trial": "Пробний період Pro"
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -2340,7 +2461,12 @@
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Za KC Pro už platíte automaticky. Zobrazit nebo zastavit to můžete v části Tarify.",
     "{1} once, for 31 days of Pro. Nothing is charged after that.": "{1} jednou za 31 dní Pro. Potom se už nic neúčtuje.",
     "{1} once, for 366 days of Pro. Nothing is charged after that.": "{1} jednou za 366 dní Pro. Potom se už nic neúčtuje.",
-    "Pay once, or let it renew and stop any time.": "Zaplaťte jednou, nebo nechte předplatné obnovovat a kdykoli ho zastavte."
+    "Pay once, or let it renew and stop any time.": "Zaplaťte jednou, nebo nechte předplatné obnovovat a kdykoli ho zastavte.",
+    "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Zdarma, bez karty. Váš vlastní limit, asi 1000 zpráv denně na model.",
+    "Puter sign-in was closed.": "Okno přihlášení k Puter bylo zavřeno.",
+    "Puter sign-in didn't finish.": "Přihlášení k Puter nebylo dokončeno.",
+    "Pro ends on {1}.": "Pro končí {1}.",
+    "Turning Pro on…": "Zapínám Pro…"
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -2419,7 +2545,10 @@
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Za KC Pro už platíte automaticky. Pozrieť alebo zastaviť to môžete v časti Tarify.",
     "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "Vašu poslednú platbu ešte kontrolujeme. Pro zostáva zapnuté a predĺži sa hneď, ako sa platba potvrdí.",
     "Pay again to keep it.": "Zaplaťte znova, ak si chcete Pro ponechať.",
-    "KC Pro, and the day you paid": "KC Pro a dátum vašej platby"
+    "KC Pro, and the day you paid": "KC Pro a dátum vašej platby",
+    "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Zadarmo, bez karty. Váš vlastný limit, asi 1 000 správ denne na model.",
+    "Puter sign-in was closed.": "Okno prihlásenia do Puter bolo zatvorené.",
+    "Puter sign-in didn't finish.": "Prihlásenie do Puter sa nedokončilo."
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -2491,7 +2620,11 @@
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Maksat KC Prosta jo automaattisesti. Katso tai lopeta se kohdassa Tilaukset.",
     "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "Viimeisintä maksuasi tarkistetaan vielä. Pro pysyy päällä sen ajan ja jatkuu heti, kun maksu on vahvistettu.",
     "Today's free messages are used up. More at {1}.": "Tämän päivän ilmaiset viestit on käytetty. Lisää klo {1}.",
-    "{1} of {2} free messages left today.": "Ilmaisia viestejä jäljellä tänään: {1} / {2}."
+    "{1} of {2} free messages left today.": "Ilmaisia viestejä jäljellä tänään: {1} / {2}.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC:n ilmainen tekoäly on käytetty tältä päivältä, kaikilta. Se palaa klo {1}. Omalla ilmaisella avaimellasi KC vastaa siihen asti.",
+    "Puter sign-in was closed.": "Puterin kirjautumisikkuna suljettiin.",
+    "Puter sign-in didn't finish.": "Kirjautuminen Puteriin jäi kesken.",
+    "Your Pro has ended.": "Pro on päättynyt."
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -2541,7 +2674,11 @@
     "Come back to KC. Pro turns on by itself while we check the payment.": "Gå tilbake til KC. Pro slås på av seg selv mens vi sjekker betalingen.",
     "It renews by itself. You can stop it here in Plans.": "Det fornyes av seg selv. Du kan stoppe det her under Abonnementer.",
     "Your Pro ends soon, days left: {1}. Open Plans to renew.": "Pro slutter snart, dager igjen: {1}. Åpne Abonnementer for å fornye.",
-    "Your Pro ends today. Open Plans to renew.": "Pro slutter i dag. Åpne Abonnementer for å fornye."
+    "Your Pro ends today. Open Plans to renew.": "Pro slutter i dag. Åpne Abonnementer for å fornye.",
+    "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Gratis, uten kort. Din egen kvote, omtrent 1000 meldinger per dag per modell.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KCs gratis AI er brukt opp for i dag, for alle. Den er tilbake kl. {1}. Med din egen gratis nøkkel fortsetter KC å svare til da.",
+    "Puter sign-in was closed.": "Innloggingsvinduet til Puter ble lukket.",
+    "Puter sign-in didn't finish.": "Innloggingen til Puter ble ikke fullført."
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -2614,7 +2751,12 @@
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Už KC Pro jau mokate automatiškai. Pažiūrėti ar sustabdyti galite skiltyje Planai.",
     "Stop the automatic payment? Pro stays on to the end of the days you paid for.": "Sustabdyti automatinį mokėjimą? Pro veiks iki apmokėtų dienų pabaigos.",
     "{1} once, for 31 days of Pro. Nothing is charged after that.": "{1} vieną kartą už 31 dieną Pro. Po to nieko nenuskaitoma.",
-    "{1} once, for 366 days of Pro. Nothing is charged after that.": "{1} vieną kartą už 366 dienas Pro. Po to nieko nenuskaitoma."
+    "{1} once, for 366 days of Pro. Nothing is charged after that.": "{1} vieną kartą už 366 dienas Pro. Po to nieko nenuskaitoma.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "Nemokamas KC DI šiandien išnaudotas, visiems. Jis grįš {1}. Su savo nemokamu raktu KC iki tol toliau atsakinės.",
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "Šiandienos nemokamas KC DI dar negrįžo, visiems. KC vėl bandys {1}. Su savo nemokamu raktu KC iki tol toliau atsakinės.",
+    "paid on {1}": "apmokėta {1}",
+    "Puter sign-in was closed.": "Puter prisijungimo langas buvo uždarytas.",
+    "Puter sign-in didn't finish.": "Prisijungimas prie Puter nebaigtas."
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -2674,7 +2816,11 @@
     "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "நீங்கள் ஏற்கனவே KC Pro-க்குத் தானாகப் பணம் செலுத்துகிறீர்கள். பார்க்க அல்லது நிறுத்த சந்தாக்களைப் பாருங்கள்.",
     "Next payment: {1}": "அடுத்த கட்டணம்: {1}",
     "With your PayPal account, or in many countries with a card on PayPal's page.": "உங்கள் PayPal கணக்கில், அல்லது பல நாடுகளில் PayPal பக்கத்தில் அட்டை மூலம்.",
-    "Today's free messages are used up. More at {1}.": "இன்றைய இலவச செய்திகள் முடிந்துவிட்டன. {1} மணிக்கு மீண்டும் கிடைக்கும்."
+    "Today's free messages are used up. More at {1}.": "இன்றைய இலவச செய்திகள் முடிந்துவிட்டன. {1} மணிக்கு மீண்டும் கிடைக்கும்.",
+    "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "எல்லோரும் பயன்படுத்தும்போது இலவசப் பகிர்வு மாதிரிகள் நெரிசலாகின்றன. ஒரு இலவச விசை உங்களுக்கென தனி அளவைத் தரும். சுமார் ஒரு நிமிடம் ஆகும், அட்டை தேவையில்லை, விசை இந்தத் தொலைபேசியிலேயே இருக்கும்.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC-யின் இலவச AI இன்றைக்கு முடிந்துவிட்டது, அனைவருக்கும். {1} மணிக்கு மீண்டும் வரும். உங்கள் சொந்த இலவச விசை இருந்தால் KC அதுவரை பதிலளிக்கும்.",
+    "Puter sign-in was closed.": "Puter உள்நுழைவுச் சாளரம் மூடப்பட்டது.",
+    "Puter sign-in didn't finish.": "Puter உள்நுழைவு முடியவில்லை."
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -2749,7 +2895,14 @@
     "Add <meta name=\"description\"> so people know what it is": "ಇದು ಏನೆಂದು ಜನರಿಗೆ ತಿಳಿಯಲು <meta name=\"description\"> ಸೇರಿಸಿ",
     "Today's free messages are used up. More at {1}.": "ಇಂದಿನ ಉಚಿತ ಸಂದೇಶಗಳು ಮುಗಿದಿವೆ. {1} ಕ್ಕೆ ಮತ್ತೆ ಸಿಗುತ್ತವೆ.",
     "{1} of {2} free messages left today.": "ಇಂದು {2} ರಲ್ಲಿ {1} ಉಚಿತ ಸಂದೇಶಗಳು ಉಳಿದಿವೆ.",
-    "For example, connect Zapier and ask KC to add a row to your Google Sheet.": "ಉದಾಹರಣೆಗೆ, Zapier ಅನ್ನು ಸಂಪರ್ಕಿಸಿ ಮತ್ತು ನಿಮ್ಮ Google Sheet ಗೆ ಒಂದು ಸಾಲು ಸೇರಿಸಲು KC ಗೆ ಹೇಳಿ."
+    "For example, connect Zapier and ask KC to add a row to your Google Sheet.": "ಉದಾಹರಣೆಗೆ, Zapier ಅನ್ನು ಸಂಪರ್ಕಿಸಿ ಮತ್ತು ನಿಮ್ಮ Google Sheet ಗೆ ಒಂದು ಸಾಲು ಸೇರಿಸಲು KC ಗೆ ಹೇಳಿ.",
+    "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "ಎಲ್ಲರೂ ಬಳಸುವಾಗ ಉಚಿತ ಹಂಚಿಕೆಯ ಮಾದರಿಗಳು ಕಾರ್ಯನಿರತವಾಗಿರುತ್ತವೆ. ಉಚಿತ ಕೀ ನಿಮಗೆ ನಿಮ್ಮದೇ ಮಿತಿಯನ್ನು ನೀಡುತ್ತದೆ. ಸುಮಾರು ಒಂದು ನಿಮಿಷ ಸಾಕು, ಕಾರ್ಡ್ ಬೇಕಿಲ್ಲ, ಮತ್ತು ಕೀ ಈ ಫೋನ್‌ನಲ್ಲೇ ಇರುತ್ತದೆ.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "KC ಯ ಉಚಿತ AI ಇಂದಿಗೆ ಮುಗಿದಿದೆ, ಎಲ್ಲರಿಗೂ. ಇದು {1} ಕ್ಕೆ ಮರಳುತ್ತದೆ. ನಿಮ್ಮ ಸ್ವಂತ ಉಚಿತ ಕೀ ಇದ್ದರೆ KC ಅಲ್ಲಿಯವರೆಗೆ ಉತ್ತರಿಸುತ್ತಲೇ ಇರುತ್ತದೆ.",
+    "Don't tap the link, pay or reply. Call the company or the person on a number you already have.": "ಲಿಂಕ್ ಒತ್ತಬೇಡಿ, ಹಣ ಪಾವತಿಸಬೇಡಿ, ಉತ್ತರಿಸಬೇಡಿ. ನಿಮ್ಮ ಬಳಿ ಈಗಾಗಲೇ ಇರುವ ಸಂಖ್ಯೆಗೆ ಕರೆ ಮಾಡಿ ಆ ಕಂಪನಿ ಅಥವಾ ವ್ಯಕ್ತಿಯೊಂದಿಗೆ ಮಾತನಾಡಿ.",
+    "Puter sign-in was closed.": "Puter ಸೈನ್-ಇನ್ ವಿಂಡೋ ಮುಚ್ಚಲಾಗಿದೆ.",
+    "Puter sign-in didn't finish.": "Puter ಸೈನ್-ಇನ್ ಪೂರ್ಣಗೊಳ್ಳಲಿಲ್ಲ.",
+    "Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy.": "ಉಚಿತವಾಗಿ ಮುಂದುವರಿಯಿರಿ: ಒಮ್ಮೆ Puter ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ (ಉಚಿತ). ನಂತರ ದಟ್ಟಣೆ ಇದ್ದಾಗಲೂ KC ಉತ್ತರಿಸುತ್ತದೆ.",
+    "Pro until {1}.": "Pro {1} ರವರೆಗೆ."
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -2811,7 +2964,13 @@
     "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "तपाईंको पछिल्लो भुक्तानी अझै जाँच हुँदैछ। त्यतिञ्जेल Pro चालु रहन्छ, र पुष्टि हुनेबित्तिकै थपिन्छ।",
     "Add <meta name=\"description\"> so people know what it is": "यो के हो भनेर मानिसहरूलाई थाहा होस् भन्नका लागि <meta name=\"description\"> थप्नुहोस्",
     "Today's free messages are used up. More at {1}.": "आजका निःशुल्क सन्देश सकिए। {1} बजे फेरि पाइन्छ।",
-    "{1} of {2} free messages left today.": "आज {2} मध्ये {1} निःशुल्क सन्देश बाँकी छन्।"
+    "{1} of {2} free messages left today.": "आज {2} मध्ये {1} निःशुल्क सन्देश बाँकी छन्।",
+    "No free try of KC 1 Max is left today. KC 1 answers now.": "आज KC 1 Max को निःशुल्क प्रयोग बाँकी छैन। अहिले KC 1 ले जवाफ दिन्छ।",
+    "Don't tap the link, pay or reply. Call the company or the person on a number you already have.": "लिङ्क नथिच्नुहोस्, पैसा नतिर्नुहोस् र जवाफ नदिनुहोस्। तपाईंसँग पहिल्यै भएको नम्बरमा कम्पनी वा व्यक्तिलाई फोन गर्नुहोस्।",
+    "Puter sign-in was closed.": "Puter साइन इन विन्डो बन्द भयो।",
+    "Puter sign-in didn't finish.": "Puter साइन इन पूरा भएन।",
+    "Keep going for free: sign in to Puter once (free). After that KC answers even when it's busy.": "निःशुल्क जारी राख्नुहोस्: एक पटक Puter मा साइन इन गर्नुहोस् (निःशुल्क)। त्यसपछि व्यस्त हुँदा पनि KC ले जवाफ दिन्छ।",
+    "Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.": "GPT, Claude र Gemini Pro जस्ता शीर्ष मोडेलले प्रयोगको पैसा लिन्छन्। तपाईं आफ्नै की थप्नुहुन्छ र प्रदायकलाई सिधै उसकै मूल्यमा तिर्नुहुन्छ। KC ले केही थप्दैन।"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -3785,7 +3944,18 @@
     "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "Pagesa juaj e fundit po kontrollohet ende. Pro mbetet aktiv ndërkohë dhe zgjatet sapo të konfirmohet.",
     "Pay again to keep it.": "Paguani përsëri për ta mbajtur Pro.",
     "Today's free messages are used up. More at {1}.": "Mesazhet falas të sotme mbaruan. Të reja në orën {1}.",
-    "{1} of {2} free messages left today.": "Sot kanë mbetur {1} nga {2} mesazhe falas."
+    "{1} of {2} free messages left today.": "Sot kanë mbetur {1} nga {2} mesazhe falas.",
+    "Free, no card. Your own allowance, about 1,000 messages a day per model.": "Falas, pa kartë. Kufiri yt vetëm për ty, rreth 1000 mesazhe në ditë për çdo model.",
+    "1 · Get your free key": "1. Merr çelësin tënd falas",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "AI falas i KC-së mbaroi për sot, për të gjithë. Kthehet në orën {1}. Me çelësin tënd falas, KC vazhdon të përgjigjet deri atëherë.",
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "AI falas i KC-së për sot nuk është kthyer ende, për të gjithë. KC provon përsëri në orën {1}. Me çelësin tënd falas, KC vazhdon të përgjigjet deri atëherë.",
+    "No free try of KC 1 Max is left today. KC 1 answers now.": "Sot nuk ka mbetur provë falas e KC 1 Max. Tani përgjigjet KC 1.",
+    "I run a bakery. Keep answers short and prices in euros.": "Kam një furrë buke. Përgjigje të shkurtra dhe çmimet në euro.",
+    "Puter sign-in was closed.": "Dritarja e hyrjes në Puter u mbyll.",
+    "Puter sign-in didn't finish.": "Hyrja në Puter nuk përfundoi.",
+    "Your Pro has ended.": "Pro juaj ka mbaruar.",
+    "Pro until {1}.": "Pro deri më {1}.",
+    "Pro ends on {1}.": "Pro mbaron më {1}."
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -3853,7 +4023,12 @@
     "With your PayPal account, or in many countries with a card on PayPal's page.": "Со вашата PayPal-сметка, или во многу земји со картичка на страницата на PayPal.",
     "Pay {1} with PayPal": "Платете {1} со PayPal",
     "Today's free messages are used up. More at {1}.": "Денешните бесплатни пораки се потрошени. Нови во {1}.",
-    "{1} of {2} free messages left today.": "Денес преостануваат {1} од {2} бесплатни пораки."
+    "{1} of {2} free messages left today.": "Денес преостануваат {1} од {2} бесплатни пораки.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "Бесплатниот AI на KC е потрошен за денес, за сите. Се враќа во {1}. Со ваш бесплатен клуч KC продолжува да одговара дотогаш.",
+    "Don't tap the link, pay or reply. Call the company or the person on a number you already have.": "Не притискајте на линкот, не плаќајте и не одговарајте. Јавете се на компанијата или лицето на број што веќе го имате.",
+    "Puter sign-in was closed.": "Прозорецот за најава на Puter беше затворен.",
+    "Puter sign-in didn't finish.": "Најавата на Puter не заврши.",
+    "Couldn't reach Puter. Check your internet and try again.": "Puter не е достапен. Проверете го интернетот и обидете се повторно."
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -3930,7 +4105,12 @@
     "Votes learned from": "Glasova do sada",
     "It renews by itself. You can stop it here in Plans.": "Obnavlja se samo. Možete to zaustaviti ovdje, u odjeljku Paketi.",
     "Your Pro ends today. Open Plans to renew.": "Vaš Pro ističe danas. Otvorite Pakete da ga obnovite.",
-    "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Već automatski plaćate KC Pro. Pogledajte ga ili zaustavite u odjeljku Paketi."
+    "You already pay for KC Pro automatically. Look at Plans to see or stop it.": "Već automatski plaćate KC Pro. Pogledajte ga ili zaustavite u odjeljku Paketi.",
+    "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "Besplatni zajednički modeli su zauzeti kada ih svi koriste. Besplatan ključ vam daje vlastiti limit. Traje oko minutu, ne treba kartica, a ključ ostaje na ovom telefonu.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "Besplatni AI KC-a potrošen je za danas, za sve. Vraća se u {1}. S vlastitim besplatnim ključem KC do tada nastavlja odgovarati.",
+    "Puter sign-in was closed.": "Prozor za prijavu na Puter je zatvoren.",
+    "Puter sign-in didn't finish.": "Prijava na Puter nije završena.",
+    "Your Pro has ended.": "Vaš Pro je istekao."
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -4017,7 +4197,14 @@
     "{1} once, for 31 days of Pro. Nothing is charged after that.": "{1} адзін раз за 31 дзень Pro. Пасля гэтага нічога не спаганяецца.",
     "{1} once, for 366 days of Pro. Nothing is charged after that.": "{1} адзін раз за 366 дзён Pro. Пасля гэтага нічога не спаганяецца.",
     "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "Ваш апошні плацёж яшчэ правяраецца. Pro пакуль застаецца і падоўжыцца, як толькі плацёж пацвердзіцца.",
-    "Pay again to keep it.": "Заплаціце яшчэ раз, каб захаваць Pro."
+    "Pay again to keep it.": "Заплаціце яшчэ раз, каб захаваць Pro.",
+    "The free shared models get busy when everyone uses them. A free key gives you your own allowance. It takes about a minute, needs no card, and the key stays on this phone.": "Бясплатныя агульныя мадэлі перагружаныя, калі імі карыстаюцца ўсе. Бясплатны ключ дае вам уласны ліміт. Гэта займае каля хвіліны, картка не патрэбна, а ключ застаецца на гэтым тэлефоне.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "Бясплатны ІІ KC на сёння скончыўся, для ўсіх. Ён вернецца ў {1}. З вашым уласным бясплатным ключом KC адказвае да таго часу.",
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "Сённяшні бясплатны ІІ KC яшчэ не вярнуўся, для ўсіх. KC паспрабуе зноў у {1}. З вашым уласным бясплатным ключом KC адказвае да таго часу.",
+    "Puter sign-in was closed.": "Акно ўваходу Puter закрылі.",
+    "Puter sign-in didn't finish.": "Уваход у Puter не завершаны.",
+    "Pro trial": "Пробны перыяд Pro",
+    "Turning Pro on…": "Уключаем Pro…"
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -4106,6 +4293,11 @@
     "Your Pro ends soon, days left: {1}. Open Plans to renew.": "O teu Pro remata axiña, días restantes: {1}. Abre Plans para renovalo.",
     "Your Pro ends today. Open Plans to renew.": "O teu Pro remata hoxe. Abre Plans para renovalo.",
     "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "O teu último pagamento aínda se está a comprobar. Pro segue activo mentres tanto e ampliarase en canto se confirme.",
-    "Pay again to keep it.": "Paga outra vez para conservar Pro."
+    "Pay again to keep it.": "Paga outra vez para conservar Pro.",
+    "KC's free AI is used up for today, for everyone. It is back at {1}. With your own free key KC keeps answering until then.": "A IA gratuíta de KC esgotouse por hoxe, para todos. Volve ás {1}. Coa túa propia chave gratuíta, KC segue respondendo ata entón.",
+    "Puter sign-in was closed.": "Pechouse a xanela de acceso a Puter.",
+    "Puter sign-in didn't finish.": "O acceso a Puter non se completou.",
+    "Turning Pro on…": "Activando Pro…",
+    "You have Pro": "Tes Pro"
   }
 }
