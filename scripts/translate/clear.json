@@ -414,7 +414,7 @@
  "No KC limit": "No usage limit",
  "Coming from ChatGPT or Claude? Export your data there, then import the file here. It is read on this device only.": "Did you use ChatGPT or Claude before? Export your data there, then import the file here. The file is read only on this device.",
  "Your job is ready. Tap to read it.": "Your task is finished. Tap to read the result.",
- "KC tells you when it is ready, also when KC is closed.": "KC sends you a notification when the task is finished, also when KC is closed.",
+ "KC tells you when it is ready, also when KC is closed.": "When the task is finished, KC sends you a notification, even if the KC app is not open at that moment.",
  "Pro is on. Thank you": "Your Pro plan is now active. Thank you",
  "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "Today's free AI from KC is used up for everyone. KC tries again at {1}. With your own free access key KC keeps answering until then.",
  "Who may answer": "Which AI services are allowed to answer",
@@ -634,5 +634,7 @@
  "Ask AI to fix": "Repair it with AI",
  "Use my own AI key": "Use my own access key",
  "Everyone's free photo pictures are used up for today. They come back at midnight UTC.": "The free photo pictures of all users are used up for today. You get new ones after midnight UTC.",
- "2–3 sentences: who you are and what you're best at": "Write 2–3 sentences about yourself: who you are and what you do best"
+ "2–3 sentences: who you are and what you're best at": "Write 2–3 sentences about yourself: who you are and what you do best",
+ "The 14 days for this payment are over. KC still reads your message and answers by email.": "The 14 days in which you could cancel this purchase are over. KC still reads what you write and answers by email.",
+ "The 14 days for this payment ended on {1}.": "The 14 days in which you could cancel this purchase ended on {1}."
 }

@@ -46,6 +46,7 @@ const CO = [
 /* what is left of it after that: the text is turned away */
 const COMPANY = /(?:\bfirm|compan|компани|кампані|spole[čc]nos|spoločnos|podjetj|tvrtk|kompani|شرکت|חברת|bedrijf|aziend|empresa|công ty|syarikat|kumpany|kampuni|บริษัท|uzņēmum|ettevõt|företag|maatskappy|εταιρ)\S*\s*KC\b|\bKC\S*\s+(?:įmon|vállalat|cég|şirk|kompaniya|நிறுவன|సంస్థ|కంపెనీ|ಸಂಸ್ಥೆ|ಕಂಪನಿ|കമ്പനി|സ്ഥാപന|કંપની|સંસ્થા|कंपनी|कम्पनी|회사)/iu;
 const UZ = { а: "a", б: "b", в: "v", г: "g", ғ: "g\u2018", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", қ: "q", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ў: "o\u2018", ф: "f", х: "x", ҳ: "h", ц: "ts", ч: "ch", ш: "sh", ъ: "\u2019", э: "e", ю: "yu", я: "ya" };
+const MONEY = /\{\d\}\s*(?:원|บาท|രൂപ|రూపాయ|ரூபா|ರೂಪಾಯ|રૂપિય|रुप|रू|تومان|ریال|ریال|ש[״"]ח|₪|₩|₱|€|\$|(?:eur[aeiouy]\w*|eiro|euro|dollar\w*|ringgit|rupiah|z[lł]ot\w*|kč|korun\w*|ft|forint\w*|lei|lev[aа]|pesos?|kr|kronor|kroner|manat|so['‘’]m|đồng|đ|денар\w*|динар\w*|гривень|гривн\w*|лева?|рубл\w*)(?![\p{L}\p{M}]))|(?:₪|₩|₱|€|\$|\bRM|\bTsh\.?|\bPhp)\s*\{\d\}/iu;
 const NUM = { "1": /\b(?:a|an|one|once|single)\b/i, "2": /\b(?:two|twice)\b/i, "3": /\bthree\b/i, "4": /\bfour\b/i, "5": /\bfive\b/i, "6": /\bsix\b/i, "7": /\bseven(?:th)?\b/i, "8": /\beight\b/i, "9": /\bnine\b/i, "10": /\bten\b/i };
 /* "a minute" may become "1 minute": extra numbers are fine when the English says them in words */
 const LINK = /https?:\/\/\w\S*|(?:^|\s)\/[a-z]{3,}\b|#[a-z]{3,}/g;
@@ -75,6 +76,7 @@ export function check(code, k, raw, back = "") {
   for (const n of new Set(e.match(HARD) || [])) if (!v.includes(n)) return [v, "name " + n];
   if (PRO.test(e) && !PRO.test(v)) return [v, "name Pro"];
   if (/\bKC\b/.test(e) && !/company/i.test(e) && COMPANY.test(v)) return [v, "company"];
+  if (!/dollar|euro|rupee|pound|[$€£₹]/i.test(e) && MONEY.test(v)) return [v, "currency"]; /* {1} already carries its own sign: "$5 won" is a wrong price */
   if (/[(]/.test(v) && !/[(]/.test(e)) return [v, "note"];
   /* two answers instead of one: "Retreat / withdrawal", "failed; not successful", "accepted/a" (in Greek ; is the question mark) */
   if ((/\//.test(v) && !/\//.test(e)) || (/;/.test(v) && !/[;,.]/.test(e) && code !== "el")) return [v, "choice"];

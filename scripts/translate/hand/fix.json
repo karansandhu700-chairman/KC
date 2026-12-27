@@ -23,7 +23,10 @@
     " at ": ", ",
     "Save the receipt": "확인서 저장",
     "Confirm withdrawal": "구매 취소 확인",
-    "Withdrawal from": "취소할 구매"
+    "Withdrawal from": "취소할 구매",
+    "{1} now, then {2} every month until you stop it.": "지금 {1} 결제, 이후 해지할 때까지 매월 {2} 결제.",
+    "{1} now, then {2} every year until you stop it.": "지금 {1} 결제, 이후 해지할 때까지 매년 {2} 결제.",
+    "Pay {1} with PayPal": "PayPal로 {1} 결제"
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -271,7 +274,20 @@
     " at ": ", ",
     "Confirm withdrawal": "Thibitisha kughairi ununuzi",
     "Withdrawal from": "Ununuzi unaoghairiwa",
-    "Sign out": "Ondoka kwenye akaunti"
+    "Sign out": "Ondoka kwenye akaunti",
+    "{1} now, then {2} every month until you stop it.": "Unalipa {1} sasa, kisha {2} kila mwezi hadi utakaposimamisha.",
+    "{1} now, then {2} every year until you stop it.": "Unalipa {1} sasa, kisha {2} kila mwaka hadi utakaposimamisha.",
+    "Pay {1} with PayPal": "Lipa {1} kwa PayPal",
+    "Renews every month": "Usajili unafanywa upya kila mwezi",
+    "Renews every year": "Usajili unafanywa upya kila mwaka",
+    "Yes, stop it": "Ndiyo, simamisha malipo ya kiotomatiki",
+    "Signed out everywhere else.": "Umetoka kwenye akaunti kwenye vifaa vingine vyote.",
+    "The code comes in Telegram and costs nothing.": "Utapokea msimbo kwenye Telegram, bila malipo yoyote.",
+    "A new code is on its way.": "Tumekutumia msimbo mpya.",
+    "Send a new code": "Nitumie msimbo mpya",
+    "Send the code": "Nitumie msimbo",
+    "Send me a code": "Nitumie msimbo wa kuingia",
+    "KC's own model. Runs on this phone, works offline, sends nothing anywhere. Download it once in Local AI.": "Modeli ya AI ya KC yenyewe. Inafanya kazi kwenye simu hii bila intaneti, na haitumi data yoyote popote. Ipakue mara moja katika sehemu ya AI ya simu."
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -296,7 +312,8 @@
     "Everyday answers and photos. Free.": "Pang-araw-araw na sagot at larawan. Libre.",
     " at ": ", ",
     "Confirm withdrawal": "Kumpirmahin ang pagkansela ng binili",
-    "Withdrawal from": "Kinakanselang binili"
+    "Withdrawal from": "Kinakanselang binili",
+    "You already used this code.": "Nagamit mo na ang discount code na ito."
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -339,7 +356,18 @@
     "Modern CV in Word": "Word-ൽ ആധുനിക CV",
     "Chart from your numbers": "നിങ്ങളുടെ സംഖ്യകളിൽ നിന്നുള്ള ചാർട്ട്",
     "Who may answer": "ആർക്ക് മറുപടി നൽകാം",
-    "This has expired. Go back to KC and ask for a new code.": "ഇതിന്റെ സമയം കഴിഞ്ഞു. KC-യിലേക്ക് മടങ്ങി പുതിയ കോഡ് ചോദിക്കുക."
+    "This has expired. Go back to KC and ask for a new code.": "ഇതിന്റെ സമയം കഴിഞ്ഞു. KC-യിലേക്ക് മടങ്ങി പുതിയ കോഡ് ചോദിക്കുക.",
+    "{1} now, then {2} every month until you stop it.": "ഇപ്പോൾ {1}, പിന്നീട് നിങ്ങൾ നിർത്തുന്നതുവരെ എല്ലാ മാസവും {2}.",
+    "{1} now, then {2} every year until you stop it.": "ഇപ്പോൾ {1}, പിന്നീട് നിങ്ങൾ നിർത്തുന്നതുവരെ എല്ലാ വർഷവും {2}.",
+    "You get {1} back within 14 days, the same way you paid.": "നിങ്ങൾ പണമടച്ച അതേ രീതിയിൽ {1} 14 ദിവസത്തിനുള്ളിൽ തിരികെ ലഭിക്കും.",
+    "{1} once, for 31 days of Pro. Nothing is charged after that.": "31 ദിവസത്തെ Pro-യ്ക്ക് {1} ഒരു തവണ മാത്രം. അതിനുശേഷം പണം ഈടാക്കില്ല.",
+    "{1} once, for 366 days of Pro. Nothing is charged after that.": "366 ദിവസത്തെ Pro-യ്ക്ക് {1} ഒരു തവണ മാത്രം. അതിനുശേഷം പണം ഈടാക്കില്ല.",
+    "Pay {1} with PayPal": "PayPal വഴി {1} അടയ്ക്കുക",
+    "Pay {1} with Revolut": "Revolut വഴി {1} അടയ്ക്കുക",
+    "That is what you paid, minus the days already used.": "നിങ്ങൾ അടച്ച തുകയിൽ നിന്ന് ഇതിനകം ഉപയോഗിച്ച ദിവസങ്ങളുടെ തുക കുറച്ചതാണിത്.",
+    "You can have 5 jobs that run while KC is closed. Delete one first.": "KC അടച്ചിരിക്കുമ്പോൾ പ്രവർത്തിക്കുന്ന 5 ജോലികൾ വരെ ആകാം. ആദ്യം ഒരെണ്ണം ഇല്ലാതാക്കുക.",
+    "One key, many models. Only models ending in :free cost nothing.": "ഒരു ആക്സസ് കീ, പല AI മോഡലുകൾ. പേരിന്റെ അവസാനം :free ഉള്ള മോഡലുകൾ മാത്രമാണ് സൗജന്യം.",
+    "Password and Face ID are on.": "പാസ്‌വേഡും Face ID-യും ഓണാണ്."
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -368,7 +396,8 @@
     "Confirm withdrawal": "ખરીદી રદ કરવાની પુષ્ટિ કરો",
     "Withdrawal from": "રદ કરવાની ખરીદી",
     "You get back {1}.": "તમને {1} પાછા મળશે.",
-    "{1} of {2} free messages left today.": "આજે {2} માંથી {1} મફત સંદેશા બાકી છે."
+    "{1} of {2} free messages left today.": "આજે {2} માંથી {1} મફત સંદેશા બાકી છે.",
+    "Renews every year": "દર વર્ષે રિન્યૂ થાય છે"
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -403,7 +432,8 @@
     "Open scheduled tasks": "Apri le attività programmate",
     "GitHub sign-in was cancelled.": "L'accesso con GitHub è stato annullato.",
     " at ": ", ",
-    "Save the receipt": "Salva la ricevuta"
+    "Save the receipt": "Salva la ricevuta",
+    "Yes, stop it": "Sì, interrompi il pagamento automatico"
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -662,7 +692,10 @@
     "Instructions that make KC better at one kind of work, such as contracts or adverts.": "Utasítások, amelyekkel a KC jobb lesz egyfajta munkában, például szerződésekben vagy hirdetésekben.",
     "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "A KC mesterséges intelligenciája most rövid időre ki van kapcsolva, ezért a Pro jelenleg nem vásárolható meg. Nem terheltünk semmit.",
     "The last payment didn't go through. Sign in at {1} and check your card there.": "Az utolsó fizetés nem sikerült. Jelentkezzen be itt: {1}, és ellenőrizze ott a kártyáját.",
-    "Write an Instagram carousel about: ": "Írj egy Instagram-carouselt erről: "
+    "Write an Instagram carousel about: ": "Írj egy Instagram-carouselt erről: ",
+    "{1} now, then {2} every month until you stop it.": "Most {1}, majd havonta {2}, amíg le nem mondja.",
+    "{1} now, then {2} every year until you stop it.": "Most {1}, majd évente {2}, amíg le nem mondja.",
+    "There is no KC account with this email yet. Create one.": "Ezzel az e-mail-címmel még nincs KC-fiók. Hozzon létre egyet."
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -783,7 +816,8 @@
     "{1} ready": "Готово: {1}",
     "paused": "на пауза",
     " at ": ", ",
-    "Save the receipt": "Запазване на потвърждението"
+    "Save the receipt": "Запазване на потвърждението",
+    "Signed out there.": "Излязохте от профила си на онова устройство."
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -891,7 +925,10 @@
     "Instructions that make KC better at one kind of work, such as contracts or adverts.": "Norādījumi, ar kuriem KC labāk veic viena veida darbu, piemēram, līgumus vai reklāmas.",
     "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "KC mākslīgais intelekts uz brīdi ir izslēgts, tāpēc Pro šobrīd nevar nopirkt. Nekas netika iekasēts.",
     "Write an Instagram carousel about: ": "Uzraksti Instagram karuseli par: ",
-    "Copy backup of chats": "Kopēt tērzēšanas dublējumu"
+    "Copy backup of chats": "Kopēt tērzēšanas dublējumu",
+    "{1} now, then {2} every month until you stop it.": "Jūs maksājat {1} tagad un pēc tam {2} katru mēnesi, līdz atceļat abonementu.",
+    "Pay {1} with PayPal": "Maksāt {1} ar PayPal",
+    "Yes, sign out everywhere else": "Jā, iziet no konta visās pārējās ierīcēs"
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -1114,7 +1151,9 @@
     "Confirm withdrawal": "אישור ביטול הרכישה",
     "Withdrawal from": "ביטול של",
     "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "הבינה המלאכותית של KC כבויה לרגע, ולכן אי אפשר לקנות Pro כרגע. לא בוצע חיוב.",
-    "Give an agent a goal and it works through the steps until it is done.": "תנו לסוכן מטרה והוא עובד שלב אחרי שלב עד שהיא מושגת."
+    "Give an agent a goal and it works through the steps until it is done.": "תנו לסוכן מטרה והוא עובד שלב אחרי שלב עד שהיא מושגת.",
+    "Signed out there.": "נותקתם מהמכשיר ההוא.",
+    "KC has sent all its messages for today. Please sign in another way.": "KC כבר שלחה את כל ההודעות שלה להיום. נא להתחבר בדרך אחרת."
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -1154,7 +1193,8 @@
     "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "Umetna inteligenca KC je za trenutek izklopljena, zato Pro zdaj ni mogoče kupiti. Nič ni bilo zaračunano.",
     "The last payment didn't go through. Sign in at {1} and check your card there.": "Zadnje plačilo ni uspelo. Prijavite se na {1} in tam preverite svojo kartico.",
     "That fingerprint or face isn't linked to this account.": "Ta prstni odtis ali obraz ni povezan s tem računom.",
-    "A finished example.": "Dokončan primer."
+    "A finished example.": "Dokončan primer.",
+    "Next payment: {1}": "Naslednje plačilo: {1}"
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -1195,7 +1235,9 @@
     "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "KC tänane tasuta tehisintellekt on kõigi jaoks otsas. KC proovib uuesti kell {1}. Teie enda tasuta võtmega vastab KC seniks edasi.",
     "Embroidered picture": "Tikitud pilt",
     "Chart from your numbers": "Diagramm teie arvudest",
-    "Check your email": "Vaadake oma e-posti"
+    "Check your email": "Vaadake oma e-posti",
+    "Renews every year": "Tellimus uueneb igal aastal",
+    "No free try of KC 1 Max is left today. KC 1 answers now.": "Olete tänase KC 1 Maxi tasuta proovikorra juba ära kasutanud. Nüüd vastab KC 1."
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -1233,7 +1275,11 @@
     "Copied. Paste it in your family chat.": "คัดลอกแล้ว นำไปวางในแชทครอบครัวของคุณ",
     " at ": ", ",
     "Confirm withdrawal": "ยืนยันการยกเลิกการซื้อ",
-    "Withdrawal from": "ยกเลิกการซื้อ"
+    "Withdrawal from": "ยกเลิกการซื้อ",
+    "Send a new code": "ส่งรหัสใหม่ให้ฉัน",
+    "Email me a code": "ส่งรหัสเข้าสู่ระบบมาทางอีเมล",
+    "Wait a minute before asking for another code.": "โปรดรอหนึ่งนาทีก่อนขอรหัสใหม่",
+    "KC 1 Mini (on this phone)": "KC 1 Mini (บนโทรศัพท์เครื่องนี้)"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -1361,7 +1407,8 @@
     "Logos to choose from": "Několik log na výběr",
     "Ready · no key": "Připraveno · bez klíče",
     "you said no, so nothing was run.": "odpověděli jste ne, takže se nic nespustilo.",
-    "There are no chats in this file": "V tomto souboru nejsou žádné chaty"
+    "There are no chats in this file": "V tomto souboru nejsou žádné chaty",
+    "You already have a recent payment. If Pro is not active, give it a moment.": "Nedávno jste už zaplatili. Pokud plán Pro ještě není aktivní, chvíli prosím počkejte."
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -1443,7 +1490,8 @@
     "Reading your chats…": "Luetaan keskustelujasi…",
     "Coming from ChatGPT or Claude? Export your data there, then import the file here. It is read on this device only.": "Tuletko ChatGPT:stä tai Claudesta? Vie tietosi siellä tiedostoon ja tuo tiedosto sitten tänne. Se luetaan vain tällä laitteella.",
     "This KC account is paused. Write to KC's support to sort it out.": "Tämä KC-tili on keskeytetty. Kirjoita KC:n tukeen, niin asia selvitetään.",
-    "Your keys and privacy": "Avaimesi ja yksityisyytesi"
+    "Your keys and privacy": "Avaimesi ja yksityisyytesi",
+    "Pay {1} on the Revolut page. Type the amount yourself.": "Maksa {1} Revolut-sivulla. Kirjoita summa itse."
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -1515,7 +1563,8 @@
     "KC has sent all its messages for today. Please sign in another way.": "KC šiandien jau išsiuntė visas savo žinutes. Prisijunkite kitu būdu.",
     "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Jūsų žinutės, balsas ir nuotraukos siunčiami į KC serverį ir į DI paslaugas, kurioms pridėjote savo raktą, niekada į kitas nemokamas. KC ieško internete tik tada, kai paspaudžiate paiešką. Kai KC užimtas, turite palaukti.",
     "Copy backup of chats": "Kopijuoti pokalbių atsarginę kopiją",
-    "Modern CV in Word": "Šiuolaikiškas CV Word formatu"
+    "Modern CV in Word": "Šiuolaikiškas CV Word formatu",
+    "Send me a code": "Atsiųskite man prisijungimo kodą"
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -1539,7 +1588,9 @@
     "Texts and voice": "உரைகளும் குரலும்",
     " at ": ", ",
     "Confirm withdrawal": "வாங்கியதை ரத்து செய்வதை உறுதிப்படுத்து",
-    "Withdrawal from": "ரத்து செய்யும் வாங்குதல்"
+    "Withdrawal from": "ரத்து செய்யும் வாங்குதல்",
+    "You can also just ask for a file in the chat.": "அரட்டையில் நேரடியாக ஒரு ஃபைலைக் கேட்கலாம்.",
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "KC-இன் இன்றைய இலவச AI அனைவருக்கும் தீர்ந்துவிட்டது. KC {1} மணிக்கு மீண்டும் முயற்சிக்கும். உங்கள் சொந்த இலவச அணுகல் சாவி இருந்தால், அதுவரை KC தொடர்ந்து பதிலளிக்கும்."
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -1572,7 +1623,9 @@
     "There are no chats in this file": "ಈ ಫೈಲ್‌ನಲ್ಲಿ ಯಾವುದೇ ಚಾಟ್‌ಗಳಿಲ್ಲ",
     "Copy backup of chats": "ಚಾಟ್‌ಗಳ ಬ್ಯಾಕಪ್ ಅನ್ನು ನಕಲಿಸಿ",
     "Modern CV in Word": "Word ನಲ್ಲಿ ಆಧುನಿಕ CV",
-    "Thinks longer. For hard questions.": "ಹೆಚ್ಚು ಸಮಯ ಯೋಚಿಸುತ್ತದೆ. ಕಷ್ಟದ ಪ್ರಶ್ನೆಗಳಿಗೆ."
+    "Thinks longer. For hard questions.": "ಹೆಚ್ಚು ಸಮಯ ಯೋಚಿಸುತ್ತದೆ. ಕಷ್ಟದ ಪ್ರಶ್ನೆಗಳಿಗೆ.",
+    "paid on {1}": "{1} ರಂದು ಪಾವತಿಸಲಾಗಿದೆ",
+    "This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.": "ಈ ಕೆಲಸವು ಮುಗಿಯುವ ಮೊದಲು ಮೂರು ಬಾರಿ ನಿಂತಿತು. KC ಮುಂದಿನ ನಿಗದಿತ ಸಮಯದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತದೆ. ಕೆಲಸವನ್ನು ಚಿಕ್ಕದಾಗಿಸಿದರೆ ಸಹಾಯವಾಗಬಹುದು."
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -1604,7 +1657,9 @@
     "Sign out": "लग आउट गर्नुहोस्",
     "Give an agent a goal and it works through the steps until it is done.": "एजेन्टलाई एउटा लक्ष्य दिनुहोस्, र त्यो पूरा नभएसम्म उसले चरणबद्ध रूपमा काम गर्छ।",
     "Practise a job interview": "जागिरको अन्तर्वार्ताको अभ्यास गर्नुहोस्",
-    "Podcast with two voices": "दुई आवाजको पोडकास्ट"
+    "Podcast with two voices": "दुई आवाजको पोडकास्ट",
+    "Saved. Send the file to anyone: it opens in any browser.": "सुरक्षित भयो। यो फाइल जसलाई पनि पठाउनुहोस्: यो जुनसुकै ब्राउजरमा खुल्छ।",
+    "This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.": "यो काम पूरा हुनुअघि तीन पटक रोकियो। KC ले अर्को तोकिएको समयमा फेरि प्रयास गर्नेछ। काम छोटो बनाउँदा मद्दत हुन सक्छ।"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -2544,7 +2599,8 @@
     "Confirm withdrawal": "Konfirmo tërheqjen nga blerja",
     "Withdrawal from": "Tërheqje nga",
     "Embroidered picture": "Pamje e qëndisur",
-    "Turn on Face ID": "Aktivizo Face ID"
+    "Turn on Face ID": "Aktivizo Face ID",
+    "Yes, sign out everywhere else": "Po, dil nga llogaria në të gjitha pajisjet e tjera"
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
