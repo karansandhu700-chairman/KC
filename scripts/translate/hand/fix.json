@@ -169,7 +169,19 @@
     "Press the button \"This is my number\".": "\"This is my number\" 버튼을 누르세요.",
     "Photo looks": "사진 스타일",
     "I added {1} photos made by AI to start. Swap in your own: tap + then Add photos.": "시작용으로 AI가 만든 사진 {1}장을 넣었습니다. 직접 찍은 사진으로 바꾸려면 +를 누른 다음 사진 추가를 누르세요.",
-    "Sign in so Pro turns on for your account": "로그인하면 회원님의 계정에서 Pro가 켜집니다"
+    "Sign in so Pro turns on for your account": "로그인하면 회원님의 계정에서 Pro가 켜집니다",
+    "Answer in chat instead": "대신 채팅으로 답변",
+    "Top free models today": "오늘의 인기 무료 모델",
+    "Faster free answers": "더 빠른 무료 답변",
+    "Tap again to publish": "게시하려면 다시 누르세요",
+    "No big gaps found": "크게 빠진 부분이 없습니다",
+    "Next question": "다음 질문",
+    "See my result": "내 결과 보기",
+    "Chat archived": "채팅을 보관했습니다",
+    "Chat restored": "채팅이 복원되었습니다",
+    "Search skills": "기술 검색",
+    "Copy this chat from here": "여기서부터 이 채팅 복사",
+    "Made with KC": "KC로 만들었습니다"
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -299,7 +311,15 @@
     "Share preview": "پیش‌نمایش اشتراک‌گذاری",
     "Tell it who it is, what it helps with and how to answer. Example: You are my marketing agent. Write social media posts, email campaigns and growth plans for my bakery.": "به آن بگویید چه نقشی دارد، در چه کاری کمک می‌کند و چگونه پاسخ دهد. مثال: تو عامل بازاریابی من هستی. برای نانوایی من پست‌های شبکه‌های اجتماعی، کمپین‌های ایمیلی و برنامه‌های رشد بنویس.",
     "That is not proof it is safe. If it asks for money or a code, call the company on the number on its own website.": "این ثابت نمی‌کند که پیام امن است. اگر از شما پول یا کد خواست، با شماره‌ای که در وب‌سایت خود شرکت آمده تماس بگیرید.",
-    "Draw a chart of: ": "یک نمودار بکش از: "
+    "Draw a chart of: ": "یک نمودار بکش از: ",
+    "Faster free answers": "پاسخ‌های رایگان سریع‌تر",
+    "Tap again to publish": "برای انتشار دوباره بزنید",
+    "Own colour": "رنگ دلخواه شما",
+    "Chat archived": "گفتگو بایگانی شد",
+    "Chat restored": "گفتگو بازیابی شد",
+    "Bookmark removed": "نشانک حذف شد",
+    "Search skills": "جستجو در مهارت‌ها",
+    "Made with KC": "ساخته‌شده با KC"
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -407,7 +427,16 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Thiết kế mới. Những thay đổi làm trực tiếp trong mã không có trong thiết kế mới. Để lấy lại chúng, hãy viết \"hoàn tác\".",
     "Press the button \"This is my number\".": "Nhấn nút \"This is my number\".",
     "Photo looks": "Kiểu ảnh",
-    "Draw a chart of: ": "Vẽ biểu đồ về: "
+    "Draw a chart of: ": "Vẽ biểu đồ về: ",
+    "Building…": "Đang tạo…",
+    "Top free models today": "Các mô hình miễn phí hàng đầu hôm nay",
+    "Faster free answers": "Câu trả lời miễn phí nhanh hơn",
+    "Chat archived": "Cuộc trò chuyện đã được lưu trữ",
+    "Chat restored": "Cuộc trò chuyện đã được khôi phục",
+    "Search skills": "Tìm kỹ năng",
+    "Files & artifacts": "Tệp và sản phẩm",
+    "The sheets are empty.": "Các trang tính đang trống.",
+    "Made with KC": "Tạo bằng KC"
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -810,7 +839,17 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Mabadiliko yaliyofanywa kwenye msimbo wenyewe hayamo katika muundo mpya. Ili kuyarudisha, andika \"tendua\".",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Muundo mpya. Mabadiliko yaliyofanywa kwenye msimbo wenyewe hayamo katika muundo mpya. Ili kuyarudisha, andika \"tendua\".",
     "Press the button \"This is my number\".": "Bonyeza kitufe \"This is my number\".",
-    "Photo looks": "Mitindo ya picha"
+    "Photo looks": "Mitindo ya picha",
+    "Building the slides…": "Inaandaa slaidi…",
+    "Top free models today": "Modeli bora za bure leo",
+    "Faster free answers": "Majibu ya bure ya haraka zaidi",
+    "Tap again to publish": "Gusa tena ili kuchapisha",
+    "Browser preview": "Onyesho la awali la kivinjari",
+    "Code settings": "Mipangilio ya msimbo",
+    "Search skills": "Tafuta ujuzi",
+    "Copied all files": "Faili zote zimenakiliwa",
+    "Your site is live.": "Tovuti yako iko hewani.",
+    "The sheets are empty.": "Laha za kazi ni tupu."
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -925,7 +964,13 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Bagong disenyo. Ang mga pagbabagong ginawa mismo sa code ay wala sa bagong disenyo. Para maibalik ang mga ito, isulat ang \"ibalik\".",
     "Press the button \"This is my number\".": "Pindutin ang button na \"This is my number\".",
     "Photo looks": "Mga istilo ng larawan",
-    "Draw a chart of: ": "Gumuhit ng tsart ng: "
+    "Draw a chart of: ": "Gumuhit ng tsart ng: ",
+    "Tap again to publish": "Pindutin muli para i-publish",
+    "Address": "Address",
+    "Search skills": "Maghanap ng mga kasanayan",
+    "Files & artifacts": "Mga file at mga gawa",
+    "The sheets are empty.": "Walang laman ang mga sheet.",
+    "Made with KC": "Gawa gamit ang KC"
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -1111,7 +1156,22 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "പുതിയ ഡിസൈൻ. കോഡിൽ നേരിട്ട് വരുത്തിയ മാറ്റങ്ങൾ പുതിയ ഡിസൈനിൽ ഇല്ല. അവ തിരികെ കിട്ടാൻ \"പഴയപടിയാക്കുക\" എന്ന് എഴുതുക.",
     "Press the button \"This is my number\".": "\"This is my number\" എന്ന ബട്ടൺ അമർത്തുക.",
     "Photo looks": "ഫോട്ടോ ശൈലികൾ",
-    "Draw a chart of: ": "ഇതിന്റെ ഒരു ചാർട്ട് വരയ്ക്കുക: "
+    "Draw a chart of: ": "ഇതിന്റെ ഒരു ചാർട്ട് വരയ്ക്കുക: ",
+    "Answer in chat instead": "പകരം ചാറ്റിൽ ഉത്തരം നൽകുക",
+    "Faster free answers": "കൂടുതൽ വേഗത്തിൽ സൗജന്യ ഉത്തരങ്ങൾ",
+    "App builder": "ആപ്പ് നിർമ്മാതാവ്",
+    "Done. I changed: {1}.": "പൂർത്തിയായി. ഞാൻ മാറ്റിയത്: {1}.",
+    "Browser preview": "ബ്രൗസർ പ്രിവ്യൂ",
+    "Planning the searches…": "തിരയലുകൾ ആസൂത്രണം ചെയ്യുന്നു…",
+    "Licences and thanks": "ലൈസൻസുകളും നന്ദിയും",
+    "Code copied": "കോഡ് പകർത്തി",
+    "Chat archived": "ചാറ്റ് ആർക്കൈവ് ചെയ്തു",
+    "Chat restored": "ചാറ്റ് പുനഃസ്ഥാപിച്ചു",
+    "Search skills": "കഴിവുകൾ തിരയുക",
+    "No page to show yet": "കാണിക്കാൻ ഇതുവരെ പേജില്ല",
+    "Copied all files": "എല്ലാ ഫയലുകളും പകർത്തി",
+    "Preview size": "പ്രിവ്യൂ വലുപ്പം",
+    "The sheets are empty.": "ഷീറ്റുകൾ ശൂന്യമാണ്."
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -1224,7 +1284,14 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "નવી ડિઝાઇન. સીધા કોડમાં કરેલા ફેરફારો નવી ડિઝાઇનમાં નથી. તેમને પાછા મેળવવા માટે \"પાછું લાવો\" લખો.",
     "Press the button \"This is my number\".": "\"This is my number\" બટન દબાવો.",
     "Photo looks": "ફોટોની શૈલીઓ",
-    "Draw a chart of: ": "આનો ચાર્ટ દોરો: "
+    "Draw a chart of: ": "આનો ચાર્ટ દોરો: ",
+    "Faster free answers": "વધુ ઝડપી મફત જવાબો",
+    "the page did not answer": "પેજે જવાબ આપ્યો નહીં",
+    "Licences and thanks": "લાઇસન્સ અને આભાર",
+    "Chat archived": "ચેટ આર્કાઇવ કરી",
+    "Chat restored": "ચેટ પાછી લાવવામાં આવી",
+    "Search skills": "કુશળતા શોધો",
+    "Made with KC": "KC વડે બનાવેલું"
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -1333,7 +1400,16 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nuovo design. Le modifiche fatte direttamente nel codice non fanno parte del nuovo design. Per riaverle, scrivi \"annulla\".",
     "Press the button \"This is my number\".": "Premi il pulsante \"This is my number\".",
     "Photo looks": "Stili per le foto",
-    "Draw a chart of: ": "Disegna un grafico di: "
+    "Draw a chart of: ": "Disegna un grafico di: ",
+    "Own colour": "Il tuo colore",
+    "This is your design now": "Ora questo è il vostro design",
+    "End date": "Data di fine",
+    "Follow-up searches": "Ricerche di approfondimento",
+    "Chat archived": "Chat archiviata",
+    "Saved to memory": "Salvato in memoria",
+    "Search skills": "Cerca abilità",
+    "Switch on or off": "Attiva o disattiva",
+    "Pixel art": "Pixel art"
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -1474,7 +1550,13 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nowy wygląd. Zmiany wprowadzone w samym kodzie nie są częścią nowego wyglądu. Aby je odzyskać, napisz \"cofnij\".",
     "Press the button \"This is my number\".": "Naciśnij przycisk \"This is my number\".",
     "Photo looks": "Style zdjęć",
-    "Draw a chart of: ": "Narysuj wykres: "
+    "Draw a chart of: ": "Narysuj wykres: ",
+    "This is your design now": "To teraz Twój wygląd",
+    "Planning the searches…": "Planuję wyszukiwania…",
+    "Search skills": "Szukaj umiejętności",
+    "Your site is live.": "Twoja strona jest już online.",
+    "The sheets are empty.": "Arkusze są puste.",
+    "Made with KC": "Stworzono w KC"
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -1578,7 +1660,14 @@
     "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "Wijzigingen die in de code zelf zijn gemaakt, horen niet bij het nieuwe ontwerp. Schrijf \"ongedaan maken\" om ze terug te krijgen.",
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nieuw ontwerp. Wijzigingen die in de code zelf zijn gemaakt, horen niet bij het nieuwe ontwerp. Schrijf \"ongedaan maken\" om ze terug te krijgen.",
     "Press the button \"This is my number\".": "Druk op de knop \"This is my number\".",
-    "Photo looks": "Fotostijlen"
+    "Photo looks": "Fotostijlen",
+    "Building the slides…": "Presentatie maken…",
+    "Resume preview": "Cv-voorbeeldweergave",
+    "Camera preview": "Cameravoorbeeld",
+    "Chat archived": "Gesprek gearchiveerd",
+    "Chat restored": "Gesprek teruggezet",
+    "Search skills": "Vaardigheden zoeken",
+    "The sheets are empty.": "De werkbladen zijn leeg."
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -1691,7 +1780,14 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "కొత్త డిజైన్. కోడ్‌లో నేరుగా చేసిన మార్పులు కొత్త డిజైన్‌లో లేవు. వాటిని తిరిగి పొందడానికి \"రద్దు చేయి\" అని రాయండి.",
     "Press the button \"This is my number\".": "\"This is my number\" బటన్‌ను నొక్కండి.",
     "Photo looks": "ఫోటో శైలులు",
-    "Draw a chart of: ": "దీని చార్ట్ గీయండి: "
+    "Draw a chart of: ": "దీని చార్ట్ గీయండి: ",
+    "Top free models today": "ఈ రోజు ఉత్తమ ఉచిత మోడళ్లు",
+    "the page did not answer": "పేజీ స్పందించలేదు",
+    "Resume preview": "రెజ్యూమే ప్రివ్యూ",
+    "Chat restored": "చాట్ పునరుద్ధరించబడింది",
+    "Search skills": "నైపుణ్యాలను వెతకండి",
+    "Copied all files": "అన్ని ఫైళ్లు కాపీ చేయబడ్డాయి",
+    "Preview size": "ప్రివ్యూ పరిమాణం"
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -1972,7 +2068,24 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Új megjelenés. A közvetlenül a kódban végzett módosítások nincsenek benne az új megjelenésben. Ha vissza szeretné kapni őket, írja be: \"visszavonás\".",
     "Photo looks": "Fotóstílusok",
     "Make a monthly budget in Excel: I earn 1200": "Készíts havi költségvetést Excelben: a jövedelmem 1200",
-    "Draw a chart of: ": "Rajzolj diagramot erről: "
+    "Draw a chart of: ": "Rajzolj diagramot erről: ",
+    "Building the slides…": "A prezentáció készül…",
+    "Building…": "Készül…",
+    "Tap again to publish": "Koppintson újra a közzétételhez",
+    "Trying out what I built…": "Kipróbálom, amit készítettem…",
+    "This is your design now": "Mostantól ez az Ön megjelenése",
+    "Start again": "Újrakezdés",
+    "Tap to see the question": "Koppintson a kérdés megtekintéséhez",
+    "Tap to see the answer": "Koppintson a válasz megtekintéséhez",
+    "Licences and thanks": "Licencek és köszönetnyilvánítás",
+    "On the form: {1}": "Az űrlapon: {1}",
+    "Chat restored": "A beszélgetés visszaállítva",
+    "Search skills": "Készségek keresése",
+    "Ask AI to edit this…": "Kérje meg az AI-t, hogy szerkessze ezt…",
+    "Screen size": "Képernyőméret",
+    "The sheets are empty.": "A munkalapok üresek.",
+    "Pixel art": "Pixelművészet",
+    "Made with KC": "KC-vel készült"
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -2114,7 +2227,14 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Νέο σχέδιο. Οι αλλαγές που έγιναν απευθείας στον κώδικα δεν περιλαμβάνονται στο νέο σχέδιο. Για να τις πάρετε πίσω, γράψτε \"αναίρεση\".",
     "Press the button \"This is my number\".": "Πατήστε το κουμπί \"This is my number\".",
     "Photo looks": "Στιλ φωτογραφίας",
-    "Draw a chart of: ": "Σχεδίασε ένα γράφημα για: "
+    "Draw a chart of: ": "Σχεδίασε ένα γράφημα για: ",
+    "Chat archived": "Η συνομιλία αρχειοθετήθηκε",
+    "Bookmark removed": "Ο σελιδοδείκτης αφαιρέθηκε",
+    "Search skills": "Αναζήτηση δεξιοτήτων",
+    "Ask AI to edit this…": "Ζητήστε από την τεχνητή νοημοσύνη να το επεξεργαστεί…",
+    "The sheets are empty.": "Τα φύλλα εργασίας είναι κενά.",
+    "Pixel art": "Pixel art",
+    "Made with KC": "Φτιαγμένο με KC"
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -2212,7 +2332,11 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Ny design. Ändringar som gjorts direkt i koden ingår inte i den nya designen. Skriv \"ångra\" för att få tillbaka dem.",
     "Press the button \"This is my number\".": "Tryck på knappen \"This is my number\".",
     "Photo looks": "Fotostilar",
-    "Draw a chart of: ": "Rita ett diagram över: "
+    "Draw a chart of: ": "Rita ett diagram över: ",
+    "Tap again to publish": "Tryck igen för att publicera",
+    "Search skills": "Sök färdigheter",
+    "The sheets are empty.": "Kalkylbladen är tomma.",
+    "Made with KC": "Gjord med KC"
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -2308,7 +2432,11 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nyt design. Ændringer lavet direkte i koden er ikke med i det nye design. Skriv \"fortryd\" for at få dem tilbage.",
     "Press the button \"This is my number\".": "Tryk på knappen \"This is my number\".",
     "Photo looks": "Fotostile",
-    "Draw a chart of: ": "Tegn et diagram over: "
+    "Draw a chart of: ": "Tegn et diagram over: ",
+    "Camera preview": "Forhåndsvisning af kamera",
+    "Search skills": "Søg i færdigheder",
+    "The sheets are empty.": "Regnearkene er tomme.",
+    "Made with KC": "Lavet med KC"
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -2426,7 +2554,10 @@
     "Press the button \"This is my number\".": "Натиснете бутона \"This is my number\".",
     "Photo looks": "Стилове за снимки",
     "Ready to copy onto the form": "Готово за копиране във формуляра",
-    "Draw a chart of: ": "Начертай диаграма на: "
+    "Draw a chart of: ": "Начертай диаграма на: ",
+    "End date": "Крайна дата",
+    "Search skills": "Търсене на умения",
+    "Made with KC": "Създадено с KC"
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -2567,7 +2698,14 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Novi dizajn. Izmene napravljene direktno u kodu nisu deo novog dizajna. Da ih vratite, napišite \"poništi\".",
     "Press the button \"This is my number\".": "Pritisnite dugme \"This is my number\".",
     "Photo looks": "Stilovi fotografija",
-    "Draw a chart of: ": "Nacrtaj grafikon za: "
+    "Draw a chart of: ": "Nacrtaj grafikon za: ",
+    "Answer in chat instead": "Radije odgovori u ćaskanju",
+    "Own colour": "Vaša boja",
+    "Camera preview": "Pregled kamere",
+    "Chat restored": "Čat je vraćen",
+    "Search skills": "Pretražite veštine",
+    "Ask AI to edit this…": "Zatražite od AI da ovo izmeni…",
+    "Made with KC": "Napravljeno uz KC"
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -2705,7 +2843,13 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Novi dizajn. Promjene napravljene izravno u kodu nisu dio novog dizajna. Da biste ih vratili, napišite \"poništi\".",
     "Press the button \"This is my number\".": "Pritisnite gumb \"This is my number\".",
     "Photo looks": "Stilovi fotografija",
-    "Draw a chart of: ": "Nacrtaj grafikon za: "
+    "Draw a chart of: ": "Nacrtaj grafikon za: ",
+    "No big gaps found": "Nisu pronađene veće praznine",
+    "Camera preview": "Pregled kamere",
+    "Chat archived": "Razgovor je arhiviran",
+    "Search skills": "Pretraži vještine",
+    "Ask AI to edit this…": "Zatražite od umjetne inteligencije da ovo uredi…",
+    "Made with KC": "Napravljeno uz KC"
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -2840,7 +2984,15 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Jauns dizains. Tieši kodā veiktās izmaiņas nav iekļautas jaunajā dizainā. Lai tās atgūtu, uzrakstiet \"atsaukt\".",
     "Press the button \"This is my number\".": "Nospiediet pogu \"This is my number\".",
     "Photo looks": "Fotoattēlu stili",
-    "Draw a chart of: ": "Uzzīmē diagrammu: "
+    "Draw a chart of: ": "Uzzīmē diagrammu: ",
+    "Answer in chat instead": "Labāk atbildi tērzēšanā",
+    "No big gaps found": "Lieli trūkumi nav atrasti",
+    "Chat archived": "Saruna arhivēta",
+    "Chat restored": "Saruna atjaunota",
+    "Search skills": "Meklēt prasmes",
+    "Copied all files": "Visi faili nokopēti",
+    "Ask AI to edit this…": "Palūdziet AI to rediģēt…",
+    "Made with KC": "Veidots ar KC"
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -2944,7 +3096,16 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Disseny nou. Els canvis fets directament al codi no formen part del disseny nou. Per recuperar-los, escriviu \"desfés\".",
     "Press the button \"This is my number\".": "Premeu el botó \"This is my number\".",
     "Photo looks": "Estils de foto",
-    "Draw a chart of: ": "Dibuixa un gràfic de: "
+    "Draw a chart of: ": "Dibuixa un gràfic de: ",
+    "KC Brain is learning.": "KC Brain està aprenent.",
+    "Default voice": "Veu predeterminada",
+    "Research stopped: ": "Investigació aturada: ",
+    "Next question": "Pregunta següent",
+    "How do I report it?": "Com ho puc denunciar?",
+    "Search skills": "Cerca habilitats",
+    "Switch on or off": "Activa o desactiva",
+    "The sheets are empty.": "Els fulls de càlcul són buits.",
+    "Made with KC": "Fet amb KC"
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -3176,7 +3337,14 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nuwe ontwerp. Veranderings wat direk in die kode gemaak is, is nie deel van die nuwe ontwerp nie. Skryf \"ontdoen\" om hulle terug te kry.",
     "Press the button \"This is my number\".": "Druk die knoppie \"This is my number\".",
     "Photo looks": "Fotostyle",
-    "Draw a chart of: ": "Teken 'n grafiek van: "
+    "Draw a chart of: ": "Teken 'n grafiek van: ",
+    "Resume preview": "CV-voorskou",
+    "Start date": "Begindatum",
+    "Follow-up searches": "Opvolgsoektogte",
+    "Chat restored": "Gesprek herstel",
+    "Search skills": "Soek vaardighede",
+    "Preview size": "Voorskougrootte",
+    "The sheets are empty.": "Die werkblaaie is leeg."
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -3299,7 +3467,14 @@
     "Six more for {1}. Tap one to change it or save it.": "{1} साठी आणखी सहा पर्याय. बदलण्यासाठी किंवा जतन करण्यासाठी एकावर टॅप करा.",
     "Pay {1} with Card / Apple Pay / Google Pay": "कार्ड / Apple Pay / Google Pay ने {1} भरा",
     "Draw a chart of: ": "याचा चार्ट काढा: ",
-    "Practise a job interview with me. The job: ": "माझ्यासोबत नोकरीच्या मुलाखतीचा सराव करा. नोकरी: "
+    "Practise a job interview with me. The job: ": "माझ्यासोबत नोकरीच्या मुलाखतीचा सराव करा. नोकरी: ",
+    "Browser preview": "ब्राउझर पूर्वावलोकन",
+    "Address": "पत्ता",
+    "Licences and thanks": "परवाने आणि आभार",
+    "Chat archived": "चॅट संग्रहित केले",
+    "Chat restored": "चॅट परत आणले",
+    "Search skills": "कौशल्ये शोधा",
+    "Made with KC": "KC वापरून तयार केले"
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -3445,7 +3620,13 @@
     "Press the button \"This is my number\".": "לחצו על הכפתור \"This is my number\".",
     "Photo looks": "סגנונות תמונה",
     "Make a monthly budget in Excel: I earn 1200": "צרו תקציב חודשי באקסל: ההכנסה שלי היא 1200",
-    "Draw a chart of: ": "ציירו תרשים של: "
+    "Draw a chart of: ": "ציירו תרשים של: ",
+    "Code copied": "הקוד הועתק",
+    "Search skills": "חיפוש מיומנויות",
+    "Files & artifacts": "קבצים ותוצרים",
+    "Copied all files": "כל הקבצים הועתקו",
+    "The sheets are empty.": "הגיליונות ריקים.",
+    "Made with KC": "נוצר עם KC"
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -3630,7 +3811,16 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nova podoba. Spremembe, narejene neposredno v kodi, niso del nove podobe. Če jih želite nazaj, napišite \"razveljavi\".",
     "Press the button \"This is my number\".": "Pritisnite gumb \"This is my number\".",
     "Photo looks": "Slogi fotografij",
-    "Draw a chart of: ": "Nariši grafikon za: "
+    "Draw a chart of: ": "Nariši grafikon za: ",
+    "the page did not answer": "stran se ni odzvala",
+    "Done. I changed: {1}.": "Končano. Spremenil sem: {1}.",
+    "Address": "Naslov",
+    "How do I report it?": "Kako to prijavim?",
+    "Chat archived": "Klepet je arhiviran",
+    "Bookmark removed": "Zaznamek je odstranjen",
+    "Search skills": "Iščite veščine",
+    "Copied all files": "Vse datoteke so kopirane",
+    "Made with KC": "Narejeno s KC"
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -3774,7 +3964,14 @@
     "Press the button \"This is my number\".": "Vajutage nuppu \"This is my number\".",
     "Photo looks": "Fotostiilid",
     "Draw a chart of: ": "Joonista diagramm: ",
-    "Translate this into Spanish, French and German: ": "Tõlgi see hispaania, prantsuse ja saksa keelde: "
+    "Translate this into Spanish, French and German: ": "Tõlgi see hispaania, prantsuse ja saksa keelde: ",
+    "Tap again to publish": "Avaldamiseks puudutage uuesti",
+    "Bookmark removed": "Järjehoidja eemaldatud",
+    "Search skills": "Otsi oskusi",
+    "No page to show yet": "Näidatavat lehte veel pole",
+    "Ask AI to edit this…": "Paluge tehisintellektil seda muuta…",
+    "The sheets are empty.": "Töölehed on tühjad.",
+    "Made with KC": "Loodud KC abil"
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -3931,7 +4128,14 @@
     "Press the button \"This is my number\".": "กดปุ่ม \"This is my number\"",
     "Photo looks": "สไตล์ภาพถ่าย",
     "Make a monthly budget in Excel: I earn 1200": "ทำงบประมาณรายเดือนใน Excel: รายได้ของฉัน 1200",
-    "Draw a chart of: ": "วาดแผนภูมิของ: "
+    "Draw a chart of: ": "วาดแผนภูมิของ: ",
+    "Answer in chat instead": "ตอบในแชทแทน",
+    "Top free models today": "โมเดลฟรียอดนิยมวันนี้",
+    "Address": "ที่อยู่",
+    "Chat archived": "เก็บแชทเข้าคลังแล้ว",
+    "Search skills": "ค้นหาทักษะ",
+    "The sheets are empty.": "แผ่นงานว่างเปล่า",
+    "Made with KC": "สร้างด้วย KC"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -4036,7 +4240,15 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Reka bentuk baharu. Perubahan yang dibuat terus dalam kod tidak termasuk dalam reka bentuk baharu. Untuk mendapatkannya semula, tulis \"buat asal\".",
     "Press the button \"This is my number\".": "Tekan butang \"This is my number\".",
     "Photo looks": "Gaya foto",
-    "Draw a chart of: ": "Lukis carta untuk: "
+    "Draw a chart of: ": "Lukis carta untuk: ",
+    "Building…": "Sedang dibina…",
+    "Tap again to publish": "Ketik sekali lagi untuk menerbitkan",
+    "Planning the searches…": "Merancang carian…",
+    "Quick research": "Penyelidikan pantas",
+    "Chat archived": "Sembang telah diarkibkan",
+    "Bookmark removed": "Penanda buku telah dibuang",
+    "Search skills": "Cari kemahiran",
+    "The sheets are empty.": "Helaian kerja kosong."
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -4143,7 +4355,13 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Design nou. Modificările făcute direct în cod nu fac parte din noul design. Pentru a le recupera, scrieți \"anulează\".",
     "Press the button \"This is my number\".": "Apăsați butonul \"This is my number\".",
     "Photo looks": "Stiluri foto",
-    "Draw a chart of: ": "Desenează un grafic cu: "
+    "Draw a chart of: ": "Desenează un grafic cu: ",
+    "Tap again to publish": "Atingeți din nou pentru a publica",
+    "Own colour": "Culoarea ta",
+    "This is your design now": "Acesta este acum designul dumneavoastră",
+    "Chat archived": "Conversația a fost arhivată",
+    "Search skills": "Caută abilități",
+    "Made with KC": "Creat cu KC"
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -4272,7 +4490,12 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Новий дизайн. Зміни, зроблені в самому коді, не входять до нового дизайну. Щоб повернути їх, напишіть \"скасувати\".",
     "Press the button \"This is my number\".": "Натисніть кнопку \"This is my number\".",
     "Photo looks": "Стилі фото",
-    "Draw a chart of: ": "Намалюй діаграму: "
+    "Draw a chart of: ": "Намалюй діаграму: ",
+    "App builder": "Творець застосунків",
+    "Planning the searches…": "Планую пошук…",
+    "Chat archived": "Чат заархівовано",
+    "Search skills": "Пошук навичок",
+    "Made with KC": "Створено в KC"
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -4418,7 +4641,14 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nový vzhled. Změny provedené přímo v kódu nejsou součástí nového vzhledu. Chcete-li je zpět, napište \"vrátit\".",
     "Press the button \"This is my number\".": "Stiskněte tlačítko \"This is my number\".",
     "Photo looks": "Styly fotografií",
-    "Draw a chart of: ": "Nakresli graf: "
+    "Draw a chart of: ": "Nakresli graf: ",
+    "Tap again to publish": "Klepnutím znovu zveřejníte",
+    "Planning the searches…": "Plánuji vyhledávání…",
+    "No big gaps found": "Nenalezeny žádné velké mezery",
+    "Search skills": "Hledat dovednosti",
+    "Copy this chat from here": "Zkopírovat tento chat odtud",
+    "The sheets are empty.": "Listy tabulky jsou prázdné.",
+    "Made with KC": "Vytvořeno s KC"
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -4568,7 +4798,13 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nový vzhľad. Zmeny urobené priamo v kóde nie sú súčasťou nového vzhľadu. Ak ich chcete späť, napíšte \"vrátiť\".",
     "Press the button \"This is my number\".": "Stlačte tlačidlo \"This is my number\".",
     "Photo looks": "Štýly fotografií",
-    "Draw a chart of: ": "Nakresli graf: "
+    "Draw a chart of: ": "Nakresli graf: ",
+    "Planning the searches…": "Plánujem vyhľadávanie…",
+    "Chat restored": "Chat bol obnovený",
+    "Search skills": "Hľadať zručnosti",
+    "Copy this chat from here": "Skopírovať tento chat odtiaľto",
+    "The sheets are empty.": "Hárky tabuľky sú prázdne.",
+    "Made with KC": "Vytvorené s KC"
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -4712,7 +4948,17 @@
     "Press the button \"This is my number\".": "Paina painiketta \"This is my number\".",
     "Photo looks": "Kuvatyylit",
     "Teach me HTML in 5 minutes": "Opeta minulle HTML:ää 5 minuutissa",
-    "Draw a chart of: ": "Piirrä kaavio aiheesta: "
+    "Draw a chart of: ": "Piirrä kaavio aiheesta: ",
+    "Building…": "Rakennetaan…",
+    "This is your design now": "Tämä on nyt ulkoasusi",
+    "Follow-up searches": "Lisähaut",
+    "Licences and thanks": "Lisenssit ja kiitokset",
+    "Chat archived": "Keskustelu arkistoitu",
+    "Chat restored": "Keskustelu palautettu",
+    "Search skills": "Hae taitoja",
+    "No page to show yet": "Ei vielä näytettävää sivua",
+    "The sheets are empty.": "Laskentataulukot ovat tyhjiä.",
+    "Made with KC": "Tehty KC:llä"
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -4815,7 +5061,11 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Nytt design. Endringer som er gjort direkte i koden, er ikke med i det nye designet. Skriv \"angre\" for å få dem tilbake.",
     "Press the button \"This is my number\".": "Trykk på knappen \"This is my number\".",
     "Photo looks": "Fotostiler",
-    "Draw a chart of: ": "Tegn et diagram over: "
+    "Draw a chart of: ": "Tegn et diagram over: ",
+    "Language partner": "Språktreningspartner",
+    "Camera preview": "Forhåndsvisning av kamera",
+    "Search skills": "Søk i ferdigheter",
+    "The sheets are empty.": "Regnearkene er tomme."
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -4973,7 +5223,15 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Naujas dizainas. Tiesiogiai kode padaryti pakeitimai neįeina į naują dizainą. Norėdami juos susigrąžinti, parašykite \"anuliuoti\".",
     "Press the button \"This is my number\".": "Paspauskite mygtuką \"This is my number\".",
     "Photo looks": "Nuotraukų stiliai",
-    "Draw a chart of: ": "Nubraižyk diagramą: "
+    "Draw a chart of: ": "Nubraižyk diagramą: ",
+    "Building the slides…": "Kuriama pateiktis…",
+    "Tap again to publish": "Palieskite dar kartą, kad paskelbtumėte",
+    "Done. I changed: {1}.": "Atlikta. Pakeičiau: {1}.",
+    "Chat archived": "Pokalbis suarchyvuotas",
+    "Chat restored": "Pokalbis atkurtas",
+    "Bookmark removed": "Žymė pašalinta",
+    "Search skills": "Ieškoti įgūdžių",
+    "Made with KC": "Sukurta su KC"
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -5098,7 +5356,17 @@
     "Press the button \"This is my number\".": "\"This is my number\" என்ற பொத்தானை அழுத்தவும்.",
     "Photo looks": "புகைப்பட பாணிகள்",
     "Here is your own website in every design. Tap one to see it large, then choose. Nothing changes before you tap \"Use this design\".": "உங்கள் சொந்த இணையதளம் ஒவ்வொரு வடிவமைப்பிலும் இங்கே உள்ளது. பெரிதாகப் பார்க்க ஒன்றைத் தட்டி, பிறகு தேர்ந்தெடுங்கள். \"இந்த வடிவமைப்பைப் பயன்படுத்துங்கள்\" என்பதைத் தட்டும் வரை எதுவும் மாறாது.",
-    "Draw a chart of: ": "இதன் விளக்கப்படம் வரையவும்: "
+    "Draw a chart of: ": "இதன் விளக்கப்படம் வரையவும்: ",
+    "Building the slides…": "விளக்கக்காட்சி உருவாகிறது…",
+    "Top free models today": "இன்றைய சிறந்த இலவச மாடல்கள்",
+    "KC Brain is learning.": "KC Brain கற்றுக்கொண்டிருக்கிறது.",
+    "Resume preview": "சுயவிவர முன்னோட்டம்",
+    "Default voice": "இயல்பான குரல்",
+    "Chat archived": "உரையாடல் காப்பகப்படுத்தப்பட்டது",
+    "Chat restored": "உரையாடல் மீட்டமைக்கப்பட்டது",
+    "Search skills": "திறன்களைத் தேடு",
+    "The sheets are empty.": "தாள்கள் காலியாக உள்ளன.",
+    "Made with KC": "KC மூலம் உருவாக்கப்பட்டது"
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -5267,7 +5535,18 @@
     "Press the button \"This is my number\".": "\"This is my number\" ಬಟನ್ ಒತ್ತಿರಿ.",
     "Photo looks": "ಫೋಟೋ ಶೈಲಿಗಳು",
     "Also when KC is closed": "KC ಮುಚ್ಚಿದ್ದಾಗಲೂ",
-    "Draw a chart of: ": "ಇದರ ಚಾರ್ಟ್ ಬಿಡಿಸಿ: "
+    "Draw a chart of: ": "ಇದರ ಚಾರ್ಟ್ ಬಿಡಿಸಿ: ",
+    "Content creator": "ವಿಷಯ ರಚನೆಕಾರ",
+    "Done. I changed: {1}.": "ಮುಗಿಯಿತು. ನಾನು ಬದಲಾಯಿಸಿದ್ದು: {1}.",
+    "Research stopped: ": "ಸಂಶೋಧನೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ: ",
+    "Tap to see the question": "ಪ್ರಶ್ನೆಯನ್ನು ನೋಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+    "Tap to see the answer": "ಉತ್ತರವನ್ನು ನೋಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+    "Licences and thanks": "ಪರವಾನಗಿಗಳು ಮತ್ತು ಧನ್ಯವಾದಗಳು",
+    "Chat archived": "ಚಾಟ್ ಆರ್ಕೈವ್ ಮಾಡಲಾಗಿದೆ",
+    "Search skills": "ಕೌಶಲ್ಯಗಳನ್ನು ಹುಡುಕಿ",
+    "No page to show yet": "ತೋರಿಸಲು ಇನ್ನೂ ಪುಟವಿಲ್ಲ",
+    "Screen size": "ಪರದೆಯ ಗಾತ್ರ",
+    "Made with KC": "KC ಬಳಸಿ ರಚಿಸಲಾಗಿದೆ"
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -5420,7 +5699,17 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "नयाँ डिजाइन। सीधै कोडमा गरिएका परिवर्तनहरू नयाँ डिजाइनमा छैनन्। ती फिर्ता ल्याउन \"उल्टाउनुहोस्\" लेख्नुहोस्।",
     "Press the button \"This is my number\".": "\"This is my number\" बटन थिच्नुहोस्।",
     "Your page had no styling yet, so I gave it KC's starter style. Ask for any look you want, for example \"dark and gold\" or \"bright and playful\".": "तपाईंको पृष्ठमा अहिलेसम्म कुनै ढाँचा थिएन, त्यसैले मैले यसलाई KC को सुरुवाती ढाँचा दिएँ। तपाईंलाई मनपर्ने जुनसुकै रूप माग्नुहोस्, उदाहरणका लागि \"अँध्यारो र सुनौलो\" वा \"चम्किलो र रमाइलो\"।",
-    "Draw a chart of: ": "यसको चार्ट बनाउनुहोस्: "
+    "Draw a chart of: ": "यसको चार्ट बनाउनुहोस्: ",
+    "Address": "ठेगाना",
+    "Planning the searches…": "खोजहरूको योजना बनाइँदैछ…",
+    "Follow-up searches": "थप खोजहरू",
+    "How do I report it?": "म यसलाई कसरी रिपोर्ट गर्ने?",
+    "Chat restored": "च्याट पुनर्स्थापित गरियो",
+    "Search skills": "सीपहरू खोज्नुहोस्",
+    "Ask AI to edit this…": "यसलाई सम्पादन गर्न एआईलाई भन्नुहोस्…",
+    "Preview size": "पूर्वावलोकनको आकार",
+    "The sheets are empty.": "पानाहरू खाली छन्।",
+    "Made with KC": "KC प्रयोग गरेर बनाइएको"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -6475,7 +6764,20 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Dizajn i ri. Ndryshimet e bëra drejtpërdrejt në kod nuk janë pjesë e dizajnit të ri. Për t'i rikthyer, shkruani \"zhbëj\".",
     "Press the button \"This is my number\".": "Shtypni butonin \"This is my number\".",
     "Photo looks": "Stile fotosh",
-    "Draw a chart of: ": "Vizato një grafik për: "
+    "Draw a chart of: ": "Vizato një grafik për: ",
+    "Faster free answers": "Përgjigje falas më të shpejta",
+    "Tap again to publish": "Prekni përsëri për ta publikuar",
+    "Done. I changed: {1}.": "U krye. Ndryshova: {1}.",
+    "Still not right: {1}": "Ende jo mirë: {1}",
+    "Follow-up searches": "Kërkime të mëtejshme",
+    "Quick research": "Kërkim i shpejtë",
+    "All correct. Well done.": "Të gjitha janë të sakta. Shumë mirë.",
+    "Chat restored": "Biseda u rikthye",
+    "Bookmark removed": "Faqeshënuesi u hoq",
+    "Search skills": "Kërko aftësi",
+    "Ask AI to edit this…": "Kërkojini AI-së ta redaktojë këtë…",
+    "Your site is live.": "Faqja juaj është aktive.",
+    "Made with KC": "Krijuar me KC"
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -6624,7 +6926,19 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Нов дизајн. Промените направени директно во кодот не се дел од новиот дизајн. За да ги вратите, напишете \"врати\".",
     "Press the button \"This is my number\".": "Притиснете го копчето \"This is my number\".",
     "Photo looks": "Стилови на фотографии",
-    "Draw a chart of: ": "Нацртај графикон за: "
+    "Draw a chart of: ": "Нацртај графикон за: ",
+    "Done. I changed: {1}.": "Готово. Променив: {1}.",
+    "Own colour": "Ваша боја",
+    "Code settings": "Поставки за код",
+    "Planning the searches…": "Ги планирам пребарувањата…",
+    "Follow-up searches": "Дополнителни пребарувања",
+    "Tap to see the question": "Допрете за да го видите прашањето",
+    "Tap to see the answer": "Допрете за да го видите одговорот",
+    "Chat restored": "Разговорот е вратен",
+    "Search skills": "Пребарувај вештини",
+    "Ask AI to edit this…": "Побарајте од вештачката интелигенција да го уреди ова…",
+    "Preview size": "Големина на прегледот",
+    "Made with KC": "Направено со KC"
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -6781,7 +7095,16 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Novi dizajn. Promjene napravljene direktno u kodu nisu dio novog dizajna. Da ih vratite, napišite \"poništi\".",
     "Press the button \"This is my number\".": "Pritisnite dugme \"This is my number\".",
     "Photo looks": "Stilovi fotografija",
-    "Draw a chart of: ": "Nacrtaj grafikon za: "
+    "Draw a chart of: ": "Nacrtaj grafikon za: ",
+    "Answer in chat instead": "Radije odgovori u chatu",
+    "Own colour": "Vaša boja",
+    "No big gaps found": "Nisu pronađene veće praznine",
+    "Next question": "Sljedeće pitanje",
+    "Camera preview": "Pregled kamere",
+    "Chat archived": "Chat je arhiviran",
+    "Search skills": "Pretražite vještine",
+    "Ask AI to edit this…": "Zatražite od AI da ovo uredi…",
+    "Made with KC": "Napravljeno uz KC"
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -6951,7 +7274,16 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Новы дызайн. Змены, зробленыя непасрэдна ў кодзе, не ўваходзяць у новы дызайн. Каб вярнуць іх, напішыце \"адмяніць\".",
     "Press the button \"This is my number\".": "Націсніце кнопку \"This is my number\".",
     "Photo looks": "Стылі фота",
-    "Draw a chart of: ": "Намалюй дыяграму: "
+    "Draw a chart of: ": "Намалюй дыяграму: ",
+    "Tap again to publish": "Націсніце яшчэ раз, каб апублікаваць",
+    "App builder": "Стваральнік праграм",
+    "Default voice": "Стандартны голас",
+    "Planning the searches…": "Планую пошук…",
+    "Follow-up searches": "Дадатковыя пошукі",
+    "No big gaps found": "Вялікіх прагалаў не знойдзена",
+    "Search skills": "Пошук навыкаў",
+    "Preview size": "Памер папярэдняга прагляду",
+    "Made with KC": "Зроблена з KC"
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -7094,6 +7426,17 @@
     "New design. Changes made in the code itself are not part of it: say \"undo\" to get them back.": "Novo deseño. Os cambios feitos directamente no código non forman parte do novo deseño. Para recuperalos, escriba \"desfacer\".",
     "Press the button \"This is my number\".": "Prema o botón \"This is my number\".",
     "Photo looks": "Estilos de foto",
-    "Draw a chart of: ": "Debuxa unha gráfica de: "
+    "Draw a chart of: ": "Debuxa unha gráfica de: ",
+    "Faster free answers": "Respostas gratuítas máis rápidas",
+    "Tap again to publish": "Toque de novo para publicar",
+    "How do I report it?": "Como podo denuncialo?",
+    "Fill in a form": "Encher un formulario",
+    "Chat archived": "Conversa arquivada",
+    "Chat restored": "Conversa restaurada",
+    "Search skills": "Buscar habilidades",
+    "No page to show yet": "Aínda non hai páxina que mostrar",
+    "Switch on or off": "Activar ou desactivar",
+    "The sheets are empty.": "As follas de cálculo están baleiras.",
+    "Made with KC": "Feito con KC"
   }
 }
