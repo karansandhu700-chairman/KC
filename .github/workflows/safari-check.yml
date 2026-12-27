@@ -77,7 +77,7 @@ jobs:
         env:
           OLD: ${{ inputs.compare }}
         run: |
-          case "$OLD" in *[!0-9a-f]*|"") echo "compare must be a full commit id"; exit 1;; esac
+          [[ "$OLD" =~ ^[0-9a-f]{40}$ ]] || { echo "compare must be a full commit id"; exit 1; }
           cp .github/light-presses.cjs "$RUNNER_TEMP/"; git fetch -q --depth 1 origin "$OLD"; git checkout -q FETCH_HEAD; cp "$RUNNER_TEMP/light-presses.cjs" .github/
       - name: Get Safari's engine
         run: docker pull -q mcr.microsoft.com/playwright:v1.56.1-noble
