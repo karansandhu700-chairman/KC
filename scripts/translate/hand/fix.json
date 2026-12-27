@@ -6828,7 +6828,8 @@
     "Yes, sign out everywhere else": "ஆம், மற்ற எல்லா சாதனங்களிலிருந்தும் வெளியேறு",
     "of the job ad's key words are in your resume": "வேலை விளம்பரத்தின் முக்கிய சொற்கள் உங்கள் சுயவிவரத்தில் உள்ளன",
     "questions this week": "கேள்விகள் இந்த வாரம்",
-    "question this week": "கேள்வி இந்த வாரம்"
+    "question this week": "கேள்வி இந்த வாரம்",
+    "Finds leads, writes pitches and follows up": "வாடிக்கையாளர்களைக் கண்டறிந்து, விற்பனை செய்திகளை எழுதி, மீண்டும் தொடர்பு கொள்ளும்"
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -8994,7 +8995,8 @@
     "This chat now uses {1}": "Kjo bisedë përdor tani {1}",
     "Listening to {1}…": "Po dëgjohet {1}…",
     "Encrypted backup saved": "Kopja rezervë e enkriptuar u ruajt",
-    "Set a PIN first": "Vendosni më parë një PIN"
+    "Set a PIN first": "Vendosni më parë një PIN",
+    "Build, code and run AI agents on your phone": "Krijoni, programoni dhe përdorni agjentë AI në telefonin tuaj"
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -9370,7 +9372,8 @@
     "Sending the form with {1} reloads the page, so what was typed is lost.": "Испраќањето на формуларот со {1} ја вчитува страницата одново, па напишаното се губи.",
     "Signing in with your password also asks for a code from your authenticator app. Lost that phone? Forgot password and your recovery code let you back in.": "Најавата со лозинка бара и код од апликацијата за автентикација. Го изгубивте телефонот? „Заборавена лозинка“ и кодот за враќање ве враќаат во сметката.",
     "Paste the job ad. KC shows which of its key words your resume already has and which are missing.": "Залепете го огласот за работа. KC покажува кои клучни зборови веќе ги има вашата биографија, а кои недостасуваат.",
-    "Email to a landlord": "Е-пошта до станодавач"
+    "Email to a landlord": "Е-пошта до станодавач",
+    "Build, code and run AI agents on your phone": "Градете, програмирајте и користете AI агенти на вашиот телефон"
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
