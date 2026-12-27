@@ -140,7 +140,7 @@ html:root body .kcl.kcl svg.kcl-p{display:block;box-sizing:border-box;position:r
     return b;
   }
   const can = () => !!document.startViewTransition && !!(window.CSS && CSS.supports("clip-path", 'path("M0 0L1 0L1 1Z")')) && !!window.Path2D;
-  const liquid = () => can() && !still() ? loadScript("legacy/kc-symbiote.js?v=1").then(() => true, () => {
+  const liquid = () => can() && !still() ? loadScript("legacy/kc-symbiote.js?v=2").then(() => true, () => {
     late = null;
     return false;
   }) : Promise.resolve(false);

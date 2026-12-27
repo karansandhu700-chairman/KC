@@ -190,7 +190,7 @@
   window.kcSymbiote = function(button, dark, swap, begin, end) {
     const root = document.documentElement, mobile = matchMedia("(max-width: 767px), (pointer: coarse)").matches;
     const ms = mobile ? dark ? 1150 : 1e3 : dark ? 1450 : 1250;
-    const box = button.getBoundingClientRect(), ink = document.createElement("canvas"), stop = new AbortController();
+    const box = button.getBoundingClientRect(), ink = document.createElement("canvas"), stop = new AbortController(), hear = new AbortController();
     ink.id = "kcInk";
     ink.setAttribute("aria-hidden", "true");
     const field = makeField(ink, box.left + box.width / 2, box.top + box.height / 2, dark, mobile);
@@ -199,7 +199,7 @@
       end();
       return;
     }
-    let frame = 0, clip = null, over = false;
+    let frame = 0, clip = null, over = false, press = null;
     const run = { dark, back(v) {
       if (v === run.dark) return;
       run.dark = v;
@@ -210,7 +210,7 @@
     button.dataset.kcfrom = "";
     const vt = document.startViewTransition(() => {
       document.body.appendChild(ink);
-      swap(dark);
+      swap(over ? run.dark : dark);
     });
     const finish = () => {
       if (over) return;
@@ -226,8 +226,23 @@
       ink.width = ink.height = 0;
       delete button.dataset.kcfrom;
       delete root.dataset.kcsweep;
+      hear.abort();
       end();
+      if (press) give(12);
     };
+    const give = (left) => requestAnimationFrame(() => {
+      const at = document.elementFromPoint(press[0], press[1]);
+      if (!at || at === root) return left ? give(left - 1) : void 0;
+      if (at.focus) at.focus();
+      at.click();
+    });
+    addEventListener("click", (e) => {
+      if (e.target !== root) return;
+      const px = e.clientX, py = e.clientY;
+      if (!over && px > box.left - 6 && px < box.right + 6 && py > box.top - 10 && py < box.bottom + 10) return button.click();
+      press = [px, py];
+      finish();
+    }, { signal: hear.signal });
     vt.ready.then(() => {
       if (over) return;
       const m = /matrix\(([^)]+)\)/.exec(getComputedStyle(root, "::view-transition-group(kc-ink)").transform), n = m ? m[1].split(",") : [], ox = +n[4] || 0, oy = +n[5] || 0;
@@ -245,18 +260,6 @@
       draw();
       for (const e of ["resize", "pagehide", "popstate"]) addEventListener(e, finish, { signal: stop.signal });
       document.addEventListener("visibilitychange", finish, { signal: stop.signal });
-      addEventListener("click", (e) => {
-        if (e.target !== root || over) return;
-        const px = e.clientX, py = e.clientY;
-        if (px > box.left - 6 && px < box.right + 6 && py > box.top - 10 && py < box.bottom + 10) return button.click();
-        finish();
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          const at = document.elementFromPoint(px, py);
-          if (!at || at === root) return;
-          if (at.focus) at.focus();
-          at.click();
-        }));
-      }, { signal: stop.signal });
       setTimeout(finish, ms * 2 + 1500);
     }).catch(() => {
     });

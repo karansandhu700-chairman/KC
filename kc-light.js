@@ -60,7 +60,7 @@ function make(size){
   b.setAttribute("aria-checked",String(dark())); rest(); return b;
 }
 const can=()=>!!document.startViewTransition&&!!(window.CSS&&CSS.supports("clip-path",'path("M0 0L1 0L1 1Z")'))&&!!window.Path2D;
-const liquid=()=>can()&&!still()?loadScript("kc-symbiote.js?v=1").then(()=>true,()=>{ late=null; return false; }):Promise.resolve(false);
+const liquid=()=>can()&&!still()?loadScript("kc-symbiote.js?v=2").then(()=>true,()=>{ late=null; return false; }):Promise.resolve(false);
 let moving=null;
 /* dark or light for the whole app. from: the switch that was pressed; the liquid starts there. */
 function turn(to,from){

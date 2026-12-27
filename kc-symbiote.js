@@ -242,7 +242,7 @@ document.head.appendChild(css)
 window.kcSymbiote = function (button, dark, swap, begin, end) {
   const root = document.documentElement, mobile = matchMedia('(max-width: 767px), (pointer: coarse)').matches
   const ms = mobile ? (dark ? 1150 : 1000) : dark ? 1450 : 1250
-  const box = button.getBoundingClientRect(), ink = document.createElement('canvas'), stop = new AbortController()
+  const box = button.getBoundingClientRect(), ink = document.createElement('canvas'), stop = new AbortController(), hear = new AbortController()
   ink.id = 'kcInk'
   ink.setAttribute('aria-hidden', 'true')
   const field = makeField(ink, box.left + box.width / 2, box.top + box.height / 2, dark, mobile)
@@ -251,14 +251,14 @@ window.kcSymbiote = function (button, dark, swap, begin, end) {
     end()
     return
   }
-  let frame = 0, clip = null, over = false
+  let frame = 0, clip = null, over = false, press = null
   const run = { dark, back(v) { if (v === run.dark) return; run.dark = v; if (clip) clip.reverse() } }
   begin(run)
   root.dataset.kcsweep = dark ? 'dark' : 'light'
   button.dataset.kcfrom = ''
   const vt = document.startViewTransition(() => {
     document.body.appendChild(ink)
-    swap(dark)
+    swap(over ? run.dark : dark)
   })
   const finish = () => {
     if (over) return
@@ -274,8 +274,26 @@ window.kcSymbiote = function (button, dark, swap, begin, end) {
     ink.width = ink.height = 0
     delete button.dataset.kcfrom
     delete root.dataset.kcsweep
+    hear.abort()
     end()
+    if (press) give(12)
   }
+  /* the press goes where it was meant, as soon as the page is the page again: on a slow device that can take some frames */
+  const give = (left) => requestAnimationFrame(() => {
+    const at = document.elementFromPoint(press[0], press[1])
+    if (!at || at === root) return left ? give(left - 1) : undefined
+    if (at.focus) at.focus()
+    at.click()
+  })
+  /* while the page is a picture, presses land on nothing: on the switch it turns the liquid round, anywhere else the change finishes at once.
+     Heard from the first instant to the last, so none is lost while the browser takes its picture or puts it away */
+  addEventListener('click', (e) => {
+    if (e.target !== root) return
+    const px = e.clientX, py = e.clientY
+    if (!over && px > box.left - 6 && px < box.right + 6 && py > box.top - 10 && py < box.bottom + 10) return button.click()
+    press = [px, py]
+    finish()
+  }, { signal: hear.signal })
   vt.ready
     .then(() => {
       if (over) return
@@ -295,19 +313,6 @@ window.kcSymbiote = function (button, dark, swap, begin, end) {
       draw()
       for (const e of ['resize', 'pagehide', 'popstate']) addEventListener(e, finish, { signal: stop.signal })
       document.addEventListener('visibilitychange', finish, { signal: stop.signal })
-      /* while the page is a picture, presses land on nothing: on the switch it turns the liquid round, anywhere else the change finishes at once and the press goes where it was meant */
-      addEventListener('click', (e) => {
-        if (e.target !== root || over) return
-        const px = e.clientX, py = e.clientY
-        if (px > box.left - 6 && px < box.right + 6 && py > box.top - 10 && py < box.bottom + 10) return button.click()
-        finish()
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          const at = document.elementFromPoint(px, py)
-          if (!at || at === root) return
-          if (at.focus) at.focus()
-          at.click()
-        }))
-      }, { signal: stop.signal })
       setTimeout(finish, ms * 2 + 1500)
     })
     .catch(() => {})
