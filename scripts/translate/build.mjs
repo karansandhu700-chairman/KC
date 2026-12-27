@@ -60,7 +60,7 @@ function repair(code, e, v) {
   for (const [re, by] of SLIP[code] || []) v = v.replace(re, by);
   /* KC's own models keep their names: the word after "KC 1" written out in the local alphabet */
   if (/\bKC 1\b/.test(e)) { v = v.replace(/KC १/g, "KC 1"); for (const [n, w] of [["Max", "மேக்ஸ்|మాక్స్|ಮ್ಯಾಕ್ಸ್|മാക്സ്|मैक्स|म्याक्स|मॅक्स"], ["Mini", "مینی|મીની|מיני|ಮಿನಿ|미니|മിനി|मिनी|மினி|మినీ"]]) if (e.includes("KC 1 " + n)) v = v.replace(new RegExp("(?<=KC 1 )(?:" + w + ")", "g"), n); }
-  if (SPELT[code] && /\bKC\b/.test(e) && !/\bKC\b/.test(v)) v = v.replace(SPELT[code], "KC");
+  if (SPELT[code] && /\bKC\b/.test(e + " " + (CLEAR[e] || "")) && !/\bKC\b/.test(v)) v = v.replace(SPELT[code], "KC");
   if (PRO.test(e) && !PRO.test(v) && PLAN[code]) v = v.replace(PLAN[code], "Pro");
   if (PRO.test(e) && !PRO.test(v) && KIND[code]) v = v.replace(KIND[code], (m, w) => (m[0] !== m[0].toLowerCase() ? w[0].toUpperCase() + w.slice(1) : w) + " Pro");
   for (const n in SPELL[code] || {}) if (new RegExp("\\b" + n + "\\b").test(e) && !v.includes(n)) v = v.replace(new RegExp("(?<![\\p{L}\\p{M}])" + SPELL[code][n] + "(?!\\p{M})[\\u200c\\u200d]?(?=(\\p{L}?))", "gu"), (m, x) => n + (x ? ({ ne: " ", mr: " ", kn: " ", ml: "-", ta: "-", fa: " " })[code] || "" : "")); /* the name of the plan stays Pro in every language */
