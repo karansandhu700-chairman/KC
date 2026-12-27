@@ -33,7 +33,19 @@
     "Job match": "직무 적합도",
     "Tracker": "지원 현황",
     "Learning on": "학습 켜짐",
-    "Learning off": "학습 꺼짐"
+    "Learning off": "학습 꺼짐",
+    "Good evening": "좋은 저녁이에요",
+    "Quote as a PDF": "PDF 견적서",
+    "Embroidered picture": "자수 그림",
+    "Scam check": "사기 확인",
+    "Slides that say the point": "핵심을 말하는 슬라이드",
+    "Photo as a knitted doll": "사진을 뜨개 인형으로",
+    "Logos to choose from": "골라 쓰는 로고",
+    "See all": "모두 보기",
+    "Instagram carousel": "인스타그램 캐러셀",
+    "Budget in Excel": "엑셀 예산표",
+    "AI helpers that do a job for you, start to finish": "처음부터 끝까지 일을 대신해 주는 AI 도우미",
+    "Make a file": "파일 만들기"
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -68,7 +80,15 @@
     "Job match": "تطابق شغلی",
     "Tracker": "درخواست‌ها",
     "Learning on": "یادگیری روشن",
-    "Learning off": "یادگیری خاموش"
+    "Learning off": "یادگیری خاموش",
+    "Quote as a PDF": "پیش‌فاکتور PDF",
+    "Embroidered picture": "تصویر گلدوزی‌شده",
+    "Scam check": "بررسی کلاهبرداری",
+    "Slides that say the point": "اسلایدهایی که اصل مطلب را می‌گویند",
+    "Photo as a knitted doll": "عکس به شکل عروسک بافتنی",
+    "Logos to choose from": "لوگوها برای انتخاب",
+    "See all": "نمایش همه",
+    "KC agent": "عامل KC"
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -98,7 +118,18 @@
     "Job match": "Độ phù hợp",
     "Tracker": "Đơn ứng tuyển",
     "Learning on": "Học: bật",
-    "Learning off": "Học: tắt"
+    "Learning off": "Học: tắt",
+    "Quote as a PDF": "Báo giá dạng PDF",
+    "Embroidered picture": "Tranh thêu",
+    "Scam check": "Kiểm tra lừa đảo",
+    "Slides that say the point": "Slide nói đúng trọng tâm",
+    "Photo as a knitted doll": "Ảnh thành búp bê len",
+    "Logos to choose from": "Logo để bạn chọn",
+    "Finished examples": "Ví dụ hoàn chỉnh",
+    "See all": "Xem tất cả",
+    "Instagram carousel": "Bài đăng nhiều ảnh trên Instagram",
+    "Budget in Excel": "Ngân sách trong Excel",
+    "KC agent": "Tác nhân KC"
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -266,7 +297,7 @@
     "Stopped. Nothing more is charged.": "Imesimamishwa. Hakuna kinachotozwa tena.",
     "You came back without paying. Nothing was charged.": "Umerudi bila kulipa. Hakuna kilichotozwa.",
     "You stop it yourself in Plans, with two taps.": "Unaisimamisha mwenyewe katika Mipango, kwa miguso miwili.",
-    "Photo as a knitted doll": "Picha kama mwanasesere wa kufuma",
+    "Photo as a knitted doll": "Picha kama mwanasesere wa kufumwa",
     "Shared computer: sign me out when I close this tab. My chats stay in this browser.": "Kompyuta ya pamoja: niondoe nikifunga kichupo hiki. Mazungumzo yangu yanabaki kwenye kivinjari hiki.",
     "Your current password is wrong.": "Nenosiri lako la sasa si sahihi.",
     "Where should we send your code?": "Tutume wapi msimbo wako?",
@@ -362,7 +393,7 @@
     "A task runs while KC is open, or the next time you open it.": "Kazi hufanyika wakati KC imefunguliwa, au wakati mwingine utakapoifungua.",
     "KC Pro, and the day you paid": "KC Pro, na siku uliyolipa",
     "Uses a connected app": "Inatumia programu iliyounganishwa",
-    "See all": "Onyesha zote",
+    "See all": "Ona zote",
     "Show all": "Onyesha zote",
     "Wrong code. {1} tries left.": "Msimbo si sahihi. Umebakiza majaribio {1}.",
     "{1} once, for 31 days of Pro. Nothing is charged after that.": "Unalipa {1} mara moja tu na unapata Pro kwa siku 31. Baada ya hapo hutatozwa chochote.",
@@ -378,7 +409,15 @@
     "Tracker": "Maombi",
     "Learning on": "Kujifunza kumewashwa",
     "Learning off": "Kujifunza kumezimwa",
-    "Design": "Muundo"
+    "Design": "Muundo",
+    "Good evening": "Habari za jioni",
+    "Up late": "Bado uko macho?",
+    "Quote as a PDF": "Nukuu ya bei kwa PDF",
+    "Scam check": "Ukaguzi wa utapeli",
+    "Slides that say the point": "Slaidi zinazosema jambo kuu",
+    "Instagram carousel": "Karoseli ya Instagram",
+    "KC agent": "Wakala wa KC",
+    "Create account": "Fungua akaunti"
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -411,7 +450,16 @@
     "Job match": "Tugma sa trabaho",
     "Tracker": "Mga aplikasyon",
     "Learning on": "Pagkatuto: naka-on",
-    "Learning off": "Pagkatuto: naka-off"
+    "Learning off": "Pagkatuto: naka-off",
+    "Quote as a PDF": "Quotation bilang PDF",
+    "Embroidered picture": "Larawang burdado",
+    "Scam check": "Pagsusuri ng scam",
+    "Slides that say the point": "Mga slide na diretso sa punto",
+    "Photo as a knitted doll": "Larawan bilang niniting na manika",
+    "Logos to choose from": "Mga logo na mapagpipilian",
+    "Finished examples": "Mga tapos na halimbawa",
+    "See all": "Tingnan lahat",
+    "KC agent": "KC agent"
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -473,7 +521,17 @@
     "Job match": "ജോലിയുമായുള്ള ചേർച്ച",
     "Tracker": "അപേക്ഷകൾ",
     "Learning on": "പഠനം ഓൺ",
-    "Learning off": "പഠനം ഓഫ്"
+    "Learning off": "പഠനം ഓഫ്",
+    "Good afternoon": "ശുഭ മധ്യാഹ്നം",
+    "Quote as a PDF": "PDF ക്വട്ടേഷൻ",
+    "Embroidered picture": "എംബ്രോയ്ഡറി ചിത്രം",
+    "Slides that say the point": "കാര്യം പറയുന്ന സ്ലൈഡുകൾ",
+    "Photo as a knitted doll": "ഫോട്ടോ നെയ്ത പാവയായി",
+    "Logos to choose from": "തിരഞ്ഞെടുക്കാൻ ലോഗോകൾ",
+    "Finished examples": "പൂർത്തിയായ ഉദാഹരണങ്ങൾ",
+    "See all": "എല്ലാം കാണുക",
+    "Instagram carousel": "ഇൻസ്റ്റാഗ്രാം കറൗസൽ",
+    "Budget in Excel": "എക്സൽ ബജറ്റ്"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -494,7 +552,7 @@
     "Stopped. Nothing more is charged.": "બંધ થયું. હવે કંઈ વસૂલવામાં આવશે નહીં.",
     "You came back without paying. Nothing was charged.": "તમે ચુકવણી કર્યા વગર પાછા આવ્યા. કંઈ વસૂલવામાં આવ્યું નથી.",
     "You stop it yourself in Plans, with two taps.": "તમે તેને જાતે પ્લાનમાં બે ટૅપથી બંધ કરો છો.",
-    "Photo as a knitted doll": "ગૂંથેલી ઢીંગલી તરીકે ફોટો",
+    "Photo as a knitted doll": "ફોટો ગૂંથેલી ઢીંગલી તરીકે",
     "I couldn't open {1}: {2}": "{1} ખોલી શકાયું નહીં: {2}",
     "Shop sign": "દુકાનનું બોર્ડ",
     " at ": ", ",
@@ -511,7 +569,15 @@
     "Job match": "નોકરી સાથે મેળ",
     "Tracker": "અરજીઓ",
     "Learning on": "શીખવું ચાલુ",
-    "Learning off": "શીખવું બંધ"
+    "Learning off": "શીખવું બંધ",
+    "Good afternoon": "શુભ બપોર",
+    "Quote as a PDF": "PDF ક્વોટેશન",
+    "Embroidered picture": "ભરતકામવાળું ચિત્ર",
+    "Scam check": "છેતરપિંડીની તપાસ",
+    "Slides that say the point": "મુદ્દાની વાત કહેતી સ્લાઇડ્સ",
+    "Logos to choose from": "પસંદ કરવા માટે લોગો",
+    "See all": "બધું જુઓ",
+    "KC saves your sign-in and settings on this device. No tracking, no ads.": "KC તમારું સાઇન-ઇન અને સેટિંગ્સ આ ડિવાઇસ પર સાચવે છે. કોઈ ટ્રેકિંગ નહીં, કોઈ જાહેરાત નહીં."
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -555,7 +621,15 @@
     "Job match": "Idoneità",
     "Tracker": "Candidature",
     "Learning on": "Apprendimento attivo",
-    "Learning off": "Apprendimento spento"
+    "Learning off": "Apprendimento spento",
+    "Up late": "Ancora in piedi?",
+    "Quote as a PDF": "Preventivo in PDF",
+    "Embroidered picture": "Immagine ricamata",
+    "Scam check": "Controllo truffa",
+    "Slides that say the point": "Slide che vanno al punto",
+    "Photo as a knitted doll": "Foto come bambola a maglia",
+    "Logos to choose from": "Loghi tra cui scegliere",
+    "See all": "Vedi tutti"
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -601,7 +675,14 @@
     "Tracker": "Zgłoszenia",
     "Learning on": "Nauka włączona",
     "Learning off": "Nauka wyłączona",
-    "Design": "Wygląd"
+    "Design": "Wygląd",
+    "Quote as a PDF": "Oferta w PDF",
+    "Embroidered picture": "Haftowany obrazek",
+    "Scam check": "Sprawdzenie oszustwa",
+    "Slides that say the point": "Slajdy, które mówią sedno",
+    "Photo as a knitted doll": "Zdjęcie jako lalka z włóczki",
+    "Logos to choose from": "Logo do wyboru",
+    "Finished examples": "Gotowe przykłady"
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -639,7 +720,14 @@
     "Job match": "Match",
     "Tracker": "Sollicitaties",
     "Learning on": "Leren aan",
-    "Learning off": "Leren uit"
+    "Learning off": "Leren uit",
+    "Quote as a PDF": "Offerte als PDF",
+    "Embroidered picture": "Geborduurde afbeelding",
+    "Scam check": "Oplichting checken",
+    "Slides that say the point": "Slides die de kern zeggen",
+    "Photo as a knitted doll": "Foto als gebreide pop",
+    "Logos to choose from": "Logo's om uit te kiezen",
+    "See all": "Alles bekijken"
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -670,7 +758,16 @@
     "Job match": "ఉద్యోగ సరిపోలిక",
     "Tracker": "దరఖాస్తులు",
     "Learning on": "నేర్చుకోవడం: ఆన్",
-    "Learning off": "నేర్చుకోవడం: ఆఫ్"
+    "Learning off": "నేర్చుకోవడం: ఆఫ్",
+    "Good afternoon": "శుభ మధ్యాహ్నం",
+    "Quote as a PDF": "PDF కొటేషన్",
+    "Embroidered picture": "ఎంబ్రాయిడరీ చిత్రం",
+    "Slides that say the point": "ముఖ్య విషయం చెప్పే స్లైడ్‌లు",
+    "Photo as a knitted doll": "ఫోటో అల్లిన బొమ్మగా",
+    "Logos to choose from": "ఎంచుకోవడానికి లోగోలు",
+    "See all": "అన్నీ చూడండి",
+    "Budget in Excel": "Excel లో బడ్జెట్",
+    "AI helpers that do a job for you, start to finish": "మీ పనిని మొదటి నుండి చివరి వరకు చేసే AI సహాయకులు"
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -848,7 +945,17 @@
     "Tracker": "Jelentkezések",
     "Learning on": "Tanulás be",
     "Learning off": "Tanulás ki",
-    "Design": "Megjelenés"
+    "Design": "Megjelenés",
+    "Quote as a PDF": "Árajánlat PDF-ben",
+    "Embroidered picture": "Hímzett kép",
+    "Scam check": "Csalás ellenőrzése",
+    "Slides that say the point": "Lényegre törő diák",
+    "Photo as a knitted doll": "Fotó kötött babaként",
+    "Logos to choose from": "Választható logók",
+    "See all": "Összes",
+    "KC saves your sign-in and settings on this device. No tracking, no ads.": "A KC ezen a készüléken tárolja a bejelentkezését és a beállításait. Nincs követés, nincs reklám.",
+    "You are chatting with AI. It can make mistakes, so check important answers.": "Ön egy mesterséges intelligenciával beszélget. Hibázhat, ezért ellenőrizze a fontos válaszokat.",
+    "Make a file": "Fájl készítése"
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -893,7 +1000,17 @@
     "Job match": "Ταίριασμα",
     "Tracker": "Αιτήσεις",
     "Learning on": "Μάθηση ενεργή",
-    "Learning off": "Μάθηση ανενεργή"
+    "Learning off": "Μάθηση ανενεργή",
+    "Quote as a PDF": "Προσφορά σε PDF",
+    "Embroidered picture": "Κεντημένη εικόνα",
+    "Scam check": "Έλεγχος απάτης",
+    "Slides that say the point": "Διαφάνειες που λένε την ουσία",
+    "Logos to choose from": "Λογότυπα για να διαλέξετε",
+    "See all": "Εμφάνιση όλων",
+    "Instagram carousel": "Καρουζέλ για Instagram",
+    "KC agent": "Βοηθός KC",
+    "Dark mode": "Σκοτεινή λειτουργία",
+    "Thinks longer. For hard questions.": "Αυτό το μοντέλο σκέφτεται περισσότερο. Για δύσκολες ερωτήσεις."
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -926,7 +1043,15 @@
     "Job match": "Matchning",
     "Tracker": "Ansökningar",
     "Learning on": "Lärande på",
-    "Learning off": "Lärande av"
+    "Learning off": "Lärande av",
+    "Quote as a PDF": "Offert som PDF",
+    "Embroidered picture": "Broderad bild",
+    "Scam check": "Bedrägerikoll",
+    "Slides that say the point": "Presentationsbilder som säger det viktiga",
+    "Photo as a knitted doll": "Foto som stickad docka",
+    "Logos to choose from": "Logotyper att välja på",
+    "Budget in Excel": "Budget i Excel",
+    "KC saves your sign-in and settings on this device. No tracking, no ads.": "KC sparar din inloggning och dina inställningar på den här enheten. Ingen spårning, inga annonser."
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -959,7 +1084,14 @@
     "Job match": "Match",
     "Tracker": "Ansøgninger",
     "Learning on": "Læring til",
-    "Learning off": "Læring fra"
+    "Learning off": "Læring fra",
+    "Quote as a PDF": "Tilbud som PDF",
+    "Embroidered picture": "Broderet billede",
+    "Scam check": "Svindeltjek",
+    "Slides that say the point": "Slides, der siger det vigtige",
+    "Photo as a knitted doll": "Foto som strikket dukke",
+    "Logos to choose from": "Logoer at vælge imellem",
+    "See all": "Vis alle"
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -998,7 +1130,16 @@
     "Job match": "Съвпадение",
     "Tracker": "Кандидатури",
     "Learning on": "Учене: вкл.",
-    "Learning off": "Учене: изкл."
+    "Learning off": "Учене: изкл.",
+    "Good afternoon": "Добър ден",
+    "Quote as a PDF": "Оферта в PDF",
+    "Embroidered picture": "Бродирана картина",
+    "Scam check": "Проверка за измама",
+    "Slides that say the point": "Слайдове, които казват същественото",
+    "Photo as a knitted doll": "Снимка като плетена кукла",
+    "Logos to choose from": "Лога по избор",
+    "See all": "Виж всички",
+    "KC agent": "KC агент"
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -1038,7 +1179,15 @@
     "Job match": "Poklapanje",
     "Tracker": "Prijave",
     "Learning on": "Učenje uključeno",
-    "Learning off": "Učenje isključeno"
+    "Learning off": "Učenje isključeno",
+    "Quote as a PDF": "Ponuda u PDF-u",
+    "Embroidered picture": "Vezena slika",
+    "Scam check": "Provera prevare",
+    "Slides that say the point": "Slajdovi koji kažu suštinu",
+    "Photo as a knitted doll": "Fotografija kao pletena lutka",
+    "Logos to choose from": "Logotipi na izbor",
+    "See all": "Vidi sve",
+    "What each one is good at": "U čemu je svaki model najbolji"
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -1083,7 +1232,15 @@
     "Job match": "Podudarnost",
     "Tracker": "Prijave",
     "Learning on": "Učenje uključeno",
-    "Learning off": "Učenje isključeno"
+    "Learning off": "Učenje isključeno",
+    "Quote as a PDF": "Ponuda u PDF-u",
+    "Embroidered picture": "Vezena slika",
+    "Scam check": "Provjera prijevare",
+    "Slides that say the point": "Slajdovi koji kažu bit",
+    "Photo as a knitted doll": "Fotografija kao pletena lutka",
+    "Logos to choose from": "Logotipi na izbor",
+    "See all": "Vidi sve",
+    "What each one is good at": "U čemu je svaki model dobar"
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -1130,7 +1287,15 @@
     "Job match": "Atbilstība",
     "Tracker": "Pieteikumi",
     "Learning on": "Mācīšanās ieslēgta",
-    "Learning off": "Mācīšanās izslēgta"
+    "Learning off": "Mācīšanās izslēgta",
+    "Quote as a PDF": "Piedāvājums PDF formātā",
+    "Embroidered picture": "Izšūts attēls",
+    "Scam check": "Krāpšanas pārbaude",
+    "Slides that say the point": "Slaidi, kas pasaka galveno",
+    "Photo as a knitted doll": "Foto kā adīta lelle",
+    "Logos to choose from": "Logotipi, no kuriem izvēlēties",
+    "Instagram carousel": "Instagram karuselis",
+    "KC saves your sign-in and settings on this device. No tracking, no ads.": "KC saglabā jūsu pieteikšanos un iestatījumus šajā ierīcē. Bez izsekošanas, bez reklāmām."
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -1167,7 +1332,14 @@
     "Job match": "Encaix",
     "Tracker": "Candidatures",
     "Learning on": "Aprenentatge activat",
-    "Learning off": "Aprenentatge desactivat"
+    "Learning off": "Aprenentatge desactivat",
+    "Quote as a PDF": "Pressupost en PDF",
+    "Embroidered picture": "Imatge brodada",
+    "Scam check": "Comprovació d'estafa",
+    "Slides that say the point": "Diapositives que van al gra",
+    "Photo as a knitted doll": "Foto com a nina de punt",
+    "Logos to choose from": "Logotips per triar",
+    "See all": "Mostra-ho tot"
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -1323,7 +1495,15 @@
     "Job match": "Pas by pos",
     "Tracker": "Aansoeke",
     "Learning on": "Leer aan",
-    "Learning off": "Leer af"
+    "Learning off": "Leer af",
+    "Quote as a PDF": "Kwotasie as PDF",
+    "Embroidered picture": "Geborduurde prent",
+    "Scam check": "Bedrogtoets",
+    "Slides that say the point": "Skyfies wat die kern sê",
+    "Photo as a knitted doll": "Foto as 'n gebreide pop",
+    "Logos to choose from": "Logo's om van te kies",
+    "See all": "Wys almal",
+    "Budget in Excel": "Begroting in Excel"
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -1354,7 +1534,14 @@
     "Job match": "नोकरीशी जुळणी",
     "Tracker": "अर्ज",
     "Learning on": "शिकणे चालू",
-    "Learning off": "शिकणे बंद"
+    "Learning off": "शिकणे बंद",
+    "Quote as a PDF": "PDF कोटेशन",
+    "Embroidered picture": "भरतकाम केलेले चित्र",
+    "Scam check": "फसवणूक तपासणी",
+    "Slides that say the point": "मुद्दा सांगणाऱ्या स्लाइड्स",
+    "Photo as a knitted doll": "फोटो विणलेल्या बाहुलीच्या रूपात",
+    "Logos to choose from": "निवडण्यासाठी लोगो",
+    "See all": "सर्व पहा"
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -1399,7 +1586,16 @@
     "Job match": "התאמה",
     "Tracker": "מועמדויות",
     "Learning on": "למידה פועלת",
-    "Learning off": "למידה כבויה"
+    "Learning off": "למידה כבויה",
+    "Quote as a PDF": "הצעת מחיר ב-PDF",
+    "Embroidered picture": "תמונה רקומה",
+    "Scam check": "בדיקת הונאה",
+    "Slides that say the point": "שקופיות שאומרות את העיקר",
+    "Photo as a knitted doll": "תמונה כבובה סרוגה",
+    "Logos to choose from": "לוגואים לבחירה",
+    "See all": "הצג הכול",
+    "Instagram carousel": "קרוסלה לאינסטגרם",
+    "KC agent": "סוכן KC"
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -1447,7 +1643,16 @@
     "Job match": "Ujemanje",
     "Tracker": "Prijave",
     "Learning on": "Učenje vklopljeno",
-    "Learning off": "Učenje izklopljeno"
+    "Learning off": "Učenje izklopljeno",
+    "Quote as a PDF": "Ponudba v PDF",
+    "Embroidered picture": "Vezena slika",
+    "Scam check": "Preverjanje prevare",
+    "Slides that say the point": "Prosojnice, ki povedo bistvo",
+    "Photo as a knitted doll": "Fotografija kot pletena lutka",
+    "Logos to choose from": "Logotipi na izbiro",
+    "Finished examples": "Dokončani primeri",
+    "Instagram carousel": "Instagram vrtiljak",
+    "What each one is good at": "V čem je dober vsak model"
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -1497,7 +1702,16 @@
     "Job match": "Sobivus",
     "Tracker": "Taotlused",
     "Learning on": "Õppimine sees",
-    "Learning off": "Õppimine väljas"
+    "Learning off": "Õppimine väljas",
+    "Quote as a PDF": "Pakkumine PDF-ina",
+    "Scam check": "Pettuse kontroll",
+    "Slides that say the point": "Slaidid, mis ütlevad peamise",
+    "Photo as a knitted doll": "Foto kootud nukuna",
+    "Logos to choose from": "Logod, mille vahel valida",
+    "Dark mode": "Tume režiim",
+    "You are chatting with AI. It can make mistakes, so check important answers.": "Te vestlete tehisintellektiga. See võib eksida, seega kontrollige olulisi vastuseid.",
+    "AI helpers that do a job for you, start to finish": "TI-abilised, kes teevad töö teie eest algusest lõpuni",
+    "Thinks longer. For hard questions.": "See mudel mõtleb kauem. Raskete küsimuste jaoks."
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -1546,7 +1760,17 @@
     "Job match": "ความเหมาะสม",
     "Tracker": "ใบสมัคร",
     "Learning on": "เรียนรู้: เปิด",
-    "Learning off": "เรียนรู้: ปิด"
+    "Learning off": "เรียนรู้: ปิด",
+    "Quote as a PDF": "ใบเสนอราคา PDF",
+    "Embroidered picture": "ภาพปัก",
+    "Scam check": "ตรวจการหลอกลวง",
+    "Slides that say the point": "สไลด์ที่ตรงประเด็น",
+    "Photo as a knitted doll": "รูปถ่ายเป็นตุ๊กตาไหมพรม",
+    "Logos to choose from": "โลโก้ให้เลือก",
+    "See all": "ดูทั้งหมด",
+    "Instagram carousel": "แคโรเซล Instagram",
+    "Budget in Excel": "งบประมาณใน Excel",
+    "KC agent": "เอเจนต์ KC"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -1578,7 +1802,17 @@
     "Job match": "Padanan kerja",
     "Tracker": "Permohonan",
     "Learning on": "Pembelajaran aktif",
-    "Learning off": "Pembelajaran tidak aktif"
+    "Learning off": "Pembelajaran tidak aktif",
+    "Good evening": "Selamat malam",
+    "Quote as a PDF": "Sebut harga PDF",
+    "Embroidered picture": "Gambar sulaman",
+    "Scam check": "Semakan penipuan",
+    "Slides that say the point": "Slaid yang menyampaikan isi utama",
+    "Photo as a knitted doll": "Foto sebagai anak patung kait",
+    "Logos to choose from": "Logo untuk dipilih",
+    "See all": "Lihat semua",
+    "KC agent": "Ejen KC",
+    "KC saves your sign-in and settings on this device. No tracking, no ads.": "KC menyimpan log masuk dan tetapan anda pada peranti ini. Tiada penjejakan, tiada iklan."
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -1616,7 +1850,15 @@
     "Job match": "Potrivire",
     "Tracker": "Candidaturi",
     "Learning on": "Învățare pornită",
-    "Learning off": "Învățare oprită"
+    "Learning off": "Învățare oprită",
+    "Quote as a PDF": "Ofertă în PDF",
+    "Embroidered picture": "Imagine brodată",
+    "Scam check": "Verificare înșelătorie",
+    "Slides that say the point": "Slide-uri care spun esențialul",
+    "Photo as a knitted doll": "Fotografie ca păpușă tricotată",
+    "Logos to choose from": "Logouri la alegere",
+    "See all": "Vezi tot",
+    "Dark mode": "Mod întunecat"
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -1652,7 +1894,13 @@
     "Job match": "Відповідність",
     "Tracker": "Заявки",
     "Learning on": "Навчання увімкнено",
-    "Learning off": "Навчання вимкнено"
+    "Learning off": "Навчання вимкнено",
+    "Quote as a PDF": "Комерційна пропозиція в PDF",
+    "Embroidered picture": "Вишита картинка",
+    "Scam check": "Перевірка на шахрайство",
+    "Slides that say the point": "Слайди, що кажуть головне",
+    "Photo as a knitted doll": "Фото як в'язана лялька",
+    "Logos to choose from": "Логотипи на вибір"
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -1693,7 +1941,7 @@
     "Save the receipt": "Uložit potvrzení",
     "Instructions that make KC better at one kind of work, such as contracts or adverts.": "Pokyny, díky kterým je KC lepší v jednom druhu práce, například ve smlouvách nebo reklamách.",
     "Write an Instagram carousel about: ": "Napiš carousel na Instagram o tématu: ",
-    "Logos to choose from": "Několik log na výběr",
+    "Logos to choose from": "Loga na výběr",
     "Ready · no key": "Připraveno · bez klíče",
     "you said no, so nothing was run.": "odpověděli jste ne, takže se nic nespustilo.",
     "There are no chats in this file": "V tomto souboru nejsou žádné chaty",
@@ -1704,7 +1952,15 @@
     "Job match": "Shoda",
     "Tracker": "Žádosti",
     "Learning on": "Učení zapnuto",
-    "Learning off": "Učení vypnuto"
+    "Learning off": "Učení vypnuto",
+    "Good afternoon": "Dobré odpoledne",
+    "Up late": "Ještě vzhůru?",
+    "Quote as a PDF": "Nabídka v PDF",
+    "Embroidered picture": "Vyšívaný obrázek",
+    "Scam check": "Kontrola podvodu",
+    "Slides that say the point": "Snímky, které řeknou to hlavní",
+    "Photo as a knitted doll": "Fotka jako pletená panenka",
+    "Thinks longer. For hard questions.": "Tento model přemýšlí déle. Je pro těžké otázky."
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -1756,7 +2012,14 @@
     "Tracker": "Žiadosti",
     "Learning on": "Učenie zapnuté",
     "Learning off": "Učenie vypnuté",
-    "Design": "Vzhľad"
+    "Design": "Vzhľad",
+    "Quote as a PDF": "Ponuka v PDF",
+    "Embroidered picture": "Vyšívaný obrázok",
+    "Scam check": "Kontrola podvodu",
+    "Slides that say the point": "Snímky, ktoré povedia podstatu",
+    "Photo as a knitted doll": "Fotka ako pletená bábika",
+    "Logos to choose from": "Logá na výber",
+    "What each one is good at": "V čom je ktorý model dobrý"
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -1803,7 +2066,13 @@
     "Tracker": "Hakemukset",
     "Learning on": "Oppiminen päällä",
     "Learning off": "Oppiminen pois",
-    "Design": "Ulkoasu"
+    "Design": "Ulkoasu",
+    "Quote as a PDF": "Tarjous PDF:nä",
+    "Embroidered picture": "Kirjottu kuva",
+    "Scam check": "Huijaustarkistus",
+    "Slides that say the point": "Diat, jotka kertovat olennaisen",
+    "Photo as a knitted doll": "Kuva neulottuna nukkena",
+    "Logos to choose from": "Logoja valittavaksi"
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -1839,7 +2108,13 @@
     "Job match": "Match",
     "Tracker": "Søknader",
     "Learning on": "Læring på",
-    "Learning off": "Læring av"
+    "Learning off": "Læring av",
+    "Quote as a PDF": "Tilbud som PDF",
+    "Embroidered picture": "Brodert bilde",
+    "Scam check": "Svindelsjekk",
+    "Slides that say the point": "Lysbilder som sier det viktigste",
+    "Photo as a knitted doll": "Bilde som strikket dukke",
+    "Logos to choose from": "Logoer å velge mellom"
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -1890,7 +2165,15 @@
     "Job match": "Atitikimas",
     "Tracker": "Paraiškos",
     "Learning on": "Mokymasis įjungtas",
-    "Learning off": "Mokymasis išjungtas"
+    "Learning off": "Mokymasis išjungtas",
+    "Up late": "Dar nemiegate?",
+    "Quote as a PDF": "Pasiūlymas PDF formatu",
+    "Embroidered picture": "Siuvinėtas paveikslėlis",
+    "Scam check": "Sukčiavimo patikra",
+    "Slides that say the point": "Skaidrės, kurios pasako esmę",
+    "Photo as a knitted doll": "Nuotrauka kaip megzta lėlė",
+    "Logos to choose from": "Logotipai pasirinkti",
+    "Instagram carousel": "Instagram karuselė"
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -1924,7 +2207,16 @@
     "Job match": "வேலைப் பொருத்தம்",
     "Tracker": "விண்ணப்பங்கள்",
     "Learning on": "கற்றல்: ஆன்",
-    "Learning off": "கற்றல்: ஆஃப்"
+    "Learning off": "கற்றல்: ஆஃப்",
+    "Good afternoon": "மதிய வணக்கம்",
+    "Quote as a PDF": "PDF விலைப்புள்ளி",
+    "Embroidered picture": "பூத்தையல் படம்",
+    "Scam check": "மோசடி சோதனை",
+    "Slides that say the point": "மையக் கருத்தைச் சொல்லும் ஸ்லைடுகள்",
+    "Photo as a knitted doll": "புகைப்படம் பின்னல் பொம்மையாக",
+    "Logos to choose from": "தேர்வு செய்ய லோகோக்கள்",
+    "See all": "அனைத்தையும் காண்க",
+    "Dark mode": "இருண்ட பயன்முறை"
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -1967,7 +2259,18 @@
     "Job match": "ಕೆಲಸಕ್ಕೆ ಹೊಂದಿಕೆ",
     "Tracker": "ಅರ್ಜಿಗಳು",
     "Learning on": "ಕಲಿಕೆ ಆನ್",
-    "Learning off": "ಕಲಿಕೆ ಆಫ್"
+    "Learning off": "ಕಲಿಕೆ ಆಫ್",
+    "Good afternoon": "ಶುಭ ಮಧ್ಯಾಹ್ನ",
+    "Good evening": "ಶುಭ ಸಂಜೆ",
+    "Quote as a PDF": "PDF ಕೊಟೇಶನ್",
+    "Embroidered picture": "ಕಸೂತಿ ಚಿತ್ರ",
+    "Slides that say the point": "ಮುಖ್ಯ ವಿಷಯ ಹೇಳುವ ಸ್ಲೈಡ್‌ಗಳು",
+    "Photo as a knitted doll": "ಫೋಟೋ ಹೆಣೆದ ಗೊಂಬೆಯಾಗಿ",
+    "Logos to choose from": "ಆಯ್ಕೆಗೆ ಲೋಗೋಗಳು",
+    "Finished examples": "ಪೂರ್ಣಗೊಂಡ ಉದಾಹರಣೆಗಳು",
+    "See all": "ಎಲ್ಲವನ್ನೂ ನೋಡಿ",
+    "You are chatting with AI. It can make mistakes, so check important answers.": "ನೀವು AI ಜೊತೆ ಮಾತನಾಡುತ್ತಿದ್ದೀರಿ. ಅದು ತಪ್ಪು ಮಾಡಬಹುದು, ಆದ್ದರಿಂದ ಮುಖ್ಯ ಉತ್ತರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
+    "AI helpers that do a job for you, start to finish": "ನಿಮ್ಮ ಕೆಲಸವನ್ನು ಆರಂಭದಿಂದ ಕೊನೆಯವರೆಗೆ ಮಾಡುವ AI ಸಹಾಯಕರು"
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -2009,7 +2312,14 @@
     "Job match": "जागिर मिलान",
     "Tracker": "आवेदनहरू",
     "Learning on": "सिकाइ चालु",
-    "Learning off": "सिकाइ बन्द"
+    "Learning off": "सिकाइ बन्द",
+    "Quote as a PDF": "PDF कोटेशन",
+    "Embroidered picture": "कढाइ गरिएको चित्र",
+    "Scam check": "ठगी जाँच",
+    "Slides that say the point": "मुख्य कुरा भन्ने स्लाइडहरू",
+    "Photo as a knitted doll": "बुनेको पुतलीको रूपमा फोटो",
+    "Logos to choose from": "छान्नका लागि लोगोहरू",
+    "See all": "सबै हेर्नुहोस्"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -2948,7 +3258,7 @@
     " at ": ", ",
     "Confirm withdrawal": "Konfirmo tërheqjen nga blerja",
     "Withdrawal from": "Tërheqje nga",
-    "Embroidered picture": "Pamje e qëndisur",
+    "Embroidered picture": "Imazh i qëndisur",
     "Turn on Face ID": "Aktivizo Face ID",
     "Yes, sign out everywhere else": "Po, dil nga llogaria në të gjitha pajisjet e tjera",
     "Hide": "Fshih",
@@ -2957,7 +3267,14 @@
     "Job match": "Përputhja",
     "Tracker": "Aplikimet",
     "Learning on": "Mësimi aktiv",
-    "Learning off": "Mësimi joaktiv"
+    "Learning off": "Mësimi joaktiv",
+    "Good evening": "Mirëmbrëma",
+    "Quote as a PDF": "Ofertë në PDF",
+    "Scam check": "Kontroll mashtrimi",
+    "Slides that say the point": "Slajde që thonë thelbin",
+    "Photo as a knitted doll": "Foto si kukull e thurur",
+    "Logos to choose from": "Logo për të zgjedhur",
+    "See all": "Shiko të gjitha"
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -3006,7 +3323,17 @@
     "Job match": "Совпаѓање",
     "Tracker": "Пријави",
     "Learning on": "Учење вклучено",
-    "Learning off": "Учење исклучено"
+    "Learning off": "Учење исклучено",
+    "Good afternoon": "Добар ден",
+    "Quote as a PDF": "Понуда во PDF",
+    "Embroidered picture": "Извезена слика",
+    "Scam check": "Проверка за измама",
+    "Slides that say the point": "Слајдови што ја кажуваат суштината",
+    "Photo as a knitted doll": "Фотографија како плетена кукла",
+    "Logos to choose from": "Логоа по избор",
+    "See all": "Види ги сите",
+    "KC agent": "KC агент",
+    "Create account": "Креирај сметка"
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -3065,7 +3392,16 @@
     "Job match": "Podudarnost",
     "Tracker": "Prijave",
     "Learning on": "Učenje uključeno",
-    "Learning off": "Učenje isključeno"
+    "Learning off": "Učenje isključeno",
+    "Up late": "Još budni?",
+    "Quote as a PDF": "Ponuda u PDF-u",
+    "Embroidered picture": "Vezena slika",
+    "Scam check": "Provjera prevare",
+    "Slides that say the point": "Slajdovi koji kažu suštinu",
+    "Photo as a knitted doll": "Fotografija kao pletena lutka",
+    "Logos to choose from": "Logotipi na izbor",
+    "See all": "Vidi sve",
+    "What each one is good at": "U čemu je svaki model najbolji"
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -3128,7 +3464,13 @@
     "Job match": "Адпаведнасць",
     "Tracker": "Заяўкі",
     "Learning on": "Навучанне ўкл.",
-    "Learning off": "Навучанне выкл."
+    "Learning off": "Навучанне выкл.",
+    "Quote as a PDF": "Прапанова ў PDF",
+    "Embroidered picture": "Вышыты малюнак",
+    "Scam check": "Праверка на махлярства",
+    "Slides that say the point": "Слайды, якія кажуць галоўнае",
+    "Photo as a knitted doll": "Фота як вязаная лялька",
+    "Logos to choose from": "Лагатыпы на выбар"
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -3200,6 +3542,14 @@
     "Tracker": "Candidaturas",
     "Learning on": "Aprendizaxe activada",
     "Learning off": "Aprendizaxe desactivada",
-    "Design": "Deseño"
+    "Design": "Deseño",
+    "Up late": "Aínda sen durmir?",
+    "Quote as a PDF": "Orzamento en PDF",
+    "Embroidered picture": "Imaxe bordada",
+    "Scam check": "Comprobación de estafa",
+    "Slides that say the point": "Diapositivas que van ao gran",
+    "Photo as a knitted doll": "Foto como boneca de punto",
+    "Logos to choose from": "Logotipos para escoller",
+    "See all": "Ver todos"
   }
 }
