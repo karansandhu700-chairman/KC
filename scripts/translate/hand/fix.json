@@ -219,7 +219,8 @@
     "{1} of {2} free messages left today.": "오늘 무료 메시지 {2}개 중 {1}개가 남았습니다.",
     "Pay {1} with Revolut": "Revolut로 {1} 결제",
     "New code in {1}": "{1} 후 새 코드 요청 가능",
-    "Import chats": "채팅 가져오기"
+    "Import chats": "채팅 가져오기",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC가 열려 있으면 KC 에이전트가 {1}에 스스로 계속합니다."
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -380,7 +381,10 @@
     "This has expired. Go back to KC and ask for a new code.": "این کد منقضی شده است. به KC برگردید و کد جدید بخواهید.",
     "KC could not draw that photo. Try again in a moment.": "KC نتوانست آن عکس را بسازد. کمی بعد دوباره امتحان کنید.",
     "Type or speak in any language. KC answers in yours.": "به هر زبانی بنویسید یا صحبت کنید. KC به زبان شما پاسخ می‌دهد.",
-    "Give KC agent a goal. It makes a plan, does the work, checks it and learns from it.": "به عامل KC یک هدف بدهید. برنامه می‌ریزد، کار را انجام می‌دهد، آن را بررسی می‌کند و از آن یاد می‌گیرد."
+    "Give KC agent a goal. It makes a plan, does the work, checks it and learns from it.": "به عامل KC یک هدف بدهید. برنامه می‌ریزد، کار را انجام می‌دهد، آن را بررسی می‌کند و از آن یاد می‌گیرد.",
+    "New code in {1}": "کد جدید تا {1} دیگر",
+    "KC agent carries on by itself at {1}, while KC is open.": "عامل KC ساعت {1} خودش ادامه می‌دهد، اگر KC باز باشد.",
+    "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "بیشتر هوش مصنوعی رایگان امروز مصرف شده است، پس سهم هر کس کمتر می‌شود. ساعت {1} دوباره بیشتر می‌شود. اعضای Pro ادامه می‌دهند و کلید رایگان خودتان هم کار می‌کند."
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -534,7 +538,8 @@
     "You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.": "Bạn đã dùng hết AI của KC cho hôm nay. Văn bản dài và câu trả lời dài dùng nhiều hơn văn bản ngắn. Bạn có thể dùng lại sau nửa đêm giờ UTC.",
     "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "Phần lớn AI miễn phí của hôm nay đã được dùng, nên mỗi người nhận được ít hơn. Sẽ có thêm lúc {1}. Gói Pro không bị giới hạn này, và khóa miễn phí của riêng bạn cũng vậy.",
     "New code in {1}": "Có thể xin mã mới sau {1}",
-    "GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.": "GitHub không chia sẻ email nào bạn đã xác nhận ở đó. Hãy xác nhận một email tại GitHub, hoặc dùng email và mật khẩu ở đây."
+    "GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.": "GitHub không chia sẻ email nào bạn đã xác nhận ở đó. Hãy xác nhận một email tại GitHub, hoặc dùng email và mật khẩu ở đây.",
+    "We sent a code to {1}.": "Chúng tôi đã gửi mã đến {1}."
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -1133,7 +1138,9 @@
     "Summarise this in 3 bullet points": "Ibuod ito sa 3 puntos",
     "Your agents": "Mga agent mo",
     "Tasks run while KC is open, or the next time you open it.": "Tumatakbo ang mga gawain habang bukas ang KC, o sa susunod na buksan mo ito.",
-    "A full report takes a few minutes. Keep KC open while it works.": "Ilang minuto ang buong ulat. Panatilihing bukas ang KC habang gumagana ito."
+    "A full report takes a few minutes. Keep KC open while it works.": "Ilang minuto ang buong ulat. Panatilihing bukas ang KC habang gumagana ito.",
+    "New code in {1}": "Bagong code pagkalipas ng {1}",
+    "KC agent carries on by itself at {1}, while KC is open.": "Kusang magpapatuloy ang KC agent sa oras na {1}, kung bukas ang KC."
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -1426,7 +1433,10 @@
     "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "ലിങ്ക് പഴയതായിരിക്കാം, അല്ലെങ്കിൽ ഒരു അക്ഷരം തെറ്റായിരിക്കാം. നിങ്ങളുടെ ചാറ്റുകൾ സുരക്ഷിതമാണ്: അവ ആപ്പിലാണ്, ഈ ലിങ്കിലല്ല.",
     "Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.": "Pro പ്ലാനിൽ KC പണം നൽകുന്ന ഒരു മികച്ച AI മോഡൽ ഉൾപ്പെടുന്നു, ദിവസം {1} ഉത്തരങ്ങൾ വരെ. അതിനുശേഷം സൗജന്യ മോഡലുകൾ ഉത്തരം നൽകുന്നത് തുടരും.",
     "Today's KC 1 Max answers are used. KC 1 answers now.": "ഇന്നത്തെ KC 1 Max ഉത്തരങ്ങൾ കഴിഞ്ഞു. ഇപ്പോൾ KC 1 ഉത്തരം നൽകുന്നു.",
-    "KC 1 Mini (on this phone)": "KC 1 Mini (ഈ ഫോണിൽ)"
+    "KC 1 Mini (on this phone)": "KC 1 Mini (ഈ ഫോണിൽ)",
+    "New code in {1}": "പുതിയ കോഡ് {1} കഴിഞ്ഞ്",
+    "We sent a code to {1}.": "ഞങ്ങൾ {1} എന്നതിലേക്ക് ഒരു കോഡ് അയച്ചു.",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC തുറന്നിട്ടുണ്ടെങ്കിൽ, KC ഏജന്റ് {1}-ന് സ്വയം തുടരും."
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -1566,7 +1576,9 @@
     "Updated at": "અપડેટ થયું",
     "Deleted": "કાઢી નાખ્યું",
     "6-digit code": "6 અંકનો કોડ",
-    "Free key from Google AI Studio. Lets KC read photos and documents.": "Google AI Studio ની મફત કી. તેનાથી KC ફોટા અને દસ્તાવેજો વાંચી શકે છે."
+    "Free key from Google AI Studio. Lets KC read photos and documents.": "Google AI Studio ની મફત કી. તેનાથી KC ફોટા અને દસ્તાવેજો વાંચી શકે છે.",
+    "New code in {1}": "નવો કોડ {1} પછી",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC એજન્ટ {1} વાગ્યે જાતે આગળ વધશે, જો KC ખુલ્લું હોય."
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -1703,7 +1715,9 @@
     "Wrong code. 1 try left.": "Codice errato. Resta 1 tentativo.",
     "The 14 days for this payment are over. KC still reads your message and answers by email.": "I 14 giorni per questo pagamento sono passati. KC legge comunque il tuo messaggio e risponde via email.",
     "Missing": "Mancante",
-    "App lock is off": "Blocco dell'app disattivato"
+    "App lock is off": "Blocco dell'app disattivato",
+    "New code in {1}": "Nuovo codice tra {1}",
+    "KC agent carries on by itself at {1}, while KC is open.": "L'agente KC riprende da solo alle {1}, se KC è aperto."
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -1873,7 +1887,10 @@
     "You had not opened KC for two weeks, so this job took a rest. It runs again from now on.": "Zadanie było wstrzymane, bo przez dwa tygodnie nie otwierano KC. Od teraz znów działa.",
     "paid on {1}": "zapłacono {1}",
     "Signed out there.": "Wylogowano na tamtym urządzeniu.",
-    "Signed out everywhere else.": "Wylogowano na wszystkich innych urządzeniach."
+    "Signed out everywhere else.": "Wylogowano na wszystkich innych urządzeniach.",
+    "New code in {1}": "Nowy kod za {1}",
+    "We sent a code to {1}.": "Wysłaliśmy kod na {1}.",
+    "KC agent carries on by itself at {1}, while KC is open.": "Agent KC sam będzie kontynuować o {1}, jeśli KC będzie otwarte."
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -1992,7 +2009,9 @@
     "Knitted doll": "Gebreide pop",
     "Also when KC is closed": "Ook als de app KC gesloten is",
     "No KC limit": "Geen KC-limiet",
-    "Wrong code. 1 try left.": "Verkeerde code. Nog 1 poging."
+    "Wrong code. 1 try left.": "Verkeerde code. Nog 1 poging.",
+    "New code in {1}": "Nieuwe code over {1}",
+    "KC agent carries on by itself at {1}, while KC is open.": "De KC-agent gaat vanzelf verder om {1}, als KC dan open is."
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -2147,7 +2166,9 @@
     "Everyone's free photo pictures are used up for today. They come back at midnight UTC.": "ఈ రోజు అందరి ఉచిత ఫోటో చిత్రాలు అయిపోయాయి. UTC అర్ధరాత్రికి మళ్లీ వస్తాయి.",
     "Copy key": "కీని కాపీ చేయండి",
     "Everything in Pro is on. After the trial KC stays free, with daily limits.": "Pro లోని అన్నీ ఆన్‌లో ఉన్నాయి. ట్రయల్ తర్వాత కూడా KC రోజువారీ పరిమితులతో ఉచితంగానే ఉంటుంది.",
-    "Today's KC 1 Max answers are used. KC 1 answers now.": "ఈరోజు KC 1 Max సమాధానాలు అయిపోయాయి. ఇప్పుడు KC 1 సమాధానం ఇస్తుంది."
+    "Today's KC 1 Max answers are used. KC 1 answers now.": "ఈరోజు KC 1 Max సమాధానాలు అయిపోయాయి. ఇప్పుడు KC 1 సమాధానం ఇస్తుంది.",
+    "New code in {1}": "కొత్త కోడ్ {1} తర్వాత",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC తెరిచి ఉంటే, KC ఏజెంట్ {1}కి తనంతట తానే కొనసాగుతుంది."
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -2486,7 +2507,9 @@
     "The price has changed. Look at it again before you pay.": "Az ár megváltozott. Nézze meg újra, mielőtt fizet.",
     "Your API keys stay on this device and go straight to the provider you chose.": "Az API-kulcsai ezen az eszközön maradnak, és közvetlenül a választott szolgáltatóhoz jutnak.",
     "You've used today's {1} free messages. They start again tomorrow.": "A mai {1} ingyenes üzenetet felhasználta. Holnap újakat kap.",
-    "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Az üzenetei, a hangja és a képei a KC szerverére és azokhoz az AI-szolgáltatásokhoz kerülnek, amelyekhez saját kulcsot adott meg, más ingyenes szolgáltatáshoz soha. A KC csak akkor keres a weben, ha a Keresés gombra koppint. Ha a KC foglalt, várnia kell."
+    "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Az üzenetei, a hangja és a képei a KC szerverére és azokhoz az AI-szolgáltatásokhoz kerülnek, amelyekhez saját kulcsot adott meg, más ingyenes szolgáltatáshoz soha. A KC csak akkor keres a weben, ha a Keresés gombra koppint. Ha a KC foglalt, várnia kell.",
+    "KC agent carries on by itself at {1}, while KC is open.": "A KC ügynök magától folytatja ekkor: {1}, ha a KC nyitva van.",
+    "This job was stopped three times before it was finished. It tries again at the next time. A shorter goal can help.": "Ez a feladat háromszor megszakadt, mielőtt elkészült volna. A következő időpontban újra megpróbálja. Egy rövidebb cél segíthet."
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -2784,7 +2807,9 @@
     "No readable text in ": "Ingen läsbar text i ",
     "Page preview": "Förhandsvisning av sidan",
     "No KC limit": "Ingen KC-gräns",
-    "Wrong code. 1 try left.": "Fel kod. 1 försök kvar."
+    "Wrong code. 1 try left.": "Fel kod. 1 försök kvar.",
+    "New code in {1}": "Ny kod om {1}",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC-agenten fortsätter av sig själv kl. {1}, om KC är öppet."
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -2892,7 +2917,9 @@
     "Code preview": "Forhåndsvisning af kode",
     "No KC limit": "Ingen KC-grænse",
     "Wrong code. 1 try left.": "Forkert kode. 1 forsøg tilbage.",
-    "Summarise this in 3 bullet points": "Opsummér dette i 3 punkter"
+    "Summarise this in 3 bullet points": "Opsummér dette i 3 punkter",
+    "New code in {1}": "Ny kode om {1}",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC-agenten fortsætter af sig selv kl. {1}, hvis KC er åben."
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -3021,7 +3048,10 @@
     "Wrong code. 1 try left.": "Грешен код. Остава 1 опит.",
     "KC agent carries on by itself at {1}, while KC is open.": "Агентът на KC продължава сам в {1}, ако тогава KC е отворен.",
     "How it was done": "Как е направено",
-    "You've made today's {1} free images. They start again tomorrow.": "Вашите {1} безплатни изображения за днес са използвани. Утре можете да направите нови."
+    "You've made today's {1} free images. They start again tomorrow.": "Вашите {1} безплатни изображения за днес са използвани. Утре можете да направите нови.",
+    "New code in {1}": "Нов код след {1}",
+    "We sent a code to {1}.": "Изпратихме код на {1}.",
+    "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "Повечето от днешния безплатен ИИ е изразходван, затова всеки получава по-малко. Още в {1}. Pro няма това ограничение, а вашият безплатен ключ продължава да работи."
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -3200,7 +3230,10 @@
     "At least 6 characters. Only you can open KC on this device with it.": "Najmanje 6 znakova. Samo vi možete njome otvoriti KC na ovom uređaju.",
     "KC can't read that photo. Try another one.": "KC ne može da pročita tu fotografiju. Pokušajte sa drugom.",
     "Your email is not confirmed yet. Confirm it, so you can always get back in.": "Vaša e-adresa još nije potvrđena. Potvrdite je da biste uvek mogli ponovo da se prijavite.",
-    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Link je možda zastareo ili je jedno slovo pogrešno. Vaši razgovori su bezbedni: nalaze se u aplikaciji, a ne u ovom linku."
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Link je možda zastareo ili je jedno slovo pogrešno. Vaši razgovori su bezbedni: nalaze se u aplikaciji, a ne u ovom linku.",
+    "New code in {1}": "Novi kod za {1}",
+    "We sent a code to {1}.": "Poslali smo kod na {1}.",
+    "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "Većina današnje besplatne veštačke inteligencije je potrošena, pa svako dobija manje. Više u {1}. Pro nema to ograničenje, a radi i vaš besplatni ključ."
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -3361,7 +3394,10 @@
     "New code in {1}": "Novi kod za {1}",
     "Your email is not confirmed yet. Confirm it, so you can always get back in.": "Vaša e-pošta još nije potvrđena. Potvrdite je kako biste se uvijek mogli vratiti.",
     "KC agent": "KC agent",
-    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Poveznica je možda zastarjela ili je jedno slovo pogrešno. Vaši razgovori su sigurni: nalaze se u aplikaciji, a ne u ovoj poveznici."
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Poveznica je možda zastarjela ili je jedno slovo pogrešno. Vaši razgovori su sigurni: nalaze se u aplikaciji, a ne u ovoj poveznici.",
+    "We sent a code to {1}.": "Poslali smo kod na {1}.",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC agent nastavlja sam u {1}, ako je KC tada otvoren.",
+    "At least 6 characters. Only you can open KC on this device with it.": "Najmanje 6 znakova. Samo vi njome možete otvoriti KC na ovom uređaju."
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -3584,7 +3620,8 @@
     "Press Start in Telegram.": "Telegram nospiediet Start.",
     "Check your email": "Pārbaudiet savu e-pastu",
     "Check your phone": "Pārbaudiet savu telefonu",
-    "No 6-digit code copied yet.": "6 ciparu kods vēl nav nokopēts."
+    "No 6-digit code copied yet.": "6 ciparu kods vēl nav nokopēts.",
+    "New code in {1}": "Jauns kods pēc {1}"
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -3742,7 +3779,8 @@
     "Keep it": "No, conserva-ho",
     "Press Start in Telegram.": "Premeu Start a Telegram.",
     "Check your email": "Mireu el vostre correu",
-    "Check your phone": "Mireu el vostre telèfon"
+    "Check your phone": "Mireu el vostre telèfon",
+    "New code in {1}": "Codi nou en {1}"
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -3995,7 +4033,8 @@
     "Code preview": "Kodevoorskou",
     "No KC limit": "Geen KC-limiet nie",
     "Wrong code. 1 try left.": "Verkeerde kode. Nog 1 poging oor.",
-    "KC agent carries on by itself at {1}, while KC is open.": "Die KC-agent gaan self voort om {1}, as KC dan oop is."
+    "KC agent carries on by itself at {1}, while KC is open.": "Die KC-agent gaan self voort om {1}, as KC dan oop is.",
+    "New code in {1}": "Nuwe kode oor {1}"
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -4258,7 +4297,7 @@
     "Press Start in Telegram.": "Telegram मध्ये Start दाबा.",
     "Check your email": "तुमचा ईमेल तपासा",
     "Check your phone": "तुमचा फोन तपासा",
-    "New code in {1}": "नवीन कोड {1} मध्ये",
+    "New code in {1}": "नवीन कोड {1} नंतर",
     "Build me a prospect list with personalised DMs for each": "माझ्यासाठी संभाव्य ग्राहकांची यादी आणि प्रत्येकासाठी वैयक्तिक संदेश तयार करा",
     "Suggest 10 content ideas for a fitness business": "फिटनेस व्यवसायासाठी 10 कंटेंट कल्पना सुचवा",
     "KC can't find a microphone on this device.": "KC ला या डिव्हाइसवर मायक्रोफोन सापडत नाही.",
@@ -4317,7 +4356,8 @@
     "{1} sends the receipt to your email.": "{1} तुमच्या ईमेलवर पावती पाठवते.",
     "Three sizes: Light, Coder and Max. Max may be too big for some iPhones.": "तीन आकार: Light, Coder आणि Max. काही iPhone साठी Max खूप मोठे असू शकते.",
     "You're offline. Voice needs the internet.": "तुम्ही ऑफलाइन आहात. आवाजासाठी इंटरनेट लागते.",
-    "No page yet. Ask Code to build one.": "अजून पेज नाही. कोडला एक बनवायला सांगा."
+    "No page yet. Ask Code to build one.": "अजून पेज नाही. कोडला एक बनवायला सांगा.",
+    "We sent a code to {1}.": "आम्ही {1} वर कोड पाठवला आहे."
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -4501,7 +4541,9 @@
     "A form needs a place to send the answers. Send me your WhatsApp number or email and I'll add the form right away.": "טופס צריך לאן לשלוח את התשובות. שלחו לי מספר WhatsApp או אימייל ואוסיף את הטופס מיד.",
     "Build a 12-month revenue projection in Excel": "בנו תחזית הכנסות ל-12 חודשים ב-Excel",
     "I run a bakery. Keep answers short and prices in euros.": "יש לי מאפייה. תשובות קצרות ומחירים באירו.",
-    "Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.": "תוכנית Pro כוללת מודל מוביל על חשבון KC, עד {1} תשובות ביום. לאחר מכן המודלים החינמיים ממשיכים לענות."
+    "Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.": "תוכנית Pro כוללת מודל מוביל על חשבון KC, עד {1} תשובות ביום. לאחר מכן המודלים החינמיים ממשיכים לענות.",
+    "New code in {1}": "קוד חדש בעוד {1}",
+    "We sent a code to {1}.": "שלחנו קוד אל {1}."
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -4717,7 +4759,9 @@
     "Type a question after /research, e.g. /research how small bakeries win customers": "Za /research vpišite vprašanje, npr. /research kako majhne pekarne pridobijo stranke",
     "Ask KC something. Your questions, files and images are counted here.": "Vprašajte KC kaj. Tukaj se štejejo vaša vprašanja, datoteke in slike.",
     "Make your own AI agent": "Ustvarite svojega agenta AI",
-    "That was cancelled, or KC isn't linked to this phone's lock yet. Sign in once another way, then add it in the menu, Account.": "To je bilo preklicano ali pa KC še ni povezan z zaklepom tega telefona. Enkrat se prijavite drugače, nato to dodajte v meniju, Račun."
+    "That was cancelled, or KC isn't linked to this phone's lock yet. Sign in once another way, then add it in the menu, Account.": "To je bilo preklicano ali pa KC še ni povezan z zaklepom tega telefona. Enkrat se prijavite drugače, nato to dodajte v meniju, Račun.",
+    "New code in {1}": "Nova koda čez {1}",
+    "We sent a code to {1}.": "Poslali smo kodo na {1}."
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -4892,7 +4936,9 @@
     "This has expired. Go back to KC and ask for a new code.": "See kood on aegunud. Minge tagasi KC-sse ja küsige uus kood.",
     "KC couldn't reach a model to write the site just now. Send the request again in a minute.": "KC ei saanud praegu ühendust mudeliga, mis veebilehe kirjutab. Saatke päring minuti pärast uuesti.",
     "Searching the list sends nothing anywhere, and nothing is run on your device.": "Loendist otsimine ei saada midagi kuhugi ja teie seadmes ei käivitata midagi.",
-    "{1} is still checking your payment. Pro turns on by itself when it is done.": "{1} kontrollib teie makset veel. Pro lülitub sisse ise, kui kontroll on lõppenud."
+    "{1} is still checking your payment. Pro turns on by itself when it is done.": "{1} kontrollib teie makset veel. Pro lülitub sisse ise, kui kontroll on lõppenud.",
+    "New code in {1}": "Uus kood {1} pärast",
+    "We sent a code to {1}.": "Saatsime koodi: {1}."
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -5103,7 +5149,9 @@
     "Turn off": "ปิด",
     "Turn on in chat": "เปิดในแชท",
     "Couldn't reach it. The server may not allow apps in a browser (CORS); turn on 'Use my relay'.": "เชื่อมต่อไม่ได้ เซิร์ฟเวอร์อาจไม่อนุญาตแอปในเบราว์เซอร์ (CORS) ลองเปิด \"ใช้เซิร์ฟเวอร์ตัวกลางของฉัน\"",
-    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "ลิงก์นี้อาจเก่าแล้ว หรืออาจมีตัวอักษรผิดหนึ่งตัว แชทของคุณปลอดภัย เพราะเก็บไว้ในแอป ไม่ได้อยู่ในลิงก์นี้"
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "ลิงก์นี้อาจเก่าแล้ว หรืออาจมีตัวอักษรผิดหนึ่งตัว แชทของคุณปลอดภัย เพราะเก็บไว้ในแอป ไม่ได้อยู่ในลิงก์นี้",
+    "New code in {1}": "ขอรหัสใหม่ได้ในอีก {1}",
+    "Too many tries. Wait {1}s.": "ลองหลายครั้งเกินไป รอ {1} วินาที"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -5263,7 +5311,8 @@
     "Check your email": "Semak e-mel anda",
     "Check your phone": "Semak telefon anda",
     "Make a PDF quote for: ": "Buat sebut harga PDF untuk: ",
-    "Now make your own": "Sekarang buat yang anda sendiri"
+    "Now make your own": "Sekarang buat yang anda sendiri",
+    "New code in {1}": "Kod baharu dalam {1}"
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -5391,7 +5440,8 @@
     "Pay {1} on the Revolut page. Type the amount yourself.": "Plătiți {1} pe pagina Revolut. Suma o scrieți chiar dumneavoastră.",
     "No KC limit": "Fără limită KC",
     "Wrong code. 1 try left.": "Cod greșit. A mai rămas 1 încercare.",
-    "You've used today's {1} free messages. Pro has 300 a day.": "Ați folosit cele {1} mesaje gratuite de astăzi. Planul Pro are 300 pe zi."
+    "You've used today's {1} free messages. Pro has 300 a day.": "Ați folosit cele {1} mesaje gratuite de astăzi. Planul Pro are 300 pe zi.",
+    "New code in {1}": "Cod nou în {1}"
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -5534,7 +5584,9 @@
     "Wrong code. 1 try left.": "Неправильний код. Залишилася 1 спроба.",
     "You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.": "Ви використали ШІ KC на сьогодні. Довгі тексти й довгі відповіді витрачають більше, ніж короткі. Він знову буде доступний опівночі за UTC.",
     "The 14 days for this payment are over. KC still reads your message and answers by email.": "14 днів для цього платежу минули. KC усе одно прочитає ваше повідомлення й відповість електронною поштою.",
-    "The 14 days for this payment ended on {1}.": "14 днів для цього платежу закінчилися {1}."
+    "The 14 days for this payment ended on {1}.": "14 днів для цього платежу закінчилися {1}.",
+    "New code in {1}": "Новий код через {1}",
+    "We sent a code to {1}.": "Ми надіслали код на {1}."
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -5710,7 +5762,11 @@
     "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "Většina dnešní bezplatné AI je vyčerpána, takže každý dostane menší díl. Další bude v {1}. Plán Pro toto omezení nemá a váš vlastní bezplatný klíč funguje dál.",
     "Type the 6-digit code from your authenticator app.": "Napište 6místný kód z ověřovací aplikace.",
     "No 6-digit code copied yet.": "Zatím není zkopírovaný žádný 6místný kód.",
-    "Too many wrong codes. Ask for a new one.": "Příliš mnoho nesprávných kódů. Požádejte o nový."
+    "Too many wrong codes. Ask for a new one.": "Příliš mnoho nesprávných kódů. Požádejte o nový.",
+    "New code in {1}": "Nový kód za {1}",
+    "We sent a code to {1}.": "Poslali jsme kód na {1}.",
+    "KC agent carries on by itself at {1}, while KC is open.": "Agent KC bude v {1} sám pokračovat, pokud bude KC otevřené.",
+    "At least 6 characters. Only you can open KC on this device with it.": "Alespoň 6 znaků. Jen vy s ním můžete otevřít KC na tomto zařízení."
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -5888,7 +5944,9 @@
     "Your page had no styling yet, so I gave it KC's starter style. Ask for any look you want, for example \"dark and gold\" or \"bright and playful\".": "Vaša stránka ešte nemala žiadny štýl, preto som jej dal úvodný štýl KC. Povedzte, aký vzhľad chcete, napríklad „tmavý a zlatý“ alebo „jasný a hravý“.",
     "The 14 days for this payment are over. KC still reads your message and answers by email.": "14 dní pre túto platbu uplynulo. KC si vašu správu aj tak prečíta a odpovie e-mailom.",
     "{1} is still checking your payment. Pro turns on by itself when it is done.": "{1} ešte kontroluje vašu platbu. Pro sa po dokončení zapne samo.",
-    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Odkaz môže byť starý alebo je v ňom jedno písmeno nesprávne. Vaše chaty sú v bezpečí: sú uložené v aplikácii, nie v tomto odkaze."
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Odkaz môže byť starý alebo je v ňom jedno písmeno nesprávne. Vaše chaty sú v bezpečí: sú uložené v aplikácii, nie v tomto odkaze.",
+    "New code in {1}": "Nový kód o {1}",
+    "We sent a code to {1}.": "Poslali sme kód na {1}."
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -6070,7 +6128,9 @@
     "Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.": "Pro sisältää KC:n maksaman huippumallin, enintään {1} vastausta päivässä. Sen jälkeen ilmaiset mallit jatkavat vastaamista.",
     "You've used today's {1} free messages. Pro has 300 a day.": "Päivän {1} ilmaista viestiä on käytetty. Pro-tilauksessa on 300 viestiä päivässä.",
     "You've used today's {1} free messages. They start again tomorrow.": "Päivän {1} ilmaista viestiä on käytetty. Huomenna saat uudet.",
-    "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Viestisi, äänesi ja kuvasi menevät KC:n palvelimelle ja tekoälypalveluihin, joihin olet lisännyt oman avaimesi, eivät koskaan muihin ilmaisiin palveluihin. KC hakee verkosta vain, kun painat Hae. Kun KC on ruuhkainen, joudut odottamaan."
+    "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Viestisi, äänesi ja kuvasi menevät KC:n palvelimelle ja tekoälypalveluihin, joihin olet lisännyt oman avaimesi, eivät koskaan muihin ilmaisiin palveluihin. KC hakee verkosta vain, kun painat Hae. Kun KC on ruuhkainen, joudut odottamaan.",
+    "New code in {1}": "Uusi koodi {1} kuluttua",
+    "We sent a code to {1}.": "Lähetimme koodin: {1}."
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -6184,7 +6244,9 @@
     "Signing you in…": "Du logges inn…",
     "{1} is still checking your payment. Pro turns on by itself when it is done.": "Betalingstjenesten {1} kontrollerer fortsatt betalingen din. Pro slås på automatisk når kontrollen er ferdig.",
     "No KC limit": "Ingen KC-grense",
-    "Wrong code. 1 try left.": "Feil kode. 1 forsøk igjen."
+    "Wrong code. 1 try left.": "Feil kode. 1 forsøk igjen.",
+    "New code in {1}": "Ny kode om {1}",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC-agenten fortsetter av seg selv kl. {1}, hvis KC er åpen."
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -6383,7 +6445,10 @@
     "It tells you to keep it secret": "Žinutėje prašoma laikyti tai paslaptyje",
     "Camera on. KC will see what you show it each time you speak.": "Kamera įjungta. KC mato tai, ką rodote, kiekvieną kartą, kai kalbate.",
     "Right at the first check: {1} of the last {2} jobs": "Teisinga jau per pirmą patikrinimą: {1} iš paskutinių {2} užduočių",
-    "I run a bakery": "Turiu kepyklą"
+    "I run a bakery": "Turiu kepyklą",
+    "Email to a landlord": "El. laiškas buto savininkui",
+    "New code in {1}": "Naujas kodas po {1}",
+    "We sent a code to {1}.": "Išsiuntėme kodą į {1}."
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -6556,7 +6621,10 @@
     "Everything in Pro is on. After the trial KC stays free, with daily limits.": "Pro திட்டத்தின் அனைத்தும் இயக்கத்தில் உள்ளன. சோதனைக்காலம் முடிந்த பிறகும் KC தினசரி வரம்புகளுடன் இலவசமாகவே இருக்கும்.",
     "{1} ready": "{1} தயார்",
     "Shop sign": "கடைப் பெயர்ப்பலகை",
-    "Today's KC 1 Max answers are used. KC 1 answers now.": "இன்றைய KC 1 Max பதில்கள் முடிந்துவிட்டன. இப்போது KC 1 பதிலளிக்கிறது."
+    "Today's KC 1 Max answers are used. KC 1 answers now.": "இன்றைய KC 1 Max பதில்கள் முடிந்துவிட்டன. இப்போது KC 1 பதிலளிக்கிறது.",
+    "New code in {1}": "புதிய குறியீடு {1} கழித்து",
+    "We sent a code to {1}.": "{1}-க்கு ஒரு குறியீட்டை அனுப்பியுள்ளோம்.",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC திறந்திருந்தால், KC முகவர் {1} மணிக்குத் தானாகவே தொடரும்."
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -6797,7 +6865,10 @@
     "A form needs a place to send the answers. Send me your WhatsApp number or email and I'll add the form right away.": "ಫಾರ್ಮ್‌ಗೆ ಉತ್ತರಗಳನ್ನು ಕಳುಹಿಸಲು ಒಂದು ಸ್ಥಳ ಬೇಕು. ನಿಮ್ಮ WhatsApp ಸಂಖ್ಯೆ ಅಥವಾ ಇಮೇಲ್ ಕಳುಹಿಸಿ, ನಾನು ತಕ್ಷಣ ಫಾರ್ಮ್ ಸೇರಿಸುತ್ತೇನೆ.",
     "Sign in to use KC 1 Max.": "KC 1 Max ಬಳಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ.",
     "Today's KC 1 Max answers are used. KC 1 answers now.": "ಇಂದಿನ KC 1 Max ಉತ್ತರಗಳು ಮುಗಿದಿವೆ. ಈಗ KC 1 ಉತ್ತರಿಸುತ್ತದೆ.",
-    "KC 1 Mini (on this phone)": "KC 1 Mini (ಈ ಫೋನ್‌ನಲ್ಲಿ)"
+    "KC 1 Mini (on this phone)": "KC 1 Mini (ಈ ಫೋನ್‌ನಲ್ಲಿ)",
+    "New code in {1}": "ಹೊಸ ಕೋಡ್ {1} ನಂತರ",
+    "We sent a code to {1}.": "ನಾವು {1} ಗೆ ಕೋಡ್ ಕಳುಹಿಸಿದ್ದೇವೆ.",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC ತೆರೆದಿದ್ದರೆ, KC ಏಜೆಂಟ್ {1} ಕ್ಕೆ ತಾನಾಗಿಯೇ ಮುಂದುವರಿಯುತ್ತದೆ."
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -6975,7 +7046,8 @@
     "Wrong code. 1 try left.": "कोड गलत छ। अझै 1 प्रयास बाँकी छ।",
     "KC agent carries on by itself at {1}, while KC is open.": "KC एजेन्टले {1} मा आफैं जारी राख्छ, यदि त्यतिबेला KC खुला छ भने।",
     "Sign in to use KC 1 Max.": "KC 1 Max प्रयोग गर्न साइन इन गर्नुहोस्।",
-    "About KC 1": "KC 1 बारे"
+    "About KC 1": "KC 1 बारे",
+    "New code in {1}": "नयाँ कोड {1} पछि"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -8059,7 +8131,9 @@
     "Turn this into a video": "Krijo një video duke përdorur këtë tekst",
     "No KC limit": "Pa kufi nga KC",
     "Wrong code. 1 try left.": "Kod i gabuar. Ju mbetet 1 provë.",
-    "KC agent carries on by itself at {1}, while KC is open.": "Agjenti i KC vazhdon vetë në {1}, nëse KC është i hapur atëherë."
+    "KC agent carries on by itself at {1}, while KC is open.": "Agjenti i KC vazhdon vetë në {1}, nëse KC është i hapur atëherë.",
+    "New code in {1}": "Kod i ri pas {1}",
+    "We sent a code to {1}.": "Dërguam një kod te {1}."
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -8234,7 +8308,9 @@
     "No KC limit": "Без ограничување од KC",
     "Wrong code. 1 try left.": "Погрешен код. Останува 1 обид.",
     "KC agent carries on by itself at {1}, while KC is open.": "Агентот на KC продолжува сам во {1}, ако KC тогаш е отворен.",
-    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Врската можеби е стара, или една буква е погрешна. Вашите разговори се безбедни: тие се чуваат во апликацијата, а не во оваа врска."
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Врската можеби е стара, или една буква е погрешна. Вашите разговори се безбедни: тие се чуваат во апликацијата, а не во оваа врска.",
+    "New code in {1}": "Нов код за {1}",
+    "We sent a code to {1}.": "Испративме код на {1}."
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -8416,7 +8492,60 @@
     "No KC limit": "Bez KC ograničenja",
     "Wrong code. 1 try left.": "Pogrešan kod. Preostao je 1 pokušaj.",
     "KC agent carries on by itself at {1}, while KC is open.": "KC agent nastavlja sam u {1}, ako je KC tada otvoren.",
-    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Link je možda zastario ili je jedno slovo pogrešno. Vaši razgovori su sigurni: nalaze se u aplikaciji, a ne u ovom linku."
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Link je možda zastario ili je jedno slovo pogrešno. Vaši razgovori su sigurni: nalaze se u aplikaciji, a ne u ovom linku.",
+    "Email to a landlord": "Email stanodavcu",
+    "Your withdrawal has arrived": "Vaš odustanak od kupovine je primljen",
+    "Your last withdrawal ({1}) is finished.": "Vaš posljednji odustanak od kupovine ({1}) je završen.",
+    "Your withdrawal {1} of {2} has arrived. You don't need to send it again.": "Vaš odustanak {1} od {2} je primljen. Ne morate ga slati ponovo.",
+    "Receipt of your withdrawal": "Potvrda o prijemu vašeg odustanka",
+    "You had not opened KC for two weeks, so this job took a rest. It runs again from now on.": "Niste otvarali KC dvije sedmice, pa je ovaj zadatak bio na pauzi. Od sada ponovo radi.",
+    "If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.": "Ako nešto ne radi, isključite taj dio ovdje. To traje do jedne minute. Ostatak KC-a nastavlja raditi.",
+    "How it was done": "Kako je urađeno",
+    "Write 3 follow-up messages for someone who didn't reply": "Napiši 3 poruke za nekoga ko nije odgovorio",
+    "Give me 15 interview questions for a customer service role": "Daj mi 15 pitanja za razgovor za posao u korisničkoj podršci",
+    "Pay {1} on the Revolut page. Type the amount yourself.": "Platite {1} na stranici Revolut. Iznos upišite sami.",
+    "Only KC's own AI": "Samo KC-ova umjetna inteligencija",
+    "Listen": "Slušaj",
+    "Shop sign": "Natpis trgovine",
+    "Code finished: {1}": "Kod je završen: {1}",
+    "Used {1}×, helped {2}×": "Korišteno {1}×, pomoglo {2}×",
+    "A job for KC agent uses {1} messages, and you have {2} left today.": "Zadatak za KC agenta troši {1} poruka, a danas vam je ostalo {2}.",
+    "At least 6 characters. Only you can open KC on this device with it.": "Najmanje 6 znakova. Samo vi njome možete otvoriti KC na ovom uređaju.",
+    "Your email is not confirmed yet. Confirm it, so you can always get back in.": "Vaš email još nije potvrđen. Potvrdite ga, da se uvijek možete vratiti.",
+    "Use my own AI key": "Koristi moj AI ključ",
+    "Try my AI agent in KC:": "Isprobajte mog AI agenta u KC-u:",
+    "Write it myself": "Napisat ću to sam/a",
+    "One per line": "Po jedno u svakom redu",
+    "Next: ": "Sljedeći put: ",
+    "Pinned": "Zakačeno",
+    "Unpinned": "Otkačeno",
+    "Paste a key first": "Prvo zalijepite ključ",
+    "No Code chat matches.": "Nijedan razgovor u Kodu ne odgovara.",
+    "Code will ask first": "Kod će prvo pitati",
+    "Code deletes without asking": "Kod briše bez pitanja",
+    "Translate it": "Prevedi",
+    "Colouring page": "Bojanka",
+    "Also when KC is closed": "I kada je KC zatvoren",
+    "From a mistake it fixed": "Iz greške koju je agent ispravio",
+    "From your correction": "Iz vaše ispravke",
+    "Write an email to: ": "Napiši email za: ",
+    "Import chats": "Uvezi razgovore",
+    "Reading your chats…": "Čitam vaše razgovore…",
+    "Copy backup of chats": "Kopiraj sigurnosnu kopiju razgovora",
+    "Download chat transfer": "Preuzmi datoteku sa svim razgovorima",
+    "AI on this phone": "Umjetna inteligencija na ovom telefonu",
+    "Open the studio": "Otvori stranicu za kod",
+    "Open AI providers": "Otvori AI pružaoce",
+    "Turn on Face ID": "Uključi Face ID",
+    "Password and Face ID are on.": "Lozinka i Face ID su uključeni.",
+    "Stop renewing": "Zaustavi obnavljanje",
+    "Use my recovery code": "Koristi moj kod za oporavak",
+    "Changing {1}": "Mijenjam {1}",
+    "paid on {1}": "plaćeno {1}",
+    "New code in {1}": "Novi kod za {1}",
+    "Allow KC to run {1}?": "Dopustiti da KC pokrene {1}?",
+    "I run a bakery": "Vodim pekaru",
+    "We sent a code to {1}.": "Poslali smo kod na {1}."
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -8612,7 +8741,8 @@
     "No readable text in ": "Няма чытэльнага тэксту ў ",
     "No KC limit": "Без абмежаванняў KC",
     "Wrong code. 1 try left.": "Няправільны код. Засталася 1 спроба.",
-    "KC agent carries on by itself at {1}, while KC is open.": "Агент KC сам працягне ў {1}, калі KC тады будзе адкрыты."
+    "KC agent carries on by itself at {1}, while KC is open.": "Агент KC сам працягне ў {1}, калі KC тады будзе адкрыты.",
+    "We sent a code to {1}.": "Мы адправілі код на {1}."
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -8774,6 +8904,7 @@
     "No chats yet": "Aínda non hai conversas",
     "No KC limit": "Sen límite de KC",
     "Wrong code. 1 try left.": "Código incorrecto. Queda 1 intento.",
-    "KC agent carries on by itself at {1}, while KC is open.": "O axente de KC continúa só ás {1}, se KC está aberto nese momento."
+    "KC agent carries on by itself at {1}, while KC is open.": "O axente de KC continúa só ás {1}, se KC está aberto nese momento.",
+    "New code in {1}": "Novo código en {1}"
   }
 }
