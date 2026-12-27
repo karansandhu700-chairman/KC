@@ -17,7 +17,7 @@ window.kcLang=window.kcLang||{};kcLang.ka={
 "Message KC":"მისწერეთ KC-ს",
 "Attach photo or file":"ფოტოს ან ფაილის მიმაგრება",
 "Model and speed":"მოდელი და სიჩქარე",
-"Balanced":"დაბალანსებული",
+"Balanced":"ბალანსი",
 "Voice input":"ხმით შეყვანა",
 "Talk with KC":"KC-სთან საუბარი",
 "What can KC do?":"რა შეუძლია KC-ს?",

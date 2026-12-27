@@ -17,7 +17,7 @@ window.kcLang=window.kcLang||{};kcLang.hy={
 "Message KC":"Գրեք KC-ին",
 "Attach photo or file":"Կցել լուսանկար կամ ֆայլ",
 "Model and speed":"Մոդել և արագություն",
-"Balanced":"Հավասարակշռված",
+"Balanced":"Միջին",
 "Voice input":"Ձայնային մուտքագրում",
 "Talk with KC":"Խոսել KC-ի հետ",
 "What can KC do?":"Ի՞նչ կարող է անել KC-ն",
