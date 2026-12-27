@@ -193,7 +193,33 @@
     "Archived chats": "보관된 채팅",
     "Create an image of ": "이미지 생성: ",
     "New chat in this project": "이 프로젝트에서 새 채팅",
-    "New chat in ": "새 채팅, 프로젝트: "
+    "New chat in ": "새 채팅, 프로젝트: ",
+    "Sync": "동기화",
+    "Open the studio": "코딩 화면 열기",
+    "Only KC's own AI": "KC 자체 AI만",
+    "Toy in a box": "상자에 든 장난감",
+    "It had to assume": "말씀하지 않으셔서 AI가 추측한 내용",
+    "Turn on": "켜기",
+    "Turn off": "끄기",
+    "Upgrade for {1}": "{1}에 Pro 이용하기",
+    "Choose an agent for a special job": "특정 작업을 맡을 에이전트를 선택하세요",
+    "Checking the result": "결과 확인 중",
+    "That's today's {1} free minutes of voice. More tomorrow. You can still type.": "오늘의 무료 음성 대화 시간 {1}분을 모두 사용했습니다. 내일 다시 제공됩니다. 글로는 계속 입력할 수 있습니다.",
+    "KC couldn't reach a model to write the site just now. Send the request again in a minute.": "지금은 KC가 웹사이트를 만들 AI 모델에 연결하지 못했습니다. 1분 후에 요청을 다시 보내 주세요.",
+    "Talk mode is off: KC didn't hear anyone speaking.": "KC가 아무 말도 듣지 못해 음성 대화를 종료했습니다.",
+    "Pay {1} on the Revolut page. Type the amount yourself.": "Revolut 페이지에서 {1} 금액을 결제하세요. 금액은 직접 입력해야 합니다.",
+    "Right at the first check: {1} of the last {2} jobs": "첫 확인에서 바로 맞음: 마지막 {2}개 작업 중 {1}개",
+    "KC agent is still working on the last job.": "KC 에이전트가 아직 지난 작업을 진행 중입니다.",
+    "Nothing yet. When it has to fix a mistake, or when you correct it, it keeps a short rule for the next job.": "아직 아무것도 없습니다. 에이전트가 실수를 고쳐야 하거나 사용자가 에이전트를 바로잡으면, 다음 작업을 위해 짧은 규칙을 저장합니다.",
+    "Code is still working. Try again when it has finished.": "코드가 아직 작업 중입니다. 작업이 끝나면 다시 시도하세요.",
+    "Tell it who it is, what it helps with and how to answer. Example: You are my marketing agent. Write social media posts, email campaigns and growth plans for my bakery.": "에이전트가 누구인지, 무엇을 도와주는지, 어떻게 답해야 하는지 알려주세요. 예: 당신은 제 마케팅 에이전트입니다. 제 빵집을 위한 소셜 미디어 게시물, 이메일 캠페인, 성장 계획을 작성해 주세요.",
+    "No KC limit": "KC 제한 없음",
+    "Wrong code. 1 try left.": "코드가 틀렸습니다. 1번 더 시도할 수 있습니다.",
+    "{1} every month": "매월 {1}",
+    "{1} of {2} free messages left today.": "오늘 무료 메시지 {2}개 중 {1}개가 남았습니다.",
+    "Pay {1} with Revolut": "Revolut로 {1} 결제",
+    "New code in {1}": "{1} 후 새 코드 요청 가능",
+    "Import chats": "채팅 가져오기"
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -336,7 +362,25 @@
     "Connect an app": "اتصال یک برنامه",
     "Connected apps": "برنامه‌های متصل",
     "Create an image of ": "یک تصویر بساز از ",
-    "Couldn't read ": "خواندن ممکن نشد: "
+    "Couldn't read ": "خواندن ممکن نشد: ",
+    "Restored {1}": "{1} بازیابی شد",
+    "Parts of KC": "بخش‌های برنامه KC",
+    "Upgrade for {1}": "دریافت طرح Pro با {1}",
+    "You had not opened KC for two weeks, so this job took a rest. It runs again from now on.": "این کار متوقف شده بود، چون دو هفته برنامه KC را باز نکرده بودید. از این به بعد دوباره فعال است.",
+    "Sign in to let it work while KC is closed.": "وارد شوید تا KC بتواند این کار را وقتی برنامه بسته است هم انجام دهد.",
+    "KC agent is still working on the last job.": "عامل KC هنوز روی آخرین کار کار می‌کند.",
+    "What it has learned": "آنچه عامل آموخته است",
+    "Give your agent a name first.": "ابتدا یک نام برای عامل خود انتخاب کنید.",
+    "No KC limit": "بدون محدودیت از طرف KC",
+    "Wrong code. 1 try left.": "کد اشتباه است. 1 بار دیگر می‌توانید امتحان کنید.",
+    "You've made today's {1} free images. They start again tomorrow.": "{1} تصویر رایگان امروز شما تمام شده است. فردا می‌توانید تصاویر جدید بسازید.",
+    "You've made today's {1} free files. They start again tomorrow.": "{1} فایل رایگان امروز شما تمام شده است. فردا می‌توانید فایل‌های جدید بسازید.",
+    "You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.": "هوش مصنوعی KC برای امروز شما تمام شده است. متن‌ها و پاسخ‌های طولانی بیشتر از کوتاه‌ها مصرف می‌کنند. نیمه‌شب به وقت UTC دوباره در دسترس است.",
+    "Email to a landlord": "ایمیل به صاحب‌خانه",
+    "This has expired. Go back to KC and ask for a new code.": "این کد منقضی شده است. به KC برگردید و کد جدید بخواهید.",
+    "KC could not draw that photo. Try again in a moment.": "KC نتوانست آن عکس را بسازد. کمی بعد دوباره امتحان کنید.",
+    "Type or speak in any language. KC answers in yours.": "به هر زبانی بنویسید یا صحبت کنید. KC به زبان شما پاسخ می‌دهد.",
+    "Give KC agent a goal. It makes a plan, does the work, checks it and learns from it.": "به عامل KC یک هدف بدهید. برنامه می‌ریزد، کار را انجام می‌دهد، آن را بررسی می‌کند و از آن یاد می‌گیرد."
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -462,7 +506,35 @@
     "New chat in this project": "Cuộc trò chuyện mới trong dự án này",
     "New chat in ": "Cuộc trò chuyện mới trong dự án ",
     "No readable text in ": "Không có văn bản đọc được trong ",
-    "Close sidebar": "Đóng thanh bên"
+    "Close sidebar": "Đóng thanh bên",
+    "Your last withdrawal ({1}) is finished.": "Yêu cầu hủy gần nhất của bạn ({1}) đã được xử lý xong.",
+    "Open the studio": "Mở trang lập trình",
+    "Pinned": "Đã ghim",
+    "How it was done": "Cách đã thực hiện",
+    "It had to assume": "Điều AI phải tự giả định vì bạn không nói",
+    "Also when KC is closed": "Cả khi ứng dụng KC đang đóng",
+    "KC agent while KC is closed": "Tác nhân KC khi ứng dụng KC đang đóng",
+    "Code finished: {1}": "Phần Mã đã xong: {1}",
+    "KC agent carries on by itself at {1}, while KC is open.": "Tác nhân KC sẽ tự động tiếp tục lúc {1}, nếu KC đang mở vào lúc đó.",
+    "Backup copied (keys not included). Paste it into Notes to keep it.": "Đã sao chép bản sao lưu (không gồm khóa truy cập). Hãy dán vào ứng dụng ghi chú để lưu lại.",
+    "This part of KC is switched off for now. Please try again later.": "Phần này của ứng dụng KC hiện đang tắt. Vui lòng thử lại sau.",
+    "It asks for a small payment for a parcel, a refund or a form": "Tin nhắn yêu cầu trả một khoản tiền nhỏ cho một gói hàng, một khoản hoàn tiền hoặc một biểu mẫu",
+    "KC agent is still working on the last job.": "Tác nhân KC vẫn đang làm công việc trước đó.",
+    "You can have 5 jobs that run while KC is closed. Delete one first.": "Bạn có thể có 5 công việc chạy khi ứng dụng KC đang đóng. Hãy xóa một công việc trước.",
+    "Code is still working. Try again when it has finished.": "Phần Mã vẫn đang làm việc. Hãy thử lại khi đã xong.",
+    "Learned for next time": "Điều tác nhân đã học cho lần sau",
+    "What should it get done?": "Tác nhân cần hoàn thành việc gì?",
+    "From a mistake it fixed": "Học từ lỗi mà tác nhân đã sửa",
+    "Give KC agent a goal. It makes a plan, does the work, checks it and learns from it.": "Hãy giao cho tác nhân KC một mục tiêu. Nó lập kế hoạch, làm việc, kiểm tra kết quả và học từ đó.",
+    "No KC limit": "KC không giới hạn",
+    "Wrong code. 1 try left.": "Sai mã. Còn 1 lần thử.",
+    "You've made today's {1} free images. Pro has no daily limit.": "Bạn đã dùng hết {1} hình ảnh miễn phí của hôm nay. Gói Pro không có giới hạn hằng ngày.",
+    "You've made today's {1} free images. They start again tomorrow.": "Bạn đã dùng hết {1} hình ảnh miễn phí của hôm nay. Ngày mai bạn sẽ có thêm.",
+    "You've used today's {1} free messages. They start again tomorrow.": "Bạn đã dùng hết {1} tin nhắn miễn phí của hôm nay. Ngày mai bạn sẽ có thêm.",
+    "You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.": "Bạn đã dùng hết AI của KC cho hôm nay. Văn bản dài và câu trả lời dài dùng nhiều hơn văn bản ngắn. Bạn có thể dùng lại sau nửa đêm giờ UTC.",
+    "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "Phần lớn AI miễn phí của hôm nay đã được dùng, nên mỗi người nhận được ít hơn. Sẽ có thêm lúc {1}. Gói Pro không bị giới hạn này, và khóa miễn phí của riêng bạn cũng vậy.",
+    "New code in {1}": "Có thể xin mã mới sau {1}",
+    "GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.": "GitHub không chia sẻ email nào bạn đã xác nhận ở đó. Hãy xác nhận một email tại GitHub, hoặc dùng email và mật khẩu ở đây."
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -733,7 +805,7 @@
     "{1} once, for 366 days of Pro. Nothing is charged after that.": "Unalipa {1} mara moja tu na unapata Pro kwa siku 366. Baada ya hapo hutatozwa chochote.",
     "Pro is on. Thank you": "Pro imewashwa. Asante",
     "Start using Pro": "Anza kutumia Pro",
-    "Wrong code. 1 try left.": "Msimbo si sahihi. Umebakiza jaribio 1.",
+    "Wrong code. 1 try left.": "Msimbo si sahihi. Umebakiwa na jaribio 1.",
     "We text you a 6-digit code.": "Tutakutumia msimbo wa tarakimu 6 kwa ujumbe mfupi.",
     "Hide": "Ficha",
     "Flip": "Geuza",
@@ -893,7 +965,33 @@
     "Couldn't copy": "Imeshindwa kunakili",
     "Code preview": "Hakiki ya msimbo",
     "Close sidebar": "Funga upau wa pembeni",
-    "Turn this into a podcast": "Geuza hii kuwa podikasti (podcast)"
+    "Turn this into a podcast": "Geuza hii kuwa podikasti (podcast)",
+    "Sync": "Sawazisha",
+    "Restored {1}": "{1} imerejeshwa",
+    "Open the studio": "Fungua ukurasa wa kuandika programu",
+    "Pinned": "Mazungumzo yaliyobandikwa",
+    "That doesn't look like a KC backup": "Faili hii haionekani kuwa nakala rudufu ya KC",
+    "Only KC's own AI": "AI ya KC pekee",
+    "Toy in a box": "Kichezeo ndani ya kifungashio cha dukani",
+    "Knitted doll": "Mwanasesere wa kufumwa",
+    "Signing you in…": "Unaingizwa kwenye akaunti…",
+    "Recent upgrades": "Maboresho ya hivi karibuni",
+    "Web tools": "Zana za mtandao",
+    "It had to assume": "Kile ambacho AI ilikisia kwa sababu hukusema",
+    "KC agent carries on by itself at {1}, while KC is open.": "Wakala wa KC ataendelea mwenyewe saa {1}, ikiwa KC iko wazi wakati huo.",
+    "If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.": "Ikiwa sehemu moja ya KC haifanyi kazi, izime hapa. Inaweza kuchukua hadi dakika moja. Sehemu zingine zote za KC zitaendelea kufanya kazi.",
+    "Write 3 follow-up messages for someone who didn't reply": "Andika ujumbe 3 wa kufuatilia kwa mtu ambaye hajajibu",
+    "You've used today's {1} free messages. They start again tomorrow.": "Umetumia ujumbe wako {1} wa bure wa leo. Utapata mpya kesho.",
+    "No photo-reading model was free, so KC read the text in your photo on this phone": "Hakukuwa na AI inayoweza kusoma picha, kwa hivyo KC ilisoma maandishi ya picha yako kwenye simu hii",
+    "Everyone's free photo pictures are used up for today. They come back at midnight UTC.": "Picha za bure za watumiaji wote zimekwisha kwa leo. Zitapatikana tena baada ya 00:00 UTC.",
+    "Right at the first check: {1} of the last {2} jobs": "Sahihi tangu ukaguzi wa kwanza: {1} kati ya kazi {2} za mwisho",
+    "You can have 5 jobs that run while KC is closed. Delete one first.": "Unaweza kuwa na kazi 5 zinazofanya kazi wakati KC imefungwa. Futa moja kwanza.",
+    "Nothing yet. When it has to fix a mistake, or when you correct it, it keeps a short rule for the next job.": "Bado hakuna kitu. Wakala anapolazimika kurekebisha kosa, au unapomrekebisha, anahifadhi kanuni fupi kwa kazi inayofuata.",
+    "What it does (one line)": "Wakala anafanya nini (mstari mmoja)",
+    "No KC limit": "Hakuna kikomo cha KC",
+    "Your withdrawal {1} of {2} has arrived. You don't need to send it again.": "Ombi lako la kughairi {1} la {2} limefika. Huhitaji kulituma tena.",
+    "That is what you paid, minus the days already used.": "Hicho ni kiasi ulicholipa, ukitoa siku ulizotumia tayari.",
+    "GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.": "GitHub haikushiriki barua pepe uliyothibitisha huko. Thibitisha moja kwenye GitHub, au tumia barua pepe na nenosiri hapa."
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -1020,7 +1118,17 @@
     "Business card": "Business card",
     "Create an image of ": "Lumikha ng isang larawan ng ",
     "No chats yet": "Wala pang mga chat",
-    "No readable text in ": "Walang mababasang teksto sa "
+    "No readable text in ": "Walang mababasang teksto sa ",
+    "That doesn't look like a KC backup": "Mukhang hindi ito backup mula sa KC",
+    "Parts of KC": "Mga bahagi ng app na KC",
+    "Backup copied (keys not included). Paste it into Notes to keep it.": "Nakopya ang backup (hindi kasama ang mga access key). I-paste ito sa iyong notes app para maitago.",
+    "This part of KC is switched off for now. Please try again later.": "Naka-off muna ang bahaging ito ng app na KC. Pakisubukan muli mamaya.",
+    "No KC limit": "Walang limitasyon ng KC",
+    "Wrong code. 1 try left.": "Mali ang code. 1 pagsubok na lang ang natitira.",
+    "Summarise this in 3 bullet points": "Ibuod ito sa 3 puntos",
+    "Your agents": "Mga agent mo",
+    "Tasks run while KC is open, or the next time you open it.": "Tumatakbo ang mga gawain habang bukas ang KC, o sa susunod na buksan mo ito.",
+    "A full report takes a few minutes. Keep KC open while it works.": "Ilang minuto ang buong ulat. Panatilihing bukas ang KC habang gumagana ito."
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -1243,7 +1351,71 @@
     "Couldn't read ": "വായിക്കാനായില്ല: ",
     "Couldn't read {1}": "{1} വായിക്കാൻ കഴിഞ്ഞില്ല",
     "Code preview": "കോഡ് പ്രിവ്യൂ",
-    "Translate this into {1}:": "ഇത് {1} ഭാഷയിലേക്ക് വിവർത്തനം ചെയ്യുക:"
+    "Translate this into {1}:": "ഇത് {1} ഭാഷയിലേക്ക് വിവർത്തനം ചെയ്യുക:",
+    "Keep it": "വേണ്ട, ഇല്ലാതാക്കരുത്",
+    "Pinned": "പിൻ ചെയ്തവ",
+    "Only KC's own AI": "KC-യുടെ സ്വന്തം AI മാത്രം",
+    "Web tools": "ഇന്റർനെറ്റ് ടൂളുകൾ",
+    "Sign by hand": "കൈകൊണ്ട് ഒപ്പിടുക",
+    "Choose an agent for a special job": "ഒരു പ്രത്യേക ജോലിക്കായി ഒരു ഏജന്റിനെ തിരഞ്ഞെടുക്കുക",
+    "Start the job": "ജോലി തുടങ്ങുക",
+    "This job did not run: your jobs for today were already used.": "ഈ ജോലി നടന്നില്ല, കാരണം ഇന്നത്തെ ജോലികളുടെ പരമാവധി എണ്ണം നിങ്ങൾ ഉപയോഗിച്ചു കഴിഞ്ഞു.",
+    "Talk mode is off: KC didn't hear anyone speaking.": "ആരും സംസാരിക്കുന്നത് KC കേൾക്കാത്തതിനാൽ ശബ്ദ സംഭാഷണം അവസാനിപ്പിച്ചു.",
+    "Write 3 follow-up messages for someone who didn't reply": "മറുപടി നൽകാത്ത ഒരാൾക്ക് അയയ്ക്കാൻ 3 തുടർ സന്ദേശങ്ങൾ എഴുതുക",
+    "I added {1} photos made by AI to start. Swap in your own: tap + then Add photos.": "തുടക്കത്തിനായി AI ഉണ്ടാക്കിയ {1} ചിത്രങ്ങൾ ഞാൻ ചേർത്തു. നിങ്ങളുടെ സ്വന്തം ചിത്രങ്ങൾ വയ്ക്കാൻ + അമർത്തി \"ചിത്രങ്ങൾ ചേർക്കുക\" തിരഞ്ഞെടുക്കുക.",
+    "A job for KC agent uses {1} messages, and you have {2} left today.": "KC ഏജന്റിന്റെ ഒരു ജോലിക്ക് {1} സന്ദേശങ്ങൾ വേണം, ഇന്ന് നിങ്ങൾക്ക് {2} സന്ദേശങ്ങൾ ബാക്കിയുണ്ട്.",
+    "Nothing yet. When it has to fix a mistake, or when you correct it, it keeps a short rule for the next job.": "ഇതുവരെ ഒന്നുമില്ല. ഏജന്റിന് ഒരു തെറ്റ് തിരുത്തേണ്ടി വരുമ്പോഴോ നിങ്ങൾ അതിനെ തിരുത്തുമ്പോഴോ, അടുത്ത ജോലിക്കായി അത് ഒരു ചെറിയ നിയമം സൂക്ഷിക്കുന്നു.",
+    "AI helpers that do a job for you, start to finish": "തുടക്കം മുതൽ അവസാനം വരെ നിങ്ങൾക്കായി ഒരു ജോലി ചെയ്യുന്ന AI സഹായികൾ",
+    "Write code for a task": "ഒരു ജോലിക്കായി കോഡ് എഴുതുക",
+    "What it does (one line)": "ഏജന്റ് എന്ത് ചെയ്യുന്നു (ഒറ്റ വരിയിൽ)",
+    "No KC limit": "KC പരിധിയില്ല",
+    "Wrong code. 1 try left.": "കോഡ് തെറ്റാണ്. ഇനി 1 ശ്രമം ബാക്കിയുണ്ട്.",
+    "{1} every month": "എല്ലാ മാസവും {1}",
+    "You've made today's {1} free images. They start again tomorrow.": "ഇന്നത്തെ {1} സൗജന്യ ചിത്രങ്ങൾ കഴിഞ്ഞു. നാളെ വീണ്ടും ഉണ്ടാക്കാം.",
+    "You've used today's {1} free messages. Pro has 300 a day.": "ഇന്നത്തെ {1} സൗജന്യ സന്ദേശങ്ങൾ കഴിഞ്ഞു. Pro പ്ലാനിൽ ദിവസം 300 ലഭിക്കും.",
+    "{1} of {2} free messages left today.": "ഇന്ന് {2} സൗജന്യ സന്ദേശങ്ങളിൽ {1} ബാക്കിയുണ്ട്.",
+    "You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.": "ഇന്നത്തെ KC AI ഉപയോഗം കഴിഞ്ഞു. നീണ്ട എഴുത്തുകളും നീണ്ട ഉത്തരങ്ങളും ചെറിയവയേക്കാൾ കൂടുതൽ ഉപയോഗിക്കും. UTC അർദ്ധരാത്രിക്ക് വീണ്ടും ലഭിക്കും.",
+    "Pay {1} on the Revolut page. Type the amount yourself.": "Revolut പേജിൽ {1} അടയ്ക്കുക. തുക നിങ്ങൾ തന്നെ ടൈപ്പ് ചെയ്യുക.",
+    "Your withdrawal {1} of {2} has arrived. You don't need to send it again.": "{2}-ലെ നിങ്ങളുടെ റദ്ദാക്കൽ അപേക്ഷ {1} ലഭിച്ചു. വീണ്ടും അയയ്ക്കേണ്ടതില്ല.",
+    "Everyone's free photo pictures are used up for today. They come back at midnight UTC.": "ഇന്നത്തെ എല്ലാവരുടെയും സൗജന്യ ഫോട്ടോ ചിത്രങ്ങൾ കഴിഞ്ഞു. UTC അർദ്ധരാത്രിക്ക് വീണ്ടും ലഭിക്കും.",
+    "Real PDF, Word, Excel, PowerPoint, CSV and ZIP files, made on your device.": "യഥാർത്ഥ PDF, Word, Excel, PowerPoint, CSV, ZIP ഫയലുകൾ, നിങ്ങളുടെ ഉപകരണത്തിൽ തന്നെ ഉണ്ടാക്കിയവ.",
+    "You already have a recent payment. If Pro is not active, give it a moment.": "അടുത്തിടെ നിങ്ങൾ പണമടച്ചിട്ടുണ്ട്. Pro ഓണായിട്ടില്ലെങ്കിൽ അല്പം കാത്തിരിക്കുക.",
+    "Tasks run while KC is open, or the next time you open it.": "KC തുറന്നിരിക്കുമ്പോഴോ അടുത്ത തവണ തുറക്കുമ്പോഴോ ജോലികൾ നടക്കും.",
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "ഇന്നത്തെ KC-യുടെ സൗജന്യ AI ഇതുവരെ ആർക്കും തിരികെ വന്നിട്ടില്ല. KC {1}-ന് വീണ്ടും ശ്രമിക്കും. അതുവരെ നിങ്ങളുടെ സ്വന്തം സൗജന്യ കീ ഉപയോഗിച്ച് KC മറുപടി നൽകും.",
+    "Type the 6-digit code from your authenticator app.": "നിങ്ങളുടെ ഓതന്റിക്കേറ്റർ ആപ്പിലെ 6 അക്ക കോഡ് ടൈപ്പ് ചെയ്യുക.",
+    "No 6-digit code copied yet.": "6 അക്ക കോഡ് ഇതുവരെ പകർത്തിയിട്ടില്ല.",
+    "Your email is not confirmed yet. Confirm it, so you can always get back in.": "നിങ്ങളുടെ ഇമെയിൽ ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല. എപ്പോഴും തിരികെ പ്രവേശിക്കാൻ അത് സ്ഥിരീകരിക്കുക.",
+    "The price has changed. Look at it again before you pay.": "വില മാറിയിട്ടുണ്ട്. പണമടയ്ക്കുന്നതിന് മുമ്പ് വീണ്ടും നോക്കുക.",
+    "Using KC without an account. Sign in any time in the menu.": "അക്കൗണ്ട് ഇല്ലാതെ KC ഉപയോഗിക്കുന്നു. മെനുവിൽ എപ്പോൾ വേണമെങ്കിലും സൈൻ ഇൻ ചെയ്യാം.",
+    "Thinking…": "ചിന്തിക്കുന്നു…",
+    "Stopped": "നിർത്തി",
+    "There is no sound in that recording.": "ആ റെക്കോർഡിംഗിൽ ശബ്ദമില്ല.",
+    "KC's voice is busy. Try again in a moment.": "KC-യുടെ ശബ്ദം ഇപ്പോൾ തിരക്കിലാണ്. അല്പസമയത്തിന് ശേഷം വീണ്ടും ശ്രമിക്കുക.",
+    "That was cancelled. Nothing was changed.": "അത് റദ്ദാക്കി. ഒന്നും മാറ്റിയിട്ടില്ല.",
+    "Deleting removes your email, name and plan from KC's customer list. Your chats stay on this phone.": "ഇല്ലാതാക്കുമ്പോൾ നിങ്ങളുടെ ഇമെയിലും പേരും പ്ലാനും KC-യുടെ ഉപഭോക്തൃ പട്ടികയിൽ നിന്ന് നീക്കം ചെയ്യും. നിങ്ങളുടെ ചാറ്റുകൾ ഈ ഫോണിൽ തന്നെ തുടരും.",
+    "None of the searches returned results right now. Try again in a minute.": "ഇപ്പോൾ ഒരു തിരയലിനും ഫലം ലഭിച്ചില്ല. ഒരു മിനിറ്റിന് ശേഷം വീണ്ടും ശ്രമിക്കുക.",
+    "Paste your backup here, then tap Restore again": "നിങ്ങളുടെ ബാക്കപ്പ് ഇവിടെ ഒട്ടിക്കുക, എന്നിട്ട് പുനഃസ്ഥാപിക്കുക വീണ്ടും അമർത്തുക",
+    "At least 6 characters. Only you can open KC on this device with it.": "കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ. ഈ ഉപകരണത്തിൽ ഇതുപയോഗിച്ച് നിങ്ങൾക്ക് മാത്രമേ KC തുറക്കാനാകൂ.",
+    "Sign-in didn't finish, so nothing was published.": "സൈൻ ഇൻ പൂർത്തിയായില്ല, അതിനാൽ ഒന്നും പ്രസിദ്ധീകരിച്ചില്ല.",
+    "Publishing didn't work: {1}": "പ്രസിദ്ധീകരിക്കാനായില്ല: {1}",
+    "Code from your authenticator app": "ഓതന്റിക്കേറ്റർ ആപ്പിലെ കോഡ്",
+    "That code is wrong. Use the newest one in your authenticator app.": "ആ കോഡ് തെറ്റാണ്. ഓതന്റിക്കേറ്റർ ആപ്പിലെ ഏറ്റവും പുതിയത് ഉപയോഗിക്കുക.",
+    "Type the 6 digits your authenticator app shows now.": "ഓതന്റിക്കേറ്റർ ആപ്പ് ഇപ്പോൾ കാണിക്കുന്ന 6 അക്കങ്ങൾ ടൈപ്പ് ചെയ്യുക.",
+    "Open an authenticator app. Any free one works.": "ഒരു ഓതന്റിക്കേറ്റർ ആപ്പ് തുറക്കുക. സൗജന്യമായ ഏതും മതി.",
+    "Type the 6 digits the app shows.": "ആപ്പ് കാണിക്കുന്ന 6 അക്കങ്ങൾ ടൈപ്പ് ചെയ്യുക.",
+    "You can change your mind within 14 days after you paid. You don't have to say why.": "പണമടച്ച് 14 ദിവസത്തിനുള്ളിൽ നിങ്ങൾക്ക് തീരുമാനം മാറ്റാം. കാരണം പറയേണ്ടതില്ല.",
+    "KC Pro, and the day you paid": "KC Pro, പണമടച്ച ദിവസവും",
+    "KC stays free with daily limits. Pro raises them.": "ദിവസ പരിധികളോടെ KC സൗജന്യമായി തുടരും. Pro അവ ഉയർത്തുന്നു.",
+    "Shared computer: sign me out when I close this tab. My chats stay in this browser.": "പങ്കിട്ട കമ്പ്യൂട്ടർ: ഈ ടാബ് അടയ്ക്കുമ്പോൾ എന്നെ സൈൻ ഔട്ട് ചെയ്യുക. എന്റെ ചാറ്റുകൾ ഈ ബ്രൗസറിൽ തുടരും.",
+    "Pro is not for sale right now. If you have it, nothing changes for you.": "Pro ഇപ്പോൾ വിൽപ്പനയ്ക്കില്ല. നിങ്ങൾക്ക് അത് ഉണ്ടെങ്കിൽ ഒന്നും മാറില്ല.",
+    "Stop the automatic payment? Pro stays on to the end of the days you paid for.": "സ്വയമേവയുള്ള പണമടവ് നിർത്തണോ? നിങ്ങൾ പണമടച്ച ദിവസങ്ങൾ തീരുന്നതുവരെ Pro ഓണായിരിക്കും.",
+    "Yes, stop it": "അതെ, നിർത്തുക",
+    "Your last payment is still being checked. Pro stays on while it is, and it will extend as soon as it is confirmed.": "നിങ്ങളുടെ അവസാന പണമടവ് ഇപ്പോഴും പരിശോധിക്കുകയാണ്. അതുവരെ Pro ഓണായിരിക്കും, സ്ഥിരീകരിച്ചാലുടൻ അത് നീട്ടും.",
+    "There is no automatic payment on this account.": "ഈ അക്കൗണ്ടിൽ സ്വയമേവയുള്ള പണമടവ് ഇല്ല.",
+    "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "KC-യുടെ AI തൽക്കാലം ഓഫ് ആണ്, അതിനാൽ Pro ഇപ്പോൾ വാങ്ങാനാവില്ല. പണമൊന്നും ഈടാക്കിയിട്ടില്ല.",
+    "We text you a 6-digit code.": "ഞങ്ങൾ നിങ്ങൾക്ക് 6 അക്ക കോഡ് SMS ആയി അയയ്ക്കും.",
+    "We email you a 6-digit code.": "ഞങ്ങൾ നിങ്ങൾക്ക് 6 അക്ക കോഡ് ഇമെയിൽ ചെയ്യും.",
+    "Address of the MCP server": "MCP സെർവറിന്റെ വിലാസം"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -1371,7 +1543,19 @@
     "Archived chats": "આર્કાઇવ કરેલી ચેટ્સ",
     "Download Word": "વર્ડ ફાઇલ ડાઉનલોડ કરો",
     "See my resume": "મારો રેઝ્યૂમે જુઓ",
-    "New chat in this project": "આ પ્રોજેક્ટમાં નવી ચેટ"
+    "New chat in this project": "આ પ્રોજેક્ટમાં નવી ચેટ",
+    "Next: ": "આગલી વાર: ",
+    "Restored {1}": "{1} પુનઃસ્થાપિત થયું",
+    "Knitted doll": "ઊનની ગૂંથેલી ઢીંગલી",
+    "KC couldn't reach a model to write the site just now. Send the request again in a minute.": "KC હમણાં વેબસાઇટ લખી શકે તેવા AI મોડેલ સુધી પહોંચી શક્યું નહીં. એક મિનિટ પછી તમારી વિનંતી ફરીથી મોકલો.",
+    "This part of KC is switched off for now. Please try again later.": "KC નો આ ભાગ હમણાં બંધ છે. કૃપા કરીને પછીથી ફરી પ્રયાસ કરો.",
+    "No KC limit": "KC ની કોઈ મર્યાદા નથી",
+    "Wrong code. 1 try left.": "કોડ ખોટો છે. હજી 1 પ્રયાસ બાકી છે.",
+    "Real PDF, Word, Excel, PowerPoint, CSV and ZIP files, made on your device.": "સાચી PDF, Word, Excel, PowerPoint, CSV અને ZIP ફાઇલો, તમારા ઉપકરણ પર બનેલી.",
+    "Updated at": "અપડેટ થયું",
+    "Deleted": "કાઢી નાખ્યું",
+    "6-digit code": "6 અંકનો કોડ",
+    "Free key from Google AI Studio. Lets KC read photos and documents.": "Google AI Studio ની મફત કી. તેનાથી KC ફોટા અને દસ્તાવેજો વાંચી શકે છે."
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -1495,7 +1679,20 @@
     "Your own colour": "Il tuo colore",
     "Archived chats": "Chat archiviate",
     "Create an image of ": "Crea un'immagine di ",
-    "No readable text in ": "Nessun testo leggibile in "
+    "No readable text in ": "Nessun testo leggibile in ",
+    "Pinned": "Chat fissate",
+    "Change": "Modifica",
+    "Signing you in…": "Accesso in corso…",
+    "Start the job": "Avvia l'attività",
+    "Sign in to let it work while KC is closed.": "Accedi, così KC può svolgere questa attività anche quando l'app è chiusa.",
+    "KC couldn't reach a model to write the site just now. Send the request again in a minute.": "KC non è riuscito a raggiungere un modello di intelligenza artificiale per scrivere il sito. Invia di nuovo la richiesta tra un minuto.",
+    "Pay {1} on the Revolut page. Type the amount yourself.": "Paga {1} sulla pagina di Revolut. L'importo lo scrivi tu.",
+    "You can have 5 jobs that run while KC is closed. Delete one first.": "Puoi avere 5 attività che funzionano mentre KC è chiuso. Eliminane prima una.",
+    "No KC limit": "Nessun limite di KC",
+    "Wrong code. 1 try left.": "Codice errato. Resta 1 tentativo.",
+    "The 14 days for this payment are over. KC still reads your message and answers by email.": "I 14 giorni per questo pagamento sono passati. KC legge comunque il tuo messaggio e risponde via email.",
+    "Missing": "Mancante",
+    "App lock is off": "Blocco dell'app disattivato"
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -1527,7 +1724,7 @@
     "I did not change {1}, because that number or claim is not in what you told me. Send the exact words and I'll add them.": "{1} pozostaje bez zmian, ponieważ tej liczby lub informacji nie ma w tym, co mi podano. Wyślij dokładne słowa, a je dodam.",
     "Yours": "Twoje",
     "Fill in what you know. KC does the rest, and you can change everything later.": "Wypełnij to, co wiesz. KC zrobi resztę, a później możesz wszystko zmienić.",
-    "No KC limit": "Bez limitu",
+    "No KC limit": "Bez limitu KC",
     "Open AI providers": "Pokaż firmy oferujące AI",
     "Download chat transfer": "Pobierz plik z czatami",
     "Today's KC 1 Max answers are used. KC 1 answers now.": "Dzisiejsze odpowiedzi KC 1 Max zostały wykorzystane. Teraz odpowiada KC 1.",
@@ -1648,7 +1845,24 @@
     "Archived chats": "Zarchiwizowane czaty",
     "Download Word": "Pobierz jako Word",
     "See my resume": "Zobacz moje CV",
-    "No readable text in ": "Brak czytelnego tekstu w "
+    "No readable text in ": "Brak czytelnego tekstu w ",
+    "Party poster": "Plakat na imprezę",
+    "Also when KC is closed": "Także gdy aplikacja KC jest zamknięta",
+    "Wrong code. 1 try left.": "Błędny kod. Pozostała 1 próba.",
+    "{1} every month": "{1} co miesiąc",
+    "You've made today's {1} free images. Pro has no daily limit.": "Dzisiejsze bezpłatne obrazy ({1}) zostały wykorzystane. Plan Pro nie ma dziennego limitu.",
+    "You've made today's {1} free images. They start again tomorrow.": "Dzisiejsze bezpłatne obrazy ({1}) zostały wykorzystane. Jutro dostaniesz nowe.",
+    "You've used today's {1} free messages. They start again tomorrow.": "Dzisiejsze bezpłatne wiadomości ({1}) zostały wykorzystane. Jutro dostaniesz nowe.",
+    "You've used today's {1} free messages. Pro has 300 a day.": "Dzisiejsze bezpłatne wiadomości ({1}) zostały wykorzystane. Plan Pro daje 300 dziennie.",
+    "You get {1} back within 14 days, the same way you paid.": "W ciągu 14 dni otrzymasz zwrot {1} tą samą metodą, którą zapłacono.",
+    "Email to a landlord": "E-mail do właściciela mieszkania",
+    "Your agents": "Twoi agenci",
+    "KC could not draw that photo. Try again in a moment.": "KC nie udało się stworzyć tego zdjęcia. Spróbuj ponownie za chwilę.",
+    "You already have a recent payment. If Pro is not active, give it a moment.": "Masz już niedawną płatność. Jeśli Pro nie jest aktywne, odczekaj chwilę.",
+    "You had not opened KC for two weeks, so this job took a rest. It runs again from now on.": "Zadanie było wstrzymane, bo przez dwa tygodnie nie otwierano KC. Od teraz znów działa.",
+    "paid on {1}": "zapłacono {1}",
+    "Signed out there.": "Wylogowano na tamtym urządzeniu.",
+    "Signed out everywhere else.": "Wylogowano na wszystkich innych urządzeniach."
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -1763,7 +1977,11 @@
     "Download full size": "Downloaden op volledige grootte",
     "Social media manager": "Socialmediamanager",
     "No readable text in ": "Geen leesbare tekst in ",
-    "Code preview": "Voorbeeldweergave van code"
+    "Code preview": "Voorbeeldweergave van code",
+    "Knitted doll": "Gebreide pop",
+    "Also when KC is closed": "Ook als de app KC gesloten is",
+    "No KC limit": "Geen KC-limiet",
+    "Wrong code. 1 try left.": "Verkeerde code. Nog 1 poging."
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -1889,7 +2107,34 @@
     "Sourdough bread 4 €": "సోర్‌డో బ్రెడ్ 4 €",
     "Download Word": "Word ఫైల్‌ను డౌన్‌లోడ్ చేయండి",
     "Create an image of ": "దీని చిత్రాన్ని రూపొందించండి: ",
-    "New chat in this project": "ఈ ప్రాజెక్ట్‌లో కొత్త చాట్"
+    "New chat in this project": "ఈ ప్రాజెక్ట్‌లో కొత్త చాట్",
+    "Next: ": "తదుపరిసారి: ",
+    "Pinned": "పిన్ చేసినవి",
+    "Parts of KC": "KC యాప్ భాగాలు",
+    "Change": "మార్చండి",
+    "Knitted doll": "ఉన్నితో అల్లిన బొమ్మ",
+    "Party poster": "పార్టీ పోస్టర్",
+    "It had to assume": "మీరు చెప్పనందున AI ఊహించుకున్నది",
+    "Also when KC is closed": "KC యాప్ మూసి ఉన్నప్పుడు కూడా",
+    "Learns from your votes": "మీ ఇష్టాలు, అయిష్టాల నుండి నేర్చుకుంటుంది",
+    "Camera off": "కెమెరా ఆఫ్‌లో ఉంది",
+    "It asks for a small payment for a parcel, a refund or a form": "ఈ సందేశం పార్శిల్, రీఫండ్ లేదా ఫారం కోసం చిన్న మొత్తం చెల్లించమని అడుగుతోంది",
+    "Right at the first check: {1} of the last {2} jobs": "మొదటి తనిఖీలోనే సరైనవి: చివరి {2} పనులలో {1}",
+    "You can have 5 jobs that run while KC is closed. Delete one first.": "KC మూసి ఉన్నప్పుడు నడిచే 5 పనులు మీరు ఉంచుకోవచ్చు. ముందుగా ఒకదాన్ని తొలగించండి.",
+    "No KC limit": "KC పరిమితి లేదు",
+    "Wrong code. 1 try left.": "కోడ్ తప్పు. ఇంకా 1 ప్రయత్నం మిగిలి ఉంది.",
+    "You've made today's {1} free files. Pro has no daily limit.": "ఈ రోజు మీ {1} ఉచిత ఫైల్‌లు అయిపోయాయి. Pro ప్లాన్‌లో రోజువారీ పరిమితి లేదు.",
+    "You've made today's {1} free images. Pro has no daily limit.": "ఈ రోజు మీ {1} ఉచిత చిత్రాలు అయిపోయాయి. Pro ప్లాన్‌లో రోజువారీ పరిమితి లేదు.",
+    "You've made today's {1} free images. They start again tomorrow.": "ఈ రోజు మీ {1} ఉచిత చిత్రాలు అయిపోయాయి. రేపు మళ్లీ చేయవచ్చు.",
+    "You've made today's {1} free files. They start again tomorrow.": "ఈ రోజు మీ {1} ఉచిత ఫైల్‌లు అయిపోయాయి. రేపు మళ్లీ చేయవచ్చు.",
+    "You've used today's {1} free messages. Pro has 300 a day.": "ఈ రోజు మీ {1} ఉచిత సందేశాలు అయిపోయాయి. Pro ప్లాన్‌లో రోజుకు 300 ఉంటాయి.",
+    "{1} of {2} free messages left today.": "ఈ రోజు {2} ఉచిత సందేశాలలో {1} మిగిలి ఉన్నాయి.",
+    "You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.": "ఈ రోజు మీ KC AI వాడకం అయిపోయింది. పొడవైన టెక్స్ట్‌లు, పొడవైన సమాధానాలు చిన్నవాటి కంటే ఎక్కువ వాడతాయి. UTC అర్ధరాత్రికి మళ్లీ అందుబాటులోకి వస్తుంది.",
+    "Pay {1} with Revolut": "Revolut తో {1} చెల్లించండి",
+    "Pay {1} on the Revolut page. Type the amount yourself.": "Revolut పేజీలో {1} చెల్లించండి. మొత్తాన్ని మీరే టైప్ చేయండి.",
+    "Your withdrawal {1} of {2} has arrived. You don't need to send it again.": "{2} నాటి మీ రద్దు అభ్యర్థన {1} అందింది. మళ్లీ పంపాల్సిన అవసరం లేదు.",
+    "Everyone's free photo pictures are used up for today. They come back at midnight UTC.": "ఈ రోజు అందరి ఉచిత ఫోటో చిత్రాలు అయిపోయాయి. UTC అర్ధరాత్రికి మళ్లీ వస్తాయి.",
+    "Copy key": "కీని కాపీ చేయండి"
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -1928,7 +2173,7 @@
     "Paste code": "Kód beillesztése",
     "That's right": "Helyes",
     "Wrong code. {1} tries left.": "Hibás kód. Még {1} próbálkozás maradt.",
-    "Wrong code. 1 try left.": "Hibás kód. Még 1 próbálkozás maradt.",
+    "Wrong code. 1 try left.": "Hibás kód. Még 1 próbálkozása van.",
     "No 6-digit code copied yet.": "Még nincs 6 számjegyű kód a vágólapon.",
     "New code in {1}": "Új kód: {1}",
     "A new code is on its way.": "Az új kód úton van.",
@@ -2209,7 +2454,24 @@
     "Create an image of ": "Készíts egy képet erről: ",
     "No readable text in ": "Nincs olvasható szöveg itt: ",
     "Close sidebar": "Oldalsáv bezárása",
-    "Turn this into a podcast": "Alakítsd ezt podcasttá"
+    "Turn this into a podcast": "Alakítsd ezt podcasttá",
+    "Next: ": "Következő: ",
+    "Received": "Beérkezés dátuma",
+    "Sign out": "Kijelentkezés",
+    "Parts of KC": "A KC részei",
+    "Toy in a box": "Játék bolti csomagolásban",
+    "Party poster": "Buliplakát",
+    "Also when KC is closed": "Akkor is, amikor a KC alkalmazás be van zárva",
+    "Write 3 follow-up messages for someone who didn't reply": "Írj 3 emlékeztető üzenetet valakinek, aki nem válaszolt",
+    "Everyone's free photo pictures are used up for today. They come back at midnight UTC.": "A mai ingyenes képek minden felhasználó számára elfogytak. UTC szerint éjfél után lesznek újak.",
+    "That's all your free photo pictures for today. Sign in for more, or come back tomorrow.": "A mai napra elfogytak a fényképekből készült ingyenes képei. Jelentkezzen be továbbiakért, vagy jöjjön vissza holnap.",
+    "That's all your free photo pictures for today. More tomorrow.": "A mai napra elfogytak a fényképekből készült ingyenes képei. Holnap újakat kap.",
+    "No KC limit": "Nincs KC-korlát",
+    "{1} every month": "havonta {1}",
+    "You've made today's {1} free files. They start again tomorrow.": "A mai {1} ingyenes fájlja elfogyott. Holnap újakat készíthet.",
+    "Your agents": "Az Ön ügynökei",
+    "The price has changed. Look at it again before you pay.": "Az ár megváltozott. Nézze meg újra, mielőtt fizet.",
+    "Your API keys stay on this device and go straight to the provider you chose.": "Az API-kulcsai ezen az eszközön maradnak, és közvetlenül a választott szolgáltatóhoz jutnak."
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -2365,7 +2627,9 @@
     "Email or phone": "Email ή τηλέφωνο",
     "What is the quiz about?": "Τι αφορά το κουίζ;",
     "Archived chats": "Αρχειοθετημένες συνομιλίες",
-    "No readable text in ": "Δεν υπάρχει αναγνώσιμο κείμενο στο "
+    "No readable text in ": "Δεν υπάρχει αναγνώσιμο κείμενο στο ",
+    "No KC limit": "Χωρίς όριο από το KC",
+    "Wrong code. 1 try left.": "Λάθος κωδικός. Απομένει 1 προσπάθεια."
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -2477,7 +2741,9 @@
     "Archived chats": "Arkiverade chattar",
     "Deep research": "Djup research",
     "No readable text in ": "Ingen läsbar text i ",
-    "Page preview": "Förhandsvisning av sidan"
+    "Page preview": "Förhandsvisning av sidan",
+    "No KC limit": "Ingen KC-gräns",
+    "Wrong code. 1 try left.": "Fel kod. 1 försök kvar."
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -2582,7 +2848,10 @@
     "Make photos with AI": "Lav billeder med AI",
     "Archived chats": "Arkiverede chats",
     "No readable text in ": "Ingen læsbar tekst i ",
-    "Code preview": "Forhåndsvisning af kode"
+    "Code preview": "Forhåndsvisning af kode",
+    "No KC limit": "Ingen KC-grænse",
+    "Wrong code. 1 try left.": "Forkert kode. 1 forsøg tilbage.",
+    "Summarise this in 3 bullet points": "Opsummér dette i 3 punkter"
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -2706,7 +2975,9 @@
     "Made with KC": "Създадено с KC",
     "The business name": "Името на фирмата",
     "Create an image of ": "Създай изображение на ",
-    "No readable text in ": "Няма четим текст в "
+    "No readable text in ": "Няма четим текст в ",
+    "No KC limit": "Без ограничение от KC",
+    "Wrong code. 1 try left.": "Грешен код. Остава 1 опит."
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -2868,7 +3139,9 @@
     "New chat in ": "Novi čat u projektu ",
     "No chats yet": "Još nema čatova",
     "No readable text in ": "Nema čitljivog teksta u ",
-    "No archived chats.": "Nema arhiviranih čatova."
+    "No archived chats.": "Nema arhiviranih čatova.",
+    "No KC limit": "Bez KC ograničenja",
+    "Wrong code. 1 try left.": "Pogrešan kod. Preostao je 1 pokušaj."
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -3022,7 +3295,13 @@
     "New chat in ": "Novi razgovor u projektu ",
     "No chats yet": "Još nema razgovora",
     "No readable text in ": "Nema čitljivog teksta u ",
-    "Translate this into {1}:": "Prevedite ovo na {1}:"
+    "Translate this into {1}:": "Prevedite ovo na {1}:",
+    "No KC limit": "Bez KC ograničenja",
+    "Wrong code. 1 try left.": "Pogrešan kod. Preostao je 1 pokušaj.",
+    "You get {1} back within 14 days, the same way you paid.": "Dobit ćete {1} natrag u roku od 14 dana, na isti način na koji ste platili.",
+    "New code in {1}": "Novi kod za {1}",
+    "Your email is not confirmed yet. Confirm it, so you can always get back in.": "Vaša e-pošta još nije potvrđena. Potvrdite je kako biste se uvijek mogli vratiti.",
+    "KC agent": "KC agent"
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -3172,7 +3451,9 @@
     "Write my reply": "Uzraksti manu atbildi",
     "Create an image of ": "Izveido attēlu: ",
     "No readable text in ": "Nav lasāma teksta failā ",
-    "No archived chats.": "Nav arhivētu sarunu."
+    "No archived chats.": "Nav arhivētu sarunu.",
+    "No KC limit": "Bez KC ierobežojuma",
+    "Wrong code. 1 try left.": "Nepareizs kods. Atlicis 1 mēģinājums."
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -3291,7 +3572,9 @@
     "Save image": "Desar la imatge",
     "Archived chats": "Xats arxivats",
     "Create an image of ": "Crea una imatge de ",
-    "No readable text in ": "No hi ha text llegible a "
+    "No readable text in ": "No hi ha text llegible a ",
+    "No KC limit": "Sense límit de KC",
+    "Wrong code. 1 try left.": "Codi incorrecte. Us queda 1 intent."
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -3541,7 +3824,9 @@
     "Save as PDF": "Stoor as PDF",
     "No archived chats.": "Geen geargiveerde gesprekke nie.",
     "Page preview": "Bladsyvoorskou",
-    "Code preview": "Kodevoorskou"
+    "Code preview": "Kodevoorskou",
+    "No KC limit": "Geen KC-limiet nie",
+    "Wrong code. 1 try left.": "Verkeerde kode. Nog 1 poging oor."
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -3675,7 +3960,9 @@
     "KC's own model": "KC चे स्वतःचे मॉडेल",
     "The preview is open.": "पूर्वावलोकन उघडले आहे.",
     "Live preview": "लाइव्ह पूर्वावलोकन",
-    "Create an image of ": "याची प्रतिमा तयार करा: "
+    "Create an image of ": "याची प्रतिमा तयार करा: ",
+    "No KC limit": "KC ची मर्यादा नाही",
+    "Wrong code. 1 try left.": "कोड चुकीचा आहे. आणखी 1 प्रयत्न शिल्लक आहे."
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -3833,7 +4120,9 @@
     "Download full size": "הורדה בגודל מלא",
     "No chats yet": "עדיין אין צ'אטים",
     "No readable text in ": "אין טקסט קריא בקובץ ",
-    "Close sidebar": "סגור את סרגל הצד"
+    "Close sidebar": "סגור את סרגל הצד",
+    "No KC limit": "ללא הגבלה של KC",
+    "Wrong code. 1 try left.": "קוד שגוי. נשאר ניסיון 1."
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -4034,7 +4323,9 @@
     "Sourdough bread 4 €": "Kruh z drožmi 4 €",
     "New questions": "Nova vprašanja",
     "No chats yet": "Še ni klepetov",
-    "No readable text in ": "Ni berljivega besedila v "
+    "No readable text in ": "Ni berljivega besedila v ",
+    "No KC limit": "Brez omejitve KC",
+    "Wrong code. 1 try left.": "Napačna koda. Ostal je 1 poskus."
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -4191,7 +4482,9 @@
     "Rename chat": "Muuda vestluse nime",
     "Deep research": "Süvauuring",
     "No readable text in ": "Loetavat teksti pole failis ",
-    "No files yet.": "Faile veel pole."
+    "No files yet.": "Faile veel pole.",
+    "No KC limit": "KC piirangut pole",
+    "Wrong code. 1 try left.": "Vale kood. Jäänud on 1 katse."
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -4361,7 +4654,43 @@
     "See my resume": "ดูเรซูเม่ของฉัน",
     "Rename chat": "เปลี่ยนชื่อแชท",
     "Create an image of ": "สร้างภาพของ ",
-    "New chat in ": "การสนทนาใหม่ในโครงการ "
+    "New chat in ": "การสนทนาใหม่ในโครงการ ",
+    "Pinned": "แชทที่ปักหมุด",
+    "How it was done": "วิธีที่ทำ",
+    "Change": "เปลี่ยน",
+    "It had to assume": "สิ่งที่ AI ต้องคาดเดาเอง เพราะคุณไม่ได้บอก",
+    "This did not work": "ไม่สำเร็จ",
+    "Also when KC is closed": "แม้ตอนที่ปิดแอป KC อยู่",
+    "KC agent while KC is closed": "เอเจนต์ KC ทำงานแม้ปิดแอป KC",
+    "Choose an agent for a special job": "เลือกเอเจนต์สำหรับงานเฉพาะ",
+    "KC agent carries on by itself at {1}, while KC is open.": "เอเจนต์ KC จะทำงานต่อเองเวลา {1} หากเปิด KC อยู่ในตอนนั้น",
+    "Backup copied (keys not included). Paste it into Notes to keep it.": "คัดลอกข้อมูลสำรองแล้ว (ไม่รวมคีย์การเข้าถึง) วางลงในแอปโน้ตของคุณเพื่อเก็บไว้",
+    "I added {1} photos made by AI to start. Swap in your own: tap + then Add photos.": "ฉันใส่รูปภาพที่สร้างโดย AI ไว้ให้ก่อน {1} รูป เปลี่ยนเป็นรูปของคุณเองได้โดยแตะ + แล้วเลือก เพิ่มรูปภาพ",
+    "It wants gift cards, crypto or a money transfer you can't get back": "ข้อความนี้ขอบัตรของขวัญ คริปโต หรือการโอนเงินที่คุณเรียกคืนไม่ได้",
+    "A job for KC agent uses {1} messages, and you have {2} left today.": "งานหนึ่งงานของเอเจนต์ KC ใช้ {1} ข้อความ และวันนี้คุณเหลือ {2} ข้อความ",
+    "Right at the first check: {1} of the last {2} jobs": "ถูกต้องตั้งแต่ตรวจครั้งแรก: {1} จาก {2} งานล่าสุด",
+    "Nothing yet. When it has to fix a mistake, or when you correct it, it keeps a short rule for the next job.": "ยังไม่มีอะไร เมื่อเอเจนต์ต้องแก้ข้อผิดพลาด หรือเมื่อคุณแก้ให้เอเจนต์ มันจะเก็บกฎสั้นๆ ไว้ใช้ในงานต่อไป",
+    "What it does (one line)": "เอเจนต์ทำอะไร (หนึ่งบรรทัด)",
+    "How it should work": "เอเจนต์ควรทำงานอย่างไร",
+    "Learned for next time": "สิ่งที่เอเจนต์เรียนรู้ไว้ใช้ครั้งต่อไป",
+    "What should it get done?": "เอเจนต์ควรทำอะไรให้เสร็จ?",
+    "What it has learned": "สิ่งที่เอเจนต์ได้เรียนรู้",
+    "From a mistake it fixed": "เรียนรู้จากข้อผิดพลาดที่เอเจนต์แก้ไข",
+    "Give it a goal, it does the whole job": "ให้เป้าหมายกับเอเจนต์ แล้วมันจะทำงานทั้งหมดให้",
+    "Give an agent a goal and it works through the steps until it is done.": "ให้เป้าหมายกับเอเจนต์ แล้วมันจะทำทีละขั้นตอนจนเสร็จ",
+    "Your AI agents work for you. Give them a goal and they do it — files, posts, plans, everything. Create your own or start from a template.": "เอเจนต์ AI ของคุณทำงานให้คุณ เพียงให้เป้าหมาย แล้วพวกเขาจะทำให้ ไม่ว่าจะเป็นไฟล์ โพสต์ แผนงาน หรือทุกอย่าง สร้างของคุณเองหรือเริ่มจากเทมเพลต",
+    "Give your agent a name first.": "ตั้งชื่อให้เอเจนต์ของคุณก่อน",
+    "Give KC agent a goal. It makes a plan, does the work, checks it and learns from it.": "ให้เป้าหมายกับเอเจนต์ KC มันจะวางแผน ทำงาน ตรวจสอบ และเรียนรู้จากงานนั้น",
+    "Tell it who it is, what it helps with and how to answer. Example: You are my marketing agent. Write social media posts, email campaigns and growth plans for my bakery.": "บอกเอเจนต์ว่ามันเป็นใคร ช่วยเรื่องอะไร และควรตอบอย่างไร ตัวอย่าง: คุณคือเอเจนต์การตลาดของฉัน เขียนโพสต์โซเชียลมีเดีย แคมเปญอีเมล และแผนการเติบโตสำหรับร้านเบเกอรี่ของฉัน",
+    "No KC limit": "KC ไม่จำกัด",
+    "Wrong code. 1 try left.": "รหัสไม่ถูกต้อง เหลืออีก 1 ครั้ง",
+    "You've made today's {1} free files. Pro has no daily limit.": "วันนี้คุณใช้ไฟล์ฟรีครบ {1} ไฟล์แล้ว แพ็กเกจ Pro ไม่มีขีดจำกัดรายวัน",
+    "You've made today's {1} free images. They start again tomorrow.": "วันนี้คุณใช้รูปภาพฟรีครบ {1} รูปแล้ว พรุ่งนี้สร้างใหม่ได้อีก",
+    "You've used today's {1} free messages. They start again tomorrow.": "วันนี้คุณใช้ข้อความฟรีครบ {1} ข้อความแล้ว พรุ่งนี้จะได้ใหม่",
+    "You've used today's {1} free messages. Pro has 300 a day.": "วันนี้คุณใช้ข้อความฟรีครบ {1} ข้อความแล้ว แพ็กเกจ Pro ได้ 300 ข้อความต่อวัน",
+    "Summarise this in 3 bullet points": "สรุปสิ่งนี้เป็น 3 ข้อ",
+    "Email to a landlord": "อีเมลถึงเจ้าของบ้านเช่า",
+    "KC can't send codes to this country yet. Please sign in another way.": "KC ยังส่งรหัสไปประเทศนี้ไม่ได้ โปรดเข้าสู่ระบบด้วยวิธีอื่น"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -4477,7 +4806,9 @@
     "The sheets are empty.": "Helaian kerja kosong.",
     "What is the quiz about?": "Kuiz ini tentang apa?",
     "Create an image of ": "Cipta sebuah gambar ",
-    "New chat in ": "Perbualan baharu dalam projek "
+    "New chat in ": "Perbualan baharu dalam projek ",
+    "No KC limit": "Tiada had KC",
+    "Wrong code. 1 try left.": "Kod salah. Tinggal 1 percubaan lagi."
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -4597,7 +4928,15 @@
     "Create an image of ": "Creează o imagine cu ",
     "New chat in this project": "Conversație nouă în acest proiect",
     "New chat in ": "Conversație nouă în proiectul ",
-    "No readable text in ": "Nu există text lizibil în "
+    "No readable text in ": "Nu există text lizibil în ",
+    "Signing you in…": "Se face autentificarea…",
+    "Sign in to let it work while KC is closed.": "Conectați-vă pentru ca KC să poată face această sarcină și când aplicația este închisă.",
+    "KC agent carries on by itself at {1}, while KC is open.": "Agentul KC continuă automat la {1}, dacă aplicația KC este deschisă atunci.",
+    "KC couldn't reach a model to write the site just now. Send the request again in a minute.": "KC nu a putut accesa un model de inteligență artificială care să scrie site-ul. Trimiteți cererea din nou peste un minut.",
+    "Pay {1} on the Revolut page. Type the amount yourself.": "Plătiți {1} pe pagina Revolut. Suma o scrieți chiar dumneavoastră.",
+    "No KC limit": "Fără limită KC",
+    "Wrong code. 1 try left.": "Cod greșit. A mai rămas 1 încercare.",
+    "You've used today's {1} free messages. Pro has 300 a day.": "Ați folosit cele {1} mesaje gratuite de astăzi. Planul Pro are 300 pe zi."
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -4735,7 +5074,12 @@
     "Archived chats": "Архівовані чати",
     "Create an image of ": "Створи зображення: ",
     "No chats yet": "Поки що немає чатів",
-    "No readable text in ": "Немає читабельного тексту в "
+    "No readable text in ": "Немає читабельного тексту в ",
+    "No KC limit": "Без обмежень KC",
+    "Wrong code. 1 try left.": "Неправильний код. Залишилася 1 спроба.",
+    "You've used today's KC AI. Long texts and long answers use more of it than short ones. It comes back at midnight UTC.": "Ви використали ШІ KC на сьогодні. Довгі тексти й довгі відповіді витрачають більше, ніж короткі. Він знову буде доступний опівночі за UTC.",
+    "The 14 days for this payment are over. KC still reads your message and answers by email.": "14 днів для цього платежу минули. KC усе одно прочитає ваше повідомлення й відповість електронною поштою.",
+    "The 14 days for this payment ended on {1}.": "14 днів для цього платежу закінчилися {1}."
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -4895,7 +5239,23 @@
     "Sourdough bread 4 €": "Kváskový chléb 4 €",
     "Download Word": "Stáhnout jako Word",
     "No readable text in ": "Žádný čitelný text v ",
-    "Couldn't read ": "Nepodařilo se přečíst "
+    "Couldn't read ": "Nepodařilo se přečíst ",
+    "Also when KC is closed": "Také když je aplikace KC zavřená",
+    "Talk mode is off: KC didn't hear anyone speaking.": "Hlasový rozhovor byl ukončen, protože KC neslyšel nikoho mluvit.",
+    "That's all your free photo pictures for today. Sign in for more, or come back tomorrow.": "Vaše bezplatné obrázky z fotografií jsou pro dnešek vyčerpané. Přihlaste se a získejte další, nebo se vraťte zítra.",
+    "A job for KC agent uses {1} messages, and you have {2} left today.": "Úkol pro agenta KC spotřebuje {1} zpráv a dnes vám zbývá {2} zpráv.",
+    "No KC limit": "Bez omezení KC",
+    "Wrong code. 1 try left.": "Nesprávný kód. Zbývá 1 pokus.",
+    "{1} every month": "{1} každý měsíc",
+    "{1} of {2} free messages left today.": "Dnes zbývá {1} z {2} bezplatných zpráv.",
+    "The 14 days for this payment are over. KC still reads your message and answers by email.": "14 dní pro tuto platbu uplynulo. KC si vaši zprávu přesto přečte a odpoví e-mailem.",
+    "The 14 days for this payment ended on {1}.": "14 dní pro tuto platbu skončilo {1}.",
+    "You get back {1}.": "Dostanete zpět {1}.",
+    "This has expired. Go back to KC and ask for a new code.": "Platnost tohoto kódu vypršela. Vraťte se do KC a požádejte o nový kód.",
+    "Most of today's free AI is used up, so everyone gets a smaller share. More at {1}. Pro members keep going, and so does your own free key.": "Většina dnešní bezplatné AI je vyčerpána, takže každý dostane menší díl. Další bude v {1}. Plán Pro toto omezení nemá a váš vlastní bezplatný klíč funguje dál.",
+    "Type the 6-digit code from your authenticator app.": "Napište 6místný kód z ověřovací aplikace.",
+    "No 6-digit code copied yet.": "Zatím není zkopírovaný žádný 6místný kód.",
+    "Too many wrong codes. Ask for a new one.": "Příliš mnoho nesprávných kódů. Požádejte o nový."
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -5059,7 +5419,9 @@
     "What is the quiz about?": "O čom je kvíz?",
     "Download Word": "Stiahnuť ako Word",
     "No readable text in ": "Žiadny čitateľný text v ",
-    "Couldn't read ": "Nepodarilo sa prečítať "
+    "Couldn't read ": "Nepodarilo sa prečítať ",
+    "No KC limit": "Bez obmedzenia KC",
+    "Wrong code. 1 try left.": "Nesprávny kód. Zostáva 1 pokus."
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -5217,7 +5579,9 @@
     "What is it called?": "Mikä sen nimi on?",
     "Make photos with AI": "Luo valokuvia tekoälyllä",
     "Create an image of ": "Luo kuva: ",
-    "No readable text in ": "Ei luettavaa tekstiä: "
+    "No readable text in ": "Ei luettavaa tekstiä: ",
+    "No KC limit": "Ei KC:n rajaa",
+    "Wrong code. 1 try left.": "Väärä koodi. 1 yritys jäljellä."
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -5327,7 +5691,11 @@
     "The sheets are empty.": "Regnearkene er tomme.",
     "Make photos with AI": "Lag bilder med AI",
     "Archived chats": "Arkiverte chatter",
-    "No readable text in ": "Ingen lesbar tekst i "
+    "No readable text in ": "Ingen lesbar tekst i ",
+    "Signing you in…": "Du logges inn…",
+    "{1} is still checking your payment. Pro turns on by itself when it is done.": "Betalingstjenesten {1} kontrollerer fortsatt betalingen din. Pro slås på automatisk når kontrollen er ferdig.",
+    "No KC limit": "Ingen KC-grense",
+    "Wrong code. 1 try left.": "Feil kode. 1 forsøk igjen."
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -5501,7 +5869,9 @@
     "Download Word": "Atsisiųsti Word failą",
     "Full name": "Vardas ir pavardė",
     "Create an image of ": "Sukurk vaizdą: ",
-    "No readable text in ": "Nėra skaitomo teksto faile "
+    "No readable text in ": "Nėra skaitomo teksto faile ",
+    "No KC limit": "Be KC ribojimo",
+    "Wrong code. 1 try left.": "Neteisingas kodas. Liko 1 bandymas."
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -5644,7 +6014,33 @@
     "Download Word": "Word கோப்பைப் பதிவிறக்கவும்",
     "Create an image of ": "இதன் படத்தை உருவாக்கு: ",
     "New chat in this project": "இந்த திட்டத்தில் புதிய உரையாடல்",
-    "Translate this into {1}:": "இதை {1} மொழிக்கு மொழிபெயர்க்கவும்:"
+    "Translate this into {1}:": "இதை {1} மொழிக்கு மொழிபெயர்க்கவும்:",
+    "Your last withdrawal ({1}) is finished.": "உங்கள் முந்தைய ரத்து கோரிக்கை ({1}) முடிக்கப்பட்டது.",
+    "Restored {1}": "{1} மீட்டெடுக்கப்பட்டது",
+    "Open the studio": "நிரலாக்கப் பக்கத்தைத் திற",
+    "Pinned": "பின் செய்யப்பட்டவை",
+    "Parts of KC": "KC செயலியின் பகுதிகள்",
+    "Change": "மாற்று",
+    "Knitted doll": "பின்னப்பட்ட பொம்மை",
+    "Party poster": "விருந்து போஸ்டர்",
+    "Turn on": "இயக்கு",
+    "From your correction": "உங்கள் திருத்தத்திலிருந்து கற்றது",
+    "Upgrade for {1}": "{1} விலையில் Pro திட்டத்தைப் பெறுங்கள்",
+    "Listen": "கேளுங்கள்",
+    "Code finished: {1}": "குறியீடு முடிந்தது: {1}",
+    "Sign in to let it work while KC is closed.": "செயலி மூடியிருக்கும்போதும் KC இந்த வேலையைச் செய்ய உள்நுழையவும்.",
+    "Talk mode is off: KC didn't hear anyone speaking.": "யாரும் பேசுவது KC-க்குக் கேட்காததால் குரல் உரையாடல் முடிக்கப்பட்டது.",
+    "Write 3 follow-up messages for someone who didn't reply": "பதில் அளிக்காத ஒருவருக்கு 3 தொடர் செய்திகளை எழுது",
+    "This part of KC is switched off for now. Please try again later.": "KC செயலியின் இந்தப் பகுதி தற்போது அணைக்கப்பட்டுள்ளது. பிறகு மீண்டும் முயற்சிக்கவும்.",
+    "You can have 5 jobs that run while KC is closed. Delete one first.": "KC மூடியிருக்கும்போது இயங்கும் 5 வேலைகளை நீங்கள் வைத்திருக்கலாம். முதலில் ஒன்றை நீக்கவும்.",
+    "No KC limit": "KC வரம்பு இல்லை",
+    "Wrong code. 1 try left.": "குறியீடு தவறு. இன்னும் 1 முயற்சி உள்ளது.",
+    "{1} every month": "ஒவ்வொரு மாதமும் {1}",
+    "{1} of {2} free messages left today.": "இன்று {2} இலவச செய்திகளில் {1} மீதம் உள்ளன.",
+    "Pay {1} with Revolut": "Revolut மூலம் {1} செலுத்துங்கள்",
+    "Send me news and offers about KC by email. I can stop this at any time.": "KC பற்றிய செய்திகளையும் சலுகைகளையும் மின்னஞ்சலில் அனுப்புங்கள். இதை நான் எப்போது வேண்டுமானாலும் நிறுத்தலாம்.",
+    "Only KC's own AI": "KC-யின் சொந்த AI மட்டும்",
+    "GitHub sign-in is off right now. Use your email and password.": "GitHub உள்நுழைவு தற்போது முடக்கப்பட்டுள்ளது. உங்கள் மின்னஞ்சலையும் கடவுச்சொல்லையும் பயன்படுத்தவும்."
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -5839,7 +6235,49 @@
     "Explain it more simply": "ಇದನ್ನು ಇನ್ನಷ್ಟು ಸರಳವಾಗಿ ವಿವರಿಸಿ",
     "Couldn't copy": "ನಕಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
     "Close sidebar": "ಪಕ್ಕದ ಪಟ್ಟಿ ಮುಚ್ಚಿ",
-    "Translate this into {1}:": "ಇದನ್ನು {1} ಭಾಷೆಗೆ ಅನುವಾದಿಸಿ:"
+    "Translate this into {1}:": "ಇದನ್ನು {1} ಭಾಷೆಗೆ ಅನುವಾದಿಸಿ:",
+    "That doesn't look like a KC backup": "ಈ ಫೈಲ್ KC ಬ್ಯಾಕಪ್ ಎಂದು ತೋರುತ್ತಿಲ್ಲ",
+    "Knitted doll": "ಹೆಣೆದ ಉಣ್ಣೆಯ ಗೊಂಬೆ",
+    "Text size": "ಪಠ್ಯದ ಗಾತ್ರ",
+    "Web tools": "ಇಂಟರ್ನೆಟ್ ಪರಿಕರಗಳು",
+    "Sign by hand": "ಕೈಯಿಂದ ಸಹಿ ಮಾಡಿ",
+    "It had to assume": "ನೀವು ಹೇಳದ ಕಾರಣ AI ಊಹಿಸಿಕೊಂಡದ್ದು",
+    "From your correction": "ನಿಮ್ಮ ತಿದ್ದುಪಡಿಯಿಂದ ಕಲಿತದ್ದು",
+    "Choose an agent for a special job": "ವಿಶೇಷ ಕೆಲಸಕ್ಕಾಗಿ ಒಂದು ಏಜೆಂಟ್ ಆಯ್ಕೆಮಾಡಿ",
+    "Code finished: {1}": "ಕೋಡ್ ಮುಗಿದಿದೆ: {1}",
+    "Start the job": "ಕೆಲಸ ಪ್ರಾರಂಭಿಸಿ",
+    "You can have 5 jobs that run while KC is closed. Delete one first.": "KC ಮುಚ್ಚಿರುವಾಗ ನಡೆಯುವ 5 ಕೆಲಸಗಳನ್ನು ನೀವು ಹೊಂದಬಹುದು. ಮೊದಲು ಒಂದನ್ನು ಅಳಿಸಿ.",
+    "No KC limit": "KC ಮಿತಿ ಇಲ್ಲ",
+    "Wrong code. 1 try left.": "ಕೋಡ್ ತಪ್ಪಾಗಿದೆ. ಇನ್ನು 1 ಪ್ರಯತ್ನ ಉಳಿದಿದೆ.",
+    "You've used today's {1} free messages. Pro has 300 a day.": "ಇಂದಿನ ನಿಮ್ಮ {1} ಉಚಿತ ಸಂದೇಶಗಳು ಮುಗಿದಿವೆ. Pro ಯೋಜನೆಯಲ್ಲಿ ದಿನಕ್ಕೆ 300 ಸಿಗುತ್ತವೆ.",
+    "That's today's {1} free minutes of voice. More tomorrow. You can still type.": "ಇಂದಿನ {1} ಉಚಿತ ಧ್ವನಿ ನಿಮಿಷಗಳು ಮುಗಿದಿವೆ. ನಾಳೆ ಮತ್ತೆ ಸಿಗುತ್ತವೆ. ನೀವು ಇನ್ನೂ ಟೈಪ್ ಮಾಡಬಹುದು.",
+    "Pay {1} with Revolut": "Revolut ಮೂಲಕ {1} ಪಾವತಿಸಿ",
+    "Pay {1} on the Revolut page. Type the amount yourself.": "Revolut ಪುಟದಲ್ಲಿ {1} ಪಾವತಿಸಿ. ಮೊತ್ತವನ್ನು ನೀವೇ ಟೈಪ್ ಮಾಡಿ.",
+    "Your withdrawal {1} of {2} has arrived. You don't need to send it again.": "{2} ರ ನಿಮ್ಮ ರದ್ದತಿ ವಿನಂತಿ {1} ಬಂದಿದೆ. ಮತ್ತೆ ಕಳುಹಿಸುವ ಅಗತ್ಯವಿಲ್ಲ.",
+    "This has expired. Go back to KC and ask for a new code.": "ಈ ಕೋಡ್ ಅವಧಿ ಮುಗಿದಿದೆ. KC ಗೆ ಹಿಂತಿರುಗಿ ಹೊಸ ಕೋಡ್ ಕೇಳಿ.",
+    "Real PDF, Word, Excel, PowerPoint, CSV and ZIP files, made on your device.": "ನಿಜವಾದ PDF, Word, Excel, PowerPoint, CSV ಮತ್ತು ZIP ಫೈಲ್‌ಗಳು, ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ತಯಾರಾದವು.",
+    "Send me news and offers about KC by email. I can stop this at any time.": "KC ಕುರಿತ ಸುದ್ದಿ ಮತ್ತು ಕೊಡುಗೆಗಳನ್ನು ನನಗೆ ಇಮೇಲ್ ಮೂಲಕ ಕಳುಹಿಸಿ. ಇದನ್ನು ನಾನು ಯಾವಾಗ ಬೇಕಾದರೂ ನಿಲ್ಲಿಸಬಹುದು.",
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "ಇಂದಿನ KC ಉಚಿತ AI ಇನ್ನೂ ಯಾರಿಗೂ ಮರಳಿಲ್ಲ. KC {1} ಕ್ಕೆ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತದೆ. ಅಲ್ಲಿಯವರೆಗೆ ನಿಮ್ಮ ಸ್ವಂತ ಉಚಿತ ಕೀಲಿಯೊಂದಿಗೆ KC ಉತ್ತರಿಸುತ್ತದೆ.",
+    "Free key from Google AI Studio. Reads photos.": "Google AI Studio ನ ಉಚಿತ ಕೀಲಿ. ಫೋಟೋಗಳನ್ನು ಓದುತ್ತದೆ.",
+    "Speaking… tap here to interrupt": "ಮಾತನಾಡುತ್ತಿದೆ… ನಿಲ್ಲಿಸಲು ಇಲ್ಲಿ ಒತ್ತಿ",
+    "Listening… stop speaking, or tap Send": "ಕೇಳುತ್ತಿದೆ… ಮಾತು ನಿಲ್ಲಿಸಿ, ಅಥವಾ ಕಳುಹಿಸು ಒತ್ತಿ",
+    "Free models built in, or add your own key": "ಉಚಿತ ಮಾದರಿಗಳು ಒಳಗೇ ಇವೆ, ಅಥವಾ ನಿಮ್ಮ ಸ್ವಂತ ಕೀಲಿ ಸೇರಿಸಿ",
+    "Sign in first to turn on notifications.": "ಅಧಿಸೂಚನೆಗಳನ್ನು ಆನ್ ಮಾಡಲು ಮೊದಲು ಲಾಗಿನ್ ಮಾಡಿ.",
+    "Your free trial has ended.": "ನಿಮ್ಮ ಉಚಿತ ಪ್ರಯೋಗ ಮುಗಿದಿದೆ.",
+    "Your Pro trial has ended. KC stays free, with daily limits.": "ನಿಮ್ಮ Pro ಪ್ರಯೋಗ ಮುಗಿದಿದೆ. KC ದೈನಂದಿನ ಮಿತಿಗಳೊಂದಿಗೆ ಉಚಿತವಾಗಿಯೇ ಇರುತ್ತದೆ.",
+    "Tall": "ಎತ್ತರ",
+    "Compare is on. Type your question.": "ಹೋಲಿಕೆ ಆನ್ ಆಗಿದೆ. ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಟೈಪ್ ಮಾಡಿ.",
+    "Fill in every line, please.": "ದಯವಿಟ್ಟು ಪ್ರತಿ ಸಾಲನ್ನೂ ತುಂಬಿ.",
+    "AI on this phone": "ಈ ಫೋನ್‌ನಲ್ಲಿರುವ AI",
+    "New recovery code": "ಹೊಸ ಮರುಪಡೆಯುವಿಕೆ ಕೋಡ್",
+    "KC's own cloud AI. No key needed. Works for everyone.": "KC ಯ ಸ್ವಂತ ಕ್ಲೌಡ್ AI. ಕೀಲಿ ಬೇಕಿಲ್ಲ. ಎಲ್ಲರಿಗೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ.",
+    "KC's own AI family. It picks the right one for each job by itself.": "KC ಯ ಸ್ವಂತ AI ಕುಟುಂಬ. ಪ್ರತಿ ಕೆಲಸಕ್ಕೂ ಸರಿಯಾದದ್ದನ್ನು ತಾನೇ ಆಯ್ಕೆ ಮಾಡುತ್ತದೆ.",
+    "Type your email or phone, the recovery code you saved, and a new password.": "ನಿಮ್ಮ ಇಮೇಲ್ ಅಥವಾ ಫೋನ್, ನೀವು ಉಳಿಸಿದ ಮರುಪಡೆಯುವಿಕೆ ಕೋಡ್ ಮತ್ತು ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ.",
+    "Type the recovery code you saved.": "ನೀವು ಉಳಿಸಿದ ಮರುಪಡೆಯುವಿಕೆ ಕೋಡ್ ಟೈಪ್ ಮಾಡಿ.",
+    "That phone number and recovery code don't match.": "ಆ ಫೋನ್ ಸಂಖ್ಯೆ ಮತ್ತು ಮರುಪಡೆಯುವಿಕೆ ಕೋಡ್ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.",
+    "This KC account is paused. Write to KC's support to sort it out.": "ಈ KC ಖಾತೆಯನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ನಿಲ್ಲಿಸಲಾಗಿದೆ. ಇದನ್ನು ಸರಿಪಡಿಸಲು KC ಬೆಂಬಲಕ್ಕೆ ಬರೆಯಿರಿ.",
+    "That's all your free photo pictures for today. Sign in for more, or come back tomorrow.": "ಇಂದಿನ ನಿಮ್ಮ ಉಚಿತ ಫೋಟೋ ಚಿತ್ರಗಳು ಮುಗಿದಿವೆ. ಹೆಚ್ಚಿನದಕ್ಕೆ ಲಾಗಿನ್ ಮಾಡಿ, ಅಥವಾ ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.",
+    "Address of the MCP server": "MCP ಸರ್ವರ್ ವಿಳಾಸ"
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -6012,7 +6450,9 @@
     "Full name": "पूरा नाम",
     "Create an image of ": "यसको छवि बनाउनुहोस्: ",
     "New chat in this project": "यस परियोजनामा नयाँ च्याट",
-    "No archived chats.": "कुनै संग्रहित च्याट छैन।"
+    "No archived chats.": "कुनै संग्रहित च्याट छैन।",
+    "No KC limit": "KC को सीमा छैन",
+    "Wrong code. 1 try left.": "कोड गलत छ। अझै 1 प्रयास बाँकी छ।"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -7093,7 +7533,9 @@
     "Create an image of ": "Krijo një imazh të ",
     "No readable text in ": "Nuk ka tekst të lexueshëm në ",
     "Your site is updated.": "Faqja juaj u përditësua.",
-    "Turn this into a video": "Krijo një video duke përdorur këtë tekst"
+    "Turn this into a video": "Krijo një video duke përdorur këtë tekst",
+    "No KC limit": "Pa kufi nga KC",
+    "Wrong code. 1 try left.": "Kod i gabuar. Ju mbetet 1 provë."
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -7264,7 +7706,9 @@
     "Deep research": "Длабоко истражување",
     "Create an image of ": "Создај слика од ",
     "No readable text in ": "Нема читлив текст во ",
-    "No files yet.": "Сè уште нема датотеки."
+    "No files yet.": "Сè уште нема датотеки.",
+    "No KC limit": "Без ограничување од KC",
+    "Wrong code. 1 try left.": "Погрешен код. Останува 1 обид."
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -7442,7 +7886,9 @@
     "New chat in ": "Novi chat u projektu ",
     "No chats yet": "Još nema chatova",
     "No readable text in ": "Nema čitljivog teksta u ",
-    "No archived chats.": "Nema arhiviranih chatova."
+    "No archived chats.": "Nema arhiviranih chatova.",
+    "No KC limit": "Bez KC ograničenja",
+    "Wrong code. 1 try left.": "Pogrešan kod. Preostao je 1 pokušaj."
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -7635,7 +8081,9 @@
     "Choose a design": "Выберыце дызайн",
     "Archived chats": "Чаты ў архіве",
     "See my resume": "Паглядзець маё рэзюмэ",
-    "No readable text in ": "Няма чытэльнага тэксту ў "
+    "No readable text in ": "Няма чытэльнага тэксту ў ",
+    "No KC limit": "Без абмежаванняў KC",
+    "Wrong code. 1 try left.": "Няправільны код. Засталася 1 спроба."
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -7794,6 +8242,8 @@
     "Writing the document…": "Escribindo o documento…",
     "Use it on my website": "Usar na miña páxina web",
     "Colours": "Cores",
-    "No chats yet": "Aínda non hai conversas"
+    "No chats yet": "Aínda non hai conversas",
+    "No KC limit": "Sen límite de KC",
+    "Wrong code. 1 try left.": "Código incorrecto. Queda 1 intento."
   }
 }
