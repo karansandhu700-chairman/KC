@@ -17,11 +17,25 @@ const S = { ko: "\\uac00-\\ud7af\\u1100-\\u11ff\\u3130-\\u318f", th: "\\u0e00-\\
 const KEEP = /\b(?:KC|PDFs?|API|HTML|CSS|CSV|ZIP|JSON|URL|QR|AI|IP|ID|MB|GB|GitHub|Google|Apple|Excel|PowerPoint|WhatsApp|Revolut|Chrome|Safari|Firefox|iPhone|iPad|Android|Windows|Mac|Pro|Canvas|Groq|OpenAI|Anthropic|Claude|Gemini|Mistral|DeepSeek|OpenRouter|Ollama|Llama|Stripe|YouTube|Instagram|Telegram|Python|JavaScript|MCP|SVG|PNG|JPG|MP3|CV)\b/g;
 const HARD = /\b(?:KC|PDF|API|HTML|CSV|ZIP|GitHub|WhatsApp|Revolut|MCP)\b/g;
 const EVERYWHERE = new Set("ai kc api pdf word excel html css js id qr sms cv pro ok url json csv sheets pixels pixel wi fi usb".split(" "));
-const list = (s, re) => (s.match(re) || []).sort().join("|"), digits = s => (s.replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 0x660).replace(/[\u06f0-\u06f9]/g, c => c.charCodeAt(0) - 0x6f0).replace(/[\u0966-\u096f]/g, c => c.charCodeAt(0) - 0x966).replace(/(\d)[.,\s\u00a0](?=\d{3}\b)/g, "$1").match(/\d+/g) || []).sort().join("|");
+const list = (s, re) => (s.match(re) || []).map(x => x.trim()).sort().join("|"), digits = s => (s.replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 0x660).replace(/[\u06f0-\u06f9]/g, c => c.charCodeAt(0) - 0x6f0).replace(/[\u0966-\u096f]/g, c => c.charCodeAt(0) - 0x966).replace(/(\d)[.,\s\u00a0](?=\d{3}\b)/g, "$1").match(/\d+/g) || []).sort().join("|");
 /* two habits of the model that can be put right without guessing: a note in brackets that the English doesn't have, and KC written out in the local alphabet */
-const SPELT = { te: /(?<!\p{L})[కఖ][ెేీి]?\.?\s?[సశ][ిీ]\.?/gu, fa: /(?<!\p{L})ک[یی][\u200c .]?سی\.?/gu, mr: /(?<!\p{L})क[ेै]\.?\s?स[िी]\.?/gu, ne: /(?<!\p{L})क[ेै]\.?\s?स[िी]\.?/gu, gu: /(?<!\p{L})ક[ેૅ]\.?\s?સ[િી]\.?/gu, kn: /(?<!\p{L})ಕ[ೆೇ]\.?\s?ಸ[ಿೀ]\.?/gu, ml: /(?<!\p{L})ക[െേ]\.?\s?സ[ിീ]\.?/gu, ta: /(?<!\p{L})க[ேெ]\.?\s?[சஸ][ிீ]\.?/gu };
+const SPELT = { te: /(?<!\p{L})[కఖ][ెేీి]?\.?\s?[సశ][ిీ]\.?/gu, fa: /(?<!\p{L})ک(?:[یی][\u200c .]?|\.\s?)سی\.?/gu, th: /เคซี/g, mr: /(?<!\p{L})क[ेै]\.?\s?स[िी]\.?/gu, ne: /(?<!\p{L})क[ेै]\.?\s?स[िी]\.?/gu, gu: /(?<!\p{L})ક[ેૅ]\.?\s?સ[િી]\.?/gu, kn: /(?<!\p{L})ಕ[ೆೇ]\.?\s?ಸ[ಿೀ]\.?/gu, ml: /(?<!\p{L})ക[െേ]\.?\s?സ[ിീ]\.?/gu, ta: /(?<!\p{L})க[ேெ]\.?\s?[சஸ][ிீ]\.?/gu };
 /* the plan's name written out in the local alphabet, or translated ("the professional plan"): only words that can't mean anything else there */
 const PRO = /(?<![A-Za-z])Pro(?![A-Za-z])/, PLAN = { ko: /프로(?=\s|$|[는은를을의에로])/g, te: /(?<!\p{L})ప్రో(?![\p{L}\p{M}])/gu, ta: /(?<!\p{L})(?:புரோ|ப்ரோ|புரொ)(?![\p{L}\p{M}])/gu, kn: /(?<!\p{L})ಪ್ರೊ(?![\p{L}\p{M}])/gu, ml: /(?<!\p{L})പ്രോ(?![\p{L}\p{M}])/gu, mr: /(?<!\p{L})प्रो(?![\p{L}\p{M}])/gu, ne: /(?<!\p{L})प्रो(?![\p{L}\p{M}])/gu, gu: /(?<!\p{L})પ્રો(?![\p{L}\p{M}])/gu, fa: /حرفه[\u200c ]ای|(?<!\p{L})پرو(?!\p{L})/gu, he: /(?<!\p{L})פרו(?!\p{L})/gu, th: /ระดับมืออาชีพ|แบบโปร|(?<=แพ็กเกจ|แผน)โปร/g };
+/* other names written out in the local alphabet: the app and the web write them in Latin letters. An ending stays: "PDF में", "GitHub-ൽ" */
+const SPELL = {
+  fa: { WhatsApp: "واتس[\\u200c ]?اپ", PDF: "پی[\\u200c ]?دی[\\u200c ]?اف", GitHub: "گیت[\\u200c ]?هاب" },
+  ta: { WhatsApp: "வாட்ஸ்அப்", PDF: "(?:பி\\.\\s?டி\\.\\s?எஃப்\\.?|பிடிஎஃப்)", GitHub: "கிட்ஹப்", Revolut: "ரெவோலுட்", API: "ஏபிஐ" },
+  te: { WhatsApp: "వాట్సాప్", PDF: "పిడిఎఫ్", GitHub: "గిట్\\u200c?హబ్", Revolut: "రివాలట్", API: "ఏపీఐ" },
+  gu: { WhatsApp: "વ્હોટ્સએપ", PDF: "પીડીએફ", GitHub: "ગીટહબ", Revolut: "ર[િે]વોલટ", MCP: "એમસીપી", API: "એપીઆઈ" },
+  he: { WhatsApp: "וואטסאפ" },
+  kn: { WhatsApp: "ವಾಟ್ಸ್\\u200c?ಆ(?:್ಯ)?ಪ್", PDF: "ಪಿಡಿಎಫ್", GitHub: "ಗಿಟ್\\u200c?ಹಬ್", Revolut: "ರಿವೋಲುಟ್", MCP: "ಎಂಸಿಪಿ", CSV: "ಸಿಎಸ್\\u200c?ವಿ", API: "ಎಪಿಐ" },
+  ml: { WhatsApp: "വാട(?:്ട)?്\\u200c?സ്ആപ്പ്", PDF: "പി\\u200c?ഡി\\u200c?എഫ്", GitHub: "ഗിറ്റ്ഹബ്", Revolut: "റിവോൾട്ട്", MCP: "എം\\u200c?സി\\u200c?പി", CSV: "സി\\u200c?എസ്\\u200c?വി", HTML: "എച്ച്\\u200c?ടി\\u200c?എം\\u200c?എൽ", API: "എപിഐ" },
+  ne: { WhatsApp: "व्हाट्सएप", PDF: "पीडीएफ", GitHub: "गिटहब", Revolut: "रेभोल्टर?", MCP: "एमसीपी", CSV: "सीएसभी", HTML: "एचटीएमएल", API: "एपीआई" },
+  mr: { WhatsApp: "व्हॉ?ट्स[अॲ]?ॅ?प", PDF: "पीडीएफ", GitHub: "गिटहब", MCP: "एमसीपी", HTML: "एचटीएमएल", API: "एपीआय" },
+};
+/* "the professional plan", "the premium version": the plan is called Pro, and the other word keeps its own ending */
+const KIND = { uk: /професійн\p{L}*(?:\s+тарифн\p{L}*)?\s+(план\p{L}*)/giu, bg: /професионалн\p{L}*\s+(план\p{L}*)/giu, mk: /професионалн\p{L}*\s+(план\p{L}*)/giu, be: /прафесійн\p{L}*\s+(план\p{L}*)/giu, cs: /(?:prémiov|profesionáln)\p{L}*\s+(plán\p{L}*|verz\p{L}*)/giu, sk: /(?:prémiov|profesionáln)\p{L}*\s+(plán\p{L}*|verz\p{L}*)/giu, sl: /(?:premium\s+|profesionaln\p{L}*\s+)(različic\p{L}*|paket\p{L}*|načrt\p{L}*)/giu, hr: /(?:premium\s+|profesionaln\p{L}*\s+)(plan\p{L}*|verzij\p{L}*|članstv\p{L}*)/giu, el: /επαγγελματικ\p{L}*\s+(πρόγραμμα\p{L}*|προγράμματος|έκδοση\p{L}*|πακέτ\p{L}*)/giu, he: /(תו?כנית|גרסת) (?:ה?פרימיום|המתקדמת|ה?מקצועית)/g }; KIND.sr = KIND.bs = KIND.hr;
 /* "the company KC": the model adds it, and it is not true, because KC is an app and not a registered company. The word goes; the few languages that put the ending on it get the ending on KC */
 const CO = [
   [/(?<!\p{L})(?:l['’]azienda|la società|het bedrijf|de firma|l['’]empresa|die maatskappy|công ty|syarikat|kampuni ya|บริษัท|شرکت|[Фф]ирма(?:та)?|firm(?:a|y|ie|ę|ą|ě|u|ou)|компан(?:ія|ії|ію|ією|ия|ията|ија|ијата)|кампан(?:ія|іі|ію|іяй)|společnost(?:i|í)?|spoločnos(?:ť|ti|ťou)|podjetj(?:e|a|u|em)|tvrtk(?:a|e|i|u|om)|kompanij(?:a|e|i|u|om)|compani(?:a|ei)|kompani(?:a|së|në)|kumpanyang|uzņēmum(?:s|a|am)|ettevõt(?:e|te)|företaget|firmaet|selskapet|virksomheden|fyrirtæki(?:ð|sins|nu))\s*(?=KC\b)/giu, ""],
@@ -31,34 +45,41 @@ const CO = [
 ];
 /* what is left of it after that: the text is turned away */
 const COMPANY = /(?:\bfirm|compan|компани|кампані|spole[čc]nos|spoločnos|podjetj|tvrtk|kompani|شرکت|חברת|bedrijf|aziend|empresa|công ty|syarikat|kumpany|kampuni|บริษัท|uzņēmum|ettevõt|företag|maatskappy|εταιρ)\S*\s*KC\b|\bKC\S*\s+(?:įmon|vállalat|cég|şirk|kompaniya|நிறுவன|సంస్థ|కంపెనీ|ಸಂಸ್ಥೆ|ಕಂಪನಿ|കമ്പനി|സ്ഥാപന|કંપની|સંસ્થા|कंपनी|कम्पनी|회사)/iu;
-const NUM = { "1": /\b(?:a|an|one|once|single)\b/i, "2": /\b(?:two|twice)\b/i, "3": /\bthree\b/i, "4": /\bfour\b/i, "5": /\bfive\b/i, "6": /\bsix\b/i, "10": /\bten\b/i };
+const UZ = { а: "a", б: "b", в: "v", г: "g", ғ: "g\u2018", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", қ: "q", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ў: "o\u2018", ф: "f", х: "x", ҳ: "h", ц: "ts", ч: "ch", ш: "sh", ъ: "\u2019", э: "e", ю: "yu", я: "ya" };
+const NUM = { "1": /\b(?:a|an|one|once|single)\b/i, "2": /\b(?:two|twice)\b/i, "3": /\bthree\b/i, "4": /\bfour\b/i, "5": /\bfive\b/i, "6": /\bsix\b/i, "7": /\bseven(?:th)?\b/i, "8": /\beight\b/i, "9": /\bnine\b/i, "10": /\bten\b/i };
 /* "a minute" may become "1 minute": extra numbers are fine when the English says them in words */
-const sameNumbers = (e, v) => { const a = digits(e).split("|").filter(Boolean), b = digits(v).split("|").filter(Boolean); for (const n of a) { const i = b.indexOf(n); if (i < 0) return false; b.splice(i, 1); } return b.every(n => NUM[n] && NUM[n].test(e)); };
+const LINK = /https?:\/\/\w\S*|(?:^|\s)\/[a-z]{3,}\b|#[a-z]{3,}/g;
+const sameNumbers = (e, v, back) => { if (/\b9 to 5\b/.test(e)) v = v.replace(/\b(9|17|5)[:.]00/g, "$1").replace(/\b17\b/, "5"); const a = digits(e).split("|").filter(Boolean), b = digits(v).split("|").filter(Boolean); for (const n of a) { const i = b.indexOf(n); if (i < 0) { if (NUM[n] && NUM[n].test(back)) continue; return false; } b.splice(i, 1); } return b.every(n => NUM[n] && NUM[n].test(e)); };
 function repair(code, e, v) {
   if (/[(（]/.test(v) && !/[(]/.test(e)) v = v.replace(/\s*[(（][^()（）]*[)）]/g, "").replace(/\s+([,.!?:;…،؟।])/g, "$1");
   if (code === "th") v = v.replace(/\s*(?:นะ)?(?:ค่ะ|คะ|ครับ)\/(?:นะ)?(?:ค่ะ|คะ|ครับ)/g, ""); /* "ma'am/sir" at the end of Thai sentences: an app speaks without it */
+  if (code === "uz") v = v.replace(/\u02bb/g, "\u2018").replace(/\u02bc/g, "\u2019").replace(/[\u0400-\u04ff]/g, c => { const l = UZ[c.toLowerCase()]; return l === undefined ? c : c === c.toLowerCase() ? l : l[0].toUpperCase() + l.slice(1); }); /* Uzbek is written in Latin letters; the model slips into its older Cyrillic spelling, and each letter has one Latin partner */
   if (SPELT[code] && /\bKC\b/.test(e) && !/\bKC\b/.test(v)) v = v.replace(SPELT[code], "KC");
-  if (PRO.test(e) && !PRO.test(v) && PLAN[code]) v = v.replace(PLAN[code], "Pro"); /* the name of the plan stays Pro in every language */
+  if (PRO.test(e) && !PRO.test(v) && PLAN[code]) v = v.replace(PLAN[code], "Pro");
+  if (PRO.test(e) && !PRO.test(v) && KIND[code]) v = v.replace(KIND[code], (m, w) => (m[0] !== m[0].toLowerCase() ? w[0].toUpperCase() + w.slice(1) : w) + " Pro");
+  for (const n in SPELL[code] || {}) if (new RegExp("\\b" + n + "\\b").test(e) && !v.includes(n)) v = v.replace(new RegExp("(?<![\\p{L}\\p{M}])" + SPELL[code][n] + "(?!\\p{M})[\\u200c\\u200d]?(?=(\\p{L}?))", "gu"), (m, x) => n + (x ? ({ ne: " ", mr: " ", kn: " ", ml: "-", ta: "-", fa: " " })[code] || "" : "")); /* the name of the plan stays Pro in every language */
   if (/\bKC\b/.test(e) && !/company/i.test(e)) for (const [re, by] of CO) v = v.replace(re, by);
   return v;
 }
-export function check(code, k, raw) {
+/* back: what the text means, in English again. It proves a number that the language writes as a word ("una volta al giorno" = once a day) */
+export function check(code, k, raw, back = "") {
   let e = k.trim(), v = repair(code, e, String(raw || "").trim()); if (!v) return ["", "empty"];
+  if (/^\S+(?: \S+)?$/.test(e) && /[\n;]/.test(v)) v = v.split(/\s*[\n;]\s*/)[0]; /* one word or two: the model lists several, the usual one first */
   v = v.replace(/\.\.\.$/, "…").replace(/\s?\.{2,}…$/, "…"); if (!/["“«„]/.test(e)) v = v.replace(/(\p{L}?)["“”„«»]+(\p{L}?)/gu, (m, x, y) => x && y ? m : x + y); /* the model likes to put quotes and full stops */
   if (!/[.!?:…]$/.test(e)) v = v.replace(/[.。।։።၊။៖]+$/, ""); if (/:$/.test(e) && !/[:：፦]$/.test(v)) v += ":"; if (/…$/.test(e) && !/…$/.test(v)) v += "…"; v = v.trim(); v = v.replace(/[.。।](?=[:：…]$)/, "");
   if (v.includes("\n") && !e.includes("\n")) return [v, "more lines"];
   if (list(e, /\{\d\}/g) !== list(v, /\{\d\}/g)) return [v, "placeholder"];
   if (list(e, /<\/?[a-z][^>]*>/gi) !== list(v, /<\/?[a-z][^>]*>/gi)) return [v, "tag"];
-  if (list(e, /https?:\/\/\S+|(?:^|\s)\/[a-z]{3,}\b|#[a-z]{3,}/g) !== list(v, /https?:\/\/\S+|(?:^|\s)\/[a-z]{3,}\b|#[a-z]{3,}/g)) return [v, "link"];
-  if (!sameNumbers(e, v)) return [v, "number"];
+  if (list(e, LINK) !== list(v, LINK)) return [v, "link"];
+  if (!sameNumbers(e, v, back)) return [v, "number"];
   for (const n of new Set(e.match(HARD) || [])) if (!v.includes(n)) return [v, "name " + n];
   if (PRO.test(e) && !PRO.test(v)) return [v, "name Pro"];
   if (/\bKC\b/.test(e) && !/company/i.test(e) && COMPANY.test(v)) return [v, "company"];
   if (/[(]/.test(v) && !/[(]/.test(e)) return [v, "note"];
   /* two answers instead of one: "Retreat / withdrawal", "failed; not successful", "accepted/a" (in Greek ; is the question mark) */
   if ((/\//.test(v) && !/\//.test(e)) || (/;/.test(v) && !/[;,.]/.test(e) && code !== "el")) return [v, "choice"];
-  const letters = v.replace(KEEP, "").replace(/\{\d\}/g, "").match(/\p{L}/gu) || [], words = e.replace(KEEP, "").match(/[A-Za-z]{2,}/g) || [];
-  if (S[code]) { const own = letters.filter(c => new RegExp("[" + S[code] + "]").test(c)).length; if (words.length && letters.length > 2 && own / letters.length < .6) return [v, "alphabet"]; const odd = letters.filter(c => !new RegExp("[" + S[code] + "]").test(c) && !/\p{Script=Latin}/u.test(c)); if (odd.length) return [v, "alphabet"]; }
+  const letters = v.replace(/<[^>]*>/g, "").replace(KEEP, "").replace(/\{\d\}/g, "").replace(/\p{Script=Latin}{3,}/gu, x => S[code] && e.includes(x) ? "" : x).match(/\p{L}/gu) || [], words = e.replace(KEEP, "").match(/[A-Za-z]{2,}/g) || [];
+  if (S[code]) { const own = letters.filter(c => new RegExp("[" + S[code] + "]").test(c)).length; if (words.length && (!own || (letters.length > 2 && own / letters.length < .6))) return [v, "alphabet"]; const odd = letters.filter(c => !new RegExp("[" + S[code] + "]").test(c) && !/\p{Script=Latin}/u.test(c)); if (odd.length) return [v, "alphabet"]; }
   /* a German or Spanish word in the middle of an Amharic sentence: only Latin words that the English has too, or that everybody writes this way */
   if (S[code]) { const el = e.toLowerCase(); if ((v.match(/\p{Script=Latin}{2,}/gu) || []).some(x => !el.includes(x.toLowerCase()) && !EVERYWHERE.has(x.toLowerCase()))) return [v, "foreign"]; }
   else { if (letters.some(c => !/\p{Script=Latin}/u.test(c))) return [v, "alphabet"]; if (v === e && words.length > 2) return [v, "not translated"]; }
@@ -69,9 +90,9 @@ export function check(code, k, raw) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const all = phrases(), quick = new Set(JSON.parse(fs.readFileSync(path.join(here, "hand", "words.json"), "utf8")));
   for (const { code } of LIST) { if (codes.length && !codes.includes(code)) continue;
-    const H = hand(code), rf = path.join(here, "raw", code + ".json"), raw = fs.existsSync(rf) ? JSON.parse(fs.readFileSync(rf, "utf8")) : {}, out = {}, no = {}; let bad = 0;
+    const H = hand(code), rf = path.join(here, "raw", code + ".json"), raw = fs.existsSync(rf) ? JSON.parse(fs.readFileSync(rf, "utf8")) : {}, bf = path.join(here, "raw", code + ".back.json"), back = fs.existsSync(bf) ? JSON.parse(fs.readFileSync(bf, "utf8")) : {}, out = {}, no = {}; let bad = 0;
     for (const k of quick) if (H[k]) out[k] = H[k]; Object.assign(out, FIX[code] || {});
-    if (!ONLY.includes(code)) for (const k of all) { if (out[k] || raw[k] == null || CLEAR[k] === null) continue; const [v, why] = check(code, k, raw[k]); if (why) { bad++; no[why.split(" ")[0]] = (no[why.split(" ")[0]] || 0) + 1; if (show) console.log("  " + why + " | " + k + " | " + v); } else out[k] = v; }
+    if (!ONLY.includes(code)) for (const k of all) { if (out[k] || raw[k] == null || CLEAR[k] === null) continue; const [v, why] = check(code, k, raw[k], back[k] && back[k][0] === raw[k] ? back[k][1] : ""); if (why) { bad++; no[why.split(" ")[0]] = (no[why.split(" ")[0]] || 0) + 1; if (show) console.log("  " + why + " | " + k + " | " + v); } else out[k] = v; }
     /* a text that is in the app already stays until something better replaces it: raw files are thrown away after use */
     if (!ONLY.includes(code)) { const was = load(code); for (const k of all) if (!out[k] && was[k] && CLEAR[k] !== null) { const [v, why] = check(code, k, was[k]); out[k] = why ? was[k] : v; } }
     const body = Object.keys(out).map(k => JSON.stringify(k) + ":" + JSON.stringify(out[k])).join(",\n");

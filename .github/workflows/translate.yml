@@ -46,7 +46,7 @@ jobs:
           node-version: "22"
       - name: Get the model
         run: |
-          curl -sSfL --retry 5 -o "$RUNNER_TEMP/model.gguf" "$MODEL_URL"
+          curl -sSfL --retry 8 --retry-all-errors --retry-delay 20 -C - -o "$RUNNER_TEMP/model.gguf" "$MODEL_URL"
           echo "$MODEL_SHA  $RUNNER_TEMP/model.gguf" | sha256sum -c
           npm install --no-save --ignore-scripts node-llama-cpp@3.22.5
       - name: Translate
