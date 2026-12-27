@@ -873,7 +873,7 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Heading, e.g. Certifications":"Заголовок, например «Сертификаты»",
 "Job match":"Совпадение",
 "Tracker":"Отклики",
-"Balanced":"Сбалансированно",
+"Balanced":"Баланс",
 "Instant":"Мгновенно",
 "Deep":"Глубоко",
 "Good answers at a good speed.":"Хорошие ответы с хорошей скоростью.",
