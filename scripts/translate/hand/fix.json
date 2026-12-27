@@ -141,7 +141,18 @@
     "Read aloud voice": "읽어 주는 목소리",
     "Typical answer time": "보통 답변 시간",
     "Something else": "기타",
-    "No memories to back up": "KC가 기억한 내용이 없어 백업할 것이 없습니다"
+    "No memories to back up": "KC가 기억한 내용이 없어 백업할 것이 없습니다",
+    "Get help": "도움 받기",
+    "No speech heard.": "말소리가 들리지 않았습니다.",
+    "End voice": "KC와 대화 끝내기",
+    "Skip for now": "나중에 하기",
+    "Questions this week": "이번 주 질문",
+    "Questions per day": "하루 질문 수",
+    "Your work shows up here": "작업한 내용이 여기에 표시됩니다",
+    "Latest files": "최근 파일",
+    "Paste the job ad here": "채용 공고를 여기에 붙여넣기",
+    "Fill my resume": "내 이력서 채우기",
+    "Start from your old CV": "기존 이력서로 시작하기"
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -252,7 +263,11 @@
     "Offer": "پیشنهاد کار",
     "Rejected": "رد شد",
     "Manage card subscription": "مدیریت اشتراک پرداختی با کارت",
-    "No memories to back up": "KC هنوز چیزی به یاد نسپرده که از آن پشتیبان گرفته شود"
+    "No memories to back up": "KC هنوز چیزی به یاد نسپرده که از آن پشتیبان گرفته شود",
+    "Couldn't save: {1}": "ذخیره نشد: {1}",
+    "No speech heard.": "صدایی شنیده نشد.",
+    "End voice": "پایان گفتگوی صوتی",
+    "Your work shows up here": "کارهای شما اینجا نمایش داده می‌شوند"
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -348,7 +363,9 @@
     "Manage card subscription": "Quản lý gói trả bằng thẻ",
     "Encrypted backup saved": "Đã lưu bản sao lưu được mã hóa",
     "This chat now uses {1}": "Cuộc trò chuyện này hiện dùng {1}",
-    "No memories to back up": "KC chưa ghi nhớ gì để sao lưu"
+    "No memories to back up": "KC chưa ghi nhớ gì để sao lưu",
+    "Skip for now": "Để sau",
+    "Still working on it": "Vẫn đang làm"
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -726,7 +743,12 @@
     "Wrong or misleading": "Si sahihi au inapotosha",
     "Encrypted backup saved": "Nakala rudufu iliyosimbwa imehifadhiwa",
     "This chat now uses {1}": "Gumzo hili sasa linatumia {1}",
-    "No memories to back up": "KC bado haijakumbuka chochote cha kuhifadhi nakala"
+    "No memories to back up": "KC bado haijakumbuka chochote cha kuhifadhi nakala",
+    "Couldn't save: {1}": "Imeshindwa kuhifadhi: {1}",
+    "End voice": "Acha kuzungumza na KC",
+    "Skip for now": "Sio sasa, baadaye",
+    "Still working on it": "Bado inafanyiwa kazi",
+    "Paste the job ad here": "Bandika tangazo la kazi hapa"
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -827,7 +849,9 @@
     "Manage card subscription": "Pamahalaan ang subscription na binabayaran sa card",
     "Something else": "Iba pa",
     "Undid the change to {1}": "Ibinalik ang pagbabago sa {1}",
-    "No memories to back up": "Wala pang natatandaan ang KC na maiba-backup"
+    "No memories to back up": "Wala pang natatandaan ang KC na maiba-backup",
+    "There is no page here": "Walang pahina rito",
+    "Questions this week": "Mga tanong ngayong linggo"
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -989,7 +1013,11 @@
     "Read aloud voice": "ഉറക്കെ വായിക്കുന്ന ശബ്ദം",
     "Harmful or offensive": "ദോഷകരമോ അപമാനകരമോ",
     "No matches": "ഒന്നും കണ്ടെത്തിയില്ല",
-    "No memories to back up": "ബാക്കപ്പ് ചെയ്യാൻ KC ഒന്നും ഓർത്തുവെച്ചിട്ടില്ല"
+    "No memories to back up": "ബാക്കപ്പ് ചെയ്യാൻ KC ഒന്നും ഓർത്തുവെച്ചിട്ടില്ല",
+    "No speech heard.": "ശബ്ദമൊന്നും കേട്ടില്ല.",
+    "End voice": "KC യുമായുള്ള സംസാരം അവസാനിപ്പിക്കുക",
+    "Password changed": "പാസ്‌വേഡ് മാറ്റി",
+    "KC is answering": "KC മറുപടി നൽകുന്നു"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -1085,7 +1113,12 @@
     "Manage card subscription": "કાર્ડથી ચૂકવાતું સબ્સ્ક્રિપ્શન મેનેજ કરો",
     "Pro trial": "Pro ફ્રી ટ્રાયલ",
     "{1}/day": "દરરોજ {1}",
-    "No memories to back up": "બેકઅપ લેવા માટે KC એ હજી કંઈ યાદ રાખ્યું નથી"
+    "No memories to back up": "બેકઅપ લેવા માટે KC એ હજી કંઈ યાદ રાખ્યું નથી",
+    "No speech heard.": "કોઈ અવાજ સંભળાયો નહીં.",
+    "Images made": "બનાવેલાં ચિત્રો",
+    "KC is answering": "KC જવાબ આપી રહ્યું છે",
+    "Latest files": "તાજેતરની ફાઇલો",
+    "Paste the job ad here": "નોકરીની જાહેરાત અહીં પેસ્ટ કરો"
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -1178,7 +1211,10 @@
     "Offer": "Offerta ricevuta",
     "Rejected": "Non selezionato",
     "Manage card subscription": "Gestisci l'abbonamento pagato con carta",
-    "No memories to back up": "KC non ha ancora ricordi da salvare"
+    "No memories to back up": "KC non ha ancora ricordi da salvare",
+    "No speech heard.": "Nessuna voce rilevata.",
+    "Add a job": "Aggiungi un'esperienza di lavoro",
+    "Start from your old CV": "Parti dal tuo vecchio CV"
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -1301,7 +1337,10 @@
     "Manage card subscription": "Zarządzaj subskrypcją opłacaną kartą",
     "Typical answer time": "Zwykły czas odpowiedzi",
     "Something else": "Coś innego",
-    "No memories to back up": "KC nie ma jeszcze wspomnień do zapisania w kopii"
+    "No memories to back up": "KC nie ma jeszcze wspomnień do zapisania w kopii",
+    "No speech heard.": "Nie usłyszano głosu.",
+    "Questions per day": "Pytania dziennie",
+    "Your work shows up here": "Twoja praca pojawi się tutaj"
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -1394,7 +1433,9 @@
     "Manage card subscription": "Beheer uw met kaart betaalde abonnement",
     "Read aloud voice": "Voorleesstem",
     "Typical answer time": "Gebruikelijke antwoordtijd",
-    "No memories to back up": "KC heeft nog niets onthouden om te back-uppen"
+    "No memories to back up": "KC heeft nog niets onthouden om te back-uppen",
+    "1 · Get your free key": "1 · Haal uw gratis sleutel",
+    "Images made": "Gemaakte afbeeldingen"
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -1494,7 +1535,11 @@
     "{1}/day": "రోజుకు {1}",
     "Read aloud voice": "చదివి వినిపించే గొంతు",
     "Everything deleted": "అన్నీ తొలగించబడ్డాయి",
-    "No memories to back up": "బ్యాకప్ చేయడానికి KC ఇంకా ఏమీ గుర్తుంచుకోలేదు"
+    "No memories to back up": "బ్యాకప్ చేయడానికి KC ఇంకా ఏమీ గుర్తుంచుకోలేదు",
+    "No speech heard.": "ఎలాంటి మాటలు వినబడలేదు.",
+    "End voice": "KC తో మాట్లాడటం ఆపండి",
+    "Images made": "సృష్టించిన చిత్రాలు",
+    "KC is answering": "KC సమాధానం ఇస్తోంది"
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -1756,7 +1801,14 @@
     "Undid the change to {1}": "Visszavontam a módosítást: {1}",
     "This chat now uses {1}": "Ez a csevegés mostantól ezt használja: {1}",
     "Now using {1}": "Mostantól használatban: {1}",
-    "No memories to back up": "A KC még semmit nem jegyzett meg, amit menteni lehetne"
+    "No memories to back up": "A KC még semmit nem jegyzett meg, amit menteni lehetne",
+    "No speech heard.": "Nem hallatszott beszéd.",
+    "End voice": "Hangbeszélgetés befejezése",
+    "Questions this week": "Kérdések ezen a héten",
+    "Questions per day": "Kérdések naponta",
+    "Your work shows up here": "A munkája itt jelenik meg",
+    "Paste the job ad here": "Illessze be ide az álláshirdetést",
+    "Fill my resume": "Önéletrajzom kitöltése"
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -1881,7 +1933,12 @@
     "Before KC answers": "Πριν απαντήσει το KC",
     "KC already knows that": "Το KC το ξέρει ήδη",
     "Now using {1}": "Τώρα χρησιμοποιείται: {1}",
-    "No memories to back up": "Το KC δεν θυμάται ακόμα τίποτα για αντίγραφο ασφαλείας"
+    "No memories to back up": "Το KC δεν θυμάται ακόμα τίποτα για αντίγραφο ασφαλείας",
+    "No speech heard.": "Δεν ακούστηκε ομιλία.",
+    "End voice": "Τέλος συνομιλίας με το KC",
+    "Password changed": "Ο κωδικός πρόσβασης άλλαξε",
+    "Images made": "Εικόνες που δημιουργήθηκαν",
+    "KC is answering": "Το KC απαντά"
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -1967,7 +2024,9 @@
     "Rejected": "Avslag",
     "Manage card subscription": "Hantera prenumeration som betalas med kort",
     "Typical answer time": "Vanlig svarstid",
-    "No memories to back up": "KC har inga minnen att säkerhetskopiera ännu"
+    "No memories to back up": "KC har inga minnen att säkerhetskopiera ännu",
+    "No speech heard.": "Inget tal hördes.",
+    "Images made": "Skapade bilder"
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -2052,7 +2111,8 @@
     "Manage card subscription": "Administrer abonnement betalt med kort",
     "Typical answer time": "Normal svartid",
     "Undid the change to {1}": "Ændringen i {1} er fortrudt",
-    "No memories to back up": "KC har endnu ingen minder at sikkerhedskopiere"
+    "No memories to back up": "KC har endnu ingen minder at sikkerhedskopiere",
+    "Images made": "Genererede billeder"
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -2149,7 +2209,11 @@
     "Rejected": "Отказ",
     "Manage card subscription": "Управление на абонамента, платен с карта",
     "Encrypted backup saved": "Криптираното резервно копие е запазено",
-    "No memories to back up": "KC още не е запомнил нищо за резервно копие"
+    "No memories to back up": "KC още не е запомнил нищо за резервно копие",
+    "Save new password": "Запази новата парола",
+    "Your work shows up here": "Вашата работа се показва тук",
+    "Add a job": "Добавете трудов опит",
+    "Start from your old CV": "Започнете от старата си автобиография"
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -2273,7 +2337,10 @@
     "Rejected": "Odbijeno",
     "Manage card subscription": "Upravljaj pretplatom plaćenom karticom",
     "Encrypted backup saved": "Šifrovana rezervna kopija je sačuvana",
-    "No memories to back up": "KC još nije ništa zapamtio za rezervnu kopiju"
+    "No memories to back up": "KC još nije ništa zapamtio za rezervnu kopiju",
+    "No speech heard.": "Nije se čuo govor.",
+    "Fill my resume": "Popuni moju biografiju",
+    "Start from your old CV": "Počnite od stare biografije"
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -2398,7 +2465,10 @@
     "Manage card subscription": "Upravljaj pretplatom plaćenom karticom",
     "Wrong or misleading": "Netočno ili zavaravajuće",
     "Encrypted backup saved": "Šifrirana sigurnosna kopija je spremljena",
-    "No memories to back up": "KC još nije ništa zapamtio za sigurnosnu kopiju"
+    "No memories to back up": "KC još nije ništa zapamtio za sigurnosnu kopiju",
+    "No speech heard.": "Nije se čuo govor.",
+    "From your photo library": "Iz vaše galerije fotografija",
+    "Start from your old CV": "Započnite od starog životopisa"
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -2519,7 +2589,9 @@
     "Undid the change to {1}": "Izmaiņas atceltas: {1}",
     "Encrypted backup saved": "Šifrētā rezerves kopija ir saglabāta",
     "This chat now uses {1}": "Šī saruna tagad izmanto {1}",
-    "No memories to back up": "KC vēl neko nav iegaumējis, ko dublēt"
+    "No memories to back up": "KC vēl neko nav iegaumējis, ko dublēt",
+    "Something went wrong. Please try again.": "Radās kļūda. Lūdzu, mēģiniet vēlreiz.",
+    "No speech heard.": "Runa netika dzirdēta."
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -2610,7 +2682,9 @@
     "No matches": "No s'ha trobat res",
     "KC already knows that": "KC ja ho sap",
     "Now using {1}": "Ara es fa servir {1}",
-    "No memories to back up": "KC encara no recorda res per desar en una còpia"
+    "No memories to back up": "KC encara no recorda res per desar en una còpia",
+    "No speech heard.": "No s'ha sentit cap veu.",
+    "Save new password": "Desa la nova contrasenya"
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -2829,7 +2903,10 @@
     "Manage card subscription": "Beheer intekening wat met kaart betaal word",
     "Typical answer time": "Gewone antwoordtyd",
     "This chat now uses {1}": "Hierdie klets gebruik nou {1}",
-    "No memories to back up": "KC het nog niks onthou om te rugsteun nie"
+    "No memories to back up": "KC het nog niks onthou om te rugsteun nie",
+    "Couldn't save: {1}": "Kon nie stoor nie: {1}",
+    "Images made": "Gemaakte beelde",
+    "KC is answering": "KC antwoord"
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -2936,7 +3013,8 @@
     "{1}/day": "दररोज {1}",
     "Continue for free": "मोफत सुरू ठेवा",
     "Before KC answers": "KC उत्तर देण्यापूर्वी",
-    "No memories to back up": "बॅकअप घेण्यासाठी KC ने अजून काही लक्षात ठेवलेले नाही"
+    "No memories to back up": "बॅकअप घेण्यासाठी KC ने अजून काही लक्षात ठेवलेले नाही",
+    "End voice": "KC शी बोलणे थांबवा"
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -3065,7 +3143,10 @@
     "Rejected": "נדחתה",
     "Manage card subscription": "ניהול המנוי שמשולם בכרטיס",
     "Free. No card needed.": "חינם. אין צורך בכרטיס אשראי.",
-    "No memories to back up": "KC עדיין לא זוכר דבר שאפשר לגבות"
+    "No memories to back up": "KC עדיין לא זוכר דבר שאפשר לגבות",
+    "No speech heard.": "לא נשמע דיבור.",
+    "From your photo library": "מספריית התמונות שלך",
+    "Latest files": "הקבצים האחרונים"
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -3232,7 +3313,10 @@
     "Rejected": "Zavrnjeno",
     "Manage card subscription": "Upravljaj naročnino, plačano s kartico",
     "Typical answer time": "Običajni čas odgovora",
-    "No memories to back up": "KC si še ni zapomnil ničesar za varnostno kopijo"
+    "No memories to back up": "KC si še ni zapomnil ničesar za varnostno kopijo",
+    "No speech heard.": "Govora ni bilo slišati.",
+    "Skip for now": "Ne zdaj, kasneje",
+    "Add a job": "Dodajte delovne izkušnje"
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -3359,7 +3443,11 @@
     "Read aloud voice": "Ettelugemise hääl",
     "Typical answer time": "Tavaline vastamisaeg",
     "Undid the change to {1}": "Muudatus tühistatud: {1}",
-    "No memories to back up": "KC ei ole veel midagi meelde jätnud, mida varundada"
+    "No memories to back up": "KC ei ole veel midagi meelde jätnud, mida varundada",
+    "No speech heard.": "Kõnet ei kuuldud.",
+    "Good afternoon": "Tere päevast",
+    "Questions per day": "Küsimusi päevas",
+    "Check against a job ad": "Võrdle töökuulutusega"
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -3494,7 +3582,10 @@
     "Manage card subscription": "จัดการแพ็กเกจที่ชำระด้วยบัตร",
     "Typical answer time": "เวลาตอบโดยทั่วไป",
     "Changes saved": "บันทึกการเปลี่ยนแปลงแล้ว",
-    "No memories to back up": "KC ยังไม่ได้จำอะไรไว้ให้สำรอง"
+    "No memories to back up": "KC ยังไม่ได้จำอะไรไว้ให้สำรอง",
+    "There is no page here": "ไม่มีหน้านี้",
+    "End voice": "หยุดคุยกับ KC",
+    "Skip for now": "ไว้ทีหลัง"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -3580,7 +3671,11 @@
     "Manage card subscription": "Urus langganan yang dibayar dengan kad",
     "Typical answer time": "Masa menjawab biasa",
     "Undid the change to {1}": "Perubahan pada {1} telah dibatalkan",
-    "No memories to back up": "KC belum mengingat apa-apa untuk disandarkan"
+    "No memories to back up": "KC belum mengingat apa-apa untuk disandarkan",
+    "Something went wrong. Please try again.": "Ada masalah. Sila cuba lagi.",
+    "Something went wrong": "Ada masalah",
+    "Images made": "Gambar yang dibuat",
+    "Still working on it": "Masih mengusahakannya"
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -3675,7 +3770,10 @@
     "Rejected": "Respins",
     "Manage card subscription": "Gestionați abonamentul plătit cu cardul",
     "Now using {1}": "Acum se folosește {1}",
-    "No memories to back up": "KC nu a reținut încă nimic de salvat"
+    "No memories to back up": "KC nu a reținut încă nimic de salvat",
+    "No speech heard.": "Nu s-a auzit nicio voce.",
+    "Your work shows up here": "Lucrările dvs. apar aici",
+    "Paste the job ad here": "Lipiți aici anunțul de angajare"
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -3785,7 +3883,12 @@
     "Manage card subscription": "Керувати підпискою, оплаченою карткою",
     "Name": "Ім'я",
     "Typical answer time": "Звичайний час відповіді",
-    "No memories to back up": "KC ще нічого не запам'ятав для резервної копії"
+    "No memories to back up": "KC ще нічого не запам'ятав для резервної копії",
+    "No speech heard.": "Голосу не чути.",
+    "Skip for now": "Не зараз, пізніше",
+    "Images made": "Створені зображення",
+    "Your work shows up here": "Ваша робота з'являється тут",
+    "Add a job": "Додати місце роботи"
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -3918,7 +4021,10 @@
     "{1}/day": "{1} denně",
     "Typical answer time": "Obvyklá doba odpovědi",
     "This chat now uses {1}": "Tento chat nyní používá {1}",
-    "No memories to back up": "KC si zatím nic nezapamatoval, není co zálohovat"
+    "No memories to back up": "KC si zatím nic nezapamatoval, není co zálohovat",
+    "No speech heard.": "Nebyl slyšet žádný hlas.",
+    "Your work shows up here": "Vaše práce se objeví zde",
+    "Add a job": "Přidat zaměstnání"
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -4052,7 +4158,10 @@
     "Manage card subscription": "Spravovať predplatné platené kartou",
     "{1}/day": "{1} denne",
     "Typical answer time": "Obvyklý čas odpovede",
-    "No memories to back up": "KC si zatiaľ nič nezapamätal, nie je čo zálohovať"
+    "No memories to back up": "KC si zatiaľ nič nezapamätal, nie je čo zálohovať",
+    "No speech heard.": "Nebolo počuť žiadny hlas.",
+    "Add a job": "Pridajte pracovnú skúsenosť",
+    "Check against a job ad": "Porovnajte s pracovnou ponukou"
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -4180,7 +4289,11 @@
     "Offer": "Työtarjous",
     "Rejected": "Hylätty",
     "Manage card subscription": "Hallitse kortilla maksettua tilausta",
-    "No memories to back up": "KC ei ole vielä painanut mieleensä mitään varmuuskopioitavaa"
+    "No memories to back up": "KC ei ole vielä painanut mieleensä mitään varmuuskopioitavaa",
+    "There is no page here": "Täällä ei ole sivua",
+    "From your photo library": "Omasta kuvakirjastosta",
+    "Questions this week": "Kysymyksiä tällä viikolla",
+    "Check against a job ad": "Vertaa työpaikkailmoitukseen"
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -4269,7 +4382,8 @@
     "Manage card subscription": "Administrer abonnement betalt med kort",
     "Free. No card needed.": "Gratis. Du trenger ikke bankkort.",
     "Typical answer time": "Vanlig svartid",
-    "No memories to back up": "KC har ingen minner å sikkerhetskopiere ennå"
+    "No memories to back up": "KC har ingen minner å sikkerhetskopiere ennå",
+    "Images made": "Genererte bilder"
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -4408,7 +4522,12 @@
     "Before KC answers": "Prieš KC atsakant",
     "App removed from KC": "Programa atjungta nuo KC",
     "Undid the change to {1}": "Pakeitimas atšauktas: {1}",
-    "No memories to back up": "KC dar nieko neįsiminė, nėra ko išsaugoti kopijoje"
+    "No memories to back up": "KC dar nieko neįsiminė, nėra ko išsaugoti kopijoje",
+    "No speech heard.": "Kalbos negirdėti.",
+    "KC is answering": "KC atsako",
+    "Your work shows up here": "Čia atsiras jūsų darbai",
+    "Latest files": "Naujausi failai",
+    "Add a job": "Pridėti darbo patirtį"
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -4517,7 +4636,12 @@
     "KC already knows that": "KC-க்கு இது ஏற்கனவே தெரியும்",
     "Undid the change to {1}": "{1} இல் செய்த மாற்றம் ரத்து செய்யப்பட்டது",
     "This chat now uses {1}": "இந்த உரையாடல் இப்போது {1} ஐப் பயன்படுத்துகிறது",
-    "No memories to back up": "காப்புப் பிரதி எடுக்க KC இன்னும் எதையும் நினைவில் வைக்கவில்லை"
+    "No memories to back up": "காப்புப் பிரதி எடுக்க KC இன்னும் எதையும் நினைவில் வைக்கவில்லை",
+    "End voice": "KC உடன் பேசுவதை நிறுத்து",
+    "KC is ready": "KC தயாராக உள்ளது",
+    "KC is answering": "KC பதிலளிக்கிறது",
+    "Still working on it": "இன்னும் வேலை செய்கிறது",
+    "Your work shows up here": "உங்கள் வேலை இங்கே தோன்றும்"
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -4667,7 +4791,14 @@
     "Read aloud voice": "ಓದಿ ಹೇಳುವ ಧ್ವನಿ",
     "Harmful or offensive": "ಹಾನಿಕಾರಕ ಅಥವಾ ಅವಮಾನಕರ",
     "KC already knows that": "KC ಗೆ ಇದು ಈಗಾಗಲೇ ತಿಳಿದಿದೆ",
-    "No memories to back up": "ಬ್ಯಾಕಪ್ ಮಾಡಲು KC ಇನ್ನೂ ಏನನ್ನೂ ನೆನಪಿಟ್ಟುಕೊಂಡಿಲ್ಲ"
+    "No memories to back up": "ಬ್ಯಾಕಪ್ ಮಾಡಲು KC ಇನ್ನೂ ಏನನ್ನೂ ನೆನಪಿಟ್ಟುಕೊಂಡಿಲ್ಲ",
+    "End voice": "KC ಜೊತೆ ಮಾತನಾಡುವುದನ್ನು ನಿಲ್ಲಿಸಿ",
+    "KC is answering": "KC ಉತ್ತರಿಸುತ್ತಿದೆ",
+    "Your work shows up here": "ನಿಮ್ಮ ಕೆಲಸ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ",
+    "Check against a job ad": "ಉದ್ಯೋಗ ಜಾಹೀರಾತಿನೊಂದಿಗೆ ಹೋಲಿಸಿ",
+    "Paste the job ad here": "ಉದ್ಯೋಗ ಜಾಹೀರಾತನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ",
+    "Fill my resume": "ನನ್ನ ರೆಸ್ಯೂಮ್ ಭರ್ತಿ ಮಾಡಿ",
+    "Start from your old CV": "ನಿಮ್ಮ ಹಳೆಯ ರೆಸ್ಯೂಮ್‌ನಿಂದ ಪ್ರಾರಂಭಿಸಿ"
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -4803,7 +4934,12 @@
     "Before KC answers": "KC ले जवाफ दिनुअघि",
     "No matches": "केही भेटिएन",
     "This chat now uses {1}": "यो च्याटले अब {1} प्रयोग गर्छ",
-    "No memories to back up": "ब्याकअप गर्न KC ले अहिलेसम्म केही सम्झेको छैन"
+    "No memories to back up": "ब्याकअप गर्न KC ले अहिलेसम्म केही सम्झेको छैन",
+    "End voice": "KC सँग कुरा गर्न बन्द गर्नुहोस्",
+    "Images made": "बनाइएका तस्बिरहरू",
+    "KC is ready": "KC तयार छ",
+    "KC is answering": "KC ले जवाफ दिँदैछ",
+    "Still working on it": "अझै काम गर्दैछ"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -5839,7 +5975,11 @@
     "Wrong or misleading": "I gabuar ose çorientues",
     "Everything deleted": "Gjithçka u fshi",
     "Undid the change to {1}": "Ndryshimi në {1} u anulua",
-    "No memories to back up": "KC nuk mban mend ende asgjë për kopje rezervë"
+    "No memories to back up": "KC nuk mban mend ende asgjë për kopje rezervë",
+    "Skip for now": "Jo tani, më vonë",
+    "Enter your password": "Shkruani fjalëkalimin tuaj",
+    "Choose a new password": "Zgjidhni një fjalëkalim të ri",
+    "Images made": "Imazhe të krijuara"
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -5966,7 +6106,16 @@
     "Manage card subscription": "Управувај со претплатата платена со картичка",
     "Harmful or offensive": "Штетно или навредливо",
     "Changes saved": "Промените се зачувани",
-    "No memories to back up": "KC сè уште нема запаметено ништо за резервна копија"
+    "No memories to back up": "KC сè уште нема запаметено ништо за резервна копија",
+    "Something went wrong. Please try again.": "Нешто тргна наопаку. Обидете се повторно.",
+    "Something went wrong": "Нешто тргна наопаку",
+    "Get help": "Побарајте помош",
+    "No speech heard.": "Не се слушна говор.",
+    "Password changed": "Лозинката е променета",
+    "Save new password": "Зачувај ја новата лозинка",
+    "Your work shows up here": "Вашата работа се појавува тука",
+    "Check against a job ad": "Споредете со оглас за работа",
+    "Fill my resume": "Пополни ја мојата биографија"
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -6108,7 +6257,9 @@
     "Rejected": "Odbijeno",
     "Manage card subscription": "Upravljaj pretplatom plaćenom karticom",
     "Encrypted backup saved": "Šifrovana sigurnosna kopija je sačuvana",
-    "No memories to back up": "KC još nije ništa zapamtio za sigurnosnu kopiju"
+    "No memories to back up": "KC još nije ništa zapamtio za sigurnosnu kopiju",
+    "No speech heard.": "Nije se čuo govor.",
+    "Start from your old CV": "Započnite od starog životopisa"
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -6257,7 +6408,15 @@
     "Read aloud voice": "Голас для чытання ўголас",
     "Undid the change to {1}": "Змена ў {1} скасавана",
     "Encrypted backup saved": "Зашыфраваная рэзервовая копія захавана",
-    "No memories to back up": "KC яшчэ нічога не запомніў для рэзервовай копіі"
+    "No memories to back up": "KC яшчэ нічога не запомніў для рэзервовай копіі",
+    "No speech heard.": "Голасу не чуваць.",
+    "Skip for now": "Не зараз, пазней",
+    "Password changed": "Пароль зменены",
+    "Images made": "Створаныя выявы",
+    "Questions per day": "Пытанні за дзень",
+    "Add a job": "Дадаць месца працы",
+    "Check against a job ad": "Параўнайце з аб'явай пра працу",
+    "Paste the job ad here": "Устаўце сюды аб'яву пра працу"
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -6389,6 +6548,7 @@
     "KC already knows that": "KC xa o sabe",
     "Undid the change to {1}": "Desfíxose o cambio en {1}",
     "Now using {1}": "Agora úsase {1}",
-    "No memories to back up": "KC aínda non lembra nada que gardar nunha copia"
+    "No memories to back up": "KC aínda non lembra nada que gardar nunha copia",
+    "No speech heard.": "Non se escoitou ningunha voz."
   }
 }
