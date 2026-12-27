@@ -88,6 +88,8 @@ jobs:
         run: node .github/agent-screen-check.cjs
       - name: Two tabs of KC at once lose nothing
         run: node .github/tabs-check.cjs
+      - name: What a phone shows when KC's empty notice arrives
+        run: node .github/notice-check.cjs
       - name: Paying, withdrawing with a receipt, messages left, Money back
         run: node .github/buyer-check.cjs
       - name: Chats from ChatGPT and Claude come in on the device
