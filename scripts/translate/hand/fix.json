@@ -115,7 +115,17 @@
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "임시 채팅: 저장되지 않고 대화 목록에도 남지 않습니다. KC가 기억하는 내용을 쓰지도, 새로 기억하지도 않습니다.",
     "Used today": "오늘 사용량",
     "Not now": "나중에",
-    "The symbols are from an open set, so other businesses may use the same one. Before you register this logo as a trademark, check that nobody has a similar one.": "기호는 누구나 쓸 수 있는 공개 모음에서 가져온 것이라 다른 업체도 같은 기호를 쓸 수 있습니다. 이 로고를 상표로 등록하기 전에 비슷한 로고를 가진 곳이 없는지 확인하세요."
+    "The symbols are from an open set, so other businesses may use the same one. Before you register this logo as a trademark, check that nobody has a similar one.": "기호는 누구나 쓸 수 있는 공개 모음에서 가져온 것이라 다른 업체도 같은 기호를 쓸 수 있습니다. 이 로고를 상표로 등록하기 전에 비슷한 로고를 가진 곳이 없는지 확인하세요.",
+    "Summary": "자기소개",
+    "Education": "학력",
+    "Experience": "경력",
+    "pages read": "페이지 읽음",
+    "Goal mode off": "목표 모드 꺼짐",
+    "Quick goals": "빠른 목표",
+    "instructions set": "지침 있음",
+    "Place": "장소",
+    "Symbol": "기호",
+    "Withdraw from a purchase": "구매 취소하기"
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -212,7 +222,13 @@
     "Continue with Apple": "ادامه با Apple",
     "Continue with Google": "ادامه با Google",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "گفتگوی موقت: ذخیره نمی‌شود و در گفتگوهای شما نیست. KC از آنچه درباره شما به یاد دارد استفاده نمی‌کند و چیزی به آن اضافه نمی‌کند.",
-    "Publishing is off in private and local-only mode.": "در حالت خصوصی و حالت فقط محلی، انتشار خاموش است."
+    "Publishing is off in private and local-only mode.": "در حالت خصوصی و حالت فقط محلی، انتشار خاموش است.",
+    "Summary": "خلاصه",
+    "Education": "تحصیلات",
+    "pages read": "صفحه خوانده شد",
+    "Place": "مکان",
+    "Symbol": "نماد",
+    "Withdraw from a purchase": "لغو یک خرید"
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -290,7 +306,15 @@
     "Round seal": "Con dấu tròn",
     "Every day at ": "Mỗi ngày lúc ",
     "Chat deleted": "Đã xóa cuộc trò chuyện",
-    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Trò chuyện tạm thời: không được lưu, không nằm trong danh sách trò chuyện. KC không dùng những gì đã ghi nhớ về bạn và cũng không ghi nhớ thêm."
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Trò chuyện tạm thời: không được lưu, không nằm trong danh sách trò chuyện. KC không dùng những gì đã ghi nhớ về bạn và cũng không ghi nhớ thêm.",
+    "Summary": "Tóm tắt",
+    "Education": "Học vấn",
+    "pages read": "trang đã đọc",
+    "Quick goals": "Mục tiêu nhanh",
+    "Place": "Địa điểm",
+    "Symbol": "Biểu tượng",
+    "Live at": "Trực tuyến tại:",
+    "Withdraw from a purchase": "Hủy một giao dịch mua"
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -648,7 +672,13 @@
     "I couldn't build the website from this request. Send the business name, what you sell and how customers reach you, and I'll build it right away.": "Sikuweza kujenga tovuti kutokana na ombi hili. Tuma jina la biashara, unachouza na jinsi wateja wanavyokufikia, nami nitaijenga mara moja.",
     "Not on your page, so I left it out: {1}. Send it and I'll add it.": "Haipo kwenye ukurasa wako, kwa hivyo nimeiacha: {1}. Itume nami nitaiongeza.",
     "Couldn't do that: ": "Haikuwezekana kufanya hivyo: ",
-    "Couldn't open that page": "Ukurasa huo haukuweza kufunguliwa"
+    "Couldn't open that page": "Ukurasa huo haukuweza kufunguliwa",
+    "Summary": "Muhtasari",
+    "Education": "Elimu",
+    "Role": "Cheo cha kazi",
+    "pages read": "kurasa zimesomwa",
+    "Symbol": "Alama",
+    "Withdraw from a purchase": "Ghairi ununuzi"
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -731,7 +761,14 @@
     "Chat deleted": "Na-delete ang usapan",
     "Temporary chat off.": "Naka-off ang pansamantalang chat.",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Pansamantalang chat: hindi sine-save at wala sa mga usapan mo. Hindi ginagamit ng KC ang natatandaan nito tungkol sa iyo at wala itong idinadagdag.",
-    "Agree and continue": "Sumang-ayon at magpatuloy"
+    "Agree and continue": "Sumang-ayon at magpatuloy",
+    "Summary": "Buod",
+    "Education": "Edukasyon",
+    "Role": "Posisyon sa trabaho",
+    "pages read": "pahinang nabasa",
+    "Goal mode off": "Naka-off ang goal mode",
+    "Symbol": "Simbolo",
+    "Withdraw from a purchase": "Kanselahin ang isang binili"
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -873,7 +910,13 @@
     "Continue with GitHub": "GitHub ഉപയോഗിച്ച് തുടരുക",
     "Chat deleted": "ചാറ്റ് ഇല്ലാതാക്കി",
     "Private by default": "സ്ഥിരമായി സ്വകാര്യം",
-    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "താൽക്കാലിക ചാറ്റ്: സേവ് ചെയ്യില്ല, നിങ്ങളുടെ ചാറ്റുകളിൽ ഉണ്ടാകില്ല. നിങ്ങളെക്കുറിച്ച് KC ഓർക്കുന്നത് ഉപയോഗിക്കില്ല, പുതുതായി ഒന്നും ഓർത്തുവെക്കുകയുമില്ല."
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "താൽക്കാലിക ചാറ്റ്: സേവ് ചെയ്യില്ല, നിങ്ങളുടെ ചാറ്റുകളിൽ ഉണ്ടാകില്ല. നിങ്ങളെക്കുറിച്ച് KC ഓർക്കുന്നത് ഉപയോഗിക്കില്ല, പുതുതായി ഒന്നും ഓർത്തുവെക്കുകയുമില്ല.",
+    "Summary": "സംഗ്രഹം",
+    "Education": "വിദ്യാഭ്യാസം",
+    "pages read": "പേജുകൾ വായിച്ചു",
+    "Black": "കറുപ്പ്",
+    "Symbol": "ചിഹ്നം",
+    "Withdraw from a purchase": "ഒരു വാങ്ങൽ റദ്ദാക്കുക"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -953,7 +996,12 @@
     "Every day at ": "દરરોજ, ",
     "Continue with Apple": "Apple સાથે આગળ વધો",
     "Private by default": "મૂળભૂત રીતે ખાનગી",
-    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "કામચલાઉ ચેટ: સેવ થતી નથી, તમારી ચેટમાં દેખાતી નથી. KC તમારા વિશે જે યાદ રાખે છે તે વાપરતું નથી અને કંઈ નવું યાદ રાખતું નથી."
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "કામચલાઉ ચેટ: સેવ થતી નથી, તમારી ચેટમાં દેખાતી નથી. KC તમારા વિશે જે યાદ રાખે છે તે વાપરતું નથી અને કંઈ નવું યાદ રાખતું નથી.",
+    "Summary": "સારાંશ",
+    "Education": "શિક્ષણ",
+    "pages read": "પાનાં વાંચ્યાં",
+    "Symbol": "ચિહ્ન",
+    "Withdraw from a purchase": "ખરીદી રદ કરો"
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -1033,7 +1081,12 @@
     "Every day at ": "Ogni giorno alle ",
     "Running…": "In corso…",
     "your KC email": "la sua email KC",
-    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Chat temporanea: non viene salvata e non compare tra le chat. KC non usa ciò che ricorda di voi e non aggiunge nulla."
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Chat temporanea: non viene salvata e non compare tra le chat. KC non usa ciò che ricorda di voi e non aggiunge nulla.",
+    "Summary": "Profilo",
+    "Education": "Istruzione e formazione",
+    "pages read": "pagine lette",
+    "Place": "Luogo",
+    "Symbol": "Simbolo"
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -1138,7 +1191,15 @@
     "I've saved it": "Kod mam zapisany",
     "Chats restored": "Przywrócono rozmowy",
     "Temporary chat off.": "Czat tymczasowy wyłączony.",
-    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Czat tymczasowy: nie jest zapisywany i nie ma go na liście rozmów. KC nie korzysta z tego, co o Tobie pamięta, i niczego nowego nie zapamiętuje."
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Czat tymczasowy: nie jest zapisywany i nie ma go na liście rozmów. KC nie korzysta z tego, co o Tobie pamięta, i niczego nowego nie zapamiętuje.",
+    "Summary": "Podsumowanie",
+    "Education": "Wykształcenie",
+    "Role": "Stanowisko",
+    "pages read": "przeczytanych stron",
+    "Goal mode off": "Tryb celu wyłączony",
+    "Quick goals": "Szybkie cele",
+    "Place": "Miejsce",
+    "Symbol": "Symbol"
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -1216,7 +1277,12 @@
     "Every day at ": "Elke dag om ",
     "Temporary chat off.": "Tijdelijke chat staat uit.",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Tijdelijke chat: wordt niet opgeslagen en staat niet tussen uw chats. KC gebruikt niet wat het over u onthoudt en onthoudt niets nieuws.",
-    "Counted on this device from your saved chats. The counts are not sent anywhere.": "Op dit apparaat geteld uit uw opgeslagen chats. De aantallen worden nergens naartoe gestuurd."
+    "Counted on this device from your saved chats. The counts are not sent anywhere.": "Op dit apparaat geteld uit uw opgeslagen chats. De aantallen worden nergens naartoe gestuurd.",
+    "Summary": "Samenvatting",
+    "Education": "Opleiding",
+    "pages read": "pagina's gelezen",
+    "Place": "Plaats",
+    "Symbol": "Symbool"
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -1298,7 +1364,12 @@
     "Continue with Apple": "Appleతో కొనసాగండి",
     "Continue with GitHub": "GitHubతో కొనసాగండి",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "తాత్కాలిక చాట్: సేవ్ కాదు, మీ చాట్‌లలో ఉండదు. మీ గురించి KC గుర్తుంచుకున్నది ఉపయోగించదు, కొత్తగా ఏమీ గుర్తుంచుకోదు.",
-    "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "కోడ్‌లోనే చేసిన మార్పులు కొత్త డిజైన్‌లో లేవు. వాటిని తిరిగి పొందడానికి \"undo\" అని చెప్పండి."
+    "Changes made in the code itself are not part of the new design. Say \"undo\" to get them back.": "కోడ్‌లోనే చేసిన మార్పులు కొత్త డిజైన్‌లో లేవు. వాటిని తిరిగి పొందడానికి \"undo\" అని చెప్పండి.",
+    "Summary": "సారాంశం",
+    "Education": "విద్య",
+    "pages read": "పేజీలు చదివింది",
+    "Symbol": "చిహ్నం",
+    "Withdraw from a purchase": "కొనుగోలును రద్దు చేయండి"
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -1541,7 +1612,12 @@
     "Temporary chat off.": "Az ideiglenes csevegés kikapcsolva.",
     "Turn off temporary chat": "Ideiglenes csevegés kikapcsolása",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Ideiglenes csevegés: nem mentjük, és nem jelenik meg a csevegései között. A KC nem használja, amire Önről emlékszik, és semmi újat nem jegyez meg.",
-    "Talk mode is off: KC didn't hear anyone speaking.": "A beszélgetés mód kikapcsolt: a KC nem hallott beszédet."
+    "Talk mode is off: KC didn't hear anyone speaking.": "A beszélgetés mód kikapcsolt: a KC nem hallott beszédet.",
+    "Summary": "Összefoglaló",
+    "Education": "Tanulmányok",
+    "pages read": "elolvasott oldal",
+    "instructions set": "utasításokkal",
+    "Symbol": "Szimbólum"
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -1648,7 +1724,12 @@
     "I've saved it": "Έχω αποθηκεύσει τον κωδικό",
     "Private by default": "Ιδιωτικό από προεπιλογή",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Προσωρινή συνομιλία: δεν αποθηκεύεται και δεν εμφανίζεται στις συνομιλίες σας. Το KC δεν χρησιμοποιεί όσα θυμάται για εσάς και δεν προσθέτει τίποτα νέο.",
-    "Not now": "Όχι τώρα"
+    "Not now": "Όχι τώρα",
+    "Summary": "Περίληψη",
+    "Education": "Εκπαίδευση",
+    "pages read": "σελίδες διαβάστηκαν",
+    "Symbol": "Σύμβολο",
+    "Background": "Εικόνα φόντου"
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -1719,7 +1800,13 @@
     "Swipe up to get started": "Svep uppåt för att komma igång",
     "Temporary chat off.": "Tillfällig chatt är av.",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Tillfällig chatt: sparas inte och finns inte bland dina chattar. KC använder inte det den minns om dig och lägger inte till något nytt.",
-    "Agree and continue": "Godkänn och fortsätt"
+    "Agree and continue": "Godkänn och fortsätt",
+    "Summary": "Sammanfattning",
+    "Education": "Utbildning",
+    "pages read": "sidor lästa",
+    "Goal mode off": "Målläge av",
+    "Place": "Plats",
+    "Symbol": "Symbol"
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -1789,7 +1876,12 @@
     "Swipe up to get started": "Stryg op for at komme i gang",
     "Chats restored": "Samtalerne er gendannet",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Midlertidig chat: gemmes ikke og står ikke blandt dine chats. KC bruger ikke det, den husker om dig, og husker intet nyt.",
-    "KC's account server isn't answering right now. Please try again in a minute.": "KC's kontoserver svarer ikke lige nu. Prøv igen om et minut."
+    "KC's account server isn't answering right now. Please try again in a minute.": "KC's kontoserver svarer ikke lige nu. Prøv igen om et minut.",
+    "Summary": "Profil",
+    "Education": "Uddannelse",
+    "pages read": "sider læst",
+    "Place": "Sted",
+    "Symbol": "Symbol"
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -1872,7 +1964,12 @@
     "Running…": "Изпълнява се…",
     "your KC email": "вашият имейл в KC",
     "{1} days left": "Остават дни: {1}",
-    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Временен чат: не се запазва и не е сред чатовете ви. KC не използва това, което помни за вас, и не запомня нищо ново."
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Временен чат: не се запазва и не е сред чатовете ви. KC не използва това, което помни за вас, и не запомня нищо ново.",
+    "Summary": "Профил",
+    "Education": "Образование",
+    "pages read": "прочетени страници",
+    "Place": "Място",
+    "Symbol": "Символ"
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -1979,7 +2076,15 @@
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Privremeni čet: ne čuva se i nije među vašim razgovorima. KC ne koristi ono što pamti o vama i ne pamti ništa novo.",
     "Used today": "Iskorišćeno danas",
     "Agree and continue": "Prihvati i nastavi",
-    "See it live as it's made": "Gledajte uživo kako nastaje"
+    "See it live as it's made": "Gledajte uživo kako nastaje",
+    "Summary": "Profil",
+    "Education": "Obrazovanje",
+    "pages read": "pročitanih stranica",
+    "Goal mode off": "Režim cilja je isključen",
+    "Quick goals": "Brzi ciljevi",
+    "Place": "Mesto",
+    "Symbol": "Simbol",
+    "Withdraw from a purchase": "Odustani od kupovine"
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -2087,7 +2192,14 @@
     "Face ID is on": "Prepoznavanje lica je uključeno",
     "Used today": "Iskorišteno danas",
     "Agree and continue": "Prihvati i nastavi",
-    "See it live as it's made": "Gledajte uživo kako nastaje"
+    "See it live as it's made": "Gledajte uživo kako nastaje",
+    "Summary": "Sažetak",
+    "Education": "Obrazovanje",
+    "pages read": "pročitanih stranica",
+    "Goal mode off": "Način rada s ciljem je isključen",
+    "Quick goals": "Brzi ciljevi",
+    "Place": "Mjesto",
+    "Symbol": "Simbol"
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -2189,7 +2301,13 @@
     "Chats restored": "Sarunas ir atjaunotas",
     "Temporary chat off.": "Pagaidu saruna izslēgta.",
     "Turn off temporary chat": "Izslēgt pagaidu sarunu",
-    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Pagaidu saruna: netiek saglabāta un nav redzama jūsu sarunās. KC neizmanto to, ko par jums atceras, un neko jaunu neiegaumē."
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Pagaidu saruna: netiek saglabāta un nav redzama jūsu sarunās. KC neizmanto to, ko par jums atceras, un neko jaunu neiegaumē.",
+    "Summary": "Kopsavilkums",
+    "Education": "Izglītība",
+    "pages read": "izlasītas lapas",
+    "Quick goals": "Ātrie mērķi",
+    "Place": "Vieta",
+    "Symbol": "Simbols"
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -2262,7 +2380,12 @@
     "Every day at ": "Cada dia a les ",
     "Save task": "Desar la tasca",
     "Save your recovery code": "Deseu el codi per recuperar l'accés al compte",
-    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Xat temporal: no es desa i no surt entre els vostres xats. KC no fa servir el que recorda de vós i no hi afegeix res."
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Xat temporal: no es desa i no surt entre els vostres xats. KC no fa servir el que recorda de vós i no hi afegeix res.",
+    "Summary": "Resum",
+    "Education": "Formació",
+    "pages read": "pàgines llegides",
+    "Place": "Lloc",
+    "Symbol": "Símbol"
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -2463,7 +2586,14 @@
     "Job coach": "Hulp met werksaansoeke",
     "Every day at ": "Elke dag om ",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Tydelike klets: word nie gestoor nie en is nie tussen jou gesprekke nie. KC gebruik nie wat dit oor jou onthou nie en onthou niks nuuts nie.",
-    "Not now": "Nie nou nie"
+    "Not now": "Nie nou nie",
+    "Summary": "Opsomming",
+    "Education": "Opleiding",
+    "Role": "Pos",
+    "pages read": "bladsye gelees",
+    "Place": "Plek",
+    "Symbol": "Simbool",
+    "Withdraw from a purchase": "Kanselleer 'n aankoop"
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -2551,7 +2681,14 @@
     "Continue with Google": "Google सह पुढे जा",
     "Chats restored": "चॅट्स परत आणले",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "तात्पुरती चॅट: जतन होत नाही, तुमच्या चॅटमध्ये दिसत नाही. KC तुमच्याबद्दल लक्षात ठेवलेले वापरत नाही आणि नवीन काही लक्षात ठेवत नाही.",
-    "Used today": "आज वापरलेले"
+    "Used today": "आज वापरलेले",
+    "Summary": "सारांश",
+    "Education": "शिक्षण",
+    "pages read": "पाने वाचली",
+    "Goal mode off": "ध्येय मोड बंद",
+    "failed": "अयशस्वी झाले",
+    "Symbol": "चिन्ह",
+    "Withdraw from a purchase": "खरेदी रद्द करा"
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -2664,7 +2801,14 @@
     "Continue with Apple": "המשך עם Apple",
     "Continue with Google": "המשך עם Google",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "צ'אט זמני: לא נשמר ולא מופיע בין הצ'אטים שלכם. KC לא משתמש במה שהוא זוכר עליכם ולא מוסיף דבר.",
-    "Publishing is off in private and local-only mode.": "הפרסום כבוי במצב פרטי ובמצב מקומי בלבד."
+    "Publishing is off in private and local-only mode.": "הפרסום כבוי במצב פרטי ובמצב מקומי בלבד.",
+    "Summary": "תקציר",
+    "Education": "השכלה",
+    "pages read": "עמודים נקראו",
+    "Place": "מקום",
+    "Symbol": "סמל",
+    "Background": "תמונת רקע",
+    "Withdraw from a purchase": "ביטול רכישה"
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -2816,7 +2960,13 @@
     "Chat deleted": "Klepet je izbrisan",
     "Used today": "Uporabljeno danes",
     "Agree and continue": "Strinjam se in nadaljujem",
-    "Set a PIN first": "Najprej izberite kodo PIN"
+    "Set a PIN first": "Najprej izberite kodo PIN",
+    "Summary": "Povzetek",
+    "Education": "Izobrazba",
+    "pages read": "prebranih strani",
+    "Goal mode off": "Način cilja je izklopljen",
+    "Place": "Kraj",
+    "Symbol": "Simbol"
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -2907,7 +3057,7 @@
     "Right at the first check: {1} of the last {2} jobs": "Õige kohe esimesel kontrollil: {1} viimasest {2} ülesandest",
     "On": "Sees",
     "Keeps": "Jätab alles",
-    "Symbol": "Väike pilt logos",
+    "Symbol": "Sümbol",
     "Read": "Loetud",
     "Reading": "Loeb",
     "Time": "Kellaaeg",
@@ -2926,7 +3076,12 @@
     "What should we work on?": "Millega täna tegeleme?",
     "Signed in as {1}": "Sisse logitud: {1}",
     "Fingerprint or face": "Sõrmejälg või nägu",
-    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Ajutine vestlus: seda ei salvestata ja seda pole teie vestluste seas. KC ei kasuta seda, mida ta teie kohta mäletab, ega jäta midagi uut meelde."
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Ajutine vestlus: seda ei salvestata ja seda pole teie vestluste seas. KC ei kasuta seda, mida ta teie kohta mäletab, ega jäta midagi uut meelde.",
+    "Summary": "Kokkuvõte",
+    "Education": "Haridus",
+    "pages read": "lehte loetud",
+    "Goal mode off": "Eesmärgirežiim on väljas",
+    "Place": "Koht"
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -3045,7 +3200,13 @@
     "On": "เปิดอยู่",
     "Used today": "ใช้ไปวันนี้",
     "KC model": "โมเดล KC",
-    "Publishing is off in private and local-only mode.": "ปิดการเผยแพร่ในโหมดส่วนตัวและโหมดเฉพาะในเครื่อง"
+    "Publishing is off in private and local-only mode.": "ปิดการเผยแพร่ในโหมดส่วนตัวและโหมดเฉพาะในเครื่อง",
+    "Summary": "สรุป",
+    "Education": "การศึกษา",
+    "pages read": "หน้าที่อ่านแล้ว",
+    "Place": "สถานที่",
+    "Symbol": "สัญลักษณ์",
+    "Withdraw from a purchase": "ยกเลิกการซื้อ"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -3115,7 +3276,13 @@
     "Auto model": "Model automatik",
     "Every day at ": "Setiap hari pada pukul ",
     "Your account is deleted": "Akaun anda telah dipadamkan",
-    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Sembang sementara: tidak disimpan dan tiada dalam senarai sembang anda. KC tidak menggunakan apa yang diingatnya tentang anda dan tidak mengingat apa-apa yang baharu."
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Sembang sementara: tidak disimpan dan tiada dalam senarai sembang anda. KC tidak menggunakan apa yang diingatnya tentang anda dan tidak mengingat apa-apa yang baharu.",
+    "Summary": "Ringkasan",
+    "Education": "Pendidikan",
+    "pages read": "halaman dibaca",
+    "Place": "Tempat",
+    "Symbol": "Simbol",
+    "Withdraw from a purchase": "Batalkan pembelian"
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -3196,7 +3363,12 @@
     "Plan mode": "Mod: doar planificare",
     "Every day at ": "În fiecare zi la ",
     "Running…": "Se rulează…",
-    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Chat temporar: nu se salvează și nu apare printre conversațiile dumneavoastră. KC nu folosește ce ține minte despre dumneavoastră și nu reține nimic nou."
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Chat temporar: nu se salvează și nu apare printre conversațiile dumneavoastră. KC nu folosește ce ține minte despre dumneavoastră și nu reține nimic nou.",
+    "Summary": "Rezumat",
+    "Education": "Studii",
+    "pages read": "pagini citite",
+    "Place": "Loc",
+    "Symbol": "Simbol"
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -3288,7 +3460,15 @@
     "Continue with Google": "Продовжити з Google",
     "Chats restored": "Чати відновлено",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Тимчасовий чат: не зберігається й не з'являється серед ваших чатів. KC не використовує те, що пам'ятає про вас, і нічого нового не запам'ятовує.",
-    "See it live as it's made": "Дивіться наживо, як це створюється"
+    "See it live as it's made": "Дивіться наживо, як це створюється",
+    "Summary": "Про себе",
+    "Education": "Освіта",
+    "pages read": "прочитаних сторінок",
+    "Goal mode off": "Режим мети вимкнено",
+    "Quick goals": "Швидкі цілі",
+    "Place": "Місце",
+    "Symbol": "Символ",
+    "Withdraw from a purchase": "Відмовитися від покупки"
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -3403,7 +3583,13 @@
     "Continue with Google": "Pokračovat přes Google",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Dočasný chat: neukládá se a není mezi vašimi chaty. KC nepoužívá to, co si o vás pamatuje, a nic nového si nezapamatuje.",
     "Agree and continue": "Souhlasím, pokračovat",
-    "See it live as it's made": "Sledujte živě, jak vzniká"
+    "See it live as it's made": "Sledujte živě, jak vzniká",
+    "Summary": "Shrnutí",
+    "Education": "Vzdělání",
+    "Role": "Pracovní pozice",
+    "pages read": "přečtených stránek",
+    "Quick goals": "Rychlé cíle",
+    "Symbol": "Symbol"
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -3519,7 +3705,14 @@
     "Temporary chat off.": "Dočasný chat je vypnutý.",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Dočasný chat: neukladá sa a nie je medzi vašimi chatmi. KC nepoužíva to, čo si o vás pamätá, a nič nové si nezapamätá.",
     "Agree and continue": "Súhlasím, pokračovať",
-    "See it live as it's made": "Sledujte naživo, ako vzniká"
+    "See it live as it's made": "Sledujte naživo, ako vzniká",
+    "Summary": "Zhrnutie",
+    "Education": "Vzdelanie",
+    "Role": "Pracovná pozícia",
+    "pages read": "prečítaných stránok",
+    "Quick goals": "Rýchle ciele",
+    "Place": "Miesto",
+    "Symbol": "Symbol"
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -3578,7 +3771,7 @@
     "Top models like GPT, Claude and Gemini Pro charge for use. You add your own key and pay the provider directly, at their price. KC adds nothing on top.": "Huippumallit, kuten GPT, Claude ja Gemini Pro, veloittavat käytöstä. Lisäät oman avaimesi ja maksat suoraan palveluntarjoajalle sen hinnan mukaan. KC ei lisää hintaan mitään.",
     "Get KC Pro": "Hanki KC Pro",
     "Spreadsheet": "Taulukko",
-    "Personal": "Yksityiselle",
+    "Personal": "Henkilökohtaiseen käyttöön",
     "Marketing agent": "Markkinointiagentti",
     "Sales agent": "Myyntiagentti",
     "Votes learned from": "Ääniä tähän mennessä",
@@ -3633,7 +3826,13 @@
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Väliaikainen keskustelu: sitä ei tallenneta eikä se näy keskusteluissasi. KC ei käytä sitä, mitä se muistaa sinusta, eikä paina mieleensä mitään uutta.",
     "Publishing is off in private and local-only mode.": "Julkaiseminen on pois päältä yksityisessä tilassa ja vain paikallisessa tilassa.",
     "Goal mode off": "Tavoitetila pois päältä",
-    "See it live as it's made": "Katso, kun se syntyy"
+    "See it live as it's made": "Katso, kun se syntyy",
+    "Summary": "Tiivistelmä",
+    "Education": "Koulutus",
+    "pages read": "sivua luettu",
+    "Quick goals": "Nopeat tavoitteet",
+    "Place": "Paikka",
+    "Symbol": "Symboli"
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -3707,7 +3906,12 @@
     "Every day at ": "Hver dag kl. ",
     "your KC email": "din e-postadresse hos KC",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Midlertidig chat: lagres ikke og ligger ikke blant samtalene dine. KC bruker ikke det den husker om deg, og husker ingenting nytt.",
-    "KC's account server isn't answering right now. Please try again in a minute.": "KCs kontoserver svarer ikke akkurat nå. Prøv igjen om et minutt."
+    "KC's account server isn't answering right now. Please try again in a minute.": "KCs kontoserver svarer ikke akkurat nå. Prøv igjen om et minutt.",
+    "Summary": "Sammendrag",
+    "Education": "Utdanning",
+    "pages read": "sider lest",
+    "Place": "Sted",
+    "Symbol": "Symbol"
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -3805,7 +4009,7 @@
     "Square": "Kvadratinis",
     "Show me": "Parodyti",
     "Letters": "Raidžių stilius",
-    "Symbol": "Mažas paveikslėlis logotipe",
+    "Symbol": "Simbolis",
     "Read": "Perskaityta",
     "Reading": "Skaito",
     "Once": "Tik kartą",
@@ -3826,7 +4030,13 @@
     "Turn off temporary chat": "Išjungti laikiną pokalbį",
     "Private by default": "Pagal numatytuosius nustatymus privatu",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Laikinas pokalbis: neišsaugomas ir nerodomas tarp jūsų pokalbių. KC nenaudoja to, ką apie jus prisimena, ir nieko naujo neįsimena.",
-    "Agree and continue": "Sutinku ir tęsiu"
+    "Agree and continue": "Sutinku ir tęsiu",
+    "Summary": "Santrauka",
+    "Education": "Išsilavinimas",
+    "Role": "Pareigos",
+    "pages read": "perskaityti puslapiai",
+    "Quick goals": "Greiti tikslai",
+    "Initials": "Pirmosios vardo raidės"
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -3915,7 +4125,13 @@
     "Continue with Apple": "Apple மூலம் தொடரவும்",
     "Continue with Google": "Google மூலம் தொடரவும்",
     "Temporary chat off.": "தற்காலிக உரையாடல் முடக்கப்பட்டது.",
-    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "தற்காலிக உரையாடல்: சேமிக்கப்படாது, உங்கள் உரையாடல்களில் இருக்காது. உங்களைப் பற்றி KC நினைவில் வைத்திருப்பதைப் பயன்படுத்தாது, புதிதாக எதையும் நினைவில் வைக்காது."
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "தற்காலிக உரையாடல்: சேமிக்கப்படாது, உங்கள் உரையாடல்களில் இருக்காது. உங்களைப் பற்றி KC நினைவில் வைத்திருப்பதைப் பயன்படுத்தாது, புதிதாக எதையும் நினைவில் வைக்காது.",
+    "Summary": "சுருக்கம்",
+    "Education": "கல்வி",
+    "pages read": "பக்கங்கள் படிக்கப்பட்டன",
+    "Goal mode off": "இலக்கு பயன்முறை ஆஃப்",
+    "Symbol": "சின்னம்",
+    "Withdraw from a purchase": "வாங்கியதை ரத்து செய்"
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -4043,7 +4259,15 @@
     "Temporary chat off.": "ತಾತ್ಕಾಲಿಕ ಚಾಟ್ ಆಫ್ ಆಗಿದೆ.",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "ತಾತ್ಕಾಲಿಕ ಚಾಟ್: ಉಳಿಸಲಾಗುವುದಿಲ್ಲ, ನಿಮ್ಮ ಚಾಟ್‌ಗಳಲ್ಲಿ ಇರುವುದಿಲ್ಲ. ನಿಮ್ಮ ಬಗ್ಗೆ KC ನೆನಪಿಟ್ಟುಕೊಂಡಿರುವುದನ್ನು ಬಳಸುವುದಿಲ್ಲ, ಹೊಸದೇನನ್ನೂ ನೆನಪಿಡುವುದಿಲ್ಲ.",
     "Used today": "ಇಂದು ಬಳಸಿದ್ದು",
-    "Agree and continue": "ಒಪ್ಪಿ ಮುಂದುವರಿಯಿರಿ"
+    "Agree and continue": "ಒಪ್ಪಿ ಮುಂದುವರಿಯಿರಿ",
+    "Summary": "ಸಾರಾಂಶ",
+    "Education": "ಶಿಕ್ಷಣ",
+    "pages read": "ಪುಟಗಳನ್ನು ಓದಲಾಗಿದೆ",
+    "Goal mode off": "ಗುರಿ ಮೋಡ್ ಆಫ್ ಆಗಿದೆ",
+    "Quick goals": "ತ್ವರಿತ ಗುರಿಗಳು",
+    "Symbol": "ಚಿಹ್ನೆ",
+    "Initials": "ಹೆಸರಿನ ಮೊದಲಕ್ಷರಗಳು",
+    "Withdraw from a purchase": "ಖರೀದಿಯನ್ನು ರದ್ದುಗೊಳಿಸಿ"
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -4157,7 +4381,14 @@
     "I can't copy another website's design, so this is KC's own in its colours.": "म अर्को वेबसाइटको डिजाइन नक्कल गर्न सक्दिनँ, त्यसैले यो त्यस वेबसाइटका रङमा KC को आफ्नै डिजाइन हो।",
     "the page did not answer": "पृष्ठले जवाफ दिएन",
     "KC's AI did not answer. It tries again at the next time.": "KC को AI ले जवाफ दिएन। अर्को पटकको समयमा फेरि प्रयास गर्छ।",
-    "That was cancelled. Nothing was changed.": "त्यो रद्द गरियो। केही पनि परिवर्तन गरिएन।"
+    "That was cancelled. Nothing was changed.": "त्यो रद्द गरियो। केही पनि परिवर्तन गरिएन।",
+    "Summary": "सारांश",
+    "Education": "शिक्षा",
+    "pages read": "पृष्ठ पढियो",
+    "Goal mode off": "लक्ष्य मोड बन्द भयो",
+    "Quick goals": "छिटो सुरु गर्ने लक्ष्यहरू",
+    "Symbol": "चिन्ह",
+    "Withdraw from a purchase": "खरिद रद्द गर्नुहोस्"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -5174,7 +5405,14 @@
     "Create a free account": "Krijo një llogari falas",
     "Temporary chat off.": "Biseda e përkohshme u çaktivizua.",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Bisedë e përkohshme: nuk ruhet dhe nuk është mes bisedave tuaja. KC nuk përdor atë që mban mend për ju dhe nuk mban mend asgjë të re.",
-    "Agree and continue": "Pranoj dhe vazhdoj"
+    "Agree and continue": "Pranoj dhe vazhdoj",
+    "Summary": "Përmbledhje",
+    "Education": "Arsimi",
+    "pages read": "faqe të lexuara",
+    "Black": "E zezë",
+    "Place": "Vendi",
+    "Symbol": "Simboli",
+    "Withdraw from a purchase": "Tërhiqu nga një blerje"
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -5284,7 +5522,14 @@
     "Temporary chat off.": "Привремениот чет е исклучен.",
     "Turn off temporary chat": "Исклучи го привремениот чет",
     "Private by default": "Стандардно приватно",
-    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Привремен чет: не се зачувува и не е меѓу вашите разговори. KC не го користи тоа што го памети за вас и не памети ништо ново."
+    "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Привремен чет: не се зачувува и не е меѓу вашите разговори. KC не го користи тоа што го памети за вас и не памети ништо ново.",
+    "Summary": "Профил",
+    "Education": "Образование",
+    "Role": "Работна позиција",
+    "pages read": "прочитани страници",
+    "Place": "Место",
+    "Symbol": "Симбол",
+    "Withdraw from a purchase": "Откажи се од купување"
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -5409,7 +5654,15 @@
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Privremeni razgovor: ne čuva se i nije među vašim razgovorima. KC ne koristi ono što pamti o vama i ne pamti ništa novo.",
     "Used today": "Iskorišteno danas",
     "Agree and continue": "Prihvati i nastavi",
-    "See it live as it's made": "Gledajte uživo kako nastaje"
+    "See it live as it's made": "Gledajte uživo kako nastaje",
+    "Summary": "Sažetak",
+    "Education": "Obrazovanje",
+    "pages read": "pročitanih stranica",
+    "Goal mode off": "Način rada s ciljem je isključen",
+    "Quick goals": "Brzi ciljevi",
+    "Place": "Mjesto",
+    "Symbol": "Simbol",
+    "Withdraw from a purchase": "Odustani od kupovine"
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -5539,7 +5792,14 @@
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Часовы чат: не захоўваецца і не паказваецца сярод вашых чатаў. KC не выкарыстоўвае тое, што памятае пра вас, і нічога новага не запамінае.",
     "See it live as it's made": "Глядзіце, як гэта ствараецца",
     "Set a PIN first": "Спачатку выберыце PIN-код",
-    "That code isn't right. Check it and try again.": "Код няправільны. Праверце яго і паспрабуйце яшчэ раз."
+    "That code isn't right. Check it and try again.": "Код няправільны. Праверце яго і паспрабуйце яшчэ раз.",
+    "Summary": "Пра сябе",
+    "Education": "Адукацыя",
+    "pages read": "прачытаных старонак",
+    "Goal mode off": "Рэжым мэты выключаны",
+    "Quick goals": "Хуткія мэты",
+    "Place": "Месца",
+    "Symbol": "Сімвал"
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -5654,6 +5914,11 @@
     "Every day at ": "Cada día ás ",
     "Stopped.": "Detido.",
     "Temporary chat: not saved, not in your chats, and it won't use or add to memory.": "Chat temporal: non se garda e non aparece entre os teus chats. KC non usa o que lembra de ti e non engade nada novo.",
-    "Face ID is on": "Face ID está activado"
+    "Face ID is on": "Face ID está activado",
+    "Summary": "Resumo",
+    "Education": "Formación",
+    "pages read": "páxinas lidas",
+    "Place": "Lugar",
+    "Symbol": "Símbolo"
   }
 }
