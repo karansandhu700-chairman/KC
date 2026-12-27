@@ -20,12 +20,15 @@ const EVERYWHERE = new Set("ai kc api pdf word excel html css js id qr sms cv pr
 const list = (s, re) => (s.match(re) || []).sort().join("|"), digits = s => (s.replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 0x660).replace(/[\u06f0-\u06f9]/g, c => c.charCodeAt(0) - 0x6f0).replace(/[\u0966-\u096f]/g, c => c.charCodeAt(0) - 0x966).replace(/(\d)[.,\s\u00a0](?=\d{3}\b)/g, "$1").match(/\d+/g) || []).sort().join("|");
 /* two habits of the model that can be put right without guessing: a note in brackets that the English doesn't have, and KC written out in the local alphabet */
 const SPELT = { te: /(?<!\p{L})[కఖ][ెేీి]?\.?\s?[సశ][ిీ]\.?/gu, fa: /(?<!\p{L})ک[یی][\u200c .]?سی\.?/gu, mr: /(?<!\p{L})क[ेै]\.?\s?स[िी]\.?/gu, ne: /(?<!\p{L})क[ेै]\.?\s?स[िी]\.?/gu, gu: /(?<!\p{L})ક[ેૅ]\.?\s?સ[િી]\.?/gu, kn: /(?<!\p{L})ಕ[ೆೇ]\.?\s?ಸ[ಿೀ]\.?/gu, ml: /(?<!\p{L})ക[െേ]\.?\s?സ[ിീ]\.?/gu, ta: /(?<!\p{L})க[ேெ]\.?\s?[சஸ][ிீ]\.?/gu };
+/* the plan's name written out in the local alphabet, or translated ("the professional plan"): only words that can't mean anything else there */
+const PRO = /(?<![A-Za-z])Pro(?![A-Za-z])/, PLAN = { ko: /프로(?=\s|$|[는은를을의에로])/g, te: /(?<!\p{L})ప్రో(?![\p{L}\p{M}])/gu, ta: /(?<!\p{L})(?:புரோ|ப்ரோ|புரொ)(?![\p{L}\p{M}])/gu, kn: /(?<!\p{L})ಪ್ರೊ(?![\p{L}\p{M}])/gu, ml: /(?<!\p{L})പ്രോ(?![\p{L}\p{M}])/gu, mr: /(?<!\p{L})प्रो(?![\p{L}\p{M}])/gu, ne: /(?<!\p{L})प्रो(?![\p{L}\p{M}])/gu, gu: /(?<!\p{L})પ્રો(?![\p{L}\p{M}])/gu, fa: /حرفه[\u200c ]ای|(?<!\p{L})پرو(?!\p{L})/gu, he: /(?<!\p{L})פרו(?!\p{L})/gu, th: /ระดับมืออาชีพ|แบบโปร|(?<=แพ็กเกจ|แผน)โปร/g };
 const NUM = { "1": /\b(?:a|an|one|once|single)\b/i, "2": /\b(?:two|twice)\b/i, "3": /\bthree\b/i, "4": /\bfour\b/i, "5": /\bfive\b/i, "6": /\bsix\b/i, "10": /\bten\b/i };
 /* "a minute" may become "1 minute": extra numbers are fine when the English says them in words */
 const sameNumbers = (e, v) => { const a = digits(e).split("|").filter(Boolean), b = digits(v).split("|").filter(Boolean); for (const n of a) { const i = b.indexOf(n); if (i < 0) return false; b.splice(i, 1); } return b.every(n => NUM[n] && NUM[n].test(e)); };
 function repair(code, e, v) {
   if (/[(（]/.test(v) && !/[(]/.test(e)) v = v.replace(/\s*[(（][^()（）]*[)）]/g, "").replace(/\s+([,.!?:;…،؟।])/g, "$1");
   if (SPELT[code] && /\bKC\b/.test(e) && !/\bKC\b/.test(v)) v = v.replace(SPELT[code], "KC");
+  if (PRO.test(e) && !PRO.test(v) && PLAN[code]) v = v.replace(PLAN[code], "Pro"); /* the name of the plan stays Pro in every language */
   return v;
 }
 export function check(code, k, raw) {
@@ -38,6 +41,7 @@ export function check(code, k, raw) {
   if (list(e, /https?:\/\/\S+|(?:^|\s)\/[a-z]{3,}\b|#[a-z]{3,}/g) !== list(v, /https?:\/\/\S+|(?:^|\s)\/[a-z]{3,}\b|#[a-z]{3,}/g)) return [v, "link"];
   if (!sameNumbers(e, v)) return [v, "number"];
   for (const n of new Set(e.match(HARD) || [])) if (!v.includes(n)) return [v, "name " + n];
+  if (PRO.test(e) && !PRO.test(v)) return [v, "name Pro"];
   if (/[(]/.test(v) && !/[(]/.test(e)) return [v, "note"];
   /* two answers instead of one: "Retreat / withdrawal", "failed; not successful", "accepted/a" */
   if ((/\//.test(v) && !/\//.test(e)) || (/;/.test(v) && !/[;,.]/.test(e))) return [v, "choice"];
