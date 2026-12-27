@@ -22,6 +22,15 @@ const list = (s, re) => (s.match(re) || []).sort().join("|"), digits = s => (s.r
 const SPELT = { te: /(?<!\p{L})[కఖ][ెేీి]?\.?\s?[సశ][ిీ]\.?/gu, fa: /(?<!\p{L})ک[یی][\u200c .]?سی\.?/gu, mr: /(?<!\p{L})क[ेै]\.?\s?स[िी]\.?/gu, ne: /(?<!\p{L})क[ेै]\.?\s?स[िी]\.?/gu, gu: /(?<!\p{L})ક[ેૅ]\.?\s?સ[િી]\.?/gu, kn: /(?<!\p{L})ಕ[ೆೇ]\.?\s?ಸ[ಿೀ]\.?/gu, ml: /(?<!\p{L})ക[െേ]\.?\s?സ[ിീ]\.?/gu, ta: /(?<!\p{L})க[ேெ]\.?\s?[சஸ][ிீ]\.?/gu };
 /* the plan's name written out in the local alphabet, or translated ("the professional plan"): only words that can't mean anything else there */
 const PRO = /(?<![A-Za-z])Pro(?![A-Za-z])/, PLAN = { ko: /프로(?=\s|$|[는은를을의에로])/g, te: /(?<!\p{L})ప్రో(?![\p{L}\p{M}])/gu, ta: /(?<!\p{L})(?:புரோ|ப்ரோ|புரொ)(?![\p{L}\p{M}])/gu, kn: /(?<!\p{L})ಪ್ರೊ(?![\p{L}\p{M}])/gu, ml: /(?<!\p{L})പ്രോ(?![\p{L}\p{M}])/gu, mr: /(?<!\p{L})प्रो(?![\p{L}\p{M}])/gu, ne: /(?<!\p{L})प्रो(?![\p{L}\p{M}])/gu, gu: /(?<!\p{L})પ્રો(?![\p{L}\p{M}])/gu, fa: /حرفه[\u200c ]ای|(?<!\p{L})پرو(?!\p{L})/gu, he: /(?<!\p{L})פרו(?!\p{L})/gu, th: /ระดับมืออาชีพ|แบบโปร|(?<=แพ็กเกจ|แผน)โปร/g };
+/* "the company KC": the model adds it, and it is not true, because KC is an app and not a registered company. The word goes; the few languages that put the ending on it get the ending on KC */
+const CO = [
+  [/(?<!\p{L})(?:l['’]azienda|la società|het bedrijf|de firma|l['’]empresa|die maatskappy|công ty|syarikat|kampuni ya|บริษัท|شرکت|[Фф]ирма(?:та)?|firm(?:a|y|ie|ę|ą|ě|u|ou)|компан(?:ія|ії|ію|ією|ия|ията|ија|ијата)|кампан(?:ія|іі|ію|іяй)|společnost(?:i|í)?|spoločnos(?:ť|ti|ťou)|podjetj(?:e|a|u|em)|tvrtk(?:a|e|i|u|om)|kompanij(?:a|e|i|u|om)|compani(?:a|ei)|kompani(?:a|së|në)|kumpanyang|uzņēmum(?:s|a|am)|ettevõt(?:e|te)|företaget|firmaet|selskapet|virksomheden|fyrirtæki(?:ð|sins|nu))\s*(?=KC\b)/giu, ""],
+  [/(^|\s)([לבמשוכה]?)חברת KC/g, (m, a, b) => a + (b ? b + "-" : "") + "KC"], [/ettevõttele KC/gi, "KC-le"], [/dell['’]azienda KC/gi, "di KC"], [/all['’]azienda KC/gi, "a KC"], [/dall['’]azienda KC/gi, "da KC"], [/η εταιρεία KC/gi, "το KC"], [/της εταιρείας KC/gi, "του KC"], [/την εταιρεία KC/gi, "το KC"],
+  [/KC நிறுவனத்தின்/g, "KC-யின்"], [/KC நிறுவனம்/g, "KC"], [/(?:KC|కెసి|కె\.సి\.) సంస్థ(?!\p{M})/gu, "KC"], [/KC ಸಂಸ್ಥೆಯ(?!\p{L}|\p{M})/gu, "KC ಯ"], [/KC ಸಂಸ್ಥೆ(?!\p{L}|\p{M})/gu, "KC"], [/KC (?:സ്ഥാപനത്തിന്റെ|കമ്പനിയുടെ)/g, "KC-യുടെ"], [/KC (?:സ്ഥാപനം|കമ്പനി)(?!\p{L}|\p{M})/gu, "KC"], [/KC કંપની(?=ન)/g, "KC "], [/KC કંપની(?!\p{L}|\p{M})/gu, "KC"], [/KC कंपनी(?=[चनल])/g, "KC "], [/KC (?:कंपनी|कम्पनी)(?!\p{M})/gu, "KC"],
+  [/KC įmonė(?:s|je|i)?(?!\p{L})/gu, "KC"], [/KC kompaniyasi(ning|ga|ni|dan|da)?(?!\p{L})/g, "KC$1"], [/KC şirkəti(?:nin)(?!\p{L})/g, "KC-nin"], [/KC şirkəti(?!\p{L})/g, "KC"], [/KC[ -]회사/g, "KC"], [/KC(?: vállalat| cég|-yritys)(?!\p{L})/gu, "KC"],
+];
+/* what is left of it after that: the text is turned away */
+const COMPANY = /(?:\bfirm|compan|компани|кампані|spole[čc]nos|spoločnos|podjetj|tvrtk|kompani|شرکت|חברת|bedrijf|aziend|empresa|công ty|syarikat|kumpany|kampuni|บริษัท|uzņēmum|ettevõt|företag|maatskappy|εταιρ)\S*\s*KC\b|\bKC\S*\s+(?:įmon|vállalat|cég|şirk|kompaniya|நிறுவன|సంస్థ|కంపెనీ|ಸಂಸ್ಥೆ|ಕಂಪನಿ|കമ്പനി|സ്ഥാപന|કંપની|સંસ્થા|कंपनी|कम्पनी|회사)/iu;
 const NUM = { "1": /\b(?:a|an|one|once|single)\b/i, "2": /\b(?:two|twice)\b/i, "3": /\bthree\b/i, "4": /\bfour\b/i, "5": /\bfive\b/i, "6": /\bsix\b/i, "10": /\bten\b/i };
 /* "a minute" may become "1 minute": extra numbers are fine when the English says them in words */
 const sameNumbers = (e, v) => { const a = digits(e).split("|").filter(Boolean), b = digits(v).split("|").filter(Boolean); for (const n of a) { const i = b.indexOf(n); if (i < 0) return false; b.splice(i, 1); } return b.every(n => NUM[n] && NUM[n].test(e)); };
@@ -30,6 +39,7 @@ function repair(code, e, v) {
   if (code === "th") v = v.replace(/\s*(?:นะ)?(?:ค่ะ|คะ|ครับ)\/(?:นะ)?(?:ค่ะ|คะ|ครับ)/g, ""); /* "ma'am/sir" at the end of Thai sentences: an app speaks without it */
   if (SPELT[code] && /\bKC\b/.test(e) && !/\bKC\b/.test(v)) v = v.replace(SPELT[code], "KC");
   if (PRO.test(e) && !PRO.test(v) && PLAN[code]) v = v.replace(PLAN[code], "Pro"); /* the name of the plan stays Pro in every language */
+  if (/\bKC\b/.test(e) && !/company/i.test(e)) for (const [re, by] of CO) v = v.replace(re, by);
   return v;
 }
 export function check(code, k, raw) {
@@ -43,6 +53,7 @@ export function check(code, k, raw) {
   if (!sameNumbers(e, v)) return [v, "number"];
   for (const n of new Set(e.match(HARD) || [])) if (!v.includes(n)) return [v, "name " + n];
   if (PRO.test(e) && !PRO.test(v)) return [v, "name Pro"];
+  if (/\bKC\b/.test(e) && !/company/i.test(e) && COMPANY.test(v)) return [v, "company"];
   if (/[(]/.test(v) && !/[(]/.test(e)) return [v, "note"];
   /* two answers instead of one: "Retreat / withdrawal", "failed; not successful", "accepted/a" (in Greek ; is the question mark) */
   if ((/\//.test(v) && !/\//.test(e)) || (/;/.test(v) && !/[;,.]/.test(e) && code !== "el")) return [v, "choice"];

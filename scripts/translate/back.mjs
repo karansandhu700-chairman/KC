@@ -1,7 +1,7 @@
 /* Finds machine texts whose meaning has changed. run.mjs turned every text back into English; here that English is compared with the
    English that was sent. It lists what looks different, worst first, for somebody to read: node back.mjs [code ...] [--all] [--live=folder]
    --live: the texts that are in the app already; the workflow with what=live leaves them as artifacts (<code>.live.json)
-   Three things are looked at: a "not" that came or went (the worst kind of mistake), numbers, and how many of the meaningful words came back. */
+   Three things are looked at: a "not" that came or went (the worst kind of mistake), names that were never in the English, and how many of the meaningful words came back. */
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url)), read = f => JSON.parse(fs.readFileSync(path.join(here, f), "utf8")), CLEAR = read("clear.json");
 const NOT = /\b(?:not|no|never|without|cannot|none|nothing|nobody|wrong|incorrect|invalid|failed|unable|impossible|un(?:changed|limited)|\w+n't)\b/gi;
@@ -11,10 +11,12 @@ const stem = w => w.toLowerCase().replace(/'s$|’s$/, "").replace(/(?:ing|ed|es
 const words = s => [...new Set((s.match(/[A-Za-z][A-Za-z']+/g) || []).filter(w => !SMALL.has(w.toLowerCase())).map(stem).map(w => MAP[w] || w))];
 export function compare(k, back) {
   const e = CLEAR[k] || k, a = words(e), b = words(back), hit = a.filter(w => b.some(x => x === w || (w.length > 4 && x.length > 4 && (x.startsWith(w.slice(0, 5)) || w.startsWith(x.slice(0, 5)))))).length, n = s => (s.match(NOT) || []).length > 0;
-  return { e, score: a.length ? hit / a.length : 1, not: n(e) !== n(back) };
+  /* a name that the English doesn't have (KC once became Kansas City, "open AI providers" OpenAI), or the model talking to us instead of translating */
+  const odd = (back.match(/\b(?:OpenAI|ChatGPT|Google|Microsoft|Facebook|Amazon|Kansas|[Cc]ommittee|[Cc]orporation|[Tt]ranslat\w*|[Pp]lease provide the)\b/g) || []).filter(x => !(e + " " + k).toLowerCase().includes(x.toLowerCase().slice(0, 8)));
+  return { e, score: a.length ? hit / a.length : 1, not: n(e) !== n(back), odd: odd[0] || "" };
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), codes = args.filter(a => !a.startsWith("-")), all = args.includes("--all"), dir = (args.find(a => a.startsWith("--live=")) || "").slice(7), file = c => dir ? path.join(dir, c + ".live.json") : path.join(here, "raw", c + ".back.json");
-  for (const { code } of read("list.json")) { if ((codes.length && !codes.includes(code)) || !fs.existsSync(file(code))) continue; const B = JSON.parse(fs.readFileSync(file(code), "utf8")), L = Object.entries(B).map(([k, [text, back]]) => ({ k, text, back, ...compare(k, back) })), bad = L.filter(x => x.not || x.score < .5).sort((x, y) => y.not - x.not || x.score - y.score);
-    console.log(`${code} ${L.length} texts, ${L.filter(x => x.not).length} with a "not" that came or went, ${L.filter(x => x.score < .5).length} with less than half the words back`); for (const x of all ? L : bad) console.log(`  ${x.not ? "NOT " : ""}${Math.round(x.score * 100)} | ${x.e} | ${x.back} | ${x.text}`); }
+  for (const { code } of read("list.json")) { if ((codes.length && !codes.includes(code)) || !fs.existsSync(file(code))) continue; const B = JSON.parse(fs.readFileSync(file(code), "utf8")), L = Object.entries(B).map(([k, [text, back]]) => ({ k, text, back, ...compare(k, back) })), bad = L.filter(x => x.not || x.odd || x.score < .5).sort((x, y) => !!y.odd - !!x.odd || y.not - x.not || x.score - y.score);
+    console.log(`${code} ${L.length} texts, ${L.filter(x => x.not).length} with a "not" that came or went, ${L.filter(x => x.score < .5).length} with less than half the words back`); for (const x of all ? L : bad) console.log(`  ${x.odd ? "ODD " + x.odd + " " : ""}${x.not ? "NOT " : ""}${Math.round(x.score * 100)} | ${x.e} | ${x.back} | ${x.text}`); }
 }

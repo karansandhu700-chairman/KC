@@ -15,7 +15,12 @@
     "Stopped. Nothing more is charged.": "중지되었습니다. 더 이상 청구되지 않습니다.",
     "You came back without paying. Nothing was charged.": "결제하지 않고 돌아오셨습니다. 청구된 금액이 없습니다.",
     "You stop it yourself in Plans, with two taps.": "요금제에서 두 번만 누르면 직접 중지할 수 있습니다.",
-    "you said no, so nothing was run.": "아니요를 선택하셔서 아무것도 실행되지 않았습니다."
+    "you said no, so nothing was run.": "아니요를 선택하셔서 아무것도 실행되지 않았습니다.",
+    "Browse skills": "스킬 둘러보기",
+    "Modern CV in Word": "Word로 만드는 세련된 이력서",
+    "Draw a chart of: ": "다음 내용으로 차트 그리기: ",
+    "Open AI providers": "AI 회사 목록 열기",
+    " at ": ", "
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -36,7 +41,11 @@
     "The business name": "نام کسب‌وکار",
     "Follow-up searches": "جستجوهای تکمیلی",
     "Pinned": "سنجاق‌شده",
-    "Sticker": "برچسب"
+    "Sticker": "برچسب",
+    "Move up": "انتقال به بالا",
+    "Tick the box above first": "اول کادر بالا را علامت بزنید",
+    "Get a code": "دریافت کد",
+    " at ": ", "
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -55,7 +64,8 @@
     "Where should we send your code?": "Chúng tôi nên gửi mã đăng nhập của bạn đến đâu?",
     "What kind of business or website is it? For example a cafe, salon, shop or portfolio.": "Đây là loại hình kinh doanh hoặc trang web nào? Ví dụ: quán cà phê, tiệm làm đẹp, cửa hàng hoặc trang giới thiệu tác phẩm.",
     "What do you sell or offer? Add prices if you want them on the site.": "Bạn bán hoặc cung cấp những gì? Hãy thêm giá nếu bạn muốn hiển thị trên trang web.",
-    "What you sell or offer": "Những gì bạn bán hoặc cung cấp"
+    "What you sell or offer": "Những gì bạn bán hoặc cung cấp",
+    " at ": ", "
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -229,7 +239,28 @@
     "Where should we send your code?": "Tutume wapi msimbo wako?",
     "Wrong email or password.": "Barua pepe au nenosiri si sahihi.",
     "That password is too easy to guess. Pick another.": "Nenosiri hilo ni rahisi sana kukisiwa. Chagua lingine.",
-    "You still need to fill in": "Bado unahitaji kujaza"
+    "You still need to fill in": "Bado unahitaji kujaza",
+    "Normal — balanced": "Kawaida — wastani",
+    "Dark mode": "Hali ya giza",
+    "I run a bakery": "Ninaendesha duka la mikate",
+    "New recovery code": "Msimbo mpya wa kurejesha akaunti",
+    "That password is too long.": "Nenosiri hilo ni refu mno.",
+    "Encrypted backup": "Nakala rudufu iliyosimbwa",
+    "Embroidered picture": "Picha ya tarizi",
+    "Tools: {1}": "Zana: {1}",
+    "Look in the spam folder too.": "Angalia pia kwenye folda ya barua taka.",
+    "Where you are signed in": "Vifaa ulivyoingia",
+    "Your number is confirmed. The password from before was removed for your safety. Set a new one in Account.": "Nambari yako imethibitishwa. Nenosiri la awali limeondolewa kwa usalama wako. Weka jipya kwenye Akaunti.",
+    "KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.": "AI ya bure ya KC ya leo imeisha kwa kila mtu. KC itajaribu tena saa {1}. Ukitumia ufunguo wako wa bure, KC itaendelea kujibu hadi wakati huo.",
+    "Texts and voice": "Maandishi na sauti",
+    "You had not opened KC for two weeks, so this job took a rest. It runs again from now on.": "Hukufungua KC kwa wiki mbili, kwa hiyo kazi hii ilisitishwa. Kuanzia sasa inaendelea tena.",
+    "Logos to choose from": "Nembo za kuchagua",
+    "Give an agent a goal and it works through the steps until it is done.": "Mpe wakala lengo, naye atafanya hatua moja baada ya nyingine hadi amalize.",
+    "Draw a chart of: ": "Chora chati ya: ",
+    "Get a code": "Pata msimbo",
+    "Receipt of your withdrawal": "Uthibitisho wa kughairi kwako",
+    "What each one is good at": "Kila moja inafaa kwa nini",
+    " at ": ", "
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -251,7 +282,8 @@
     "You came back without paying. Nothing was charged.": "Bumalik ka nang hindi nagbabayad. Walang siningil.",
     "You stop it yourself in Plans, with two taps.": "Ikaw mismo ang magpapahinto nito sa Mga plan, sa dalawang pindot.",
     "Renews every month": "Nare-renew bawat buwan",
-    "Everyday answers and photos. Free.": "Pang-araw-araw na sagot at larawan. Libre."
+    "Everyday answers and photos. Free.": "Pang-araw-araw na sagot at larawan. Libre.",
+    " at ": ", "
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -282,7 +314,8 @@
     "Shop sign": "കടയുടെ ബോർഡ്",
     "Show me": "എനിക്ക് കാണിക്കൂ",
     "Resume preview": "റെസ്യൂമെ പ്രിവ്യൂ",
-    "sources": "ഉറവിടങ്ങൾ"
+    "sources": "ഉറവിടങ്ങൾ",
+    " at ": ", "
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -305,7 +338,8 @@
     "You stop it yourself in Plans, with two taps.": "તમે તેને જાતે પ્લાનમાં બે ટૅપથી બંધ કરો છો.",
     "Photo as a knitted doll": "ગૂંથેલી ઢીંગલી તરીકે ફોટો",
     "I couldn't open {1}: {2}": "{1} ખોલી શકાયું નહીં: {2}",
-    "Shop sign": "દુકાનનું બોર્ડ"
+    "Shop sign": "દુકાનનું બોર્ડ",
+    " at ": ", "
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -335,7 +369,11 @@
     "{1} saved": "Salvato: {1}",
     "{1} ready": "Pronto: {1}",
     "Restored {1}": "Ripristinato: {1}",
-    "Repeat by itself": "Ripeti in automatico"
+    "Repeat by itself": "Ripeti in automatico",
+    "Texts and voice": "Testi e voce",
+    "Open scheduled tasks": "Apri le attività programmate",
+    "GitHub sign-in was cancelled.": "L'accesso con GitHub è stato annullato.",
+    " at ": ", "
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -366,7 +404,13 @@
     "Fitness coach": "Trener fitness",
     "I did not change {1}, because that number or claim is not in what you told me. Send the exact words and I'll add them.": "{1} pozostaje bez zmian, ponieważ tej liczby lub informacji nie ma w tym, co mi podano. Wyślij dokładne słowa, a je dodam.",
     "Yours": "Twoje",
-    "Fill in what you know. KC does the rest, and you can change everything later.": "Wypełnij to, co wiesz. KC zrobi resztę, a później możesz wszystko zmienić."
+    "Fill in what you know. KC does the rest, and you can change everything later.": "Wypełnij to, co wiesz. KC zrobi resztę, a później możesz wszystko zmienić.",
+    "No KC limit": "Bez limitu",
+    "Open AI providers": "Pokaż firmy oferujące AI",
+    "Download chat transfer": "Pobierz plik z czatami",
+    "Today's KC 1 Max answers are used. KC 1 answers now.": "Dzisiejsze odpowiedzi KC 1 Max zostały wykorzystane. Teraz odpowiada KC 1.",
+    "Check your phone": "Sprawdź telefon",
+    " at ": ", "
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -392,7 +436,10 @@
     "Stopped. Nothing more is charged.": "Gestopt. Er wordt niets meer afgeschreven.",
     "You came back without paying. Nothing was charged.": "Je kwam terug zonder te betalen. Er is niets afgeschreven.",
     "You stop it yourself in Plans, with two taps.": "Je stopt het zelf bij Abonnementen, met twee tikken.",
-    "Renews every month": "Wordt elke maand verlengd"
+    "Renews every month": "Wordt elke maand verlengd",
+    "Draw a chart of: ": "Teken een grafiek van: ",
+    "Searching the list sends nothing anywhere, and nothing is run on your device.": "Zoeken in de lijst stuurt niets weg en voert niets uit op uw apparaat.",
+    " at ": ", "
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -412,7 +459,8 @@
     "You stop it yourself in Plans, with two taps.": "ప్లాన్‌లలో రెండు ట్యాప్‌లతో మీరే దాన్ని ఆపవచ్చు.",
     "What you sell or offer": "మీరు అమ్మేవి లేదా అందించేవి",
     "Branches": "శాఖలు",
-    "Links, one per line (LinkedIn, portfolio)": "లింక్‌లు, ఒక్కో లైన్‌లో ఒకటి (LinkedIn, పోర్ట్‌ఫోలియో)"
+    "Links, one per line (LinkedIn, portfolio)": "లింక్‌లు, ఒక్కో లైన్‌లో ఒకటి (LinkedIn, పోర్ట్‌ఫోలియో)",
+    " at ": ", "
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -571,7 +619,8 @@
     "You came back without paying. Nothing was charged.": "Fizetés nélkül tért vissza. Semmit sem terheltünk.",
     "You stop it yourself in Plans, with two taps.": "Ön állítja le a Csomagok alatt, két koppintással.",
     "Your email is confirmed. The password from before was removed for your safety. Set a new one in Account.": "Az e-mail-címe megerősítve. A korábbi jelszót a biztonsága érdekében töröltük. Állítson be újat a Fiók alatt.",
-    "Your current password is wrong.": "A jelenlegi jelszó helytelen."
+    "Your current password is wrong.": "A jelenlegi jelszó helytelen.",
+    " at ": ", "
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -606,7 +655,8 @@
     "{1} ready": "Έτοιμο: {1}",
     "Create an image of ": "Δημιουργία εικόνας με θέμα: ",
     "Licensed to {1}. Thank you.": "Κάτοχος άδειας: {1}. Ευχαριστούμε.",
-    "Party poster": "Αφίσα για πάρτι"
+    "Party poster": "Αφίσα για πάρτι",
+    " at ": ", "
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -629,7 +679,8 @@
     "Don't save my keys": "Spara inte mina nycklar",
     "Stopped. Nothing more is charged.": "Stoppat. Inget mer debiteras.",
     "You came back without paying. Nothing was charged.": "Du kom tillbaka utan att betala. Inget debiterades.",
-    "You stop it yourself in Plans, with two taps.": "Du stoppar det själv under Abonnemang, med två tryck."
+    "You stop it yourself in Plans, with two taps.": "Du stoppar det själv under Abonnemang, med två tryck.",
+    " at ": ", "
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -653,7 +704,8 @@
     "Stopped. Nothing more is charged.": "Stoppet. Der opkræves ikke mere.",
     "You came back without paying. Nothing was charged.": "Du kom tilbage uden at betale. Der blev ikke opkrævet noget.",
     "You stop it yourself in Plans, with two taps.": "Du stopper det selv under Abonnementer, med to tryk.",
-    "Study tutor": "Hjælp til studierne"
+    "Study tutor": "Hjælp til studierne",
+    " at ": ", "
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -682,7 +734,8 @@
     "Write it myself": "Ще го напиша лично",
     "optional": "по избор",
     "{1} ready": "Готово: {1}",
-    "paused": "на пауза"
+    "paused": "на пауза",
+    " at ": ", "
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -704,7 +757,8 @@
     "I did not change {1}, because that number or claim is not in what you told me. Send the exact words and I'll add them.": "{1} ostaje bez izmene, jer taj broj ili tvrdnja nije u onome što je poslato. Pošaljite tačne reči i dodaću ih.",
     "{1} ready": "Spremno: {1}",
     "Couldn't read ": "Nije moguće pročitati ",
-    "Used {1}×, helped {2}×": "Korišćeno {1}×, pomoglo {2}×"
+    "Used {1}×, helped {2}×": "Korišćeno {1}×, pomoglo {2}×",
+    " at ": ", "
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -735,7 +789,8 @@
     "I couldn't open {1}: {2}": "Otvaranje nije uspjelo: {1}: {2}",
     "I did not change {1}, because that number or claim is not in what you told me. Send the exact words and I'll add them.": "{1} ostaje bez izmjene, jer taj broj ili tvrdnja nije u onome što je poslano. Pošaljite točne riječi i dodat ću ih.",
     "{1} ready": "Spremno: {1}",
-    "Couldn't read ": "Nije moguće pročitati "
+    "Couldn't read ": "Nije moguće pročitati ",
+    " at ": ", "
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -766,7 +821,8 @@
     "checked": "pārbaudīts",
     "Write it myself": "Rakstīšu saviem vārdiem",
     "optional": "pēc izvēles",
-    "You still need to fill in": "Vēl jāaizpilda"
+    "You still need to fill in": "Vēl jāaizpilda",
+    " at ": ", "
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -794,7 +850,8 @@
     "You came back without paying. Nothing was charged.": "Has tornat sense pagar. No s'ha cobrat res.",
     "You stop it yourself in Plans, with two taps.": "Ho atures tu mateix a Plans, amb dos tocs.",
     "Job coach": "Ajuda per trobar feina",
-    "{1} ready": "A punt: {1}"
+    "{1} ready": "A punt: {1}",
+    " at ": ", "
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -851,7 +908,8 @@
     "2–3 sentences: who you are and what you're best at": "2–3 setningar: hver þú ert og hvað þú gerir best",
     "{1} ready": "Tilbúið: {1}",
     "paused": "í bið",
-    "Create an image of a party poster, for:": "Búðu til mynd af veggspjaldi fyrir veislu:"
+    "Create an image of a party poster, for:": "Búðu til mynd af veggspjaldi fyrir veislu:",
+    " at ": ", "
   },
   "uz": {
     "Save {1}": "{1} tejaysiz",
@@ -878,7 +936,8 @@
     "Photo as a knitted doll": "To'qilgan qo'g'irchoq ko'rinishidagi surat",
     "Shared computer: sign me out when I close this tab. My chats stay in this browser.": "Umumiy kompyuter: bu varaqni yopganimda meni hisobimdan chiqaring. Suhbatlarim shu brauzerda qoladi.",
     "Talk mode is off: KC didn't hear anyone speaking.": "Suhbat rejimi o'chirildi: KC hech kimning gapirganini eshitmadi.",
-    "Your current password is wrong.": "Joriy parolingiz noto'g'ri."
+    "Your current password is wrong.": "Joriy parolingiz noto'g'ri.",
+    " at ": ", "
   },
   "af": {
     "Save {1}": "Spaar {1}",
@@ -904,7 +963,8 @@
     "Renews every month": "Word elke maand hernu",
     "That password is too easy to guess. Pick another.": "Daardie wagwoord is te maklik om te raai. Kies 'n ander een.",
     "What should we work on?": "Waaraan moet ons werk?",
-    "Fitness coach": "Fiksheidsafrigter"
+    "Fitness coach": "Fiksheidsafrigter",
+    " at ": ", "
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -925,7 +985,8 @@
     "Opening hours": "उघडण्याच्या वेळा",
     "Images made": "तयार केलेल्या प्रतिमा",
     "Study tutor": "अभ्यास शिक्षक",
-    "Branches": "शाखा"
+    "Branches": "शाखा",
+    " at ": ", "
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -954,7 +1015,8 @@
     "paused": "מושהה",
     "Dismiss": "סגירה",
     "Describe a picture": "תיאור תמונה",
-    "Open the app": "פתיחת האפליקציה"
+    "Open the app": "פתיחת האפליקציה",
+    " at ": ", "
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -987,7 +1049,8 @@
     "Trying out what I built…": "Preizkušam narejeno…",
     "Write it myself": "Napišem po svoje",
     "{1} ready": "Pripravljeno: {1}",
-    "Ask AI to edit this…": "Naj AI to uredi…"
+    "Ask AI to edit this…": "Naj AI to uredi…",
+    " at ": ", "
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -1016,7 +1079,8 @@
     "You stop it yourself in Plans, with two taps.": "Peatad selle ise jaotises Paketid, kahe puudutusega.",
     "Where should we send your code?": "Kuhu me peaksime sinu koodi saatma?",
     "Turn on Face ID": "Lülita Face ID sisse",
-    "checked": "kontrollitud"
+    "checked": "kontrollitud",
+    " at ": ", "
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -1051,7 +1115,8 @@
     "Thank you. We'll look at it.": "ขอบคุณ เราจะตรวจสอบเรื่องนี้",
     "This chat now uses {1}": "แชทนี้ใช้ {1} แล้ว",
     "Make an explainer video instead": "สร้างวิดีโออธิบายแทน",
-    "Copied. Paste it in your family chat.": "คัดลอกแล้ว นำไปวางในแชทครอบครัวของคุณ"
+    "Copied. Paste it in your family chat.": "คัดลอกแล้ว นำไปวางในแชทครอบครัวของคุณ",
+    " at ": ", "
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -1067,7 +1132,8 @@
     "You came back without paying. Nothing was charged.": "Anda kembali tanpa membayar. Tiada caj dikenakan.",
     "You stop it yourself in Plans, with two taps.": "Anda hentikannya sendiri dalam Pelan, dengan dua ketikan.",
     "Renews every month": "Diperbaharui setiap bulan",
-    "Default voice": "Suara lalai"
+    "Default voice": "Suara lalai",
+    " at ": ", "
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -1094,7 +1160,8 @@
     "Stopped. Nothing more is charged.": "Oprit. Nu se mai percepe nimic.",
     "You came back without paying. Nothing was charged.": "Te-ai întors fără să plătești. Nu s-a perceput nimic.",
     "You stop it yourself in Plans, with two taps.": "Îl oprești chiar tu în Abonamente, din două atingeri.",
-    "checked": "verificat"
+    "checked": "verificat",
+    " at ": ", "
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -1114,7 +1181,13 @@
     "You stop it yourself in Plans, with two taps.": "Ви зупиняєте це самі в розділі «Тарифи», двома дотиками.",
     "Your email is confirmed. The password from before was removed for your safety. Set a new one in Account.": "Вашу адресу електронної пошти підтверджено. Попередній пароль видалено заради вашої безпеки. Встановіть новий у розділі «Обліковий запис».",
     "Content creator": "Автор контенту",
-    "Branches": "Філії"
+    "Branches": "Філії",
+    "Texts and voice": "Тексти й голос",
+    "GitHub sign-in was cancelled.": "Вхід через GitHub скасовано.",
+    "Changing {1}": "Змінюється {1}",
+    "Open the studio": "Відкрити студію",
+    "Summarise this in 3 bullet points": "Підсумуй це у 3 пунктах",
+    " at ": ", "
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -1150,7 +1223,8 @@
     "Explain what I got wrong": "Vysvětli mi moje chyby",
     "Explain simply what I got wrong:": "Vysvětli mi jednoduše moje chyby:",
     "Write what KC should do.": "Napište, co má KC udělat.",
-    "What do I do if I already paid?": "Co mám dělat, když už je zaplaceno?"
+    "What do I do if I already paid?": "Co mám dělat, když už je zaplaceno?",
+    " at ": ", "
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -1188,7 +1262,8 @@
     "Write it myself": "Napíšem to vlastnými slovami",
     "Explain simply what I got wrong:": "Vysvetli mi jednoducho moje chyby:",
     "Create an image of ": "Vytvor obrázok: ",
-    "Once on ": "Raz, dňa "
+    "Once on ": "Raz, dňa ",
+    " at ": ", "
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -1215,7 +1290,8 @@
     "Stopped. Nothing more is charged.": "Pysäytetty. Mitään ei enää veloiteta.",
     "You came back without paying. Nothing was charged.": "Palasit maksamatta. Mitään ei veloitettu.",
     "You stop it yourself in Plans, with two taps.": "Lopetat sen itse kohdassa Tilaukset, kahdella napautuksella.",
-    "Your website for {1} is ready. Tap Preview to see it on a phone and a laptop.": "Verkkosivusi on valmis: {1}. Napauta Esikatselu, niin näet sen puhelimella ja kannettavalla."
+    "Your website for {1} is ready. Tap Preview to see it on a phone and a laptop.": "Verkkosivusi on valmis: {1}. Napauta Esikatselu, niin näet sen puhelimella ja kannettavalla.",
+    " at ": ", "
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -1242,7 +1318,8 @@
     "Don't save my keys": "Ikke lagre nøklene mine",
     "Stopped. Nothing more is charged.": "Stoppet. Du belastes ikke for mer.",
     "You came back without paying. Nothing was charged.": "Du kom tilbake uten å betale. Ingenting ble belastet.",
-    "You stop it yourself in Plans, with two taps.": "Du stopper det selv under Abonnementer, med to trykk."
+    "You stop it yourself in Plans, with two taps.": "Du stopper det selv under Abonnementer, med to trykk.",
+    " at ": ", "
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -1274,7 +1351,8 @@
     "Your current password is wrong.": "Dabartinis slaptažodis neteisingas.",
     "Making the change…": "Atliekamas pakeitimas…",
     "Branches": "Filialai",
-    "Write it myself": "Rašysiu savo žodžiais"
+    "Write it myself": "Rašysiu savo žodžiais",
+    " at ": ", "
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -1294,7 +1372,9 @@
     "Good evening": "மாலை வணக்கம்",
     "Where should we send your code?": "உங்கள் குறியீட்டை எங்கே அனுப்ப வேண்டும்?",
     "What you sell or offer": "நீங்கள் விற்பவை அல்லது வழங்குபவை",
-    "Branches": "கிளைகள்"
+    "Branches": "கிளைகள்",
+    "Texts and voice": "உரைகளும் குரலும்",
+    " at ": ", "
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -1316,7 +1396,8 @@
     "You came back without paying. Nothing was charged.": "ನೀವು ಪಾವತಿಸದೆ ಮರಳಿದ್ದೀರಿ. ಏನೂ ಶುಲ್ಕ ವಿಧಿಸಿಲ್ಲ.",
     "You stop it yourself in Plans, with two taps.": "ಯೋಜನೆ ಶುಲ್ಕಗಳು ವಿಭಾಗದಲ್ಲಿ ಎರಡು ಟ್ಯಾಪ್‌ಗಳಲ್ಲಿ ನೀವೇ ಅದನ್ನು ನಿಲ್ಲಿಸಬಹುದು.",
     "What you sell or offer": "ನೀವು ಮಾರುವುದು ಅಥವಾ ಒದಗಿಸುವುದು",
-    "Links, one per line (LinkedIn, portfolio)": "ಲಿಂಕ್‌ಗಳು, ಪ್ರತಿ ಸಾಲಿನಲ್ಲಿ ಒಂದು (LinkedIn, ಪೋರ್ಟ್‌ಫೋಲಿಯೋ)"
+    "Links, one per line (LinkedIn, portfolio)": "ಲಿಂಕ್‌ಗಳು, ಪ್ರತಿ ಸಾಲಿನಲ್ಲಿ ಒಂದು (LinkedIn, ಪೋರ್ಟ್‌ಫೋಲಿಯೋ)",
+    " at ": ", "
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -1340,7 +1421,8 @@
     "Where should we send your code?": "तपाईंको कोड कहाँ पठाऔं?",
     "Shop helper": "पसल सहायक",
     "Growth machine": "वृद्धि सहायक",
-    "Photo looks": "फोटोको शैली"
+    "Photo looks": "फोटोको शैली",
+    " at ": ", "
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -2120,7 +2202,8 @@
     "You came back without paying. Nothing was charged.": "Ödəniş etmədən qayıtdınız. Heç nə tutulmadı.",
     "You stop it yourself in Plans, with two taps.": "Bunu Planlar bölməsində iki toxunuşla özünüz dayandırırsınız.",
     "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Mesajlarınız, səsiniz və şəkilləriniz KC serverinə və öz açarınızı əlavə etdiyiniz süni intellekt xidmətlərinə gedir, heç vaxt başqa pulsuz xidmətlərə yox. KC internetdə yalnız Axtarış düyməsinə toxunanda axtarır. KC məşğul olanda gözləyirsiniz.",
-    "Photo as a knitted doll": "Toxunma gəlincik kimi foto"
+    "Photo as a knitted doll": "Toxunma gəlincik kimi foto",
+    " at ": ", "
   },
   "ka": {
     "Save {1}": "დაზოგავთ {1}",
@@ -2272,7 +2355,8 @@
     "Stopped. Nothing more is charged.": "U ndalua. Nuk tarifohet më asgjë.",
     "You came back without paying. Nothing was charged.": "U kthyet pa paguar. Nuk u tarifua asgjë.",
     "You stop it yourself in Plans, with two taps.": "E ndaloni vetë te Planet, me dy prekje.",
-    "checked": "kontrolluar"
+    "checked": "kontrolluar",
+    " at ": ", "
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -2290,7 +2374,8 @@
     "Shared computer: sign me out when I close this tab. My chats stay in this browser.": "Споделен компјутер: одјави ме кога ќе го затворам овој таб. Моите разговори остануваат во овој прелистувач.",
     "paused": "паузирано",
     "Listening to {1}…": "Се слуша {1}…",
-    "This PDF is a scan. KC reads the first {1} pages of it.": "Овој PDF е скениран. KC ги чита првите {1} страници од него."
+    "This PDF is a scan. KC reads the first {1} pages of it.": "Овој PDF е скениран. KC ги чита првите {1} страници од него.",
+    " at ": ", "
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -2312,7 +2397,8 @@
     "I couldn't open {1}: {2}": "Otvaranje nije uspjelo: {1}: {2}",
     "I did not change {1}, because that number or claim is not in what you told me. Send the exact words and I'll add them.": "{1} ostaje bez izmjene, jer taj broj ili tvrdnja nije u onome što je poslano. Pošaljite tačne riječi i dodat ću ih.",
     "{1} ready": "Spremno: {1}",
-    "Couldn't read ": "Nije moguće pročitati "
+    "Couldn't read ": "Nije moguće pročitati ",
+    " at ": ", "
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -2332,7 +2418,8 @@
     "Type your email first.": "Спачатку ўвядзіце сваю электронную пошту.",
     "Writes requirements, design and tasks first, then waits for approval.": "Спачатку піша патрабаванні, праект і задачы, а потым чакае зацвярджэння.",
     "What do I do if I already paid?": "Што рабіць, калі я ўжо аплаціў?",
-    "It had to assume": "Давялося меркаваць"
+    "It had to assume": "Давялося меркаваць",
+    " at ": ", "
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -2372,6 +2459,7 @@
     "Write a job post for a sales executive": "Redacta unha oferta de emprego para o departamento de vendas",
     "Write it myself": "Escribilo pola miña conta",
     "Missing": "Falta",
-    "{1} ready": "Listo: {1}"
+    "{1} ready": "Listo: {1}",
+    " at ": ", "
   }
 }
