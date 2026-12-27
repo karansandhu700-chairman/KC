@@ -993,7 +993,10 @@
     "That is what you paid, minus the days already used.": "Hicho ni kiasi ulicholipa, ukitoa siku ulizotumia tayari.",
     "GitHub didn't share an email you have confirmed there. Confirm one at GitHub, or use email and password here.": "GitHub haikushiriki barua pepe uliyothibitisha huko. Thibitisha moja kwenye GitHub, au tumia barua pepe na nenosiri hapa.",
     "Everything in Pro is on. After the trial KC stays free, with daily limits.": "Kila kitu cha Pro kimewashwa. Baada ya kipindi cha majaribio KC itaendelea kuwa bure, ikiwa na mipaka ya kila siku.",
-    "Turn on in chat": "Washa kwenye gumzo"
+    "Turn on in chat": "Washa kwenye gumzo",
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Kiungo hiki kinaweza kuwa cha zamani, au herufi moja si sahihi. Mazungumzo yako ni salama: yamehifadhiwa ndani ya programu, si katika kiungo hiki.",
+    "You've used today's {1} free messages. Pro has 300 a day.": "Umetumia ujumbe wote {1} wa bure wa leo. Pro ina ujumbe 300 kwa siku.",
+    "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Ujumbe wako, sauti yako na picha zako huenda kwenye seva ya KC na kwa huduma za AI ambapo umeweka ufunguo wako mwenyewe, kamwe si kwa huduma nyingine za bure. KC hutafuta kwenye mtandao tu unapobonyeza Tafuta. KC ikiwa na shughuli nyingi, utasubiri."
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -1419,7 +1422,9 @@
     "We email you a 6-digit code.": "ഞങ്ങൾ നിങ്ങൾക്ക് 6 അക്ക കോഡ് ഇമെയിൽ ചെയ്യും.",
     "Address of the MCP server": "MCP സെർവറിന്റെ വിലാസം",
     "Build a 12-month revenue projection in Excel": "Excel-ൽ 12 മാസത്തെ വരുമാന പ്രവചനം തയ്യാറാക്കുക",
-    "{1} ready": "{1} തയ്യാർ"
+    "{1} ready": "{1} തയ്യാർ",
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "ലിങ്ക് പഴയതായിരിക്കാം, അല്ലെങ്കിൽ ഒരു അക്ഷരം തെറ്റായിരിക്കാം. നിങ്ങളുടെ ചാറ്റുകൾ സുരക്ഷിതമാണ്: അവ ആപ്പിലാണ്, ഈ ലിങ്കിലല്ല.",
+    "Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.": "Pro പ്ലാനിൽ KC പണം നൽകുന്ന ഒരു മികച്ച AI മോഡൽ ഉൾപ്പെടുന്നു, ദിവസം {1} ഉത്തരങ്ങൾ വരെ. അതിനുശേഷം സൗജന്യ മോഡലുകൾ ഉത്തരം നൽകുന്നത് തുടരും."
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -2476,7 +2481,9 @@
     "You've made today's {1} free files. They start again tomorrow.": "A mai {1} ingyenes fájlja elfogyott. Holnap újakat készíthet.",
     "Your agents": "Az Ön ügynökei",
     "The price has changed. Look at it again before you pay.": "Az ár megváltozott. Nézze meg újra, mielőtt fizet.",
-    "Your API keys stay on this device and go straight to the provider you chose.": "Az API-kulcsai ezen az eszközön maradnak, és közvetlenül a választott szolgáltatóhoz jutnak."
+    "Your API keys stay on this device and go straight to the provider you chose.": "Az API-kulcsai ezen az eszközön maradnak, és közvetlenül a választott szolgáltatóhoz jutnak.",
+    "You've used today's {1} free messages. They start again tomorrow.": "A mai {1} ingyenes üzenetet felhasználta. Holnap újakat kap.",
+    "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Az üzenetei, a hangja és a képei a KC szerverére és azokhoz az AI-szolgáltatásokhoz kerülnek, amelyekhez saját kulcsot adott meg, más ingyenes szolgáltatáshoz soha. A KC csak akkor keres a weben, ha a Keresés gombra koppint. Ha a KC foglalt, várnia kell."
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -3189,7 +3196,8 @@
     "Paste the full https:// address of the MCP server.": "Nalepite celu https:// adresu MCP servera.",
     "At least 6 characters. Only you can open KC on this device with it.": "Najmanje 6 znakova. Samo vi možete njome otvoriti KC na ovom uređaju.",
     "KC can't read that photo. Try another one.": "KC ne može da pročita tu fotografiju. Pokušajte sa drugom.",
-    "Your email is not confirmed yet. Confirm it, so you can always get back in.": "Vaša e-adresa još nije potvrđena. Potvrdite je da biste uvek mogli ponovo da se prijavite."
+    "Your email is not confirmed yet. Confirm it, so you can always get back in.": "Vaša e-adresa još nije potvrđena. Potvrdite je da biste uvek mogli ponovo da se prijavite.",
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Link je možda zastareo ili je jedno slovo pogrešno. Vaši razgovori su bezbedni: nalaze se u aplikaciji, a ne u ovom linku."
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -3349,7 +3357,8 @@
     "You get {1} back within 14 days, the same way you paid.": "Dobit ćete {1} natrag u roku od 14 dana, na isti način na koji ste platili.",
     "New code in {1}": "Novi kod za {1}",
     "Your email is not confirmed yet. Confirm it, so you can always get back in.": "Vaša e-pošta još nije potvrđena. Potvrdite je kako biste se uvijek mogli vratiti.",
-    "KC agent": "KC agent"
+    "KC agent": "KC agent",
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Poveznica je možda zastarjela ili je jedno slovo pogrešno. Vaši razgovori su sigurni: nalaze se u aplikaciji, a ne u ovoj poveznici."
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -4197,7 +4206,8 @@
     "Email to a landlord": "אימייל לבעל הדירה",
     "A form needs a place to send the answers. Send me your WhatsApp number or email and I'll add the form right away.": "טופס צריך לאן לשלוח את התשובות. שלחו לי מספר WhatsApp או אימייל ואוסיף את הטופס מיד.",
     "Build a 12-month revenue projection in Excel": "בנו תחזית הכנסות ל-12 חודשים ב-Excel",
-    "I run a bakery. Keep answers short and prices in euros.": "יש לי מאפייה. תשובות קצרות ומחירים באירו."
+    "I run a bakery. Keep answers short and prices in euros.": "יש לי מאפייה. תשובות קצרות ומחירים באירו.",
+    "Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.": "תוכנית Pro כוללת מודל מוביל על חשבון KC, עד {1} תשובות ביום. לאחר מכן המודלים החינמיים ממשיכים לענות."
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -4771,7 +4781,8 @@
     "Turn on": "เปิด",
     "Turn off": "ปิด",
     "Turn on in chat": "เปิดในแชท",
-    "Couldn't reach it. The server may not allow apps in a browser (CORS); turn on 'Use my relay'.": "เชื่อมต่อไม่ได้ เซิร์ฟเวอร์อาจไม่อนุญาตแอปในเบราว์เซอร์ (CORS) ลองเปิด \"ใช้เซิร์ฟเวอร์ตัวกลางของฉัน\""
+    "Couldn't reach it. The server may not allow apps in a browser (CORS); turn on 'Use my relay'.": "เชื่อมต่อไม่ได้ เซิร์ฟเวอร์อาจไม่อนุญาตแอปในเบราว์เซอร์ (CORS) ลองเปิด \"ใช้เซิร์ฟเวอร์ตัวกลางของฉัน\"",
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "ลิงก์นี้อาจเก่าแล้ว หรืออาจมีตัวอักษรผิดหนึ่งตัว แชทของคุณปลอดภัย เพราะเก็บไว้ในแอป ไม่ได้อยู่ในลิงก์นี้"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -5514,7 +5525,8 @@
     "For example: every morning at 8, give me 3 Instagram post ideas for my shop.": "Napríklad: každé ráno o 8 mi daj 3 nápady na príspevky na Instagram pre môj obchod.",
     "Your page had no styling yet, so I gave it KC's starter style. Ask for any look you want, for example \"dark and gold\" or \"bright and playful\".": "Vaša stránka ešte nemala žiadny štýl, preto som jej dal úvodný štýl KC. Povedzte, aký vzhľad chcete, napríklad „tmavý a zlatý“ alebo „jasný a hravý“.",
     "The 14 days for this payment are over. KC still reads your message and answers by email.": "14 dní pre túto platbu uplynulo. KC si vašu správu aj tak prečíta a odpovie e-mailom.",
-    "{1} is still checking your payment. Pro turns on by itself when it is done.": "{1} ešte kontroluje vašu platbu. Pro sa po dokončení zapne samo."
+    "{1} is still checking your payment. Pro turns on by itself when it is done.": "{1} ešte kontroluje vašu platbu. Pro sa po dokončení zapne samo.",
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Odkaz môže byť starý alebo je v ňom jedno písmeno nesprávne. Vaše chaty sú v bezpečí: sú uložené v aplikácii, nie v tomto odkaze."
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -5692,7 +5704,11 @@
     "Text, Markdown, CSV, PDF or Word. Chats in this project read them.": "Teksti, Markdown, CSV, PDF tai Word. Tämän projektin keskustelut lukevat ne.",
     "Six logos for {1}. Tap one to change the words, letters, symbol or colours, and to save it.": "Kuusi logoa nimelle {1}. Napauta yhtä muuttaaksesi sanoja, kirjaimia, symbolia tai värejä ja tallentaaksesi sen.",
     "The 14 days for this payment are over. KC still reads your message and answers by email.": "Tämän maksun 14 päivää ovat kuluneet. KC lukee silti viestisi ja vastaa sähköpostitse.",
-    "The 14 days for this payment ended on {1}.": "Tämän maksun 14 päivää päättyivät {1}."
+    "The 14 days for this payment ended on {1}.": "Tämän maksun 14 päivää päättyivät {1}.",
+    "Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.": "Pro sisältää KC:n maksaman huippumallin, enintään {1} vastausta päivässä. Sen jälkeen ilmaiset mallit jatkavat vastaamista.",
+    "You've used today's {1} free messages. Pro has 300 a day.": "Päivän {1} ilmaista viestiä on käytetty. Pro-tilauksessa on 300 viestiä päivässä.",
+    "You've used today's {1} free messages. They start again tomorrow.": "Päivän {1} ilmaista viestiä on käytetty. Huomenna saat uudet.",
+    "Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.": "Viestisi, äänesi ja kuvasi menevät KC:n palvelimelle ja tekoälypalveluihin, joihin olet lisännyt oman avaimesi, eivät koskaan muihin ilmaisiin palveluihin. KC hakee verkosta vain, kun painat Hae. Kun KC on ruuhkainen, joudut odottamaan."
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -7827,7 +7843,8 @@
     "No files yet.": "Сè уште нема датотеки.",
     "No KC limit": "Без ограничување од KC",
     "Wrong code. 1 try left.": "Погрешен код. Останува 1 обид.",
-    "KC agent carries on by itself at {1}, while KC is open.": "Агентот на KC продолжува сам во {1}, ако KC тогаш е отворен."
+    "KC agent carries on by itself at {1}, while KC is open.": "Агентот на KC продолжува сам во {1}, ако KC тогаш е отворен.",
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Врската можеби е стара, или една буква е погрешна. Вашите разговори се безбедни: тие се чуваат во апликацијата, а не во оваа врска."
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -8008,7 +8025,8 @@
     "No archived chats.": "Nema arhiviranih chatova.",
     "No KC limit": "Bez KC ograničenja",
     "Wrong code. 1 try left.": "Pogrešan kod. Preostao je 1 pokušaj.",
-    "KC agent carries on by itself at {1}, while KC is open.": "KC agent nastavlja sam u {1}, ako je KC tada otvoren."
+    "KC agent carries on by itself at {1}, while KC is open.": "KC agent nastavlja sam u {1}, ako je KC tada otvoren.",
+    "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "Link je možda zastario ili je jedno slovo pogrešno. Vaši razgovori su sigurni: nalaze se u aplikaciji, a ne u ovom linku."
   },
   "be": {
     "Save {1}": "Эканомія {1}",
