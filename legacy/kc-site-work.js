@@ -64,6 +64,16 @@
   const KEEP_RE = /\b(don'?t|do not|dont|without|not) (chang\w*|touch\w*|alter\w*) .{0,14}(design|look|style|layout)|\bkeep (the |this |my )?(same )?(design|look|style|layout)\b/i;
   const PREVIEW_RE = /^\W*((please )?(open|show|see|view)( me| us)?( it| (the |my |a )?(full |live |big |phone |laptop )?(preview|web ?site|site|page|result|browser))|(full |live |big )?preview( it| please| now| (the |my )?(site|website|page))?|(vista previa|vorschau|aperçu|önizleme|pratinjau|pré-?visualiza\S+|предпросмотр|预览|預覽|プレビュー|प्रीव्यू|ਪ੍ਰੀਵਿਊ|پریویو|معاينة|প্রিভিউ))\W*$/i;
   const UNDO_RE = /^\W*((please )?undo( (it|that|this|the last (change|one)|the design))?|go back( to .{0,24})?|put it back|revert( it| that)?|(bring|give me|show|use|i want)?( me)?( back)?( to)?( the| my)? ?(old|previous|last|first|earlier|original) (design|one|version|look|site|website)( back)?|deshacer|annuler|rückgängig|desfazer|geri al|batalkan|отмени(ть)?|撤销|撤銷|元に戻す|वापस करो|ਵਾਪਸ ਕਰੋ|واپس کرو|تراجع|আগেরটা)( please)?\W*$/i;
+  const UNDO_SAYS = ['Say "undo" to go back.', 'New design. Say "undo" to go back.', 'Tap another design or colour below, or say "undo" to go back.', 'Changes made in the code itself are not part of the new design. Say "undo" to get them back.', 'New design. Changes made in the code itself are not part of it: say "undo" to get them back.'];
+  const bare = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+  function saysUndo(text) {
+    if (UNDO_RE.test(text)) return true;
+    const w = bare(text);
+    return !!w && UNDO_SAYS.some((k) => {
+      const q = T(k).match(/["“”„«「](.+?)["“”»」]/);
+      return !!q && bare(q[1]) === w;
+    });
+  }
   const YES_RE = /^\W*(yes|yeah|yep|yup|ok(ay)?|sure|go( ahead| on)?|do it|do that|please( do)?|continue|start|haa?n( ji)?|ji|हाँ|हां|जी|ਹਾਂ|ਜੀ|ہاں|جی|نعم|s[ií]|oui|ja|sim|evet|ya|да|是(的)?|好(的)?|はい|হ্যাঁ)( please| ji)?\W*$/i;
   const ORD = { first: 1, "1st": 1, second: 2, "2nd": 2, third: 3, "3rd": 3, fourth: 4, "4th": 4, fifth: 5, "5th": 5 };
   function number(t) {
@@ -105,7 +115,7 @@
     if (page && PREVIEW_RE.test(text)) return { kind: "preview" };
     if (a.mode === "plan") return null;
     if (!mine) return web.length && SITE_RE.test(rest) ? { kind: "build", urls: web, request: text } : null;
-    if (UNDO_RE.test(text)) return { kind: "undo" };
+    if (saysUndo(text)) return { kind: "undo" };
     if (!urls.length && window.kcStyles && LOOK_RE.test(text) && count(text) <= 16 && !TECH_RE.test(text)) return { kind: "gallery" };
     const pending = unread(a), again = web.length ? web : pending;
     const redo = (o) => !web.length && pending.length && !(a.site && a.site.url) ? { kind: "build", urls: pending.slice(-1), request: said(a), look: o.look, hue: o.hue, again: true } : Object.assign({ kind: "redesign" }, o);

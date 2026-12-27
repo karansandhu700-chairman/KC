@@ -10436,7 +10436,7 @@ function useKit(a, text, before) {
   if (a.kit && a.files["index.html"] && !kitOn(a) && kcAppKit.adopt(a, text, a.files["style.css"])) delete a.kit;
 }
 function siteWork() {
-  return siteReady || (siteReady = loadScript("legacy/kc-site-looks.js?v=3").then(() => loadScript("legacy/kc-site-trends.js?v=1")).then(() => loadScript("legacy/kc-site-work.js?v=4")).then(() => loadScript("legacy/kc-styles.js?v=2").catch(() => {
+  return siteReady || (siteReady = loadScript("legacy/kc-site-looks.js?v=3").then(() => loadScript("legacy/kc-site-trends.js?v=1")).then(() => loadScript("legacy/kc-site-work.js?v=5")).then(() => loadScript("legacy/kc-styles.js?v=2").catch(() => {
   })).then(() => window.kcSiteWork).catch(() => {
     siteReady = null;
     return null;
