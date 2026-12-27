@@ -213,7 +213,6 @@ window.kcLang=window.kcLang||{};kcLang.am={
 "Make a password (8+ characters)":"የይለፍ ቃል ይፍጠሩ (8+ ቁምፊዎች)",
 "Already have an account? Sign in":"መለያ አለዎት? ይግቡ",
 "Your messages go to an AI company so it can write the answer.":"መልሱን እንዲጽፍ መልእክቶችዎ ወደ AI ኩባንያ ይላካሉ።",
-"Free models can make mistakes. Check important answers.":"ነጻ ሞዴሎች ሊሳሳቱ ይችላሉ። አስፈላጊ መልሶችን ያረጋግጡ።",
 "Using KC without an account. Sign in any time in the menu.":"KCን ያለ መለያ እየተጠቀሙ ነው። በማንኛውም ጊዜ ከምናሌው መግባት ይችላሉ።",
 "Build, code and run AI agents on your phone":"በስልክዎ ላይ የAI ረዳቶችን ይገንቡ እና ያስኪዱ",
 "Free Pro trial, days left: {1}":"ነጻ የPro ሙከራ፣ የቀሩ ቀናት፦ {1}",

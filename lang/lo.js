@@ -211,7 +211,6 @@ window.kcLang=window.kcLang||{};kcLang.lo={
 "Make a password (8+ characters)":"ຕັ້ງລະຫັດຜ່ານ (8 ຕົວອັກສອນຂຶ້ນໄປ)",
 "Already have an account? Sign in":"ມີບັນຊີແລ້ວບໍ? ເຂົ້າສູ່ລະບົບ",
 "Your messages go to an AI company so it can write the answer.":"ຂໍ້ຄວາມຂອງທ່ານຈະຖືກສົ່ງໄປຫາບໍລິສັດ AI ເພື່ອໃຫ້ມັນຂຽນຄຳຕອບ.",
-"Free models can make mistakes. Check important answers.":"ໂມເດວຟຣີອາດຜິດພາດໄດ້. ກວດຄຳຕອບທີ່ສຳຄັນ.",
 "Using KC without an account. Sign in any time in the menu.":"ທ່ານກຳລັງໃຊ້ KC ໂດຍບໍ່ມີບັນຊີ. ເຂົ້າສູ່ລະບົບໄດ້ທຸກເວລາໃນເມນູ.",
 "Build, code and run AI agents on your phone":"ສ້າງ, ຂຽນໂຄ້ດ ແລະ ໃຊ້ຕົວແທນ AI ໃນໂທລະສັບຂອງທ່ານ",
 "Free Pro trial, days left: {1}":"ທົດລອງໃຊ້ Pro ຟຣີ, ຍັງເຫຼືອ (ມື້): {1}",

@@ -211,7 +211,6 @@ window.kcLang=window.kcLang||{};kcLang.so={
 "Make a password (8+ characters)":"Samee fure sir ah (8 xaraf ama ka badan)",
 "Already have an account? Sign in":"Hore ma u lahayd akoon? Gal",
 "Your messages go to an AI company so it can write the answer.":"Fariimahaagu waxay tagaan shirkad AI ah si ay jawaabta u qorto.",
-"Free models can make mistakes. Check important answers.":"Moodooyinka bilaashka ahi way khaldami karaan. Hubi jawaabaha muhiimka ah.",
 "Using KC without an account. Sign in any time in the menu.":"Waxaad KC u isticmaalaysaa akoon la'aan. Mar kasta waxaad ka geli kartaa menu-ga.",
 "Build, code and run AI agents on your phone":"Dhis, koodh qor oo ku shaqee wakiillada AI taleefankaaga",
 "Free Pro trial, days left: {1}":"Tijaabada Pro ee bilaashka ah, maalmaha haray: {1}",

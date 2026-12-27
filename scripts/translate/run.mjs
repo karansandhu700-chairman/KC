@@ -4,14 +4,16 @@
    build.mjs checks that file (names, numbers, placeholders, alphabet) before any of it reaches the app.
    Then it turns every text back into English (raw/<code>.back.json), so that somebody who doesn't know the language sees when the meaning has changed: node back.mjs */
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-import { phrases, have, hand, load } from "./words.mjs";
+import { phrases, have, hand, load } from "./words.mjs"; import { check } from "./build.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url)); const [, , file, code, name, minutes = "300"] = process.argv;
 const { getLlama, LlamaCompletion } = await import("node-llama-cpp");
 const done = have(code); const rawFile = path.join(here, "raw", code + ".json"); fs.mkdirSync(path.dirname(rawFile), { recursive: true });
 const raw = fs.existsSync(rawFile) ? JSON.parse(fs.readFileSync(rawFile, "utf8")) : {};
 const read = f => JSON.parse(fs.readFileSync(path.join(here, f), "utf8")); const byHand = new Set(read("hand/words.json")), clear = read("clear.json"); /* clear.json: the same label said so that it can only mean one thing; null: stays English. When a wording changes, take the phrase out of raw/ so it is done again */
 const fixed = read("hand/fix.json")[code] || {}; /* corrected by hand already */
-const todo = phrases().filter(k => !done[k] && !raw[k] && !byHand.has(k) && !fixed[k] && clear[k] !== null); console.log(code, "phrases to do:", todo.length);
+/* a text in the app that breaks a rule made later is done again, and so is what redo.json names: {"English": ["ko", ...]}. The old one stays in the app until the new one passes */
+const redo = fs.existsSync(path.join(here, "redo.json")) ? read("redo.json") : {}, again = k => done[k] && clear[k] && (check(code, k, done[k])[1] || (redo[k] || []).includes(code)); /* the same English would only give the same text again */
+const todo = phrases().filter(k => (!done[k] || again(k)) && !raw[k] && !byHand.has(k) && !fixed[k] && clear[k] !== null); console.log(code, "phrases to do:", todo.length);
 const llama = await getLlama({ gpu: false, build: "never", logLevel: "error" }); const model = await llama.loadModel({ modelPath: file });
 const ctx = await model.createContext({ contextSize: 1536, threads: 4, swaFullCache: true }); const c = new LlamaCompletion({ contextSequence: ctx.getSequence() });
 /* the wording the model was trained on */

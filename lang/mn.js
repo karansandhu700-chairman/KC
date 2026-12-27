@@ -213,7 +213,6 @@ window.kcLang=window.kcLang||{};kcLang.mn={
 "Make a password (8+ characters)":"Нууц үг зохионо уу (8+ тэмдэгт)",
 "Already have an account? Sign in":"Бүртгэлтэй юу? Нэвтрэх",
 "Your messages go to an AI company so it can write the answer.":"Хариулт бичихийн тулд таны зурвасыг AI компани руу илгээдэг.",
-"Free models can make mistakes. Check important answers.":"Үнэгүй загварууд алдаа гаргаж болно. Чухал хариултыг шалгаарай.",
 "Using KC without an account. Sign in any time in the menu.":"KC-г бүртгэлгүй ашиглаж байна. Цэснээс хэзээ ч нэвтэрч болно.",
 "Build, code and run AI agents on your phone":"Утсан дээрээ AI туслах бүтээж, код бичиж, ажиллуулаарай",
 "Free Pro trial, days left: {1}":"Pro-гийн үнэгүй туршилт, үлдсэн хоног: {1}",

@@ -27,6 +27,7 @@ const NUM = { "1": /\b(?:a|an|one|once|single)\b/i, "2": /\b(?:two|twice)\b/i, "
 const sameNumbers = (e, v) => { const a = digits(e).split("|").filter(Boolean), b = digits(v).split("|").filter(Boolean); for (const n of a) { const i = b.indexOf(n); if (i < 0) return false; b.splice(i, 1); } return b.every(n => NUM[n] && NUM[n].test(e)); };
 function repair(code, e, v) {
   if (/[(（]/.test(v) && !/[(]/.test(e)) v = v.replace(/\s*[(（][^()（）]*[)）]/g, "").replace(/\s+([,.!?:;…،؟।])/g, "$1");
+  if (code === "th") v = v.replace(/\s*(?:นะ)?(?:ค่ะ|คะ|ครับ)\/(?:นะ)?(?:ค่ะ|คะ|ครับ)/g, ""); /* "ma'am/sir" at the end of Thai sentences: an app speaks without it */
   if (SPELT[code] && /\bKC\b/.test(e) && !/\bKC\b/.test(v)) v = v.replace(SPELT[code], "KC");
   if (PRO.test(e) && !PRO.test(v) && PLAN[code]) v = v.replace(PLAN[code], "Pro"); /* the name of the plan stays Pro in every language */
   return v;
@@ -61,7 +62,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const k of quick) if (H[k]) out[k] = H[k]; Object.assign(out, FIX[code] || {});
     if (!ONLY.includes(code)) for (const k of all) { if (out[k] || raw[k] == null || CLEAR[k] === null) continue; const [v, why] = check(code, k, raw[k]); if (why) { bad++; no[why.split(" ")[0]] = (no[why.split(" ")[0]] || 0) + 1; if (show) console.log("  " + why + " | " + k + " | " + v); } else out[k] = v; }
     /* a text that is in the app already stays until something better replaces it: raw files are thrown away after use */
-    if (!ONLY.includes(code)) { const was = load(code); for (const k of all) if (!out[k] && was[k] && CLEAR[k] !== null) out[k] = was[k]; }
+    if (!ONLY.includes(code)) { const was = load(code); for (const k of all) if (!out[k] && was[k] && CLEAR[k] !== null) { const [v, why] = check(code, k, was[k]); out[k] = why ? was[k] : v; } }
     const body = Object.keys(out).map(k => JSON.stringify(k) + ":" + JSON.stringify(out[k])).join(",\n");
     fs.writeFileSync(path.join(root, "lang", code + ".js"), "/* KC in one more language. The " + Object.keys(H).length + " words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */\nwindow.kcLang=window.kcLang||{};kcLang." + code + "={\n" + body + "\n};\nif(window.kcI18n)kcI18n.ready(\"" + code + "\");\n");
     console.log(code, "words", Object.keys(out).length + "/" + all.length, "turned away", bad, JSON.stringify(no));
