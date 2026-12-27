@@ -3,7 +3,7 @@
    English button is better than a wrong one. Usage: node build.mjs [code ...]   (no code: every language in list.json)
    --show prints what was turned away. */
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-import { phrases, hand } from "./words.mjs";
+import { phrases, hand, load } from "./words.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, "..", ".."); const args = process.argv.slice(2), show = args.includes("--show");
 /* hand/fix.json: single texts the model got wrong, corrected by hand: {"ko":{"English":"right text"}} */
 /* hand/only.json: languages the model writes too badly (more than one text in ten was wrong when read). They keep the texts written one by one; the rest stays English */
@@ -54,6 +54,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const H = hand(code), rf = path.join(here, "raw", code + ".json"), raw = fs.existsSync(rf) ? JSON.parse(fs.readFileSync(rf, "utf8")) : {}, out = {}, no = {}; let bad = 0;
     for (const k of quick) if (H[k]) out[k] = H[k]; Object.assign(out, FIX[code] || {});
     if (!ONLY.includes(code)) for (const k of all) { if (out[k] || raw[k] == null || CLEAR[k] === null) continue; const [v, why] = check(code, k, raw[k]); if (why) { bad++; no[why.split(" ")[0]] = (no[why.split(" ")[0]] || 0) + 1; if (show) console.log("  " + why + " | " + k + " | " + v); } else out[k] = v; }
+    /* a text that is in the app already stays until something better replaces it: raw files are thrown away after use */
+    if (!ONLY.includes(code)) { const was = load(code); for (const k of all) if (!out[k] && was[k] && CLEAR[k] !== null) out[k] = was[k]; }
     const body = Object.keys(out).map(k => JSON.stringify(k) + ":" + JSON.stringify(out[k])).join(",\n");
     fs.writeFileSync(path.join(root, "lang", code + ".js"), "/* KC in one more language. The " + Object.keys(H).length + " words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */\nwindow.kcLang=window.kcLang||{};kcLang." + code + "={\n" + body + "\n};\nif(window.kcI18n)kcI18n.ready(\"" + code + "\");\n");
     console.log(code, "words", Object.keys(out).length + "/" + all.length, "turned away", bad, JSON.stringify(no));
