@@ -62,7 +62,7 @@
       } catch (_) {
       }
     };
-    const ask = (msgs, search, onTok) => routeChat(msgs, { vision: false, search }, onTok || (() => {
+    const ask = (msgs, search, onTok) => routeChat(msgs, { vision: false, search, noAuto: !search }, onTok || (() => {
     }), ctl.signal);
     const findings = [], sources = [];
     let failedPages = 0;

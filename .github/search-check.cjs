@@ -35,6 +35,11 @@ ok("questions in 20 languages: when to search, which town, which money", !bad, b
   r = await k.search("Neueste Nachrichten Bahnstreik"); ok("German questions get German news", asked.some(u => /sourcelang%3Agerman/.test(u)) && r[0].title === "Bahn streikt", asked);
   w.setL("en"); answer = u => site(u, "api.frankfurter.dev") ? [{ date: "2026-12-26", base: "USD", quote: "INR", rate: 92.79 }] : null; const out = await w.routeChat([{ role: "user", content: "100 usd to inr" }], {}, () => {});
   ok("in the chat: the rate goes to the AI, the source under the answer", /WEB RESULTS/.test(said[0].content) && /1 USD = 92\.79 INR/.test(said[0].content) && /\*\*Sources\*\*\n1\. \[Exchange rate of USD in INR, Frankfurter\]\(https:\/\/frankfurter\.dev\/\)/.test(out.text), [said, out]);
+  /* KC's own instructions to the AI are not the person's question: "a date that follows from today" sent every PDF to the web first */
+  const ORDER = "Write the full contents of a document about: an invoice for web design. A date that follows from today, such as the last valid day, is not missing."; w.setL("en"); answer = () => null;
+  asked.length = 0; await w.routeChat([{ role: "user", content: ORDER }], { ask: "Make a PDF invoice for web design" }, () => {}); ok("making a file looks nothing up when the person asked for nothing from the web", !asked.length, asked);
+  asked.length = 0; await w.routeChat([{ role: "user", content: ORDER }], { ask: "Make a PDF with the exchange rate of 100 usd to inr" }, () => {}); ok("but it does when they did", asked.some(u => site(u, "api.frankfurter.dev")), asked);
+  { const stop = new AbortController(), t0 = performance.now(); setTimeout(() => stop.abort(), 60); await w.routeChat([{ role: "user", content: "latest news about the train strike" }], {}, () => {}, stop.signal); const ms = Math.round(performance.now() - t0); ok("Stop ends the wait for the news service at once", ms < 500, ms + " ms"); }
   asked.length = 0; w.S = { platinum: { profile: "private" } }; await w.routeChat([{ role: "user", content: "100 usd to inr" }], {}, () => {}); ok("Private profile: nothing leaves the phone", !asked.length, asked);
   console.log(bad ? bad + " FAILED" : "ALL PASS"); process.exit(bad ? 1 : 0);
 })();

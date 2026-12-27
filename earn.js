@@ -268,7 +268,7 @@ async function draft(id,kind){
     kind==="follow"?"Write a short follow-up to an earlier message. Do not say 'just following up'. Add one new useful thing from the facts above. Do not pretend the recipient replied.":"Write a first outreach message."].filter(Boolean).join("\n");
   running=id; running_ctl=new AbortController(); drafts[id]=""; render(); keepScroll(id);
   try{
-    const r=await routeChat([{role:"system",content:sys},{role:"user",content:facts}],{},t=>{ drafts[id]=t||""; const ta=q(`textarea[data-act="draftText"][data-id="${id}"]`); if(ta) ta.value=drafts[id]; },running_ctl.signal);
+    const r=await routeChat([{role:"system",content:sys},{role:"user",content:facts}],{noAuto:true},t=>{ drafts[id]=t||""; const ta=q(`textarea[data-act="draftText"][data-id="${id}"]`); if(ta) ta.value=drafts[id]; },running_ctl.signal);
     drafts[id]=(r&&r.text)||drafts[id]||"";
   }catch(err){ if(!(err&&err.stopped)) say("Draft failed: "+((err&&err.message)||"unknown error").slice(0,140)); }
   running=null; running_ctl=null; render(); keepScroll(id);

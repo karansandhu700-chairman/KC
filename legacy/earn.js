@@ -351,7 +351,7 @@
     render();
     keepScroll(id);
     try {
-      const r = await routeChat([{ role: "system", content: sys }, { role: "user", content: facts }], {}, (t) => {
+      const r = await routeChat([{ role: "system", content: sys }, { role: "user", content: facts }], { noAuto: true }, (t) => {
         drafts[id] = t || "";
         const ta = q(`textarea[data-act="draftText"][data-id="${id}"]`);
         if (ta) ta.value = drafts[id];

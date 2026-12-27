@@ -86,6 +86,8 @@ jobs:
         run: node .github/cards-check.cjs
       - name: KC agent on the screen, from the goal to the finished files
         run: node .github/agent-screen-check.cjs
+      - name: Stop answers at once, whatever KC is doing
+        run: node .github/stop-check.cjs
       - name: Two tabs of KC at once lose nothing
         run: node .github/tabs-check.cjs
       - name: What a phone shows when KC's empty notice arrives

@@ -30,7 +30,7 @@ async function run(input){
   const ctl=new AbortController(); try{ setBusy(ctl); }catch(_){}
   const steps=[]; const title="🔎 **"+tr(quick?"Quick research":"Deep research")+"**";
   const show=()=>{ ai.content=title+"\n\n"+steps.map(s=>"- "+s).join("\n"); try{ renderAll(); }catch(_){} };
-  const ask=(msgs,search,onTok)=>routeChat(msgs,{vision:false,search},onTok||(()=>{}),ctl.signal);
+  const ask=(msgs,search,onTok)=>routeChat(msgs,{vision:false,search,noAuto:!search},onTok||(()=>{}),ctl.signal);
   const findings=[], sources=[]; let failedPages=0;
   const addSources=text=>{ for(const u of (String(text).match(URL_RE)||[]).map(cleanUrl)) if(!sources.includes(u)) sources.push(u); };
 

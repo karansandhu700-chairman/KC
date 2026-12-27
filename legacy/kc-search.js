@@ -30,10 +30,22 @@
   }
   const api = (l, q) => "https://" + l + ".wikipedia.org/w/api.php?format=json&origin=*&" + q;
   let gdeltNext = 0;
-  async function gdeltSlot() {
+  async function gdeltSlot(signal) {
     const w = gdeltNext - Date.now();
     gdeltNext = Math.max(Date.now(), gdeltNext) + 5200;
-    if (w > 0) await new Promise((r) => setTimeout(r, w));
+    if (w <= 0) return !(signal == null ? void 0 : signal.aborted);
+    return new Promise((ok) => {
+      var _a;
+      const end = () => {
+        var _a2;
+        clearTimeout(t);
+        (_a2 = signal == null ? void 0 : signal.removeEventListener) == null ? void 0 : _a2.call(signal, "abort", end);
+        if (signal == null ? void 0 : signal.aborted) gdeltNext -= 5200;
+        ok(!(signal == null ? void 0 : signal.aborted));
+      }, t = setTimeout(end, w);
+      if (signal == null ? void 0 : signal.aborted) end();
+      else (_a = signal == null ? void 0 : signal.addEventListener) == null ? void 0 : _a.call(signal, "abort", end);
+    });
   }
   async function getJSON(url, signal, ms = 9e3) {
     var _a, _b;
@@ -67,7 +79,7 @@
     if (!kw.length) return [];
     const tries = [kw.slice(0, 4), kw.slice(0, 2)].filter((t, i, a) => t.length && (i === 0 || t.join() !== a[0].join()));
     for (const t of tries) {
-      await gdeltSlot();
+      if (!await gdeltSlot(signal)) return [];
       const query = t.map((w) => w.includes("-") ? `"${w}"` : w).join(" ") + " sourcelang:" + (NEWS[l] || "english");
       let failed = false;
       const j = await getJSON("https://api.gdeltproject.org/api/v2/doc/doc?format=json&mode=artlist&maxrecords=8&sort=hybridrel&timespan=7d&query=" + encodeURIComponent(query), signal).catch(() => {
@@ -326,7 +338,7 @@
     onToken = onToken || (() => {
     });
     const li = lastUser(messages || []);
-    const q = li >= 0 ? textOf(messages[li].content) : "";
+    const q = opts.ask != null ? String(opts.ask) : li >= 0 ? textOf(messages[li].content) : "";
     const auto = !opts.search && !S.ownOnly && !opts.vision && !opts.noAuto && q.length < 600 && needs(q.replace(/\[Attached file:[\s\S]*$/, ""));
     if (!opts.search && !auto || blocked() || !q.trim()) return orig(messages, opts, onToken, signal);
     if (hasSearchModel(opts)) {

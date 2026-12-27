@@ -33,7 +33,9 @@ function langOf(q){ let l="en"; try{ const k=window.kcI18n; l=/^[\x00-\x7f\s’�
 const api=(l,q)=>"https://"+l+".wikipedia.org/w/api.php?format=json&origin=*&"+q;
 
 let gdeltNext=0;
-async function gdeltSlot(){ const w=gdeltNext-Date.now(); gdeltNext=Math.max(Date.now(),gdeltNext)+5200; if(w>0) await new Promise(r=>setTimeout(r,w)); }
+/* one question every five seconds. Stop ends the wait at once and gives the place back */
+async function gdeltSlot(signal){ const w=gdeltNext-Date.now(); gdeltNext=Math.max(Date.now(),gdeltNext)+5200; if(w<=0) return !signal?.aborted;
+  return new Promise(ok=>{ const end=()=>{ clearTimeout(t); signal?.removeEventListener?.("abort",end); if(signal?.aborted) gdeltNext-=5200; ok(!signal?.aborted); }, t=setTimeout(end,w); if(signal?.aborted) end(); else signal?.addEventListener?.("abort",end); }); }
 async function getJSON(url, signal, ms=9000){
   const ac=new AbortController(), t=setTimeout(()=>ac.abort(),ms);
   const stop=()=>ac.abort(); signal?.addEventListener?.("abort",stop);
@@ -50,7 +52,7 @@ async function news(q, signal){
   const kw=keywords(q), l=langOf(q); if(!kw.length) return [];
   const tries=[kw.slice(0,4), kw.slice(0,2)].filter((t,i,a)=>t.length&&(i===0||t.join()!==a[0].join()));
   for(const t of tries){
-    await gdeltSlot();
+    if(!await gdeltSlot(signal)) return [];
     const query=t.map(w=>w.includes("-")?`"${w}"`:w).join(" ")+" sourcelang:"+(NEWS[l]||"english");
     let failed=false;
     const j=await getJSON("https://api.gdeltproject.org/api/v2/doc/doc?format=json&mode=artlist&maxrecords=8&sort=hybridrel&timespan=7d&query="+encodeURIComponent(query),signal).catch(()=>{ failed=true; return null; });
@@ -173,7 +175,7 @@ const orig=window.routeChat;
 if(typeof orig!=="function") return;
 window.routeChat=async function(messages, opts, onToken, signal){
   opts=opts||{}; onToken=onToken||(()=>{});
-  const li=lastUser(messages||[]); const q=li>=0?textOf(messages[li].content):"";
+  const li=lastUser(messages||[]); const q=opts.ask!=null?String(opts.ask):li>=0?textOf(messages[li].content):"";   /* ask: the person's own words, when the message to the AI holds KC's instructions */
   /* Code changes the person's own files: "my number is …" or "the price is …" there is no question for the web. With "Only KC's own AI" on, words go to a search service only when Search was tapped. */
   const auto=!opts.search && !S.ownOnly && !opts.vision && !opts.noAuto && q.length<600 && needs(q.replace(/\[Attached file:[\s\S]*$/,""));
   if((!opts.search && !auto) || blocked() || !q.trim()) return orig(messages,opts,onToken,signal);

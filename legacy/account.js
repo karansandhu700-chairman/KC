@@ -1222,7 +1222,7 @@ html[data-light] #kcGate .g-lang .kc-langbtn{background:rgba(255,255,255,.72);co
   }
   function openEarn() {
     const old = document.querySelector('script[src^="legacy/"]') ? "legacy/" : "";
-    (window.kcEarn ? Promise.resolve() : loadScript(old + "earn.js?v=3")).then(() => kcEarn.open()).catch((e) => {
+    (window.kcEarn ? Promise.resolve() : loadScript(old + "earn.js?v=4")).then(() => kcEarn.open()).catch((e) => {
       try {
         toast(e.message);
       } catch (_) {

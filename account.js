@@ -496,7 +496,7 @@ function sheetEl(id,title){
 /* lets other screens (the owner's business desk) close and forget what they show */
 function left(){ window.dispatchEvent(new Event("kc-signed-out")); }
 /* The Earn desk is downloaded only on the owner's phone, when it is first opened (the old-phone copy keeps its own file) */
-function openEarn(){ const old=document.querySelector('script[src^="legacy/"]')?"legacy/":""; (window.kcEarn?Promise.resolve():loadScript(old+"earn.js?v=3")).then(()=>kcEarn.open()).catch(e=>{ try{ toast(e.message); }catch(_){} }); }
+function openEarn(){ const old=document.querySelector('script[src^="legacy/"]')?"legacy/":""; (window.kcEarn?Promise.resolve():loadScript(old+"earn.js?v=4")).then(()=>kcEarn.open()).catch(e=>{ try{ toast(e.message); }catch(_){} }); }
 /* signing out ends the notices on this device */
 async function quiet(gone){ try{ const reg=await navigator.serviceWorker.getRegistration(), sub=reg&&reg.pushManager&&await reg.pushManager.getSubscription(); if(!sub) return; if(!gone) await Promise.race([call("pushUnregister",{session:A.session,token:sub.endpoint}),new Promise(r=>setTimeout(r,1500))]); await sub.unsubscribe(); }catch(_){} }
 function openAccount(){

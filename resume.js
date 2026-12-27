@@ -202,7 +202,7 @@ const SCHEMA=`{"name":"","title":"","email":"","phone":"","location":"","links":
 function parseJson(t){ const m=/\{[\s\S]*\}/.exec(String(t||"")); if(!m) throw new Error(tr("the AI didn't send a resume back")); return JSON.parse(m[0]); }
 async function ai(system,user){
   if(typeof routeChat!=="function") throw new Error(tr("The AI isn't ready yet. Reload and try again."));
-  const ctl=new AbortController(); const r=await routeChat([{role:"system",content:system},{role:"user",content:user}],{vision:false,search:false},()=>{},ctl.signal); return r.text;
+  const ctl=new AbortController(); const r=await routeChat([{role:"system",content:system},{role:"user",content:user}],{vision:false,search:false,noAuto:true},()=>{},ctl.signal); return r.text;
 }
 function merge(x){ const b=blankR(); const r=Object.assign(b,x||{}); r.exp=(Array.isArray(r.exp)&&r.exp.length?r.exp:b.exp).map(e=>Object.assign({role:"",org:"",place:"",start:"",end:"",bullets:""},e,{bullets:Array.isArray(e.bullets)?e.bullets.join("\n"):String(e.bullets||"")}));
   r.edu=(Array.isArray(r.edu)&&r.edu.length?r.edu:b.edu).map(e=>Object.assign({degree:"",school:"",place:"",start:"",end:"",notes:""},e));

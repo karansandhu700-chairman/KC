@@ -450,7 +450,7 @@ ${xref}
   async function ai(system, user) {
     if (typeof routeChat !== "function") throw new Error(tr("The AI isn't ready yet. Reload and try again."));
     const ctl = new AbortController();
-    const r = await routeChat([{ role: "system", content: system }, { role: "user", content: user }], { vision: false, search: false }, () => {
+    const r = await routeChat([{ role: "system", content: system }, { role: "user", content: user }], { vision: false, search: false, noAuto: true }, () => {
     }, ctl.signal);
     return r.text;
   }
