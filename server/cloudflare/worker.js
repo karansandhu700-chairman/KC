@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "eb5648e55d01";
+const KC_VERSION = "2f68106a4342";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -577,7 +577,7 @@ const ACTIONS = {
   async agentNotes(q, env) {
     const u = await session(env, q.session), id = String(q.id || ""), text = v => String(v || "").slice(0, 1500); await agentTables(env);
     const row = await env.DB.prepare("SELECT body FROM agent_jobs WHERE user_id=? AND id=?").bind(u.id, id).first(); if (!row) return { ok: true, there: false };
-    const b = JSON.parse(await unlock(env, row.body));
+    let b; try { b = JSON.parse(await unlock(env, row.body)); } catch (_) { return { ok: true, there: false }; /* locked with an older secret: it must not stop the person's other jobs */ }
     await env.DB.prepare("UPDATE agent_jobs SET body=?1 WHERE user_id=?2 AND id=?3 AND body=?4").bind(await lock(env, JSON.stringify({ ...b, notes: text(q.notes), facts: text(q.facts) })), u.id, id, row.body).run();
     return { ok: true, there: true };
   },
