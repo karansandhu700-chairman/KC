@@ -4,8 +4,13 @@ name: Safari engine check
 on:
   push:
     branches: [main]
-    paths: ["*.js", "*.html", "*.css", lang/**, legacy/**, .github/store-rules-check.cjs, .github/signin-check.cjs, .github/light-check.cjs, .github/tabs-look-check.cjs, .github/workflows/safari-check.yml]
+    paths: ["*.js", "*.html", "*.css", lang/**, legacy/**, .github/store-rules-check.cjs, .github/signin-check.cjs, .github/light-check.cjs, .github/light-presses.cjs, .github/tabs-look-check.cjs, .github/workflows/safari-check.yml]
   workflow_dispatch:
+    inputs:
+      compare:
+        description: An older commit to count lost presses on, next to this one
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -56,3 +61,29 @@ jobs:
           path: shots
           if-no-files-found: ignore
           retention-days: 5
+
+  # a press during the dark and light change, many times on a busy machine; with "compare" the same on an older commit
+  presses:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        which: ${{ fromJson(inputs.compare && '["now","compare"]' || '["now"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Take the older app, keep today's check
+        if: matrix.which == 'compare'
+        env:
+          OLD: ${{ inputs.compare }}
+        run: |
+          case "$OLD" in *[!0-9a-f]*|"") echo "compare must be a full commit id"; exit 1;; esac
+          cp .github/light-presses.cjs "$RUNNER_TEMP/"; git fetch -q --depth 1 origin "$OLD"; git checkout -q FETCH_HEAD; cp "$RUNNER_TEMP/light-presses.cjs" .github/
+      - name: Get Safari's engine
+        run: docker pull -q mcr.microsoft.com/playwright:v1.56.1-noble
+      - name: Many presses in Safari's engine
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
+          sleep 1
+          docker run --rm --ipc=host --network=host -v "$PWD:/kc:ro" -e BROWSER=webkit -e SEC=120 -e PAGES=5 -e LIBGL_ALWAYS_SOFTWARE=1 -e NODE_PATH=/pw/node_modules -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+            mcr.microsoft.com/playwright:v1.56.1-noble bash -c 'mkdir -p /pw && cd /pw && npm init -y > /dev/null && npm install --no-audit --no-fund playwright@1.56.1 | tail -1 && cd /kc && node .github/light-presses.cjs'
