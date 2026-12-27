@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 12 # GitHub gives 20 machines at a time: the live app and its checks must never wait for translations
+      max-parallel: 15 # GitHub gives 20 machines at a time: the live app and its checks must never wait for translations
       matrix:
         lang: ${{ fromJson(needs.list.outputs.langs) }}
     steps:
@@ -51,7 +51,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: raw-${{ matrix.lang.code }}
-          path: scripts/translate/raw/${{ matrix.lang.code }}.json
+          path: |
+            scripts/translate/raw/${{ matrix.lang.code }}.json
+            scripts/translate/raw/${{ matrix.lang.code }}.back.json
           retention-days: 7
   collect:
     needs: translate
