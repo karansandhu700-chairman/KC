@@ -6454,7 +6454,7 @@ function fillFiles(root, msgs, o) {
 }
 let exReady = null;
 function kcExLoad() {
-  return exReady || (exReady = loadScript("legacy/kc-examples.js?v=1").then(() => window.kcExamples).catch((e) => {
+  return exReady || (exReady = loadScript("legacy/kc-examples.js?v=2").then(() => window.kcExamples).catch((e) => {
     exReady = null;
     throw e;
   }));

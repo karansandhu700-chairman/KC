@@ -190,6 +190,7 @@
     if (!/^(website|app|game|logo)$/.test(id)) {
       if ($("#agent") && $("#agent").classList.contains("show")) $("#agent").classList.remove("show");
       newChat();
+      save();
     }
     setTimeout(x[3], 30);
   }

@@ -1654,7 +1654,7 @@ function kcPaperLoad(){ return paperReady||(paperReady=loadScript("kc-fileview.j
 function fillFiles(root,msgs,o){ root.querySelectorAll(".kpv:empty").forEach(el=>{ const m=msgs[+el.dataset.pv]; if(!m||!m.file||!m.file.text) return; const old=paperEls.get(m); if(old&&old.t===m.file.text){ el.appendChild(old.el); return; }
     kcPaperLoad().then(P=>{ if(!P||el.firstChild) return; const v=P.view(m.file,o||{change:true}); paperEls.set(m,{el:v,t:m.file.text}); el.appendChild(v); }); }); }
 /* Finished examples (kc-examples.js): the row on the home screen, the gallery, and the note in an open example. */
-let exReady=null; function kcExLoad(){ return exReady||(exReady=loadScript("kc-examples.js?v=1").then(()=>window.kcExamples).catch(e=>{ exReady=null; throw e; })); }
+let exReady=null; function kcExLoad(){ return exReady||(exReady=loadScript("kc-examples.js?v=2").then(()=>window.kcExamples).catch(e=>{ exReady=null; throw e; })); }
 function kcExamplesOpen(){ kcExLoad().then(X=>X.gallery()).catch(e=>toast(e.message)); }
 /* KC agent (kc-agent.js): gets a goal, plans, does the work, checks it, fixes it. Loaded the first time someone uses it. */
 let agentReady=null;

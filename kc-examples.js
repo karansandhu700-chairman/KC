@@ -73,7 +73,7 @@ const spare=o=>!!o.ex&&(o.files?o!==S.agent&&o.exN===weigh(o):o.id!==S.cur&&o.ms
 function tidy(){ if(S.chats.some(spare)) S.chats=S.chats.filter(o=>!spare(o)); if((S.agentList||[]).some(spare)) S.agentList=S.agentList.filter(o=>!spare(o)); }
 let busy=false;
 async function open(id,b){ if(busy) return; busy=true; if(b) b.classList.add("kx-wait"); try{ const w=await load(); w.chats[id]?await chat(id,w.chats[id]):await code(id,w.code[id]); }catch(e){ toast(e.message||String(e)); } busy=false; if(b) b.classList.remove("kx-wait"); }
-function mine(id){ const x=row(id); sheets(); if(!x) return; if(!/^(website|app|game|logo)$/.test(id)){ if($("#agent")&&$("#agent").classList.contains("show")) $("#agent").classList.remove("show"); newChat(); } setTimeout(x[3],30); }
+function mine(id){ const x=row(id); sheets(); if(!x) return; if(!/^(website|app|game|logo)$/.test(id)){ if($("#agent")&&$("#agent").classList.contains("show")) $("#agent").classList.remove("show"); newChat(); save(); } setTimeout(x[3],30); }
 
 /* ---------- on the screen ---------- */
 const css=`.kx{max-width:var(--kd-col);margin:26px auto 0;padding:0 12px;box-sizing:border-box}@media (min-width:760px){html:root body .kd-home .kx{margin-inline:max(20px,calc((100% - var(--kd-col))/2));padding:0;width:auto;max-width:var(--kd-col)}}
