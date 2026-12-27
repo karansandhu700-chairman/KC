@@ -43,8 +43,8 @@ export function check(code, k, raw) {
   for (const n of new Set(e.match(HARD) || [])) if (!v.includes(n)) return [v, "name " + n];
   if (PRO.test(e) && !PRO.test(v)) return [v, "name Pro"];
   if (/[(]/.test(v) && !/[(]/.test(e)) return [v, "note"];
-  /* two answers instead of one: "Retreat / withdrawal", "failed; not successful", "accepted/a" */
-  if ((/\//.test(v) && !/\//.test(e)) || (/;/.test(v) && !/[;,.]/.test(e))) return [v, "choice"];
+  /* two answers instead of one: "Retreat / withdrawal", "failed; not successful", "accepted/a" (in Greek ; is the question mark) */
+  if ((/\//.test(v) && !/\//.test(e)) || (/;/.test(v) && !/[;,.]/.test(e) && code !== "el")) return [v, "choice"];
   const letters = v.replace(KEEP, "").replace(/\{\d\}/g, "").match(/\p{L}/gu) || [], words = e.replace(KEEP, "").match(/[A-Za-z]{2,}/g) || [];
   if (S[code]) { const own = letters.filter(c => new RegExp("[" + S[code] + "]").test(c)).length; if (words.length && letters.length > 2 && own / letters.length < .6) return [v, "alphabet"]; const odd = letters.filter(c => !new RegExp("[" + S[code] + "]").test(c) && !/\p{Script=Latin}/u.test(c)); if (odd.length) return [v, "alphabet"]; }
   /* a German or Spanish word in the middle of an Amharic sentence: only Latin words that the English has too, or that everybody writes this way */

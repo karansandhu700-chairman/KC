@@ -4,7 +4,7 @@
    build.mjs checks that file (names, numbers, placeholders, alphabet) before any of it reaches the app.
    Then it turns every text back into English (raw/<code>.back.json), so that somebody who doesn't know the language sees when the meaning has changed: node back.mjs */
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-import { phrases, have } from "./words.mjs";
+import { phrases, have, hand, load } from "./words.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url)); const [, , file, code, name, minutes = "300"] = process.argv;
 const { getLlama, LlamaCompletion } = await import("node-llama-cpp");
 const done = have(code); const rawFile = path.join(here, "raw", code + ".json"); fs.mkdirSync(path.dirname(rawFile), { recursive: true });
@@ -16,14 +16,15 @@ const llama = await getLlama({ gpu: false, build: "never", logLevel: "error" });
 const ctx = await model.createContext({ contextSize: 1536, threads: 4, swaFullCache: true }); const c = new LlamaCompletion({ contextSequence: ctx.getSequence() });
 /* the wording the model was trained on */
 const ask = (t, from = `English (en)`, to = name, id = `${name} (${code})`) => `<start_of_turn>user\nYou are a professional ${from} to ${id} translator. Your goal is to accurately convey the meaning and nuances of the original ${from.replace(/ \(.*/, "")} text while adhering to ${to} grammar, vocabulary, and cultural sensitivities.\nProduce only the ${to} translation, without any additional explanations or commentary. Please translate the following ${from.replace(/ \(.*/, "")} text into ${to}:\n\n\n${t}<end_of_turn>\n<start_of_turn>model\n`;
-const start = Date.now(); let n = 0;
-for (const k of todo) {
+const start = Date.now(); let n = 0; const LIVE = process.env.WHAT === "live"; /* only turn the machine texts that are in the app already back into English: nothing new is written */
+if (LIVE) { const own = new Set(Object.keys(hand(code))), now = load(code); for (const k in raw) delete raw[k]; for (const k of phrases()) if (now[k] && !own.has(k) && !fixed[k]) raw[k] = now[k]; }
+else for (const k of todo) {
   if (Date.now() - start > minutes * 60000) { console.log("time is up"); break; }
   const r = await c.generateCompletion(model.tokenize(ask((clear[k] || k).trim()), true), { maxTokens: 60 + k.length, temperature: 0, customStopTriggers: ["<end_of_turn>"] });
   raw[k] = r.trim(); if (++n % 50 === 0) { fs.writeFileSync(rawFile, JSON.stringify(raw, null, 0)); console.log(n, ((Date.now() - start) / n / 1000).toFixed(1) + " s each"); }
 }
-fs.writeFileSync(rawFile, JSON.stringify(raw, null, 0)); console.log("done", n);
-const backFile = path.join(here, "raw", code + ".back.json"), back = fs.existsSync(backFile) ? JSON.parse(fs.readFileSync(backFile, "utf8")) : {}; let m = 0;
+if (!LIVE) fs.writeFileSync(rawFile, JSON.stringify(raw, null, 0)); console.log("done", n);
+const backFile = path.join(here, "raw", code + (LIVE ? ".live.json" : ".back.json")), back = fs.existsSync(backFile) ? JSON.parse(fs.readFileSync(backFile, "utf8")) : {}; let m = 0;
 for (const k in back) if (!raw[k]) delete back[k];
 for (const k in raw) {
   if (Date.now() - start > minutes * 60000) { console.log("time is up"); break; }

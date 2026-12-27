@@ -4,6 +4,12 @@ name: KC languages
 # until scripts/translate/build.mjs has checked them and somebody has looked at the result.
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: "new: translate what is missing. live: only turn the texts of the app back into English, to find changed meanings"
+        type: choice
+        options: [new, live]
+        default: new
   push:
     branches: ["claude/**"]
     paths: ["scripts/translate/list.json"]
@@ -47,17 +53,18 @@ jobs:
         env:
           CODE: ${{ matrix.lang.code }}
           NAME: ${{ matrix.lang.name }}
+          WHAT: ${{ inputs.what || 'new' }}
         run: node scripts/translate/run.mjs "$RUNNER_TEMP/model.gguf" "$CODE" "$NAME" 320
       - uses: actions/upload-artifact@v4
         with:
           name: raw-${{ matrix.lang.code }}
           path: |
-            scripts/translate/raw/${{ matrix.lang.code }}.json
-            scripts/translate/raw/${{ matrix.lang.code }}.back.json
+            ${{ inputs.what != 'live' && format('scripts/translate/raw/{0}.json', matrix.lang.code) || '' }}
+            scripts/translate/raw/${{ matrix.lang.code }}.${{ inputs.what == 'live' && 'live' || 'back' }}.json
           retention-days: 7
   collect:
     needs: translate
-    if: always()
+    if: always() && inputs.what != 'live'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
