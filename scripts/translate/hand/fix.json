@@ -75,7 +75,12 @@
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC의 무료 음성은 오늘 모두 쓰였습니다. 모든 사용자가 같습니다. {1}에 다시 돌아옵니다. 입력은 계속할 수 있습니다.",
     "Open agents": "에이전트 열기",
     "Your agents": "내 에이전트",
-    "e.g. Marketing agent": "예: 마케팅 에이전트"
+    "e.g. Marketing agent": "예: 마케팅 에이전트",
+    "Too many codes. Try again later, or sign in another way.": "코드를 너무 많이 요청했습니다. 나중에 다시 시도하거나 다른 방법으로 로그인하세요.",
+    "KC makes it from your words. Or write below to change this one.": "KC가 내 글을 바탕으로 만듭니다. 이것을 바꾸려면 아래에 적어 주세요.",
+    "Small line under it": "아래 작은 글",
+    "Live at": "온라인 주소:",
+    "Updated at": "업데이트된 주소:"
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -145,7 +150,13 @@
     "Create agent": "ساخت عامل",
     "New agent": "عامل جدید",
     "e.g. Marketing agent": "مثلاً عامل بازاریابی",
-    "Make your own AI agent": "عامل هوش مصنوعی خودتان را بسازید"
+    "Make your own AI agent": "عامل هوش مصنوعی خودتان را بسازید",
+    "The last payment didn't go through. Sign in at {1} and check your card there.": "آخرین پرداخت انجام نشد. در {1} وارد شوید و کارت خود را آنجا بررسی کنید.",
+    "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "هوش مصنوعی KC برای مدت کوتاهی خاموش است، پس فعلاً نمی‌توان Pro خرید. هیچ مبلغی برداشت نشد.",
+    "Allow KC to run {1}?": "اجازه می‌دهید KC {1} را اجرا کند؟",
+    "Small line under it": "متن کوتاه زیر آن",
+    "Live at": "آنلاین در:",
+    "Updated at": "به‌روز شد در:"
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -209,7 +220,8 @@
     "New agent": "Tác nhân mới",
     "e.g. Marketing agent": "Ví dụ: Tác nhân tiếp thị",
     "Agent created": "Đã tạo tác nhân",
-    "Make your own AI agent": "Tạo tác nhân AI của riêng bạn"
+    "Make your own AI agent": "Tạo tác nhân AI của riêng bạn",
+    "Updated at": "Đã cập nhật tại:"
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -532,7 +544,11 @@
     "New agent": "Wakala mpya",
     "e.g. Marketing agent": "k.m. Wakala wa masoko",
     "Agent created": "Wakala ameundwa",
-    "Make your own AI agent": "Unda wakala wako mwenyewe wa AI"
+    "Make your own AI agent": "Unda wakala wako mwenyewe wa AI",
+    "KC's AI is switched off for a moment, so Pro can't be bought right now. Nothing was charged.": "AI ya KC imezimwa kwa muda mfupi, kwa hivyo huwezi kununua Pro kwa sasa. Hakuna pesa iliyotozwa.",
+    "Who may answer": "Nani anaweza kujibu",
+    "Allow KC to run {1}?": "Ruhusu KC iendeshe {1}?",
+    "Live at": "Mtandaoni:"
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -596,7 +612,11 @@
     "Create agent": "Gumawa ng agent",
     "New agent": "Bagong agent",
     "e.g. Marketing agent": "hal. Marketing agent",
-    "Agent created": "Nagawa ang agent"
+    "Agent created": "Nagawa ang agent",
+    "Thinks longer. For hard questions.": "Mas matagal mag-isip. Para sa mahihirap na tanong.",
+    "Restore backup": "Ibalik ang backup",
+    "Allow KC to run {1}?": "Payagan ang KC na patakbuhin ang {1}?",
+    "Updated at": "Na-update sa:"
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -700,7 +720,14 @@
     "Plans, writes and schedules all your content": "നിങ്ങളുടെ എല്ലാ ഉള്ളടക്കവും ആസൂത്രണം ചെയ്യുന്നു, എഴുതുന്നു, സമയം ക്രമീകരിക്കുന്നു",
     "Daily scripts, captions and hashtags for videos and reels": "വീഡിയോകൾക്കും റീലുകൾക്കും ദിവസേന സ്ക്രിപ്റ്റ്, അടിക്കുറിപ്പ്, ഹാഷ്ടാഗ്",
     "Your AI agents work for you. Give them a goal and they do it — files, posts, plans, everything. Create your own or start from a template.": "നിങ്ങളുടെ AI ഏജന്റുകൾ നിങ്ങൾക്കുവേണ്ടി പ്രവർത്തിക്കുന്നു. അവയ്ക്ക് ഒരു ലക്ഷ്യം നൽകുക, അവ അത് ചെയ്യും: ഫയലുകൾ, പോസ്റ്റുകൾ, പദ്ധതികൾ, എല്ലാം. സ്വന്തമായി ഒന്ന് ഉണ്ടാക്കുക, അല്ലെങ്കിൽ ഒരു ടെംപ്ലേറ്റിൽ നിന്ന് തുടങ്ങുക.",
-    "Your agents": "നിങ്ങളുടെ ഏജന്റുകൾ"
+    "Your agents": "നിങ്ങളുടെ ഏജന്റുകൾ",
+    "Make a 5-slide carousel about saving money": "പണം ലാഭിക്കുന്നതിനെക്കുറിച്ച് 5 ചിത്രങ്ങളുള്ള ഒരു പോസ്റ്റ് തയ്യാറാക്കുക",
+    "Write a fact of at least 4 characters": "കുറഞ്ഞത് 4 അക്ഷരമുള്ള ഒരു വിവരം എഴുതുക",
+    "Show less": "കുറച്ച് കാണിക്കുക",
+    "Podcast with two voices": "രണ്ട് ശബ്ദങ്ങളുള്ള പോഡ്കാസ്റ്റ്",
+    "For example, connect Zapier and ask KC to add a row to your Google Sheet.": "ഉദാഹരണത്തിന്, Zapier ബന്ധിപ്പിച്ച് നിങ്ങളുടെ Google Sheet-ൽ ഒരു വരി ചേർക്കാൻ KC-യോട് ആവശ്യപ്പെടുക.",
+    "Crisp": "മൂർച്ചയുള്ളത്",
+    "Updated at": "പുതുക്കിയത്:"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -828,7 +855,9 @@
     "Puter sign-in was closed.": "La finestra di accesso a Puter è stata chiusa.",
     "Puter sign-in didn't finish.": "L'accesso a Puter non è stato completato.",
     "{1} free models ranked": "{1} modelli gratuiti in classifica",
-    "+ Create agent": "+ Crea agente"
+    "+ Create agent": "+ Crea agente",
+    "Live at": "Online su:",
+    "Updated at": "Aggiornato su:"
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -904,7 +933,12 @@
     "Puter sign-in was closed.": "Okno logowania do Puter zostało zamknięte.",
     "Puter sign-in didn't finish.": "Logowanie do Puter nie zostało ukończone.",
     "{1} free models ranked": "Darmowe modele w rankingu: {1}",
-    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Darmowy głos KC na dziś się skończył, dla wszystkich. Wróci o {1}. Nadal można pisać."
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Darmowy głos KC na dziś się skończył, dla wszystkich. Wróci o {1}. Nadal można pisać.",
+    "Ask once, and KC does it every day or every week.": "Poproś raz, a KC zrobi to codziennie lub co tydzień.",
+    "Allow KC to run {1}?": "Pozwolić KC uruchomić {1}?",
+    "Small line under it": "Krótki tekst pod spodem",
+    "Live at": "Online pod adresem:",
+    "Updated at": "Zaktualizowano pod adresem:"
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -967,7 +1001,10 @@
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "De gratis stem van KC is voor vandaag op, voor iedereen. Hij is terug om {1}. Typen kan nog steeds.",
     "Plans, writes and schedules all your content": "Plant, schrijft en plaatst al uw content in de agenda",
     "Open agents": "Agents openen",
-    "e.g. Marketing agent": "bijv. Marketingagent"
+    "e.g. Marketing agent": "bijv. Marketingagent",
+    "This KC account is paused. Write to KC's support to sort it out.": "Dit KC-account is gepauzeerd. Schrijf naar de klantenservice van KC om het op te lossen.",
+    "Live at": "Online op:",
+    "Updated at": "Bijgewerkt op:"
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -1032,7 +1069,8 @@
     "For this, KC's server keeps the goal, the lessons and what KC remembers about you until you delete the job, and results for 14 days. While KC is closed it opens pages named in the goal, but it can't search the web.": "దీని కోసం KC సర్వర్ లక్ష్యాన్ని, నేర్చుకున్న పాఠాలను, మీ గురించి KC గుర్తుంచుకున్న వాటిని మీరు ఈ పనిని తొలగించే వరకు ఉంచుతుంది, ఫలితాలను 14 రోజులు ఉంచుతుంది. KC మూసి ఉన్నప్పుడు లక్ష్యంలో పేర్కొన్న పేజీలను తెరుస్తుంది, కానీ వెబ్‌లో వెతకలేదు.",
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC ఉచిత వాయిస్ ఈ రోజుకు అయిపోయింది, అందరికీ. ఇది {1} కి తిరిగి వస్తుంది. మీరు ఇంకా టైప్ చేయవచ్చు.",
     "Your agents": "మీ ఏజెంట్లు",
-    "Make your own AI agent": "మీ స్వంత AI ఏజెంట్‌ను తయారు చేసుకోండి"
+    "Make your own AI agent": "మీ స్వంత AI ఏజెంట్‌ను తయారు చేసుకోండి",
+    "Allow KC to run {1}?": "{1} ను అమలు చేయడానికి KC ని అనుమతించాలా?"
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -1252,7 +1290,11 @@
     "New agent": "Új ügynök",
     "e.g. Marketing agent": "pl. Marketingügynök",
     "Agent created": "Az ügynök elkészült",
-    "Make your own AI agent": "Készítsen saját MI-ügynököt"
+    "Make your own AI agent": "Készítsen saját MI-ügynököt",
+    "Allow KC to run {1}?": "Futtathatja a KC ezt: {1}?",
+    "Currency": "Pénznem",
+    "Live at": "Online itt:",
+    "Updated at": "Frissítve itt:"
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -1337,7 +1379,11 @@
     "New agent": "Νέος βοηθός",
     "e.g. Marketing agent": "π.χ. Βοηθός μάρκετινγκ",
     "Agent created": "Ο βοηθός δημιουργήθηκε",
-    "Make your own AI agent": "Φτιάξτε τον δικό σας βοηθό AI"
+    "Make your own AI agent": "Φτιάξτε τον δικό σας βοηθό AI",
+    "Who may answer": "Ποιος μπορεί να απαντά",
+    "Allow KC to run {1}?": "Να επιτραπεί στο KC να εκτελέσει το {1};",
+    "Live at": "Online στη διεύθυνση:",
+    "Updated at": "Ενημερώθηκε στη διεύθυνση:"
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -1392,7 +1438,8 @@
     "Puter sign-in didn't finish.": "Inloggningen till Puter slutfördes inte.",
     "One key, many models. Only models ending in :free cost nothing.": "En nyckel, många modeller. Bara modeller som slutar på :free är gratis.",
     "{1} free models ranked": "{1} kostnadsfria modeller rangordnade",
-    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC:s kostnadsfria röst är slut för idag, för alla. Den är tillbaka kl. {1}. Du kan fortfarande skriva."
+    "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC:s kostnadsfria röst är slut för idag, för alla. Den är tillbaka kl. {1}. Du kan fortfarande skriva.",
+    "Allow KC to run {1}?": "Får KC köra {1}?"
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -1444,7 +1491,8 @@
     "Puter sign-in was closed.": "Login-vinduet til Puter blev lukket.",
     "Puter sign-in didn't finish.": "Login til Puter blev ikke færdigt.",
     "+ Create agent": "+ Opret agent",
-    "e.g. Marketing agent": "f.eks. Marketingagent"
+    "e.g. Marketing agent": "f.eks. Marketingagent",
+    "Password is on.": "Adgangskoden er slået til."
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -1511,7 +1559,8 @@
     "{1} free models ranked": "Класирани безплатни модели: {1}",
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Безплатният глас на KC свърши за днес, за всички. Връща се в {1}. Все още можете да пишете.",
     "+ Create agent": "+ Създай агент",
-    "Make your own AI agent": "Създайте свой собствен AI агент"
+    "Make your own AI agent": "Създайте свой собствен AI агент",
+    "Allow KC to run {1}?": "Да се разреши ли на KC да изпълни {1}?"
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -1578,7 +1627,11 @@
     "Puter sign-in didn't finish.": "Prijava na Puter nije završena.",
     "{1} free models ranked": "Rangiranih besplatnih modela: {1}",
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Besplatni glas KC-a je potrošen za danas, za sve. Vraća se u {1}. I dalje možete da kucate.",
-    "Your AI agents work for you. Give them a goal and they do it — files, posts, plans, everything. Create your own or start from a template.": "Vaši AI agenti rade za vas. Dajte im cilj i oni ga ostvare: fajlovi, objave, planovi, sve. Napravite svog ili počnite od šablona."
+    "Your AI agents work for you. Give them a goal and they do it — files, posts, plans, everything. Create your own or start from a template.": "Vaši AI agenti rade za vas. Dajte im cilj i oni ga ostvare: fajlovi, objave, planovi, sve. Napravite svog ili počnite od šablona.",
+    "There are no chats in this file": "U ovoj datoteci nema razgovora",
+    "Small line under it": "Kratak tekst ispod",
+    "Live at": "Onlajn na:",
+    "Updated at": "Ažurirano na:"
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -1652,7 +1705,10 @@
     "2 · Paste the key here": "2. Zalijepite ključ ovdje",
     "{1} free models ranked": "Rangiranih besplatnih modela: {1}",
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Besplatni glas KC-a potrošen je za danas, za sve. Vraća se u {1}. I dalje možete tipkati.",
-    "e.g. Marketing agent": "npr. Marketinški agent"
+    "e.g. Marketing agent": "npr. Marketinški agent",
+    "Small line under it": "Kratak tekst ispod",
+    "Live at": "Online na:",
+    "Updated at": "Ažurirano na:"
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -1724,7 +1780,11 @@
     "+ Create agent": "+ Izveidot aģentu",
     "Workouts at home, no gym needed": "Treniņi mājās, sporta zāle nav vajadzīga",
     "Daily scripts, captions and hashtags for videos and reels": "Ikdienas scenāriji, paraksti un tēmturi video un reels ierakstiem",
-    "Your agents": "Jūsu aģenti"
+    "Your agents": "Jūsu aģenti",
+    "Allow KC to run {1}?": "Vai atļaut KC palaist {1}?",
+    "Small line under it": "Īss teksts zem tā",
+    "Live at": "Tiešsaistē:",
+    "Updated at": "Atjaunināts:"
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -1778,7 +1838,11 @@
     "Puter sign-in was closed.": "S'ha tancat la finestra d'inici de sessió de Puter.",
     "Puter sign-in didn't finish.": "L'inici de sessió a Puter no s'ha completat.",
     "{1} free models ranked": "{1} models gratuïts classificats",
-    "Your agents": "Els vostres agents"
+    "Your agents": "Els vostres agents",
+    "Who may answer": "Qui pot respondre",
+    "Allow KC to run {1}?": "Voleu permetre que KC executi {1}?",
+    "Small line under it": "Text curt a sota",
+    "Updated at": "Actualitzat a:"
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -1964,7 +2028,9 @@
     "Builds websites and small apps with you": "Bou webwerwe en klein toepassings saam met jou",
     "App builder": "App-bouer",
     "Your agents": "Jou agente",
-    "Make your own AI agent": "Maak jou eie KI-agent"
+    "Make your own AI agent": "Maak jou eie KI-agent",
+    "Live at": "Aanlyn by:",
+    "Updated at": "Bygewerk by:"
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -2030,7 +2096,8 @@
     "Open agents": "एजंट उघडा",
     "Your agents": "तुमचे एजंट",
     "e.g. Marketing agent": "उदा. मार्केटिंग एजंट",
-    "Make your own AI agent": "तुमचा स्वतःचा AI एजंट तयार करा"
+    "Make your own AI agent": "तुमचा स्वतःचा AI एजंट तयार करा",
+    "Updated at": "येथे अपडेट केले:"
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -2118,7 +2185,10 @@
     "Your agents": "הסוכנים שלכם",
     "Create agent": "יצירת סוכן",
     "e.g. Marketing agent": "למשל: סוכן שיווק",
-    "Agent created": "הסוכן נוצר"
+    "Agent created": "הסוכן נוצר",
+    "Allow KC to run {1}?": "לאפשר ל-KC להריץ את {1}?",
+    "Live at": "באינטרנט בכתובת:",
+    "Updated at": "עודכן בכתובת:"
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -2239,7 +2309,11 @@
     "For this, KC's server keeps the goal, the lessons and what KC remembers about you until you delete the job, and results for 14 days. While KC is closed it opens pages named in the goal, but it can't search the web.": "Za to strežnik KC hrani cilj, naučeno in to, kar si KC zapomni o vas, dokler ne izbrišete opravila, rezultate pa 14 dni. Ko je KC zaprt, odpira strani, navedene v cilju, ne more pa iskati po spletu.",
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Brezplačni glas KC je za danes porabljen, za vse. Vrne se ob {1}. Še vedno lahko tipkate.",
     "New agent": "Nov agent",
-    "e.g. Marketing agent": "npr. Marketinški agent"
+    "e.g. Marketing agent": "npr. Marketinški agent",
+    "You can change your mind within 14 days after you paid. You don't have to say why.": "Premislite si lahko v 14 dneh po plačilu. Razloga vam ni treba navesti.",
+    "Thinks longer. For hard questions.": "Razmišlja dlje. Za težka vprašanja.",
+    "Live at": "Na spletu na:",
+    "Updated at": "Posodobljeno na:"
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -2323,7 +2397,10 @@
     "{1} free models ranked": "Tasuta mudeleid pingereas: {1}",
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC tasuta hääl on tänaseks otsas, kõigi jaoks. See tuleb tagasi kell {1}. Kirjutada saate endiselt.",
     "App builder": "Rakenduste looja",
-    "Your agents": "Teie agendid"
+    "Your agents": "Teie agendid",
+    "Allow KC to run {1}?": "Kas lubada KC-l käivitada {1}?",
+    "Live at": "Veebis:",
+    "Updated at": "Uuendatud aadressil:"
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -2411,7 +2488,9 @@
     "New agent": "เอเจนต์ใหม่",
     "e.g. Marketing agent": "เช่น เอเจนต์การตลาด",
     "Agent created": "สร้างเอเจนต์แล้ว",
-    "Make your own AI agent": "สร้างเอเจนต์ AI ของคุณเอง"
+    "Make your own AI agent": "สร้างเอเจนต์ AI ของคุณเอง",
+    "Allow KC to run {1}?": "อนุญาตให้ KC เรียกใช้ {1} ไหม",
+    "Updated at": "อัปเดตแล้วที่:"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -2471,7 +2550,9 @@
     "Your agents": "Ejen anda",
     "New agent": "Ejen baharu",
     "e.g. Marketing agent": "cth. Ejen pemasaran",
-    "Agent created": "Ejen dicipta"
+    "Agent created": "Ejen dicipta",
+    "Live at": "Dalam talian di:",
+    "Updated at": "Dikemas kini di:"
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -2536,7 +2617,10 @@
     "{1} free models ranked": "{1} modele gratuite clasate",
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Vocea gratuită KC s-a terminat pentru azi, pentru toți. Revine la {1}. Poți scrie în continuare.",
     "Your agents": "Agenții tăi",
-    "Make your own AI agent": "Creează-ți propriul agent AI"
+    "Make your own AI agent": "Creează-ți propriul agent AI",
+    "Ask once, and KC does it every day or every week.": "Cere o singură dată, iar KC face asta în fiecare zi sau în fiecare săptămână.",
+    "Allow KC to run {1}?": "Permiți KC să ruleze {1}?",
+    "Updated at": "Actualizat la:"
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -2598,7 +2682,10 @@
     "Puter sign-in didn't finish.": "Вхід у Puter не завершено.",
     "Pro trial": "Пробний період Pro",
     "{1} free models ranked": "Безкоштовних моделей у рейтингу: {1}",
-    "+ Create agent": "+ Створити агента"
+    "+ Create agent": "+ Створити агента",
+    "Allow KC to run {1}?": "Дозволити KC виконати {1}?",
+    "Small line under it": "Короткий текст під ним",
+    "Updated at": "Оновлено за адресою:"
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -2686,7 +2773,9 @@
     "Puter sign-in didn't finish.": "Přihlášení k Puter nebylo dokončeno.",
     "Pro ends on {1}.": "Pro končí {1}.",
     "Turning Pro on…": "Zapínám Pro…",
-    "{1} free models ranked": "Bezplatné modely v žebříčku: {1}"
+    "{1} free models ranked": "Bezplatné modely v žebříčku: {1}",
+    "Small line under it": "Krátký text pod tím",
+    "Updated at": "Aktualizováno na:"
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -2770,7 +2859,11 @@
     "Puter sign-in was closed.": "Okno prihlásenia do Puter bolo zatvorené.",
     "Puter sign-in didn't finish.": "Prihlásenie do Puter sa nedokončilo.",
     "{1} free models ranked": "Bezplatné modely v rebríčku: {1}",
-    "Someone shared this agent with you. Check what it does, then tap Create agent to add it.": "Niekto s vami zdieľal tohto agenta. Pozrite sa, čo robí, a potom ťuknite na Vytvoriť agenta a pridajte ho."
+    "Someone shared this agent with you. Check what it does, then tap Create agent to add it.": "Niekto s vami zdieľal tohto agenta. Pozrite sa, čo robí, a potom ťuknite na Vytvoriť agenta a pridajte ho.",
+    "Maya's 7th birthday": "Majine 7. narodeniny",
+    "Allow KC to run {1}?": "Povoliť KC spustiť {1}?",
+    "Small line under it": "Krátky text pod tým",
+    "Updated at": "Aktualizované na:"
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -2853,7 +2946,12 @@
     "Builds websites and small apps with you": "Rakentaa verkkosivuja ja pieniä sovelluksia kanssasi",
     "Your agents": "Agenttisi",
     "New agent": "Uusi agentti",
-    "e.g. Marketing agent": "esim. Markkinointiagentti"
+    "e.g. Marketing agent": "esim. Markkinointiagentti",
+    "Make a 5-slide carousel about saving money": "Tee viiden kuvan julkaisu rahan säästämisestä",
+    "Who may answer": "Kuka saa vastata",
+    "Allow KC to run {1}?": "Saako KC suorittaa kohteen {1}?",
+    "Small line under it": "Lyhyt teksti sen alla",
+    "Updated at": "Päivitetty osoitteessa:"
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -2910,7 +3008,9 @@
     "Puter sign-in didn't finish.": "Innloggingen til Puter ble ikke fullført.",
     "{1} free models ranked": "{1} gratis modeller rangert",
     "For this, KC's server keeps the goal, the lessons and what KC remembers about you until you delete the job, and results for 14 days. While KC is closed it opens pages named in the goal, but it can't search the web.": "For dette lagrer KCs server målet, lærdommene og det KC husker om deg til du sletter oppgaven, og resultatene i 14 dager. Når KC er lukket, åpner den sider som er nevnt i målet, men den kan ikke søke på nettet.",
-    "+ Create agent": "+ Opprett agent"
+    "+ Create agent": "+ Opprett agent",
+    "You can change your mind within 14 days after you paid. You don't have to say why.": "Du kan ombestemme deg innen 14 dager etter at du betalte. Du trenger ikke si hvorfor.",
+    "Live at": "På nett på:"
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -2994,7 +3094,11 @@
     "Job coach": "Karjeros konsultantas",
     "Plans, writes and schedules all your content": "Planuoja, rašo ir suplanuoja laiką visam jūsų turiniui",
     "Daily scripts, captions and hashtags for videos and reels": "Kasdieniai scenarijai, antraštės ir grotažymės vaizdo įrašams ir „reels“",
-    "Your agents": "Jūsų agentai"
+    "Your agents": "Jūsų agentai",
+    "Allow KC to run {1}?": "Leisti KC paleisti {1}?",
+    "Small line under it": "Trumpas tekstas po juo",
+    "Live at": "Internete adresu:",
+    "Updated at": "Atnaujinta adresu:"
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -3063,7 +3167,9 @@
     "{1} free models ranked": "{1} இலவச மாதிரிகளின் தரவரிசை",
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC-யின் இலவசக் குரல் இன்றைக்கு முடிந்துவிட்டது, அனைவருக்கும். {1} மணிக்கு மீண்டும் வரும். நீங்கள் இன்னும் தட்டச்சு செய்யலாம்.",
     "Your agents": "உங்கள் முகவர்கள்",
-    "Make your own AI agent": "உங்கள் சொந்த AI முகவரை உருவாக்குங்கள்"
+    "Make your own AI agent": "உங்கள் சொந்த AI முகவரை உருவாக்குங்கள்",
+    "Off. Anyone who opens the app can read your chats.": "பூட்டு ஆஃப் செய்யப்பட்டுள்ளது. செயலியைத் திறக்கும் எவரும் உங்கள் உரையாடல்களைப் படிக்கலாம்.",
+    "Updated at": "புதுப்பிக்கப்பட்டது:"
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -3150,7 +3256,11 @@
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "KC ಯ ಉಚಿತ ಧ್ವನಿ ಇಂದಿಗೆ ಮುಗಿದಿದೆ, ಎಲ್ಲರಿಗೂ. ಇದು {1} ಕ್ಕೆ ಮರಳುತ್ತದೆ. ನೀವು ಇನ್ನೂ ಟೈಪ್ ಮಾಡಬಹುದು.",
     "Shop helper": "ಅಂಗಡಿ ಸಹಾಯಕ",
     "Your agents": "ನಿಮ್ಮ ಏಜೆಂಟ್‌ಗಳು",
-    "e.g. Marketing agent": "ಉದಾ. ಮಾರ್ಕೆಟಿಂಗ್ ಏಜೆಂಟ್"
+    "e.g. Marketing agent": "ಉದಾ. ಮಾರ್ಕೆಟಿಂಗ್ ಏಜೆಂಟ್",
+    "Ready-made agents for marketing, sales, content, hiring and more, or make your own.": "ಮಾರ್ಕೆಟಿಂಗ್, ಮಾರಾಟ, ವಿಷಯ, ನೇಮಕಾತಿ ಮತ್ತು ಇತರ ಕೆಲಸಗಳಿಗೆ ಸಿದ್ಧ ಏಜೆಂಟ್‌ಗಳು, ಅಥವಾ ನಿಮ್ಮದೇ ಆದದನ್ನು ಮಾಡಿ.",
+    "Podcast with two voices": "ಎರಡು ಧ್ವನಿಗಳ ಪಾಡ್‌ಕಾಸ್ಟ್",
+    "Live at": "ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ:",
+    "Updated at": "ನವೀಕರಿಸಲಾಗಿದೆ:"
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -3226,7 +3336,9 @@
     "Builds websites and small apps with you": "तपाईंसँग मिलेर वेबसाइट र साना एप बनाउँछ",
     "Plans, writes and schedules all your content": "तपाईंको सबै सामग्रीको योजना बनाउँछ, लेख्छ र समय मिलाउँछ",
     "Your agents": "तपाईंका एजेन्टहरू",
-    "Make your own AI agent": "आफ्नै AI एजेन्ट बनाउनुहोस्"
+    "Make your own AI agent": "आफ्नै AI एजेन्ट बनाउनुहोस्",
+    "Allow KC to run {1}?": "KC लाई {1} चलाउन दिने?",
+    "Updated at": "यहाँ अद्यावधिक भयो:"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -4217,7 +4329,10 @@
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Zëri falas i KC-së mbaroi për sot, për të gjithë. Kthehet në orën {1}. Mund të shkruash ende.",
     "Your AI agents work for you. Give them a goal and they do it — files, posts, plans, everything. Create your own or start from a template.": "Agjentët tuaj AI punojnë për ju. Jepuni një qëllim dhe ata e kryejnë: skedarë, postime, plane, gjithçka. Krijoni tuajin ose filloni nga një model.",
     "Your agents": "Agjentët tuaj",
-    "Make your own AI agent": "Krijoni agjentin tuaj AI"
+    "Make your own AI agent": "Krijoni agjentin tuaj AI",
+    "Up to {1} answers a day.": "Deri në {1} përgjigje në ditë.",
+    "Country": "Shteti",
+    "Updated at": "Përditësuar në:"
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -4298,7 +4413,9 @@
     "Your agents": "Вашите агенти",
     "e.g. Marketing agent": "на пр. Маркетинг агент",
     "Agent created": "Агентот е создаден",
-    "Make your own AI agent": "Направете свој AI агент"
+    "Make your own AI agent": "Направете свој AI агент",
+    "Small line under it": "Краток текст под него",
+    "Updated at": "Ажурирано на:"
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -4385,7 +4502,11 @@
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Besplatni glas KC-a potrošen je za danas, za sve. Vraća se u {1}. I dalje možete kucati.",
     "Your AI agents work for you. Give them a goal and they do it — files, posts, plans, everything. Create your own or start from a template.": "Vaši AI agenti rade za vas. Dajte im cilj i oni ga ostvare: datoteke, objave, planovi, sve. Napravite svog ili počnite od predloška.",
     "Your agents": "Vaši agenti",
-    "e.g. Marketing agent": "npr. Marketinški agent"
+    "e.g. Marketing agent": "npr. Marketinški agent",
+    "There are no chats in this file": "U ovoj datoteci nema razgovora",
+    "Small line under it": "Kratak tekst ispod",
+    "Live at": "Online na:",
+    "Updated at": "Ažurirano na:"
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -4484,7 +4605,9 @@
     "KC's free voice is used up for today, for everyone. It is back at {1}. You can still type.": "Бясплатны голас KC на сёння скончыўся, для ўсіх. Ён вернецца ў {1}. Пісаць можна і далей.",
     "Plans, writes and schedules all your content": "Плануе, піша і расстаўляе па часе ўвесь ваш кантэнт",
     "Your agents": "Вашы агенты",
-    "Make your own AI agent": "Стварыце ўласнага агента ІІ"
+    "Make your own AI agent": "Стварыце ўласнага агента ІІ",
+    "Small line under it": "Кароткі тэкст пад ім",
+    "Updated at": "Абноўлена па адрасе:"
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -4581,6 +4704,10 @@
     "You have Pro": "Tes Pro",
     "{1} free models ranked": "{1} modelos gratuítos clasificados",
     "Daily scripts, captions and hashtags for videos and reels": "Guións, textos e hashtags diarios para vídeos e reels",
-    "Your agents": "Os seus axentes"
+    "Your agents": "Os seus axentes",
+    "Small line under it": "Texto curto debaixo",
+    "Turn these notes into a to-do list": "Converte estas notas nunha lista de tarefas",
+    "Live at": "En liña en:",
+    "Updated at": "Actualizado en:"
   }
 }
