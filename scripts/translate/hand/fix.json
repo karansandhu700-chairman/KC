@@ -1424,7 +1424,9 @@
     "Build a 12-month revenue projection in Excel": "Excel-ൽ 12 മാസത്തെ വരുമാന പ്രവചനം തയ്യാറാക്കുക",
     "{1} ready": "{1} തയ്യാർ",
     "The link may be old, or one letter may be wrong. Your chats are safe: they live in the app, not in this link.": "ലിങ്ക് പഴയതായിരിക്കാം, അല്ലെങ്കിൽ ഒരു അക്ഷരം തെറ്റായിരിക്കാം. നിങ്ങളുടെ ചാറ്റുകൾ സുരക്ഷിതമാണ്: അവ ആപ്പിലാണ്, ഈ ലിങ്കിലല്ല.",
-    "Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.": "Pro പ്ലാനിൽ KC പണം നൽകുന്ന ഒരു മികച്ച AI മോഡൽ ഉൾപ്പെടുന്നു, ദിവസം {1} ഉത്തരങ്ങൾ വരെ. അതിനുശേഷം സൗജന്യ മോഡലുകൾ ഉത്തരം നൽകുന്നത് തുടരും."
+    "Pro includes a top model on KC's account, up to {1} answers a day. After that, the free models keep answering.": "Pro പ്ലാനിൽ KC പണം നൽകുന്ന ഒരു മികച്ച AI മോഡൽ ഉൾപ്പെടുന്നു, ദിവസം {1} ഉത്തരങ്ങൾ വരെ. അതിനുശേഷം സൗജന്യ മോഡലുകൾ ഉത്തരം നൽകുന്നത് തുടരും.",
+    "Today's KC 1 Max answers are used. KC 1 answers now.": "ഇന്നത്തെ KC 1 Max ഉത്തരങ്ങൾ കഴിഞ്ഞു. ഇപ്പോൾ KC 1 ഉത്തരം നൽകുന്നു.",
+    "KC 1 Mini (on this phone)": "KC 1 Mini (ഈ ഫോണിൽ)"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -2144,7 +2146,8 @@
     "Your withdrawal {1} of {2} has arrived. You don't need to send it again.": "{2} నాటి మీ రద్దు అభ్యర్థన {1} అందింది. మళ్లీ పంపాల్సిన అవసరం లేదు.",
     "Everyone's free photo pictures are used up for today. They come back at midnight UTC.": "ఈ రోజు అందరి ఉచిత ఫోటో చిత్రాలు అయిపోయాయి. UTC అర్ధరాత్రికి మళ్లీ వస్తాయి.",
     "Copy key": "కీని కాపీ చేయండి",
-    "Everything in Pro is on. After the trial KC stays free, with daily limits.": "Pro లోని అన్నీ ఆన్‌లో ఉన్నాయి. ట్రయల్ తర్వాత కూడా KC రోజువారీ పరిమితులతో ఉచితంగానే ఉంటుంది."
+    "Everything in Pro is on. After the trial KC stays free, with daily limits.": "Pro లోని అన్నీ ఆన్‌లో ఉన్నాయి. ట్రయల్ తర్వాత కూడా KC రోజువారీ పరిమితులతో ఉచితంగానే ఉంటుంది.",
+    "Today's KC 1 Max answers are used. KC 1 answers now.": "ఈరోజు KC 1 Max సమాధానాలు అయిపోయాయి. ఇప్పుడు KC 1 సమాధానం ఇస్తుంది."
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -4768,7 +4771,22 @@
     "No files yet.": "Faile veel pole.",
     "No KC limit": "KC piirangut pole",
     "Wrong code. 1 try left.": "Vale kood. Jäänud on 1 katse.",
-    "KC agent carries on by itself at {1}, while KC is open.": "KC agent jätkab ise kell {1}, kui KC on siis avatud."
+    "KC agent carries on by itself at {1}, while KC is open.": "KC agent jätkab ise kell {1}, kui KC on siis avatud.",
+    "That doesn't look like a KC backup": "See ei paista olevat KC varukoopia",
+    "Summarise this in 3 bullet points": "Võta see kokku 3 punktiga",
+    "{1} every month": "{1} iga kuu",
+    "Contact section": "Kontaktide osa",
+    "Knitted doll": "Kootud nukk",
+    "Making a plan": "Plaani koostamine",
+    "Code finished: {1}": "Kood on valmis: {1}",
+    "What it does (one line)": "Mida agent teeb (üks rida)",
+    "Camera on. KC will see what you show it each time you speak.": "Kaamera on sees. KC näeb iga kord, kui räägite, mida te talle näitate.",
+    "Talk mode is off: KC didn't hear anyone speaking.": "Kõnerežiim lülitus välja: KC ei kuulnud kedagi rääkimas.",
+    "Stop renewing": "Lõpeta automaatne pikendamine",
+    "This has expired. Go back to KC and ask for a new code.": "See kood on aegunud. Minge tagasi KC-sse ja küsige uus kood.",
+    "KC couldn't reach a model to write the site just now. Send the request again in a minute.": "KC ei saanud praegu ühendust mudeliga, mis veebilehe kirjutab. Saatke päring minuti pärast uuesti.",
+    "Searching the list sends nothing anywhere, and nothing is run on your device.": "Loendist otsimine ei saada midagi kuhugi ja teie seadmes ei käivitata midagi.",
+    "{1} is still checking your payment. Pro turns on by itself when it is done.": "{1} kontrollib teie makset veel. Pro lülitub sisse ise, kui kontroll on lõppenud."
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -6390,7 +6408,8 @@
     "GitHub sign-in is off right now. Use your email and password.": "GitHub உள்நுழைவு தற்போது முடக்கப்பட்டுள்ளது. உங்கள் மின்னஞ்சலையும் கடவுச்சொல்லையும் பயன்படுத்தவும்.",
     "Everything in Pro is on. After the trial KC stays free, with daily limits.": "Pro திட்டத்தின் அனைத்தும் இயக்கத்தில் உள்ளன. சோதனைக்காலம் முடிந்த பிறகும் KC தினசரி வரம்புகளுடன் இலவசமாகவே இருக்கும்.",
     "{1} ready": "{1} தயார்",
-    "Shop sign": "கடைப் பெயர்ப்பலகை"
+    "Shop sign": "கடைப் பெயர்ப்பலகை",
+    "Today's KC 1 Max answers are used. KC 1 answers now.": "இன்றைய KC 1 Max பதில்கள் முடிந்துவிட்டன. இப்போது KC 1 பதிலளிக்கிறது."
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -6628,7 +6647,10 @@
     "This KC account is paused. Write to KC's support to sort it out.": "ಈ KC ಖಾತೆಯನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ನಿಲ್ಲಿಸಲಾಗಿದೆ. ಇದನ್ನು ಸರಿಪಡಿಸಲು KC ಬೆಂಬಲಕ್ಕೆ ಬರೆಯಿರಿ.",
     "That's all your free photo pictures for today. Sign in for more, or come back tomorrow.": "ಇಂದಿನ ನಿಮ್ಮ ಉಚಿತ ಫೋಟೋ ಚಿತ್ರಗಳು ಮುಗಿದಿವೆ. ಹೆಚ್ಚಿನದಕ್ಕೆ ಲಾಗಿನ್ ಮಾಡಿ, ಅಥವಾ ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.",
     "Address of the MCP server": "MCP ಸರ್ವರ್ ವಿಳಾಸ",
-    "A form needs a place to send the answers. Send me your WhatsApp number or email and I'll add the form right away.": "ಫಾರ್ಮ್‌ಗೆ ಉತ್ತರಗಳನ್ನು ಕಳುಹಿಸಲು ಒಂದು ಸ್ಥಳ ಬೇಕು. ನಿಮ್ಮ WhatsApp ಸಂಖ್ಯೆ ಅಥವಾ ಇಮೇಲ್ ಕಳುಹಿಸಿ, ನಾನು ತಕ್ಷಣ ಫಾರ್ಮ್ ಸೇರಿಸುತ್ತೇನೆ."
+    "A form needs a place to send the answers. Send me your WhatsApp number or email and I'll add the form right away.": "ಫಾರ್ಮ್‌ಗೆ ಉತ್ತರಗಳನ್ನು ಕಳುಹಿಸಲು ಒಂದು ಸ್ಥಳ ಬೇಕು. ನಿಮ್ಮ WhatsApp ಸಂಖ್ಯೆ ಅಥವಾ ಇಮೇಲ್ ಕಳುಹಿಸಿ, ನಾನು ತಕ್ಷಣ ಫಾರ್ಮ್ ಸೇರಿಸುತ್ತೇನೆ.",
+    "Sign in to use KC 1 Max.": "KC 1 Max ಬಳಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ.",
+    "Today's KC 1 Max answers are used. KC 1 answers now.": "ಇಂದಿನ KC 1 Max ಉತ್ತರಗಳು ಮುಗಿದಿವೆ. ಈಗ KC 1 ಉತ್ತರಿಸುತ್ತದೆ.",
+    "KC 1 Mini (on this phone)": "KC 1 Mini (ಈ ಫೋನ್‌ನಲ್ಲಿ)"
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -6804,7 +6826,9 @@
     "No archived chats.": "कुनै संग्रहित च्याट छैन।",
     "No KC limit": "KC को सीमा छैन",
     "Wrong code. 1 try left.": "कोड गलत छ। अझै 1 प्रयास बाँकी छ।",
-    "KC agent carries on by itself at {1}, while KC is open.": "KC एजेन्टले {1} मा आफैं जारी राख्छ, यदि त्यतिबेला KC खुला छ भने।"
+    "KC agent carries on by itself at {1}, while KC is open.": "KC एजेन्टले {1} मा आफैं जारी राख्छ, यदि त्यतिबेला KC खुला छ भने।",
+    "Sign in to use KC 1 Max.": "KC 1 Max प्रयोग गर्न साइन इन गर्नुहोस्।",
+    "About KC 1": "KC 1 बारे"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
