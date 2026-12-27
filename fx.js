@@ -348,10 +348,10 @@ const U={
   c3(n,h){ const c=hex(h); const l=L(n); if(l) gl.uniform3f(l,c[0],c[1],c[2]); }
 };
 function L(n){ if(!(n in loc)) loc[n]=gl.getUniformLocation(prog,n); return loc[n]; }
-function sh(type,src){ const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){ console.warn("fx shader:",gl.getShaderInfoLog(s)); return null; } return s; }
+function sh(type,src){ const s=gl.createShader(type); if(!s) return null; /* the phone took the drawing memory away */ gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){ console.warn("fx shader:",gl.getShaderInfoLog(s)); return null; } return s; }
 function build(def){
   const v=sh(gl.VERTEX_SHADER,VS), f=sh(gl.FRAGMENT_SHADER,def.frag); if(!v||!f) return null;
-  const p=gl.createProgram(); gl.attachShader(p,v); gl.attachShader(p,f); gl.linkProgram(p);
+  const p=gl.createProgram(); if(!p) return null; gl.attachShader(p,v); gl.attachShader(p,f); gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS)){ console.warn("fx link:",gl.getProgramInfoLog(p)); return null; } return p; }
 function size(){ const app=document.querySelector(".app")||document.body; const w=Math.max(1,app.clientWidth), h=Math.max(1,app.clientHeight);
   const r=scale*Math.min(window.devicePixelRatio||1,2); canvas.width=Math.max(2,Math.round(w*r)); canvas.height=Math.max(2,Math.round(h*r)); gl.viewport(0,0,canvas.width,canvas.height); }

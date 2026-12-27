@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "53b65b98084f";
+const KC_VERSION = "394045ce0de6";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -520,7 +520,7 @@ const ACTIONS = {
   async errors(q, env) {
     const u = await session(env, q.session);
     if (!isOwner(env, u.email)) throw new Error("Only the owner can see app errors.");
-    const st = q.status === "fixed" ? "fixed" : "open", pg = pageOf(q);
+    const st = ["fixed", "quiet"].includes(q.status) ? q.status : "open", pg = pageOf(q);
     const { results } = await env.DB.prepare("SELECT fp,message,source,stack,page,ua,app_ver,steps,count,users,first_at,last_at,status FROM app_errors WHERE status=? ORDER BY last_at DESC LIMIT ? OFFSET ?").bind(st, pg.limit + 1, pg.offset).all();
     const m = st === "open" ? await stateGet(env, "models") : null;
     return { ok: true, rows: results.slice(0, pg.limit), more: results.length > pg.limit, ...(m ? { models: { at: m.at, team: m.team, log: (m.log || []).slice(-6).reverse() } } : {}) };
@@ -2430,7 +2430,7 @@ async function sweep(env, now = Date.now()) {
 }
 async function ppTidy(env) { const all = await ppAll(env, true), keep = []; for (const a of all) if (a.now || await ppNeeded(env, a)) keep.push(a); else await ppForget(a); if (keep.length < all.length) await ppSave(env, keep); }
 async function tidy(env, now = Date.now()) {
-  const day = n => new Date(now - n * 864e5).toISOString().slice(0, 10), gone = [["DELETE FROM ai_usage WHERE email LIKE 'anon:%' AND day<?", day(2)], ["DELETE FROM ai_usage WHERE day<?", day(35)], ["DELETE FROM app_errors WHERE last_at<?", now - 180 * 864e5], ["DELETE FROM codes WHERE expires<?", now - 864e5], ["DELETE FROM once WHERE at<?", now - 36e5], ["DELETE FROM push_tokens WHERE user_id NOT IN (SELECT id FROM users)", null], ["DELETE FROM devices WHERE last<?", now - 100 * 864e5], ["DELETE FROM paypal_subs WHERE status='APPROVAL_PENDING' AND created_at<?", now - 7 * 864e5]];
+  const day = n => new Date(now - n * 864e5).toISOString().slice(0, 10), gone = [["DELETE FROM ai_usage WHERE email LIKE 'anon:%' AND day<?", day(2)], ["DELETE FROM ai_usage WHERE day<?", day(35)], ["DELETE FROM app_errors WHERE last_at<?", now - 180 * 864e5], ["UPDATE app_errors SET status='quiet' WHERE status='open' AND last_at<? AND message NOT LIKE 'Reported answer%'", now - 14 * 864e5], ["DELETE FROM codes WHERE expires<?", now - 864e5], ["DELETE FROM once WHERE at<?", now - 36e5], ["DELETE FROM push_tokens WHERE user_id NOT IN (SELECT id FROM users)", null], ["DELETE FROM devices WHERE last<?", now - 100 * 864e5], ["DELETE FROM paypal_subs WHERE status='APPROVAL_PENDING' AND created_at<?", now - 7 * 864e5]];
   for (const [sql, v] of gone) try { const q = env.DB.prepare(sql); await (v === null ? q : q.bind(v)).run(); } catch (_) { /* a table that is not there yet */ }
 }
 async function upkeep(env, now = Date.now()) {
@@ -2690,7 +2690,7 @@ async function saveErrors(env, list) {
   const scrub = s => s.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]").replace(/\b(sk|kc|gsk|AIza)[-_A-Za-z0-9]{12,}/g, "[key]");
   const t = Date.now(), writes = [];
   for (const e of list) {
-    const message = scrub(cut(e && e.m, 500)); if (!message || ERR_NOISE.test(message)) continue;
+    const message = scrub(cut(e && e.m, 500)); if (!message || ERR_NOISE.test(message) || /HeadlessChrome/.test(String((e && e.ua) || ""))) continue; /* a test browser is not a customer */
     const source = cut(e.src, 300), stack = scrub(cut(e.stack, 3000)), page = cut(e.page, 120).replace(/[?#].*$/, ""), ua = cut(e.ua, 200), ver = cut(e.v, 40);
     const steps = scrub(cut(Array.isArray(e.steps) ? e.steps.slice(-8).join(" > ") : "", 600));
     const fp = await sha("err:" + message.replace(/\d+/g, "N") + "|" + source.replace(/[?#].*$/, "") + "|" + (e.line || ""));

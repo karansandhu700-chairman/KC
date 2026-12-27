@@ -3,14 +3,17 @@
 <head><script src="legacy/polyfills.js"></script><script>try {
   new Function("var a;a?.b;a??=1");
 } catch (e) {
-  if (!/[?&]full=1/.test(location.search) && location.pathname.indexOf("legacy") < 0) location.replace("legacy.html" + location.search + location.hash);
+  if (!/[?&]full=1/.test(location.search) && location.pathname.indexOf("legacy") < 0) {
+    window.__kcErrors = true;
+    location.replace("legacy.html" + location.search + location.hash);
+  }
 }
 </script>
 <script src="legacy/local-only.js?v=1"></script>
 <script src="legacy/phone-model.js?v=3"></script>
 <script src="legacy/i18n.js?v=50"></script>
 <script src="legacy/kc-config.js?v=4"></script>
-<script src="legacy/kc-errors.js?v=2" data-build="95"></script>
+<script src="legacy/kc-errors.js?v=2" data-build="187"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -5670,7 +5673,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="legacy/account.js?v=31"></script>
+<script src="legacy/account.js?v=32"></script>
 <script src="legacy/vendor/marked.min.js"></script>
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/kc-tools.js?v=15"></script>
@@ -11953,7 +11956,7 @@ document.querySelectorAll(".sheet").forEach((s) => {
     if (fxLoading) return;
     fxLoading = true;
     const s = document.createElement("script");
-    s.src = "fx.js?v=18";
+    s.src = "fx.js?v=19";
     s.onload = () => {
       fxLoading = false;
       if ((get("kc-bg") || "") === cur) go();

@@ -1019,7 +1019,7 @@
   };
   VIEW["app/errors"] = async () => {
     const j = await ask("errors", { status: errs });
-    return { html: `<div class="ow-bar">${pick("errs", [["open", "Open"], ["fixed", "Fixed"]], errs, "Which errors")}</div><p>${errs === "open" ? j.rows.length ? "What went wrong for customers, newest first. Nobody had to report it." : "No open errors." : "Marked as fixed. If one comes back, it moves to Open again."}</p><div id="owErrs">${j.rows.map(errRow).join("")}</div>${j.more ? `<div class="ow-bar"><button type="button" class="btn ghost" data-do="moreErrs">Show more</button></div>` : ""}` };
+    return { html: `<div class="ow-bar">${pick("errs", [["open", "Open"], ["quiet", "Quiet"], ["fixed", "Fixed"]], errs, "Which errors")}</div><p>${errs === "open" ? j.rows.length ? "What went wrong for customers, newest first. Nobody had to report it." : "No open errors." : errs === "quiet" ? "Nobody ran into these for 14 days. If one comes back, it moves to Open again." : "Marked as fixed. If one comes back, it moves to Open again."}</p><div id="owErrs">${j.rows.map(errRow).join("")}</div>${j.more ? `<div class="ow-bar"><button type="button" class="btn ghost" data-do="moreErrs">Show more</button></div>` : ""}` };
   };
   PICK.errs = (c) => {
     errs = c.value;
