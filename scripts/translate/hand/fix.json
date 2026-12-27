@@ -2633,7 +2633,8 @@
     "Archived chats": "Αρχειοθετημένες συνομιλίες",
     "No readable text in ": "Δεν υπάρχει αναγνώσιμο κείμενο στο ",
     "No KC limit": "Χωρίς όριο από το KC",
-    "Wrong code. 1 try left.": "Λάθος κωδικός. Απομένει 1 προσπάθεια."
+    "Wrong code. 1 try left.": "Λάθος κωδικός. Απομένει 1 προσπάθεια.",
+    "KC agent carries on by itself at {1}, while KC is open.": "Ο βοηθός του KC συνεχίζει μόνος του στις {1}, αν το KC είναι ανοιχτό τότε."
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -3148,7 +3149,21 @@
     "No readable text in ": "Nema čitljivog teksta u ",
     "No archived chats.": "Nema arhiviranih čatova.",
     "No KC limit": "Bez KC ograničenja",
-    "Wrong code. 1 try left.": "Pogrešan kod. Preostao je 1 pokušaj."
+    "Wrong code. 1 try left.": "Pogrešan kod. Preostao je 1 pokušaj.",
+    "Your withdrawal has arrived": "Vaše odustajanje od kupovine je primljeno",
+    "Your last withdrawal ({1}) is finished.": "Vaše poslednje odustajanje od kupovine ({1}) je obrađeno.",
+    "Your withdrawal {1} of {2} has arrived. You don't need to send it again.": "Vaše odustajanje {1} od {2} je primljeno. Nema potrebe da ga ponovo šaljete.",
+    "You had not opened KC for two weeks, so this job took a rest. It runs again from now on.": "Ovaj zadatak je bio pauziran jer dve nedelje niste otvarali KC. Od sada ponovo radi.",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC agent nastavlja sam u {1}, ako je KC tada otvoren.",
+    "KC couldn't reach a model to write the site just now. Send the request again in a minute.": "KC trenutno nije uspeo da dođe do AI modela koji piše sajt. Pošaljite zahtev ponovo za minut.",
+    "If something breaks, turn that part off here. It takes up to a minute. The rest of KC keeps working.": "Ako neki deo KC-a ne radi, isključite ga ovde. To traje do jednog minuta. Ostali delovi KC-a nastavljaju da rade.",
+    "Phone codes are not switched on. Please sign in another way.": "Kodovi za prijavu telefonom nisu uključeni. Prijavite se na drugi način.",
+    "How it was done": "Kako je urađeno",
+    "Write 3 follow-up messages for someone who didn't reply": "Napiši 3 poruke podsećanja za nekoga ko nije odgovorio",
+    "Paste the full https:// address of the MCP server.": "Nalepite celu https:// adresu MCP servera.",
+    "At least 6 characters. Only you can open KC on this device with it.": "Najmanje 6 znakova. Samo vi možete njome otvoriti KC na ovom uređaju.",
+    "KC can't read that photo. Try another one.": "KC ne može da pročita tu fotografiju. Pokušajte sa drugom.",
+    "Your email is not confirmed yet. Confirm it, so you can always get back in.": "Vaša e-adresa još nije potvrđena. Potvrdite je da biste uvek mogli ponovo da se prijavite."
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -3460,7 +3475,8 @@
     "No readable text in ": "Nav lasāma teksta failā ",
     "No archived chats.": "Nav arhivētu sarunu.",
     "No KC limit": "Bez KC ierobežojuma",
-    "Wrong code. 1 try left.": "Nepareizs kods. Atlicis 1 mēģinājums."
+    "Wrong code. 1 try left.": "Nepareizs kods. Atlicis 1 mēģinājums.",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC aģents pats turpinās plkst. {1}, ja KC tad būs atvērts."
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -3581,7 +3597,8 @@
     "Create an image of ": "Crea una imatge de ",
     "No readable text in ": "No hi ha text llegible a ",
     "No KC limit": "Sense límit de KC",
-    "Wrong code. 1 try left.": "Codi incorrecte. Us queda 1 intent."
+    "Wrong code. 1 try left.": "Codi incorrecte. Us queda 1 intent.",
+    "KC agent carries on by itself at {1}, while KC is open.": "L'agent de KC continuarà sol a les {1}, si KC està obert en aquell moment."
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -3833,7 +3850,8 @@
     "Page preview": "Bladsyvoorskou",
     "Code preview": "Kodevoorskou",
     "No KC limit": "Geen KC-limiet nie",
-    "Wrong code. 1 try left.": "Verkeerde kode. Nog 1 poging oor."
+    "Wrong code. 1 try left.": "Verkeerde kode. Nog 1 poging oor.",
+    "KC agent carries on by itself at {1}, while KC is open.": "Die KC-agent gaan self voort om {1}, as KC dan oop is."
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -3969,7 +3987,8 @@
     "Live preview": "लाइव्ह पूर्वावलोकन",
     "Create an image of ": "याची प्रतिमा तयार करा: ",
     "No KC limit": "KC ची मर्यादा नाही",
-    "Wrong code. 1 try left.": "कोड चुकीचा आहे. आणखी 1 प्रयत्न शिल्लक आहे."
+    "Wrong code. 1 try left.": "कोड चुकीचा आहे. आणखी 1 प्रयत्न शिल्लक आहे.",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC एजंट {1} वाजता स्वतः पुढे सुरू करेल, जर तेव्हा KC उघडे असेल."
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -4355,7 +4374,8 @@
     "No chats yet": "Še ni klepetov",
     "No readable text in ": "Ni berljivega besedila v ",
     "No KC limit": "Brez omejitve KC",
-    "Wrong code. 1 try left.": "Napačna koda. Ostal je 1 poskus."
+    "Wrong code. 1 try left.": "Napačna koda. Ostal je 1 poskus.",
+    "KC agent carries on by itself at {1}, while KC is open.": "Agent KC ob {1} nadaljuje sam, če je KC takrat odprt."
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -4514,7 +4534,8 @@
     "No readable text in ": "Loetavat teksti pole failis ",
     "No files yet.": "Faile veel pole.",
     "No KC limit": "KC piirangut pole",
-    "Wrong code. 1 try left.": "Vale kood. Jäänud on 1 katse."
+    "Wrong code. 1 try left.": "Vale kood. Jäänud on 1 katse.",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC agent jätkab ise kell {1}, kui KC on siis avatud."
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -4842,7 +4863,8 @@
     "Create an image of ": "Cipta sebuah gambar ",
     "New chat in ": "Perbualan baharu dalam projek ",
     "No KC limit": "Tiada had KC",
-    "Wrong code. 1 try left.": "Kod salah. Tinggal 1 percubaan lagi."
+    "Wrong code. 1 try left.": "Kod salah. Tinggal 1 percubaan lagi.",
+    "KC agent carries on by itself at {1}, while KC is open.": "Ejen KC akan meneruskan sendiri pada {1}, jika KC dibuka ketika itu."
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -5455,7 +5477,8 @@
     "No readable text in ": "Žiadny čitateľný text v ",
     "Couldn't read ": "Nepodarilo sa prečítať ",
     "No KC limit": "Bez obmedzenia KC",
-    "Wrong code. 1 try left.": "Nesprávny kód. Zostáva 1 pokus."
+    "Wrong code. 1 try left.": "Nesprávny kód. Zostáva 1 pokus.",
+    "KC agent carries on by itself at {1}, while KC is open.": "Agent KC bude o {1} sám pokračovať, ak bude KC vtedy otvorené."
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -5615,7 +5638,8 @@
     "Create an image of ": "Luo kuva: ",
     "No readable text in ": "Ei luettavaa tekstiä: ",
     "No KC limit": "Ei KC:n rajaa",
-    "Wrong code. 1 try left.": "Väärä koodi. 1 yritys jäljellä."
+    "Wrong code. 1 try left.": "Väärä koodi. 1 yritys jäljellä.",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC-agentti jatkaa itse kello {1}, jos KC on silloin auki."
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -5905,7 +5929,8 @@
     "Create an image of ": "Sukurk vaizdą: ",
     "No readable text in ": "Nėra skaitomo teksto faile ",
     "No KC limit": "Be KC ribojimo",
-    "Wrong code. 1 try left.": "Neteisingas kodas. Liko 1 bandymas."
+    "Wrong code. 1 try left.": "Neteisingas kodas. Liko 1 bandymas.",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC agentas pats tęs {1}, jei KC tuo metu bus atidarytas."
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -6488,7 +6513,8 @@
     "New chat in this project": "यस परियोजनामा नयाँ च्याट",
     "No archived chats.": "कुनै संग्रहित च्याट छैन।",
     "No KC limit": "KC को सीमा छैन",
-    "Wrong code. 1 try left.": "कोड गलत छ। अझै 1 प्रयास बाँकी छ।"
+    "Wrong code. 1 try left.": "कोड गलत छ। अझै 1 प्रयास बाँकी छ।",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC एजेन्टले {1} मा आफैं जारी राख्छ, यदि त्यतिबेला KC खुला छ भने।"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -7571,7 +7597,8 @@
     "Your site is updated.": "Faqja juaj u përditësua.",
     "Turn this into a video": "Krijo një video duke përdorur këtë tekst",
     "No KC limit": "Pa kufi nga KC",
-    "Wrong code. 1 try left.": "Kod i gabuar. Ju mbetet 1 provë."
+    "Wrong code. 1 try left.": "Kod i gabuar. Ju mbetet 1 provë.",
+    "KC agent carries on by itself at {1}, while KC is open.": "Agjenti i KC vazhdon vetë në {1}, nëse KC është i hapur atëherë."
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -7744,7 +7771,8 @@
     "No readable text in ": "Нема читлив текст во ",
     "No files yet.": "Сè уште нема датотеки.",
     "No KC limit": "Без ограничување од KC",
-    "Wrong code. 1 try left.": "Погрешен код. Останува 1 обид."
+    "Wrong code. 1 try left.": "Погрешен код. Останува 1 обид.",
+    "KC agent carries on by itself at {1}, while KC is open.": "Агентот на KC продолжува сам во {1}, ако KC тогаш е отворен."
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -7924,7 +7952,8 @@
     "No readable text in ": "Nema čitljivog teksta u ",
     "No archived chats.": "Nema arhiviranih chatova.",
     "No KC limit": "Bez KC ograničenja",
-    "Wrong code. 1 try left.": "Pogrešan kod. Preostao je 1 pokušaj."
+    "Wrong code. 1 try left.": "Pogrešan kod. Preostao je 1 pokušaj.",
+    "KC agent carries on by itself at {1}, while KC is open.": "KC agent nastavlja sam u {1}, ako je KC tada otvoren."
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -8119,7 +8148,8 @@
     "See my resume": "Паглядзець маё рэзюмэ",
     "No readable text in ": "Няма чытэльнага тэксту ў ",
     "No KC limit": "Без абмежаванняў KC",
-    "Wrong code. 1 try left.": "Няправільны код. Засталася 1 спроба."
+    "Wrong code. 1 try left.": "Няправільны код. Засталася 1 спроба.",
+    "KC agent carries on by itself at {1}, while KC is open.": "Агент KC сам працягне ў {1}, калі KC тады будзе адкрыты."
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -8280,6 +8310,7 @@
     "Colours": "Cores",
     "No chats yet": "Aínda non hai conversas",
     "No KC limit": "Sen límite de KC",
-    "Wrong code. 1 try left.": "Código incorrecto. Queda 1 intento."
+    "Wrong code. 1 try left.": "Código incorrecto. Queda 1 intento.",
+    "KC agent carries on by itself at {1}, while KC is open.": "O axente de KC continúa só ás {1}, se KC está aberto nese momento."
   }
 }
