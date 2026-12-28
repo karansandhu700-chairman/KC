@@ -24,6 +24,9 @@ const SCENES = {
     S.chats.unshift({ id: 'ka', title: job.title, kcAgent: 1, updated: Date.now(), msgs: [{ role: 'user', content: job.goal, att: [], t: 1 }, { role: 'assistant', content: 'Subject: Your offer\n\nHello,\n\nhere is our price list.', model: 'KC agent', agent: job, t: 2 }] }); S.cur = 'ka';
     S.kcAgent = { lessons: [{ id: 'l1', when: 'price lists', do: 'Name the currency.', by: 'you', on: true, used: 2, ok: 1, at: Date.now() }], recipes: [], past: [] }; save(); await kcAgentLoad(); renderAll(); },
   agent: async () => { await SC.agentjob(); await kcAgentOpen(); },
+  known: () => { const a = (content, more) => ({ role: 'assistant', content, model: 'KC', t: Date.now() - 5e4, ...more }), u = content => ({ role: 'user', content, att: [], t: Date.now() - 6e4 }); S.chats.unshift({ id: 'k1', title: 'Quotation for a cake', updated: Date.now() - 1e4, msgs: [u('a quotation'), a('Ready.', { file: { kind: 'pdf', name: 'Quotation.pdf', mime: 'application/pdf', text: '# Quotation\n\nCake 95' }, took: 12 })] },
+    { id: 'k2', title: 'My day', updated: Date.now() - 2e4, msgs: [u('plan my day'), a('Your day.\n\n- [x] Call the bank\n- [ ] Buy flour', { next: ['Move the bank to noon'] })] }); window.kcDays = 4; S.cur = null; save(); renderAll(); },
+  ticks: () => { SC.known(); S.cur = 'k2'; renderAll(); }, finished: () => { SC.known(); S.cur = 'k1'; renderAll(); }, work: async () => { SC.known(); await kcWorkOpen(); }, morning: () => kcTasks.morning(),
   examples: () => kcExamplesOpen(), exquote: async () => { await (await kcExLoad()).open('quote'); }, exslides: async () => { await (await kcExLoad()).open('slides'); }, exchart: async () => { await (await kcExLoad()).open('chart'); }, exstudy: async () => { await (await kcExLoad()).open('study'); },
   exfilm: async () => { await (await kcExLoad()).open('film'); }, exapp: async () => { await (await kcExLoad()).open('app'); }
 };

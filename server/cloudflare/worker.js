@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "ffb7d95d14e5";
+const KC_VERSION = "87cd0c2dd6c0";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -456,7 +456,7 @@ const ACTIONS = {
   },
   /* A browser needs KC's public key before it can be told anything */
   async pushKey(q, env) { await session(env, q.session); return { ok: true, key: (await pushKeys(env)).pub }; },
-  /* How often KC was opened, something was asked, Plans was looked at, somebody went to pay. Only a number for each day: no name, no address, no id. */
+  /* How often KC was opened, something was asked, Plans was looked at, somebody went to pay; on how many devices KC was opened that day, and how many of them had KC open on an earlier day. Only a number for each day: no name, no address, no id. */
   async step(q, env, _, ip) {
     if (!STEPS.includes(q.what)) throw new Error("Bad request"); if (stepFlood(ip)) return { ok: true }; await stepTable(env);
     await env.DB.prepare("INSERT INTO steps(day,what,n) VALUES(?,?,1) ON CONFLICT(day,what) DO UPDATE SET n=n+1 WHERE n<100000").bind(new Date().toISOString().slice(0, 10), q.what).run(); return { ok: true };
@@ -2924,7 +2924,7 @@ async function pushWeb(env, tokens) {
       if (r.ok) sent++; else if (r.status === 404 || r.status === 410) { gone++; await env.DB.prepare("DELETE FROM push_tokens WHERE token=?").bind(t).run(); } } catch (_) { /* that company did not answer: the result waits in KC */ } }));
   return { sent, gone };
 }
-const STEPS = ["open", "ask", "plans", "pay"];
+const STEPS = ["open", "ask", "plans", "pay", "day", "back"];
 /* one connection can't write the owner's numbers full; the count is only in memory */
 const stepSeen = new Map(); let stepHour = 0;
 function stepFlood(ip) { const h = Math.floor(Date.now() / 36e5); if (h !== stepHour || stepSeen.size > 5000) { stepSeen.clear(); stepHour = h; } const n = (stepSeen.get(ip) || 0) + 1; stepSeen.set(ip, n); return n > 200; }

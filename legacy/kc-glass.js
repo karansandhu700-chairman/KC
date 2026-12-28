@@ -44,13 +44,20 @@
       kcResume.open();
       return;
     }
+    if (k === "logo") {
+      const a = document.getElementById("agentBtn");
+      if (a) a.click();
+      (window.kcStart ? Promise.resolve() : loadScript("legacy/kc-start.js?v=1")).then(() => kcStart.open("Logo")).catch(() => {
+      });
+      return;
+    }
     if (k === "voice") {
       const b = document.getElementById("voiceBtn");
       if (b) b.click();
       return;
     }
     const film = k === "video" ? tr("Make an explainer video about {1}").split("{1}") : null;
-    const pre = film ? film.join("") : { file: tr("Make a PDF: "), image: tr("Create an image of "), research: "/research ", study: "/study ", check: tr("Is this a scam?") + " ", letter: tr("Explain this letter and tell me what to do:") + " ", form: tr("Help me fill in this form") + ": " }[k] || "";
+    const pre = film ? film.join("") : { file: tr("Make a PDF: "), image: tr("Create an image of "), research: "/research ", study: "/study ", check: tr("Is this a scam?") + " ", letter: tr("Explain this letter and tell me what to do:") + " ", form: tr("Help me fill in this form") + ": ", plan: tr("Plan my day. This is on:") + " ", tomorrow: tr("Plan tomorrow for me. This is on:") + " ", cook: tr("What can I cook with this:") + " ", post: tr("Write a social media post about:") + " ", talk: tr("Practise a language with me and correct my mistakes. The language:") + " " }[k] || "";
     if (inp) {
       inp.value = pre;
       inp.dispatchEvent(new Event("input", { bubbles: true }));
@@ -167,8 +174,19 @@
       if (x.childElementCount === 0 && x.textContent.trim() === "Unfiled") x.textContent = tr("Recent");
     });
   }
+  function seen() {
+    try {
+      const c = curChat();
+      if (c && c.task && !c.read && !document.hidden) {
+        c.read = 1;
+        save();
+      }
+    } catch (_) {
+    }
+  }
   function pass() {
     try {
+      seen();
       document.body.style.setProperty("background", "transparent", "important");
       chrome();
       home();

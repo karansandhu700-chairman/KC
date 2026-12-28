@@ -60,7 +60,7 @@ const assert = require("node:assert/strict");
   // Two sections only: the header shows Chat and Code, and every other screen opens from Settings.
   assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll(".seg2 button")].filter(b=>b.offsetParent).map(b=>b.textContent.trim())),["Chat","Code"],"header must show only Chat and Code");
   // Few choices: the menu holds three places, the first page of Settings at most eleven lines. A new line needs an old one to go.
-  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll(".snav .navitem")].filter(b=>getComputedStyle(b).display!=="none").map(b=>b.id)),["kagNav","projNav","tasksNav"],"the menu must hold only KC agent, Projects and Scheduled");
+  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll(".snav .navitem")].filter(b=>getComputedStyle(b).display!=="none").map(b=>b.id)),["workNav","projNav","kagNav"],"the menu must hold only Your work, Projects and KC agent");
   assert.ok(await page.locator('#settings [data-page=home] .srow').count()<=11,"the first page of Settings has too many lines");
   assert.equal(await page.locator("#kcSkillsNav").count(),1);
   await page.evaluate(()=>document.getElementById("kcSkillsNav").click()); // opened from Settings now

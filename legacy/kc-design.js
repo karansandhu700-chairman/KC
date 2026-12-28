@@ -2,9 +2,9 @@
   "use strict";
   if (window.kcDesign) return;
   const $ = (s, r) => (r || document).querySelector(s), E = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const tr = (s) => {
+  const tr = (s, ...a) => {
     try {
-      return window.kcI18n ? window.kcI18n.t(s) : s;
+      return window.kcI18n ? window.kcI18n.t(s, ...a) : s.replace(/\{(\d)\}/g, (m, i) => a[i - 1]);
     } catch (_) {
       return s;
     }
@@ -57,8 +57,15 @@
     study: P(100, 96, `${L(10, 12, 66, "#1c1a16")}${L(10, 20, 40, "#1c1a16")}${[32, 50, 68].map((y, i) => `<rect x="10" y="${y}" width="80" height="14" rx="3" fill="${i === 1 ? "#cda650" : "#ece4d2"}"/>${L(17, y + 5.5, [36, 44, 30][i], i === 1 ? "#14110a" : "#b3a98f")}`).join("")}<path d="M77 57l3 3 6-6" fill="none" stroke="#14110a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`),
     /* a message bubble with a warning sign, and a letter with the date that matters marked */
     check: P(100, 96, `<path d="M10 14h80v44H40L26 70V58H10z" fill="#ece4d2"/>${L(20, 24, 46, "#1c1a16")}${L(20, 33, 56)}${L(20, 42, 34, "#a47a22")}<path d="M74 58l15 27H59z" fill="#cda650"/><path d="M74 68v8M74 80v.5" stroke="#14110a" stroke-width="2.500" stroke-linecap="round"/>`),
-    letter: P(100, 96, `${L(10, 12, 30, "#1c1a16")}${L(66, 12, 24, "#a89d84")}${[28, 36, 44].map((y, i) => L(10, y, [80, 72, 54][i])).join("")}<rect x="8" y="53" width="50" height="11" rx="3" fill="#cda650"/>${L(13, 57, 40, "#14110a")}${[70, 78].map((y, i) => L(10, y, [80, 46][i])).join("")}`)
+    letter: P(100, 96, `${L(10, 12, 30, "#1c1a16")}${L(66, 12, 24, "#a89d84")}${[28, 36, 44].map((y, i) => L(10, y, [80, 72, 54][i])).join("")}<rect x="8" y="53" width="50" height="11" rx="3" fill="#cda650"/>${L(13, 57, 40, "#14110a")}${[70, 78].map((y, i) => L(10, y, [80, 46][i])).join("")}`),
+    /* a list with two things done, two bubbles, a round mark, a film with its play button, and a post with a heart */
+    plan: P(100, 96, `${L(10, 12, 42, "#1c1a16")}${[26, 44, 62].map((y, i) => `<rect x="10" y="${y}" width="12" height="12" rx="3" fill="${i < 2 ? "#cda650" : "#ece4d2"}"/>${i < 2 ? `<path d="M13 ${y + 6}l2.500 2.500 4-5" fill="none" stroke="#14110a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : ""}${L(28, y + 4.5, [54, 40, 60][i])}`).join("")}`),
+    talk: P(100, 96, `<path d="M10 12h54v28H26l-8 9v-9h-8z" fill="#ece4d2"/>${L(18, 20, 34, "#1c1a16")}${L(18, 28, 22)}<path d="M36 50h54v28h-8v9l-8-9H36z" fill="#cda650"/>${L(44, 58, 36, "#14110a")}${L(44, 66, 24, "#14110a")}`),
+    logo: P(100, 96, `<circle cx="50" cy="42" r="26" fill="#1c1a16"/><path d="M50 27l4.400 9.600 10.600 1.200-7.900 7 2.200 10.300L50 50l-9.300 5.100 2.200-10.300-7.900-7 10.600-1.200z" fill="#cda650"/>${L(28, 78, 44, "#1c1a16")}`),
+    video: P(116, 96, `<rect x="8" y="10" width="100" height="60" rx="4" fill="#1d2530"/><circle cx="58" cy="40" r="14" fill="#cda650"/><path d="M54 33l11 7-11 7z" fill="#14110a"/><rect x="8" y="80" width="100" height="4" rx="2" fill="#ece4d2"/><rect x="8" y="80" width="40" height="4" rx="2" fill="#cda650"/>`),
+    post: P(100, 96, `<rect x="8" y="9" width="84" height="50" rx="3" fill="#ece4d2"/><path d="M8 59V48l20-14 18 14 12-8 34 19z" fill="#b98a34"/><path d="M15 67c3-4 8-1 6 3l-6 6-6-6c-2-4 3-7 6-3z" fill="#c2513b"/>${L(28, 68, 56, "#1c1a16")}${L(10, 82, 64)}`)
   };
+  ART.tomorrow = ART.cook = ART.plan;
   const pic = (n, art) => `<i class="kd-pic" aria-hidden="true"${art ? ` data-art="${art}"` : ""}><img src="art/${n}.webp?v=1" alt="" loading="lazy" decoding="async" draggable="false"></i>`;
   const scene = (n, w, words) => `<div class="kd-scene kd-w-${w}">${words ? `<p>${E(words)}</p>` : ""}${pic(n)}</div>`;
   document.addEventListener("error", (e) => {
@@ -68,7 +75,7 @@
     p.innerHTML = ART[p.dataset.art] || "";
   }, true);
   const HELP = [["sun", "clipboard"], ["coral", "image"], ["green", "site"], ["blue", "research"], ["pink", "file"], ["sun", "study"], ["coral", "boombox"], ["blue", "postcards"], ["pink", "payphone"], ["green", "chest"]];
-  const TOPS = { "#fileLibrary .bd": ["pink", "cabinet"], "#kcResourceCentre .bd": ["sun", "chess"] };
+  const TOPS = { "#kcResourceCentre .bd": ["sun", "chess"] };
   function dress() {
     for (const s in TOPS) {
       const p = $(s), f = p && p.firstElementChild;
@@ -89,49 +96,163 @@
     titles(document);
   }
   document.addEventListener("DOMContentLoaded", dress);
-  const TILES = [["file", "Make a document", "Quotation, invoice, CV or letter", "pink"], ["image", "Create an image", "Posters, logos, photos", "coral"], ["site", "Build a website", "See it live as it's made", "green"], ["research", "Research a topic", "A report with sources", "blue"], ["study", "Learn something", "Step by step, with quizzes", "sun"], ["check", "Is this a scam?", "Paste a message or a link", "pink", "payphone"], ["letter", "Explain a letter", "What it says, what to do", "coral", "clipboard"]];
+  const CARDS = {
+    plan: ["Plan my day", "Say what is on. KC puts it in order.", "sun", "morning"],
+    cook: ["What can I cook?", "With what you have at home", "green", "cook"],
+    tomorrow: ["Plan tomorrow", "Write it down now, sleep better", "blue", "clock"],
+    letter: ["Explain a letter", "What it says, what to do", "coral", "clipboard"],
+    check: ["Is this a scam?", "Paste a message or a link", "pink", "payphone"],
+    file: ["Make a document", "Quotation, invoice, CV or letter", "pink"],
+    site: ["Build a website", "See it live as it's made", "green"],
+    post: ["Write a post", "With a caption and hashtags", "coral", "megaphone"],
+    study: ["Learn something", "Step by step, with quizzes", "sun"],
+    research: ["Research a topic", "A report with sources", "blue"],
+    talk: ["Practise a language", "KC corrects your mistakes", "coral", "postcards"],
+    image: ["Create an image", "Posters, logos, photos", "coral"],
+    logo: ["Design a logo", "Six to choose from", "sun", "logo"],
+    video: ["Explainer video", "Your topic, with a voice", "blue", "camcorder"]
+  };
+  const SIDES = [["day", "Everyday", () => {
+    const h = (/* @__PURE__ */ new Date()).getHours();
+    return [h >= 5 && h < 11 ? "plan" : h >= 11 && h < 20 ? "cook" : "tomorrow", "letter", "check"];
+  }], ["work", "Business", () => ["file", "site", "post"]], ["learn", "Study", () => ["study", "research", "talk"]], ["make", "Create", () => ["image", "logo", "video"]]];
+  let side = "day";
+  try {
+    const x = localStorage.getItem("kc-side");
+    if (SIDES.some((s) => s[0] === x)) side = x;
+  } catch (_) {
+  }
+  function sky() {
+    const h = (/* @__PURE__ */ new Date()).getHours(), s = h < 5 || h >= 21 ? "night" : h < 11 ? "morning" : h < 17 ? "day" : "evening", R = document.documentElement;
+    if (R.dataset.sky !== s) R.dataset.sky = s;
+  }
+  sky();
+  setInterval(sky, 6e5);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) sky();
+  });
   function home(e, hi) {
     const h = $(".hello", e), sg = $(".sugg", e);
     if (!h || !sg) return;
     e.classList.add("kd-home");
+    sky();
     const plate = document.createElement("section");
     plate.className = "kd-plate";
-    plate.innerHTML = '<img class="kd-mark" src="kc-mark-192.png" alt="" draggable="false">';
     e.insertBefore(plate, h);
     plate.appendChild(h);
-    h.innerHTML = `<h1>${E(hi)}</h1><p class="kc-sub">${E(tr("What are we making today?"))}</p>`;
-    const tile = ([k, t, s, w, art]) => `<button type="button" class="kd-tile kd-card kd-w-${w}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(art || k, k)}</button>`;
-    sg.innerHTML = TILES.slice(0, 3).map(tile).join("");
-    titles(sg);
-    const c = last();
-    sg.insertAdjacentHTML("afterend", `<div class="kd-next">${c ? `<button type="button" class="kd-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4v4.500H8M12 7.500V12l3 2"/></svg><span><small>${E(tr("Pick up where you left off"))}</small><b dir="auto" data-noi18n>${E(c.title)}</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` : ""}<button type="button" class="kd-ideas">${E(tr("More ideas"))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>`);
-    const next = sg.nextElementSibling, go = $(".kd-back", next), more = $(".kd-ideas", next);
-    if (go) go.onclick = () => {
+    h.innerHTML = `<h1>${E(hi)}</h1><p class="kc-sub">${E(tr("What can KC do for you?"))}</p>`;
+    const tile = (k, i) => {
+      const [t, s, w, art] = CARDS[k];
+      return `<button type="button" class="kd-tile kd-card kd-w-${w}${i ? "" : " kd-wide"}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(art || k, k)}</button>`;
+    };
+    const cards = () => {
+      sg.innerHTML = SIDES.find((s) => s[0] === side)[2]().map(tile).join("");
+      titles(sg);
+    };
+    sg.insertAdjacentHTML("beforebegin", `<div class="kd-tabs" role="group" aria-label="${E(tr("What can KC do for you?"))}">${SIDES.map(([k, t]) => `<button type="button" data-side="${k}" aria-pressed="${k === side}">${E(tr(t))}</button>`).join("")}</div>`);
+    const tabs = sg.previousElementSibling;
+    tabs.onclick = (ev) => {
+      const b = ev.target.closest("[data-side]");
+      if (!b || b.dataset.side === side) return;
+      side = b.dataset.side;
       try {
-        window.__keychat.S.cur = c.id;
-        save();
-        renderAll();
+        localStorage.setItem("kc-side", side);
       } catch (_) {
       }
+      tabs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      cards();
     };
-    more.onclick = () => {
-      sg.insertAdjacentHTML("beforeend", TILES.slice(3).map(tile).join(""));
-      titles(sg);
-      more.remove();
-      sg.children[3].focus({ preventScroll: true });
+    cards();
+    sg.insertAdjacentHTML("afterend", '<div class="kd-next"></div>');
+    const next = sg.nextElementSibling, c = last(), made = works();
+    let n = "";
+    e.classList.toggle("kd-known", !!c);
+    if (window.kcTasks && kcTasks.card) n += kcTasks.card();
+    {
+      const d = todo();
+      if (d) n += `<button type="button" class="kd-back kd-day" data-go="${E(d.c.id)}" data-at="${d.i}">${ring(d.done, d.all)}<span><small>${E(tr("Your list for today"))}</small><b dir="auto" data-noi18n>${E(d.c.title)}</b><small>${E(tr("{1} of {2} done", num(d.done), num(d.all)))}</small></span>${ARROW}</button>`;
+    }
+    if (c && !(made[0] && made[0].c === c.id) && !n.includes(`data-go="${E(c.id)}"`) && n.split("kd-back").length < 3) n += `<button type="button" class="kd-back" data-go="${E(c.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4v4.500H8M12 7.500V12l3 2"/></svg><span><small>${E(tr("Pick up where you left off"))}</small><b dir="auto" data-noi18n>${E(c.title)}</b></span>${ARROW}</button>`;
+    next.innerHTML = n;
+    next.onclick = (ev) => {
+      const b = ev.target.closest("[data-go]");
+      if (b) goTo(b.dataset.go, b.dataset.at);
     };
-    examples(e);
+    if (made.length) later(e, () => kcWorkLoad().then((W) => {
+      if (e.isConnected) W.strip(e);
+    }), window.kcWork && (() => kcWork.strip(e)));
+    if (made.length < 3) examples(e);
+  }
+  const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  const ring = (a, b) => {
+    const L2 = 2 * Math.PI * 17;
+    return `<svg class="kd-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="f" cx="20" cy="20" r="17" stroke-dasharray="${(L2 * a / b).toFixed(1)} ${L2.toFixed(1)}" transform="rotate(-90 20 20)"/>${a === b ? '<path d="m13 20.500 5 5 9.500-10.500"/>' : ""}</svg>`;
+  };
+  function goTo(id, at) {
+    try {
+      window.__keychat.S.cur = id;
+      save();
+      renderAll();
+      if (at != null) requestAnimationFrame(() => {
+        const m = document.querySelectorAll("#thread .msg")[at], t = $("#thread");
+        if (m) t.scrollTop += m.getBoundingClientRect().top - t.getBoundingClientRect().top - 16;
+      });
+    } catch (_) {
+    }
+  }
+  function todo() {
+    const a = dayOf(Date.now()), eve = a - 7 * 36e5;
+    let best = null;
+    for (const c of chats()) {
+      if (c.archived || c.ex) continue;
+      (c.msgs || []).forEach((m, i) => {
+        const t = m.t || m.ts || 0;
+        if (m.role !== "assistant" || t < eve || best && t <= best.t) return;
+        const x = String(m.content || ""), L2 = x.includes("[") ? kcBoxes(x) : [];
+        if (L2.length > 1) best = { c, i, t, all: L2.length, done: L2.filter((p) => /x/i.test(x[p])).length };
+      });
+    }
+    return best;
+  }
+  function works() {
+    const out = [], S = (window.__keychat || {}).S || {};
+    try {
+      for (const c of chats()) {
+        if (c.archived || c.ex) continue;
+        const names = {};
+        (c.msgs || []).forEach((m, i) => {
+          if (m.role !== "assistant" || m.error) return;
+          const o = { c: c.id, i, m, t: m.t || m.ts || c.updated || 0, name: c.title || "" };
+          if (m.file && m.file.name) {
+            const old = names[m.file.name];
+            if (old) out.splice(out.indexOf(old), 1);
+            out.push(names[m.file.name] = Object.assign(o, { k: "file", name: m.file.name }));
+          } else if (m.image) out.push(Object.assign(o, { k: "image", name: m.prompt || c.title || "" }));
+          else if (m.logo) out.push(Object.assign(o, { k: "image", name: m.logo.name || c.title || "" }));
+          else if (m.video) out.push(Object.assign(o, { k: "image", name: m.prompt || c.title || "" }));
+          else if (/```html/i.test(m.content || "")) artifactsOf(m.content).forEach((a, n) => out.push(Object.assign({}, o, { k: "site", n, html: a.code, name: a.title })));
+        });
+      }
+      [S.agent].concat(S.agentList || []).forEach((a) => {
+        if (!a || a.archived || a.ex || !a.files || a.files["index.html"] == null) return;
+        out.push({ k: "site", a, t: a.updated || a.created || 0, name: a.site && a.site.c && a.site.c.name || a.title || "" });
+      });
+    } catch (_) {
+    }
+    return out.sort((x, y) => y.t - x.t);
+  }
+  function later(e, go, now) {
+    if (now) return now();
+    const run = () => {
+      if (e.isConnected) Promise.resolve(go()).catch(() => {
+      });
+    }, idle = () => window.requestIdleCallback ? requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 500);
+    document.readyState === "complete" ? idle() : addEventListener("load", idle, { once: true });
   }
   function examples(e) {
-    const go = () => {
-      if (e.isConnected && typeof kcExLoad === "function") kcExLoad().then((X) => {
-        if (e.isConnected) X.strip(e);
-      }).catch(() => {
-      });
-    };
-    if (window.kcExamples) return kcExamples.strip(e);
-    const later = () => window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 900);
-    document.readyState === "complete" ? later() : addEventListener("load", later, { once: true });
+    later(e, () => kcExLoad().then((X) => {
+      if (e.isConnected) X.strip(e);
+    }), window.kcExamples && (() => kcExamples.strip(e)));
   }
   const pen = document.createElement("canvas").getContext("2d"), FREE = /[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
   function fit(b) {
@@ -218,7 +339,7 @@
     }
     return out;
   }
-  const last = () => chats().filter((c) => !c.archived && c.title && (c.msgs || []).length > 1).sort((a, b) => (b.updated || 0) - (a.updated || 0))[0];
+  const last = () => chats().filter((c) => !c.archived && c.title && !(c.task && !c.read) && (c.msgs || []).length > 1).sort((a, b) => (b.updated || 0) - (a.updated || 0))[0];
   const week = () => days(7).reduce((s, d) => s + d.n, 0);
   function facts() {
     const f = { files: [], images: 0, who: {}, ms: [] };
@@ -420,5 +541,5 @@
     if (e.target.closest && e.target.closest("[data-kdopen]")) open();
   });
   dress();
-  window.kcDesign = { pic, scene, home, thinking, say, open, close, titles, wake: wakeOrbs };
+  window.kcDesign = { pic, scene, home, works, goTo, ARROW, thinking, say, open, close, titles, wake: wakeOrbs };
 })();

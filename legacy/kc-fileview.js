@@ -15,7 +15,7 @@
   var css = `
 .kpv{margin:12px 0 10px;max-width:560px}.kpv *{box-sizing:border-box}
 .kpv-w{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--kd-line)}
-.kpv-w:not(.open){max-height:430px}.kpv-w.more:not(.open)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}
+.kpv-w:not(.open){max-height:330px}.kpv-w.more:not(.open)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}
 .kpp{background:#fff;color:#16181d;padding:34px 34px 38px;font:400 13.5px/1.55 Arial,"Helvetica Neue",Helvetica,"Noto Sans",sans-serif;overflow-wrap:anywhere;text-align:start}
 .kpp .r{width:34px;height:5px;background:var(--a);margin-bottom:18px}.kpp.d .r{width:100%}
 .kpp h1{font-size:25px;line-height:1.18;font-weight:700;margin:0 0 6px;letter-spacing:-.01em;color:#16181d}.kpp h1.s{font-size:19px;margin:22px 0 4px}.kpp h2{font-size:17px;line-height:1.3;margin:22px 0 6px;font-weight:700;color:#16181d}.kpp h3{font-size:14px;margin:16px 0 3px;color:var(--a);font-weight:700}.kpp h4{font-size:13.5px;margin:12px 0 2px;font-weight:700;color:#16181d}
@@ -29,9 +29,9 @@
 .kps.c{background:var(--a);color:var(--o);border-color:transparent}.kps.c li{color:var(--o)}.kps.c li::before{color:var(--p)}.kps.c .n{color:var(--o)}
 .kps .big{left:0;top:0;bottom:0;width:42%;background:var(--a);color:var(--o);display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 3%}.kps[dir=rtl] .big{left:auto;right:0}.kps .big b{color:var(--p);font-weight:700;line-height:1;white-space:nowrap}.kps .big span{margin-top:8%;line-height:1.25;font-size:calc(var(--u)*2)}
 .kps.num .h{left:46.5%}.kps.num ul{left:46.5%;right:5%;top:45%}.kps.num[dir=rtl] .h{left:6.6%;right:46.5%}.kps.num[dir=rtl] ul{left:5%;right:46.5%}.kps .sq{right:0;bottom:0;width:12%;padding-top:12%;background:var(--p)}.kps[dir=rtl] .sq{right:auto;left:0}
-.kpx{background:#fff;color:#16181d;overflow:auto;max-height:430px;font:400 13px/1.4 Calibri,Carlito,Arial,"Noto Sans",sans-serif}.kpv-w.open .kpx{max-height:none}.kpx table{border-collapse:separate;border-spacing:0;min-width:100%}.kpx th,.kpx td{padding:9px 14px;white-space:nowrap;text-align:start;border-bottom:1px solid #e1e4ea;font-weight:400;max-width:320px;overflow:hidden;text-overflow:ellipsis}.kpx th{position:sticky;top:0;background:var(--a);color:#fff;font-weight:700}.kpx .q{text-align:end;font-variant-numeric:tabular-nums}.kpx tr.tot td{font-weight:700;border-top:2px solid #16181d;border-bottom:0}
+.kpx{background:#fff;color:#16181d;overflow:auto;max-height:330px;font:400 13px/1.4 Calibri,Carlito,Arial,"Noto Sans",sans-serif}.kpv-w.open .kpx{max-height:none}.kpx table{border-collapse:separate;border-spacing:0;min-width:100%}.kpx th,.kpx td{padding:9px 14px;white-space:nowrap;text-align:start;border-bottom:1px solid #e1e4ea;font-weight:400;max-width:320px;overflow:hidden;text-overflow:ellipsis}.kpx th{position:sticky;top:0;background:var(--a);color:#fff;font-weight:700}.kpx .q{text-align:end;font-variant-numeric:tabular-nums}.kpx tr.tot td{font-weight:700;border-top:2px solid #16181d;border-bottom:0}
 .kpz{background:var(--kd-plate);padding:6px 16px}.kpz div{padding:9px 0;border-bottom:1px solid var(--kd-line);font-size:14px;overflow-wrap:anywhere}.kpz div:last-child{border:0}
-.kpv-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}html:root body .kpv-b button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--kd-rule);background:none;color:var(--kd-text);font:500 14px/1.2 inherit;font-family:inherit;cursor:pointer}@media (hover:hover){html:root body .kpv-b button:hover{background:var(--kd-hover)}}
+.kpv-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}html:root body .kpv-b button[hidden]{display:none}html:root body .kpv-b button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--kd-rule);background:none;color:var(--kd-text);font:500 14px/1.2 inherit;font-family:inherit;cursor:pointer}@media (hover:hover){html:root body .kpv-b button:hover{background:var(--kd-hover)}}
 @media (max-width:520px){.kpp{padding:26px 20px 30px;font-size:13px}.kpp h1{font-size:21px}.kpp td,.kpp th{padding:6px 5px;font-size:11.5px}}
 @media print{.kpv-b{display:none}}`;
   var st = document.createElement("style");
@@ -125,8 +125,7 @@
       return "<div>" + E(x) + "</div>";
     }).join("") + "</div>" : "";
   }
-  function view(f, o) {
-    o = o || {};
+  function view(f) {
     var h = "";
     try {
       h = f.kind === "pptx" ? slides(f) : f.kind === "xlsx" || f.kind === "csv" ? table(f) : f.kind === "zip" ? list(f) : page(f);
@@ -136,9 +135,8 @@
     var el = document.createElement("div");
     el.className = "kpv-in";
     if (!h) return el;
-    el.innerHTML = (f.kind === "pptx" ? h : '<div class="kpv-w">' + h + "</div>") + '<div class="kpv-b"><button type="button" class="all" hidden></button>' + (o.change ? '<button type="button" class="chg"></button>' : "") + "</div>";
-    var w = el.querySelector(".kpv-w"), a = el.querySelector(".all"), r = el.querySelector(".kpr"), c = el.querySelector(".chg");
-    if (c) c.textContent = T("Change something");
+    el.innerHTML = (f.kind === "pptx" ? h : '<div class="kpv-w">' + h + "</div>") + '<div class="kpv-b"><button type="button" class="all" hidden></button></div>';
+    var w = el.querySelector(".kpv-w"), a = el.querySelector(".all"), r = el.querySelector(".kpr");
     a.onclick = function() {
       var open = w.classList.toggle("open");
       a.textContent = T(open ? "Show less" : "Show all");

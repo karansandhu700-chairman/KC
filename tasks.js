@@ -33,14 +33,51 @@ function nextRun(t,from){
   if(d.getTime()<=from) d.setDate(d.getDate()+1);
   return d.getTime();
 }
+/* "My morning": something ready when KC is opened in the morning. The person picks what, or says no once and is never asked again.
+   It is a task like the others, so it can be paused, changed and deleted under Scheduled. */
+const PARTS=["The news in short","An idea for my work","Dinner for tonight","A word in a new language","Something worth knowing","Plan my day"];
+const RULE="\n\nTHIS IS THE PERSON'S SHORT MORNING PAGE. One part for each thing asked, in that order, each with a bold title and at most 60 words. The news: at most 3 items with their source links, only from the search results; if there are none, say so in one line. A plan: ask which three things matter today and offer to put them in order as a list with boxes. Use what you know about the person when it fits. Never invent news, weather or facts. No motivational talk.";
+const mine=()=>list().find(t=>t.morning), said=()=>{ try{ return localStorage.getItem("kc-morning-no")==="1"; }catch(_){ return true; } };
+const wish=(L,about)=>tr("Good morning! Put this together for me, short:")+"\n"+L.map(i=>"- "+tr(PARTS[i])+(i===0&&about?": "+about:"")).join("\n");
+/* what the start screen shows: a result that waits, the work going on, or the one offer (only for people who come back by themselves) */
+function card(){
+  const D=window.kcDesign, day=localDay(Date.now()); if(!D||!st()) return "";
+  const row=(id,small,big,go)=>`<${go?`button type="button" data-go="${E(go)}" data-at="1"`:"div"} class="kd-back kd-am kd-w-sun">${D.pic("morning")}<span><small>${E(small)}</small><b dir="auto">${E(big)}</b></span>${go?D.ARROW:""}</${go?"button":"div"}>`;
+  const got=st().chats.find(c=>c.task&&!c.read&&!c.archived&&localDay(c.updated||0)===day); if(got){ const t=list().find(x=>x.id===got.task); return row(got.id,tr("Ready for you"),t?t.title:got.title,got.id); }
+  if(now&&now.morning) return row("",tr("One moment…"),tr("KC is putting your morning together"));
+  if(mine()||said()||(window.kcDays||0)<3||!chatsOf()) return "";
+  return `<section class="kd-offer kd-w-blue">${D.pic("clock")}<b>${E(tr("Have your morning ready"))}</b><p>${E(tr("News, an idea, dinner: you choose what waits for you when you open KC."))}</p><div><button type="button" class="y" data-am="yes">${E(tr("Choose"))}</button><button type="button" data-am="no">${E(tr("No thanks"))}</button></div></section>`;
+}
+const chatsOf=()=>st().chats.some(c=>(c.msgs||[]).length>1);
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-am]"); if(!b) return; if(b.dataset.am==="yes") return openMorning(); try{ localStorage.setItem("kc-morning-no","1"); }catch(_){} const o=b.closest(".kd-offer"); if(o) o.remove(); });
+function openMorning(){ ui(); el.hidden=false; morning(); }
+function morning(){
+  back(true,tr("My morning")); const t=mine(), on=t&&t.parts||[0,1];
+  el.querySelector(".pb").innerHTML=(window.kcDesign?kcDesign.scene("morning","sun",tr("News, an idea, dinner: you choose what waits for you when you open KC.")):"")+`
+   <div class="kc-parts" role="group" aria-label="${E(tr("My morning"))}">${PARTS.map((p,i)=>`<button type="button" class="b2" data-part="${i}" aria-pressed="${on.includes(i)}">${E(tr(p))}</button>`).join("")}</div>
+   <label for="tkAbout">${E(tr("News about"))}</label><input type="text" id="tkAbout" maxlength="80" value="${E(t&&t.about||"")}" placeholder="${E(tr("For example: my city, football, small business"))}">
+   <label for="tkTime">${tr("Time")}</label><input type="time" id="tkTime" value="${E(t&&t.time||"07:00")}">
+   <p class="note" style="margin:12px 0 0">${E(tr("KC makes it when you open it after this time. No notices, and you can stop it here."))}</p>
+   <div class="err" id="tkErr" role="alert"></div>
+   <div class="row"><button class="b2 main" data-a="amsave">${tr("Save")}</button><button class="b2" data-a="back">${tr("Cancel")}</button></div>`;
+}
+function saveMorning(){
+  const L=[...el.querySelectorAll(".kc-parts [aria-pressed=true]")].map(x=>+x.dataset.part), about=el.querySelector("#tkAbout").value.trim(); if(!L.length){ el.querySelector("#tkErr").textContent=tr("Choose at least one."); return; }
+  const old=mine(), t=Object.assign(old||{id:"t"+Date.now().toString(36),created:Date.now()},{title:tr("My morning"),morning:true,parts:L,about,prompt:wish(L,about),freq:"daily",time:el.querySelector("#tkTime").value||"07:00",search:L.includes(0),on:true});
+  t.next=nextRun(t,Date.now()); if(!old) list().unshift(t); persist();
+  /* the first one comes at once: a promise for tomorrow is easily forgotten */
+  close(); toast(tr("Saved. The first one is coming now.")); if(!(t.last&&localDay(t.last)===localDay(Date.now()))) runTask(t,true); else try{ renderAll(); }catch(_){}
+}
 function when(t){
   const time=t.time||"08:00";
   return t.freq==="daily"?tr("Every day at ")+time : t.freq==="weekly"?tr("Every ")+tr(DAYS[+t.day||0])+tr(" at ")+time : tr("Once on ")+(t.date||"")+" "+time;
 }
 
-async function runTask(t,manual){
+let now=null;
+async function runTask(t,manual){ now=t; const fresh=()=>{ try{ if(document.querySelector("#thread .kd-home")) renderAll(); }catch(_){} }; if(t.morning) fresh(); try{ return await run(t,manual); }finally{ if(now===t) now=null; if(t.morning) fresh(); } }
+async function run(t,manual){
   if(typeof routeChat!=="function") return;
-  const label="⏰ "+t.title;
+  const label=t.morning?t.title:"⏰ "+t.title;
   if(t.agent){ /* a KC agent job: planned, checked and learned from (kc-agent.js) */
     /* The next time is written down before the work starts: when KC is closed half way, the job itself carries on (kc-agent.js wake) and is not started again */
     if(!manual){ if(t.freq==="once") t.on=false; else t.next=nextRun(t,Date.now()); persist(); }
@@ -52,10 +89,10 @@ async function runTask(t,manual){
   try{
     /* the task's own context only: the user's instructions and memory, never the chat that happens to be open */
     const s0=st(); let sys=[(s0.system||"").trim(),(s0.memory||[]).length?"WHAT YOU KNOW ABOUT THE USER:\n- "+s0.memory.join("\n- "):"",typeof LANG_RULE==="string"?LANG_RULE:""].filter(Boolean).join("\n\n");
-    const r=await routeChat([{role:"system",content:(sys?sys+"\n\n":"")+"This is a scheduled task the user set up earlier ("+when(t)+"). Do it now and give the finished result. Today is "+new Date().toDateString()+"."},{role:"user",content:t.prompt}],{vision:false,search:!!t.search},()=>{},new AbortController().signal);
-    const c={id:"tk"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:(label+" · "+new Date().toLocaleDateString()).slice(0,60),msgs:[{role:"user",content:t.prompt},{role:"assistant",content:r.text||"",model:r.meta&&r.meta.model,ts:Date.now()}],updated:Date.now(),task:t.id};
+    const r=await routeChat([{role:"system",content:(sys?sys+"\n\n":"")+"This is a scheduled task the user set up earlier ("+when(t)+"). Do it now and give the finished result. Today is "+new Date().toDateString()+"."+(t.morning?RULE:"")},{role:"user",content:t.prompt}],{vision:false,search:!!t.search},()=>{},new AbortController().signal);
+    const c={id:"tk"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:(label+" · "+new Date().toLocaleDateString()).slice(0,60),msgs:[{role:"user",content:t.prompt},{role:"assistant",content:typeof memStrip==="function"?memStrip(r.text||"").trim():r.text||"",t:Date.now(),meta:r.meta,model:r.meta&&r.meta.model,ts:Date.now()}],updated:Date.now(),task:t.id};
     st().chats.unshift(c); t.lastChat=c.id; t.lastOk=true;
-    note(tr("Scheduled task finished: ")+t.title,(r.text||"").slice(0,120));
+    if(!t.morning) note(tr("Scheduled task finished: ")+t.title,(r.text||"").slice(0,120));
   }catch(e){
     t.lastOk=false; t.lastErr=String(e&&e.message||e).slice(0,200);
     note(tr("Scheduled task couldn't run: ")+t.title, t.lastErr);
@@ -70,7 +107,10 @@ function note(title,body){
 }
 async function tick(){ if(typeof kcAside!=="undefined"&&kcAside) return;
   if(running||!st()) return; running=true;
-  try{ const now=Date.now(); for(const t of list()) if(t.on&&!t.away&&t.next&&t.next<=now) await runTask(t,false);   /* away: KC's server does it (kc-agent.js) */ }
+  try{ const now=Date.now(); for(const t of list()) if(t.on&&!t.away&&t.next&&t.next<=now){
+    /* a morning page is for the morning: opened much later in the day, KC waits for the next one */
+    if(t.morning){ const a=new Date(now); a.setHours(0,0,0,0); if(now-nextRun(t,a.getTime()-1)>6*36e5){ t.next=nextRun(t,now); persist(); continue; } }
+    await runTask(t,false); }   /* away: KC's server does it (kc-agent.js) */ }
   finally{ running=false; }
 }
 
@@ -92,7 +132,8 @@ css.textContent=`#kcTasks{position:fixed;inset:0;z-index:9998;background:var(--b
 #kcTasks .chk{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:12px}
 #kcTasks .err{color:var(--danger,#d93025);font-size:14px;min-height:18px;margin-top:8px}
 #kcTasks .ok{color:var(--ok,#1a7f37)}#kcTasks .bad{color:var(--danger,#d93025)}
-#tasksNav,#kagNav{display:flex!important}`;
+#kcTasks .tk.open{display:block;width:100%;text-align:start;color:inherit;font:inherit;cursor:pointer}#kcTasks .kc-parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}html:root body #kcTasks .kc-parts .b2[aria-pressed=true]{background:var(--kd-text)!important;border-color:var(--kd-text)!important;color:var(--kd-ground)!important}
+#kagNav,#workNav{display:flex!important}`;
 document.head.appendChild(css);
 
 function ui(){
@@ -104,7 +145,7 @@ function ui(){
   el.addEventListener("change",e=>{ if(e.target.id==="tkFreq") freqVis(); });
 }
 /* Back shows only where there is somewhere to go back to */
-function back(on){ el.querySelector('[data-a="back"]').hidden=!on; }
+function back(on,title){ el.querySelector('[data-a="back"]').hidden=!on; el.querySelector(".ph b").textContent=title||tr("Scheduled tasks"); }
 function home(){
   back(false);
   const T=list();
@@ -112,8 +153,8 @@ function home(){
    <button class="b2 main" data-a="new">+ ${tr("New scheduled task")}</button><div style="height:16px"></div>`+
    (T.length?T.map(t=>`<div class="tk"><b>${E(t.title)}</b><small>${E(when(t))}${t.search?" · "+tr("web search"):""}${t.on?"":" · "+tr("paused")}</small>
      <small>${t.next&&t.on?tr("Next: ")+new Date(t.next).toLocaleString():""}${t.last?` · ${tr("Last run")}: <span class="${t.lastOk?"ok":"bad"}">${new Date(t.last).toLocaleString()}${t.lastOk?"":" ("+tr("failed")+")"}</span>`:""}</small>
-     <div class="row"><button class="b2" data-run="${t.id}">${tr("Run now")}</button>${t.lastChat?`<button class="b2" data-see="${t.lastChat}">${tr("See result")}</button>`:""}<button class="b2" data-tog="${t.id}">${t.on?tr("Pause"):tr("Resume")}</button><button class="b2 danger" data-del="${t.id}">${tr("Delete")}</button></div></div>`).join("")
-    :`<p style="color:var(--muted);margin:0;line-height:1.5">${tr("For example: every morning at 8, give me 3 Instagram post ideas for my shop.")}</p>`);
+     <div class="row"><button class="b2" data-run="${t.id}">${tr("Run now")}</button>${t.morning?`<button class="b2" data-a="morning">${tr("Edit")}</button>`:""}${t.lastChat?`<button class="b2" data-see="${t.lastChat}">${tr("See result")}</button>`:""}<button class="b2" data-tog="${t.id}">${t.on?tr("Pause"):tr("Resume")}</button><button class="b2 danger" data-del="${t.id}">${tr("Delete")}</button></div></div>`).join("")
+    :"")+(mine()&&T.length>1?"":`<div class="tk-r">${mine()?"":`<button class="tk open" data-a="morning"><b>${tr("My morning")}</b><small>${tr("News, an idea, dinner: you choose what waits for you when you open KC.")}</small></button>`}${T.some(t=>!t.morning)?"":`<button class="tk open" data-a="posts"><b>${tr("Post ideas every Monday")}</b><small>${tr("Give me 3 Instagram post ideas for my bakery, with captions.")}</small></button>`}</div>`);
 }
 function form(){
   back(true);
@@ -147,6 +188,9 @@ function onClick(e){
   if(g('[data-a="close"]')) return close();
   if(g('[data-a="back"]')) return home();
   if(g('[data-a="new"]')) return form();
+  const pt=g("[data-part]"); if(pt){ pt.setAttribute("aria-pressed",String(pt.getAttribute("aria-pressed")!=="true")); return; }
+  if(g('[data-a="morning"]')) return morning(); if(g('[data-a="amsave"]')) return saveMorning();
+  if(g('[data-a="posts"]')){ form(); const v=(id,x)=>{ el.querySelector("#"+id).value=x; }; v("tkTitle",tr("Post ideas every Monday")); v("tkPrompt",tr("Give me 3 Instagram post ideas for my bakery, with captions.")); v("tkFreq","weekly"); v("tkDay","1"); freqVis(); el.querySelector("#tkPrompt").focus(); return; }
   if(g('[data-a="save"]')) return saveForm();
   const r=g("[data-run]"); if(r){ const t=list().find(x=>x.id===r.dataset.run); if(t){ r.disabled=true; r.textContent=tr("Running…"); runTask(t,true); } return; }
   const s=g("[data-see]"); if(s){ st().cur=s.dataset.see; close(); try{ renderAll(); closeSide(); }catch(_){} return; }
@@ -156,19 +200,13 @@ function onClick(e){
 }
 function open(){ ui(); el.hidden=false; home(); }
 function close(){ if(el) el.hidden=true; }
+/* the menu: what I made, my projects, the agent. Scheduled tasks are on the agent's page, because that is where work gets repeated. */
 function nav(){
-  if(document.getElementById("tasksNav")) return;
-  const anchor=document.getElementById("projNav")||document.getElementById("quickSettings");
-  if(!anchor||!anchor.parentNode) return setTimeout(nav,500);
-  const b=document.createElement("button"); b.className="navitem"; b.id="tasksNav"; b.type="button"; b.style.setProperty("display","flex","important");
-  b.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>${tr("Scheduled")}`;
-  b.onclick=()=>{ open(); try{ closeSide(); }catch(_){} };
-  anchor.parentNode.insertBefore(b,anchor.nextSibling);
-  /* KC agent goes first: it is the shortest way to finished work */
-  const k=document.createElement("button"); k.className="navitem"; k.id="kagNav"; k.type="button"; k.style.setProperty("display","flex","important");
-  k.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg>${tr("KC agent")}`;
-  k.onclick=()=>{ kcAgentOpen(); try{ closeSide(); }catch(_){} };
-  anchor.parentNode.insertBefore(k,document.getElementById("projNav")||b);
+  if(document.getElementById("kagNav")) return;
+  const p=document.getElementById("projNav"); if(!p||!p.parentNode) return setTimeout(nav,300);
+  const item=(id,icon,word,go)=>{ const b=document.createElement("button"); b.className="navitem"; b.id=id; b.type="button"; b.style.setProperty("display","flex","important"); b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>${tr(word)}`; b.onclick=()=>{ go(); try{ closeSide(); }catch(_){} }; return b; };
+  p.parentNode.insertBefore(item("workNav",'<rect x="3.500" y="3.500" width="7" height="9" rx="1.5"/><rect x="13.500" y="3.500" width="7" height="5" rx="1.5"/><rect x="3.500" y="15.500" width="7" height="5" rx="1.5"/><rect x="13.500" y="11.500" width="7" height="9" rx="1.5"/>',"Your work",()=>kcWorkOpen()),p);
+  p.parentNode.insertBefore(item("kagNav",'<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>',"KC agent",()=>kcAgentOpen()),p.nextSibling);
 }
 function boot(){
   if(!(window.__keychat&&window.__keychat.ready)) return setTimeout(boot,200);
@@ -179,5 +217,5 @@ function boot(){
 }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&el&&!el.hidden&&!document.querySelector(".sheet.show")) close(); });
 boot();
-window.kcTasks={open,close,tick,nextRun,runTask,list};
+window.kcTasks={open,close,tick,nextRun,runTask,list,card,morning:openMorning};
 })();

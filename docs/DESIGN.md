@@ -21,16 +21,19 @@ A person who opens KC for the first time does not know what they want from a lis
 
 | Place | What it holds | Limit |
 |---|---|---|
-| Menu | the places where work happens: New chat, KC agent, Projects, Scheduled, the chats. At the bottom the person's name (opens the account) and the gear (opens Settings). Owner panel only while the owner is signed in. | 3 lines |
+| Menu | the places where work happens: New chat, Your work, Projects, KC agent, the chats. Scheduled tasks are inside KC agent. At the bottom the person's name (opens the account) and the gear (opens Settings). Owner panel only while the owner is signed in. | 3 lines |
 | Settings, first page | three groups: how KC looks and behaves; safety, apps and Advanced; help, sharing and About. "Upgrade to Pro" stands above them for people without Pro. | 11 lines, one phone screen |
 | Settings, Advanced | models, keys, skills, Studio: KC works well without them, and the page says so | none |
-| Start screen | three starters, the last chat to go on with, and "More ideas" for the other four | 3 pictures |
+| Start screen | four tabs (Everyday, Business, Study, Create) with three starters each. Below: today's list and the last chat, a morning that is ready, and Your work. | 4 tabs, 3 pictures, 2 lines, 1 morning card |
+| End of a job | "Done in …" and Change something, for a finished file, picture or video | 1 line |
+| Next steps | under the last answer, about the person's own subject | 3 |
+| A file in the chat | its preview | 330 px high |
 | Under an answer | Copy, Read aloud, Share, Try again, More | 5 icons |
 
 - One way to each thing. The same screen is never listed in the menu and in Settings.
 - Colour marks the work (starters, documents, projects). Menus and Settings use plain line icons in the text colour.
 - A value beside a line says something useful ("2 connected"). Never "Off" beside something about safety.
-- People come back because their work is here: the last chat, their projects, what KC remembers. Never streaks, badges, countdowns, "only today", or a message that makes them feel guilty.
+- People come back because their work is here: Your work, the last chat, today's list, what KC remembers. The plan and the research are in `docs/COME-BACK.md`. Never streaks, badges, countdowns, "only today", or a message that makes them feel guilty.
 - `.github/keychat-check.cjs` counts the lines in the menu and on the first page of Settings and fails when there are more.
 
 ## Colours and pictures

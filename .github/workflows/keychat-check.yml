@@ -26,6 +26,8 @@ jobs:
         run: node .github/kc-tools-test.cjs
       - name: KC agent (plan, work, check, repair, lessons)
         run: node .github/agent-test.cjs
+      - name: Everyday questions get no wrong instruction and no wrong links
+        run: node .github/skills-pick-test.cjs
       - name: KC's own web search (when, in which language, which sources)
         run: node .github/search-check.cjs
       - name: KC Brain (learning and daily self-upgrade) tests
@@ -60,6 +62,8 @@ jobs:
         run: node .github/code-check.cjs
       - name: Files made in the chat (PDF, slides, Excel, Word)
         run: node .github/files-check.cjs
+      - name: Start screen by the hour, Your work, lists, the end of a job, My morning
+        run: BASE=http://localhost:8765/ node .github/come-back-check.cjs
       - name: The finished examples, and charts
         run: node .github/examples-check.cjs
       - name: A logo is a logo

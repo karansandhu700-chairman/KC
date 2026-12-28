@@ -24,9 +24,10 @@ function startQuick(k){
   if(k==="site"){ const b=document.getElementById("agentBtn"); if(b) b.click(); return; }
   if(k==="image"&&window.kcLooks){ kcLooks.open(); return; }
   if(k==="cv"&&window.kcResume){ kcResume.open(); return; }
+  if(k==="logo"){ const a=document.getElementById("agentBtn"); if(a) a.click(); (window.kcStart?Promise.resolve():loadScript("kc-start.js?v=1")).then(()=>kcStart.open("Logo")).catch(()=>{}); return; }
   if(k==="voice"){ const b=document.getElementById("voiceBtn"); if(b) b.click(); return; }
   const film=k==="video"?tr("Make an explainer video about {1}").split("{1}"):null; // some languages put the topic first: the cursor waits where it belongs
-  const pre=film?film.join(""):{file:tr("Make a PDF: "),image:tr("Create an image of "),research:"/research ",study:"/study ",check:tr("Is this a scam?")+" ",letter:tr("Explain this letter and tell me what to do:")+" ",form:tr("Help me fill in this form")+": "}[k]||"";
+  const pre=film?film.join(""):{file:tr("Make a PDF: "),image:tr("Create an image of "),research:"/research ",study:"/study ",check:tr("Is this a scam?")+" ",letter:tr("Explain this letter and tell me what to do:")+" ",form:tr("Help me fill in this form")+": ",plan:tr("Plan my day. This is on:")+" ",tomorrow:tr("Plan tomorrow for me. This is on:")+" ",cook:tr("What can I cook with this:")+" ",post:tr("Write a social media post about:")+" ",talk:tr("Practise a language with me and correct my mistakes. The language:")+" "}[k]||"";
   if(inp){ inp.value=pre; inp.dispatchEvent(new Event("input",{bubbles:true})); const at=film?film[0].length:pre.length; inp.focus(); try{ inp.setSelectionRange(at,at); }catch(_){}
     const how=HOW[k]; if(!how||!window.toast) return;
     /* someone who came from a link still has the sign-in screen or the privacy note in front: the hint waits for its turn */
@@ -75,7 +76,9 @@ function chrome(){
   }
 }
 function labels(){ document.querySelectorAll("#chats h6, #chats h5, #chats h4, #chats .grp, #chats .group").forEach(x=>{ if(x.childElementCount===0&&x.textContent.trim()==="Unfiled") x.textContent=tr("Recent"); }); }
-function pass(){ try{ document.body.style.setProperty("background","transparent","important"); chrome(); home(); infoButtons(); labels(); document.body.classList.toggle("kc-home",!!document.querySelector("#thread .empty")); }catch(_){} }
+/* a result of a repeated task counts as read once its chat is open */
+function seen(){ try{ const c=curChat(); if(c&&c.task&&!c.read&&!document.hidden){ c.read=1; save(); } }catch(_){} }
+function pass(){ try{ seen();  document.body.style.setProperty("background","transparent","important"); chrome(); home(); infoButtons(); labels(); document.body.classList.toggle("kc-home",!!document.querySelector("#thread .empty")); }catch(_){} }
 function boot(){
   if(!(window.__keychat&&window.__keychat.ready)) return setTimeout(boot,150);
   if(typeof renderThread==="function"){ const prev=renderThread; renderThread=function(){ const r=prev.apply(this,arguments); pass(); return r; }; }

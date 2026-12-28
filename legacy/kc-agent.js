@@ -438,6 +438,7 @@
       <p class="note">${E(T("It never sends, pays or deletes anything. That part is always your tap."))}${free() ? " " + E(T("One job uses 5 of your free messages.")) : ""}</p>
       ${L.length ? `<h3>${E(T("Last jobs"))}</h3>${L.map(({ c, j }) => `<button class="tk open" data-chat="${E(c.id)}" type="button"><b><bdi>${E(j.title)}</bdi></b><small>${E(T(RUN[j.id] ? PHASE[j.phase] || "Making a plan" : j.status === "done" ? j.checked ? "Done and checked" : "Done, but not checked a second time" : j.status === "partly" ? "Not everything is right yet" : j.status === "waiting" ? "The AI is busy right now" : j.status === "failed" ? "This did not work" : "Stopped"))}</small></button>`).join("")}` : `<div class="kag-try">${STARTERS.map((s) => `<button class="b2" data-say="${E(s)}" type="button">${E(T(s))}</button>`).join("")}</div>`}
       ${A.length ? `<h3>${E(T("Runs by itself"))}</h3>${A.map((t) => `<div class="tk"><b><bdi>${E(t.title)}</bdi></b><small>${E(T("Next: ") + new Date(t.next).toLocaleString())}${t.away ? " \xB7 " + E(T("Also when KC is closed")) : ""}${t.on ? "" : " \xB7 " + E(T("paused"))}</small>${t.lastErr && !t.lastOk ? `<small class="bad">${E(T(t.lastErr))}</small>` : ""}<div class="row">${t.lastChat ? `<button class="b2" data-chat="${E(t.lastChat)}" type="button">${E(T("See result"))}</button>` : ""}<button class="b2 danger" data-off="${E(t.id)}" type="button">${E(T("Delete"))}</button></div></div>`).join("")}` : ""}
+      <button class="tk open" data-a="tasks" type="button" style="margin-top:24px"><b>${E(T("Scheduled tasks"))}</b><small>${E(((n) => n ? T("Runs by itself") + ": " + n : T("For example: every morning at 8, give me 3 Instagram post ideas for my shop."))((S.tasks || []).filter((t) => !t.agent && t.on).length))}</small></button>
       <h3>${E(T("What it has learned"))}</h3>${R.jobs >= 3 ? `<p class="kag-rec">${E(T("Right at the first check: {1} of the last {2} jobs", R.first, R.jobs))}</p>` : ""}
       ${M.lessons.length ? M.lessons.map((l) => `<div class="tk les${l.on ? "" : " off"}"><div><b><bdi>${E(l.do)}</bdi></b><small><bdi>${E(l.when)}</bdi> \xB7 ${E(T(l.by === "you" ? "From your correction" : "From a mistake it fixed"))}${l.used ? " \xB7 " + E(T("Used {1}\xD7, helped {2}\xD7", l.used, l.ok)) : ""}${l.on ? "" : " \xB7 " + E(T("Switched off: it did not help"))}</small></div><button class="ib" data-forget="${E(l.id)}" type="button" aria-label="${E(T("Delete"))}">${svg("bin")}</button></div>`).join("") + `<p class="note">${E(T("These are notes on this device. You can read and delete every one."))}</p>` : `<p class="note">${E(T("Nothing yet. When it has to fix a mistake, or when you correct it, it keeps a short rule for the next job."))}</p>`}
       <h3>${E(T("Agents"))}</h3><button class="b2" data-a="team" type="button">${E(T("Choose an agent for a special job"))}</button>`;
@@ -535,7 +536,10 @@
     else if (d.a === "begin") begin();
     else if (d.a === "repeat") repeat($("#kagGoal", page).value.trim());
     else if (d.a === "save") saveRepeat();
-    else if (d.a === "team") {
+    else if (d.a === "tasks") {
+      close();
+      window.kcTasks.open();
+    } else if (d.a === "team") {
       close();
       if (window.KCAgents) KCAgents.open();
     } else if (d.say) {

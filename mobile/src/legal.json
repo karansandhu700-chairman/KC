@@ -60,7 +60,7 @@
       ],
       [
         "Visits, as plain numbers",
-        "KC counts how often a day it was opened, something was asked, Plans was looked at and somebody went to pay. It is one number a day for each, with no name, email, internet address or device, and nothing is saved on your device for it. It is not counted in the Private profile, in local-only mode, or when your browser asks not to be tracked."
+        "KC counts how often a day it was opened, something was asked, Plans was looked at and somebody went to pay, and how many of the devices that opened it had used KC on an earlier day. It is one number a day for each, with no name, email, internet address or device. For the last one, your device remembers the last day you opened KC and how many days there have been. That note stays on your device and is never sent. It is not counted in the Private profile, in local-only mode, or when your browser asks not to be tracked."
       ],
       [
         "Saved on your device",

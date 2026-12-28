@@ -526,6 +526,7 @@ ${xref}
     return out.subarray(0, n);
   }
   async function inflateRaw(d, max) {
+    if (d.length < 1e6) return inflateJS(d, max || 2e8);
     let native = null;
     try {
       native = new DecompressionStream("deflate-raw");

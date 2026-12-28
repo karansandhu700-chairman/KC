@@ -11,9 +11,9 @@
 </script>
 <script src="legacy/local-only.js?v=2"></script>
 <script src="legacy/phone-model.js?v=3"></script>
-<script src="legacy/i18n.js?v=53"></script>
+<script src="legacy/i18n.js?v=54"></script>
 <script src="legacy/kc-config.js?v=4"></script>
-<script src="legacy/kc-errors.js?v=2" data-build="191"></script>
+<script src="legacy/kc-errors.js?v=2" data-build="192"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -5302,7 +5302,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="keychat-v28.css?v=3">
 <link rel="stylesheet" href="native.css?v=41">
 <link rel="stylesheet" href="kc-glass.css?v=32">
-<link rel="stylesheet" href="kc-design.css?v=12">
+<link rel="stylesheet" href="kc-design.css?v=13">
 <style>#platinumBtn,
 #platinumNav,
 #agentNav {
@@ -5693,10 +5693,10 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="legacy/account.js?v=34"></script>
+<script src="legacy/account.js?v=35"></script>
 <script src="legacy/vendor/marked.min.js"></script>
 <script src="legacy/vendor/purify.min.js"></script>
-<script src="legacy/kc-tools.js?v=16"></script>
+<script src="legacy/kc-tools.js?v=17"></script>
 <script src="legacy/kc-brain.js?v=1"></script>
 <script src="legacy/credential-vault.js?v=3"></script>
 <script>"use strict";
@@ -5960,6 +5960,27 @@ addEventListener("storage", (e) => {
 function save() {
   clearTimeout(saveT);
   saveT = setTimeout(flush, 250);
+}
+function kcDay() {
+  try {
+    const day = new Date(Date.now() - (/* @__PURE__ */ new Date()).getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    let o = {};
+    try {
+      o = JSON.parse(localStorage.getItem("kc-days") || "{}") || {};
+    } catch (_) {
+    }
+    if (o.d === day) {
+      window.kcDays = o.n;
+      return;
+    }
+    const before = o.n || (S.chats.some((c) => c.updated && c.updated < Date.now() - 864e5) ? 1 : 0);
+    window.kcDays = before + 1;
+    localStorage.setItem("kc-days", JSON.stringify({ d: day, n: before + 1 }));
+    kcStep.day = kcStep.back = 0;
+    kcStep("day");
+    if (before) kcStep("back");
+  } catch (_) {
+  }
 }
 function kcStep(what) {
   var _a2, _b;
@@ -6459,12 +6480,12 @@ function fillLogos(root, msgs, host) {
 let paperReady = null;
 const paperEls = /* @__PURE__ */ new WeakMap();
 function kcPaperLoad() {
-  return paperReady || (paperReady = loadScript("legacy/kc-fileview.js?v=1").then(() => window.kcFileView).catch(() => {
+  return paperReady || (paperReady = loadScript("legacy/kc-fileview.js?v=2").then(() => window.kcFileView).catch(() => {
     paperReady = null;
     return null;
   }));
 }
-function fillFiles(root, msgs, o) {
+function fillFiles(root, msgs) {
   root.querySelectorAll(".kpv:empty").forEach((el) => {
     const m = msgs[+el.dataset.pv];
     if (!m || !m.file || !m.file.text) return;
@@ -6475,7 +6496,7 @@ function fillFiles(root, msgs, o) {
     }
     kcPaperLoad().then((P2) => {
       if (!P2 || el.firstChild) return;
-      const v = P2.view(m.file, o || { change: true });
+      const v = P2.view(m.file);
       paperEls.set(m, { el: v, t: m.file.text });
       el.appendChild(v);
     });
@@ -6491,6 +6512,16 @@ function kcExLoad() {
 function kcExamplesOpen() {
   kcExLoad().then((X) => X.gallery()).catch((e) => toast(e.message));
 }
+let workReady = null;
+function kcWorkLoad() {
+  return workReady || (workReady = loadScript("legacy/kc-work.js?v=1").then(() => window.kcWork).catch((e) => {
+    workReady = null;
+    throw e;
+  }));
+}
+function kcWorkOpen() {
+  kcWorkLoad().then((W) => W.page()).catch((e) => toast(e.message));
+}
 let agentReady = null;
 let modelsReady = null;
 function kcModelsLoad() {
@@ -6500,7 +6531,7 @@ function kcModelsLoad() {
   }));
 }
 function kcAgentLoad() {
-  return agentReady || (agentReady = loadScript("legacy/kc-agent-core.js?v=2").then(() => loadScript("legacy/kc-agent.js?v=5")).then(() => window.kcAgent).catch((e) => {
+  return agentReady || (agentReady = loadScript("legacy/kc-agent-core.js?v=2").then(() => loadScript("legacy/kc-agent.js?v=6")).then(() => window.kcAgent).catch((e) => {
     agentReady = null;
     throw e;
   }));
@@ -6510,6 +6541,46 @@ function kcAgentOpen() {
 }
 function kcAgentStart(goal, o) {
   return kcAgentLoad().then((A) => A.start(goal, o)).catch((e) => toast(e.message));
+}
+function kcBoxes(text) {
+  const out = [];
+  let code = false, at = 0;
+  for (const line of String(text || "").split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) code = !code;
+    else if (!code) {
+      const m = /^([ \t>]*(?:[-*+]|\d+[.)])[ \t]+\[)[ xX]\][ \t]/.exec(line);
+      if (m) out.push(at + m[1].length);
+    }
+    at += line.length + 1;
+  }
+  return out;
+}
+function tickable(html, m, i) {
+  const box = /<label class="ktk"><input type="checkbox" class="tog" disabled/g, n = (html.match(box) || []).length;
+  let k = 0;
+  return n && n === kcBoxes(m.content).length ? html.replace(box, () => `<label class="ktk"><input type="checkbox" class="tog" data-tick="${i}:${k++}"`) : html;
+}
+function kcTick(el) {
+  var _a2;
+  const [i, n] = el.dataset.tick.split(":").map(Number), m = (_a2 = curChat()) == null ? void 0 : _a2.msgs[i], L = m ? kcBoxes(m.content) : [];
+  if (L[n] == null) return;
+  m.content = m.content.slice(0, L[n]) + (el.checked ? "x" : " ") + m.content.slice(L[n] + 1);
+  save();
+  if (el.checked && L.every((p) => /x/i.test(m.content[p]))) toast("All done.");
+}
+function tookWords(s) {
+  const m = s >= 60, n = m ? Math.round(s / 60) : s;
+  try {
+    return new Intl.NumberFormat(document.documentElement.lang || "en", { style: "unit", unit: m ? "minute" : "second", unitDisplay: "short" }).format(n);
+  } catch (_) {
+    return n + (m ? " min" : " s");
+  }
+}
+function finHtml(m, i, last, inChat) {
+  var _a2;
+  const T = window.kcI18n && kcI18n.t || ((x, a) => x.replace("{1}", a)), chg = m.file && m.file.text, done = last && m.took;
+  if (!chg && !done) return inChat;
+  return `<div class="kc-fin">${done ? `<p><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.400 2.700 2.700L16 9.700"/></svg><span>${esc(T("Done in {1}", tookWords(m.took)))}</span></p>` : ""}${done && !((_a2 = curChat()) == null ? void 0 : _a2.temp) ? `<button type="button" class="go" data-work>${esc(T("Your work"))}</button>` : ""}${chg ? `<button type="button" data-chg="${i}">${esc(T("Change something"))}</button>` : ""}${last ? inChat : ""}</div>`;
 }
 function fillAgents(root, msgs) {
   if (root.querySelector(".kagslot:empty")) kcAgentLoad().then((A) => A.fill(root, msgs)).catch(() => {
@@ -6540,7 +6611,7 @@ const farPics = (html) => html.includes("data-far=") ? html.replace(/<img\b[^>]*
 }) : html;
 function md(text) {
   if (window.marked && window.DOMPurify) {
-    const html = farPics(DOMPurify.sanitize(marked.parse(text, { breaks: true, gfm: true })));
+    const html = farPics(DOMPurify.sanitize(marked.parse(text, { breaks: true, gfm: true }))).replace(/(<input\b[^>]*type="checkbox"[^>]*>)\s*([\s\S]*?)(?=<\/p>|<\/li>|<ul>|<ol>|<pre|<\/td>|$)/g, (_, k, t) => `<label class="ktk"><input type="checkbox" class="tog" disabled${/\schecked/.test(k) ? " checked" : ""}><span>${t}</span></label>`);
     return html.replace(/<pre><code( class="language-([\w+-]+)")?>/g, (_, __, lang) => {
       const l = (lang || "code").toLowerCase();
       const prev = /^(html|svg|xml)$/.test(l) ? `<button class="pv">Preview</button>` : "";
@@ -7486,27 +7557,32 @@ function msgHtml(m, i, last) {
     const att = (m.att || []).map((a) => a.kind === "img" ? a.data ? `<img src="${picSrc(a.data)}" alt="" loading="lazy" decoding="async">` : `<span class="filepill">photo removed</span>` : `<span class="filepill">${I.file}${esc(a.name)}</span>`).join("");
     return `<div class="msg user">${att ? `<div class="atts">${att}</div>` : ""}${m.content ? `<div class="b" dir="auto">${esc(m.content)}</div>` : ""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button></div></div>`;
   }
+  let asChat = m.tool && m.tool !== "chat" && !m.error ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
+  const fin = () => {
+    const x = finHtml(m, i, last, asChat);
+    asChat = "";
+    return x;
+  };
   let body;
   if (m.error) body = `<div class="err">${esc(m.error)}</div>${trailHtml(m.trail)}${m.fix === "signup" && window.kcAccount ? `<div class="fixit"><button class="btn" data-kcsignup type="button">${esc(window.kcI18n ? kcI18n.t("Create a free account") : "Create a free account")}</button></div>` : ""}${m.fix === "key" && window.kcPhone && !kcPhone.ready ? `<div class="fixit"><p>The free shared servers are busy or blocking requests right now. <b>KC's own model</b> runs on this phone with no server and no key, so it always answers: a one-time ${(kcPhone.SIZES[kcPhone.size] || {}).mb || 1426} MB download, then it works offline.</p><button class="btn" data-phoneget type="button">Use KC's own model</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.fix === "key" && ((_a2 = window.kcPhone) == null ? void 0 : _a2.ready) ? `<div class="fixit"><p>KC's own model is on this phone. Try again and it will answer if the free servers are still busy. A free key of your own stops this happening.</p><button class="btn" data-regen type="button">Try again</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button></div>` : ""}${m.fix === "key" && !window.kcPhone ? `<div class="fixit"><p>A free key of your own fixes this for good: it is yours alone, so nobody else can use it up. KC never adds a charge on top of it &mdash; you pay the provider directly, or nothing at all on their free tier.</p><p class="fixit-h">Free, no card needed: <b>Groq</b>, <b>Google Gemini</b>, <b>Cerebras</b>.</p><button class="btn" data-settings type="button">Add a free key</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.trail && m.trail.length ? `<details class="trail" open><summary>What was tried</summary>${m.trail.map((t) => {
     var _a3;
     return `<div>\u2717 ${esc(((_a3 = PROVIDERS[t.p]) == null ? void 0 : _a3.name) || t.p)} \xB7 ${esc(t.m)} \xB7 ${esc(t.why || "")}</div>`;
   }).join("")}</details>` : ""}`;
   else if (m.agent) body = `<div class="kagslot" data-i="${i}" data-job="${esc(m.agent.id)}" data-part="top"></div>${m.content ? `<div class="b" dir="auto">${md(m.content)}</div>` : ""}<div class="kagslot" data-i="${i}" data-job="${esc(m.agent.id)}" data-part="end"></div>${m.content ? metaHtml(m) : ""}`;
-  else if (m.video) body = `<video class="genvid" src="${picSrc(m.video)}" controls playsinline preload="metadata"></video><a class="btn filedl" href="${picSrc(m.video)}" target="_blank" rel="noopener" download="kc-video.mp4"><span>Save video</span></a>${metaHtml(m)}`;
-  else if (m.logo) body = `<div class="b" dir="auto">${md(m.content)}</div><div class="klgslot" data-i="${i}"></div>`;
-  else if (m.image) body = `<img class="genimg" loading="lazy" decoding="async" src="${picSrc(m.image)}" alt="${esc(m.prompt || "Generated image")}">${m.content ? `<div class="b" dir="auto">${md(m.content)}</div>` : ""}<button class="btn filedl" data-imgdl="${i}" type="button"><span>Download full size</span></button>${metaHtml(m)}`;
-  else if (m.file) body = `<div class="b" dir="auto">${md(m.content)}</div>${m.file.text ? `<div class="kpv" data-pv="${i}"></div>` : ""}${m.file.b64 || m.file.text ? `<button class="btn filedl" data-dl="${i}" type="button" title="${esc(m.file.name)}"><span data-noi18n>${esc((window.kcI18n && window.kcI18n.t || ((x, a) => x.replace("{1}", a)))("Download {1}", m.file.name))}</span></button>` : `<div class="muted">${esc(m.file.name)} was saved to your downloads.</div>`}${metaHtml(m)}`;
+  else if (m.video) body = `<video class="genvid" src="${picSrc(m.video)}" controls playsinline preload="metadata"></video><a class="btn filedl" href="${picSrc(m.video)}" target="_blank" rel="noopener" download="kc-video.mp4"><span>Save video</span></a>${fin()}${metaHtml(m)}`;
+  else if (m.logo) body = `<div class="b" dir="auto">${md(m.content)}</div><div class="klgslot" data-i="${i}"></div>${fin()}`;
+  else if (m.image) body = `<img class="genimg" loading="lazy" decoding="async" src="${picSrc(m.image)}" alt="${esc(m.prompt || "Generated image")}">${m.content ? `<div class="b" dir="auto">${md(m.content)}</div>` : ""}<button class="btn filedl" data-imgdl="${i}" type="button"><span>Download full size</span></button>${fin()}${metaHtml(m)}`;
+  else if (m.file) body = `<div class="b" dir="auto">${md(m.content)}</div>${m.file.text ? `<div class="kpv" data-pv="${i}"></div>` : ""}${m.file.b64 || m.file.text ? `<button class="btn filedl" data-dl="${i}" type="button" title="${esc(m.file.name)}"><span data-noi18n>${esc((window.kcI18n && window.kcI18n.t || ((x, a) => x.replace("{1}", a)))("Download {1}", m.file.name))}</span></button>` : `<div class="muted">${esc(m.file.name)} was saved to your downloads.</div>`}${fin()}${metaHtml(m)}`;
   else if (m.tool === "compare-models" && m.content) {
     const parts = m.content.split(/\n\n---\n\n/);
     body = parts.length > 1 ? `<div class="compare-panel">${parts.map((p) => {
       const h = p.match(/^\*\*(.+?)\*\*/);
       return `<div class="compare-card"><h4>${h ? esc(h[1]) : "Model"}</h4><div class="b" dir="auto">${md(p.replace(/^\*\*.+?\*\*:?\s*/, ""))}</div></div>`;
     }).join("")}</div>${metaHtml(m)}` : `<div class="b" dir="auto">${md(m.content)}</div>${metaHtml(m)}`;
-  } else body = `<div class="b" dir="auto">${md(m.content)}</div>${mailBtns(m)}${metaHtml(m)}`;
-  const asChat = m.tool && m.tool !== "chat" && !m.error ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
+  } else body = `<div class="b" dir="auto">${tickable(md(m.content), m, i)}</div>${mailBtns(m)}${metaHtml(m)}`;
   const canvasBtn = m.content && m.content.length > 50 && !m.logo ? `<button data-canvas="${i}" class="x" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>` : "";
   const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}<i class="wv" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i></button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred ? "on" : "x"}">${I.star}</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : "x"}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : "x"}">${I.down}</button>` : ""}${m.content && !m.error ? `<button data-report="${i}" class="x" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>` : ""}${last && !m.agent ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}<button data-fork="${i + 1}" class="x" aria-label="Copy this chat from here">${I.fork}</button><button data-more aria-label="More"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div>`;
-  return `<div class="msg ai" data-i="${i}">${m.check && window.kcCards ? kcCards.checkHtml(m.check) : ""}${body}${asChat}${m.error || m.agent && !m.content ? "" : artCards(m, i)}${m.agent && !m.content ? "" : acts}</div>`;
+  return `<div class="msg ai" data-i="${i}">${m.check && window.kcCards ? kcCards.checkHtml(m.check) : ""}${body}${asChat}${m.error || m.agent && !m.content ? "" : artCards(m, i)}${last && !m.error && m.next ? `<div class="suggest-row">${m.next.map((x) => `<button type="button" data-next dir="auto">${esc(x)}</button>`).join("")}</div>` : ""}${m.agent && !m.content ? "" : acts}</div>`;
 }
 function mailBtns(m) {
   var _a2;
@@ -7523,7 +7599,8 @@ const SUGG = [
 ];
 function renderThread() {
   var _a2;
-  const c = curChat();
+  const c = curChat(), was = document.body.classList.contains("kc-home");
+  if (!was) thread.scrollTop = 0;
   document.body.classList.toggle("kc-home", !c || !c.msgs.length);
   if (!c || !c.msgs.length) {
     const keyed = Object.keys(PROVIDERS).filter((p) => PROVIDERS[p].tier !== "nokey" && configured(p)).map((p) => PROVIDERS[p].name);
@@ -8075,7 +8152,7 @@ Write the whole ${WHAT} again with that change made. Keep everything the change 
   return { file: { name, mime, size: bytes.length, kind, text, topic: subject, day }, bytes, meta: r.meta, swapped };
 }
 async function answer(c, want) {
-  var _a2, _b, _c, _d, _e, _f;
+  var _a2, _b, _c, _d, _e, _f, _g;
   if (c.ex) c.exN = -1;
   const W = want && typeof want === "object" ? want : want ? { tool: "image", prompt: want } : { tool: "chat" };
   const imagePrompt2 = W.tool === "image" ? W.prompt || "" : "";
@@ -8288,6 +8365,7 @@ Extract key insights, numbers, trends, strengths and weaknesses. Give a clear su
       if (mailTo && ((_e = api[0]) == null ? void 0 : _e.role) === "system") api[0].content += `
 
 EMAIL: The user wants an email written. Reply with the email only, ready to send: first line "Subject: ...", then a blank line, then the body with greeting and sign-off. Use the user's name for the sign-off if known, otherwise leave a short sign-off without a name. No notes, options or commentary before or after.`;
+      else if (((_f = api[0]) == null ? void 0 : _f.role) === "system" && !(window.kcCards && kcCards.wants(lastQ))) api[0].content += "\n\n" + LIST_RULE + "\n\n" + NEXT_RULE;
       const paint = (txt) => {
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(() => {
@@ -8323,6 +8401,8 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
       const acts = [...(r.text || "").matchAll(new RegExp(ACT_RE.source, "gi"))].slice(0, 4).map((m) => ({ tool: m[1].toLowerCase(), prompt: m[2].trim() }));
       if (searchOn && r.meta) r.meta.web = true;
       ai.content = memCapture(r.text, memOutside(c, r.meta) ? String(lastQ) : null);
+      const nx = nextOf(r.text, ai.content);
+      if (nx.length) ai.next = nx;
       ai.meta = r.meta;
       if (acts.length) {
         ai.act = acts[0];
@@ -8330,7 +8410,7 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
       }
       if (lastSkills.length) ai.skills = lastSkills.slice();
       if (mailTo) ai.email = { to: mailTo.to };
-      if (!String(ai.content || "").trim() && !acts.length && !ai.image) throw Object.assign(new Error("No model answered. Open What was tried below to see what each one said."), { trail: (_f = r.meta) == null ? void 0 : _f.trail });
+      if (!String(ai.content || "").trim() && !acts.length && !ai.image) throw Object.assign(new Error("No model answered. Open What was tried below to see what each one said."), { trail: (_g = r.meta) == null ? void 0 : _g.trail });
     }
   } catch (err) {
     cancelAnimationFrame(raf);
@@ -8341,6 +8421,7 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
       ai.fix = err.fix;
     }
   }
+  if (!ai.error && (ai.file || ai.image || ai.video)) ai.took = Math.max(1, Math.round((Date.now() - ai.t) / 1e3));
   setBusy(null);
   c.updated = Date.now();
   save();
@@ -8383,7 +8464,7 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
       if (c.msgs.length === n) break;
     }
   }
-  if (ai.content && !ai.error && W.tool === "chat") suggestFollowUps(ai.content, c);
+  if (ai.content && !ai.error && !ai.next && W.tool === "chat") suggestFollowUps(ai.content, c);
   if (ai.check && curChat() === c) {
     const e = [...thread.querySelectorAll(".kcc-check")].pop();
     if (e) thread.scrollTop += e.getBoundingClientRect().top - thread.getBoundingClientRect().top - 12;
@@ -9710,6 +9791,9 @@ $("#wipe").onclick = () => {
   toast("Everything deleted");
   $("#wipe").textContent = "Delete everything";
 };
+document.addEventListener("change", (e) => {
+  if (e.target.dataset && e.target.dataset.tick) kcTick(e.target);
+});
 document.addEventListener("click", async (e) => {
   var _a2, _b, _c, _d, _e, _f, _g, _h;
   const t = e.target;
@@ -9935,10 +10019,16 @@ document.addEventListener("click", async (e) => {
     fileBytes(m.file).then((u8) => saveBlob(u8, m.file.name, m.file.mime)).catch((e2) => toast("Couldn't save: {1}", e2.message));
     return;
   }
-  const chg = t.closest(".kpv .chg");
+  const nx = t.closest("[data-next]");
+  if (nx) {
+    if (!busy) send(nx.textContent);
+    return;
+  }
+  if (t.closest("[data-work]")) return kcWorkOpen();
+  const chg = t.closest("[data-chg]");
   if (chg) {
     cancelEdit();
-    changing = ((_f = curChat()) == null ? void 0 : _f.msgs[+chg.closest(".kpv").dataset.pv]) || null;
+    changing = ((_f = curChat()) == null ? void 0 : _f.msgs[+chg.dataset.chg]) || null;
     if (!changing) return;
     const T = window.kcI18n ? kcI18n.t : (x, a) => x.replace("{1}", a);
     $("#changing span").textContent = T("Changing {1}", changing.file.name);
@@ -10217,11 +10307,15 @@ $("#canvas").addEventListener("click", (e) => {
   if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone && !S.noInstall) $("#installBanner").classList.remove("hidden");
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) navigator.serviceWorker.register("sw.js").catch(() => {
   });
+  kcDay();
   renderAll();
   setTimeout(updateUsageHint, 500);
   setTimeout(() => brainUpgrade(false), 6e3);
   setInterval(() => brainUpgrade(false), 3 * 3600 * 1e3);
   kcStep("open");
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) kcDay();
+  });
   setTimeout(() => {
     const chatCount = Object.keys(S.chats || {}).length;
     if (chatCount >= 10 && !S.ratingAsked) {
@@ -11367,7 +11461,7 @@ async function agentSend(txt, proj) {
   try {
     let codeLib = null;
     if (/\b(skill|guide|library)\b/i.test(text)) try {
-      await Promise.race([libPrime(a.msgs), new Promise((r) => setTimeout(r, 2500))]);
+      await Promise.race([libPrime(a.msgs, true), new Promise((r) => setTimeout(r, 2500))]);
       codeLib = libAuto;
       libAuto = null;
     } catch (_) {
@@ -12360,7 +12454,16 @@ const TOOL_RULE = "KC TOOLS: You are running inside KC, which has its own tools.
 const ACT_RE = /\[\[do:\s*([a-z][\w-]*)\s*\|\s*((?:[^\]]|\](?!\]))*)\]\]/i;
 const actStrip = (t) => (t || "").replace(/\n?\[\[do:\s*[a-z][\w-]*[^\]]*\]\]/gi, "").replace(/\n?\[\[do:?\s*[a-z][\w-]*[^\]]*$/i, "");
 const MEM_RULE = "MEMORY: When the user states a lasting fact about themselves, their people, projects or preferences, end your reply with one line per fact in exactly this form: [[remember: the fact]]. Never use it for passing details. The app saves these lines and hides them.";
-const memStrip = (t) => actStrip(t).replace(/\n?\[\[remember:[^\]]*\]\]?/gi, "").replace(/\n?\[\[rem[a-z]*:?[^\]]*$/i, "").replace(/\s*\[\[\s*(?:\]\]?\s*)?$/, "");
+const LIST_RULE = "LISTS TO TICK: When your answer is a list of things the person will do or get themselves (a plan for the day, shopping, packing, a checklist), write each one on its own line as '- [ ] thing'. KC lets them tick it. Not for explanations, facts or ideas.";
+const NEXT_RULE = "NEXT STEPS: End your reply with one last line in exactly this form: [[next: first | second | third]]. Up to three short messages this person may well want to send you next about exactly this, written as their own words to you, in the language they use, at most 8 words each, each naming the topic itself. A whole request or question (after a recipe: 'Make it without milk'), never a heading such as 'nutrition', and never a general one such as 'tell me more'. Leave the line out after a greeting or thanks, when you ask them something, or when you use a tool line. KC shows them as buttons and hides the line.";
+const nextOf = (t, said) => {
+  const m = /\[\[next:\s*([^\]]+)\]\]/i.exec(t || "");
+  if (!m || /```(quiz|cards|mindmap|form|podcast|film|deadline)/.test(said || "")) return [];
+  const L = m[1].split("|").map((x) => x.trim().replace(/^["'\u201c]+|["'\u201d]+$/g, "")).filter((x) => x.length > 3 && x.length < 90 && !/https?:|www\.|[[\]]/i.test(x) && !/^(first|second|third)$/i.test(x)).slice(0, 3).map((x) => x[0].toLocaleUpperCase() + x.slice(1));
+  const T = window.kcI18n && kcI18n.t || ((x) => x);
+  return L.length && said.length > 900 && !/```|^\s*[-*] \[[ x]\]/im.test(said) ? [...L.slice(0, 2), T("Turn this into a video")] : L;
+};
+const memStrip = (t) => actStrip(t).replace(/\n?\[\[next:[^\]]*\]\]?/gi, "").replace(/\n?\[\[n(?:e(?:x(?:t(?::[^\]]*)?)?)?)?$/i, "").replace(/\n?\[\[remember:[^\]]*\]\]?/gi, "").replace(/\n?\[\[rem[a-z]*:?[^\]]*$/i, "").replace(/\s*\[\[\s*(?:\]\]?\s*)?$/, "");
 function memAdd(f) {
   f = (f || "").trim().replace(/\s+/g, " ").slice(0, 300);
   if (f.length < 4) return false;
@@ -12457,15 +12560,18 @@ function pickSkills(list, msgs) {
   }).filter((x) => x.s >= 1).sort((a, b) => b.s - a.s).slice(0, 2).map((x) => x.p);
   return always.concat(scored);
 }
-const LIB_STOP = /* @__PURE__ */ new Set([...SK_STOP, ..."write create build new add file files code project best practice practices guide agent skill rules cursorrules prompt expert".split(" ")]);
+const LIB_TECH = /\b(cod(e|ing|ebase)|program(ming|mer)|debug\w*|refactor\w*|script(s|ing)?|apis?|sdk|webhooks?|endpoints?|deploy\w*|repo(s|sitory|sitories)?|git|github|gitlab|pull requests?|commits?|merge conflict|ci\/cd|unit tests?|regex|sql|sqlite|postgres\w*|mysql|mongodb|redis|databases?|schema|back-?end|front-?end|full-?stack|serverless|microservices?|javascript|typescript|python|java|kotlin|swift(ui)?|rust|golang|php|laravel|ruby|rails|django|flask|fastapi|react|next\.?js|node\.?js|vue|nuxt|svelte|angular|astro|tailwind|html|css|json|yaml|xml|npm|docker\w*|kubernetes|k8s|terraform|ansible|linux|bash|powershell|nginx|azure|aws|cloudflare|firebase|supabase|vercel|netlify|llm|mcp|prompt engineering|c#|\.net|c\+\+|unity|unreal|wordpress|shopify|playwright|selenium|cypress|jest|pytest|stack ?trace|compiler?|algorithms?|cursorrules)(?![\w+#])/i;
+const LIB_ASKED = /\b(use|using|run|apply|try|with)\b[^.?!\n]{0,60}\bskill\b/i;
+const LIB_STOP = /* @__PURE__ */ new Set([...SK_STOP, ..."write create build new add file files code project best practice practices guide agent skill rules cursorrules prompt expert me my mine we us our he she him her his hers it its they them i is am to of in on at by or an as so if do go no up off be put let first last next open start learn teach ask day way thing please good best simple clean wait idea plan".split(" ")]);
 const libWords = (t) => (String(t).toLowerCase().match(/[a-z0-9][a-z0-9+#.]{1,}/g) || []).map((w) => w.replace(/\.$/, "")).filter((w) => w.length > 1 && !LIB_STOP.has(w)).map(skStem);
 let LIB = null, libAuto = null;
 const LIBTXT = /* @__PURE__ */ new Map();
-async function libPrime(msgs) {
+async function libPrime(msgs, asked) {
   libAuto = null;
   if (S.libAuto === false) return;
   const last = [...msgs].reverse().find((m) => m.role === "user"), q = String((last == null ? void 0 : last.content) || "");
   if (q.trim().length < 10) return;
+  if (!asked && !LIB_TECH.test(q) && !LIB_ASKED.test(q)) return;
   if (!LIB) {
     const r = await fetch(new URL("skills/lib-index.json", document.baseURI));
     if (!r.ok) return;
@@ -12491,7 +12597,8 @@ async function libPrime(msgs) {
         mx = Math.max(mx, v);
       } else if (e.sm.has(w)) sc += LIB.idf(w);
     }
-    if (nh < 1 || nh / e.n.size < (e.n.size > 2 ? 0.6 : 0.5) || mx < 3.5) continue;
+    if (nh < 1 || nh / e.n.size < (e.n.size > 2 ? 0.6 : 1) || mx < 3.5 || mx < Math.max(...[...e.n].map(LIB.idf))) continue;
+    if (q.toLowerCase().includes(e.x.name.toLowerCase())) sc += 20;
     if (!best || sc > best.sc) best = { sc, x: e.x };
   }
   if (!best || best.sc < 8) return;
@@ -12507,13 +12614,15 @@ async function libPrime(msgs) {
 }
 const DSYN = { photo: "image", photos: "image", picture: "image", pictures: "image", pic: "image", pics: "image", img: "image", images: "image", bg: "background", vid: "video", videos: "video", doc: "document", docs: "document", phone: "mobile", android: "mobile", iphone: "mobile", ios: "mobile", cheap: "deal", cheapest: "deal", deals: "deal", notes: "note" };
 const dirWords = (t) => libWords(t).map((w) => DSYN[w] || w).map((w) => w.length > 4 ? w.replace(/(ation|ing|al|er|es|ed|e|s)$/, "") : w);
-const DIR_ASK = /\b(tools?|apps?|sites?|websites?|extensions?|alternatives?|software|programs?|platforms?|services?|resources?|editors?|converters?|generators?|managers?|players?|readers?|trackers?|clients?|builders?|makers?|recommend\w*)\b/i;
+const DIR_ASK = /\b(tools?|apps?|sites?|websites?|web ?pages?|extensions?|add-?ons?|plug-?ins?|alternatives?|software|programs?|platforms?|(photo|video|image|audio|pdf|text|code) (editors?|converters?|players?|readers?)|converters?|generators?|website builders?|password managers?|trackers?|download managers?)\b/i;
+const DIR_LOOK = /\b(which|what|best|good|great|free|open.?source|recommend\w*|suggest\w*|find|looking for|look for|search for|is there|are there|any|know of|alternatives?|list of|top|where can i|need an?|instead of|like)\b/i;
+const DIR_NOT = /\b(make|build|create|write|design|develop|code|start|sell|promote|improve|fix|open|launch) (me |us )?(an?|my|our|the|this)\b|\b(my|our) (own )?(\w+ )?(app|site|website|web ?page|software|platform|program|tool)s?\b/i;
 let DIR = null, dirAuto = null;
 async function dirPrime(msgs) {
   dirAuto = null;
   if (S.dirAuto === false) return;
   const last = [...msgs].reverse().find((m) => m.role === "user"), q = String((last == null ? void 0 : last.content) || "");
-  if (q.trim().length < 8 || !DIR_ASK.test(q)) return;
+  if (q.trim().length < 8 || !DIR_ASK.test(q) || !DIR_LOOK.test(q) || DIR_NOT.test(q)) return;
   if (!DIR) {
     const r = await fetch(new URL("skills/directory.json", document.baseURI));
     if (!r.ok) return;
@@ -13448,66 +13557,6 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 })();
 </script>
 <script>(() => {
-  const nav = document.querySelector(".snav"), filesBtn = document.createElement("button");
-  filesBtn.className = "navitem";
-  filesBtn.type = "button";
-  filesBtn.textContent = "Files & artifacts";
-  const overlay = document.createElement("div");
-  overlay.className = "sheet";
-  overlay.id = "fileLibrary";
-  overlay.innerHTML = '<div class="card"><div class="hd"><b>Files & artifacts</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="bd"><p class="hint">Files from the chats on this device. Open a chat to see its files.</p><button class="btn ghost" id="libraryAttach" type="button">Attach files to current chat</button><div id="libraryItems"></div></div></div>';
-  document.body.appendChild(overlay);
-  overlay.addEventListener("click", (e) => {
-    if (e.target === overlay || e.target.closest("[data-close]")) overlay.classList.remove("show");
-  });
-  filesBtn.addEventListener("click", () => {
-    const list = document.getElementById("libraryItems");
-    list.replaceChildren();
-    let count = 0;
-    for (const chat of S.chats) {
-      (chat.msgs || []).forEach((m, i) => {
-        for (const a of m.att || []) {
-          count++;
-          let row = document.createElement("div");
-          row.className = "srow";
-          let label = document.createElement("span");
-          label.textContent = (a.name || "Attachment") + " \xB7 " + (chat.title || "Chat");
-          row.append(label);
-          list.append(row);
-        }
-        if (m.role === "assistant") artifactsOf(m.content).forEach((a, k) => {
-          count++;
-          let row = document.createElement("button");
-          row.className = "srow";
-          row.type = "button";
-          row.textContent = a.title + " \xB7 " + (chat.title || "Chat");
-          row.addEventListener("click", () => {
-            S.cur = chat.id;
-            save();
-            renderAll();
-            overlay.classList.remove("show");
-            openArtifact(i, k);
-          });
-          list.append(row);
-        });
-      });
-    }
-    if (!count) {
-      let p = document.createElement("p");
-      p.className = "hint";
-      p.textContent = "No files yet.";
-      list.append(p);
-    }
-    closeSide();
-    overlay.classList.add("show");
-  });
-  document.getElementById("libraryAttach").addEventListener("click", () => {
-    overlay.classList.remove("show");
-    document.getElementById("file").click();
-  });
-})();
-</script>
-<script>(() => {
   const file = document.getElementById("transferFile");
   document.getElementById("transferExport").addEventListener("click", () => {
     const payload = { format: "key-chat-transfer", version: 1, chats: S.chats };
@@ -13569,12 +13618,12 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-cards.js?v=3"></script>
 <script src="legacy/kc-links.js?v=2"></script>
 <script src="legacy/kc-looks.js?v=2"></script>
-<script src="legacy/tasks.js?v=9"></script>
+<script src="legacy/tasks.js?v=10"></script>
 <script src="legacy/live-video.js?v=3"></script>
 <script src="legacy/connected-apps.js?v=8"></script>
-<script src="legacy/kc-design.js?v=6"></script>
+<script src="legacy/kc-design.js?v=7"></script>
 <script src="legacy/kc-light.js?v=2"></script>
-<script src="legacy/kc-glass.js?v=23"></script>
+<script src="legacy/kc-glass.js?v=24"></script>
 <script src="legacy/kc-files.js?v=4"></script>
 <script src="legacy/kc-search.js?v=10"></script>
 <script src="legacy/kc-native.js?v=7"></script>
