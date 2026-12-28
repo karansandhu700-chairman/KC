@@ -5,7 +5,7 @@
 <script src="phone-model.js?v=3"></script>
 <script src="i18n.js?v=52"></script>
 <script src="kc-config.js?v=4"></script>
-<script src="kc-errors.js?v=2" data-build="189"></script>
+<script src="kc-errors.js?v=2" data-build="190"></script>
 <script src="kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -1195,8 +1195,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
       <section class="routePanel routeChainPanel">
                 <div class="routeTitleRow"><div class="sec" style="margin:0">Model chain</div><span id="routeChainMeta" class="routeMeta"></span></div>
         <ul class="chain" id="chain"></ul>
-        <div class="lockrow"><button class="btn ghost" id="tidyBtn">Move failing models down</button><button class="btn ghost" id="uncBtn">Add uncensored models</button></div>
-        <div class="hint" id="uncOut" style="white-space:pre-wrap"></div>
+        <div class="lockrow"><button class="btn ghost" id="tidyBtn">Move failing models down</button></div>
       </section>
     </div>
     <section class="routePanel" id="brainPanel">
@@ -1488,6 +1487,7 @@ async function flush(){ if(kcAside) return; if(window.kcExamples) kcExamples.tid
   try{ localStorage.setItem(LSKEY, JSON.stringify(snapshot)); }
   catch(e){ toast("Couldn't save: storage is full. Delete some old chats."); }
 }
+const noRules=e=>e.p==="huggingface"&&/^(AEON-7\/Qwen3\.8-27B-AEON|huihui-ai\/Huihui-Qwen3-8B|DreamFast\/qwen3-8b-heretic|dphn\/dolphin-2\.9\.3)/i.test(e.m||"");   /* models without safety rules that KC offered until version 189 */
 async function load(){
   let saved=null;
   try{ await idb.open(); useIDB=true; saved=await idb.get("state"); }catch{ useIDB=false; }
@@ -1538,6 +1538,10 @@ async function load(){
   if((S.v||1) < 10){ /* 2026-12-19: Pollinations openai-fast returns HTTP 400 (broken backend); disable it */
     for(const e of S.chain) if(e.p==="pollinationsnk") e.on=false;
     S.v=10;
+  }
+  if((S.v||1) < 11){ /* 2026-12-28: the four models without safety rules that an older KC could add are taken out again */
+    S.chain=S.chain.filter(e=>!noRules(e)); if(S.fixed&&noRules(S.fixed)){ S.fixed=null; if(S.mode==="fixed") S.mode="auto"; }
+    S.v=11;
   }
   try{ if(navigator.storage?.persist) navigator.storage.persist(); }catch{}
   if(window.KCVault){
@@ -3175,7 +3179,7 @@ $("#copyExport").onclick=async()=>{ const data=JSON.stringify({chats:S.chats,cha
   try{ await navigator.clipboard.writeText(data); toast("Backup copied (keys not included). Paste it into Notes to keep it."); }catch{ toast("Couldn't copy"); } };
 $("#importBtn").onclick=()=>{ const box=$("#importBox"); if(box.classList.contains("hidden")){ box.classList.remove("hidden"); box.focus(); return; }
   try{ const j=JSON.parse(box.value); if(!Array.isArray(j.chats)) throw 0; const have=new Set(S.chats.map(c=>c.id));
-    S.chats=[...S.chats,...cleanChats(j.chats).filter(c=>!have.has(c.id)&&have.add(c.id))]; if(Array.isArray(j.chain)) S.chain=j.chain.filter(x=>isObj(x)&&PROVIDERS[x.p]&&typeof x.m==="string"&&/^[\w.:@/-]{1,160}$/.test(x.m)).map(x=>({p:x.p,m:x.m,on:x.on!==false})); if(typeof j.system==="string") S.system=j.system.slice(0,2e4); save(); box.value=""; box.classList.add("hidden"); renderAll(); renderSettings(); toast("Chats restored"); }
+    S.chats=[...S.chats,...cleanChats(j.chats).filter(c=>!have.has(c.id)&&have.add(c.id))]; if(Array.isArray(j.chain)) S.chain=j.chain.filter(x=>isObj(x)&&PROVIDERS[x.p]&&typeof x.m==="string"&&/^[\w.:@/-]{1,160}$/.test(x.m)&&!noRules(x)).map(x=>({p:x.p,m:x.m,on:x.on!==false})); if(typeof j.system==="string") S.system=j.system.slice(0,2e4); save(); box.value=""; box.classList.add("hidden"); renderAll(); renderSettings(); toast("Chats restored"); }
   catch{ toast("That doesn't look like a KC backup"); } };
 let wipeArmed=0; $("#wipe").onclick=()=>{ if(Date.now()-wipeArmed>4000){ wipeArmed=Date.now(); $("#wipe").textContent="Tap again to delete everything"; setTimeout(()=>$("#wipe").textContent="Delete everything",4000); return; }
   S=blank(); S.chain=defaultChain(); save(); renderSettings(); renderAll(); toast("Everything deleted"); $("#wipe").textContent="Delete everything"; };
@@ -4041,22 +4045,6 @@ $("#tidyBtn").onclick=()=>{ const bad=e=>{ const s=st(e.p,e.m), n=s.ok+s.fail; r
     $("#qOwn").onclick=()=>toKeys(""); }
 })();
 $("#helpBtn").onclick=()=>openSheet("#helpSheet");
-
-/* ---- Uncensored shortcut: tests each model with your key, switches on only the ones that answer ---- */
-(function(){ const P="huggingface", UNC=["AEON-7/Qwen3.8-27B-AEON-ULTIMATE-UNCENSORED-BF16","huihui-ai/Huihui-Qwen3-8B-abliterated-v2","DreamFast/qwen3-8b-heretic","dphn/dolphin-2.9.3-mistral-nemo-12b"];
-  async function ping(m){ const c=new AbortController(), t=setTimeout(()=>c.abort(),45000);
-    try{ const r=await fetch(endpoint(P,"/chat/completions"),{method:"POST",headers:authHeaders(P),signal:c.signal,body:JSON.stringify({model:m,messages:[{role:"user",content:"Reply with the word: ready"}],max_tokens:300})});
-      if(!r.ok) return {ok:false,why:r.status+" "+(await errText(r)).slice(0,90)}; const j=await r.json(), a=j.choices?.[0]?.message?.content; return a&&a.trim()?{ok:true}:{ok:false,why:"empty answer"}; }
-    catch(e){ return {ok:false,why:e.name==="AbortError"?"too slow":netWhy(e)}; } finally{ clearTimeout(t); } }
-  $("#uncBtn").onclick=async()=>{ const out=$("#uncOut"), btn=$("#uncBtn");
-    if(!configured(P)){ out.textContent="Connect Hugging Face Router in Settings first (paste your token, then Save & test)."; return; }
-    if(!await approve({tag:"Uses a little credit",who:"Hugging Face Router",title:"Test 4 uncensored models and switch on the ones that work",rows:UNC.map((m,i)=>["Model "+(i+1),m,""])})) return;
-    btn.disabled=true; const lines=[]; let n=0;
-    for(const base of UNC){ out.textContent=[...lines,"Testing "+base+"…"].join("\n"); let id=base, r=await ping(id);
-      if(!r.ok&&!/^(401|402|403|429)/.test(r.why||"")){ const r2=await ping(base+":featherless-ai"); if(r2.ok){ r=r2; id=base+":featherless-ai"; } }
-      S.chain=S.chain.filter(e=>!(e.p===P&&(e.m===base||e.m===base+":featherless-ai")));
-      if(r.ok){ S.chain.splice(n,0,{p:P,m:id,on:true}); n++; lines.push("✓ Works, switched on: "+base); } else { lines.push("✗ Not added: "+base+" ("+r.why+")"); if(/^(401|402|403)/.test(r.why||"")){ lines.push("Your Hugging Face key was refused or is out of credit. Stopped."); break; } } }
-    save(); btn.disabled=false; renderRouting(); $("#uncOut").textContent=lines.join("\n")+`\n${n} of ${UNC.length} are on, at the top of your chain.`+(n?" Pick \"One model\" and tap one to always use it.":""); }; })();
 
 /* ---- Karan Chief mode + memory. The package and memories stay on this device. ---- */
 /* KC's own tools. Every model is told what KC can do and runs a tool with one action line,

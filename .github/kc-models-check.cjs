@@ -63,6 +63,14 @@ const J = JSON.stringify, sse = (t, m) => (t.match(/[\s\S]{1,40}/g) || [""]).map
   const store = async () => { /* inside a store app without store payments nothing points at Pro */
     const { ctx, p, st } = await open({ signed: true }); await p.evaluate(() => { window.KCNative = {}; document.documentElement.classList.remove("kc-store"); return kcModelsLoad().then(k => k.open()); }); await p.waitForSelector("#kcModels.show"); await p.waitForTimeout(200); const s = await p.innerText("#kcModels"); ok(!/\bPro\b/.test(s) && /1 free try a day/.test(s), "no word about buying Pro there"); ok(!st.errs.length, "no errors: " + st.errs.join(" | ")); await ctx.close(); };
 
-  const run = process.env.LOOK ? [look] : [names, free, pro, store, look];
+  const rules = async () => { /* models without safety rules: not offered any more, and the ones an older KC added are taken out, also from an old backup */
+    const { ctx, p, st } = await open(), ID = "huihui-ai/Huihui-Qwen3-8B-abliterated-v2", gone = () => p.evaluate(id => !S.chain.some(e => e.m.startsWith(id)), ID);
+    await p.evaluate(async id => { S.chain.unshift({ p: "huggingface", m: id + ":featherless-ai", on: true }, { p: "huggingface", m: "huihui-ai/their-own-choice", on: true }); S.mode = "fixed"; S.fixed = { p: "huggingface", m: id + ":featherless-ai" }; S.v = 10; await save(); }, ID);
+    await p.waitForTimeout(500); await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => window.__keychat && window.__keychat.ready); await p.waitForTimeout(400);
+    ok(await gone(), "a model without rules from an older KC is taken out"); ok(await p.evaluate(() => S.chain.some(e => e.m === "huihui-ai/their-own-choice") && S.chain.some(e => e.p === "kc" && e.on)), "the person's own choices and KC 1 stay"); ok((await label(p)) === "KC 1" && (await p.evaluate(() => S.mode === "auto" && !S.fixed)), "and KC 1 answers instead: " + (await label(p)));
+    await p.evaluate(id => { const x = document.querySelector("#importBox"); x.classList.remove("hidden"); x.value = JSON.stringify({ chats: [], chain: [{ p: "huggingface", m: id }, { p: "kc", m: "keychat" }] }); document.querySelector("#importBtn").click(); }, ID); ok((await gone()) && (await p.evaluate(() => S.chain.some(e => e.p === "kc"))), "an old backup does not bring it back");
+    ok(await p.evaluate(() => !/uncensored/i.test(document.documentElement.innerHTML) && !!document.querySelector("#tidyBtn")), "the button is gone, the one beside it is still there"); ok(!st.errs.length, "no errors: " + st.errs.join(" | ")); await ctx.close(); };
+
+  const run = process.env.LOOK ? [look] : [names, free, pro, store, look, rules];
   await Promise.all(run.map(f => f().catch(e => ok(false, f.name + ": " + String(e.message).split("\n")[0])))); clearTimeout(late); await b.close(); console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })();

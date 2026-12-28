@@ -10,7 +10,11 @@ So that longer words fit: the tabs of the CV builder, the model buttons and the 
 
 Three faults in the code, found while reading the languages and mended: KC told people to type a word for "undo" that it did not understand in 42 languages (it now takes whatever word it shows); ordinary questions were taken for an order ("the best credit cards" in Spanish gave flashcards, "is it safe to eat raw eggs" gave a scam check), because one word counted anywhere in the sentence; and an example nobody touched could stay in the list on a slow phone. `.github/meaning.json` holds 196 such questions and the real orders; `lang-check.cjs` asks them all. The server does not change.
 
-**For version 190:** the same check for the older machine texts (workflow "translate", what = live); 17 texts on the Models screen that are still English in every language; words on built websites that fall back to English in languages with Latin letters. On the server, done and tested on the work branch, not live: while customers pay every month through one Stripe account, a key of another Stripe account is refused, because KC would lose sight of their payments (`guard-test.mjs`). To decide: the button "Add uncensored models"; payment companies don't allow adult chatbots, and it can cost KC its approval.
+**Version 190, tested on the work branch, not live:** the button "Add uncensored models" is gone (owner, 28 December 2026), with its four models in saved settings and old backups, and three entries in the link and skill lists. On the server: while customers pay every month through one Stripe account, a key of another Stripe account is refused, because KC would lose sight of their payments (`guard-test.mjs`).
+
+**For version 191:** the check of the older machine texts (workflow "translate", what = live); 16 texts on the Models screen that are still English in every language; words on built websites that fall back to English in languages with Latin letters.
+
+**On hold, by the owner (28 December 2026):** everything about getting paid. No new payment company is connected or written to until the owner says so. `docs/GET-PAID.md` has the facts.
 
 **Not taken:** pull request #100 (React Native 0.89), it breaks the Android and the iPhone build; #98 (TypeScript 7) is only for checking and can wait.
 

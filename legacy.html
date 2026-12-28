@@ -13,7 +13,7 @@
 <script src="legacy/phone-model.js?v=3"></script>
 <script src="legacy/i18n.js?v=52"></script>
 <script src="legacy/kc-config.js?v=4"></script>
-<script src="legacy/kc-errors.js?v=2" data-build="189"></script>
+<script src="legacy/kc-errors.js?v=2" data-build="190"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -5577,8 +5577,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
       <section class="routePanel routeChainPanel">
                 <div class="routeTitleRow"><div class="sec" style="margin:0">Model chain</div><span id="routeChainMeta" class="routeMeta"></span></div>
         <ul class="chain" id="chain"></ul>
-        <div class="lockrow"><button class="btn ghost" id="tidyBtn">Move failing models down</button><button class="btn ghost" id="uncBtn">Add uncensored models</button></div>
-        <div class="hint" id="uncOut" style="white-space:pre-wrap"></div>
+        <div class="lockrow"><button class="btn ghost" id="tidyBtn">Move failing models down</button></div>
       </section>
     </div>
     <section class="routePanel" id="brainPanel">
@@ -6090,6 +6089,7 @@ async function flush() {
     toast("Couldn't save: storage is full. Delete some old chats.");
   }
 }
+const noRules = (e) => e.p === "huggingface" && /^(AEON-7\/Qwen3\.8-27B-AEON|huihui-ai\/Huihui-Qwen3-8B|DreamFast\/qwen3-8b-heretic|dphn\/dolphin-2\.9\.3)/i.test(e.m || "");
 async function load() {
   var _a2, _b, _c, _d, _e;
   let saved = null;
@@ -6175,6 +6175,14 @@ async function load() {
   if ((S.v || 1) < 10) {
     for (const e of S.chain) if (e.p === "pollinationsnk") e.on = false;
     S.v = 10;
+  }
+  if ((S.v || 1) < 11) {
+    S.chain = S.chain.filter((e) => !noRules(e));
+    if (S.fixed && noRules(S.fixed)) {
+      S.fixed = null;
+      if (S.mode === "fixed") S.mode = "auto";
+    }
+    S.v = 11;
   }
   try {
     if ((_a2 = navigator.storage) == null ? void 0 : _a2.persist) navigator.storage.persist();
@@ -9645,7 +9653,7 @@ $("#importBtn").onclick = () => {
     if (!Array.isArray(j.chats)) throw 0;
     const have = new Set(S.chats.map((c) => c.id));
     S.chats = [...S.chats, ...cleanChats(j.chats).filter((c) => !have.has(c.id) && have.add(c.id))];
-    if (Array.isArray(j.chain)) S.chain = j.chain.filter((x) => isObj(x) && PROVIDERS[x.p] && typeof x.m === "string" && /^[\w.:@/-]{1,160}$/.test(x.m)).map((x) => ({ p: x.p, m: x.m, on: x.on !== false }));
+    if (Array.isArray(j.chain)) S.chain = j.chain.filter((x) => isObj(x) && PROVIDERS[x.p] && typeof x.m === "string" && /^[\w.:@/-]{1,160}$/.test(x.m) && !noRules(x)).map((x) => ({ p: x.p, m: x.m, on: x.on !== false }));
     if (typeof j.system === "string") S.system = j.system.slice(0, 2e4);
     save();
     box.value = "";
@@ -12304,62 +12312,6 @@ $("#tidyBtn").onclick = () => {
   }
 })();
 $("#helpBtn").onclick = () => openSheet("#helpSheet");
-(function() {
-  const P = "huggingface", UNC = ["AEON-7/Qwen3.8-27B-AEON-ULTIMATE-UNCENSORED-BF16", "huihui-ai/Huihui-Qwen3-8B-abliterated-v2", "DreamFast/qwen3-8b-heretic", "dphn/dolphin-2.9.3-mistral-nemo-12b"];
-  async function ping(m) {
-    var _a, _b, _c;
-    const c = new AbortController(), t = setTimeout(() => c.abort(), 45e3);
-    try {
-      const r = await fetch(endpoint(P, "/chat/completions"), { method: "POST", headers: authHeaders(P), signal: c.signal, body: JSON.stringify({ model: m, messages: [{ role: "user", content: "Reply with the word: ready" }], max_tokens: 300 }) });
-      if (!r.ok) return { ok: false, why: r.status + " " + (await errText(r)).slice(0, 90) };
-      const j = await r.json(), a = (_c = (_b = (_a = j.choices) == null ? void 0 : _a[0]) == null ? void 0 : _b.message) == null ? void 0 : _c.content;
-      return a && a.trim() ? { ok: true } : { ok: false, why: "empty answer" };
-    } catch (e) {
-      return { ok: false, why: e.name === "AbortError" ? "too slow" : netWhy(e) };
-    } finally {
-      clearTimeout(t);
-    }
-  }
-  $("#uncBtn").onclick = async () => {
-    const out = $("#uncOut"), btn = $("#uncBtn");
-    if (!configured(P)) {
-      out.textContent = "Connect Hugging Face Router in Settings first (paste your token, then Save & test).";
-      return;
-    }
-    if (!await approve({ tag: "Uses a little credit", who: "Hugging Face Router", title: "Test 4 uncensored models and switch on the ones that work", rows: UNC.map((m, i) => ["Model " + (i + 1), m, ""]) })) return;
-    btn.disabled = true;
-    const lines = [];
-    let n = 0;
-    for (const base of UNC) {
-      out.textContent = [...lines, "Testing " + base + "\u2026"].join("\n");
-      let id = base, r = await ping(id);
-      if (!r.ok && !/^(401|402|403|429)/.test(r.why || "")) {
-        const r2 = await ping(base + ":featherless-ai");
-        if (r2.ok) {
-          r = r2;
-          id = base + ":featherless-ai";
-        }
-      }
-      S.chain = S.chain.filter((e) => !(e.p === P && (e.m === base || e.m === base + ":featherless-ai")));
-      if (r.ok) {
-        S.chain.splice(n, 0, { p: P, m: id, on: true });
-        n++;
-        lines.push("\u2713 Works, switched on: " + base);
-      } else {
-        lines.push("\u2717 Not added: " + base + " (" + r.why + ")");
-        if (/^(401|402|403)/.test(r.why || "")) {
-          lines.push("Your Hugging Face key was refused or is out of credit. Stopped.");
-          break;
-        }
-      }
-    }
-    save();
-    btn.disabled = false;
-    renderRouting();
-    $("#uncOut").textContent = lines.join("\n") + `
-${n} of ${UNC.length} are on, at the top of your chain.` + (n ? ' Pick "One model" and tap one to always use it.' : "");
-  };
-})();
 const SHARPEN = "HOW TO WORK: Before answering, work out silently what the person actually wants (the goal), what you already know from this chat (context), what to leave alone (scope) and what a finished answer looks like (done). Then give that finished answer. Do only what was asked, completely. If one missing fact truly blocks you, ask one short question; otherwise make a sensible assumption and say it in one line. Never invent facts, figures or sources.";
 const LENGTH_RULES = { short: "BREVITY: Keep every reply under 3 sentences unless the user asked for a list or detailed explanation. No filler.", normal: "", detailed: "DETAIL: Give thorough, comprehensive answers. Include examples, edge cases, and nuances. Explain your reasoning." };
 const EASY_RULE = "EASY MODE: The person finds long or difficult text hard. Use short sentences and everyday words a 10 year old knows. At most 6 short sentences or 5 steps. One idea per sentence. No tables, no jargon, no abbreviations. Offer to say more.";

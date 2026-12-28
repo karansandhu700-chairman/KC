@@ -9,6 +9,7 @@ const manifest = fs.readFileSync("manifest.webmanifest", "utf8");
 ok("name: no 'Key Chat' / 'Key AI' / 'Keylyra' in the page", !/Key Chat|Key AI|Keylyra/i.test(html));
 ok("name: manifest says KC", /"short_name":\s*"KC"/.test(manifest));
 ok("name: no link to keychat.app", !/keychat\.app/i.test(html));
+ok("models: KC offers no models without safety rules (owner, 28 December 2026)", !/uncensored|abliterated/i.test(html));
 ok("lock: no forced password, the app opens straight", /const must=\(\)=>false/.test(html));
 ok("lock: no automatic re-lock after time away", !/Date\.now\(\)-hidAt>60000/.test(html));
 ok("accounts: sign-in scripts are loaded by the page", /src="kc-config\.js/.test(html) && /src="account\.js/.test(html));
