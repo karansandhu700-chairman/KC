@@ -3210,7 +3210,7 @@ document.addEventListener("click",async e=>{
       {label:"Share as page",sub:"Self-contained HTML you can send",fn:()=>shareAsHtml(c)}
     ],true);return;}
 
-  const o=t.closest("[data-open]"); if(o){ const same=o.dataset.open===S.cur; S.cur=o.dataset.open; cancelEdit(); save(); if(!same&&window.kcPageSwap) kcPageSwap(renderAll); else renderAll(); closeSide(); return; }
+  const o=t.closest("[data-open]"); if(o&&S.chats.some(c=>c.id===o.dataset.open)){ /* only a real chat: lines in Settings, projects and "Open the app" carry data-open too */ const same=o.dataset.open===S.cur; S.cur=o.dataset.open; cancelEdit(); save(); if(!same&&window.kcPageSwap) kcPageSwap(renderAll); else renderAll(); closeSide(); return; }
   const pn=t.closest("[data-pin]"); if(pn){ const c=S.chats.find(x=>x.id===pn.dataset.pin); if(c){ c.pinned=!c.pinned; save(); renderList(); toast(c.pinned?"Pinned":"Unpinned"); } return; }
   const dl=t.closest("[data-del]"); if(dl){ S.chats=S.chats.filter(c=>c.id!==dl.dataset.del); if(S.cur===dl.dataset.del) S.cur=null; save(); renderAll(); return; }
   const sg=t.closest("[data-sug]"); if(sg){ const s=sg.dataset.sug;

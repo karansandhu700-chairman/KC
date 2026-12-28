@@ -354,9 +354,10 @@ const assert = require("node:assert/strict");
   // Every line of Settings that opens another screen opens it.
   const lines={apps:"kcApps",activity:"kcActivity",speed:"platinum",models:"routing",phone:"kcLocalAI",kc1:"kcModels",library:"kcResourceCentre"}, page_={activity:"general",speed:"advanced",models:"advanced",phone:"advanced",kc1:"about",library:"plugins"};
   for(const [n,id] of Object.entries(lines)){
-    await fresh(); if(page_[n]) await page.evaluate(g=>kcSettingsGo(g),page_[n]);
+    await fresh(); await page.evaluate(()=>{S.chats=[{id:"t1",title:"Open chat",updated:Date.now(),msgs:[{role:"user",content:"hello",t:Date.now()}]}];S.cur="t1";renderAll()}); if(page_[n]) await page.evaluate(g=>kcSettingsGo(g),page_[n]);
     await page.locator('#settings [data-open="'+n+'"]').click();
     await page.waitForFunction(id=>{const e=document.getElementById(id);return !!e&&!e.hidden&&(e.classList.contains("show")||e.offsetWidth>0)},id,{timeout:8000}).catch(()=>assert.fail("Settings line "+n+" did not open #"+id));
+    assert.deepEqual(await page.evaluate(()=>[S.cur,document.querySelectorAll("#thread .msg").length]),["t1",1],"Settings line "+n+" closed the chat that was open");
   }
   // Studio is a Pro feature on the Plans page: there must be a way in.
   await fresh(); await page.evaluate(()=>{kcPlan.need=()=>true;kcSettingsGo("advanced")}); await page.locator('#settings [data-open="studio"]').click(); await page.waitForURL(/kc29-studio/,{timeout:8000});

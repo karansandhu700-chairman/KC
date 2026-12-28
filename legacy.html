@@ -9771,7 +9771,7 @@ document.addEventListener("click", async (e) => {
     return;
   }
   const o = t.closest("[data-open]");
-  if (o) {
+  if (o && S.chats.some((c) => c.id === o.dataset.open)) {
     const same = o.dataset.open === S.cur;
     S.cur = o.dataset.open;
     cancelEdit();
