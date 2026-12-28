@@ -21,7 +21,7 @@
   };
   class LocalOnlyBlocked extends Error {
     constructor(host) {
-      super("Local-only mode is on, so KC did not contact " + host + ". Turn it off in Centres to use a cloud provider.");
+      super("Local-only mode is on, so KC did not contact " + host + ". Turn it off in Settings, Security and login, to use a cloud provider.");
       this.name = "LocalOnlyBlocked";
       this.host = host;
     }

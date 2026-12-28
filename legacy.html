@@ -9,22 +9,22 @@
   }
 }
 </script>
-<script src="legacy/local-only.js?v=1"></script>
+<script src="legacy/local-only.js?v=2"></script>
 <script src="legacy/phone-model.js?v=3"></script>
-<script src="legacy/i18n.js?v=52"></script>
+<script src="legacy/i18n.js?v=53"></script>
 <script src="legacy/kc-config.js?v=4"></script>
-<script src="legacy/kc-errors.js?v=2" data-build="190"></script>
+<script src="legacy/kc-errors.js?v=2" data-build="191"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>KC — AI for chat and code on any phone | 40+ Models, 15 Agents</title>
-<meta name="description" content="Free AI assistant with 40+ models, 15 agents, file creation (PDF, Word, Excel), image generation, voice chat, web search, and code builder. Your own KC account, your chats stay on your phone. Bring your own API keys or use free models.">
+<meta name="description" content="KC is an AI assistant for any phone. It answers questions, makes documents (PDF, Word, Excel) and pictures, builds websites and searches the web. Free to start, and your chats stay on your phone.">
 <meta name="theme-color" content="#070a11">
 <meta name="author" content="Karandeep Singh Sandhu">
 <link rel="canonical" href="https://kc-app.pages.dev/">
 <meta name="keywords" content="AI assistant, free AI, ChatGPT alternative, AI agents, PDF creator, AI image generator, voice chat AI, privacy AI, mobile AI app">
 <meta property="og:title" content="KC — Free AI Assistant">
-<meta property="og:description" content="40+ AI models, 15 agents, file creation, image generation. Free to start. Private.">
+<meta property="og:description" content="It answers questions, makes documents and pictures, and builds websites. Free to start.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kc-app.pages.dev/">
 <meta property="og:image" content="https://kc-app.pages.dev/og-image.png">
@@ -32,9 +32,9 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="KC — Free AI Assistant">
-<meta name="twitter:description" content="40+ AI models, 15 agents, file creation, image generation. Free to start. Private.">
+<meta name="twitter:description" content="It answers questions, makes documents and pictures, and builds websites. Free to start.">
 <meta name="twitter:image" content="https://kc-app.pages.dev/og-image.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"KC","applicationCategory":"ProductivityApplication","operatingSystem":"Web, Android, iOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free AI assistant with 40+ models, 15 agents, file creation, image generation, voice chat, and web search.","author":{"@type":"Person","name":"Karandeep Singh Sandhu"},"creator":{"@type":"Person","name":"Karandeep Singh Sandhu"},"copyrightHolder":{"@type":"Person","name":"Karandeep Singh Sandhu"},"copyrightYear":"2026","license":"All rights reserved"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"KC","applicationCategory":"ProductivityApplication","operatingSystem":"Web, Android, iOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"KC is an AI assistant for any phone. It answers questions, makes documents (PDF, Word, Excel) and pictures, builds websites and searches the web. Free to start, and your chats stay on your phone.","author":{"@type":"Person","name":"Karandeep Singh Sandhu"},"creator":{"@type":"Person","name":"Karandeep Singh Sandhu"},"copyrightHolder":{"@type":"Person","name":"Karandeep Singh Sandhu"},"copyrightYear":"2026","license":"All rights reserved"}</script>
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2758,6 +2758,12 @@ html[data-light] .composer .box {
 .acts button.on {
   color: var(--accent);
 }
+.acts button.x {
+  display: none;
+}
+.acts [data-more] path {
+  stroke-width: 2.6;
+}
 .thinking {
   display: inline-block;
   font-size: 16px;
@@ -4163,6 +4169,10 @@ html[data-light] .sgrp {
 .srow:active {
   background: var(--hover);
 }
+.srow[hidden],
+.sgrp[hidden] {
+  display: none !important;
+}
 .srow .sic {
   width: 26px;
   height: 26px;
@@ -5290,9 +5300,9 @@ html[data-light] #kcCreateHub .kc-create-shell {
 }
 </style>
 <link rel="stylesheet" href="keychat-v28.css?v=3">
-<link rel="stylesheet" href="native.css?v=40">
+<link rel="stylesheet" href="native.css?v=41">
 <link rel="stylesheet" href="kc-glass.css?v=32">
-<link rel="stylesheet" href="kc-design.css?v=11">
+<link rel="stylesheet" href="kc-design.css?v=12">
 <style>#platinumBtn,
 #platinumNav,
 #agentNav {
@@ -5368,8 +5378,6 @@ html[data-light] #kcCreateHub .kc-create-shell {
       <button class="navitem" id="platinumNav" type="button">✦ Platinum Intelligence</button>
       <button class="navitem" id="agentNav"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Workspace</button>
       <button class="navitem" id="quickSettings" type="button">Settings</button>
-      <button class="navitem" id="installNav" type="button" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Install KC</button>
-      <div class="navitem kcl-row" id="lightNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><span>Dark mode</span><i data-kclight="48"></i></div>
     </nav>
     <div class="sdiv"></div>
     <div class="chats" id="chats"></div>
@@ -5433,16 +5441,25 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <div class="sheet" id="settings" data-page="home"><div class="card">
   <div class="hd"><button class="iconbtn" id="setBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="setTitle">Settings</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="bd">
+    <!-- Three small groups: how KC feels, what it may use, KC itself. Everything a person rarely needs is one tap further, under a name that says so. -->
     <div class="spage on" data-page="home">
-      <div class="sgrp"><button class="srow" data-go="plugins"><i class="sic" style="--c:#19c3a3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 12a3 3 0 1 0 3-3"/></svg></i><span>Skills</span><em id="sumPlug"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="memory"><i class="sic" style="--c:#f0a03c"><svg viewBox="0 0 24 24"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg></i><span>Memory</span><em id="sumMem"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="personality"><i class="sic" style="--c:#4cc3f0"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 8v4l3 2"/></svg></i><span>Personality</span><em id="sumPers"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
-      <div class="sgrp"><button class="srow" data-go="general"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></i><span>General</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="voice"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></i><span>Voice</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="security"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><span>Security and login</span><em id="sumLock"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="codex"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></i><span>Code</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="storage"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 13h18M7 16h2"/></svg></i><span>Storage</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
-      <div class="sgrp"><button class="srow" data-go="providers"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg></i><span>AI providers</span><em id="sumProv"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
-      <div class="sgrp"><button class="srow" id="shareKC"><i class="sic" style="--c:#e040fb"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></i><span>Share KC</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" id="upgradeRow"><i class="sic" style="--c:#ffd700"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8L6.7 20l1-6L3.4 9.9 9.4 9z"/></svg></i><span>Upgrade to Pro</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
-      <div class="sfootnote" id="kcVer"></div>
-      <div class="sfootnote" id="kcOwn" data-noi18n style="text-align:center;margin-top:0">© 2026 Karandeep Singh Sandhu</div>
+      <div class="sgrp" id="proGrp"><button class="srow" type="button" id="upgradeRow"><i class="sic"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8L6.7 20l1-6L3.4 9.9 9.4 9z"/></svg></i><span>Upgrade to Pro</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <div class="sgrp"><div class="srow kcl-row" id="lightNav"><i class="sic"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></i><span>Dark mode</span><i data-kclight="48"></i></div><button class="srow" type="button" data-go="personality"><i class="sic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/><path d="M9 10.500h6M9 13.500h4"/></svg></i><span>How KC answers</span><em id="sumPers"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-go="general"><i class="sic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></i><span>General</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <div class="sgrp"><button class="srow" type="button" data-go="security"><i class="sic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><span>Security and login</span><em id="sumLock"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-open="apps"><i class="sic"><svg viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg></i><span>Apps</span><em id="sumApps"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-go="advanced"><i class="sic"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></i><span>Advanced</span><em>Models and keys</em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <div class="sgrp"><button class="srow" type="button" data-open="help"><i class="sic"><svg viewBox="0 0 24 24"><path d="M12 3.500 14 10l6.500 2-6.500 2-2 6.500-2-6.500L3.500 12 10 10z"/></svg></i><span>What KC can do</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" id="shareKC"><i class="sic"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></i><span>Share KC</span></button><button class="srow" type="button" id="installNav" hidden><i class="sic"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg></i><span>Install KC</span></button><button class="srow" type="button" data-go="about"><i class="sic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/></svg></i><span>About KC</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="spage" data-page="advanced">
+      <div class="hint">KC works well without changing anything here.</div>
+      <div class="sgrp"><button class="srow" type="button" data-open="speed"><i class="sic"><svg viewBox="0 0 24 24"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg></i><span>Model and speed</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-open="deep"><i class="sic"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3zM10 20h4"/></svg></i><span>Deep thinking</span><em id="sumDeep"></em></button><button class="srow" type="button" data-open="models"><i class="sic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></i><span>AI models</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-open="phone"><i class="sic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></i><span>AI on this phone (offline)</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-go="providers"><i class="sic"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg></i><span>AI providers</span><em id="sumProv"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-go="plugins"><i class="sic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 12a3 3 0 1 0 3-3"/></svg></i><span>Skills</span><em id="sumPlug"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-open="studio"><i class="sic"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/></svg></i><span data-noi18n>Studio</span><em data-noi18n>Pro</em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="spage" data-page="about">
+      <div class="sgrp"><button class="srow" type="button" data-open="kc1"><i class="sic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></i><span>About KC 1</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <div class="sgrp" id="kcLegalGrp"></div>
+      <div class="sfootnote" id="kcVer" data-noi18n></div>
+      <div class="sfootnote" id="kcOwn" data-noi18n>© 2026 Karandeep Singh Sandhu</div>
     </div>
     <div class="spage" data-page="general">
-      <div class="sgrp"><button class="srow" id="openTextSize"><i class="sic"><svg viewBox="0 0 24 24"><path d="M4 18 9 6l5 12M5.6 14h6.8M15 18l3-7 3 7"/></svg></i><span>Text size</span><em id="sumTs"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="background"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></i><span>Background</span><em id="sumBg"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <div class="sgrp"><button class="srow" id="openTextSize"><i class="sic"><svg viewBox="0 0 24 24"><path d="M4 18 9 6l5 12M5.6 14h6.8M15 18l3-7 3 7"/></svg></i><span>Text size</span><em id="sumTs"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" data-go="background"><i class="sic" style="--c:var(--text)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></i><span>Background</span><em id="sumBg"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-go="voice"><i class="sic"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></i><span>Voice</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-go="storage"><i class="sic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 13h18M7 16h2"/></svg></i><span>Storage</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-open="activity"><i class="sic"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg></i><span>Activity</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="sec">Performance</div>
     <div class="seg" id="perfSeg"><button data-perf="smooth">Smooth</button><button data-perf="battery">Battery saver</button></div>
     <div class="hint">Battery saver reduces motion and power use.</div>
@@ -5453,6 +5470,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <div class="bgs" id="bgList"></div>
     </div>
     <div class="spage" data-page="plugins">
+      <div class="sgrp"><button class="srow" type="button" data-open="library"><i class="sic"><svg viewBox="0 0 24 24"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z"/></svg></i><span>Skill library</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <label class="search" style="margin:0 0 6px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="plugQ" placeholder="Search skills" autocomplete="off"></label>
       <div class="sec">Your skills</div>
       <ul id="plugList"></ul>
@@ -5466,7 +5484,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <div class="lockrow"><button class="btn ghost" id="memBackup">Encrypted backup</button><button class="btn ghost" id="memRestore">Restore backup</button></div><input type="file" id="memFile" hidden>
     </div>
     <div class="spage" data-page="personality">
-      <div class="sec" style="margin-top:0">Instructions for every chat</div>
+      <div class="sec">Instructions for every chat</div>
     <textarea class="field" id="sysPrompt" rows="3" placeholder="Keep answers short. Use simple words."></textarea>
       <div class="hint">KC follows these in every new reply.</div>
       <div class="sec">Response length</div>
@@ -5475,6 +5493,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
         <option value="normal" selected>Normal — balanced</option>
         <option value="detailed">Detailed — thorough with examples</option>
       </select>
+      <div class="sgrp" id="memGrp"><button class="srow" type="button" data-go="memory"><i class="sic"><svg viewBox="0 0 24 24"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg></i><span>Memory</span><em id="sumMem"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
     </div>
     <div class="spage" data-page="voice">
       <div class="sec" style="margin-top:0">Read aloud voice</div>
@@ -5489,6 +5508,8 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <div class="sec">Who may answer</div>
     <div class="sgrp"><label class="srow"><span>Only KC's own AI</span><input type="checkbox" id="ownOnly"></label></div>
     <div class="hint" style="margin-bottom:12px">Your messages, your voice and pictures go to KC's server and to AI services where you added your own key, never to other free ones. KC searches the web only when you tap Search. When KC is busy, you wait.</div>
+    <div class="sgrp"><label class="srow"><span>Local-only mode</span><input type="checkbox" id="kcLocalOnly"></label></div>
+    <div class="hint" style="margin-bottom:12px">Nothing leaves this device. Online models stop working while it is on.</div>
     </div>
     <div class="spage" data-page="storage">
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -5531,7 +5552,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
   <input class="field" id="rcIn" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" style="max-width:300px;text-align:center;font-size:16px;margin-bottom:14px">
   <button class="btn" id="rcOk" style="min-width:200px"></button>
   <button class="lnk" id="rcErase">I lost the code too. Erase the app.</button><button class="lnk" id="rcBack">Back</button></div>
-<div class="sheet" id="helpSheet"><div class="card"><div class="hd"><b>What can KC do?</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="bd"><button type="button" class="kd-seeall" onclick="kcExamplesOpen()">See finished examples</button><div class="lx-bento"><button type="button" class="lx-tile" data-kcq="chat"><i><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></i><b>Chat with AI</b><span>Free models built in, or add your own key</span></button><button type="button" class="lx-tile" data-kcq="image"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></i><b>Create an image</b><span>Posters, logos, photos</span></button><button type="button" class="lx-tile" data-kcq="site"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M10 13l-2 2 2 2M14 13l2 2-2 2"/></svg></i><b>Build a website</b><span>See it live as it's made</span></button><button type="button" class="lx-tile" data-kcq="research"><i><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></i><b>Research a topic</b><span>A report with sources</span></button><button type="button" class="lx-tile" data-kcq="file"><i><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></i><b>Create files</b><span>Word, Excel, PDF and slides</span></button><button type="button" class="lx-tile" data-kcq="study"><i><svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></i><b>Learn something</b><span>Step by step, with quizzes</span></button><button type="button" class="lx-tile" data-kcq="voice"><i><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i><b>Voice</b><span>Talk and listen, hands-free</span></button><button type="button" class="lx-tile" data-kcq="form"><i><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></i><b>Fill in a form</b><span>One simple question at a time</span></button><button type="button" class="lx-tile" data-kcq="check"><i><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16h.01"/></svg></i><b>Is this a scam?</b><span>Paste a message or a link</span></button><div class="lx-tile"><i><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><b>Private by default</b><span>Your chats stay on this phone</span></div></div></div></div></div>
+<div class="sheet" id="helpSheet"><div class="card"><div class="hd"><b>What can KC do?</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="bd"><button type="button" class="kd-seeall" onclick="kcExamplesOpen()">See finished examples</button><div class="lx-bento"><button type="button" class="lx-tile" data-kcq="cv"><i><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg></i><b>CV builder</b><span>Match your CV to a job</span></button><button type="button" class="lx-tile" data-kcq="image"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></i><b>Create an image</b><span>Posters, logos, photos</span></button><button type="button" class="lx-tile" data-kcq="site"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M10 13l-2 2 2 2M14 13l2 2-2 2"/></svg></i><b>Build a website</b><span>See it live as it's made</span></button><button type="button" class="lx-tile" data-kcq="research"><i><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg></i><b>Research a topic</b><span>A report with sources</span></button><button type="button" class="lx-tile" data-kcq="file"><i><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></i><b>Create files</b><span>Word, Excel, PDF and slides</span></button><button type="button" class="lx-tile" data-kcq="study"><i><svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></i><b>Learn something</b><span>Step by step, with quizzes</span></button><button type="button" class="lx-tile" data-kcq="voice"><i><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i><b>Voice</b><span>Talk and listen, hands-free</span></button><button type="button" class="lx-tile" data-kcq="form"><i><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></i><b>Fill in a form</b><span>One simple question at a time</span></button><button type="button" class="lx-tile" data-kcq="check"><i><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16h.01"/></svg></i><b>Is this a scam?</b><span>Paste a message or a link</span></button><div class="lx-tile"><i><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><b>Private by default</b><span>Your chats stay on this phone</span></div></div></div></div></div>
 <div class="sheet" id="canvas" data-size="full"><div class="card">
   <div class="hd"><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b id="canvasTitle">Canvas</b><span style="display:flex;gap:4px"><button class="iconbtn" id="canvasCopy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span></div>
   <div class="canvas-actions"><button id="canvasUndo" hidden>Undo</button><button data-canvas-act="shorter">Make shorter</button><button data-canvas-act="longer">Expand</button><button data-canvas-act="simpler">Simplify</button><button data-canvas-act="professional">More professional</button><button data-canvas-act="fix">Fix grammar</button></div>
@@ -5605,7 +5626,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 </div></div>
 
 <div class="sheet" id="platinum"><div class="card">
-  <div class="hd"><b>How KC answers</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="hd"><b>Model and speed</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="bd">
     <p class="platinum-intro">Choose what matters most to you. KC uses only the AI models you already have.</p>
     <div class="sec" style="margin-top:0">Style</div>
@@ -5672,7 +5693,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="legacy/account.js?v=33"></script>
+<script src="legacy/account.js?v=34"></script>
 <script src="legacy/vendor/marked.min.js"></script>
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/kc-tools.js?v=16"></script>
@@ -6871,7 +6892,7 @@ async function routeChat(messages, opts, onToken, signal) {
   var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s;
   messages = dated(messages);
   const cl = candidates(opts), privateMode = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private", pinAllowed = opts.pin && configured(opts.pin.p) && (!privateMode || ((_b = PROVIDERS[opts.pin.p]) == null ? void 0 : _b.tier) === "local"), list = pinAllowed ? [opts.pin, ...cl.filter((e) => !(e.p === opts.pin.p && e.m === opts.pin.m))] : cl, trail = [], t0 = performance.now();
-  if (!list.length) throw Object.assign(new Error(((_c = S.platinum) == null ? void 0 : _c.profile) === "private" ? "Private profile needs an active local provider. Open Settings, then AI models." : opts.search ? "Web search did not answer just now. Try again in a minute." : opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." : ((_d = window.KeyChatLocalOnly) == null ? void 0 : _d.enabled) ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Centres \u2192 AI Model Centre \u2192 KC model to download it." : "No model is free to take this right now. The no-key models are shared by everyone, so they run out."), { trail, fix: ((_e = window.KeyChatLocalOnly) == null ? void 0 : _e.enabled) ? void 0 : "key" });
+  if (!list.length) throw Object.assign(new Error(((_c = S.platinum) == null ? void 0 : _c.profile) === "private" ? "Private profile needs an active local provider. Open Settings, Advanced, AI models." : opts.search ? "Web search did not answer just now. Try again in a minute." : opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." : ((_d = window.KeyChatLocalOnly) == null ? void 0 : _d.enabled) ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Settings, Advanced, AI on this phone to download it." : "No model is free to take this right now. The no-key models are shared by everyone, so they run out."), { trail, fix: ((_e = window.KeyChatLocalOnly) == null ? void 0 : _e.enabled) ? void 0 : "key" });
   const member = !!((_g = (_f = window.kcPlan) == null ? void 0 : _f.pro) == null ? void 0 : _g.call(_f)) && !((_i = (_h = window.kcPlan) == null ? void 0 : _h.inTrial) == null ? void 0 : _i.call(_h)), maxPicked = S.mode === "fixed" && ((_j = S.fixed) == null ? void 0 : _j.p) === "kcpro";
   if (opts.main && !pinAllowed && !privateMode && !((_k = window.KeyChatLocalOnly) == null ? void 0 : _k.enabled) && S.kcPro !== false && kcSession() && !opts.search && !opts.vision && (maxPicked || member && S.mode !== "fixed" && (opts.whole || S.speed === "deep" || /^(code|maths)$/.test(BRAIN_KIND || "")))) list.unshift({ p: "kcpro", m: "kc-pro", on: true });
   S.pcool || (S.pcool = {});
@@ -7463,7 +7484,7 @@ function msgHtml(m, i, last) {
   var _a2;
   if (m.role === "user") {
     const att = (m.att || []).map((a) => a.kind === "img" ? a.data ? `<img src="${picSrc(a.data)}" alt="" loading="lazy" decoding="async">` : `<span class="filepill">photo removed</span>` : `<span class="filepill">${I.file}${esc(a.name)}</span>`).join("");
-    return `<div class="msg user">${att ? `<div class="atts">${att}</div>` : ""}${m.content ? `<div class="b" dir="auto">${esc(m.content)}</div>` : ""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button><button data-fork="${i}" aria-label="Copy this chat from here" title="Branch conversation">${I.fork}</button></div></div>`;
+    return `<div class="msg user">${att ? `<div class="atts">${att}</div>` : ""}${m.content ? `<div class="b" dir="auto">${esc(m.content)}</div>` : ""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button></div></div>`;
   }
   let body;
   if (m.error) body = `<div class="err">${esc(m.error)}</div>${trailHtml(m.trail)}${m.fix === "signup" && window.kcAccount ? `<div class="fixit"><button class="btn" data-kcsignup type="button">${esc(window.kcI18n ? kcI18n.t("Create a free account") : "Create a free account")}</button></div>` : ""}${m.fix === "key" && window.kcPhone && !kcPhone.ready ? `<div class="fixit"><p>The free shared servers are busy or blocking requests right now. <b>KC's own model</b> runs on this phone with no server and no key, so it always answers: a one-time ${(kcPhone.SIZES[kcPhone.size] || {}).mb || 1426} MB download, then it works offline.</p><button class="btn" data-phoneget type="button">Use KC's own model</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.fix === "key" && ((_a2 = window.kcPhone) == null ? void 0 : _a2.ready) ? `<div class="fixit"><p>KC's own model is on this phone. Try again and it will answer if the free servers are still busy. A free key of your own stops this happening.</p><button class="btn" data-regen type="button">Try again</button> <button class="btn ghost" data-kcsetup type="button">Add a free key (1 min)</button></div>` : ""}${m.fix === "key" && !window.kcPhone ? `<div class="fixit"><p>A free key of your own fixes this for good: it is yours alone, so nobody else can use it up. KC never adds a charge on top of it &mdash; you pay the provider directly, or nothing at all on their free tier.</p><p class="fixit-h">Free, no card needed: <b>Groq</b>, <b>Google Gemini</b>, <b>Cerebras</b>.</p><button class="btn" data-settings type="button">Add a free key</button> <button class="btn ghost" data-regen type="button">Try again</button></div>` : ""}${m.trail && m.trail.length ? `<details class="trail" open><summary>What was tried</summary>${m.trail.map((t) => {
@@ -7483,8 +7504,8 @@ function msgHtml(m, i, last) {
     }).join("")}</div>${metaHtml(m)}` : `<div class="b" dir="auto">${md(m.content)}</div>${metaHtml(m)}`;
   } else body = `<div class="b" dir="auto">${md(m.content)}</div>${mailBtns(m)}${metaHtml(m)}`;
   const asChat = m.tool && m.tool !== "chat" && !m.error ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
-  const canvasBtn = m.content && m.content.length > 50 && !m.logo ? `<button data-canvas="${i}" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>` : "";
-  const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}<i class="wv" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i></button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred ? "on" : ""}">${I.star}</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : ""}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : ""}">${I.down}</button>` : ""}${m.content && !m.error ? `<button data-report="${i}" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>` : ""}${last && !m.agent ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}</div>`;
+  const canvasBtn = m.content && m.content.length > 50 && !m.logo ? `<button data-canvas="${i}" class="x" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>` : "";
+  const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}<i class="wv" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i></button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred ? "on" : "x"}">${I.star}</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : "x"}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : "x"}">${I.down}</button>` : ""}${m.content && !m.error ? `<button data-report="${i}" class="x" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>` : ""}${last && !m.agent ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}<button data-fork="${i + 1}" class="x" aria-label="Copy this chat from here">${I.fork}</button><button data-more aria-label="More"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div>`;
   return `<div class="msg ai" data-i="${i}">${m.check && window.kcCards ? kcCards.checkHtml(m.check) : ""}${body}${asChat}${m.error || m.agent && !m.content ? "" : artCards(m, i)}${m.agent && !m.content ? "" : acts}</div>`;
 }
 function mailBtns(m) {
@@ -8998,9 +9019,10 @@ function provHtml(p) {
 }
 let openGroups = /* @__PURE__ */ new Set(["nokey", "free"]);
 function renderSettings() {
-  var _a2;
+  var _a2, _b;
   $("#voiceFull").checked = !!S.voiceFull;
   $("#ownOnly").checked = !!S.ownOnly;
+  $("#kcLocalOnly").checked = !!((_a2 = window.KeyChatLocalOnly) == null ? void 0 : _a2.enabled);
   document.querySelectorAll("#perfSeg button").forEach((x) => x.classList.toggle("on", x.dataset.perf === "battery" === !!S.battery));
   const q = $("#provQ").value.toLowerCase().trim();
   $("#provList").innerHTML = GROUPS.map(([g, label]) => {
@@ -9015,7 +9037,7 @@ function renderSettings() {
   $("#relayToken").value = S.relay.token;
   fillVoices();
   $("#relayStatus").textContent = S.relay.url ? S.relay.ok ? "Relay connected." : S.relay.err || "Relay saved." : "";
-  if ((_a2 = navigator.storage) == null ? void 0 : _a2.estimate) navigator.storage.estimate().then((e) => {
+  if ((_b = navigator.storage) == null ? void 0 : _b.estimate) navigator.storage.estimate().then((e) => {
     $("#storageInfo").textContent = `Stored on this device: ${(e.usage / 1048576).toFixed(1)} MB${useIDB ? "" : " (basic storage mode)"}.`;
   });
 }
@@ -9231,6 +9253,14 @@ function popMenu(items, right) {
     d.style.left = Math.max(12, Math.min(innerWidth - w - 12, right ? r.right - w : r.left)) / z + "px";
     d.style.bottom = (innerHeight - r.top + 8) / z + "px";
   }
+  const dots = popMenu.from && popMenu.from.isConnected && popMenu.from.closest("[data-more]");
+  if (dots && innerWidth >= 760) {
+    const r = dots.getBoundingClientRect(), z = innerWidth / document.documentElement.clientWidth || 1, up = r.top > d.offsetHeight * z + 70;
+    d.style.right = "auto";
+    d.style.bottom = "auto";
+    d.style.left = Math.max(12, Math.min(innerWidth - d.offsetWidth - 12, r.left)) / z + "px";
+    d.style.top = Math.max(12, Math.min(innerHeight - d.offsetHeight * z - 12, up ? r.top - d.offsetHeight * z - 6 : r.bottom + 6)) / z + "px";
+  }
   if (!row || innerWidth < 820) {
     const r = d.getBoundingClientRect(), z = innerWidth / document.documentElement.clientWidth || 1;
     d.style.maxHeight = Math.max(160, Math.min(560, r.bottom - 8)) / z + "px";
@@ -9353,7 +9383,7 @@ $("#openSettings").onclick = () => {
   closeSide();
 };
 $("#shareKC").onclick = async () => {
-  const shareData = { title: "KC \u2014 Free AI Assistant", text: "Free AI assistant with 40+ models, 15 agents, and file creation, for chat and code on any phone.", url: "https://kc-app.pages.dev/" };
+  const shareData = { title: "KC \u2014 Free AI Assistant", text: T3("An AI assistant for any phone: it answers questions, makes documents and pictures, and builds websites. Free to start."), url: "https://kc-app.pages.dev/" };
   try {
     if (navigator.share) await navigator.share(shareData);
     else {
@@ -9433,7 +9463,6 @@ $("#routeBtn").onclick = () => {
   } });
   items.push({ label: "KC 1 Max", sub: "Thinks longer. For hard questions.", on: S.mode === "fixed" && ((_a2 = S.fixed) == null ? void 0 : _a2.p) === "kcpro", fn: own("max") });
   if ((_b = window.kcPhone) == null ? void 0 : _b.ready) items.push({ label: "KC 1 Mini", sub: "On this device, also offline", on: S.mode === "fixed" && ((_c = S.fixed) == null ? void 0 : _c.p) === "phone", fn: own("mini") });
-  items.push({ label: "About KC 1", sub: "What each one is good at", fn: () => kcModelsLoad().then((k) => k.open()).catch(() => toast("You're offline. Connect to the internet and try again.")) });
   const userModels = S.chain.filter((e) => {
     var _a3, _b2;
     return e.on && configured(e.p) && !((_a3 = PROVIDERS[e.p]) == null ? void 0 : _a3.keyless) && !((_b2 = PROVIDERS[e.p]) == null ? void 0 : _b2.phone) && !NONCHAT.test(e.m);
@@ -9854,6 +9883,12 @@ document.addEventListener("click", async (e) => {
     input.focus();
     return;
   }
+  const mo = t.closest("[data-more]");
+  if (mo) {
+    popMenu.from = mo;
+    popMenu([...mo.parentNode.querySelectorAll("button.x")].map((b) => ({ label: T3(b.getAttribute("aria-label")), fn: () => b.click() })), true);
+    return;
+  }
   const fk = t.closest("[data-fork]");
   if (fk) {
     if (busy) return;
@@ -10064,7 +10099,7 @@ addEventListener("appinstalled", () => {
   const b = $("#installNav");
   b.hidden = installed();
   b.onclick = () => {
-    closeSide();
+    $("#settings").classList.remove("show");
     installKC();
   };
 }
@@ -11860,6 +11895,8 @@ $("#voiceFull").onchange = (e) => {
   S.voiceFull = e.target.checked;
   save();
 };
+$("#kcLocalOnly").disabled = !window.KeyChatLocalOnly;
+$("#kcLocalOnly").onchange = (e) => window.KeyChatLocalOnly.set(e.target.checked);
 $("#ownOnly").onchange = (e) => {
   S.ownOnly = e.target.checked;
   kcKeep();
@@ -12370,7 +12407,10 @@ function plugs() {
 function plugItems() {
   var _a;
   const P = plugs();
-  if (!P.length) return [{ label: "Skills", sub: "None yet. Tap to import one in Settings", fn: () => openSheet("#settings") }];
+  if (!P.length) return [{ label: "Skills", sub: "None yet. Tap to import one in Settings", fn: () => {
+    $("#openSettings").click();
+    kcSettingsGo("plugins");
+  } }];
   const off = ((_a = curChat()) == null ? void 0 : _a.plugOff) || [];
   return P.map((p) => ({ label: p.name, sub: !p.on ? "Switched off in Settings" : off.includes(p.id) ? "Off for this chat, tap to turn on" : "On for this chat, tap to turn off", on: p.on && !off.includes(p.id), fn: () => {
     if (!p.on) {
@@ -12707,8 +12747,8 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 </script>
 
 <script>(function() {
-  const KC_V = "56", sh = $("#settings"), T = { home: "Settings", general: "General", background: "Background", plugins: "Skills", memory: "Memory", personality: "Personality", voice: "Voice", security: "Security and login", storage: "Storage", providers: "AI providers" };
-  const back = { background: "general" };
+  const sh = $("#settings"), T = { home: "Settings", general: "General", advanced: "Advanced", about: "About KC", background: "Background", plugins: "Skills", memory: "Memory", personality: "How KC answers", voice: "Voice", security: "Security and login", storage: "Storage", providers: "AI providers" };
+  const back = { background: "general", voice: "general", storage: "general", memory: "personality", providers: "advanced", plugins: "advanced" };
   function go(p) {
     sh.dataset.page = p;
     sh.querySelectorAll(".spage").forEach((x) => x.classList.toggle("on", x.dataset.page === p));
@@ -12717,6 +12757,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
     if (p === "home") sums();
   }
   window.kcSettingsGo = go;
+  window.kcSettingsSums = sums;
   function sums() {
     try {
       const P = typeof plugs === "function" ? plugs() : [];
@@ -12724,27 +12765,27 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       const m = (S.memory || []).length;
       $("#sumMem").textContent = m ? m + (m === 1 ? " fact" : " facts") : "Empty";
       $("#sumPers").textContent = (S.system || "").trim() ? "Custom" : "Default";
-      $("#sumLock").textContent = $("#lockState").dataset.locked ? "On" : "Off";
+      $("#sumLock").textContent = $("#lockState").dataset.locked ? "On" : "";
       const ready = Object.keys(PROVIDERS).filter(configured).length;
       $("#sumProv").textContent = ready + " ready";
       const tz = getComputedStyle(document.documentElement).getPropertyValue("--tz").trim() || "1";
       $("#sumTs").textContent = Math.round(parseFloat(tz) * 100) + "%";
       const bgb = document.querySelector("#bgList button.on span");
       $("#sumBg").textContent = bgb ? bgb.textContent : "";
-      $("#kcVer").textContent = "KC v" + KC_V;
+      $("#kcVer").textContent = "KC " + document.querySelector("[data-build]").dataset.build;
+      $("#sumDeep").textContent = (S.deep || "auto").replace(/^./, (c) => c.toUpperCase());
+      const ap = window.kcApps ? kcApps.list().length : 0;
+      $("#sumApps").textContent = ap || "";
+      const pro = !!(window.kcPlan && kcPlan.pro() && !kcPlan.inTrial());
+      $("#proGrp").hidden = pro && !!(window.kcAccount && kcAccount.user && kcAccount.user());
+      $("#upgradeRow span").textContent = T3(pro ? "You have KC Pro" : "Upgrade to Pro");
     } catch (e) {
     }
   }
   sh.querySelector(".bd").addEventListener("click", (e) => {
     const r = e.target.closest("[data-go]");
     if (!r) return;
-    const p = r.dataset.go;
-    if (p === "codex") {
-      sh.classList.remove("show");
-      if (typeof openAgent === "function") openAgent();
-      return;
-    }
-    go(p);
+    go(r.dataset.go);
   });
   $("#setBack").onclick = () => go(back[sh.dataset.page] || "home");
   const prevOpen = $("#openSettings").onclick;
@@ -13503,11 +13544,10 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
   });
 })();
 </script>
-<script src="legacy/premium-features.js?v=39"></script><script src="legacy/keychat-v28.js?v=3"></script>
-<script src="legacy/native.js?v=41"></script>
+<script src="legacy/premium-features.js?v=39"></script><script src="legacy/keychat-v28.js?v=4"></script>
+<script src="legacy/native.js?v=42"></script>
 <script src="legacy/local-ai.js?v=3"></script>
 <script src="legacy/photo-edit.js?v=2"></script>
-<script src="legacy/centres.js?v=8"></script>
 <script>try {
   if (localStorage.getItem("kc-owner") === "1") document.write('<script src="legacy/earn.js?v=4"><\/script>');
 } catch (e) {
@@ -13515,7 +13555,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 </script>
 <script src="legacy/resume.js?v=6"></script>
 <script src="legacy/plans.js?v=28"></script>
-<script src="legacy/two-sections.js?v=12"></script>
+<script src="legacy/two-sections.js?v=13"></script>
 <script src="legacy/phone-build.js?v=7"></script>
 <script src="legacy/kc-site-starter.js?v=7"></script>
 <script src="legacy/agents.js?v=8"></script>
@@ -13531,13 +13571,13 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-looks.js?v=2"></script>
 <script src="legacy/tasks.js?v=9"></script>
 <script src="legacy/live-video.js?v=3"></script>
-<script src="legacy/connected-apps.js?v=7"></script>
-<script src="legacy/kc-design.js?v=5"></script>
+<script src="legacy/connected-apps.js?v=8"></script>
+<script src="legacy/kc-design.js?v=6"></script>
 <script src="legacy/kc-light.js?v=2"></script>
-<script src="legacy/kc-glass.js?v=22"></script>
+<script src="legacy/kc-glass.js?v=23"></script>
 <script src="legacy/kc-files.js?v=4"></script>
 <script src="legacy/kc-search.js?v=10"></script>
-<script src="legacy/kc-native.js?v=6"></script>
+<script src="legacy/kc-native.js?v=7"></script>
 <script src="legacy/kc-cloud.js?v=5"></script>
 <script src="legacy/kc-puter.js?v=6"></script>
 <script src="legacy/kc-publish.js?v=3"></script>
@@ -13545,7 +13585,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-tempchat.js?v=4"></script>
 <script src="legacy/kc-micro.js?v=2"></script>
 <script src="legacy/kc-polish.js?v=3"></script>
-<script src="legacy/kc-p0.js?v=3"></script>
+<script src="legacy/kc-p0.js?v=4"></script>
 <script src="legacy/setup.js?v=2"></script>
 </body>
 </html>

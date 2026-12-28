@@ -14,18 +14,17 @@ function plan(){ const p=window.kcPlan; if(!p) return ""; try{
 function hero(){
   const home=document.querySelector('#settings .spage[data-page="home"]'); if(!home) return;
   const u=me(); let h=home.querySelector(".lx-hero");
-  if(!u||!u.email){ if(h) h.remove(); return; }
   if(!h){ h=document.createElement("button"); h.type="button"; h.className="lx-hero";
     h.innerHTML='<span class="lx-av" aria-hidden="true"></span><span class="lx-who"><b></b><small></small></span><em class="lx-badge"></em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
     h.onclick=()=>{ try{ window.kcAccount.open(); }catch(_){} };
     home.prepend(h); }
-  const name=(u.name||"").trim()||u.email.split("@")[0];
-  h.querySelector(".lx-av").textContent=(/^\+/.test(name)?"K":name[0]||"K").toUpperCase();
+  const guest=!u||!u.email, name=guest?t("Sign in"):(u.name||"").trim()||u.email.split("@")[0];
+  h.querySelector(".lx-av").textContent=(guest||/^\+/.test(name)?"K":name[0]||"K").toUpperCase();
   h.querySelector(".lx-who b").textContent=name;
-  h.querySelector(".lx-who small").textContent=u.email;
-  const p=plan(), badge=h.querySelector(".lx-badge");
+  h.querySelector(".lx-who small").textContent=guest?"":u.email;
+  const p=guest?"":plan(), badge=h.querySelector(".lx-badge");
   badge.textContent=p?t(p):""; badge.hidden=!p; badge.classList.toggle("pro",p!=="Free");
-  h.setAttribute("aria-label",t("Account")+": "+name);
+  h.setAttribute("aria-label",guest?name:t("Account")+": "+name);
 }
 
 const s=document.getElementById("settings");

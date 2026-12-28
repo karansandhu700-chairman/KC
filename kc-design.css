@@ -56,29 +56,33 @@ html:root body #thread .empty:not(.kd-home)>*{visibility:hidden;animation:kdLate
 html:root body #thread .empty.kd-home{display:block!important;padding:0 0 20px!important;margin:0!important;max-width:none!important;width:100%!important;min-height:0!important;text-align:start}
 .kd-mark{display:block;width:34px;height:34px;margin:0 0 8px -2px}
 .kd-home .kd-plate{max-width:var(--kd-col);margin:0 auto;padding:14px 20px 4px;box-sizing:content-box;color:var(--kd-text)}
-.kd-home :is(.sugg,.kd-week){max-width:var(--kd-col);margin-inline:auto!important}
+.kd-home :is(.sugg,.kd-next){max-width:var(--kd-col);margin-inline:auto!important}
 html:root body .kd-home .hello{display:block!important;padding:0!important;text-align:start!important}
 html:root body .kd-home .hello h1{margin:0!important;max-width:none;color:var(--kd-text)!important;font:800 40px/1.02 var(--kc-display)!important;letter-spacing:-.045em!important;text-align:start!important;text-wrap:balance;overflow-wrap:anywhere}
 html:root body .kd-home .kc-sub{margin:8px 0 0!important;color:var(--kd-soft)!important;font-size:16px!important;text-align:start!important}
 html:root body .kd-home .sugg{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;width:auto!important;padding:12px 12px 0!important;margin-block:0!important;box-sizing:border-box}
-.kd-week{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);min-height:48px;margin-top:8px!important;padding:8px 12px 8px 14px;box-sizing:border-box;border:0;border-radius:12px;background:transparent;color:var(--kd-text);font:inherit;font-size:14px;text-align:start;cursor:pointer}
-.kd-week b{font-variant-numeric:tabular-nums;font-size:16px}.kd-week > span:not(.kd-spark){flex:1;color:var(--kd-soft)}
-.kd-week svg{width:18px;height:18px;fill:none;stroke:var(--kd-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-html[dir=rtl] .kd-week svg{transform:scaleX(-1)}
-.kd-spark{display:flex;align-items:flex-end;gap:2px;height:22px}.kd-spark i{width:3px;border-radius:1px;background:var(--kd-bar)}.kd-spark i.z{background:var(--kd-rule)}
-@media (hover:hover){.kd-week:hover{background:var(--kd-plate)}}
+/* under the tiles: the chat this person was in last, and the other ideas for whoever wants them */
+.kd-next{box-sizing:border-box;padding:8px 12px 0}
+html:root body .kd-back{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;box-sizing:border-box;border:0;border-radius:16px;background:var(--kd-plate);color:var(--kd-text);font:inherit;text-align:start;cursor:pointer}
+.kd-back > span{flex:1;min-width:0}.kd-back small{display:block;color:var(--kd-soft);font-size:14px;line-height:1.35}
+.kd-back b{display:block;overflow:hidden;font-size:16px;font-weight:600;line-height:1.35;white-space:nowrap;text-overflow:ellipsis}
+.kd-next svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--kd-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[dir=rtl] .kd-back svg:last-child{transform:scaleX(-1)}
+html:root body .kd-ideas{display:flex;align-items:center;gap:6px;min-height:44px;margin:4px 0 0;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--kd-soft);font:inherit;font-size:14px;cursor:pointer}
+.kd-ideas svg{width:16px;height:16px}
+@media (hover:hover){html:root body :is(.kd-back,.kd-ideas):hover{background:var(--kd-hover)}}
 html:root body .kd-home .kc-langbar{margin:20px 12px 0!important;align-items:flex-start!important}
 html:root body .kd-home .kc-langbtn{min-height:44px;border-radius:999px!important}
 @media (min-width:760px){
   .kd-home .kd-plate{padding:clamp(24px,7vh,72px) 24px 12px}
   html:root body .kd-home .hello h1{font-size:56px!important}
   html:root body .kd-home .sugg{grid-template-columns:repeat(4,1fr);gap:10px!important;padding:18px 0 0!important}
-  .kd-week{width:100%;margin-top:10px!important}
+  .kd-next{padding:12px 0 0}
   html:root body #thread .empty.kd-home{position:relative}
   html:root body .kd-home .kc-langbar{position:absolute;z-index:2;top:clamp(24px,7vh,72px);right:max(24px,calc((100% - var(--kd-col))/2));margin:0!important}
   html[dir=rtl]:root body .kd-home .kc-langbar{right:auto;left:max(24px,calc((100% - var(--kd-col))/2))}
 }
-@media (min-width:760px){html:root body .kd-home .sugg,.kd-home .kd-week{margin-inline:max(20px,calc((100% - var(--kd-col))/2))!important;width:auto}}
+@media (min-width:760px){html:root body .kd-home .sugg,.kd-home .kd-next{margin-inline:max(20px,calc((100% - var(--kd-col))/2))!important;width:auto}}
 
 /* ---------- colour and pictures (kc-design.js: pic, scene) ----------
    --w the colour, --w2 the light behind the object, --wi the words on it (all at least 4.5 to 1) */
@@ -106,7 +110,9 @@ html:root body button.kd-card{cursor:pointer}
 html:root body button.kd-card:active{filter:brightness(.93)}
 html:root body .kd-card:focus-visible{outline:3px solid var(--kd-text)!important;outline-offset:2px}
 .kd-cards{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
-html:root body #helpSheet .kd-card:is(:first-child,:last-child){grid-column:1/-1}
+html:root body #helpSheet .kd-card:is(:first-child,:last-child){grid-column:1/-1;min-height:120px!important;padding:14px 46% 14px 14px!important}
+html[dir=rtl]:root body #helpSheet .kd-card:is(:first-child,:last-child){padding:14px 14px 14px 46%!important}
+#settings #voiceSel{margin-bottom:12px}html:root body #settings #memGrp{margin-top:20px!important}
 /* Only Latin, Greek and Cyrillic letters are pulled together. Arabic and Hindi letters join up, and Amharic, Thai or Khmer ones would touch; signs above and below the line need room too */
 html:root body:is(:lang(am),:lang(bn),:lang(gu),:lang(hi),:lang(hy),:lang(ja),:lang(ka),:lang(km),:lang(kn),:lang(ko),:lang(lo),:lang(ml),:lang(mr),:lang(my),:lang(ne),:lang(pa),:lang(si),:lang(ta),:lang(te),:lang(th),:lang(zh)) :is(.hello h1,.kd-ask,.kd-card > b,.kd-scene :is(h2,b,p),.pw-hero h2,.pw-plans :is(b,strong),.kc-who b,#kcActivity h2,#kcLooks h3){letter-spacing:0!important}
 html[dir=rtl]:root body :is(.hello h1,.kd-ask,.kd-card > b,.kd-scene :is(h2,b,p),.pw-hero h2,.kc-who b,#kcActivity h2,#kcLooks h3){letter-spacing:0!important}
@@ -216,22 +222,17 @@ html:root body #plans .pw-plans button b,html:root body #plans .pw-plans button 
 html:root body #agent .ahempty > .kd-ask{margin:0 0 8px;font:800 40px/1.02 var(--kc-display);letter-spacing:-.045em;color:var(--kd-text);text-wrap:balance}
 html:root body #agent .kc-starters{max-width:none;margin:16px 0 0}
 html:root body #agent .kc-starters > p{grid-column:1/-1;text-align:start}
-/* What KC can do: each part has its picture on top */
-html:root body .kc-centre{overflow:hidden}
-html:root body .kc-centre > .kd-scene{min-height:132px;margin:-14px -14px 14px;padding:0;border-radius:0}
-.kc-centre > .kd-scene > .kd-pic{height:126px;margin-bottom:-6px;align-self:flex-end}
-/* Settings and the menu: the small pictures get a colour, so a row is found by eye; in the menu it is the colour of the page it opens */
+/* Settings and the menu: quiet line pictures in the colour of the words. Colour belongs to the work (tiles, files), not to a list */
 html:root body .side .snav .navitem{gap:14px;padding:8px 12px}
-html:root body .side .snav .navitem svg{box-sizing:border-box;width:30px;height:30px;padding:6px;border-radius:8px;background:var(--w,#2b5be0);color:var(--wi,#fff)}
-#kagNav{--w:#cda650;--wi:#14110a}#projNav{--w:#ff704e;--wi:#14110a}#tasksNav{--w:#f0b942;--wi:#14110a}#appsNav{--w:#0f7444;--wi:#fff}#kdNav{--w:#ff8ba4;--wi:#14110a}#lightNav{--w:#e7e7ee;--wi:#14110a}
-html:root body #settings .sgrp .srow{padding-inline:12px}
-html:root body #settings .sgrp .srow .sic{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--w);color:var(--wi)}
-html:root body #settings .sgrp .srow .sic svg{width:18px;height:18px;color:inherit;stroke:currentColor}
-#settings .sgrp .srow:nth-child(5n+1) .sic{--w:#f0b942;--wi:#14110a}#settings .sgrp .srow:nth-child(5n+2) .sic{--w:#2b5be0;--wi:#fff}#settings .sgrp .srow:nth-child(5n+3) .sic{--w:#ff704e;--wi:#14110a}#settings .sgrp .srow:nth-child(5n+4) .sic{--w:#0f7444;--wi:#fff}#settings .sgrp .srow:nth-child(5n+5) .sic{--w:#ff8ba4;--wi:#14110a}
-html:root body #settings .lx-hero{background:radial-gradient(70% 120% at 84% 50%,#ffdc8a,#f0b942)!important;border:0!important;border-radius:20px!important;color:#14110a!important}
-html:root body #settings .lx-hero :is(b,small,svg){color:#14110a!important;stroke:#14110a}
-html:root body #settings .lx-hero :is(b,small){stroke:none}
-html:root body #settings .lx-hero :is(.lx-av,.lx-badge){background:#14110a!important;color:#ffdc8a!important;border:0!important}
+html:root body .side .snav .navitem svg{box-sizing:border-box;width:22px;height:22px;padding:0;background:none;color:var(--kd-soft)}
+html:root body #settings .sgrp .srow{padding-inline:14px}
+html:root body #settings .sgrp .srow .sic{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--kd-soft)}
+html:root body #settings .sgrp .srow .sic svg{width:22px;height:22px;color:inherit;stroke:currentColor}
+html:root body #settings .lx-hero{background:var(--kd-plate)!important;border:0!important;border-radius:20px!important;box-shadow:none!important;color:var(--kd-text)!important}
+#settings .lx-hero::before{display:none}
+html:root body #settings .lx-hero small{color:var(--kd-soft)!important}.lx-hero small:empty{display:none}
+@media (max-width:359px){#settings .lx-badge,#settings .srow[data-go="advanced"] em{display:none}}
+#settings .spage[data-page="advanced"] > .hint{margin:0 0 12px}
 .kd-stats > div:nth-child(1){--w:#ff8ba4;--wi:#14110a}.kd-stats > div:nth-child(2){--w:#ff704e;--wi:#14110a}.kd-stats > div:nth-child(3){--w:#2b5be0;--wi:#fff}
 /* a finished file in the chat: a page in the colour of its kind, not a plain button */
 html:root body .msg .btn.filedl[data-dl]{position:relative;display:flex;justify-content:flex-start;width:100%;max-width:340px;min-height:84px;padding:14px 16px 14px 86px;overflow:hidden;border:0!important;border-radius:20px!important;background:var(--w)!important;color:var(--wi)!important;font-size:16px;text-align:start;--w:#ff8ba4;--wi:#14110a}
@@ -247,7 +248,7 @@ html:root body .msg .btn.filedl[data-dl]:active::before{transform:translateY(-8p
   .kd-cards{gap:10px}
   html:root body :is(#agent .kc-starters,#kcAgents .kd-cards,#helpSheet .lx-bento){grid-template-columns:repeat(3,1fr)}
   html:root body #agent .kc-starters .kd-card:first-of-type{grid-column:span 2}
-  html:root body #helpSheet .kd-card:first-child{grid-column:auto}
+  html:root body #helpSheet .kd-card:first-child{grid-column:auto;min-height:152px!important;padding:14px 14px 100px!important}
   html:root body .kd-card{min-height:176px!important}
   html:root body .kd-card{padding-bottom:112px!important}
   .kd-card > .kd-pic{height:114px}
@@ -291,6 +292,7 @@ html:root body .msg .acts{flex-wrap:nowrap} /* ten icons share one line on a sma
 html:root body .msg .acts button{flex:0 1 40px;min-width:0;width:40px;height:40px;padding:0!important;display:grid;place-items:center;border-radius:999px!important}
 html:root body .msg .acts{gap:0;margin-inline-start:-11px}
 html:root body .msg .acts svg{width:18px;height:18px}
+html:root body .msg .acts button.x{display:none}
 html:root body .msg .acts button[data-star].on svg{fill:currentColor}
 html:root body .msg .err{border-radius:12px!important;background:var(--kd-plate)!important;border:1px solid var(--kd-rule)!important}
 html:root body .msg .fixit{border-radius:12px!important}
@@ -380,8 +382,12 @@ html[data-light]:root body .kc-sidenew{background:#fff}
 @media (hover:hover){html:root body .kc-sidenew:hover{background:var(--kd-hover)}}
 html:root body .kc-sidenew .kc-orb{width:24px;height:24px}
 html:root body .side .snav .navitem{border-radius:8px!important}
-html:root body .kc-profile{border-radius:12px;background:transparent;border:0}
-@media (hover:hover){html:root body .kc-profile:hover{background:var(--kd-hover)}}
+html:root body .kc-profile{gap:4px;padding:0;border-radius:12px;background:transparent;border:0}
+html:root body .kc-profile button{min-height:52px;border:0;border-radius:12px;background:none;color:var(--kd-text);font:inherit;cursor:pointer}
+html:root body .kc-profile .kc-me{display:flex;flex:1;align-items:center;gap:12px;min-width:0;padding:8px 10px;text-align:start}
+html:root body .kc-profile .kc-gear{display:grid;flex:none;place-items:center;width:52px}
+.kc-gear svg{width:22px;height:22px}.kc-me .kc-av svg{width:20px;height:20px;opacity:1}
+@media (hover:hover){html:root body .kc-profile button:hover{background:var(--kd-hover)}}
 html:root body .kc-profile .kc-av,html:root body .lx-av{background:var(--kd-gold)!important;color:var(--kd-ink)!important;border-radius:999px;box-shadow:none;font-weight:600!important}
 .scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-light]:root .scrim,html[data-light]:root .sheet{background:rgba(20,17,10,.42)}
@@ -467,7 +473,7 @@ html:root body :is(#kcTasks .pb,#kcProj .pb,#kcApps .pb,#kcAgent .pb,#plans .car
 :is(#kcTasks,#kcProj,#kcApps,#kcAgent) :is(.b2,.btn2).main,#kcProj .new{background:var(--kd-gold)!important;color:var(--kd-ink)!important;border-color:transparent!important}
 #kcProj .new{width:auto;min-height:44px;padding:0 18px;border:0;border-radius:999px;font-size:14px;font-weight:600;margin-bottom:16px}
 :is(#kcTasks,#kcProj,#kcApps,#kcAgent) :is(.b2,.btn2).danger{color:var(--kd-bad)!important}
-:is(#kcResourceCentre,#kcCentres) :is(.kc-gh-row button,.kc-resource-item button){min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--kd-rule);background:var(--kd-raise);color:var(--kd-text);font-size:14px;font-weight:600}
+#kcResourceCentre :is(.kc-gh-row button,.kc-resource-item button){min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--kd-rule);background:var(--kd-raise);color:var(--kd-text);font-size:14px;font-weight:600}
 #kcResourceCentre .kc-gh-row button{background:var(--kd-gold);border-color:transparent;color:var(--kd-ink)}
 :is(#kcTasks,#kcApps,#kcAgent) .note{background:none!important;color:var(--kd-soft)!important;padding:0 0 4px!important;font-size:14px!important}
 
@@ -535,7 +541,7 @@ html[data-light] #kcActivity .kd-plate canvas{filter:brightness(.62) saturate(1.
 .kd-none{margin:24px 0 16px;font-size:16px;line-height:1.5;max-width:46ch}
 .kd-go{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--kd-gold);color:var(--kd-ink);font:inherit;font-weight:600;cursor:pointer}
 .kd-fine{margin:18px 0 0;font-size:14px;line-height:1.5;color:var(--kd-soft)}
-#kcActivity :focus-visible,.kd-tile:focus-visible,.kd-week:focus-visible{outline:2px solid var(--kd-mark);outline-offset:2px}
+#kcActivity :focus-visible,.kd-tile:focus-visible,.kd-next button:focus-visible,.kc-profile button:focus-visible{outline:2px solid var(--kd-mark);outline-offset:2px}
 @media (min-width:760px){.kd-in{padding:0}#kcActivity .kd-plate{padding:16px max(24px,calc((100% - var(--kd-col))/2)) 20px}}
 @media (min-width:760px) and (max-width:840px){.kd-in{padding:0 24px}}
 @media (prefers-reduced-motion:reduce){.kd-say,.kd-live{transition:none}}

@@ -116,12 +116,12 @@ q("#routeSummary")?.after(section);
 // Opt-in memory-only credentials for the original chat/relay and coding GitHub token.
 const security=q('#settings [data-page="security"]');
 if(security){
- const wrap=mk("section","kc-v28-section"), label=mk("label"), check=mk("input");check.type="checkbox";check.id="kcSessionCredentials";
+ const wrap=mk("section"), box=mk("div","sgrp"), label=mk("label"), check=mk("input");check.type="checkbox";check.id="kcSessionCredentials";
  label.className="srow";{const n=mk("span");n.append(document.createTextNode("Don't save my keys"));label.append(n,check);}
- const detail=mk("p","","AI keys, relay tokens and GitHub tokens are kept only until you close KC, and you type them again next time. Keys saved in connected apps stay as they are.");
+ const detail=mk("div","hint","AI keys, relay tokens and GitHub tokens are kept only until you close KC, and you type them again next time. Keys saved in connected apps stay as they are.");
  check.onchange=async()=>{if(check.checked&&!confirm("Stop saving your AI keys, relay tokens and GitHub tokens? You will type them again each time you open KC.")){check.checked=false;return}S.sessionCredentials=check.checked;await flush();};
  const refresh=()=>{check.checked=!!S.sessionCredentials};new MutationObserver(refresh).observe(q("#settings"),{attributes:true,attributeFilter:["data-page","class"]});
- wrap.append(label,detail);security.append(wrap);
+ box.append(label);wrap.append(box,detail);security.append(wrap);
 }
 // Keep workspace themes aligned with the selected main background without reading chat data.
 const theme=()=>{try{localStorage.setItem("kc-native-workspace-theme",document.documentElement.hasAttribute("data-light")?"light":"dark")}catch(_){}};

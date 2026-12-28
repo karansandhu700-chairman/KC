@@ -42,22 +42,21 @@
     else window.open(doc === "terms" ? "terms.html" : "privacy.html", "_blank", "noopener");
   }
   function settingsRows() {
-    const home = $('#settings .spage[data-page="home"]');
-    if (!home || $("#kcLegalGrp", home)) return;
-    const row = (id, icon, c, label) => `<button class="srow" id="${id}"><i class="sic" style="--c:${c}">${icon}</i><span>${tr(label)}</span><em></em>${ICON.chev}</button>`;
-    const g = document.createElement("div");
-    g.className = "sgrp";
-    g.id = "kcLegalGrp";
-    g.innerHTML = (N ? row("kcPushRow", ICON.bell, "#ff9f0a", "Notifications") + row("kcAiRow", ICON.shield, "#0a84ff", "AI permission") : "") + row("kcPrivRow", ICON.shield, "#30d158", "Privacy Policy") + row("kcTermsRow", ICON.doc, "var(--text)", "Terms of Service") + row("kcThanksRow", ICON.doc, "#f0a03c", "Licences and thanks");
-    const foot = $("#kcVer", home);
-    foot ? home.insertBefore(g, foot) : home.appendChild(g);
+    const g = $("#kcLegalGrp");
+    if (!g || g.firstChild) return;
+    const row = (id, icon, label) => `<button class="srow" type="button" id="${id}"><i class="sic">${icon}</i><span>${tr(label)}</span><em></em>${ICON.chev}</button>`;
+    g.innerHTML = row("kcPrivRow", ICON.shield, "Privacy Policy") + row("kcTermsRow", ICON.doc, "Terms of Service") + row("kcThanksRow", ICON.doc, "Licences and thanks");
+    if (N) {
+      $('#settings .spage[data-page="general"] .sgrp').insertAdjacentHTML("beforeend", row("kcPushRow", ICON.bell, "Notifications"));
+      $('#settings .spage[data-page="security"]').insertAdjacentHTML("beforeend", `<div class="sgrp">${row("kcAiRow", ICON.shield, "AI permission")}</div>`);
+    }
     $("#kcPrivRow", g).onclick = () => legal("privacy");
     $("#kcTermsRow", g).onclick = () => legal("terms");
     $("#kcThanksRow", g).onclick = () => {
       if (N) location.href = "credits.html";
       else window.open("credits.html", "_blank", "noopener");
     };
-    const ar = $("#kcAiRow", g);
+    const ar = $("#kcAiRow");
     if (ar) {
       const show = () => {
         $("em", ar).textContent = tr(given() ? "On" : "Off");
@@ -74,7 +73,7 @@
         say(tr("KC will ask you again before your next message goes to an AI company."));
       };
     }
-    const pr = $("#kcPushRow", g);
+    const pr = $("#kcPushRow");
     if (pr) {
       const em = $("em", pr);
       try {

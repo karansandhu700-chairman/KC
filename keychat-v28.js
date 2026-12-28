@@ -42,7 +42,7 @@
   const prompt=q("#sysPrompt");
   if(prompt){
     const section=make("section","kc-v28-section"), choices=make("div","kc-v28-presets"), status=make("p",null,"Choose a style to add it to your existing instructions.");
-    section.append(make("h3",null,"Response style"),choices,status);prompt.before(section);
+    section.append(make("h3",null,"Response style"),choices,status);(prompt.previousElementSibling||prompt).before(section);
     const styles=[
       ["Default",""],["Concise","Be concise and prioritize the answer."],
       ["Professional","Use a clear, professional tone."],

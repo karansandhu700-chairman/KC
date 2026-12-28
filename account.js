@@ -623,8 +623,6 @@ function navBtn(id,label,icon,fn){
 /* Signed in, and the server said this is the owner. The server asks again at everything the owner does. */
 function boss(){ return !!(A&&A.owner&&A.session); }
 function nav(){
-  const acc=navBtn("accountNav",tr("Account"),'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',openAccount);
-  acc.hidden=false; acc.lastChild.textContent=A?tr("Account"):tr("Sign in");
   /* The owner's line in the menu exists only while the owner is signed in. For everyone else it isn't there at all, not just hidden. */
   if(boss()) navBtn("ownerNav","Owner panel",'<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/>',()=>openOwner()).setAttribute("data-noi18n","");
   else{ const own=q("#ownerNav"), p=q("#kcPanel"); if(own) own.remove(); if(p) p.remove(); }

@@ -1,5 +1,5 @@
 /* KC's design layer: the brass plate and the finished paper file, from the sign-in screen, carried through the app.
-   Home (plate, tiles, your week), the thinking line, and the Activity screen. The look itself is in kc-design.css.
+   Home (plate, three tiles, the last chat), the thinking line, and the Activity screen. The look itself is in kc-design.css.
    Credits, both MIT: chart bar styles after Evil Charts (c) 2026 Gurbinder; the orb is vendor/thinking-orbs. */
 (function(){
 "use strict";
@@ -34,16 +34,13 @@ const ART={
 const pic=(n,art)=>`<i class="kd-pic" aria-hidden="true"${art?` data-art="${art}"`:""}><img src="art/${n}.webp?v=1" alt="" loading="lazy" decoding="async" draggable="false"></i>`;
 const scene=(n,w,words)=>`<div class="kd-scene kd-w-${w}">${words?`<p>${E(words)}</p>`:""}${pic(n)}</div>`;
 document.addEventListener("error",e=>{ const p=e.target.tagName==="IMG"&&e.target.closest(".kd-pic"); if(!p) return; p.classList.add("none"); p.innerHTML=ART[p.dataset.art]||""; },true);
-/* the two "what can KC do" pages are written elsewhere; their cards get the same colours and pictures here */
-const HELP=[["sun","postcards"],["coral","image"],["green","site"],["blue","research"],["pink","file"],["sun","study"],["coral","boombox"],["blue","clipboard"],["pink","payphone"],["green","chest"]];
-const CENTRE={model:["blue","laptop"],agents:["sun","megaphone"],files:["pink","file"],code:["green","site"],research:["blue","research"],tasks:["coral","clock"],skills:["sun","chess"],keys:["green","chest"]};
+/* the "What can KC do?" page is written elsewhere; its cards get the same colours and pictures here */
+const HELP=[["sun","clipboard"],["coral","image"],["green","site"],["blue","research"],["pink","file"],["sun","study"],["coral","boombox"],["blue","postcards"],["pink","payphone"],["green","chest"]];
 /* pages with a first line of explanation: that line moves onto the picture. The others get the picture alone. */
 const TOPS={"#fileLibrary .bd":["pink","cabinet"],"#kcResourceCentre .bd":["sun","chess"]};
-for(const [k,w,n] of [["general","blue","compass"],["background","coral","image"],["plugins","sun","chess"],["memory","pink","postcards"],["personality","blue","camcorder"],["voice","coral","boombox"],["security","green","chest"],["storage","pink","cabinet"],["providers","green","laptop"]]) TOPS['#settings .spage[data-page="'+k+'"]']=[w,n];
 function dress(){
   for(const s in TOPS){ const p=$(s), f=p&&p.firstElementChild; if(!f||f.classList.contains("kd-scene")) continue; f.insertAdjacentHTML("beforebegin",scene(TOPS[s][1],TOPS[s][0])); if(f.classList.contains("hint")){ f.removeAttribute("style"); p.firstElementChild.prepend(f); } }
   document.querySelectorAll("#helpSheet .lx-tile").forEach((t,i)=>{ const h=HELP[i], c=$("i",t); if(!h||!c) return; t.className="kd-card kd-w-"+h[0]; c.remove(); t.insertAdjacentHTML("beforeend",pic(h[1])); });
-  document.querySelectorAll("#kcCentres .kc-centre[data-centre]").forEach(t=>{ const h=CENTRE[t.dataset.centre]; if(h&&!$(".kd-scene",t)) t.insertAdjacentHTML("afterbegin",scene(h[1],h[0])); });
   titles(document);
 }
 document.addEventListener("DOMContentLoaded",dress);
@@ -52,8 +49,13 @@ function home(e,hi){
   const h=$(".hello",e), sg=$(".sugg",e); if(!h||!sg) return; e.classList.add("kd-home");
   const plate=document.createElement("section"); plate.className="kd-plate"; plate.innerHTML='<img class="kd-mark" src="kc-mark-192.png" alt="" draggable="false">';
   e.insertBefore(plate,h); plate.appendChild(h); h.innerHTML=`<h1>${E(hi)}</h1><p class="kc-sub">${E(tr("What are we making today?"))}</p>`;
-  sg.innerHTML=TILES.map(([k,t,s,w,art])=>`<button type="button" class="kd-tile kd-card kd-w-${w}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(art||k,k)}</button>`).join(""); titles(sg);
-  const d=days(14), w=week(); if(w) sg.insertAdjacentHTML("afterend",`<button type="button" class="kd-week" data-kdopen><span class="kd-spark" aria-hidden="true">${d.map(x=>`<i style="height:${Math.max(8,Math.round(100*x.n/Math.max(1,...d.map(y=>y.n))))}%"${x.n?"":" class=\"z\""}></i>`).join("")}</span><b>${num(w)}</b><span>${E(tr("Questions this week"))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`);
+  /* three things to make; the other ideas come when they are asked for */
+  const tile=([k,t,s,w,art])=>`<button type="button" class="kd-tile kd-card kd-w-${w}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(art||k,k)}</button>`;
+  sg.innerHTML=TILES.slice(0,3).map(tile).join(""); titles(sg);
+  const c=last(); sg.insertAdjacentHTML("afterend",`<div class="kd-next">${c?`<button type="button" class="kd-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4v4.500H8M12 7.500V12l3 2"/></svg><span><small>${E(tr("Pick up where you left off"))}</small><b dir="auto" data-noi18n>${E(c.title)}</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`:""}<button type="button" class="kd-ideas">${E(tr("More ideas"))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>`);
+  const next=sg.nextElementSibling, go=$(".kd-back",next), more=$(".kd-ideas",next);
+  if(go) go.onclick=()=>{ try{ window.__keychat.S.cur=c.id; save(); renderAll(); }catch(_){} };
+  more.onclick=()=>{ sg.insertAdjacentHTML("beforeend",TILES.slice(3).map(tile).join("")); titles(sg); more.remove(); sg.children[3].focus({preventScroll:true}); };
   examples(e);
 }
 /* finished examples under the tiles: fetched when the screen is quiet, below what is seen first */
@@ -85,6 +87,8 @@ const each=f=>chats().forEach(c=>(c.msgs||[]).forEach((m,i)=>f(m,m.t||c.updated|
 const dayOf=t=>{ const d=new Date(t); d.setHours(0,0,0,0); return d.getTime(); };
 function days(n){ const out=[], by={}; each((m,t)=>{ if(m.role==="user"&&!m.tool) { const k=dayOf(t); by[k]=(by[k]||0)+1; } });
   for(let i=n-1;i>=0;i--){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-i); out.push({t:d.getTime(),n:by[d.getTime()]||0}); } return out; }
+/* the chat a person was in last: never a hidden, archived or empty one */
+const last=()=>chats().filter(c=>!c.archived&&c.title&&(c.msgs||[]).length>1).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
 const week=()=>days(7).reduce((s,d)=>s+d.n,0);
 function facts(){
   const f={files:[],images:0,who:{},ms:[]};
@@ -154,11 +158,6 @@ function open(){
 }
 function close(){ if(!el||el.hidden) return; el.hidden=true; $(".kd-body",el).innerHTML=""; if(back&&back.isConnected&&back.offsetParent) try{ back.focus({preventScroll:true}); }catch(_){} }
 document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-kdopen]")) open(); });
-function nav(n){
-  if($("#kdNav")) return; const at=$("#installNav")||$("#archiveView"); if(!at||!at.parentNode){ if((n||0)<20) setTimeout(()=>nav((n||0)+1),400); return; }
-  const b=document.createElement("button"); b.className="navitem"; b.id="kdNav"; b.type="button"; b.style.setProperty("display","flex","important");
-  b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg>`+E(tr("Activity")); b.onclick=open; at.parentNode.insertBefore(b,at);
-}
-nav(); dress();
+dress();
 window.kcDesign={pic,scene,home,thinking,say,open,close,titles,wake:wakeOrbs};
 })();

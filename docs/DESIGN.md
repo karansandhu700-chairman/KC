@@ -15,6 +15,24 @@ One idea: **graphite rooms, five bright colours, real pictures.** Every kind of 
 | `--kd-mark` | `#e3c987` | `#80601a` | small gold icons and links, readable on their ground |
 | `--kd-bar` | `#cda650` | `#a47a22` | chart bars |
 
+## Few choices
+
+A person who opens KC for the first time does not know what they want from a list. Every extra line makes the next choice slower, so a new line needs a reason and an old line has to go.
+
+| Place | What it holds | Limit |
+|---|---|---|
+| Menu | the places where work happens: New chat, KC agent, Projects, Scheduled, the chats. At the bottom the person's name (opens the account) and the gear (opens Settings). Owner panel only while the owner is signed in. | 3 lines |
+| Settings, first page | three groups: how KC looks and behaves; safety, apps and Advanced; help, sharing and About. "Upgrade to Pro" stands above them for people without Pro. | 11 lines, one phone screen |
+| Settings, Advanced | models, keys, skills, Studio: KC works well without them, and the page says so | none |
+| Start screen | three starters, the last chat to go on with, and "More ideas" for the other four | 3 pictures |
+| Under an answer | Copy, Read aloud, Share, Try again, More | 5 icons |
+
+- One way to each thing. The same screen is never listed in the menu and in Settings.
+- Colour marks the work (starters, documents, projects). Menus and Settings use plain line icons in the text colour.
+- A value beside a line says something useful ("2 connected"). Never "Off" beside something about safety.
+- People come back because their work is here: the last chat, their projects, what KC remembers. Never streaks, badges, countdowns, "only today", or a message that makes them feel guilty.
+- `.github/keychat-check.cjs` counts the lines in the menu and on the first page of Settings and fails when there are more.
+
 ## Colours and pictures
 
 | Class | Colour | Words on it | What it stands for |

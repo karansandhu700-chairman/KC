@@ -241,7 +241,7 @@
   (_a = q("#routeSummary")) == null ? void 0 : _a.after(section);
   const security = q('#settings [data-page="security"]');
   if (security) {
-    const wrap = mk("section", "kc-v28-section"), label = mk("label"), check = mk("input");
+    const wrap = mk("section"), box = mk("div", "sgrp"), label = mk("label"), check = mk("input");
     check.type = "checkbox";
     check.id = "kcSessionCredentials";
     label.className = "srow";
@@ -250,7 +250,7 @@
       n.append(document.createTextNode("Don't save my keys"));
       label.append(n, check);
     }
-    const detail = mk("p", "", "AI keys, relay tokens and GitHub tokens are kept only until you close KC, and you type them again next time. Keys saved in connected apps stay as they are.");
+    const detail = mk("div", "hint", "AI keys, relay tokens and GitHub tokens are kept only until you close KC, and you type them again next time. Keys saved in connected apps stay as they are.");
     check.onchange = async () => {
       if (check.checked && !confirm("Stop saving your AI keys, relay tokens and GitHub tokens? You will type them again each time you open KC.")) {
         check.checked = false;
@@ -263,7 +263,8 @@
       check.checked = !!S.sessionCredentials;
     };
     new MutationObserver(refresh).observe(q("#settings"), { attributes: true, attributeFilter: ["data-page", "class"] });
-    wrap.append(label, detail);
+    box.append(label);
+    wrap.append(box, detail);
     security.append(wrap);
   }
   const theme = () => {

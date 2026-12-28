@@ -40,6 +40,10 @@
       kcLooks.open();
       return;
     }
+    if (k === "cv" && window.kcResume) {
+      kcResume.open();
+      return;
+    }
     if (k === "voice") {
       const b = document.getElementById("voiceBtn");
       if (b) b.click();
@@ -102,6 +106,7 @@
       if (!acts || acts.querySelector("[data-kcinfo]")) return;
       const b = document.createElement("button");
       b.type = "button";
+      b.className = "x";
       b.dataset.kcinfo = "1";
       b.setAttribute("aria-label", tr("Answer details"));
       b.setAttribute("aria-pressed", "false");
@@ -142,17 +147,18 @@
     const foot = document.querySelector("#side .sfoot"), old = foot && foot.querySelector(".kc-profile"), a = account(), who = JSON.stringify([a.name, a.email]);
     if (old && old.dataset.who !== who) old.remove();
     if (foot && !foot.querySelector(".kc-profile")) {
-      const n = firstName() || tr("Your account"), ini = (n[0] || "K").toUpperCase();
-      const b = document.createElement("button");
-      b.type = "button";
+      const n = a.email ? firstName() || a.email : tr("Sign in"), b = document.createElement("div");
       b.className = "kc-profile";
       b.dataset.who = who;
-      b.innerHTML = `<i class="kc-av" style="font-style:normal">${E(ini)}</i><span><b>${E(n)}</b><small>${E(a.email || tr("Settings and AI providers"))}</small></span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`;
-      b.title = tr("Settings and AI providers");
-      b.addEventListener("click", () => {
-        const s = document.getElementById("openSettings") || document.getElementById("quickSettings");
-        if (s) s.click();
+      b.innerHTML = `<button type="button" class="kc-me"><i class="kc-av" style="font-style:normal">${a.email ? E((n[0] || "K").toUpperCase()) : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg>'}</i><span><b>${E(n)}</b>${a.email && a.email !== n ? `<small>${E(a.email)}</small>` : ""}</span></button><button type="button" class="kc-gear" aria-label="${E(tr("Settings"))}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>`;
+      b.firstChild.addEventListener("click", () => {
+        try {
+          closeSide();
+        } catch (_) {
+        }
+        if (window.kcAccount) kcAccount.open();
       });
+      b.lastChild.addEventListener("click", () => document.getElementById("openSettings").click());
       foot.appendChild(b);
     }
   }

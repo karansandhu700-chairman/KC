@@ -104,33 +104,6 @@ html[data-bg="platinum"] #lock .pad button{background:#fff;color:#16171a;border:
  #kcResourceCentre .seg{overflow-x:auto}
  #kcResourceCentre .kc-resource-tab{flex:0 0 auto}
 }
-/* Centres hub */
-#kcCentres{z-index:126;padding:12px}
-#kcCentres .kc-centres-card{width:min(100%,820px);height:min(88dvh,900px);max-height:92dvh;border-radius:20px}
-#kcCentres .bd{display:flex;flex-direction:column;gap:10px}
-#kcCentres .bd>.hint{margin:0}
-.kc-centres-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.kc-centre{min-width:0;border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--panel);display:flex;flex-direction:column}
-.kc-centre>b{font-size:16px;line-height:1.35;font-weight:600}
-.kc-centre-what{font-size:14px;line-height:1.45;margin:4px 0 0;overflow-wrap:anywhere}
-.kc-centre-note{font-size:14px;line-height:1.45;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
-.kc-centre-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:10px}
-.kc-centre-go{min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:600;background:var(--raise2);color:var(--text)}
-@media(prefers-color-scheme:dark){
-}
-@media(max-width:640px){
- #kcCentres{padding:0;align-items:flex-end}
- #kcCentres .kc-centres-card{width:100%;height:calc(100dvh - var(--safeT));max-height:100dvh;border-radius:20px 20px 0 0}
- .kc-centres-list{grid-template-columns:1fr}
-}
-
-/* Local-only switch inside the Centres hub */
-.kc-localonly{border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--panel)}
-.kc-localonly-row{display:flex;gap:16px;align-items:center;justify-content:space-between;cursor:pointer}
-.kc-localonly-row b{display:block;font-size:16px}
-.kc-localonly-row small{display:block;font-size:14px;line-height:1.45;color:var(--muted);margin-top:3px}
-.kc-localonly-state{margin:8px 0 0;font-size:14px}.kc-localonly-state:empty{display:none}
-
 /* Local AI readout */
 #kcLocalAI{z-index:127;padding:12px}
 #kcLocalAI .kc-localai-card{width:min(100%,760px);height:min(88dvh,900px);max-height:92dvh;border-radius:20px}
@@ -151,7 +124,6 @@ html[data-bg="platinum"] #lock .pad button{background:#fff;color:#16171a;border:
 .kc-localai-warn .kc-localai-tag{color:#9a6b00}
 .kc-localai-fail .kc-localai-tag{color:#b3261e}
 .kc-localai-row p{font-size:14px;line-height:1.45;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
-.kc-centre-go2{background:transparent}
 @media(prefers-color-scheme:dark){
  .kc-localai-pass .kc-localai-tag{color:#4ade80}
  .kc-localai-warn .kc-localai-tag{color:#e0b155}

@@ -25,10 +25,6 @@
     if (!home) return;
     const u = me();
     let h = home.querySelector(".lx-hero");
-    if (!u || !u.email) {
-      if (h) h.remove();
-      return;
-    }
     if (!h) {
       h = document.createElement("button");
       h.type = "button";
@@ -42,15 +38,15 @@
       };
       home.prepend(h);
     }
-    const name = (u.name || "").trim() || u.email.split("@")[0];
-    h.querySelector(".lx-av").textContent = (/^\+/.test(name) ? "K" : name[0] || "K").toUpperCase();
+    const guest = !u || !u.email, name = guest ? t("Sign in") : (u.name || "").trim() || u.email.split("@")[0];
+    h.querySelector(".lx-av").textContent = (guest || /^\+/.test(name) ? "K" : name[0] || "K").toUpperCase();
     h.querySelector(".lx-who b").textContent = name;
-    h.querySelector(".lx-who small").textContent = u.email;
-    const p = plan(), badge = h.querySelector(".lx-badge");
+    h.querySelector(".lx-who small").textContent = guest ? "" : u.email;
+    const p = guest ? "" : plan(), badge = h.querySelector(".lx-badge");
     badge.textContent = p ? t(p) : "";
     badge.hidden = !p;
     badge.classList.toggle("pro", p !== "Free");
-    h.setAttribute("aria-label", t("Account") + ": " + name);
+    h.setAttribute("aria-label", guest ? name : t("Account") + ": " + name);
   }
   const s = document.getElementById("settings");
   if (s) new MutationObserver(() => {

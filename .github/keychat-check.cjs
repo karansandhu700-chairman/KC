@@ -59,7 +59,9 @@ const assert = require("node:assert/strict");
   if(viewport.width<820) await page.locator("#menu").click();
   // Two sections only: the header shows Chat and Code, and every other screen opens from Settings.
   assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll(".seg2 button")].filter(b=>b.offsetParent).map(b=>b.textContent.trim())),["Chat","Code"],"header must show only Chat and Code");
-  assert.ok(await page.locator("#kcMore [data-more]").count()>=7,"Settings must list the moved screens");
+  // Few choices: the menu holds three places, the first page of Settings at most eleven lines. A new line needs an old one to go.
+  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll(".snav .navitem")].filter(b=>getComputedStyle(b).display!=="none").map(b=>b.id)),["kagNav","projNav","tasksNav"],"the menu must hold only KC agent, Projects and Scheduled");
+  assert.ok(await page.locator('#settings [data-page=home] .srow').count()<=11,"the first page of Settings has too many lines");
   assert.equal(await page.locator("#kcSkillsNav").count(),1);
   await page.evaluate(()=>document.getElementById("kcSkillsNav").click()); // opened from Settings now
   await page.waitForFunction(()=>document.querySelectorAll("#kcResourceCentre .kc-resource-item").length>=20,{timeout:10000});
@@ -275,8 +277,6 @@ const assert = require("node:assert/strict");
     assert.ok(ph.has,"KC model module did not load");
     assert.ok(!ph.ready,"KC model claims to be downloaded on a fresh phone");
     assert.ok(/Not downloaded/.test(ph.text),"KC model section does not say it is not downloaded");
-    // The screen must open and must not claim a model exists.
-    await page.evaluate(()=>document.getElementById("kcCentresNav")?.click()).catch(()=>{});
   }
 
   // Principle: native skills. An installed skill must actually reach the model,
@@ -335,62 +335,34 @@ const assert = require("node:assert/strict");
     }
   }
 
-  // "What KC can do": every tile must open something that works today. A tile that
-  // only renders proves nothing (PR #9 lesson).
-  // Reload first: the previous block leaves the sidebar scrim over #menu. A fresh
-  // load shows the welcome overlay again, which swallows clicks until dismissed.
-  await page.goto("http://127.0.0.1:8765/",{waitUntil:"domcontentloaded"});
-  await page.waitForFunction(()=>window.__keychat?.ready&&document.querySelector("[data-open-kc=artifacts]"),{timeout:20000});
-  if(await page.locator("#welcome.show").count()) await page.locator("#wGo").click();
-  if(viewport.width<820) await page.locator("#menu").click();
-  assert.equal(await page.locator("#kcCentresNav").count(),1);
-  await page.evaluate(()=>document.getElementById("kcCentresNav").click()); // opened from Settings now
-  assert.ok(await page.getByRole("heading",{name:"What KC can do",exact:true}).isVisible());
-  const tiles = page.locator("#kcCentres .kc-centre");
-  assert.equal(await tiles.count(),8,"expected eight tiles");
-  const states = await page.evaluate(()=>[...document.querySelectorAll("#kcCentres .kc-centre")].map(el=>({
-    n: el.getAttribute("data-centre"),
-    what: el.querySelector(".kc-centre-what").textContent.trim().length,
-    note: el.querySelector(".kc-centre-note").textContent.trim().length,
-    opens: !!el.querySelector("[data-centre-open]")
-  })));
-  for(const st of states){
-    assert.ok(st.what>20,"empty description on "+st.n);
-    assert.ok(st.note>20,"empty explanation on "+st.n);
-    assert.ok(st.opens,"tile "+st.n+" opens nothing"); // nothing is listed that a person cannot use
-  }
-  // No placeholder language anywhere in the hub.
-  const hubText = await page.locator("#kcCentres").innerText();
-  assert.ok(!/coming soon|TBD|placeholder|lorem|not built|partly built/i.test(hubText),"placeholder text in Centres hub");
-
-  // Tap each openable tile and assert a real surface appears. Reload between
-  // tiles: an open sheet leaves a scrim that swallows the next click.
-  const opens = states.filter(x=>x.opens).map(x=>x.n);
-  for(const n of opens){
-    await page.goto("http://127.0.0.1:8765/",{waitUntil:"domcontentloaded"});
+  // "What can KC do?" (Settings, What KC can do): every card must do something that works today.
+  const fresh=async()=>{
+    // The new service worker may reload the page at this very moment, which ends the first try.
+    const go=()=>page.goto("http://127.0.0.1:8765/",{waitUntil:"domcontentloaded"}); await go().catch(async()=>{await page.waitForTimeout(500);await go()});
     await page.waitForFunction(()=>window.__keychat?.ready&&document.querySelector("[data-open-kc=artifacts]"),{timeout:20000});
     if(await page.locator("#welcome.show").count()) await page.locator("#wGo").click();
-    if(viewport.width<820) await page.locator("#menu").click();
-    await page.evaluate(()=>document.getElementById("kcCentresNav").click()); // opened from Settings now
-    await page.locator('#kcCentres [data-centre-open="'+n+'"]').click();
-    // The action is done when the hub closes. Some surfaces mount a moment after
-    // load, so wait for completion rather than guessing a delay.
-    await page.waitForFunction(
-      ()=>!document.querySelector("#kcCentres")?.classList.contains("show"),
-      {timeout:8000}
-    ).catch(()=>{});
-    const opened = await page.evaluate(()=>{
-      const hub=document.querySelector("#kcCentres");
-      const hubOpen = !!hub && hub.classList.contains("show");
-      const anyOpen = ["#settings","#kcResourceCentre","#kcCreateHub","#kcLocalAI","#plans","#kcAgents","#kcTasks"].some(sel=>{
-        const el=document.querySelector(sel);
-        return !!el && (el.classList.contains("show")||getComputedStyle(el).display!=="none");
-      }) || document.querySelector("#input")?.value==="/research ";
-      return {hubOpen, anyOpen, url: location.pathname};
-    });
-    assert.equal(opened.hubOpen,false,"Centre "+n+" left the hub open");
-    assert.ok(opened.anyOpen || /studio/.test(opened.url),"Centre "+n+" opened nothing");
+    await page.evaluate(()=>document.querySelector("#openSettings").click());
+  };
+  await fresh(); await page.locator('#settings [data-open="help"]').click(); await page.waitForSelector("#helpSheet.show");
+  const cards=await page.locator("#helpSheet.show [data-kcq]").evaluateAll(l=>l.map(b=>b.dataset.kcq));
+  assert.ok(cards.length>=8&&cards.includes("cv"),"What can KC do? lost a card: "+cards);
+  for(const n of cards){
+    await fresh(); await page.locator('#settings [data-open="help"]').click(); await page.waitForSelector("#helpSheet.show"); await page.evaluate(()=>{window.__mic=0;document.getElementById("voiceBtn").addEventListener("click",()=>window.__mic++)}); await page.locator('#helpSheet [data-kcq="'+n+'"]').click(); await page.waitForTimeout(500);
+    const r=await page.evaluate(()=>({mic:window.__mic,still:document.querySelector("#helpSheet").classList.contains("show"),typed:document.querySelector("#input").value,open:[...document.querySelectorAll('.sheet.show,[role="dialog"]')].filter(e=>e.offsetWidth&&e.id!=="helpSheet").map(e=>e.id)}));
+    assert.equal(r.still,false,"card "+n+" left its page open"); assert.ok(r.typed||r.open.length||(n==="voice"&&r.mic===1),"card "+n+" did nothing");
   }
+  // Every line of Settings that opens another screen opens it.
+  const lines={apps:"kcApps",activity:"kcActivity",speed:"platinum",models:"routing",phone:"kcLocalAI",kc1:"kcModels",library:"kcResourceCentre"}, page_={activity:"general",speed:"advanced",models:"advanced",phone:"advanced",kc1:"about",library:"plugins"};
+  for(const [n,id] of Object.entries(lines)){
+    await fresh(); if(page_[n]) await page.evaluate(g=>kcSettingsGo(g),page_[n]);
+    await page.locator('#settings [data-open="'+n+'"]').click();
+    await page.waitForFunction(id=>{const e=document.getElementById(id);return !!e&&!e.hidden&&(e.classList.contains("show")||e.offsetWidth>0)},id,{timeout:8000}).catch(()=>assert.fail("Settings line "+n+" did not open #"+id));
+  }
+  // Studio is a Pro feature on the Plans page: there must be a way in.
+  await fresh(); await page.evaluate(()=>{kcPlan.need=()=>true;kcSettingsGo("advanced")}); await page.locator('#settings [data-open="studio"]').click(); await page.waitForURL(/kc29-studio/,{timeout:8000});
+  // The local-only switch really switches the guard on and off.
+  await fresh(); await page.evaluate(()=>kcSettingsGo("security")); await page.locator("#kcLocalOnly").click(); assert.equal(await page.evaluate(()=>KeyChatLocalOnly.enabled),true,"local-only did not switch on");
+  await fresh(); await page.evaluate(()=>kcSettingsGo("security")); assert.equal(await page.locator("#kcLocalOnly").isChecked(),true,"local-only is on but the switch says off"); await page.locator("#kcLocalOnly").click(); assert.equal(await page.evaluate(()=>KeyChatLocalOnly.enabled),false,"local-only did not switch off");
   await page.goto("http://127.0.0.1:8765/",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.__keychat?.ready&&document.querySelector("[data-open-kc=artifacts]"),{timeout:20000});
   if(await page.locator("#welcome.show").count()) await page.locator("#wGo").click();

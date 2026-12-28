@@ -12,7 +12,9 @@ Three faults in the code, found while reading the languages and mended: KC told 
 
 **Version 190, what is new:** the button "Add uncensored models" is gone (owner, 28 December 2026), with its four models in saved settings and old backups, and three entries in the link and skill lists. On the server: while customers pay every month through one Stripe account, a key of another Stripe account is refused, because KC would lose sight of their payments (`guard-test.mjs`).
 
-**For version 191:** the check of the older machine texts (workflow "translate", what = live); 16 texts on the Models screen that are still English in every language; words on built websites that fall back to English in languages with Latin letters.
+**Version 191, on the work branch, not live:** the owner (28 December 2026): "It's too many options, anyone can confuse." The menu goes from nine lines to three (KC agent, Projects, Scheduled; the owner also sees the owner panel), the first page of Settings from 24 lines to at most 11 on one phone screen, the start screen from seven pictures to three with the last chat and "More ideas", the icons under an answer from seven to five with the rest behind More. Models, keys, skills and Studio are under Advanced. Nothing was taken away: `centres.js` (a second "What KC can do" page) is gone, its privacy switch "Local-only mode" is now in Settings, Security and login. The rules and the limits are in `docs/DESIGN.md`, "Few choices"; `keychat-check.cjs` counts the lines. App only, the server does not change. **To go back from 191:** app `65df8cc`.
+
+**Still open, less urgent:** the texts of the Skills page (under Advanced) are English in every language; the check of the older machine texts (workflow "translate", what = live); words on built websites that fall back to English in languages with Latin letters.
 
 **On hold, by the owner (28 December 2026):** everything about getting paid. No new payment company is connected or written to until the owner says so. `docs/GET-PAID.md` has the facts.
 

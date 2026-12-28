@@ -245,8 +245,7 @@
 #kcApps .chk{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:12px}
 #kcApps .err{color:var(--danger,#d93025);font-size:14px;min-height:18px;margin-top:8px}
 #kcApps .presets{display:flex;flex-wrap:wrap;gap:6px}
-#kcApps .presets button{border:1px solid var(--line,#ddd);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;background:var(--bg,#fafafa);color:inherit}
-#appsNav{display:flex!important}`;
+#kcApps .presets button{border:1px solid var(--line,#ddd);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;background:var(--bg,#fafafa);color:inherit}`;
   document.head.appendChild(css);
   const GUIDES = [["Zapier MCP", "https://mcp.zapier.com/", "9,000+ apps. Get your server address at mcp.zapier.com."], ["Composio", "https://", "1,000+ toolkits. Copy your MCP URL from the Composio dashboard."], ["Pipedream", "https://", "3,000+ apps. Copy your MCP URL from Pipedream."], ["My own server", "https://", "Any MCP server that speaks Streamable HTTP."]];
   function ui() {
@@ -375,27 +374,8 @@
     el.hidden = false;
     home();
   }
-  function nav() {
-    if (document.getElementById("appsNav")) return;
-    const anchor = document.getElementById("tasksNav") || document.getElementById("projNav") || document.getElementById("quickSettings");
-    if (!anchor || !anchor.parentNode) return setTimeout(nav, 500);
-    const b = document.createElement("button");
-    b.className = "navitem";
-    b.id = "appsNav";
-    b.type = "button";
-    b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg>${tr("Apps")}`;
-    b.onclick = () => {
-      open();
-      try {
-        closeSide();
-      } catch (_) {
-      }
-    };
-    anchor.parentNode.insertBefore(b, anchor.nextSibling);
-  }
   function boot() {
     if (!(window.__keychat && window.__keychat.ready)) return setTimeout(boot, 200);
-    setTimeout(nav, 600);
     hook();
   }
   document.addEventListener("keydown", (e) => {

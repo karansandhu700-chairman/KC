@@ -26,7 +26,7 @@ let bad = 0, n = 0; const ok = (c, t, more) => { n++; if (!c) bad++; console.log
     await p.goto(BASE); await p.waitForFunction(() => window.kcAccount && window.kcPlan && document.readyState === 'complete'); if (!who) await p.locator('#gSkip').click(); await p.waitForTimeout(700); return p; };
   const pic = async (p, name) => { if (OUT) { await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/${v}-${name}.png` }); } };
   /* the menu is open when a finger can touch its account line */
-  const touch = p => p.evaluate(() => { const e = document.querySelector('#accountNav'), r = e.getBoundingClientRect(), x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!x && e.contains(x); });
+  const touch = p => p.evaluate(() => { const e = document.querySelector('#side .kc-me'), r = e.getBoundingClientRect(), x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!x && e.contains(x); });
   const menu = async p => { if (!await touch(p)) await p.locator('#menu').click(); for (let i = 0; i < 30 && !await touch(p); i++) await p.waitForTimeout(100); await p.waitForTimeout(300); ok(await touch(p), 'the menu is open'); };
   /* every word a person can really see now */
   const seen = p => p.evaluate(() => { const L = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let t = w.nextNode(); t; t = w.nextNode()) { const e = t.parentElement; if (!t.data.trim() || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(e.tagName) || !e.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true })) continue; L.push(t.data.trim()); } return L.join(' | '); });

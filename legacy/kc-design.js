@@ -67,10 +67,8 @@
     p.classList.add("none");
     p.innerHTML = ART[p.dataset.art] || "";
   }, true);
-  const HELP = [["sun", "postcards"], ["coral", "image"], ["green", "site"], ["blue", "research"], ["pink", "file"], ["sun", "study"], ["coral", "boombox"], ["blue", "clipboard"], ["pink", "payphone"], ["green", "chest"]];
-  const CENTRE = { model: ["blue", "laptop"], agents: ["sun", "megaphone"], files: ["pink", "file"], code: ["green", "site"], research: ["blue", "research"], tasks: ["coral", "clock"], skills: ["sun", "chess"], keys: ["green", "chest"] };
+  const HELP = [["sun", "clipboard"], ["coral", "image"], ["green", "site"], ["blue", "research"], ["pink", "file"], ["sun", "study"], ["coral", "boombox"], ["blue", "postcards"], ["pink", "payphone"], ["green", "chest"]];
   const TOPS = { "#fileLibrary .bd": ["pink", "cabinet"], "#kcResourceCentre .bd": ["sun", "chess"] };
-  for (const [k, w, n] of [["general", "blue", "compass"], ["background", "coral", "image"], ["plugins", "sun", "chess"], ["memory", "pink", "postcards"], ["personality", "blue", "camcorder"], ["voice", "coral", "boombox"], ["security", "green", "chest"], ["storage", "pink", "cabinet"], ["providers", "green", "laptop"]]) TOPS['#settings .spage[data-page="' + k + '"]'] = [w, n];
   function dress() {
     for (const s in TOPS) {
       const p = $(s), f = p && p.firstElementChild;
@@ -88,10 +86,6 @@
       c.remove();
       t.insertAdjacentHTML("beforeend", pic(h[1]));
     });
-    document.querySelectorAll("#kcCentres .kc-centre[data-centre]").forEach((t) => {
-      const h = CENTRE[t.dataset.centre];
-      if (h && !$(".kd-scene", t)) t.insertAdjacentHTML("afterbegin", scene(h[1], h[0]));
-    });
     titles(document);
   }
   document.addEventListener("DOMContentLoaded", dress);
@@ -106,10 +100,26 @@
     e.insertBefore(plate, h);
     plate.appendChild(h);
     h.innerHTML = `<h1>${E(hi)}</h1><p class="kc-sub">${E(tr("What are we making today?"))}</p>`;
-    sg.innerHTML = TILES.map(([k, t, s, w2, art]) => `<button type="button" class="kd-tile kd-card kd-w-${w2}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(art || k, k)}</button>`).join("");
+    const tile = ([k, t, s, w, art]) => `<button type="button" class="kd-tile kd-card kd-w-${w}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(art || k, k)}</button>`;
+    sg.innerHTML = TILES.slice(0, 3).map(tile).join("");
     titles(sg);
-    const d = days(14), w = week();
-    if (w) sg.insertAdjacentHTML("afterend", `<button type="button" class="kd-week" data-kdopen><span class="kd-spark" aria-hidden="true">${d.map((x) => `<i style="height:${Math.max(8, Math.round(100 * x.n / Math.max(1, ...d.map((y) => y.n))))}%"${x.n ? "" : ' class="z"'}></i>`).join("")}</span><b>${num(w)}</b><span>${E(tr("Questions this week"))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`);
+    const c = last();
+    sg.insertAdjacentHTML("afterend", `<div class="kd-next">${c ? `<button type="button" class="kd-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4v4.500H8M12 7.500V12l3 2"/></svg><span><small>${E(tr("Pick up where you left off"))}</small><b dir="auto" data-noi18n>${E(c.title)}</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` : ""}<button type="button" class="kd-ideas">${E(tr("More ideas"))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>`);
+    const next = sg.nextElementSibling, go = $(".kd-back", next), more = $(".kd-ideas", next);
+    if (go) go.onclick = () => {
+      try {
+        window.__keychat.S.cur = c.id;
+        save();
+        renderAll();
+      } catch (_) {
+      }
+    };
+    more.onclick = () => {
+      sg.insertAdjacentHTML("beforeend", TILES.slice(3).map(tile).join(""));
+      titles(sg);
+      more.remove();
+      sg.children[3].focus({ preventScroll: true });
+    };
     examples(e);
   }
   function examples(e) {
@@ -208,6 +218,7 @@
     }
     return out;
   }
+  const last = () => chats().filter((c) => !c.archived && c.title && (c.msgs || []).length > 1).sort((a, b) => (b.updated || 0) - (a.updated || 0))[0];
   const week = () => days(7).reduce((s, d) => s + d.n, 0);
   function facts() {
     const f = { files: [], images: 0, who: {}, ms: [] };
@@ -237,8 +248,8 @@
     const W = Math.max(280, Math.min(760, innerWidth - 40)), wide = W > 520, H = wide ? 200 : 150, top = 16, base = H - 22, gut = 22, gap = (W - gut) / d.length, bw = Math.round(gap * (wide ? 0.46 : 0.54)), max = Math.max(4, ...d.map((x) => x.n)), y = (n) => base - (base - top) * n / max, half = Math.round(max / 2);
     const rtl = document.documentElement.dir === "rtl", X = (i) => rtl ? gut + (d.length - 1 - i) * gap : i * gap;
     return `<svg class="kd-chart" viewBox="0 0 ${W} ${H}" role="group" aria-label="${E(tr("Questions per day"))}"><defs><pattern id="kdHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="1.4" height="5" fill="var(--kd-bar)"/></pattern></defs>` + [max, half].map((v) => `<path class="g" d="M0 ${y(v)}H${W}"/><text class="v" x="${rtl ? 0 : W}" y="${y(v) - 4}" text-anchor="${rtl ? "start" : "end"}">${num(v)}</text>`).join("") + `<path class="b" d="M0 ${base}H${W}"/>` + d.map((x, i) => {
-      const last = i === d.length - 1, h = base - y(x.n), px = X(i) + (gap - bw) / 2;
-      return `<g class="d${last ? " now on" : ""}" data-i="${i}" tabindex="0" role="img" aria-label="${E(dname(x.t, { weekday: "long", day: "numeric", month: "long" }))}: ${num(x.n)}"><rect class="hit" x="${X(i)}" y="0" width="${gap}" height="${H}"/>` + (x.n ? `<g class="grow" style="animation-delay:${i * 28}ms;transform-origin:0 ${base}px"><rect class="body" x="${px}" y="${y(x.n)}" width="${bw}" height="${h}" rx="3"/><rect class="cap" x="${px}" y="${y(x.n)}" width="${bw}" height="3" rx="1.5"/></g>` : "") + (last || (d.length - 1 - i) % 4 === 0 ? `<text class="x" x="${px + bw / 2}" y="${H - 6}" text-anchor="middle">${E(last ? dname(x.t, { weekday: "short" }) : dname(x.t, { day: "numeric" }))}</text>` : "") + `</g>`;
+      const last2 = i === d.length - 1, h = base - y(x.n), px = X(i) + (gap - bw) / 2;
+      return `<g class="d${last2 ? " now on" : ""}" data-i="${i}" tabindex="0" role="img" aria-label="${E(dname(x.t, { weekday: "long", day: "numeric", month: "long" }))}: ${num(x.n)}"><rect class="hit" x="${X(i)}" y="0" width="${gap}" height="${H}"/>` + (x.n ? `<g class="grow" style="animation-delay:${i * 28}ms;transform-origin:0 ${base}px"><rect class="body" x="${px}" y="${y(x.n)}" width="${bw}" height="${h}" rx="3"/><rect class="cap" x="${px}" y="${y(x.n)}" width="${bw}" height="3" rx="1.5"/></g>` : "") + (last2 || (d.length - 1 - i) % 4 === 0 ? `<text class="x" x="${px + bw / 2}" y="${H - 6}" text-anchor="middle">${E(last2 ? dname(x.t, { weekday: "short" }) : dname(x.t, { day: "numeric" }))}</text>` : "") + `</g>`;
     }).join("") + "</svg>";
   }
   const BARS = [[".seg2", ".on", "float"], [".seg", ".on", "stretch"], [".ow-tabs", "[aria-selected=true]", "line"], [".ow-nav", "[aria-current]", "icon"]];
@@ -408,23 +419,6 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest && e.target.closest("[data-kdopen]")) open();
   });
-  function nav(n) {
-    if ($("#kdNav")) return;
-    const at = $("#installNav") || $("#archiveView");
-    if (!at || !at.parentNode) {
-      if ((n || 0) < 20) setTimeout(() => nav((n || 0) + 1), 400);
-      return;
-    }
-    const b = document.createElement("button");
-    b.className = "navitem";
-    b.id = "kdNav";
-    b.type = "button";
-    b.style.setProperty("display", "flex", "important");
-    b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg>` + E(tr("Activity"));
-    b.onclick = open;
-    at.parentNode.insertBefore(b, at);
-  }
-  nav();
   dress();
   window.kcDesign = { pic, scene, home, thinking, say, open, close, titles, wake: wakeOrbs };
 })();

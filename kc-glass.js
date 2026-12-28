@@ -23,6 +23,7 @@ function startQuick(k){
   const inp=document.getElementById("input");
   if(k==="site"){ const b=document.getElementById("agentBtn"); if(b) b.click(); return; }
   if(k==="image"&&window.kcLooks){ kcLooks.open(); return; }
+  if(k==="cv"&&window.kcResume){ kcResume.open(); return; }
   if(k==="voice"){ const b=document.getElementById("voiceBtn"); if(b) b.click(); return; }
   const film=k==="video"?tr("Make an explainer video about {1}").split("{1}"):null; // some languages put the topic first: the cursor waits where it belongs
   const pre=film?film.join(""):{file:tr("Make a PDF: "),image:tr("Create an image of "),research:"/research ",study:"/study ",check:tr("Is this a scam?")+" ",letter:tr("Explain this letter and tell me what to do:")+" ",form:tr("Help me fill in this form")+": "}[k]||"";
@@ -39,15 +40,15 @@ function home(){
   /* The greeting is written once per home screen; re-greet when the screen language changes. */
   if(e.dataset.kcGlass){ const h1=e.querySelector(".hello h1"), g=greeting(); if(h1&&h1.textContent!==g) h1.textContent=g; return; }
   e.dataset.kcGlass="1";
-  if(window.kcDesign) kcDesign.home(e,greeting()); /* the brass plate, the tiles and the week line: kc-design.js */
+  if(window.kcDesign) kcDesign.home(e,greeting()); /* the brass plate, the tiles and the last chat: kc-design.js */
   const sg=e.querySelector(".sugg"); if(sg) sg.addEventListener("click",ev=>{ const b=ev.target.closest("[data-kcq]"); if(!b) return; ev.preventDefault(); ev.stopPropagation(); startQuick(b.dataset.kcq); },true);
 }
-/* "i" button: show which model answered, only when asked */
+/* "Answer details" (in the More menu of an answer): show which model answered, only when asked */
 const INFO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
 function infoButtons(){
   document.querySelectorAll("#thread .msg.ai").forEach(m=>{
     if(!m.querySelector(".meta")) return; const acts=m.querySelector(".acts"); if(!acts||acts.querySelector("[data-kcinfo]")) return;
-    const b=document.createElement("button"); b.type="button"; b.dataset.kcinfo="1"; b.setAttribute("aria-label",tr("Answer details")); b.setAttribute("aria-pressed","false"); b.innerHTML=INFO;
+    const b=document.createElement("button"); b.type="button"; b.className="x"; b.dataset.kcinfo="1"; b.setAttribute("aria-label",tr("Answer details")); b.setAttribute("aria-pressed","false"); b.innerHTML=INFO;
     b.addEventListener("click",()=>{ const on=m.classList.toggle("kc-showmeta"); b.setAttribute("aria-pressed",on?"true":"false"); });
     acts.appendChild(b);
   });
@@ -65,11 +66,11 @@ function chrome(){
   const foot=document.querySelector("#side .sfoot"), old=foot&&foot.querySelector(".kc-profile"), a=account(), who=JSON.stringify([a.name,a.email]);
   if(old&&old.dataset.who!==who) old.remove(); /* signed in, signed out or renamed since it was drawn */
   if(foot&&!foot.querySelector(".kc-profile")){
-    const n=firstName()||tr("Your account"), ini=(n[0]||"K").toUpperCase();
-    const b=document.createElement("button"); b.type="button"; b.className="kc-profile"; b.dataset.who=who;
-    b.innerHTML=`<i class="kc-av" style="font-style:normal">${E(ini)}</i><span><b>${E(n)}</b><small>${E(a.email||tr("Settings and AI providers"))}</small></span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`;
-    b.title=tr("Settings and AI providers"); /* its name for screen readers is what it shows: who is signed in */
-    b.addEventListener("click",()=>{ const s=document.getElementById("openSettings")||document.getElementById("quickSettings"); if(s) s.click(); });
+    /* the name opens the account (or signs in), the gear opens Settings */
+    const n=a.email?firstName()||a.email:tr("Sign in"), b=document.createElement("div"); b.className="kc-profile"; b.dataset.who=who;
+    b.innerHTML=`<button type="button" class="kc-me"><i class="kc-av" style="font-style:normal">${a.email?E((n[0]||"K").toUpperCase()):'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg>'}</i><span><b>${E(n)}</b>${a.email&&a.email!==n?`<small>${E(a.email)}</small>`:""}</span></button><button type="button" class="kc-gear" aria-label="${E(tr("Settings"))}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>`;
+    b.firstChild.addEventListener("click",()=>{ try{ closeSide(); }catch(_){} if(window.kcAccount) kcAccount.open(); });
+    b.lastChild.addEventListener("click",()=>document.getElementById("openSettings").click());
     foot.appendChild(b);
   }
 }
