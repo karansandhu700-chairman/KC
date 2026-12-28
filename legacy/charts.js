@@ -14,7 +14,10 @@
   const RULE = `CHARTS: When the user asks for a chart or graph, or when a chart clearly helps explain numbers (for example data from a file they attached), include exactly one fenced code block with the language "chart" containing only JSON like:
 {"type":"bar","title":"Monthly sales 2026","labels":["Jan","Feb","Mar"],"series":[{"name":"Sales","values":[120,180,150]}],"unit":"\u20AC"}
 type is "bar", "line" or "pie" (pie uses only the first series). Use "bar" to compare, "line" for change over time, "pie" only for parts of one whole. unit is a currency sign, "%" or a short word such as "kg". Up to 12 labels and 4 series. values must be plain numbers computed from the user's data; never invent data. Put a one-line takeaway in your text, outside the block. KC draws the chart itself.`;
-  (window.kcExtraRules = window.kcExtraRules || []).push(() => RULE);
+  (window.kcExtraRules = window.kcExtraRules || []).push((c) => {
+    const u = c && [...c.msgs || []].reverse().find((m) => m.role === "user");
+    return !u || /\p{Nd}|chart|graph|plot|diagram/iu.test(u.content || "") || (u.att || []).length || window.KCTools && KCTools.wantsChart && KCTools.wantsChart(u.content || "") ? RULE : "";
+  });
   const css = document.createElement("style");
   css.textContent = `.kcChart{position:relative;border:1px solid var(--kd-line,#ddd);border-radius:18px;padding:18px 16px 14px;margin:10px 0;background:var(--kd-plate,#fff);color:var(--kd-text,#17161a);${DARK.map((c, i) => `--k${i}:${c}`).join(";")};--kg:var(--kd-line,#282b31);--km:var(--kd-soft,#a9a392)}
 html[data-light] .kcChart{${LIGHT.map((c, i) => `--k${i}:${c}`).join(";")}}

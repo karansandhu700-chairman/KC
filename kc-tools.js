@@ -558,7 +558,8 @@
       /^\s*(?:new|simple|quick|short|small|basic)\b\s*/i,
       /^\s*(?:pdf|zip|archive|xlsx|excel|spread ?sheet|sheet|csv|docx|word|document|doc|file|report|table|list)\b\s*/i,
       /^\s*(?:of|on|about|for|with|containing|listing|showing)\b\s*/i,
-      /^\s*(?:my|our|their|its|his|her)\b\s*/i
+      /^\s*(?:my|our|their|its|his|her)\b\s*/i,
+      /^\s*(?:to|that|which|where i can)\s+(?:help\s+(?:me|us)\s+)?(?:keep track of|track|manage|record|follow|note|plan|log|calculate|count|show|list)s?\b\s*/i
     ];
     for (let pass = 0; pass < 8; pass++) {
       const before = t;
