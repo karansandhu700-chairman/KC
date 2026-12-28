@@ -1952,6 +1952,18 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "Tax number":"टैक्स नंबर",
 "Bank details or payment link":"बैंक की जानकारी या पेमेंट लिंक",
 "Automatic":"अपने आप",
-"Delete all":"सब हटाएँ"
+"Delete all":"सब हटाएँ",
+"Fill in the gaps":"खाली जगहें भरें",
+"KC does not make facts up, so it left these open. Fill in what you know.":"KC अपनी तरफ़ से कुछ नहीं गढ़ता, इसलिए ये जगहें खाली छोड़ी हैं। जो पता हो वह भरें।",
+"Customer name":"ग्राहक का नाम",
+"Customer address":"ग्राहक का पता",
+"Invoice number":"बिल नंबर",
+"What did you do or sell?":"आपने क्या काम किया या क्या बेचा?",
+"Quantity":"मात्रा",
+"Price each":"एक का दाम",
+"Your business name":"आपके बिज़नेस का नाम",
+"Make it shorter":"इसे छोटा करो",
+"Make it friendlier":"इसे और दोस्ताना बनाओ",
+"Make it more formal":"इसे और औपचारिक बनाओ"
 };
 if(window.kcI18n)kcI18n.ready("hi");

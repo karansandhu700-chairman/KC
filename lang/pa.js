@@ -1923,6 +1923,18 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Tax number":"ਟੈਕਸ ਨੰਬਰ",
 "Bank details or payment link":"ਬੈਂਕ ਦੀ ਜਾਣਕਾਰੀ ਜਾਂ ਭੁਗਤਾਨ ਲਿੰਕ",
 "Automatic":"ਆਪਣੇ ਆਪ",
-"Delete all":"ਸਭ ਮਿਟਾਓ"
+"Delete all":"ਸਭ ਮਿਟਾਓ",
+"Fill in the gaps":"ਖਾਲੀ ਥਾਵਾਂ ਭਰੋ",
+"KC does not make facts up, so it left these open. Fill in what you know.":"KC ਆਪਣੇ ਕੋਲੋਂ ਕੁਝ ਨਹੀਂ ਘੜਦਾ, ਇਸ ਲਈ ਇਹ ਥਾਵਾਂ ਖਾਲੀ ਛੱਡੀਆਂ ਹਨ। ਜੋ ਪਤਾ ਹੈ ਉਹ ਭਰੋ।",
+"Customer name":"ਗਾਹਕ ਦਾ ਨਾਮ",
+"Customer address":"ਗਾਹਕ ਦਾ ਪਤਾ",
+"Invoice number":"ਬਿੱਲ ਨੰਬਰ",
+"What did you do or sell?":"ਤੁਸੀਂ ਕੀ ਕੰਮ ਕੀਤਾ ਜਾਂ ਕੀ ਵੇਚਿਆ?",
+"Quantity":"ਗਿਣਤੀ",
+"Price each":"ਇੱਕ ਦਾ ਮੁੱਲ",
+"Your business name":"ਤੁਹਾਡੇ ਕਾਰੋਬਾਰ ਦਾ ਨਾਮ",
+"Make it shorter":"ਇਸਨੂੰ ਛੋਟਾ ਕਰੋ",
+"Make it friendlier":"ਇਸਨੂੰ ਹੋਰ ਦੋਸਤਾਨਾ ਬਣਾਓ",
+"Make it more formal":"ਇਸਨੂੰ ਹੋਰ ਰਸਮੀ ਬਣਾਓ"
 };
 if(window.kcI18n)kcI18n.ready("pa");

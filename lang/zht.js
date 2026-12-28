@@ -1922,6 +1922,18 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "Tax number":"稅號",
 "Bank details or payment link":"銀行賬戶或付款連結",
 "Automatic":"自動",
-"Delete all":"全部刪除"
+"Delete all":"全部刪除",
+"Fill in the gaps":"填寫空白處",
+"KC does not make facts up, so it left these open. Fill in what you know.":"KC 不會編造資訊，所以把這些留空了。請填寫你知道的內容。",
+"Customer name":"客戶姓名",
+"Customer address":"客戶地址",
+"Invoice number":"賬單編號",
+"What did you do or sell?":"你做了什麼或賣了什麼？",
+"Quantity":"數量",
+"Price each":"單價",
+"Your business name":"你的商家名稱",
+"Make it shorter":"寫短一點",
+"Make it friendlier":"語氣更親切一點",
+"Make it more formal":"寫得更正式一點"
 };
 if(window.kcI18n)kcI18n.ready("zht");

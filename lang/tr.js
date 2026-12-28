@@ -1922,6 +1922,18 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Tax number":"Vergi numarası",
 "Bank details or payment link":"Banka bilgileri veya ödeme bağlantısı",
 "Automatic":"Otomatik",
-"Delete all":"Hepsini sil"
+"Delete all":"Hepsini sil",
+"Fill in the gaps":"Boşlukları doldur",
+"KC does not make facts up, so it left these open. Fill in what you know.":"KC bilgi uydurmaz, bu yüzden bunları boş bıraktı. Bildiklerini doldur.",
+"Customer name":"Müşteri adı",
+"Customer address":"Müşteri adresi",
+"Invoice number":"Fatura numarası",
+"What did you do or sell?":"Ne yaptın veya sattın?",
+"Quantity":"Miktar",
+"Price each":"Birim fiyat",
+"Your business name":"İşletmenin adı",
+"Make it shorter":"Daha kısa yap",
+"Make it friendlier":"Daha samimi yap",
+"Make it more formal":"Daha resmi yap"
 };
 if(window.kcI18n)kcI18n.ready("tr");

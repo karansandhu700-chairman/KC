@@ -1971,6 +1971,18 @@ window.kcLang=window.kcLang||{};kcLang.es={
 "Tax number":"Número fiscal",
 "Bank details or payment link":"Datos bancarios o enlace de pago",
 "Automatic":"Automático",
-"Delete all":"Eliminar todo"
+"Delete all":"Eliminar todo",
+"Fill in the gaps":"Rellenar los huecos",
+"KC does not make facts up, so it left these open. Fill in what you know.":"KC no inventa datos, por eso dejó esto en blanco. Rellena lo que sepas.",
+"Customer name":"Nombre del cliente",
+"Customer address":"Dirección del cliente",
+"Invoice number":"Número de factura",
+"What did you do or sell?":"¿Qué hiciste o vendiste?",
+"Quantity":"Cantidad",
+"Price each":"Precio por unidad",
+"Your business name":"Nombre de tu negocio",
+"Make it shorter":"Hazlo más corto",
+"Make it friendlier":"Hazlo más amable",
+"Make it more formal":"Hazlo más formal"
 };
 if(window.kcI18n)kcI18n.ready("es");

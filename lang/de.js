@@ -1922,6 +1922,18 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "Tax number":"Steuernummer",
 "Bank details or payment link":"Bankverbindung oder Zahlungslink",
 "Automatic":"Automatisch",
-"Delete all":"Alles löschen"
+"Delete all":"Alles löschen",
+"Fill in the gaps":"Lücken ausfüllen",
+"KC does not make facts up, so it left these open. Fill in what you know.":"KC erfindet keine Angaben und hat das deshalb offen gelassen. Trag ein, was du weißt.",
+"Customer name":"Name des Kunden",
+"Customer address":"Adresse des Kunden",
+"Invoice number":"Rechnungsnummer",
+"What did you do or sell?":"Was hast du gemacht oder verkauft?",
+"Quantity":"Menge",
+"Price each":"Einzelpreis",
+"Your business name":"Name deines Geschäfts",
+"Make it shorter":"Mach es kürzer",
+"Make it friendlier":"Mach es freundlicher",
+"Make it more formal":"Mach es förmlicher"
 };
 if(window.kcI18n)kcI18n.ready("de");

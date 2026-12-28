@@ -1922,6 +1922,18 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Tax number":"Nomor pajak",
 "Bank details or payment link":"Rekening bank atau tautan pembayaran",
 "Automatic":"Otomatis",
-"Delete all":"Hapus semua"
+"Delete all":"Hapus semua",
+"Fill in the gaps":"Isi yang kosong",
+"KC does not make facts up, so it left these open. Fill in what you know.":"KC tidak mengarang fakta, jadi bagian ini dibiarkan kosong. Isi yang kamu tahu.",
+"Customer name":"Nama pelanggan",
+"Customer address":"Alamat pelanggan",
+"Invoice number":"Nomor faktur",
+"What did you do or sell?":"Apa yang kamu kerjakan atau jual?",
+"Quantity":"Jumlah",
+"Price each":"Harga satuan",
+"Your business name":"Nama usahamu",
+"Make it shorter":"Buat lebih pendek",
+"Make it friendlier":"Buat lebih ramah",
+"Make it more formal":"Buat lebih formal"
 };
 if(window.kcI18n)kcI18n.ready("id");

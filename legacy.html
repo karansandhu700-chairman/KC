@@ -6489,7 +6489,7 @@ function fillLogos(root, msgs, host) {
 let paperReady = null;
 const paperEls = /* @__PURE__ */ new WeakMap();
 function kcPaperLoad() {
-  return paperReady || (paperReady = loadScript("legacy/kc-fileview.js?v=2").then(() => window.kcFileView).catch(() => {
+  return paperReady || (paperReady = loadScript("legacy/kc-fileview.js?v=3").then(() => window.kcFileView).catch(() => {
     paperReady = null;
     return null;
   }));
@@ -6587,9 +6587,9 @@ function tookWords(s) {
 }
 function finHtml(m, i, last, inChat) {
   var _a2;
-  const T = window.kcI18n && kcI18n.t || ((x, a) => x.replace("{1}", a)), chg = m.file && m.file.text, done = last && m.took;
+  const T = window.kcI18n && kcI18n.t || ((x, a) => x.replace("{1}", a)), chg = m.file && m.file.text, done = last && m.took, gap = chg && !/^(xlsx|csv|zip)$/.test(m.file.kind) && window.KCTools && KCTools.gaps(chg).length;
   if (!chg && !done) return inChat;
-  return `<div class="kc-fin">${done ? `<p><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.400 2.700 2.700L16 9.700"/></svg><span>${esc(T("Done in {1}", tookWords(m.took)))}</span></p>` : ""}${done && !((_a2 = curChat()) == null ? void 0 : _a2.temp) ? `<button type="button" class="go" data-work>${esc(T("Your work"))}</button>` : ""}${chg ? `<button type="button" data-chg="${i}">${esc(T("Change something"))}</button>` : ""}${last ? inChat : ""}</div>`;
+  return `<div class="kc-fin">${done ? `<p><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.400 2.700 2.700L16 9.700"/></svg><span>${esc(T("Done in {1}", tookWords(m.took)))}</span></p>` : ""}${done && !((_a2 = curChat()) == null ? void 0 : _a2.temp) ? `<button type="button" class="go" data-work>${esc(T("Your work"))}</button>` : ""}${gap ? `<button type="button" class="gap" data-gap="${i}">${esc(T("Fill in the gaps"))}</button>` : ""}${chg ? `<button type="button" data-chg="${i}">${esc(T("Change something"))}</button>` : ""}${last ? inChat : ""}</div>`;
 }
 function fillAgents(root, msgs) {
   if (root.querySelector(".kagslot:empty")) kcAgentLoad().then((A) => A.fill(root, msgs)).catch(() => {
@@ -7589,7 +7589,7 @@ function msgHtml(m, i, last) {
     const att = (m.att || []).map((a) => a.kind === "img" ? a.data ? `<img src="${picSrc(a.data)}" alt="" loading="lazy" decoding="async">` : `<span class="filepill">photo removed</span>` : `<span class="filepill">${I.file}${esc(a.name)}</span>`).join("");
     return `<div class="msg user">${att ? `<div class="atts">${att}</div>` : ""}${m.content ? `<div class="b" dir="auto">${esc(m.content)}</div>` : ""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button></div></div>`;
   }
-  let asChat = m.tool && m.tool !== "chat" && !m.error ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
+  let asChat = m.tool && m.tool !== "chat" && !m.error && !(m.file && m.file.paper) ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
   const fin = () => {
     const x = finHtml(m, i, last, asChat);
     asChat = "";
@@ -7611,7 +7611,7 @@ function msgHtml(m, i, last) {
       const h = p.match(/^\*\*(.+?)\*\*/);
       return `<div class="compare-card"><h4>${h ? esc(h[1]) : "Model"}</h4><div class="b" dir="auto">${md(p.replace(/^\*\*.+?\*\*:?\s*/, ""))}</div></div>`;
     }).join("")}</div>${metaHtml(m)}` : `<div class="b" dir="auto">${md(m.content)}</div>${metaHtml(m)}`;
-  } else body = `<div class="b" dir="auto">${tickable(md(m.content), m, i)}</div>${mailBtns(m)}${metaHtml(m)}`;
+  } else body = `<div class="b" dir="auto">${tickable(md(m.content), m, i)}</div>${(m.content || "").length > 160 && window.KCTools && KCTools.gaps && KCTools.gaps(m.content).length ? `<div class="kc-fin"><button type="button" class="gap" data-gap="${i}">${esc(T3("Fill in the gaps"))}</button></div>` : ""}${mailBtns(m)}${metaHtml(m)}`;
   const canvasBtn = m.content && m.content.length > 50 && !m.logo ? `<button data-canvas="${i}" class="x" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>` : "";
   const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}<i class="wv" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i></button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred ? "on" : "x"}">${I.star}</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : "x"}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : "x"}">${I.down}</button>` : ""}${m.content && !m.error ? `<button data-report="${i}" class="x" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>` : ""}${last && !m.agent ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}<button data-fork="${i + 1}" class="x" aria-label="Copy this chat from here">${I.fork}</button><button data-more aria-label="More"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div>`;
   return `<div class="msg ai" data-i="${i}">${m.check && window.kcCards ? kcCards.checkHtml(m.check) : ""}${body}${asChat}${m.error || m.agent && !m.content ? "" : artCards(m, i)}${last && !m.error && m.next ? `<div class="suggest-row">${m.next.map((x) => `<button type="button" data-next dir="auto">${esc(x)}</button>`).join("")}</div>` : ""}${m.agent && !m.content ? "" : acts}</div>`;
@@ -7912,10 +7912,11 @@ async function pdfAnyScript({ title, subtitle, text }) {
   const g = cv.getContext("2d");
   const pages = [];
   let y = M, started = false;
+  const ACC = "#" + KCTools.tone(KCTools.blocks("# " + title)[0].s)[0], INK = "#17191f";
   const fresh = () => {
     g.fillStyle = "#fff";
     g.fillRect(0, 0, W, H);
-    g.fillStyle = "#111";
+    g.fillStyle = INK;
     g.textBaseline = "alphabetic";
     y = M;
     started = true;
@@ -7926,8 +7927,9 @@ async function pdfAnyScript({ title, subtitle, text }) {
     started = false;
   };
   const wrapLine = (s, avail) => {
+    if (/\n/.test(s)) return s.split("\n").reduce((o, x) => o.concat(wrapLine(x, avail)), []);
     const out = [];
-    const units = /[　-鿿가-힯฀-๿]/.test(s) ? [...s] : s.split(/(\s+)/);
+    const units = /[　-鿿가-힯฀-๿]/.test(s) ? [...s] : s.split(/([^\S\u00a0]+)/);
     let line = "";
     for (const u of units) {
       const t = line + u;
@@ -7962,32 +7964,32 @@ async function pdfAnyScript({ title, subtitle, text }) {
   }
   async function table(b) {
     if (!started) fresh();
-    const size = 9.5 * SC, lead = size * 1.5, pad = 6 * SC, rtl = KCTools.isRtl(b.s), face = (h) => `${h && b.head ? "700" : "400"} ${size}px ${FONT}`;
+    const size = 9.8 * SC, lead = size * 1.45, pad = 6 * SC, rtl = KCTools.isRtl(b.s), thick = (i) => i === 0 && b.head || !!(b.strong && b.strong[i]), face = (h) => `${h ? "700" : "400"} ${size}px ${FONT}`;
     const w = KCTools.colWidths(b.rows, maxW, (t, h) => {
-      g.font = face(h);
+      g.font = face(h || b.strong && b.strong.indexOf(true) >= 0);
       return g.measureText(t).width;
     }, pad);
     const lay = b.rows.map((r, i) => {
-      g.font = face(i === 0);
+      g.font = face(thick(i));
       return r.map((c, k) => wrapLine(c, w[k] - pad * 2));
     }), high = (r) => Math.max(...r.map((c) => c.length)) * lead + 8 * SC;
     if (lay.some((r) => high(r) > (H - M * 2) / 2)) {
       for (const l of b.s.split("\n")) await put(l, 10.5, false, 4, 0);
       return;
     }
-    const line = () => {
-      g.fillStyle = "#d1d1d1";
-      g.fillRect(M, y, maxW, SC * 0.6);
-      g.fillStyle = "#111";
+    const line = (strong) => {
+      g.fillStyle = strong ? ACC : "#dbdee4";
+      g.fillRect(M, y, maxW, SC * (strong ? 1.4 : 0.6));
+      g.fillStyle = INK;
     };
     const row = (i) => {
       const h = high(lay[i]), head = i === 0 && b.head;
-      if (head) {
-        g.fillStyle = "#f0f0f0";
+      if (thick(i) && !head) {
+        g.fillStyle = "#f4f5f7";
         g.fillRect(M, y, maxW, h);
-        g.fillStyle = "#111";
+        g.fillStyle = INK;
       }
-      g.font = face(i === 0);
+      g.font = face(thick(i));
       let x = rtl ? W - M : M;
       lay[i].forEach((c, k) => {
         const r = KCTools.isRtl(b.rows[i][k]) || rtl && !/[A-Za-z]/.test(b.rows[i][k]), a = b.align[k] === "center" ? "center" : r || b.align[k] === "right" && !rtl ? "right" : "left", l = rtl ? x - w[k] : x;
@@ -7997,32 +7999,37 @@ async function pdfAnyScript({ title, subtitle, text }) {
         x += rtl ? -w[k] : w[k];
       });
       y += h;
-      line();
+      line(head);
     };
     if (y > M) y += 8 * SC;
     if (y + high(lay[0]) + (lay[1] ? high(lay[1]) : 0) > H - M) {
       await flush2();
       fresh();
     }
-    line();
+    if (!b.head) line();
     for (let i = 0; i < lay.length; i++) {
       if (y + high(lay[i]) > H - M) {
         await flush2();
         fresh();
-        line();
         if (b.head) row(0);
+        else line();
       }
       row(i);
     }
     y += 8 * SC;
   }
   title = KCTools.blocks("# " + title)[0].s;
-  await put(title, 20, true, 0, 0);
-  y += 6 * SC;
+  fresh();
+  g.fillStyle = ACC;
+  g.fillRect(KCTools.isRtl(title) ? W - M - 34 * SC : M, y, 34 * SC, 5 * SC);
+  g.fillStyle = INK;
+  y += 16 * SC;
+  await put(title, title.length > 60 ? 21 : 26, true, 0, 0);
+  y += 4 * SC;
   if (subtitle) {
-    g.fillStyle = "#666";
-    await put(subtitle, 10, false, 2, 0);
-    g.fillStyle = "#111";
+    g.fillStyle = "#61656f";
+    await put(subtitle, 10.5, false, 2, 0);
+    g.fillStyle = INK;
   }
   y += 10 * SC;
   for (const b of KCTools.bodyBlocks(title, text)) {
@@ -8036,8 +8043,11 @@ async function pdfAnyScript({ title, subtitle, text }) {
     }
     if (b.t === "h1") await put(b.s, 17, true, 14, 0);
     else if (b.t === "h2") await put(b.s, 14, true, 12, 0);
-    else if (b.t === "h3") await put(b.s, 12, true, 10, 0);
-    else if (b.t === "h4") await put(b.s, 11, true, 8, 0);
+    else if (b.t === "h3") {
+      g.fillStyle = ACC;
+      await put(b.s, 12, true, 10, 0);
+      g.fillStyle = INK;
+    } else if (b.t === "h4") await put(b.s, 11, true, 8, 0);
     else if (b.t === "li") await put((b.n ? b.n + ". " : "\u2022 ") + b.s, 10.5, false, 2, 14);
     else if (b.t === "code") await put(b.s, 9, false, 6, 14, true);
     else await put(b.s, 10.5, false, 4, 0);
@@ -8141,7 +8151,18 @@ function cvHonest(text, said) {
   return out.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 async function makeFile(kind, userText, c, signal, onStage, o) {
+  var _a2;
   const topic = KCTools.topicOf(userText);
+  const oldP = o && o.from && o.from.paper, papers = () => window.kcBill ? Promise.resolve() : loadScript("legacy/kc-bill.js?v=1");
+  if ((o && o.paper || oldP && !o.to) && (kind === "pdf" || kind === "docx")) {
+    onStage(T3("Writing the document\u2026"));
+    await papers();
+    const pk = oldP ? oldP.kind : o.paper, said = c.msgs.filter((m) => m.content || m.att).slice(oldP ? -1 : -7).map((m) => m.content + " " + (m.att || []).map((a) => a.text || "").join(" ")).join("\n");
+    const back = [...oldP ? [] : c.msgs.slice(-5, -1).filter((m) => m.content && !m.error && !m.file).map((m) => ({ role: m.role, content: String(m.content).slice(0, 3e3) })), { role: "user", content: kcBill.ask(pk, String(userText || "") + (((_a2 = c.msgs.slice(-1)[0]) == null ? void 0 : _a2.att) || []).map((a) => a.text ? "\n" + String(a.text).slice(0, 6e3) : "").join(""), oldP) }];
+    const r2 = await orStop(routeChat(back, { vision: false, search: false, noAuto: true, maxTokens: 1500, ask: String(userText || "") }, () => {
+    }, signal), signal), P2 = kcBill.read(r2.text, pk, said, oldP);
+    if (P2) return { ...await paperFile(kind, P2), meta: r2.meta };
+  }
   const fromChat = !String(userText || "").trim();
   const ASKS = {
     pdf: `Write the full contents of a document about: ${topic}
@@ -8219,6 +8240,40 @@ Write the whole ${WHAT} again with that change made. Keep everything the change 
   const day = from ? from.day : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), subject = from ? from.topic : topic;
   const { bytes, name, mime, swapped } = await orStop(buildFile(kind, text, safe, subject, day), signal);
   return { file: { name, mime, size: bytes.length, kind, text, topic: subject, day }, bytes, meta: r.meta, swapped };
+}
+async function paperFile(kind, P2, name) {
+  const text = kcBill.compose(P2), safe = name || KCTools.fileName(((/^#\s+(.+)$/m.exec(text) || [])[1] || P2.kind) + " " + (P2.customer || "")), b = await buildFile(kind, text, safe, "", "");
+  return { file: { name: b.name, mime: b.mime, size: b.bytes.length, kind, text, topic: "", day: "", paper: P2 }, bytes: b.bytes, swapped: b.swapped };
+}
+async function kcGapsOpen(i) {
+  const c = curChat(), m = c && c.msgs[i];
+  if (!m) return;
+  try {
+    if (!window.kcBill) await loadScript("legacy/kc-bill.js?v=1");
+  } catch (e) {
+    return toast(e.message);
+  }
+  const f = m.file, P2 = f && f.paper, list = P2 ? kcBill.open(P2) : kcBill.gaps(f ? f.text : m.content, !(f && /-cv\.\w+$/.test(f.name)));
+  if (!list.length) return;
+  kcBill.form(list, async (v) => {
+    try {
+      if (P2) {
+        const n = await paperFile(f.kind, kcBill.fill(P2, v), P2.customer ? f.name.replace(/\.\w+$/, "") : "");
+        m.file = n.file;
+        m.content = T3("Updated {1} ({2} KB).", "**" + n.file.name + "**", Math.max(1, Math.round(n.file.size / 1024)));
+        if (window.kcSettingsSums) kcSettingsSums();
+      } else if (f) {
+        const text = kcBill.put(f.text, list, v), b = await buildFile(f.kind, text, f.name.replace(/\.\w+$/, ""), f.topic, f.day);
+        m.file = { ...f, text, size: b.bytes.length };
+      } else m.content = kcBill.put(m.content, list, v);
+      c.updated = Date.now();
+      save();
+      renderAll();
+      toast("Saved");
+    } catch (e) {
+      toast("Couldn't save: {1}", e.message);
+    }
+  });
 }
 async function answer(c, want) {
   var _a2, _b, _c, _d, _e, _f, _g;
@@ -8550,13 +8605,14 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
   }
 }
 async function suggestFollowUps(text, c) {
-  var _a2;
+  var _a2, _b;
   try {
     const T = window.kcI18n && window.kcI18n.t || ((x) => x), asked = c.msgs.filter((m) => m.role === "user").slice(-1).map((m) => m.content || "").join(""), kind = window.kcCards && kcCards.wants(asked);
     if (/```(quiz|cards|mindmap|form|podcast|film)/.test(text) || /```deadline/.test(text) && kind !== "letter") return;
     const suggestions = [];
     if (kind === "check") suggestions.push("What do I do if I already paid?", "How do I report it?");
     else if (kind === "letter") suggestions.push(.../```deadline/.test(text) ? [] : ["Write my reply to this letter"], "Help me fill in this form", "Explain it more simply");
+    else if ((_a2 = c.msgs[c.msgs.length - 1]) == null ? void 0 : _a2.email) suggestions.push("Make it shorter", "Make it friendlier", "Make it more formal");
     else if (text.length < 140 && !/```/.test(text)) return;
     else {
       if (/```/.test(text)) suggestions.push("Can you explain this code step by step?");
@@ -8580,7 +8636,7 @@ async function suggestFollowUps(text, c) {
       row.appendChild(b);
     });
     const last = thread.querySelector(".msg.ai:last-child");
-    if (last) (_a2 = last.querySelector(".acts")) == null ? void 0 : _a2.before(row);
+    if (last) (_b = last.querySelector(".acts")) == null ? void 0 : _b.before(row);
   } catch (_) {
   }
 }
@@ -10097,6 +10153,8 @@ document.addEventListener("click", async (e) => {
     if (!busy) send(nx.textContent);
     return;
   }
+  const gp = t.closest("[data-gap]");
+  if (gp) return void kcGapsOpen(+gp.dataset.gap);
   if (t.closest("[data-work]")) return kcWorkOpen();
   const chg = t.closest("[data-chg]");
   if (chg) {

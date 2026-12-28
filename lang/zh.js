@@ -1922,6 +1922,18 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Tax number":"税号",
 "Bank details or payment link":"银行账户或付款链接",
 "Automatic":"自动",
-"Delete all":"全部删除"
+"Delete all":"全部删除",
+"Fill in the gaps":"填写空白处",
+"KC does not make facts up, so it left these open. Fill in what you know.":"KC 不会编造信息，所以把这些留空了。请填写你知道的内容。",
+"Customer name":"客户姓名",
+"Customer address":"客户地址",
+"Invoice number":"账单编号",
+"What did you do or sell?":"你做了什么或卖了什么？",
+"Quantity":"数量",
+"Price each":"单价",
+"Your business name":"你的商家名称",
+"Make it shorter":"写短一点",
+"Make it friendlier":"语气更亲切一点",
+"Make it more formal":"写得更正式一点"
 };
 if(window.kcI18n)kcI18n.ready("zh");

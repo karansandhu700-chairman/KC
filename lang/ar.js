@@ -1971,6 +1971,18 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Tax number":"الرقم الضريبي",
 "Bank details or payment link":"بيانات البنك أو رابط الدفع",
 "Automatic":"تلقائي",
-"Delete all":"حذف الكل"
+"Delete all":"حذف الكل",
+"Fill in the gaps":"املأ الفراغات",
+"KC does not make facts up, so it left these open. Fill in what you know.":"لا يخترع KC أي معلومات، لذلك ترك هذه الخانات فارغة. املأ ما تعرفه.",
+"Customer name":"اسم العميل",
+"Customer address":"عنوان العميل",
+"Invoice number":"رقم الفاتورة",
+"What did you do or sell?":"ماذا أنجزت أو بعت؟",
+"Quantity":"الكمية",
+"Price each":"سعر الوحدة",
+"Your business name":"اسم نشاطك التجاري",
+"Make it shorter":"اجعله أقصر",
+"Make it friendlier":"اجعله أكثر ودًّا",
+"Make it more formal":"اجعله أكثر رسمية"
 };
 if(window.kcI18n)kcI18n.ready("ar");

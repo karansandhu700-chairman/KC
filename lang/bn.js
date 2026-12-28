@@ -1922,6 +1922,18 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "Tax number":"কর নম্বর",
 "Bank details or payment link":"ব্যাঙ্কের তথ্য বা পেমেন্ট লিঙ্ক",
 "Automatic":"স্বয়ংক্রিয়",
-"Delete all":"সব মুছুন"
+"Delete all":"সব মুছুন",
+"Fill in the gaps":"ফাঁকা জায়গা পূরণ করুন",
+"KC does not make facts up, so it left these open. Fill in what you know.":"KC মনগড়া তথ্য দেয় না, তাই এগুলো ফাঁকা রেখেছে। যা জানেন তা পূরণ করুন।",
+"Customer name":"গ্রাহকের নাম",
+"Customer address":"গ্রাহকের ঠিকানা",
+"Invoice number":"ইনভয়েস নম্বর",
+"What did you do or sell?":"আপনি কী কাজ করেছেন বা বিক্রি করেছেন?",
+"Quantity":"পরিমাণ",
+"Price each":"একটির দাম",
+"Your business name":"আপনার ব্যবসার নাম",
+"Make it shorter":"এটা ছোট করো",
+"Make it friendlier":"এটা আরও আন্তরিক করো",
+"Make it more formal":"এটা আরও আনুষ্ঠানিক করো"
 };
 if(window.kcI18n)kcI18n.ready("bn");

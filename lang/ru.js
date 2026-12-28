@@ -1922,6 +1922,18 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Tax number":"Налоговый номер",
 "Bank details or payment link":"Реквизиты или ссылка на оплату",
 "Automatic":"Автоматически",
-"Delete all":"Удалить всё"
+"Delete all":"Удалить всё",
+"Fill in the gaps":"Заполнить пропуски",
+"KC does not make facts up, so it left these open. Fill in what you know.":"KC ничего не выдумывает, поэтому оставил эти места пустыми. Заполни то, что знаешь.",
+"Customer name":"Имя клиента",
+"Customer address":"Адрес клиента",
+"Invoice number":"Номер счёта",
+"What did you do or sell?":"Что сделано или продано?",
+"Quantity":"Количество",
+"Price each":"Цена за единицу",
+"Your business name":"Название твоего бизнеса",
+"Make it shorter":"Сделай короче",
+"Make it friendlier":"Сделай дружелюбнее",
+"Make it more formal":"Сделай официальнее"
 };
 if(window.kcI18n)kcI18n.ready("ru");

@@ -1922,6 +1922,18 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Tax number":"税務番号",
 "Bank details or payment link":"振込先または支払いリンク",
 "Automatic":"自動",
-"Delete all":"すべて削除"
+"Delete all":"すべて削除",
+"Fill in the gaps":"空欄を埋める",
+"KC does not make facts up, so it left these open. Fill in what you know.":"KCは事実を作り上げないため、ここは空けてあります。わかる所を入力してください。",
+"Customer name":"お客様名",
+"Customer address":"お客様の住所",
+"Invoice number":"請求書番号",
+"What did you do or sell?":"何をしましたか、何を売りましたか？",
+"Quantity":"数量",
+"Price each":"単価",
+"Your business name":"お店・会社の名前",
+"Make it shorter":"もっと短くして",
+"Make it friendlier":"もっと親しみやすくして",
+"Make it more formal":"もっと丁寧な文体にして"
 };
 if(window.kcI18n)kcI18n.ready("ja");

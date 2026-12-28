@@ -1922,6 +1922,18 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "Tax number":"ٹیکس نمبر",
 "Bank details or payment link":"بینک کی تفصیل یا ادائیگی کا لنک",
 "Automatic":"خودکار",
-"Delete all":"سب حذف کریں"
+"Delete all":"سب حذف کریں",
+"Fill in the gaps":"خالی جگہیں بھریں",
+"KC does not make facts up, so it left these open. Fill in what you know.":"KC اپنی طرف سے کچھ نہیں گھڑتا، اس لیے یہ جگہیں خالی چھوڑی ہیں۔ جو معلوم ہو وہ بھر دیں۔",
+"Customer name":"گاہک کا نام",
+"Customer address":"گاہک کا پتہ",
+"Invoice number":"بل نمبر",
+"What did you do or sell?":"آپ نے کیا کام کیا یا کیا بیچا؟",
+"Quantity":"تعداد",
+"Price each":"ایک کی قیمت",
+"Your business name":"آپ کے کاروبار کا نام",
+"Make it shorter":"اسے مختصر کرو",
+"Make it friendlier":"اسے زیادہ دوستانہ بناؤ",
+"Make it more formal":"اسے زیادہ رسمی بناؤ"
 };
 if(window.kcI18n)kcI18n.ready("ur");
