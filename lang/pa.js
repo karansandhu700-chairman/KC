@@ -1935,6 +1935,13 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Your business name":"ਤੁਹਾਡੇ ਕਾਰੋਬਾਰ ਦਾ ਨਾਮ",
 "Make it shorter":"ਇਸਨੂੰ ਛੋਟਾ ਕਰੋ",
 "Make it friendlier":"ਇਸਨੂੰ ਹੋਰ ਦੋਸਤਾਨਾ ਬਣਾਓ",
-"Make it more formal":"ਇਸਨੂੰ ਹੋਰ ਰਸਮੀ ਬਣਾਓ"
+"Make it more formal":"ਇਸਨੂੰ ਹੋਰ ਰਸਮੀ ਬਣਾਓ",
+"Finished work with your own details in it":"ਤਿਆਰ ਕੰਮ, ਤੁਹਾਡੀ ਆਪਣੀ ਜਾਣਕਾਰੀ ਨਾਲ",
+"Made for you by KC so far: {1}":"KC ਨੇ ਹੁਣ ਤੱਕ ਤੁਹਾਡੇ ਲਈ ਬਣਾਇਆ: {1}",
+"Up to {1} answers a day":"ਦਿਨ ਵਿੱਚ {1} ਤੱਕ ਜਵਾਬ",
+"As many files and pictures as you need":"ਜਿੰਨੀਆਂ ਚਾਹੋ ਓਨੀਆਂ ਫ਼ਾਈਲਾਂ ਅਤੇ ਤਸਵੀਰਾਂ",
+"KC keeps answering you when it is busy":"ਭੀੜ ਵੇਲੇ ਵੀ KC ਤੁਹਾਨੂੰ ਜਵਾਬ ਦਿੰਦਾ ਰਹਿੰਦਾ ਹੈ",
+"When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"ਜਦੋਂ ਦਿਨ ਦਾ ਜ਼ਿਆਦਾਤਰ ਮੁਫ਼ਤ AI ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ, ਮੁਫ਼ਤ ਖਾਤਿਆਂ ਨੂੰ ਘੱਟ ਜਵਾਬ ਮਿਲਦੇ ਹਨ। Pro ਨੂੰ ਪੂਰੇ ਮਿਲਦੇ ਹਨ।",
+"Compare Free and Pro":"ਮੁਫ਼ਤ ਅਤੇ Pro ਦੀ ਤੁਲਨਾ"
 };
 if(window.kcI18n)kcI18n.ready("pa");

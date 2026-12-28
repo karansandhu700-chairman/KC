@@ -1934,6 +1934,13 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Your business name":"Название твоего бизнеса",
 "Make it shorter":"Сделай короче",
 "Make it friendlier":"Сделай дружелюбнее",
-"Make it more formal":"Сделай официальнее"
+"Make it more formal":"Сделай официальнее",
+"Finished work with your own details in it":"Готовая работа с твоими данными",
+"Made for you by KC so far: {1}":"Уже сделано KC для тебя: {1}",
+"Up to {1} answers a day":"До {1} ответов в день",
+"As many files and pictures as you need":"Столько файлов и картинок, сколько нужно",
+"KC keeps answering you when it is busy":"KC отвечает тебе и тогда, когда много запросов",
+"When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Когда почти весь бесплатный ИИ за день израсходован, бесплатные аккаунты получают меньше ответов. У Pro остаётся полное число.",
+"Compare Free and Pro":"Сравнить бесплатный и Pro"
 };
 if(window.kcI18n)kcI18n.ready("ru");

@@ -809,7 +809,7 @@ html[data-light] #agent #aFSeg button.on{background:#fff}
 #aCSub{cursor:pointer}
 </style>
 <link rel="stylesheet" href="keychat-premium.css?v=2">
-<style>#preview .bd{flex-direction:column;padding:4px 12px 12px;min-height:0}#preview .preview-controls{flex:none}#preview .hint{flex:none;margin:0 0 8px}#preview .preview-stage{flex:1 1 0;min-height:0}.preview-controls{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.preview-controls button{padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}.preview-controls button[aria-pressed=true]{outline:2px solid var(--accent)}.preview-stage{width:100%;overflow:auto;display:flex;justify-content:center;background:var(--bg2);border-radius:12px}.preview-stage #previewFrame{max-width:100%;min-height:60vh;transition:width .2s} @media(prefers-reduced-motion:reduce){.preview-stage #previewFrame{transition:none}}</style>
+<style>#preview .bd{flex-direction:column;padding:4px 12px 12px;min-height:0}#preview .preview-controls{flex:none}#preview .hint{flex:none;margin:0 0 8px}#preview .preview-stage{flex:1 1 0;min-height:0}.preview-controls{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.preview-controls button{padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}.preview-controls button[aria-pressed=true]{outline:2px solid var(--accent)}.preview-stage{width:100%;overflow:auto;display:flex;justify-content:center;background:var(--bg2);border-radius:12px}.preview-stage{align-items:flex-start;overflow:hidden}.preview-stage #previewFrame{flex:none;max-width:none;width:100%;height:100%;transform-origin:50% 0}</style>
 <link rel="stylesheet" href="premium-features.css?v=36-ui-fix"><style>
 #settings [data-page="plugins"]{max-width:36rem;margin:auto}
 #settings [data-page="plugins"] .search{border-radius:12px;background:var(--bg2);border:0;padding:10px 14px}
@@ -980,7 +980,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="keychat-v28.css?v=3">
 <link rel="stylesheet" href="native.css?v=41">
 <link rel="stylesheet" href="kc-glass.css?v=32">
-<link rel="stylesheet" href="kc-design.css?v=13">
+<link rel="stylesheet" href="kc-design.css?v=14">
 <style>
 /* Two sections from the first picture on: Chat and Code (two-sections.js) */
 #platinumBtn,#platinumNav,#agentNav{display:none!important}
@@ -1297,7 +1297,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="sheet" id="preview"><div class="card wide">
   <div class="hd"><b>Preview</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="bd"><div class="preview-controls" role="group" aria-label="Preview size"><button type="button" data-preview-size="100%">Fit</button><button type="button" data-preview-size="390px">Phone</button><button type="button" data-preview-size="768px">Tablet</button><button type="button" data-preview-size="1200px">Desktop</button><button type="button" id="previewReload">Reload</button></div><p class="hint">Preview sizes are limited by the available screen width.</p><div class="preview-stage"><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads" title="Code preview"></iframe></div></div>
+  <div class="bd"><div class="preview-controls" role="group" aria-label="Preview size"><button type="button" data-preview-size="0">Fit</button><button type="button" data-preview-size="390">Phone</button><button type="button" data-preview-size="768">Tablet</button><button type="button" data-preview-size="1200">Desktop</button><button type="button" id="previewReload">Reload</button></div><div class="preview-stage"><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads" title="Code preview"></iframe></div></div>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -3552,7 +3552,7 @@ function appKit(){ return kitReady||(kitReady=loadScript("kc-app-kit.js?v=2").th
 /* What a form says, answer by answer (kc-start.js), and the finished tools behind the forms (kc-ready.js). */
 let startReady=null, toolReady=null;
 function startKit(){ return startReady||(startReady=(window.kcStart?Promise.resolve():loadScript("kc-start.js?v=2")).then(()=>window.kcStart).catch(()=>{ startReady=null; return null; })); }
-function toolKit(){ return toolReady||(toolReady=loadScript("kc-ready.js?v=1").then(()=>window.kcReady).catch(()=>{ toolReady=null; return null; })); }
+function toolKit(){ return toolReady||(toolReady=loadScript("kc-ready.js?v=2").then(()=>window.kcReady).catch(()=>{ toolReady=null; return null; })); }
 let viewReady=null; function toolView(){ return viewReady||(viewReady=loadScript("kc-tool.js?v=1").then(()=>window.kcTool).catch(()=>{ viewReady=null; return null; })); }
 /* A form that asks for a tool KC has finished: it is filled in and ready at once. Null when KC has none, or when something it needs is missing. */
 async function readyTool(a,form,signal){ await Promise.all([appKit(),toolKit(),toolView()]); if(!window.kcReady||!kcReady.TOOLS[form.idea]) return null;
@@ -4572,7 +4572,11 @@ var homeGoal=false;
 })();
 </script>
 <script>
-(() => { const frame=document.getElementById("previewFrame"); document.querySelectorAll("[data-preview-size]").forEach(button => button.addEventListener("click",()=>{frame.style.width=button.dataset.previewSize;document.querySelectorAll("[data-preview-size]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));})); document.getElementById("previewReload").addEventListener("click",()=>{frame.srcdoc=frame.srcdoc;}); })();
+/* a real width each time: a page wider than the space is drawn smaller, so "Desktop" is the computer page on a phone too */
+(() => { const frame=document.getElementById("previewFrame"), stage=frame.parentElement, bs=[...document.querySelectorAll("[data-preview-size]")]; let size=0;
+  const fit=()=>{ const W=stage.clientWidth, H=stage.clientHeight, k=size&&W?Math.min(1,W/size):1; frame.style.width=size?size+"px":"100%"; frame.style.height=k<1?Math.ceil(H/k)+"px":"100%"; frame.style.transform=k<1?"scale("+k+")":"none"; frame.style.margin=k<1?"0 "+(W-size)/2+"px "+(H-Math.ceil(H/k))+"px":"0"; };
+  bs.forEach(b=>{ b.setAttribute("aria-pressed",String(b.dataset.previewSize==="0")); b.addEventListener("click",()=>{ size=parseInt(b.dataset.previewSize); fit(); bs.forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }); }); addEventListener("resize",fit);
+  document.getElementById("previewReload").addEventListener("click",()=>{frame.srcdoc=frame.srcdoc;}); })();
 </script>
 <script>
 (() => {
@@ -4599,7 +4603,7 @@ var homeGoal=false;
 <script src="photo-edit.js?v=2"></script>
 <script>/* the owner's own desk: other people never download it */try{ if(localStorage.getItem("kc-owner")==="1") document.write('<script src="earn.js?v=4"><\/script>'); }catch(e){}</script>
 <script src="resume.js?v=6"></script>
-<script src="plans.js?v=28"></script>
+<script src="plans.js?v=29"></script>
 <script src="two-sections.js?v=13"></script>
 <script src="phone-build.js?v=8"></script>
 <script src="kc-site-starter.js?v=8"></script>
@@ -4631,7 +4635,7 @@ var homeGoal=false;
 <script src="kc-micro.js?v=3"></script>
 <script src="kc-polish.js?v=3"></script>
 <script src="kc-p0.js?v=4"></script>
-<script src="setup.js?v=2"></script>
+<script src="setup.js?v=3"></script>
 </body>
 </html>
 

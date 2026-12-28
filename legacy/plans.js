@@ -237,6 +237,8 @@
 .pw-ai .dot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:6px}
 .dot.g{background:#2ea043}.dot.y{background:#e5a50a}
 .pw-ai p{margin:8px 0 0;color:var(--muted)}
+.pw-why{list-style:none;margin:0 0 18px;padding:0}.pw-why li{display:flex;gap:12px;padding:9px 0}.pw-why svg{flex:none;width:22px;height:22px;color:var(--accent)}.pw-why b{display:block;font-size:16px;line-height:1.35;font-weight:600}.pw-why small{display:block;margin-top:2px;font-size:14px;line-height:1.45;color:var(--muted)}
+#plans .pw-ai .pw-table{border:0;padding:0;margin:0}
 .pw-cta{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:999px;padding:16px;font-size:16px;font-weight:600;background:var(--text,#111);color:var(--bg,#fff);text-decoration:none}
 .pw-fine{text-align:center;font-size:14px;color:var(--muted);margin:10px 0 12px}
 .pw-pay .pl-steps{margin-bottom:12px}
@@ -441,6 +443,20 @@
     return `<div class="pw-table"><div class="pw-row pw-head"><span>${tr("Features")}</span><span>${tr("Free")}</span><span class="pro">Pro</span></div>
     ${rows.map((r) => `<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${cell(r[1])}</span><span class="c pro">${cell(r[2])}</span></div>`).join("")}</div>`;
   };
+  const whyHtml = () => {
+    const free = (x) => tr("Free") + ": " + x, L = FREE_LIMITS, per = (n) => tr("{1}/day", String(n)), l = [[tr("Up to {1} answers a day", String(PRODAY)), free(per(L.chat))], [tr("As many files and pictures as you need"), free(per(L.file))], [tr("KC keeps answering you when it is busy"), tr("When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.")], [tr("KC agent while KC is closed") + ": " + tr("5 jobs"), free(tr("1 job"))]];
+    if (PROAI) l.splice(1, 0, ["KC 1 Max: " + per(PROAI), free(per(1))]);
+    return `<ul class="pw-why">${l.map((x) => `<li>${TICK}<span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></span></li>`).join("")}</ul>`;
+  };
+  const foldHtml = () => `<details class="pw-ai"><summary>${tr("Compare Free and Pro")}</summary>${tableHtml()}</details>`;
+  const heroLine = () => {
+    let n = 0;
+    try {
+      n = kcDesign.works().length;
+    } catch (_) {
+    }
+    return n > 2 ? tr("Made for you by KC so far: {1}", String(n)) : tr("Finished work with your own details in it");
+  };
   const OWNER_BOX = `<div class="pw-status" data-noi18n><b>No limits for you</b><span>KC sets you no daily limit on messages, files, pictures, voice or jobs. One ceiling isn't KC's: Cloudflare gives 10,000 free units of AI a day to you and all your customers together, and they start again at midnight UTC.</span></div>
   <div class="row" style="margin:0 0 14px"><button type="button" class="btn ghost" data-act="ownprices" data-noi18n>Prices and customers' limits</button></div>
   <p class="pl-note" data-noi18n style="margin:0 0 8px">What your customers get:</p>`;
@@ -452,7 +468,7 @@
     else if (inTrial()) h += `<div class="pw-status"><b>${tr("Free Pro trial, days left: {1}", trialDaysLeft())}</b><span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI ? " KC 1 Max: " + tr("1 free try a day.") : ""}</span></div>`;
     if (!pro()) h += `<p class="pl-note" style="margin:0 0 8px">${tr("Used today")}</p>` + useHtml();
     if (STORE) {
-      h += tableHtml();
+      if (!lic) h += whyHtml();
       if (!lic) {
         if (store) h += `<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
         ${OFFERS.month ? `<button data-pick="pro" role="radio" aria-checked="${PICK === "pro"}" class="${PICK === "pro" ? "on" : ""}"><span>${tr("Monthly")}</span><b>${esc(OFFERS.month)}</b><small>/ ${tr("month")}</small></button>` : ""}
@@ -461,6 +477,7 @@
         <p class="pw-fine">${tr("Renews by itself until you cancel in your phone's subscription settings.")}</p>`;
         else h += `<p class="pw-fine">${OFFERR ? esc(OFFERR) : tr("Loading prices\u2026")}</p>`;
       }
+      h += lic ? tableHtml() : foldHtml();
       h += `<div class="pw-foot"><div class="row" style="justify-content:center"><button class="btn ghost" data-act="storerestore">${tr("Restore purchases")}</button>${lic ? `<button class="btn ghost" data-act="storemanage">${tr("Manage subscription")}</button>` : ""}</div>
       <p class="pw-fine"><a href="#" data-act="terms">${tr("Terms of Service")}</a> \xB7 <a href="#" data-act="privacy">${tr("Privacy Policy")}</a></p></div>`;
     }
@@ -581,7 +598,7 @@
       return;
     }
     const x = TIERS.find((x2) => x2.id === PICK) || TIERS[1];
-    let h = `<div class="pw-hero kd-scene kd-w-blue"><div><h2>${own ? "KC is yours" : D.pro && D.lic && left > 5 ? tr("You have KC Pro") : tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>`;
+    let h = `<div class="pw-hero kd-scene kd-w-blue"><div><h2>${own ? "KC is yours" : D.pro && D.lic && left > 5 ? tr("You have KC Pro") : tr("Get KC Pro")}</h2><p>${own ? "" : esc(heroLine())}</p></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>`;
     if (NOTE) h += `<div class="pw-status warn" role="status">${NOTE}</div>`;
     if (own) h += OWNER_BOX;
     else if (inTrial()) {
@@ -602,13 +619,13 @@
     if (buy && !sold) h += `<div class="pw-status">${tr("Pro is not for sale right now. If you have it, nothing changes for you.")}</div>`;
     if (buy && sold) {
       const save2 = saves();
-      h += `<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
+      h += whyHtml() + `<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
       ${ON.month ? `<button data-pick="pro" role="radio" aria-checked="${PICK === "pro"}" class="${PICK === "pro" ? "on" : ""}"><span>${tr("Monthly")}</span><b>${money(TIERS[1])}</b><small>/ ${tr("month")}</small></button>` : ""}
       ${ON.year ? `<button data-pick="proyear" role="radio" aria-checked="${PICK === "proyear"}" class="lift ${PICK === "proyear" ? "on" : ""}">${ON.month && save2 > 0 ? `<i>${tr("Save {1}", show(save2, D.cur))}</i>` : ""}<span>${tr("Yearly")}</span><b>${money(TIERS[2])}</b><small>/ ${tr("year")}</small></button>` : ""}</div>
       <button class="pw-cta" data-act="pay">${tr("Upgrade for {1}", money(x) + (x.kind === "year" ? " / " + tr("year") : " / " + tr("month")))}</button>
       <p class="pw-fine">${ways().some((w) => w !== "link") ? tr("Pay once, or let it renew and stop any time.") : tr("Renews only when you pay again. Nothing is charged automatically.")}</p>`;
     }
-    h += tableHtml();
+    h += buy && sold ? foldHtml() : tableHtml();
     h += `<details class="pw-ai"><summary>${tr("Who pays for the AI?")}</summary>
       <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free models")}</b>${tr("Work with no key and no payment. They have daily limits set by the provider.")}</div></div>
       <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free keys")}</b>${tr("Google, Groq and others give free API keys. Paste one in Settings for faster models.")}</div></div>

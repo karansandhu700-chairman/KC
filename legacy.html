@@ -4955,15 +4955,16 @@ html[data-light] #agent #aFSeg button.on {
   background: var(--bg2);
   border-radius: 12px;
 }
-.preview-stage #previewFrame {
-  max-width: 100%;
-  min-height: 60vh;
-  transition: width .2s;
+.preview-stage {
+  align-items: flex-start;
+  overflow: hidden;
 }
-@media (prefers-reduced-motion: reduce) {
-  .preview-stage #previewFrame {
-    transition: none;
-  }
+.preview-stage #previewFrame {
+  flex: none;
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 0;
 }
 </style>
 <link rel="stylesheet" href="premium-features.css?v=36-ui-fix"><style>#settings [data-page=plugins] {
@@ -5306,7 +5307,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="keychat-v28.css?v=3">
 <link rel="stylesheet" href="native.css?v=41">
 <link rel="stylesheet" href="kc-glass.css?v=32">
-<link rel="stylesheet" href="kc-design.css?v=13">
+<link rel="stylesheet" href="kc-design.css?v=14">
 <style>#platinumBtn,
 #platinumNav,
 #agentNav {
@@ -5692,7 +5693,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="sheet" id="preview"><div class="card wide">
   <div class="hd"><b>Preview</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="bd"><div class="preview-controls" role="group" aria-label="Preview size"><button type="button" data-preview-size="100%">Fit</button><button type="button" data-preview-size="390px">Phone</button><button type="button" data-preview-size="768px">Tablet</button><button type="button" data-preview-size="1200px">Desktop</button><button type="button" id="previewReload">Reload</button></div><p class="hint">Preview sizes are limited by the available screen width.</p><div class="preview-stage"><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads" title="Code preview"></iframe></div></div>
+  <div class="bd"><div class="preview-controls" role="group" aria-label="Preview size"><button type="button" data-preview-size="0">Fit</button><button type="button" data-preview-size="390">Phone</button><button type="button" data-preview-size="768">Tablet</button><button type="button" data-preview-size="1200">Desktop</button><button type="button" id="previewReload">Reload</button></div><div class="preview-stage"><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads" title="Code preview"></iframe></div></div>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -10700,7 +10701,7 @@ function startKit() {
   }));
 }
 function toolKit() {
-  return toolReady || (toolReady = loadScript("legacy/kc-ready.js?v=1").then(() => window.kcReady).catch(() => {
+  return toolReady || (toolReady = loadScript("legacy/kc-ready.js?v=2").then(() => window.kcReady).catch(() => {
     toolReady = null;
     return null;
   }));
@@ -13793,11 +13794,24 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 })();
 </script>
 <script>(() => {
-  const frame = document.getElementById("previewFrame");
-  document.querySelectorAll("[data-preview-size]").forEach((button) => button.addEventListener("click", () => {
-    frame.style.width = button.dataset.previewSize;
-    document.querySelectorAll("[data-preview-size]").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-  }));
+  const frame = document.getElementById("previewFrame"), stage = frame.parentElement, bs = [...document.querySelectorAll("[data-preview-size]")];
+  let size = 0;
+  const fit = () => {
+    const W = stage.clientWidth, H = stage.clientHeight, k = size && W ? Math.min(1, W / size) : 1;
+    frame.style.width = size ? size + "px" : "100%";
+    frame.style.height = k < 1 ? Math.ceil(H / k) + "px" : "100%";
+    frame.style.transform = k < 1 ? "scale(" + k + ")" : "none";
+    frame.style.margin = k < 1 ? "0 " + (W - size) / 2 + "px " + (H - Math.ceil(H / k)) + "px" : "0";
+  };
+  bs.forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.previewSize === "0"));
+    b.addEventListener("click", () => {
+      size = parseInt(b.dataset.previewSize);
+      fit();
+      bs.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    });
+  });
+  addEventListener("resize", fit);
   document.getElementById("previewReload").addEventListener("click", () => {
     frame.srcdoc = frame.srcdoc;
   });
@@ -13850,7 +13864,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 }
 </script>
 <script src="legacy/resume.js?v=6"></script>
-<script src="legacy/plans.js?v=28"></script>
+<script src="legacy/plans.js?v=29"></script>
 <script src="legacy/two-sections.js?v=13"></script>
 <script src="legacy/phone-build.js?v=8"></script>
 <script src="legacy/kc-site-starter.js?v=8"></script>
@@ -13882,7 +13896,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-micro.js?v=3"></script>
 <script src="legacy/kc-polish.js?v=3"></script>
 <script src="legacy/kc-p0.js?v=4"></script>
-<script src="legacy/setup.js?v=2"></script>
+<script src="legacy/setup.js?v=3"></script>
 </body>
 </html>
 

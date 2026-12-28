@@ -1934,6 +1934,13 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "Your business name":"你的商家名稱",
 "Make it shorter":"寫短一點",
 "Make it friendlier":"語氣更親切一點",
-"Make it more formal":"寫得更正式一點"
+"Make it more formal":"寫得更正式一點",
+"Finished work with your own details in it":"成品，帶上你自己的資訊",
+"Made for you by KC so far: {1}":"KC 至今為你完成：{1}",
+"Up to {1} answers a day":"每天最多 {1} 個回答",
+"As many files and pictures as you need":"檔案和圖片，需要多少做多少",
+"KC keeps answering you when it is busy":"繁忙時 KC 照樣回答你",
+"When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"當天的免費 AI 用掉大半後，免費賬戶得到的回答會變少。Pro 的次數不變。",
+"Compare Free and Pro":"比較免費版和 Pro"
 };
 if(window.kcI18n)kcI18n.ready("zht");

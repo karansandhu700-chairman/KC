@@ -1934,6 +1934,13 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "Your business name":"آپ کے کاروبار کا نام",
 "Make it shorter":"اسے مختصر کرو",
 "Make it friendlier":"اسے زیادہ دوستانہ بناؤ",
-"Make it more formal":"اسے زیادہ رسمی بناؤ"
+"Make it more formal":"اسے زیادہ رسمی بناؤ",
+"Finished work with your own details in it":"تیار کام، آپ کی اپنی معلومات کے ساتھ",
+"Made for you by KC so far: {1}":"KC نے اب تک آپ کے لیے بنایا: {1}",
+"Up to {1} answers a day":"دن میں {1} تک جواب",
+"As many files and pictures as you need":"جتنی فائلیں اور تصویریں آپ کو چاہئیں",
+"KC keeps answering you when it is busy":"رش کے وقت بھی KC آپ کو جواب دیتا رہتا ہے",
+"When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"جب دن کا زیادہ تر مفت AI استعمال ہو چکا ہو تو مفت اکاؤنٹس کو کم جواب ملتے ہیں۔ Pro کو پورے ملتے ہیں۔",
+"Compare Free and Pro":"مفت اور Pro کا موازنہ"
 };
 if(window.kcI18n)kcI18n.ready("ur");

@@ -1983,6 +1983,13 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Your business name":"اسم نشاطك التجاري",
 "Make it shorter":"اجعله أقصر",
 "Make it friendlier":"اجعله أكثر ودًّا",
-"Make it more formal":"اجعله أكثر رسمية"
+"Make it more formal":"اجعله أكثر رسمية",
+"Finished work with your own details in it":"عمل جاهز ببياناتك أنت",
+"Made for you by KC so far: {1}":"ما أنجزه KC لك حتى الآن: {1}",
+"Up to {1} answers a day":"حتى {1} إجابة في اليوم",
+"As many files and pictures as you need":"كل ما تحتاجه من ملفات وصور",
+"KC keeps answering you when it is busy":"يواصل KC الرد عليك وقت الازدحام",
+"When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"عندما يُستهلك معظم الذكاء الاصطناعي المجاني لليوم، تحصل الحسابات المجانية على إجابات أقل. ويحتفظ Pro بعدد إجاباته كاملًا.",
+"Compare Free and Pro":"قارن بين المجاني وPro"
 };
 if(window.kcI18n)kcI18n.ready("ar");

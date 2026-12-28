@@ -1934,6 +1934,13 @@ window.kcLang=window.kcLang||{};kcLang.fr={
 "Your business name":"Nom de votre entreprise",
 "Make it shorter":"Raccourcir le texte",
 "Make it friendlier":"Rendre le ton plus chaleureux",
-"Make it more formal":"Rendre le ton plus formel"
+"Make it more formal":"Rendre le ton plus formel",
+"Finished work with your own details in it":"Un travail fini, avec vos propres informations",
+"Made for you by KC so far: {1}":"Déjà réalisés par KC pour vous : {1}",
+"Up to {1} answers a day":"Jusqu'à {1} réponses par jour",
+"As many files and pictures as you need":"Autant de fichiers et d'images que nécessaire",
+"KC keeps answering you when it is busy":"KC continue de vous répondre aux heures chargées",
+"When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Quand presque toute l'IA gratuite du jour est utilisée, les comptes gratuits reçoivent moins de réponses. Pro garde les siennes au complet.",
+"Compare Free and Pro":"Comparer gratuit et Pro"
 };
 if(window.kcI18n)kcI18n.ready("fr");

@@ -316,7 +316,14 @@
     "Your business name": "내 사업체 이름",
     "Make it shorter": "더 짧게 해 줘",
     "Make it friendlier": "더 친근하게 해 줘",
-    "Make it more formal": "더 격식 있게 해 줘"
+    "Make it more formal": "더 격식 있게 해 줘",
+    "Finished work with your own details in it": "내 정보가 담긴 완성된 결과물",
+    "Made for you by KC so far: {1}": "지금까지 KC가 만들어 준 것: {1}",
+    "Up to {1} answers a day": "하루 최대 {1}개의 답변",
+    "As many files and pictures as you need": "필요한 만큼의 파일과 그림",
+    "KC keeps answering you when it is busy": "사용자가 몰려도 KC는 계속 답합니다",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "그날의 무료 AI가 거의 소진되면 무료 계정은 답변 수가 줄어듭니다. Pro는 그대로 유지됩니다.",
+    "Compare Free and Pro": "무료와 Pro 비교"
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -576,7 +583,14 @@
     "Your business name": "نام کسب‌وکار شما",
     "Make it shorter": "کوتاه‌ترش کن",
     "Make it friendlier": "دوستانه‌ترش کن",
-    "Make it more formal": "رسمی‌ترش کن"
+    "Make it more formal": "رسمی‌ترش کن",
+    "Finished work with your own details in it": "کار آماده با اطلاعات خودتان",
+    "Made for you by KC so far: {1}": "کارهایی که KC تا امروز برایتان ساخته: {1}",
+    "Up to {1} answers a day": "تا {1} پاسخ در روز",
+    "As many files and pictures as you need": "هر تعداد فایل و تصویر که لازم دارید",
+    "KC keeps answering you when it is busy": "KC در زمان شلوغی هم به شما پاسخ می‌دهد",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "وقتی بیشتر هوش مصنوعی رایگان روز مصرف شود، حساب‌های رایگان پاسخ کمتری می‌گیرند. Pro تعداد کامل خود را حفظ می‌کند.",
+    "Compare Free and Pro": "مقایسه رایگان و Pro"
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -827,7 +841,14 @@
     "Your business name": "Tên doanh nghiệp của bạn",
     "Make it shorter": "Viết ngắn hơn",
     "Make it friendlier": "Viết thân thiện hơn",
-    "Make it more formal": "Viết trang trọng hơn"
+    "Make it more formal": "Viết trang trọng hơn",
+    "Finished work with your own details in it": "Thành phẩm có sẵn thông tin của bạn",
+    "Made for you by KC so far: {1}": "KC đã làm cho bạn đến nay: {1}",
+    "Up to {1} answers a day": "Đến {1} câu trả lời mỗi ngày",
+    "As many files and pictures as you need": "Bao nhiêu tệp và hình ảnh tùy bạn cần",
+    "KC keeps answering you when it is busy": "KC vẫn trả lời bạn khi đông người dùng",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Khi gần hết AI miễn phí trong ngày, tài khoản miễn phí nhận ít câu trả lời hơn. Pro vẫn giữ đủ số lượng.",
+    "Compare Free and Pro": "So sánh Miễn phí và Pro"
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -1385,7 +1406,14 @@
     "Your business name": "Jina la biashara yako",
     "Make it shorter": "Fanya iwe fupi zaidi",
     "Make it friendlier": "Fanya iwe ya kirafiki zaidi",
-    "Make it more formal": "Fanya iwe rasmi zaidi"
+    "Make it more formal": "Fanya iwe rasmi zaidi",
+    "Finished work with your own details in it": "Kazi iliyokamilika yenye taarifa zako",
+    "Made for you by KC so far: {1}": "Vilivyotengenezwa na KC kwa ajili yako hadi sasa: {1}",
+    "Up to {1} answers a day": "Hadi majibu {1} kwa siku",
+    "As many files and pictures as you need": "Faili na picha nyingi kadiri unavyohitaji",
+    "KC keeps answering you when it is busy": "KC huendelea kukujibu hata kukiwa na shughuli nyingi",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "AI ya bure ya siku inapokaribia kuisha, akaunti za bure hupata majibu machache. Pro hubaki na idadi yake kamili.",
+    "Compare Free and Pro": "Linganisha Bure na Pro"
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -1621,7 +1649,14 @@
     "Your business name": "Pangalan ng negosyo mo",
     "Make it shorter": "Paikliin ito",
     "Make it friendlier": "Gawing mas palakaibigan",
-    "Make it more formal": "Gawing mas pormal"
+    "Make it more formal": "Gawing mas pormal",
+    "Finished work with your own details in it": "Tapos na gawa na may sarili mong detalye",
+    "Made for you by KC so far: {1}": "Nagawa na ng KC para sa iyo: {1}",
+    "Up to {1} answers a day": "Hanggang {1} sagot bawat araw",
+    "As many files and pictures as you need": "Kahit ilang file at larawan na kailangan mo",
+    "KC keeps answering you when it is busy": "Patuloy kang sinasagot ng KC kahit abala ito",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kapag halos ubos na ang libreng AI sa araw na iyon, mas kaunti ang sagot ng mga libreng account. Buo pa rin ang sa Pro.",
+    "Compare Free and Pro": "Ikumpara ang Libre at Pro"
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -2013,7 +2048,14 @@
     "Your business name": "നിങ്ങളുടെ ബിസിനസിന്റെ പേര്",
     "Make it shorter": "ഇത് ചെറുതാക്കൂ",
     "Make it friendlier": "ഇത് കൂടുതൽ സൗഹൃദപരമാക്കൂ",
-    "Make it more formal": "ഇത് കൂടുതൽ ഔപചാരികമാക്കൂ"
+    "Make it more formal": "ഇത് കൂടുതൽ ഔപചാരികമാക്കൂ",
+    "Finished work with your own details in it": "നിങ്ങളുടെ വിവരങ്ങളോടെ പൂർത്തിയായ ജോലി",
+    "Made for you by KC so far: {1}": "ഇതുവരെ KC നിങ്ങൾക്കായി ഉണ്ടാക്കിയത്: {1}",
+    "Up to {1} answers a day": "ദിവസം {1} ഉത്തരങ്ങൾ വരെ",
+    "As many files and pictures as you need": "നിങ്ങൾക്ക് വേണ്ടത്ര ഫയലുകളും ചിത്രങ്ങളും",
+    "KC keeps answering you when it is busy": "തിരക്കുള്ളപ്പോഴും KC നിങ്ങൾക്ക് മറുപടി തന്നുകൊണ്ടിരിക്കും",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "ദിവസത്തെ സൗജന്യ AI ഭൂരിഭാഗവും തീർന്നാൽ സൗജന്യ അക്കൗണ്ടുകൾക്ക് കുറച്ച് ഉത്തരങ്ങളേ കിട്ടൂ. Pro-യ്ക്ക് മുഴുവനും കിട്ടും.",
+    "Compare Free and Pro": "സൗജന്യവും Pro-യും താരതമ്യം ചെയ്യുക"
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -2252,7 +2294,14 @@
     "Your business name": "તમારા વ્યવસાયનું નામ",
     "Make it shorter": "આને ટૂંકું કરો",
     "Make it friendlier": "આને વધુ મૈત્રીપૂર્ણ બનાવો",
-    "Make it more formal": "આને વધુ ઔપચારિક બનાવો"
+    "Make it more formal": "આને વધુ ઔપચારિક બનાવો",
+    "Finished work with your own details in it": "તમારી પોતાની વિગતો સાથે તૈયાર કામ",
+    "Made for you by KC so far: {1}": "KC એ અત્યાર સુધી તમારા માટે બનાવ્યું: {1}",
+    "Up to {1} answers a day": "દિવસમાં {1} સુધી જવાબ",
+    "As many files and pictures as you need": "જોઈએ તેટલી ફાઇલો અને ચિત્રો",
+    "KC keeps answering you when it is busy": "ભીડના સમયે પણ KC તમને જવાબ આપતું રહે છે",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "દિવસનું મોટાભાગનું મફત AI વપરાઈ જાય ત્યારે મફત ખાતાંને ઓછા જવાબ મળે છે. Pro ને પૂરા મળે છે.",
+    "Compare Free and Pro": "મફત અને Pro ની સરખામણી"
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -2488,7 +2537,14 @@
     "Your business name": "Nome della tua attività",
     "Make it shorter": "Rendilo più breve",
     "Make it friendlier": "Rendilo più cordiale",
-    "Make it more formal": "Rendilo più formale"
+    "Make it more formal": "Rendilo più formale",
+    "Finished work with your own details in it": "Lavoro finito, con i tuoi dati",
+    "Made for you by KC so far: {1}": "Fatti da KC per te finora: {1}",
+    "Up to {1} answers a day": "Fino a {1} risposte al giorno",
+    "As many files and pictures as you need": "Tutti i file e le immagini che ti servono",
+    "KC keeps answering you when it is busy": "KC continua a risponderti anche quando c'è molta richiesta",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Quando quasi tutta l'IA gratuita del giorno è stata usata, gli account gratuiti ricevono meno risposte. Pro mantiene il numero pieno.",
+    "Compare Free and Pro": "Confronta gratis e Pro"
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -2759,7 +2815,14 @@
     "Your business name": "Nazwa Twojej firmy",
     "Make it shorter": "Skróć to",
     "Make it friendlier": "Napisz to milej",
-    "Make it more formal": "Napisz to bardziej oficjalnie"
+    "Make it more formal": "Napisz to bardziej oficjalnie",
+    "Finished work with your own details in it": "Gotowa praca z Twoimi danymi",
+    "Made for you by KC so far: {1}": "Do tej pory KC zrobił dla Ciebie: {1}",
+    "Up to {1} answers a day": "Do {1} odpowiedzi dziennie",
+    "As many files and pictures as you need": "Tyle plików i obrazów, ile potrzebujesz",
+    "KC keeps answering you when it is busy": "KC odpowiada Ci także przy dużym ruchu",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Gdy większość darmowej AI na dany dzień jest zużyta, darmowe konta dostają mniej odpowiedzi. Pro zachowuje pełną liczbę.",
+    "Compare Free and Pro": "Porównaj darmowy i Pro"
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -2976,7 +3039,14 @@
     "Your business name": "Naam van je bedrijf",
     "Make it shorter": "Maak het korter",
     "Make it friendlier": "Maak het vriendelijker",
-    "Make it more formal": "Maak het formeler"
+    "Make it more formal": "Maak het formeler",
+    "Finished work with your own details in it": "Afgewerkt werk met je eigen gegevens",
+    "Made for you by KC so far: {1}": "Tot nu toe door KC voor je gemaakt: {1}",
+    "Up to {1} answers a day": "Tot {1} antwoorden per dag",
+    "As many files and pictures as you need": "Zoveel bestanden en afbeeldingen als je nodig hebt",
+    "KC keeps answering you when it is busy": "KC blijft je antwoorden als het druk is",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Als de meeste gratis AI van de dag op is, krijgen gratis accounts minder antwoorden. Pro houdt het volle aantal.",
+    "Compare Free and Pro": "Gratis en Pro vergelijken"
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -3229,7 +3299,14 @@
     "Your business name": "మీ వ్యాపారం పేరు",
     "Make it shorter": "దీన్ని చిన్నదిగా చేయి",
     "Make it friendlier": "దీన్ని మరింత స్నేహపూర్వకంగా చేయి",
-    "Make it more formal": "దీన్ని మరింత అధికారికంగా చేయి"
+    "Make it more formal": "దీన్ని మరింత అధికారికంగా చేయి",
+    "Finished work with your own details in it": "మీ సొంత వివరాలతో పూర్తయిన పని",
+    "Made for you by KC so far: {1}": "ఇప్పటివరకు KC మీ కోసం చేసినవి: {1}",
+    "Up to {1} answers a day": "రోజుకు {1} సమాధానాల వరకు",
+    "As many files and pictures as you need": "మీకు కావలసినన్ని ఫైళ్లు, చిత్రాలు",
+    "KC keeps answering you when it is busy": "రద్దీగా ఉన్నప్పుడూ KC మీకు సమాధానం ఇస్తూనే ఉంటుంది",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "ఆ రోజు ఉచిత AI చాలావరకు అయిపోయినప్పుడు ఉచిత ఖాతాలకు తక్కువ సమాధానాలు వస్తాయి. Pro కు పూర్తి సంఖ్య ఉంటుంది.",
+    "Compare Free and Pro": "ఉచితం, Pro పోల్చండి"
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -3666,7 +3743,14 @@
     "Your business name": "A vállalkozásod neve",
     "Make it shorter": "Legyen rövidebb",
     "Make it friendlier": "Legyen barátságosabb",
-    "Make it more formal": "Legyen hivatalosabb"
+    "Make it more formal": "Legyen hivatalosabb",
+    "Finished work with your own details in it": "Kész munka a saját adataiddal",
+    "Made for you by KC so far: {1}": "Eddig a KC ennyit készített neked: {1}",
+    "Up to {1} answers a day": "Naponta akár {1} válasz",
+    "As many files and pictures as you need": "Annyi fájl és kép, amennyi kell",
+    "KC keeps answering you when it is busy": "A KC akkor is válaszol neked, amikor sokan használják",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Ha a napi ingyenes MI nagy része elfogyott, az ingyenes fiókok kevesebb választ kapnak. A Pro megtartja a teljes számot.",
+    "Compare Free and Pro": "Ingyenes és Pro összehasonlítása"
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -3948,7 +4032,14 @@
     "Your business name": "Όνομα της επιχείρησής σου",
     "Make it shorter": "Κάν' το πιο σύντομο",
     "Make it friendlier": "Κάν' το πιο φιλικό",
-    "Make it more formal": "Κάν' το πιο επίσημο"
+    "Make it more formal": "Κάν' το πιο επίσημο",
+    "Finished work with your own details in it": "Έτοιμη δουλειά με τα δικά σου στοιχεία",
+    "Made for you by KC so far: {1}": "Έτοιμα από το KC για σένα ως τώρα: {1}",
+    "Up to {1} answers a day": "Έως {1} απαντήσεις την ημέρα",
+    "As many files and pictures as you need": "Όσα αρχεία και εικόνες χρειάζεσαι",
+    "KC keeps answering you when it is busy": "Το KC συνεχίζει να σου απαντά και όταν έχει κίνηση",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Όταν έχει ξοδευτεί το μεγαλύτερο μέρος της δωρεάν AI της ημέρας, οι δωρεάν λογαριασμοί παίρνουν λιγότερες απαντήσεις. Το Pro κρατά τον πλήρη αριθμό.",
+    "Compare Free and Pro": "Σύγκριση δωρεάν και Pro"
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -4160,7 +4251,14 @@
     "Your business name": "Ditt företags namn",
     "Make it shorter": "Gör det kortare",
     "Make it friendlier": "Gör det vänligare",
-    "Make it more formal": "Gör det mer formellt"
+    "Make it more formal": "Gör det mer formellt",
+    "Finished work with your own details in it": "Färdigt arbete med dina egna uppgifter",
+    "Made for you by KC so far: {1}": "Gjort av KC åt dig hittills: {1}",
+    "Up to {1} answers a day": "Upp till {1} svar om dagen",
+    "As many files and pictures as you need": "Så många filer och bilder du behöver",
+    "KC keeps answering you when it is busy": "KC fortsätter att svara dig när det är mycket att göra",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "När det mesta av dagens gratis-AI är slut får gratiskonton färre svar. Pro behåller hela sitt antal.",
+    "Compare Free and Pro": "Jämför gratis och Pro"
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -4366,7 +4464,14 @@
     "Your business name": "Navnet på din virksomhed",
     "Make it shorter": "Gør det kortere",
     "Make it friendlier": "Gør det venligere",
-    "Make it more formal": "Gør det mere formelt"
+    "Make it more formal": "Gør det mere formelt",
+    "Finished work with your own details in it": "Færdigt arbejde med dine egne oplysninger",
+    "Made for you by KC so far: {1}": "Lavet af KC til dig indtil nu: {1}",
+    "Up to {1} answers a day": "Op til {1} svar om dagen",
+    "As many files and pictures as you need": "Så mange filer og billeder, du har brug for",
+    "KC keeps answering you when it is busy": "KC bliver ved med at svare dig, når der er travlt",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Når det meste af dagens gratis AI er brugt, får gratis konti færre svar. Pro beholder sit fulde antal.",
+    "Compare Free and Pro": "Sammenlign gratis og Pro"
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -4597,7 +4702,14 @@
     "Your business name": "Име на твоя бизнес",
     "Make it shorter": "Направи го по-кратко",
     "Make it friendlier": "Направи го по-приятелско",
-    "Make it more formal": "Направи го по-официално"
+    "Make it more formal": "Направи го по-официално",
+    "Finished work with your own details in it": "Готова работа с твоите данни",
+    "Made for you by KC so far: {1}": "Направено от KC за теб досега: {1}",
+    "Up to {1} answers a day": "До {1} отговора на ден",
+    "As many files and pictures as you need": "Колкото файлове и картинки ти трябват",
+    "KC keeps answering you when it is busy": "KC ти отговаря и когато е натоварен",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Когато по-голямата част от безплатния AI за деня е изразходвана, безплатните профили получават по-малко отговори. Pro запазва пълния си брой.",
+    "Compare Free and Pro": "Сравни безплатния и Pro"
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -4876,7 +4988,14 @@
     "Your business name": "Naziv tvoje firme",
     "Make it shorter": "Skrati ovo",
     "Make it friendlier": "Napiši ljubaznije",
-    "Make it more formal": "Napiši zvaničnije"
+    "Make it more formal": "Napiši zvaničnije",
+    "Finished work with your own details in it": "Gotov posao sa tvojim podacima",
+    "Made for you by KC so far: {1}": "KC je do sada napravio za tebe: {1}",
+    "Up to {1} answers a day": "Do {1} odgovora dnevno",
+    "As many files and pictures as you need": "Onoliko fajlova i slika koliko ti treba",
+    "KC keeps answering you when it is busy": "KC ti odgovara i kad je gužva",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kad se potroši veći deo besplatnog AI-ja za taj dan, besplatni nalozi dobijaju manje odgovora. Pro zadržava pun broj.",
+    "Compare Free and Pro": "Uporedi besplatno i Pro"
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -5137,7 +5256,14 @@
     "Your business name": "Naziv tvoje tvrtke",
     "Make it shorter": "Skrati ovo",
     "Make it friendlier": "Napiši ljubaznije",
-    "Make it more formal": "Napiši službenije"
+    "Make it more formal": "Napiši službenije",
+    "Finished work with your own details in it": "Gotov posao s tvojim podacima",
+    "Made for you by KC so far: {1}": "KC je dosad napravio za tebe: {1}",
+    "Up to {1} answers a day": "Do {1} odgovora dnevno",
+    "As many files and pictures as you need": "Onoliko datoteka i slika koliko trebaš",
+    "KC keeps answering you when it is busy": "KC ti odgovara i kad je gužva",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kad se potroši većina besplatnog AI-ja za taj dan, besplatni računi dobivaju manje odgovora. Pro zadržava puni broj.",
+    "Compare Free and Pro": "Usporedi besplatno i Pro"
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -5459,7 +5585,14 @@
     "Your business name": "Tava uzņēmuma nosaukums",
     "Make it shorter": "Saīsini to",
     "Make it friendlier": "Padari to draudzīgāku",
-    "Make it more formal": "Padari to oficiālāku"
+    "Make it more formal": "Padari to oficiālāku",
+    "Finished work with your own details in it": "Gatavs darbs ar taviem datiem",
+    "Made for you by KC so far: {1}": "KC tev līdz šim paveicis: {1}",
+    "Up to {1} answers a day": "Līdz {1} atbildēm dienā",
+    "As many files and pictures as you need": "Tik failu un attēlu, cik vajag",
+    "KC keeps answering you when it is busy": "KC tev atbild arī tad, kad ir liela noslodze",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kad lielākā daļa dienas bezmaksas MI ir iztērēta, bezmaksas konti saņem mazāk atbilžu. Pro saglabā pilnu skaitu.",
+    "Compare Free and Pro": "Salīdzināt bezmaksas un Pro"
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -5715,7 +5848,14 @@
     "Your business name": "Nom del teu negoci",
     "Make it shorter": "Fes-ho més curt",
     "Make it friendlier": "Fes-ho més amable",
-    "Make it more formal": "Fes-ho més formal"
+    "Make it more formal": "Fes-ho més formal",
+    "Finished work with your own details in it": "Feina acabada, amb les teves dades",
+    "Made for you by KC so far: {1}": "Fet per KC per a tu fins ara: {1}",
+    "Up to {1} answers a day": "Fins a {1} respostes al dia",
+    "As many files and pictures as you need": "Tants fitxers i imatges com necessitis",
+    "KC keeps answering you when it is busy": "KC et continua responent quan hi ha molta demanda",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Quan s'ha gastat gairebé tota la IA gratuïta del dia, els comptes gratuïts reben menys respostes. Pro manté el nombre complet.",
+    "Compare Free and Pro": "Compara gratuït i Pro"
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -6132,7 +6272,14 @@
     "Your business name": "Jou besigheid se naam",
     "Make it shorter": "Maak dit korter",
     "Make it friendlier": "Maak dit vriendeliker",
-    "Make it more formal": "Maak dit meer formeel"
+    "Make it more formal": "Maak dit meer formeel",
+    "Finished work with your own details in it": "Klaar werk met jou eie besonderhede",
+    "Made for you by KC so far: {1}": "Tot dusver deur KC vir jou gemaak: {1}",
+    "Up to {1} answers a day": "Tot {1} antwoorde per dag",
+    "As many files and pictures as you need": "Soveel lêers en prente as wat jy nodig het",
+    "KC keeps answering you when it is busy": "KC hou aan om jou te antwoord wanneer dit besig is",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Wanneer die meeste gratis KI van die dag op is, kry gratis rekeninge minder antwoorde. Pro behou sy volle getal.",
+    "Compare Free and Pro": "Vergelyk Gratis en Pro"
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -6551,7 +6698,14 @@
     "Your business name": "तुमच्या व्यवसायाचे नाव",
     "Make it shorter": "हे छोटे कर",
     "Make it friendlier": "हे अधिक मैत्रीपूर्ण कर",
-    "Make it more formal": "हे अधिक औपचारिक कर"
+    "Make it more formal": "हे अधिक औपचारिक कर",
+    "Finished work with your own details in it": "तुमच्या स्वतःच्या माहितीसह तयार काम",
+    "Made for you by KC so far: {1}": "KC ने आतापर्यंत तुमच्यासाठी बनवले: {1}",
+    "Up to {1} answers a day": "दिवसाला {1} पर्यंत उत्तरे",
+    "As many files and pictures as you need": "हव्या तितक्या फाइल आणि चित्रे",
+    "KC keeps answering you when it is busy": "गर्दीच्या वेळीही KC तुम्हाला उत्तरे देत राहते",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "दिवसाचे बहुतेक मोफत AI संपले की मोफत खात्यांना कमी उत्तरे मिळतात. Pro ला पूर्ण मिळतात.",
+    "Compare Free and Pro": "मोफत आणि Pro ची तुलना"
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -6834,7 +6988,14 @@
     "Your business name": "שם העסק שלכם",
     "Make it shorter": "תקצר את זה",
     "Make it friendlier": "תעשה את זה ידידותי יותר",
-    "Make it more formal": "תעשה את זה רשמי יותר"
+    "Make it more formal": "תעשה את זה רשמי יותר",
+    "Finished work with your own details in it": "עבודה גמורה עם הפרטים שלכם",
+    "Made for you by KC so far: {1}": "מה ש-KC הכין לכם עד עכשיו: {1}",
+    "Up to {1} answers a day": "עד {1} תשובות ביום",
+    "As many files and pictures as you need": "כמה קבצים ותמונות שתצטרכו",
+    "KC keeps answering you when it is busy": "KC ממשיך לענות לכם גם כשעמוס",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "כשרוב ה-AI החינמי של היום נוצל, חשבונות חינמיים מקבלים פחות תשובות. Pro שומר על המספר המלא.",
+    "Compare Free and Pro": "השוואה בין חינם ל-Pro"
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -7150,7 +7311,14 @@
     "Your business name": "Ime tvojega podjetja",
     "Make it shorter": "Skrajšaj to",
     "Make it friendlier": "Napiši bolj prijazno",
-    "Make it more formal": "Napiši bolj uradno"
+    "Make it more formal": "Napiši bolj uradno",
+    "Finished work with your own details in it": "Končano delo s tvojimi podatki",
+    "Made for you by KC so far: {1}": "KC je zate doslej naredil: {1}",
+    "Up to {1} answers a day": "Do {1} odgovorov na dan",
+    "As many files and pictures as you need": "Toliko datotek in slik, kot jih potrebuješ",
+    "KC keeps answering you when it is busy": "KC ti odgovarja tudi ob gneči",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Ko je večina dnevne brezplačne UI porabljena, brezplačni računi dobijo manj odgovorov. Pro obdrži polno število.",
+    "Compare Free and Pro": "Primerjaj brezplačno in Pro"
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -7424,7 +7592,14 @@
     "Your business name": "Sinu ettevõtte nimi",
     "Make it shorter": "Tee see lühemaks",
     "Make it friendlier": "Tee see sõbralikumaks",
-    "Make it more formal": "Tee see ametlikumaks"
+    "Make it more formal": "Tee see ametlikumaks",
+    "Finished work with your own details in it": "Valmis töö sinu enda andmetega",
+    "Made for you by KC so far: {1}": "KC on sulle seni teinud: {1}",
+    "Up to {1} answers a day": "Kuni {1} vastust päevas",
+    "As many files and pictures as you need": "Nii palju faile ja pilte, kui vajad",
+    "KC keeps answering you when it is busy": "KC vastab sulle ka siis, kui on kiire",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kui suurem osa päeva tasuta tehisarust on kasutatud, saavad tasuta kontod vähem vastuseid. Pro säilitab täisarvu.",
+    "Compare Free and Pro": "Võrdle tasuta ja Pro versiooni"
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -7733,7 +7908,14 @@
     "Your business name": "ชื่อธุรกิจของคุณ",
     "Make it shorter": "ทำให้สั้นลง",
     "Make it friendlier": "ทำให้เป็นมิตรขึ้น",
-    "Make it more formal": "ทำให้เป็นทางการขึ้น"
+    "Make it more formal": "ทำให้เป็นทางการขึ้น",
+    "Finished work with your own details in it": "งานเสร็จพร้อมข้อมูลของคุณเอง",
+    "Made for you by KC so far: {1}": "KC ทำให้คุณแล้ว: {1}",
+    "Up to {1} answers a day": "สูงสุด {1} คำตอบต่อวัน",
+    "As many files and pictures as you need": "ไฟล์และรูปภาพเท่าที่คุณต้องการ",
+    "KC keeps answering you when it is busy": "KC ยังตอบคุณต่อแม้มีคนใช้มาก",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "เมื่อ AI ฟรีของวันนั้นถูกใช้ไปเกือบหมด บัญชีฟรีจะได้คำตอบน้อยลง ส่วน Pro ยังได้ครบ",
+    "Compare Free and Pro": "เทียบแบบฟรีกับ Pro"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -7991,7 +8173,14 @@
     "Your business name": "Nama perniagaan anda",
     "Make it shorter": "Jadikan lebih pendek",
     "Make it friendlier": "Jadikan lebih mesra",
-    "Make it more formal": "Jadikan lebih formal"
+    "Make it more formal": "Jadikan lebih formal",
+    "Finished work with your own details in it": "Kerja siap dengan butiran anda sendiri",
+    "Made for you by KC so far: {1}": "Dibuat KC untuk anda setakat ini: {1}",
+    "Up to {1} answers a day": "Sehingga {1} jawapan sehari",
+    "As many files and pictures as you need": "Seberapa banyak fail dan gambar yang anda perlu",
+    "KC keeps answering you when it is busy": "KC terus menjawab anda ketika sibuk",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Apabila kebanyakan AI percuma hari itu telah digunakan, akaun percuma mendapat kurang jawapan. Pro kekal dengan jumlah penuh.",
+    "Compare Free and Pro": "Bandingkan Percuma dan Pro"
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -8217,7 +8406,14 @@
     "Your business name": "Numele afacerii tale",
     "Make it shorter": "Fă-l mai scurt",
     "Make it friendlier": "Fă-l mai prietenos",
-    "Make it more formal": "Fă-l mai formal"
+    "Make it more formal": "Fă-l mai formal",
+    "Finished work with your own details in it": "Lucru terminat, cu datele tale",
+    "Made for you by KC so far: {1}": "Făcute de KC pentru tine până acum: {1}",
+    "Up to {1} answers a day": "Până la {1} de răspunsuri pe zi",
+    "As many files and pictures as you need": "Câte fișiere și imagini ai nevoie",
+    "KC keeps answering you when it is busy": "KC îți răspunde în continuare și când e aglomerat",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Când cea mai mare parte din AI-ul gratuit al zilei e consumat, conturile gratuite primesc mai puține răspunsuri. Pro își păstrează numărul întreg.",
+    "Compare Free and Pro": "Compară gratuit și Pro"
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -8461,7 +8657,14 @@
     "Your business name": "Назва твого бізнесу",
     "Make it shorter": "Зроби коротше",
     "Make it friendlier": "Зроби дружнішим",
-    "Make it more formal": "Зроби офіційнішим"
+    "Make it more formal": "Зроби офіційнішим",
+    "Finished work with your own details in it": "Готова робота з твоїми даними",
+    "Made for you by KC so far: {1}": "Уже зроблено KC для тебе: {1}",
+    "Up to {1} answers a day": "До {1} відповідей на день",
+    "As many files and pictures as you need": "Стільки файлів і зображень, скільки потрібно",
+    "KC keeps answering you when it is busy": "KC відповідає тобі й тоді, коли багато запитів",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Коли майже весь безкоштовний ШІ за день витрачено, безкоштовні акаунти отримують менше відповідей. Pro зберігає повну кількість.",
+    "Compare Free and Pro": "Порівняти безкоштовний і Pro"
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -8739,7 +8942,14 @@
     "Your business name": "Název tvé firmy",
     "Make it shorter": "Zkrať to",
     "Make it friendlier": "Napiš to přátelštěji",
-    "Make it more formal": "Napiš to formálněji"
+    "Make it more formal": "Napiš to formálněji",
+    "Finished work with your own details in it": "Hotová práce s tvými údaji",
+    "Made for you by KC so far: {1}": "KC pro tebe zatím vytvořilo: {1}",
+    "Up to {1} answers a day": "Až {1} odpovědí denně",
+    "As many files and pictures as you need": "Tolik souborů a obrázků, kolik potřebuješ",
+    "KC keeps answering you when it is busy": "KC ti odpovídá i ve špičce",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Když je většina denní bezplatné AI spotřebovaná, bezplatné účty dostávají méně odpovědí. Pro má dál plný počet.",
+    "Compare Free and Pro": "Porovnat zdarma a Pro"
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -9017,7 +9227,14 @@
     "Your business name": "Názov tvojej firmy",
     "Make it shorter": "Skráť to",
     "Make it friendlier": "Napíš to priateľskejšie",
-    "Make it more formal": "Napíš to formálnejšie"
+    "Make it more formal": "Napíš to formálnejšie",
+    "Finished work with your own details in it": "Hotová práca s tvojimi údajmi",
+    "Made for you by KC so far: {1}": "KC pre teba zatiaľ vytvorilo: {1}",
+    "Up to {1} answers a day": "Až {1} odpovedí denne",
+    "As many files and pictures as you need": "Toľko súborov a obrázkov, koľko potrebuješ",
+    "KC keeps answering you when it is busy": "KC ti odpovedá aj v špičke",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Keď sa minie väčšina bezplatnej AI na daný deň, bezplatné účty dostávajú menej odpovedí. Pro má stále plný počet.",
+    "Compare Free and Pro": "Porovnať zadarmo a Pro"
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -9297,7 +9514,14 @@
     "Your business name": "Yrityksesi nimi",
     "Make it shorter": "Tee siitä lyhyempi",
     "Make it friendlier": "Tee siitä ystävällisempi",
-    "Make it more formal": "Tee siitä virallisempi"
+    "Make it more formal": "Tee siitä virallisempi",
+    "Finished work with your own details in it": "Valmista työtä omilla tiedoillasi",
+    "Made for you by KC so far: {1}": "KC:n sinulle tähän mennessä tekemät: {1}",
+    "Up to {1} answers a day": "Jopa {1} vastausta päivässä",
+    "As many files and pictures as you need": "Niin monta tiedostoa ja kuvaa kuin tarvitset",
+    "KC keeps answering you when it is busy": "KC vastaa sinulle myös ruuhka-aikaan",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kun suurin osa päivän ilmaisesta tekoälystä on käytetty, ilmaiset tilit saavat vähemmän vastauksia. Pro säilyttää täyden määränsä.",
+    "Compare Free and Pro": "Vertaa ilmaista ja Prota"
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -9509,7 +9733,14 @@
     "Your business name": "Navnet på bedriften din",
     "Make it shorter": "Gjør det kortere",
     "Make it friendlier": "Gjør det vennligere",
-    "Make it more formal": "Gjør det mer formelt"
+    "Make it more formal": "Gjør det mer formelt",
+    "Finished work with your own details in it": "Ferdig arbeid med dine egne opplysninger",
+    "Made for you by KC so far: {1}": "Laget av KC for deg så langt: {1}",
+    "Up to {1} answers a day": "Opptil {1} svar om dagen",
+    "As many files and pictures as you need": "Så mange filer og bilder du trenger",
+    "KC keeps answering you when it is busy": "KC fortsetter å svare deg når det er travelt",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Når det meste av dagens gratis KI er brukt, får gratiskontoer færre svar. Pro beholder hele antallet.",
+    "Compare Free and Pro": "Sammenlign gratis og Pro"
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -9810,7 +10041,14 @@
     "Your business name": "Tavo verslo pavadinimas",
     "Make it shorter": "Sutrumpink",
     "Make it friendlier": "Parašyk draugiškiau",
-    "Make it more formal": "Parašyk oficialiau"
+    "Make it more formal": "Parašyk oficialiau",
+    "Finished work with your own details in it": "Baigtas darbas su tavo duomenimis",
+    "Made for you by KC so far: {1}": "KC tau jau padarė: {1}",
+    "Up to {1} answers a day": "Iki {1} atsakymų per dieną",
+    "As many files and pictures as you need": "Tiek failų ir paveikslėlių, kiek reikia",
+    "KC keeps answering you when it is busy": "KC tau atsako ir tada, kai daug užklausų",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kai išnaudojama didžioji dalis dienos nemokamo DI, nemokamos paskyros gauna mažiau atsakymų. Pro išlaiko visą skaičių.",
+    "Compare Free and Pro": "Palyginti nemokamą ir Pro"
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -10084,7 +10322,14 @@
     "Your business name": "உங்கள் வணிகத்தின் பெயர்",
     "Make it shorter": "இதைச் சுருக்கு",
     "Make it friendlier": "இதை இன்னும் நட்பாக மாற்று",
-    "Make it more formal": "இதை இன்னும் முறையாக மாற்று"
+    "Make it more formal": "இதை இன்னும் முறையாக மாற்று",
+    "Finished work with your own details in it": "உங்கள் சொந்த விவரங்களுடன் முடிந்த வேலை",
+    "Made for you by KC so far: {1}": "இதுவரை KC உங்களுக்காக உருவாக்கியவை: {1}",
+    "Up to {1} answers a day": "ஒரு நாளில் {1} பதில்கள் வரை",
+    "As many files and pictures as you need": "உங்களுக்குத் தேவையான அளவு கோப்புகளும் படங்களும்",
+    "KC keeps answering you when it is busy": "நெரிசலான நேரத்திலும் KC உங்களுக்குப் பதிலளிக்கும்",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "அன்றைய இலவச AI பெரும்பாலும் தீர்ந்ததும், இலவசக் கணக்குகளுக்குக் குறைவான பதில்களே கிடைக்கும். Pro-வுக்கு முழு எண்ணிக்கையும் கிடைக்கும்.",
+    "Compare Free and Pro": "இலவசத்தையும் Pro-வையும் ஒப்பிடுக"
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -10424,7 +10669,14 @@
     "Your business name": "ನಿಮ್ಮ ವ್ಯಾಪಾರದ ಹೆಸರು",
     "Make it shorter": "ಇದನ್ನು ಚಿಕ್ಕದಾಗಿಸು",
     "Make it friendlier": "ಇದನ್ನು ಹೆಚ್ಚು ಸ್ನೇಹಪೂರ್ಣವಾಗಿಸು",
-    "Make it more formal": "ಇದನ್ನು ಹೆಚ್ಚು ಔಪಚಾರಿಕವಾಗಿಸು"
+    "Make it more formal": "ಇದನ್ನು ಹೆಚ್ಚು ಔಪಚಾರಿಕವಾಗಿಸು",
+    "Finished work with your own details in it": "ನಿಮ್ಮದೇ ವಿವರಗಳೊಂದಿಗೆ ಸಿದ್ಧ ಕೆಲಸ",
+    "Made for you by KC so far: {1}": "ಇದುವರೆಗೆ KC ನಿಮಗಾಗಿ ಮಾಡಿದ್ದು: {1}",
+    "Up to {1} answers a day": "ದಿನಕ್ಕೆ {1} ಉತ್ತರಗಳವರೆಗೆ",
+    "As many files and pictures as you need": "ನಿಮಗೆ ಬೇಕಾದಷ್ಟು ಫೈಲ್‌ಗಳು ಮತ್ತು ಚಿತ್ರಗಳು",
+    "KC keeps answering you when it is busy": "ದಟ್ಟಣೆ ಇದ್ದಾಗಲೂ KC ನಿಮಗೆ ಉತ್ತರಿಸುತ್ತಲೇ ಇರುತ್ತದೆ",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "ದಿನದ ಹೆಚ್ಚಿನ ಉಚಿತ AI ಮುಗಿದಾಗ ಉಚಿತ ಖಾತೆಗಳಿಗೆ ಕಡಿಮೆ ಉತ್ತರಗಳು ಸಿಗುತ್ತವೆ. Pro ಗೆ ಪೂರ್ಣ ಸಂಖ್ಯೆ ಸಿಗುತ್ತದೆ.",
+    "Compare Free and Pro": "ಉಚಿತ ಮತ್ತು Pro ಹೋಲಿಸಿ"
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -10875,7 +11127,14 @@
     "Your business name": "तपाईंको व्यवसायको नाम",
     "Make it shorter": "यसलाई छोटो बनाऊ",
     "Make it friendlier": "यसलाई अझ मैत्रीपूर्ण बनाऊ",
-    "Make it more formal": "यसलाई अझ औपचारिक बनाऊ"
+    "Make it more formal": "यसलाई अझ औपचारिक बनाऊ",
+    "Finished work with your own details in it": "तपाईंकै विवरणसहित तयार काम",
+    "Made for you by KC so far: {1}": "KC ले अहिलेसम्म तपाईंका लागि बनाएको: {1}",
+    "Up to {1} answers a day": "दिनमा {1} सम्म जवाफ",
+    "As many files and pictures as you need": "चाहिए जति फाइल र तस्बिर",
+    "KC keeps answering you when it is busy": "भीडको बेला पनि KC ले तपाईंलाई जवाफ दिइरहन्छ",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "दिनको धेरैजसो निःशुल्क AI सकिएपछि निःशुल्क खाताले कम जवाफ पाउँछन्। Pro ले पूरै पाउँछ।",
+    "Compare Free and Pro": "निःशुल्क र Pro तुलना"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -12530,7 +12789,14 @@
     "Your business name": "Emri i biznesit tënd",
     "Make it shorter": "Bëje më të shkurtër",
     "Make it friendlier": "Bëje më miqësor",
-    "Make it more formal": "Bëje më formal"
+    "Make it more formal": "Bëje më formal",
+    "Finished work with your own details in it": "Punë e përfunduar me të dhënat e tua",
+    "Made for you by KC so far: {1}": "Bërë nga KC për ty deri tani: {1}",
+    "Up to {1} answers a day": "Deri në {1} përgjigje në ditë",
+    "As many files and pictures as you need": "Sa skedarë dhe figura të të duhen",
+    "KC keeps answering you when it is busy": "KC vazhdon të të përgjigjet edhe kur ka ngarkesë",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kur shumica e AI-së falas të ditës është përdorur, llogaritë falas marrin më pak përgjigje. Pro e ruan numrin e plotë.",
+    "Compare Free and Pro": "Krahaso Falas dhe Pro"
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -13081,7 +13347,14 @@
     "Your business name": "Име на твојот бизнис",
     "Make it shorter": "Скрати го",
     "Make it friendlier": "Направи го попријателски",
-    "Make it more formal": "Направи го поофицијално"
+    "Make it more formal": "Направи го поофицијално",
+    "Finished work with your own details in it": "Готова работа со твоите податоци",
+    "Made for you by KC so far: {1}": "Досега KC направи за тебе: {1}",
+    "Up to {1} answers a day": "До {1} одговори на ден",
+    "As many files and pictures as you need": "Колку датотеки и слики ти требаат",
+    "KC keeps answering you when it is busy": "KC ти одговара и кога е гужва",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Кога поголемиот дел од бесплатната вештачка интелигенција за денот е потрошен, бесплатните сметки добиваат помалку одговори. Pro го задржува полниот број.",
+    "Compare Free and Pro": "Спореди бесплатно и Pro"
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -13414,7 +13687,14 @@
     "Your business name": "Naziv tvoje firme",
     "Make it shorter": "Skrati ovo",
     "Make it friendlier": "Napiši ljubaznije",
-    "Make it more formal": "Napiši službenije"
+    "Make it more formal": "Napiši službenije",
+    "Finished work with your own details in it": "Gotov posao s tvojim podacima",
+    "Made for you by KC so far: {1}": "KC je do sada napravio za tebe: {1}",
+    "Up to {1} answers a day": "Do {1} odgovora dnevno",
+    "As many files and pictures as you need": "Onoliko datoteka i slika koliko ti treba",
+    "KC keeps answering you when it is busy": "KC ti odgovara i kad je gužva",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kad se potroši većina besplatnog AI-ja za taj dan, besplatni računi dobijaju manje odgovora. Pro zadržava puni broj.",
+    "Compare Free and Pro": "Uporedi besplatno i Pro"
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -13947,7 +14227,14 @@
     "Your business name": "Назва твайго бізнесу",
     "Make it shorter": "Зрабі карацей",
     "Make it friendlier": "Зрабі прыязнейшым",
-    "Make it more formal": "Зрабі больш афіцыйным"
+    "Make it more formal": "Зрабі больш афіцыйным",
+    "Finished work with your own details in it": "Гатовая праца з тваімі данымі",
+    "Made for you by KC so far: {1}": "Ужо зроблена KC для цябе: {1}",
+    "Up to {1} answers a day": "Да {1} адказаў на дзень",
+    "As many files and pictures as you need": "Столькі файлаў і малюнкаў, колькі трэба",
+    "KC keeps answering you when it is busy": "KC адказвае табе і тады, калі шмат запытаў",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Калі амаль увесь бясплатны ШІ за дзень выдаткаваны, бясплатныя акаўнты атрымліваюць менш адказаў. Pro захоўвае поўную колькасць.",
+    "Compare Free and Pro": "Параўнаць бясплатны і Pro"
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -14325,6 +14612,13 @@
     "Your business name": "Nome do teu negocio",
     "Make it shorter": "Faino máis curto",
     "Make it friendlier": "Faino máis amable",
-    "Make it more formal": "Faino máis formal"
+    "Make it more formal": "Faino máis formal",
+    "Finished work with your own details in it": "Traballo rematado, cos teus propios datos",
+    "Made for you by KC so far: {1}": "Feito por KC para ti ata agora: {1}",
+    "Up to {1} answers a day": "Ata {1} respostas ao día",
+    "As many files and pictures as you need": "Todos os ficheiros e imaxes que precises",
+    "KC keeps answering you when it is busy": "KC segue a responderche cando hai moita demanda",
+    "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Cando se gastou case toda a IA gratuíta do día, as contas gratuítas reciben menos respostas. Pro mantén o número completo.",
+    "Compare Free and Pro": "Comparar gratis e Pro"
   }
 }

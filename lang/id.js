@@ -1934,6 +1934,13 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Your business name":"Nama usahamu",
 "Make it shorter":"Buat lebih pendek",
 "Make it friendlier":"Buat lebih ramah",
-"Make it more formal":"Buat lebih formal"
+"Make it more formal":"Buat lebih formal",
+"Finished work with your own details in it":"Hasil jadi dengan datamu sendiri",
+"Made for you by KC so far: {1}":"Dibuat KC untukmu sejauh ini: {1}",
+"Up to {1} answers a day":"Hingga {1} jawaban per hari",
+"As many files and pictures as you need":"File dan gambar sebanyak yang kamu perlukan",
+"KC keeps answering you when it is busy":"KC tetap menjawabmu saat sedang ramai",
+"When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Saat sebagian besar AI gratis hari itu terpakai, akun gratis mendapat lebih sedikit jawaban. Pro tetap mendapat jumlah penuh.",
+"Compare Free and Pro":"Bandingkan Gratis dan Pro"
 };
 if(window.kcI18n)kcI18n.ready("id");

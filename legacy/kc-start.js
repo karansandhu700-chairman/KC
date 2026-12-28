@@ -237,6 +237,11 @@
         v.topic = q[1];
       } else {
         w = w.replace(/^for (?:my|our|a|the|me|myself|us|personal use)\b\s*(?:own )?(?:small |little |new )?(?:business|shop|store|company|phone|self)?[\s,.]*(?:please)?[.!]?$/i, "");
+        const own = /^for (my|our|an?|the) ([\p{L}'’ -]{2,40}?)(?:,? please)?[.!]?$/iu.exec(w);
+        if (own && own[2].split(/\s+/).length < 5 && !/\b(with|and|that|where|which|who|using|but)\b/i.test(own[2])) {
+          if (/^(my|our)$/i.test(own[1])) v.mine = (/^m/i.test(own[1]) ? "My " : "Our ") + own[2];
+          w = "";
+        }
         if (w) v.wish = w;
       }
       const k = known();

@@ -23,6 +23,11 @@ css.textContent=`
 #aLive.min iframe{display:none}
 @media (max-width:420px){#aLive .lh{gap:6px;padding:6px 10px}html:root body #aLive .lh button,html:root body #aLive .lh .kc-pub.kc-pub.kc-pub{padding:0 11px!important}}
 #aLive iframe{transition:opacity .2s}
+/* on a computer the page stands beside the chat, as high as the window, and stays in sight while you write */
+@media (min-width:1000px){#aChatPane.kc-beside{position:relative;padding-right:calc(100% - 440px)}[dir=rtl] #aChatPane.kc-beside{padding-right:0;padding-left:calc(100% - 440px)}
+#aChatPane.kc-beside #aLive{position:absolute;top:0;bottom:0;right:0;left:440px;display:flex;flex-direction:column;border-top:0;border-left:1px solid var(--line)}[dir=rtl] #aChatPane.kc-beside #aLive{left:0;right:440px;border-left:0;border-right:1px solid var(--line)}
+#aChatPane.kc-beside #aLive iframe{flex:1;height:auto;min-height:0}#aChatPane.kc-beside .acomp{padding-left:12px;padding-right:12px}
+#aChatPane:not(.kc-beside) #aLog{padding-left:max(18px,calc(50% - 360px));padding-right:max(18px,calc(50% - 360px))}}
 /* a finished tool has its own Open and Share */
 #aLive.tool .kc-pub{display:none}`;
 document.head.appendChild(css);
@@ -36,7 +41,8 @@ function dock(){
      never looks broken. The label says it is still being built. */
   const bare=raw!=null&&window.kcHasCss&&!window.kcHasCss(a), page=raw!=null&&bare&&building?(/<head[^>]*>/i.test(raw)?raw.replace(/<head[^>]*>/i,m=>m+"<style>"+window.kcBaseCss+"</style>"):"<style>"+window.kcBaseCss+"</style>"+raw):raw;
   let el=document.getElementById("aLive");
-  if(page==null){ if(el) el.hidden=true; lastPage=null; return; }
+  const side=()=>pane.classList.toggle("kc-beside",!!el&&!el.hidden&&!el.classList.contains("min"));
+  if(page==null){ if(el) el.hidden=true; side(); lastPage=null; return; }
   if(!el){
     el=document.createElement("div"); el.id="aLive";
     el.innerHTML=`<div class="lh"><span class="dot" aria-hidden="true"></span><b>${tr("Live preview")}</b>`+
@@ -46,10 +52,10 @@ function dock(){
     el.addEventListener("click",e=>{
       const b=e.target.closest("[data-l]"); if(!b) return;
       if(b.dataset.l==="full"){ if(A().tool&&window.kcTool&&kcTool.open()) return; if(window.kcBrowser&&window.kcBrowser.open()) return; if(typeof openPreview==="function") openPreview(); return; }
-      el.classList.toggle("min"); b.textContent=tr(el.classList.contains("min")?"Show":"Hide");
+      el.classList.toggle("min"); b.textContent=tr(el.classList.contains("min")?"Show":"Hide"); pane.classList.toggle("kc-beside",!el.classList.contains("min"));
     });
   }
-  el.hidden=false; el.classList.toggle("tool",!!a.tool);
+  el.hidden=false; side(); el.classList.toggle("tool",!!a.tool);
   const lb=el.querySelector(".lh b"); if(lb){ lb.textContent=building?tr("Building…"):tr("Live preview"); lb.style.visibility=""; if(lb.scrollWidth>lb.clientWidth+1) lb.style.visibility="hidden"; } /* no room for the word: the dot says it */ el.classList.toggle("building",building);
   const id=a.id||"";
   /* what the app saved is part of the page too: only a changed app is drawn again, or a half-filled form would be lost */

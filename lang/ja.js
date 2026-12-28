@@ -1934,6 +1934,13 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Your business name":"お店・会社の名前",
 "Make it shorter":"もっと短くして",
 "Make it friendlier":"もっと親しみやすくして",
-"Make it more formal":"もっと丁寧な文体にして"
+"Make it more formal":"もっと丁寧な文体にして",
+"Finished work with your own details in it":"あなたの情報が入った、完成した仕事",
+"Made for you by KC so far: {1}":"これまでにKCが作ったもの：{1}",
+"Up to {1} answers a day":"1日最大{1}件の回答",
+"As many files and pictures as you need":"ファイルも画像も必要なだけ",
+"KC keeps answering you when it is busy":"混雑時もKCは答え続けます",
+"When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"その日の無料AIがほぼ使われると、無料アカウントの回答は減ります。Proは減りません。",
+"Compare Free and Pro":"無料とProを比べる"
 };
 if(window.kcI18n)kcI18n.ready("ja");

@@ -1934,6 +1934,13 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Your business name":"İşletmenin adı",
 "Make it shorter":"Daha kısa yap",
 "Make it friendlier":"Daha samimi yap",
-"Make it more formal":"Daha resmi yap"
+"Make it more formal":"Daha resmi yap",
+"Finished work with your own details in it":"Kendi bilgilerinle bitmiş iş",
+"Made for you by KC so far: {1}":"KC'nin şimdiye kadar senin için yaptıkları: {1}",
+"Up to {1} answers a day":"Günde {1} yanıta kadar",
+"As many files and pictures as you need":"İhtiyacın kadar dosya ve görsel",
+"KC keeps answering you when it is busy":"Yoğun zamanlarda KC sana yanıt vermeye devam eder",
+"When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Günün ücretsiz yapay zekâsının çoğu kullanıldığında ücretsiz hesaplar daha az yanıt alır. Pro tam sayısını korur.",
+"Compare Free and Pro":"Ücretsiz ve Pro'yu karşılaştır"
 };
 if(window.kcI18n)kcI18n.ready("tr");
