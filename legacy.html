@@ -11592,7 +11592,7 @@ async function agentSend(txt, proj) {
   const goal = !!a.goalNext;
   a.goalNext = false;
   const first = !a.msgs.some((m, i) => i < a.msgs.length - 1 && m.role === "user") && !Object.keys(a.files).length, form = first && !goal && window.kcStart ? kcStart.read(text) || (a.mode === "build" ? kcStart.guess(text) || kcStart.mine(text) : null) : null;
-  if (form) a.title = form.title;
+  if (form) a.title = a.kcTitle = form.title;
   const asked = form && form.lines ? text + "\n" + form.lines : text;
   if (!goal) {
     const past = a.msgs.slice(0, -1);
@@ -13853,7 +13853,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/plans.js?v=28"></script>
 <script src="legacy/two-sections.js?v=13"></script>
 <script src="legacy/phone-build.js?v=8"></script>
-<script src="legacy/kc-site-starter.js?v=7"></script>
+<script src="legacy/kc-site-starter.js?v=8"></script>
 <script src="legacy/agents.js?v=8"></script>
 <script src="legacy/live-preview.js?v=7"></script>
 <script src="legacy/kc-browser.js?v=12"></script>

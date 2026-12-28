@@ -3877,7 +3877,7 @@ async function agentSend(txt,proj){
   if(!given) inp.value="";
   a.msgs.push({role:"user",content:text}); { const c=BUSY[a.id]=new AbortController(); renderAgent(); await Promise.all([siteWork(),appKit(),startKit()]); delete BUSY[a.id]; if(c.signal.aborted){ a.msgs.push({role:"assistant",content:T3("Stopped."),t:Date.now()}); save(); renderAgent(); return; } }
   const goal=!!a.goalNext; a.goalNext=false;
-  const first=!a.msgs.some((m,i)=>i<a.msgs.length-1&&m.role==="user")&&!Object.keys(a.files).length, form=first&&!goal&&window.kcStart?kcStart.read(text)||(a.mode==="build"?kcStart.guess(text)||kcStart.mine(text):null):null; if(form) a.title=form.title;
+  const first=!a.msgs.some((m,i)=>i<a.msgs.length-1&&m.role==="user")&&!Object.keys(a.files).length, form=first&&!goal&&window.kcStart?kcStart.read(text)||(a.mode==="build"?kcStart.guess(text)||kcStart.mine(text):null):null; if(form) a.title=a.kcTitle=form.title;
   const asked=form&&form.lines?text+"\n"+form.lines:text;   /* "a website for my business": with the name that was typed once */
   if(!goal){ const past=a.msgs.slice(0,-1); BUSY[a.id]=new AbortController(); renderAgent(); let lg=null; try{ lg=await logoJob(text,past,!!a.site,BUSY[a.id].signal,null,form); }catch(e){} const off=BUSY[a.id].signal.aborted; delete BUSY[a.id];
     if(off){ a.msgs.push({role:"assistant",content:T3("Stopped."),t:Date.now()}); save(); renderAgent(); return; }
@@ -4602,7 +4602,7 @@ var homeGoal=false;
 <script src="plans.js?v=28"></script>
 <script src="two-sections.js?v=13"></script>
 <script src="phone-build.js?v=8"></script>
-<script src="kc-site-starter.js?v=7"></script>
+<script src="kc-site-starter.js?v=8"></script>
 <script src="agents.js?v=8"></script>
 <script src="live-preview.js?v=7"></script>
 <script src="kc-browser.js?v=12"></script>
