@@ -1,6 +1,6 @@
-# Where the work stands, 27 December 2026
+# Where the work stands, 28 December 2026
 
-**Live since 27 Dec 2026, 16:39 UTC:** app `7d3281f` (`keychat-v189-press`), server `2f68106a4342` (not changed), database steps 0001 to 0010. Every GitHub check passed on that version before it went live. Checked on the live site: 149 presses during the light change, 0 lost; "undo" in every language; 121 ordinary questions, none misread; sign-in screens on phone and computer; one real answer. **To go back:** app `040a444` (version 188).
+**Live since 28 Dec 2026, 05:47 UTC:** app `65df8cc` (`keychat-v190-models`), server `ffb7d95d14e5` (Cloudflare version `50122923-a636-45ba-8b41-dc63cef47e72`), database steps 0001 to 0010 (no new one). Every GitHub check passed on that version before it went live. Checked on the live site, phone and computer: the button is gone, a saved model of that kind is taken out and KC 1 answers, the live files are the tested files, the sign-in screens, one real answer. **To go back:** app `7d3281f` (version 189), server Cloudflare version `0afccb9c-84eb-430e-b05d-90b544cecc0e`.
 
 **Version 189, what is new:** a press during the dark and light change is never lost (measured in Chrome's engine: 18 of 90 lost before, 0 of 199 now; Safari's engine lost none, but opens the box sooner now).
 
@@ -10,7 +10,7 @@ So that longer words fit: the tabs of the CV builder, the model buttons and the 
 
 Three faults in the code, found while reading the languages and mended: KC told people to type a word for "undo" that it did not understand in 42 languages (it now takes whatever word it shows); ordinary questions were taken for an order ("the best credit cards" in Spanish gave flashcards, "is it safe to eat raw eggs" gave a scam check), because one word counted anywhere in the sentence; and an example nobody touched could stay in the list on a slow phone. `.github/meaning.json` holds 196 such questions and the real orders; `lang-check.cjs` asks them all. The server does not change.
 
-**Version 190, tested on the work branch, not live:** the button "Add uncensored models" is gone (owner, 28 December 2026), with its four models in saved settings and old backups, and three entries in the link and skill lists. On the server: while customers pay every month through one Stripe account, a key of another Stripe account is refused, because KC would lose sight of their payments (`guard-test.mjs`).
+**Version 190, what is new:** the button "Add uncensored models" is gone (owner, 28 December 2026), with its four models in saved settings and old backups, and three entries in the link and skill lists. On the server: while customers pay every month through one Stripe account, a key of another Stripe account is refused, because KC would lose sight of their payments (`guard-test.mjs`).
 
 **For version 191:** the check of the older machine texts (workflow "translate", what = live); 16 texts on the Models screen that are still English in every language; words on built websites that fall back to English in languages with Latin letters.
 
