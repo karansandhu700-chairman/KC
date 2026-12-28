@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Choose at least one.":"En az birini seç.",
 "Saved. The first one is coming now.":"Kaydedildi. İlki şimdi geliyor.",
 "Done in {1}":"{1} içinde tamam",
-"All done.":"Hepsi tamam."
+"All done.":"Hepsi tamam.",
+"is ready.":"hazır.",
+"Tap Share to send it to anyone.":"İstediğin kişiye göndermek için Paylaş'a dokun.",
+"What you type in it stays on this device.":"İçine yazdıkların bu cihazda kalır.",
+"Want something different? Just write it here.":"Farklı bir şey mi istiyorsun? Buraya yaz.",
+"Building it…":"Hazırlanıyor…",
+"Writing the questions and checking every answer…":"Sorular yazılıyor ve her cevap kontrol ediliyor…",
+"Change the look":"Görünümü değiştir",
+"Open":"Aç",
+"KC filled in what you typed last time.":"KC geçen sefer yazdıklarını doldurdu.",
+"Clear":"Temizle",
+"Your WhatsApp number, for the answers":"Cevaplar için WhatsApp numaran",
+"This app holds more than KC can keep. The newest entries are not saved.":"Bu uygulamada KC'nin saklayabileceğinden fazlası var. En yeni kayıtlar kaydedilmedi.",
+"Link copied. Paste it into a chat, a post or your profile.":"Bağlantı kopyalandı. Bir sohbete, gönderiye veya profiline yapıştır.",
+"My business":"İşletmem",
+"Write it once. KC then uses it in your invoices, logos, websites and answers.":"Bir kez yaz. KC bunu faturalarında, logolarında, sitelerinde ve cevaplarında kullanır.",
+"This stays on your device. Tax number and bank details are only put on your invoices. No AI ever reads them.":"Bu cihazında kalır. Vergi numarası ve banka bilgileri yalnızca faturalarına yazılır. Hiçbir yapay zekâ bunları okumaz.",
+"Saved. KC now also puts this logo on your invoices.":"Kaydedildi. KC bu logoyu artık faturalarına da koyacak.",
+"Tax number":"Vergi numarası",
+"Bank details or payment link":"Banka bilgileri veya ödeme bağlantısı",
+"Automatic":"Otomatik",
+"Delete all":"Hepsini sil"
 };
 if(window.kcI18n)kcI18n.ready("tr");

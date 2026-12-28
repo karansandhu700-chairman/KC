@@ -16,7 +16,9 @@
 #aLive iframe{display:block;width:100%;height:36vh;border:0;background:#fff}
 #aLive.min iframe{display:none}
 @media (max-width:420px){#aLive .lh{gap:6px;padding:6px 10px}html:root body #aLive .lh button,html:root body #aLive .lh .kc-pub.kc-pub.kc-pub{padding:0 11px!important}}
-#aLive iframe{transition:opacity .2s}`;
+#aLive iframe{transition:opacity .2s}
+/* a finished tool has its own Open and Share */
+#aLive.tool .kc-pub{display:none}`;
   document.head.appendChild(css);
   let lastPage = null, lastChat = null;
   function tr(s) {
@@ -46,6 +48,7 @@
         const b = e.target.closest("[data-l]");
         if (!b) return;
         if (b.dataset.l === "full") {
+          if (A().tool && window.kcTool && kcTool.open()) return;
           if (window.kcBrowser && window.kcBrowser.open()) return;
           if (typeof openPreview === "function") openPreview();
           return;
@@ -55,6 +58,7 @@
       });
     }
     el.hidden = false;
+    el.classList.toggle("tool", !!a.tool);
     const lb = el.querySelector(".lh b");
     if (lb) {
       lb.textContent = building ? tr("Building\u2026") : tr("Live preview");
@@ -65,7 +69,12 @@
     const id = a.id || "";
     const now = window.buildPageClean ? buildPageClean(a) + (bare && building) : page;
     if (now !== lastPage || id !== lastChat) {
-      el.querySelector("iframe").srcdoc = page;
+      {
+        const f = el.querySelector("iframe"), n = f.cloneNode(false);
+        n.removeAttribute("srcdoc");
+        n.srcdoc = page;
+        f.replaceWith(n);
+      }
       if (lastPage != null && id === lastChat) {
         el.classList.remove("flash");
         void el.offsetWidth;
@@ -86,5 +95,8 @@
     } catch (_) {
     }
   };
-  window.kcLivePreview = { refresh: dock };
+  window.kcLivePreview = { refresh: (again) => {
+    if (again) lastPage = null;
+    dock();
+  } };
 })();

@@ -27,7 +27,7 @@ const NOTICE = "KC (c) 2026 Karandeep Singh Sandhu. All rights reserved. No copy
 
 /* ---- 1. which files ---- */
 const all = execFileSync("git", ["ls-files", "-z"], { cwd: root, maxBuffer: 1e8 }).toString().split("\0").filter(Boolean);
-const FOLDERS = /^(art|demo|download|examples|fonts|lang|legacy|licences|logo|old-iphone|shots|skills|vendor)\//,
+const FOLDERS = /^(art|demo|download|examples|fonts|lang|legacy|licences|logo|old-iphone|ready|shots|skills|vendor)\//,
   PRIVATE = /^(\.|android|docs|marketing|mobile|models|scripts|server|site)(\/|$)|(^|\/)\.[^/]+$|^(scrolltest\.html|package(-lock)?\.json|eslint\.config\.mjs|LICENSE)$/,
   ROOT = /\.(html|js|css|json|webmanifest|png|webp|jpg|ico|svg|xml|txt)$/;
 const tops = new Set(all.filter((f) => /^[^/]+\/index\.html$/.test(f)).map((f) => f.split("/")[0]));

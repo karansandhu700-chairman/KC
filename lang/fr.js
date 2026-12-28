@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.fr={
 "Choose at least one.":"Choisissez au moins une chose.",
 "Saved. The first one is coming now.":"Enregistré. Le premier arrive maintenant.",
 "Done in {1}":"Fait en {1}",
-"All done.":"Tout est fait."
+"All done.":"Tout est fait.",
+"is ready.":"est prêt.",
+"Tap Share to send it to anyone.":"Touchez Partager pour l'envoyer à qui vous voulez.",
+"What you type in it stays on this device.":"Ce que vous y écrivez reste sur cet appareil.",
+"Want something different? Just write it here.":"Vous voulez changer quelque chose ? Écrivez-le ici.",
+"Building it…":"En cours de création…",
+"Writing the questions and checking every answer…":"Rédaction des questions et vérification de chaque réponse…",
+"Change the look":"Changer le style",
+"Open":"Ouvrir",
+"KC filled in what you typed last time.":"KC a repris ce que vous aviez écrit la dernière fois.",
+"Clear":"Effacer",
+"Your WhatsApp number, for the answers":"Votre numéro WhatsApp, pour les réponses",
+"This app holds more than KC can keep. The newest entries are not saved.":"Cette appli contient plus que KC ne peut garder. Les dernières entrées ne sont pas enregistrées.",
+"Link copied. Paste it into a chat, a post or your profile.":"Lien copié. Collez-le dans une discussion, une publication ou votre profil.",
+"My business":"Mon entreprise",
+"Write it once. KC then uses it in your invoices, logos, websites and answers.":"Écrivez-le une fois. KC l'utilise ensuite dans vos factures, logos, sites et réponses.",
+"This stays on your device. Tax number and bank details are only put on your invoices. No AI ever reads them.":"Cela reste sur votre appareil. Le numéro fiscal et les coordonnées bancaires ne figurent que sur vos factures. Aucune IA ne les lit.",
+"Saved. KC now also puts this logo on your invoices.":"Enregistré. KC met maintenant aussi ce logo sur vos factures.",
+"Tax number":"Numéro fiscal",
+"Bank details or payment link":"Coordonnées bancaires ou lien de paiement",
+"Automatic":"Automatique",
+"Delete all":"Tout supprimer"
 };
 if(window.kcI18n)kcI18n.ready("fr");

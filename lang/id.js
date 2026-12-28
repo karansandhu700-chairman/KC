@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Choose at least one.":"Pilih minimal satu.",
 "Saved. The first one is coming now.":"Tersimpan. Yang pertama sedang dibuat.",
 "Done in {1}":"Selesai dalam {1}",
-"All done.":"Semua selesai."
+"All done.":"Semua selesai.",
+"is ready.":"sudah siap.",
+"Tap Share to send it to anyone.":"Ketuk Bagikan untuk mengirimnya ke siapa saja.",
+"What you type in it stays on this device.":"Yang kamu tulis di dalamnya tetap di perangkat ini.",
+"Want something different? Just write it here.":"Mau yang berbeda? Tulis saja di sini.",
+"Building it…":"Sedang dibuat…",
+"Writing the questions and checking every answer…":"Menulis pertanyaan dan memeriksa setiap jawaban…",
+"Change the look":"Ubah tampilan",
+"Open":"Buka",
+"KC filled in what you typed last time.":"KC mengisi yang kamu tulis terakhir kali.",
+"Clear":"Kosongkan",
+"Your WhatsApp number, for the answers":"Nomor WhatsApp-mu, untuk jawabannya",
+"This app holds more than KC can keep. The newest entries are not saved.":"Aplikasi ini berisi lebih dari yang bisa disimpan KC. Catatan terbaru tidak tersimpan.",
+"Link copied. Paste it into a chat, a post or your profile.":"Tautan disalin. Tempel di chat, postingan, atau profilmu.",
+"My business":"Usaha saya",
+"Write it once. KC then uses it in your invoices, logos, websites and answers.":"Tulis sekali. Lalu KC memakainya di faktur, logo, situs, dan jawabanmu.",
+"This stays on your device. Tax number and bank details are only put on your invoices. No AI ever reads them.":"Ini tetap di perangkatmu. Nomor pajak dan rekening bank hanya tampil di fakturmu. Tidak ada AI yang membacanya.",
+"Saved. KC now also puts this logo on your invoices.":"Tersimpan. KC kini juga memasang logo ini di fakturmu.",
+"Tax number":"Nomor pajak",
+"Bank details or payment link":"Rekening bank atau tautan pembayaran",
+"Automatic":"Otomatis",
+"Delete all":"Hapus semua"
 };
 if(window.kcI18n)kcI18n.ready("id");

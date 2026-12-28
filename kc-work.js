@@ -53,7 +53,7 @@ async function pageOf(a){ if(a.site&&typeof siteWork==="function") await siteWor
 
 /* ---------- opening one: where it was made, so it can be changed or saved again ---------- */
 function open(w){ const s=$("#kcWork"); if(s) s.classList.remove("show"); try{ closeSide(); }catch(_){}
-  if(w.a){ document.getElementById("agentBtn").click(); if(window.__codex&&__codex.switchTo(w.a.id)) __codex.showChat(); return; }
+  if(w.a){ document.getElementById("agentBtn").click(); if(window.__codex&&__codex.switchTo(w.a.id)) __codex.showChat(); /* a finished tool opens as the app it is */ if(w.a.tool) Promise.all([appKit(),toolView()]).then(()=>{ if(A()===w.a&&window.kcTool) kcTool.open(w.a); }); return; }
   kcDesign.goTo(w.c,w.i); if(w.html!=null) setTimeout(()=>openArtifact(w.i,w.n),60); }
 
 /* ---------- the shelf on the start screen and the page ---------- */

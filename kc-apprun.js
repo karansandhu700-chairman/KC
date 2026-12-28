@@ -32,6 +32,7 @@ if(typeof orig==="function"){
   window.buildPageClean=orig;
   window.buildPage=function(a){ const h=orig.apply(this,arguments); if(h==null) return h; try{ return inject(h,a||A()); }catch(_){ return h; } };
 }
+let behind=0;
 window.addEventListener("message",e=>{
   const d=e.data; if(!d||d.kcApp!=="store"||!d.data||typeof d.data!=="object") return;
   try{
@@ -42,6 +43,8 @@ window.addEventListener("message",e=>{
     if(size>MAX){ if(!a.appFull){ a.appFull=1; toast("This app holds more than KC can keep. The newest entries are not saved."); } return; }
     delete a.appFull;
     a.appStore=keep; if(typeof save==="function") save();
+    /* the same app may also stand in the small preview behind this view: it must know the new data, or it would write the old over it */
+    const live=document.querySelector("#aLive iframe"); if(live&&e.source!==live.contentWindow&&window.kcLivePreview){ clearTimeout(behind); behind=setTimeout(()=>kcLivePreview.refresh(true),300); }
   }catch(_){}
 });
 /* what a person expects of an app: it can save a file it made (a bill, a table) and open WhatsApp, a map or a web page, in a window of its own that is not caged */

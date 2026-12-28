@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Choose at least one.":"少なくとも1つ選んでください。",
 "Saved. The first one is coming now.":"保存しました。最初の1つを作っています。",
 "Done in {1}":"{1}で完成",
-"All done.":"すべて完了しました。"
+"All done.":"すべて完了しました。",
+"is ready.":"ができました。",
+"Tap Share to send it to anyone.":"「共有」を押すと、だれにでも送れます。",
+"What you type in it stays on this device.":"入力した内容は、この端末にだけ残ります。",
+"Want something different? Just write it here.":"変えたいところは、ここに書いてください。",
+"Building it…":"作成中…",
+"Writing the questions and checking every answer…":"問題を作り、答えを一つずつ確認中…",
+"Change the look":"見た目を変える",
+"Open":"開く",
+"KC filled in what you typed last time.":"前回の入力内容をKCが入れておきました。",
+"Clear":"消去",
+"Your WhatsApp number, for the answers":"返事を受け取るWhatsApp番号",
+"This app holds more than KC can keep. The newest entries are not saved.":"このアプリの内容がKCの保存量を超えました。新しい記録は保存されていません。",
+"Link copied. Paste it into a chat, a post or your profile.":"リンクをコピーしました。チャットや投稿、プロフィールに貼り付けてください。",
+"My business":"私の店",
+"Write it once. KC then uses it in your invoices, logos, websites and answers.":"一度書けば、請求書・ロゴ・ウェブサイト・回答にKCが使います。",
+"This stays on your device. Tax number and bank details are only put on your invoices. No AI ever reads them.":"内容はこの端末に残ります。税務番号と振込先は請求書にだけ載り、AIが読むことはありません。",
+"Saved. KC now also puts this logo on your invoices.":"保存しました。このロゴは請求書にも入ります。",
+"Tax number":"税務番号",
+"Bank details or payment link":"振込先または支払いリンク",
+"Automatic":"自動",
+"Delete all":"すべて削除"
 };
 if(window.kcI18n)kcI18n.ready("ja");

@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "Choose at least one.":"Wähle mindestens eins aus.",
 "Saved. The first one is coming now.":"Gespeichert. Das erste kommt jetzt.",
 "Done in {1}":"Fertig in {1}",
-"All done.":"Alles erledigt."
+"All done.":"Alles erledigt.",
+"is ready.":"ist fertig.",
+"Tap Share to send it to anyone.":"Tippe auf „Teilen“, um es jemandem zu schicken.",
+"What you type in it stays on this device.":"Was du darin schreibst, bleibt auf diesem Gerät.",
+"Want something different? Just write it here.":"Soll etwas anders sein? Schreib es einfach hier.",
+"Building it…":"Wird gebaut…",
+"Writing the questions and checking every answer…":"Fragen werden geschrieben und jede Antwort geprüft…",
+"Change the look":"Aussehen ändern",
+"Open":"Öffnen",
+"KC filled in what you typed last time.":"KC hat eingetragen, was du letztes Mal geschrieben hast.",
+"Clear":"Leeren",
+"Your WhatsApp number, for the answers":"Deine WhatsApp-Nummer für die Antworten",
+"This app holds more than KC can keep. The newest entries are not saved.":"Diese App enthält mehr, als KC behalten kann. Die neuesten Einträge sind nicht gespeichert.",
+"Link copied. Paste it into a chat, a post or your profile.":"Link kopiert. Füge ihn in einen Chat, einen Beitrag oder dein Profil ein.",
+"My business":"Mein Geschäft",
+"Write it once. KC then uses it in your invoices, logos, websites and answers.":"Einmal schreiben. KC nutzt es dann in Rechnungen, Logos, Websites und Antworten.",
+"This stays on your device. Tax number and bank details are only put on your invoices. No AI ever reads them.":"Das bleibt auf deinem Gerät. Steuernummer und Bankverbindung stehen nur auf deinen Rechnungen. Keine KI liest sie.",
+"Saved. KC now also puts this logo on your invoices.":"Gespeichert. KC setzt dieses Logo jetzt auch auf deine Rechnungen.",
+"Tax number":"Steuernummer",
+"Bank details or payment link":"Bankverbindung oder Zahlungslink",
+"Automatic":"Automatisch",
+"Delete all":"Alles löschen"
 };
 if(window.kcI18n)kcI18n.ready("de");

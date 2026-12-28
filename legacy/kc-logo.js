@@ -1152,6 +1152,10 @@
     const get = async (k) => {
       const file = (L.name || "logo").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "logo";
       changed = true;
+      if (typeof kcBizLogo === "function") try {
+        kcBizLogo(L.name, svg(L, o, { tone: "light", title: true, w: 600 }));
+      } catch (_) {
+      }
       if (k === "svg") return host.file(new TextEncoder().encode(svg(L, o, { tone, title: true, w: 1200 })), file + "-logo.svg", "image/svg+xml");
       if (k === "use") {
         const png = await raster(svg(L, o, { tone, w: 900 }), 900);

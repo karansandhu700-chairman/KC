@@ -177,6 +177,8 @@ function sync(){
   else if(n===0&&pushed){ clearTimeout(backT); backT=setTimeout(()=>{ if(layers()===0&&pushed){ pushed=false; ignorePop++; history.back(); } },300); }
 }
 function closeTop(){
+  /* an app over the whole screen lies on top of everything */
+  const tool=$("#kcTool"), br=$("#kcB"); if(tool&&!tool.hidden){ window.kcTool.close(); return; } if(br&&!br.hidden){ window.kcBrowser.close(); return; }
   const s=openSheets().pop();
   if(s){ if(s.id==="agent"&&$("#aBackBtn")&&getComputedStyle($("#aBackBtn")).display!=="none"&&$("#aBackBtn").offsetParent){ $("#aBackBtn").click(); return; }
     s.dispatchEvent(new MouseEvent("click",{bubbles:true})); if(s.classList.contains("show")) s.classList.remove("show"); return; }

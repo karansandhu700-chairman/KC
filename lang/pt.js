@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "Choose at least one.":"Escolha pelo menos um.",
 "Saved. The first one is coming now.":"Salvo. O primeiro está chegando agora.",
 "Done in {1}":"Feito em {1}",
-"All done.":"Tudo feito."
+"All done.":"Tudo feito.",
+"is ready.":"está pronto.",
+"Tap Share to send it to anyone.":"Toque em Compartilhar para enviar a quem quiser.",
+"What you type in it stays on this device.":"O que você escrever nele fica neste aparelho.",
+"Want something different? Just write it here.":"Quer mudar algo? É só escrever aqui.",
+"Building it…":"Criando…",
+"Writing the questions and checking every answer…":"Escrevendo as perguntas e conferindo cada resposta…",
+"Change the look":"Mudar o visual",
+"Open":"Abrir",
+"KC filled in what you typed last time.":"O KC preencheu o que você escreveu da última vez.",
+"Clear":"Limpar",
+"Your WhatsApp number, for the answers":"Seu número de WhatsApp, para as respostas",
+"This app holds more than KC can keep. The newest entries are not saved.":"Este app tem mais do que o KC consegue guardar. Os registros mais novos não foram salvos.",
+"Link copied. Paste it into a chat, a post or your profile.":"Link copiado. Cole em uma conversa, uma publicação ou no seu perfil.",
+"My business":"Meu negócio",
+"Write it once. KC then uses it in your invoices, logos, websites and answers.":"Escreva uma vez. Depois o KC usa em suas faturas, logotipos, sites e respostas.",
+"This stays on your device. Tax number and bank details are only put on your invoices. No AI ever reads them.":"Isso fica no seu aparelho. O número fiscal e os dados bancários só aparecem nas suas faturas. Nenhuma IA os lê.",
+"Saved. KC now also puts this logo on your invoices.":"Salvo. O KC agora também coloca este logotipo nas suas faturas.",
+"Tax number":"Número fiscal",
+"Bank details or payment link":"Dados bancários ou link de pagamento",
+"Automatic":"Automático",
+"Delete all":"Excluir tudo"
 };
 if(window.kcI18n)kcI18n.ready("pt");

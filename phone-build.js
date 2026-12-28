@@ -96,6 +96,7 @@ async function shareSite(){
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
   (window.toast||(()=>{}))(t("Saved. Send the file to anyone: it opens in any browser."));
 }
+window.kcShareSite=shareSite;
 function mountShare(){
   const c=$("#preview .preview-controls"); if(!c||c.querySelector(".kc-share-site")) return;
   const b=document.createElement("button"); b.type="button"; b.className="kc-share-site"; b.textContent=t("Share site"); b.onclick=shareSite;

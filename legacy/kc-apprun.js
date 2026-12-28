@@ -31,6 +31,7 @@ fix("localStorage",true);fix("sessionStorage",false)})();`;
       }
     };
   }
+  let behind = 0;
   window.addEventListener("message", (e) => {
     const d = e.data;
     if (!d || d.kcApp !== "store" || !d.data || typeof d.data !== "object") return;
@@ -54,6 +55,11 @@ fix("localStorage",true);fix("sessionStorage",false)})();`;
       delete a.appFull;
       a.appStore = keep;
       if (typeof save === "function") save();
+      const live = document.querySelector("#aLive iframe");
+      if (live && e.source !== live.contentWindow && window.kcLivePreview) {
+        clearTimeout(behind);
+        behind = setTimeout(() => kcLivePreview.refresh(true), 300);
+      }
     } catch (_) {
     }
   });

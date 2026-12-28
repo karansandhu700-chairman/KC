@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Choose at least one.":"Выберите хотя бы одно.",
 "Saved. The first one is coming now.":"Сохранено. Первое уже готовится.",
 "Done in {1}":"Готово за {1}",
-"All done.":"Всё готово."
+"All done.":"Всё готово.",
+"is ready.":": готово.",
+"Tap Share to send it to anyone.":"Нажмите «Поделиться», чтобы отправить кому угодно.",
+"What you type in it stays on this device.":"Всё, что вы в нём пишете, остаётся на этом устройстве.",
+"Want something different? Just write it here.":"Хотите иначе? Просто напишите здесь.",
+"Building it…":"Создаю…",
+"Writing the questions and checking every answer…":"Пишу вопросы и проверяю каждый ответ…",
+"Change the look":"Изменить вид",
+"Open":"Открыть",
+"KC filled in what you typed last time.":"KC подставил то, что вы писали в прошлый раз.",
+"Clear":"Очистить",
+"Your WhatsApp number, for the answers":"Ваш номер WhatsApp для ответов",
+"This app holds more than KC can keep. The newest entries are not saved.":"В этом приложении больше данных, чем KC может хранить. Новые записи не сохранены.",
+"Link copied. Paste it into a chat, a post or your profile.":"Ссылка скопирована. Вставьте её в чат, пост или профиль.",
+"My business":"Мой бизнес",
+"Write it once. KC then uses it in your invoices, logos, websites and answers.":"Напишите один раз. KC использует это в счетах, логотипах, сайтах и ответах.",
+"This stays on your device. Tax number and bank details are only put on your invoices. No AI ever reads them.":"Это остаётся на вашем устройстве. Налоговый номер и реквизиты ставятся только в ваши счета. Ни один ИИ их не читает.",
+"Saved. KC now also puts this logo on your invoices.":"Сохранено. Теперь KC ставит этот логотип и на ваши счета.",
+"Tax number":"Налоговый номер",
+"Bank details or payment link":"Реквизиты или ссылка на оплату",
+"Automatic":"Автоматически",
+"Delete all":"Удалить всё"
 };
 if(window.kcI18n)kcI18n.ready("ru");

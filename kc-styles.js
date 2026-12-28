@@ -154,7 +154,7 @@ function close(){ if(!el||el.hidden) return; if(eye) eye.disconnect(); el.hidden
 /* ---------- 4. the offer under the chat ---------- */
 /* how many styles came since this person last looked at the gallery of this project (or built it) */
 const waiting=a=>seen(a)?feed.styles.filter(s=>s.since>seen(a)&&(!a.site||SW().allowed(a,s.look))).length:0;
-function row(a){ if(!kindOf(a)) return null; if(!a.stylesSeen){ a.stylesSeen=knows(); } const n=waiting(a), d=document.createElement("div");
+function row(a){ if(!kindOf(a)||a.tool&&a.msgs.some(m=>m.app)) return null; /* a finished tool has the button beside Open and Share */ if(!a.stylesSeen){ a.stylesSeen=knows(); } const n=waiting(a), d=document.createElement("div");
   if(n&&a.stylesNo!==feed.made){ d.className="kcd-ask"; d.innerHTML=`<p>${esc(kindOf(a)==="site"?T("{1} new designs have arrived since you last looked. Do you want to see your website in them?",n):T("{1} new designs have arrived since you last looked. Do you want to see your app in them?",n))}</p><div class="kcd-all"><button class="k-yes" data-styles="open">${esc(T("Show me"))}</button><button data-styles="no">${esc(T("Not now"))}</button></div>`; return d; }
   d.className="kcd-all"; d.innerHTML=`<button data-styles="open">${esc(T("See all designs"))}</button>`; return d; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-styles]"); if(!b) return; if(b.dataset.styles==="no"){ A().stylesNo=feed.made; save(); renderAgent(); } else open(); });

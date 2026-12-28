@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Choose at least one.":"ਘੱਟੋ-ਘੱਟ ਇੱਕ ਚੁਣੋ।",
 "Saved. The first one is coming now.":"ਸੇਵ ਹੋ ਗਿਆ। ਪਹਿਲਾ ਹੁਣੇ ਆ ਰਿਹਾ ਹੈ।",
 "Done in {1}":"{1} ਵਿੱਚ ਤਿਆਰ",
-"All done.":"ਸਭ ਹੋ ਗਿਆ।"
+"All done.":"ਸਭ ਹੋ ਗਿਆ।",
+"is ready.":"ਤਿਆਰ ਹੈ।",
+"Tap Share to send it to anyone.":"ਕਿਸੇ ਨੂੰ ਵੀ ਭੇਜਣ ਲਈ ਸਾਂਝਾ ਕਰੋ ਦਬਾਓ।",
+"What you type in it stays on this device.":"ਇਸ ਵਿੱਚ ਜੋ ਲਿਖੋਗੇ, ਉਹ ਇਸੇ ਡਿਵਾਈਸ ਤੇ ਰਹਿੰਦਾ ਹੈ।",
+"Want something different? Just write it here.":"ਕੁਝ ਵੱਖਰਾ ਚਾਹੀਦਾ ਹੈ? ਬੱਸ ਇੱਥੇ ਲਿਖੋ।",
+"Building it…":"ਬਣਾ ਰਹੇ ਹਾਂ…",
+"Writing the questions and checking every answer…":"ਸਵਾਲ ਲਿਖ ਰਹੇ ਹਾਂ ਅਤੇ ਹਰ ਜਵਾਬ ਜਾਂਚ ਰਹੇ ਹਾਂ…",
+"Change the look":"ਦਿੱਖ ਬਦਲੋ",
+"Open":"ਖੋਲ੍ਹੋ",
+"KC filled in what you typed last time.":"KC ਨੇ ਉਹੀ ਭਰ ਦਿੱਤਾ ਜੋ ਤੁਸੀਂ ਪਿਛਲੀ ਵਾਰ ਲਿਖਿਆ ਸੀ।",
+"Clear":"ਖਾਲੀ ਕਰੋ",
+"Your WhatsApp number, for the answers":"ਜਵਾਬਾਂ ਲਈ ਤੁਹਾਡਾ WhatsApp ਨੰਬਰ",
+"This app holds more than KC can keep. The newest entries are not saved.":"ਇਸ ਐਪ ਵਿੱਚ KC ਦੀ ਹੱਦ ਤੋਂ ਵੱਧ ਜਾਣਕਾਰੀ ਹੈ। ਸਭ ਤੋਂ ਨਵੀਆਂ ਐਂਟਰੀਆਂ ਸੇਵ ਨਹੀਂ ਹੋਈਆਂ।",
+"Link copied. Paste it into a chat, a post or your profile.":"ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ। ਇਸਨੂੰ ਚੈਟ, ਪੋਸਟ ਜਾਂ ਆਪਣੀ ਪ੍ਰੋਫ਼ਾਈਲ ਵਿੱਚ ਪੇਸਟ ਕਰੋ।",
+"My business":"ਮੇਰਾ ਕਾਰੋਬਾਰ",
+"Write it once. KC then uses it in your invoices, logos, websites and answers.":"ਇੱਕ ਵਾਰ ਲਿਖੋ। ਫਿਰ KC ਇਸਨੂੰ ਤੁਹਾਡੇ ਬਿੱਲਾਂ, ਲੋਗੋ, ਵੈੱਬਸਾਈਟਾਂ ਅਤੇ ਜਵਾਬਾਂ ਵਿੱਚ ਵਰਤਦਾ ਹੈ।",
+"This stays on your device. Tax number and bank details are only put on your invoices. No AI ever reads them.":"ਇਹ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੇ ਰਹਿੰਦਾ ਹੈ। ਟੈਕਸ ਨੰਬਰ ਅਤੇ ਬੈਂਕ ਦੀ ਜਾਣਕਾਰੀ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਬਿੱਲਾਂ ਤੇ ਆਉਂਦੀ ਹੈ। ਕੋਈ AI ਇਹਨਾਂ ਨੂੰ ਨਹੀਂ ਪੜ੍ਹਦਾ।",
+"Saved. KC now also puts this logo on your invoices.":"ਸੇਵ ਹੋ ਗਿਆ। KC ਹੁਣ ਇਹ ਲੋਗੋ ਤੁਹਾਡੇ ਬਿੱਲਾਂ ਤੇ ਵੀ ਲਾਏਗਾ।",
+"Tax number":"ਟੈਕਸ ਨੰਬਰ",
+"Bank details or payment link":"ਬੈਂਕ ਦੀ ਜਾਣਕਾਰੀ ਜਾਂ ਭੁਗਤਾਨ ਲਿੰਕ",
+"Automatic":"ਆਪਣੇ ਆਪ",
+"Delete all":"ਸਭ ਮਿਟਾਓ"
 };
 if(window.kcI18n)kcI18n.ready("pa");

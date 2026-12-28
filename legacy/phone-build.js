@@ -167,6 +167,7 @@ self.addEventListener("unhandledrejection",e=>send("error",[String(e.reason)]));
     (window.toast || (() => {
     }))(t("Saved. Send the file to anyone: it opens in any browser."));
   }
+  window.kcShareSite = shareSite;
   function mountShare() {
     const c = $("#preview .preview-controls");
     if (!c || c.querySelector(".kc-share-site")) return;

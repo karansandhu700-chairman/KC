@@ -11,7 +11,7 @@
 </script>
 <script src="legacy/local-only.js?v=2"></script>
 <script src="legacy/phone-model.js?v=3"></script>
-<script src="legacy/i18n.js?v=54"></script>
+<script src="legacy/i18n.js?v=55"></script>
 <script src="legacy/kc-config.js?v=4"></script>
 <script src="legacy/kc-errors.js?v=2" data-build="192"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
@@ -4771,6 +4771,9 @@ html[data-light] #agent #aFSeg button.on {
   color: var(--muted);
   pointer-events: none;
 }
+#aLog .am.t.steps:empty {
+  display: none;
+}
 #aLog .am.t.steps {
   font: inherit;
   max-height: none;
@@ -5445,7 +5448,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <!-- Three small groups: how KC feels, what it may use, KC itself. Everything a person rarely needs is one tap further, under a name that says so. -->
     <div class="spage on" data-page="home">
       <div class="sgrp" id="proGrp"><button class="srow" type="button" id="upgradeRow"><i class="sic"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8L6.7 20l1-6L3.4 9.9 9.4 9z"/></svg></i><span>Upgrade to Pro</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
-      <div class="sgrp"><div class="srow kcl-row" id="lightNav"><i class="sic"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></i><span>Dark mode</span><i data-kclight="48"></i></div><button class="srow" type="button" data-go="personality"><i class="sic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/><path d="M9 10.500h6M9 13.500h4"/></svg></i><span>How KC answers</span><em id="sumPers"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-go="general"><i class="sic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></i><span>General</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <div class="sgrp"><div class="srow kcl-row" id="lightNav"><i class="sic"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></i><span>Dark mode</span><i data-kclight="48"></i></div><button class="srow" type="button" data-go="personality"><i class="sic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/><path d="M9 10.500h6M9 13.500h4"/></svg></i><span>How KC answers</span><em id="sumPers"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" id="bizRow"><i class="sic"><svg viewBox="0 0 24 24"><path d="M4 9.500 5.500 4h13L20 9.500M4 9.500a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0 2.700 2.700 0 0 0 5.300 0M5.500 13v7h13v-7"/></svg></i><span>My business</span><em id="sumBiz" data-noi18n></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-go="general"><i class="sic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></i><span>General</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="sgrp"><button class="srow" type="button" data-go="security"><i class="sic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><span>Security and login</span><em id="sumLock"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-open="apps"><i class="sic"><svg viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg></i><span>Apps</span><em id="sumApps"></em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" data-go="advanced"><i class="sic"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></i><span>Advanced</span><em>Models and keys</em><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
       <div class="sgrp"><button class="srow" type="button" data-open="help"><i class="sic"><svg viewBox="0 0 24 24"><path d="M12 3.500 14 10l6.500 2-6.500 2-2 6.500-2-6.500L3.500 12 10 10z"/></svg></i><span>What KC can do</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="srow" type="button" id="shareKC"><i class="sic"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></i><span>Share KC</span></button><button class="srow" type="button" id="installNav" hidden><i class="sic"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg></i><span>Install KC</span></button><button class="srow" type="button" data-go="about"><i class="sic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/></svg></i><span>About KC</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
     </div>
@@ -6519,7 +6522,7 @@ function kcExamplesOpen() {
 }
 let workReady = null;
 function kcWorkLoad() {
-  return workReady || (workReady = loadScript("legacy/kc-work.js?v=1").then(() => window.kcWork).catch((e) => {
+  return workReady || (workReady = loadScript("legacy/kc-work.js?v=2").then(() => window.kcWork).catch((e) => {
     workReady = null;
     throw e;
   }));
@@ -10579,8 +10582,15 @@ function toolKit() {
     return null;
   }));
 }
+let viewReady = null;
+function toolView() {
+  return viewReady || (viewReady = loadScript("legacy/kc-tool.js?v=1").then(() => window.kcTool).catch(() => {
+    viewReady = null;
+    return null;
+  }));
+}
 async function readyTool(a, form, signal) {
-  await Promise.all([appKit(), toolKit()]);
+  await Promise.all([appKit(), toolKit(), toolView()]);
   if (!window.kcReady || !kcReady.TOOLS[form.idea]) return null;
   const ask = async (q, max) => {
     if (signal.aborted) return "";
@@ -10588,8 +10598,14 @@ async function readyTool(a, form, signal) {
     }, signal);
     return r.text;
   };
-  const k = window.kcStart ? kcStart.known() : {}, v = Object.assign({ cur: k.cur || "", tax: k.tax || 0 }, form.v);
-  return kcReady.make(form.idea, v, { lang: window.kcI18n && kcI18n.lang || "en", ask, id: a.id });
+  const k = window.kcStart ? kcStart.known() : {}, v = Object.assign({ cur: k.cur || "", tax: k.tax || 0, phone: k.phone || "", reach: k.mail || k.reach || "", vat: k.taxno || "", bank: k.bank || "", logo: k.logo || "" }, form.v);
+  const o = { lang: window.kcI18n && kcI18n.lang || "en", ask, id: a.id, made: !kcTool.pro() }, R = await kcReady.make(form.idea, v, o);
+  if (R && R.share) try {
+    const url = await kcReady.link(R, { made: o.made }), X = await kcReady.make(form.idea, v, Object.assign({}, o, { config: R.config, look: R.look, words: R.words, url }));
+    if (X) return Object.assign(X, { url, extra: R.extra, left: R.left, made: o.made });
+  } catch (_) {
+  }
+  return Object.assign(R || {}, { made: o.made }).files ? R : null;
 }
 const kitOn = (a) => !!(window.kcAppKit && kcAppKit.isKit(a));
 function useKit(a, text, before) {
@@ -10603,7 +10619,7 @@ function useKit(a, text, before) {
   if (a.kit && a.files["index.html"] && !kitOn(a) && kcAppKit.adopt(a, text, a.files["style.css"])) delete a.kit;
 }
 function siteWork() {
-  return siteReady || (siteReady = loadScript("legacy/kc-site-looks.js?v=3").then(() => loadScript("legacy/kc-site-trends.js?v=1")).then(() => loadScript("legacy/kc-site-work.js?v=5")).then(() => loadScript("legacy/kc-styles.js?v=2").catch(() => {
+  return siteReady || (siteReady = loadScript("legacy/kc-site-looks.js?v=3").then(() => loadScript("legacy/kc-site-trends.js?v=1")).then(() => loadScript("legacy/kc-site-work.js?v=5")).then(() => loadScript("legacy/kc-styles.js?v=3").catch(() => {
   })).then(() => window.kcSiteWork).catch(() => {
     siteReady = null;
     return null;
@@ -10916,8 +10932,12 @@ function renderAgent() {
       d.innerHTML = md(m.content.replace(/\[\[do:\s*([a-z][\w-]*)\s*\|\s*([^\]]*)\]\]/gi, (x, t, g) => "Using " + t.replace(/-/g, " ") + ": " + g.split("|")[0].trim().slice(0, 90)).replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g, "Wrote `$1`").replace(/<append path="([^"]*)">[\s\S]*?(?:<\/append>|$)/g, "Added more to `$1`").replace(/<write path="([^"]*)">(?![\s\S]*?<\/write>)[\s\S]*$/, (x, p) => BUSY[a.id] ? "Writing `" + p + "`\u2026" : "Started `" + p + "` but the answer was cut off").replace(/<edit path="([^"]*)">[\s\S]*?<\/edit>/g, "Edited `$1`").replace(/<(ls|read|search|run|delete|todo|preview)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g, ""));
     }
     if (m.logo) d.insertAdjacentHTML("beforeend", `<div class="klgslot" data-i="${a.msgs.indexOf(m)}"></div>`);
+    if (m.app && a.tool && window.kcTool) d.appendChild(kcTool.row(a));
     log.appendChild(d);
   }
+  if (a.tool && !window.kcTool) toolView().then((v) => {
+    if (v && A() === a) renderAgent();
+  });
   fillLogos(log, a.msgs, codeLogoHost(a));
   log.scrollTop = log.scrollHeight;
   renderStats();
@@ -11448,8 +11468,9 @@ async function agentSend(txt, proj) {
   }
   const goal = !!a.goalNext;
   a.goalNext = false;
-  const first = !a.msgs.some((m, i) => i < a.msgs.length - 1 && m.role === "user") && !Object.keys(a.files).length, form = first && !goal && window.kcStart ? kcStart.read(text) || (a.mode === "build" ? kcStart.guess(text) : null) : null;
-  if (form && !a.title) a.title = form.title;
+  const first = !a.msgs.some((m, i) => i < a.msgs.length - 1 && m.role === "user") && !Object.keys(a.files).length, form = first && !goal && window.kcStart ? kcStart.read(text) || (a.mode === "build" ? kcStart.guess(text) || kcStart.mine(text) : null) : null;
+  if (form) a.title = form.title;
+  const asked = form && form.lines ? text + "\n" + form.lines : text;
   if (!goal) {
     const past = a.msgs.slice(0, -1);
     BUSY[a.id] = new AbortController();
@@ -11500,9 +11521,9 @@ async function agentSend(txt, proj) {
       Object.assign(a.files, R.files);
       a.look = R.look;
       a.sel = "index.html";
-      a.tool = { idea: R.idea, config: R.config, look: R.look, words: R.words, share: R.share };
+      a.tool = { idea: R.idea, lang: R.lang, config: R.config, look: R.look, words: R.words, extra: R.extra, url: R.url, made: R.made, share: R.share };
       const ch = fileChanges(was, a.files);
-      a.msgs.push({ role: "user", tool: true, content: "Tool results:\nKC built the app.", site: ch.map((x) => x.p) }, { role: "assistant", content: "**" + R.name + "** " + T3("is ready.") + " " + T3(R.say) + " " + (R.share ? T3("Tap Share to send it to anyone.") : T3("What you type in it stays on this device.")) + "\n\n" + T3("Want something different? Just write it here."), t: Date.now() });
+      a.msgs.push({ role: "user", tool: true, content: "Tool results:\nKC built the app.", site: ch.map((x) => x.p), quiet: 1 }, { role: "assistant", content: "**" + R.name + "** " + T3("is ready.") + " " + R.say + " " + (R.share ? T3("Tap Share to send it to anyone.") : T3("What you type in it stays on this device.")) + "\n\n" + T3("Want something different? Just write it here."), app: 1, t: Date.now() });
       (a.tasks || (a.tasks = [])).push({ id: uid(), title: a.title || text.slice(0, 80), status: "done", at: Date.now() });
       save();
       renderAgent();
@@ -11512,7 +11533,7 @@ async function agentSend(txt, proj) {
       return;
     }
   }
-  const T = window.kcI18n && window.kcI18n.t || ((x) => x), SW = window.kcSiteWork, job = goal || !SW ? null : SW.plan(a, text);
+  const T = window.kcI18n && window.kcI18n.t || ((x) => x), SW = window.kcSiteWork, job = goal || !SW ? null : SW.plan(a, asked);
   if (job && job.kind === "build" && a.mode === "plan") a.mode = "build";
   const task = { id: uid(), title: text.slice(0, 80), status: "running", at: Date.now(), goal };
   (a.tasks || (a.tasks = [])).push(task);
@@ -11540,7 +11561,7 @@ async function agentSend(txt, proj) {
       a.msgs.push(ai);
       renderAgent();
       live = ai;
-      const before = snapFiles(a.files), r = await SW.run(a, job, { text, signal: ctl.signal, say: (t) => {
+      const before = snapFiles(a.files), r = await SW.run(a, job, { text: asked, signal: ctl.signal, say: (t) => {
         ai.content = t;
         renderAgent();
       }, draw: renderAgent });
@@ -11562,7 +11583,7 @@ async function agentSend(txt, proj) {
       const ai = { role: "assistant", content: "", t: Date.now() };
       a.msgs.push(ai);
       renderAgent();
-      const api = [{ role: "system", content: agentSystem(a) + (goal ? GOAL_RULES : "") + "\n" + (S.system || "") + (codeLib ? "\n\nSKILL FROM KC'S LIBRARY (" + codeLib.name + "). Follow it where it fits:\n" + codeLib.text : "") }, ...agentHistory(a.msgs.slice(0, -1))];
+      const api = [{ role: "system", content: agentSystem(a) + (goal ? GOAL_RULES : "") + "\n" + (S.system || "") + (bizFacts() ? "\n\n" + bizFacts() : "") + (codeLib ? "\n\nSKILL FROM KC'S LIBRARY (" + codeLib.name + "). Follow it where it fits:\n" + codeLib.text : "") }, ...agentHistory(a.msgs.slice(0, -1))];
       const opts = { vision: false, search: false, noAuto: true, maxTokens: 8e3, whole: true, main: true };
       if (a.model) opts.pin = a.model;
       let raf = 0, r = null;
@@ -12723,6 +12744,19 @@ async function dirPrime(msgs) {
   }).filter((o) => (o.hit >= Math.min(2, W.length) || o.sh > 0) && o.s >= 6 && o.tops).sort((a, b) => b.s - a.s).slice(0, 8);
   if (sc.length) dirAuto = sc.map((o) => "- " + o.x.name + " (" + o.x.repository + "): " + (o.x.summary || o.x.section || "")).join("\n");
 }
+function bizFacts() {
+  const b = S.biz || {}, L = [["Business name", b.biz], ["What it does", b.kind], ["Address or city", b.place], ["Phone", b.phone], ["Email", b.mail || (/@/.test(b.reach || "") ? b.reach : "")], ["Website or profile", b.link], ["Currency", b.cur], ["The user's name", b.me], ["The user's work", b.job]].filter((x) => x[1]).map((x) => "- " + x[0] + ": " + String(x[1]).slice(0, 200));
+  return L.length ? `ABOUT THE USER'S WORK (they typed this in themselves). When they ask for something for "my business", "my shop" or a customer, use these exact facts instead of placeholders and do not ask for them again. In everything else leave them out, and never add facts that are not here:
+` + L.join("\n") : "";
+}
+function kcBizLogo(name, svg) {
+  const b = S.biz || {}, n = (x) => String(x || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  if (!n(name) || svg.length > 9e4 || b.biz && n(b.biz) !== n(name) || b.logo === svg) return;
+  const was = b.logo;
+  S.biz = Object.assign({}, b, { biz: b.biz || name, logo: svg });
+  save();
+  if (!was) toast("Saved. KC now also puts this logo on your invoices.");
+}
 function chiefSystem(msgs) {
   var _a;
   const parts = [], off = ((_a = curChat()) == null ? void 0 : _a.plugOff) || [];
@@ -12752,6 +12786,10 @@ function chiefSystem(msgs) {
       if (pb) parts.push(pb);
     } catch (_) {
     }
+  }
+  {
+    const b = bizFacts();
+    if (b) parts.push(b);
   }
   if ((S.memory || []).length) parts.push("WHAT YOU KNOW ABOUT THE USER (from earlier chats):\n- " + S.memory.join("\n- "));
   parts.push(SHARPEN);
@@ -12934,6 +12972,9 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
   }
   window.kcSettingsGo = go;
   window.kcSettingsSums = sums;
+  $("#bizRow").onclick = () => startKit().then((k) => {
+    if (k) k.business();
+  });
   function sums() {
     try {
       const P = typeof plugs === "function" ? plugs() : [];
@@ -12941,6 +12982,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       const m = (S.memory || []).length;
       $("#sumMem").textContent = m ? m + (m === 1 ? " fact" : " facts") : "Empty";
       $("#sumPers").textContent = (S.system || "").trim() ? "Custom" : "Default";
+      $("#sumBiz").textContent = (S.biz || {}).biz || "";
       $("#sumLock").textContent = $("#lockState").dataset.locked ? "On" : "";
       const ready = Object.keys(PROVIDERS).filter(configured).length;
       $("#sumProv").textContent = ready + " ready";
@@ -13485,6 +13527,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
   }
   const ICON = { wrote: "\u270E", edited: "\u270E", deleted: "\u{1F5D1}", read: "\u{1F4C4}", "---": "\u{1F4C4}", files: "\u{1F4C1}", run: "\u25B6", preview: "\u{1F441}", todo: "\u2611", search: "\u{1F50D}" };
   function stepsHtml(m, i) {
+    if (m.site && m.quiet) return "";
     if (m.site) return `<details class="astep"><summary><b>${T2("Files changed: {1}", m.site.length)}</b></summary><pre data-noi18n>${esc(m.site.join("\n"))}</pre></details>`;
     const body = m.content.replace(/^Tool results:\n/, "");
     let h = "";
@@ -13519,7 +13562,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       log.appendChild(x);
     });
     log.scrollTop = log.scrollHeight;
-    $("#aCSub").textContent = `${T2((MODE[a.mode] || "Plan") + " mode")}${a.goalNext ? " \xB7 " + T2("Goal") : ""} \xB7 ${a.model ? short(a.model.m) : T2("Auto model")}`;
+    $("#aCSub").textContent = a.tool ? T2("Made with KC") : `${T2((MODE[a.mode] || "Plan") + " mode")}${a.goalNext ? " \xB7 " + T2("Goal") : ""} \xB7 ${a.model ? short(a.model.m) : T2("Auto model")}`;
   };
   $("#aLog").addEventListener("click", (e) => {
     var _a, _b;
@@ -13676,7 +13719,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-site-starter.js?v=7"></script>
 <script src="legacy/agents.js?v=8"></script>
 <script src="legacy/live-preview.js?v=7"></script>
-<script src="legacy/kc-browser.js?v=11"></script>
+<script src="legacy/kc-browser.js?v=12"></script>
 <script src="legacy/open-routes.js?v=2"></script>
 <script src="legacy/projects.js?v=9"></script>
 <script src="legacy/deep-research.js?v=8"></script>
@@ -13698,8 +13741,8 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-puter.js?v=6"></script>
 <script src="legacy/kc-publish.js?v=3"></script>
 <script src="legacy/kc-apprun.js?v=2"></script>
-<script src="legacy/kc-tempchat.js?v=4"></script>
-<script src="legacy/kc-micro.js?v=2"></script>
+<script src="legacy/kc-tempchat.js?v=5"></script>
+<script src="legacy/kc-micro.js?v=3"></script>
 <script src="legacy/kc-polish.js?v=3"></script>
 <script src="legacy/kc-p0.js?v=4"></script>
 <script src="legacy/setup.js?v=2"></script>

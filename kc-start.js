@@ -11,6 +11,7 @@ const F={
   me:["Your name","","text",1], job:["What you do","Photographer, designer, driver…","text",1], work:["Your best work or skills","","area"], reach:["Email or phone","","text"],
   topic:["What is the quiz about?","Football, films, world capitals…","text",1],
   party:["What are you celebrating?","Maya's 7th birthday","text",1], when:["Date","","date"], time:["Time","","time"], where:["Place","","text"], host:["Your WhatsApp number, for the answers","+44 …","tel"],
+  mail:["Email","","email"], cur:["Currency","","cur"], taxno:["Tax number","","text"], bank:["Bank details or payment link","","area"],
   links:["Your links, one on each line","","area",1], wish:["Anything special you want?","Your own categories, a colour…","area"]};
 /* an idea: its name, what KC is asked to do, and the fields */
 const IDEAS={
@@ -27,13 +28,14 @@ const IDEAS={
   "Habit tracker":["Build a habit tracker app with daily ticks, streaks and a chart",["wish"]],
   "Stock list":["Build a stock list app: items, amounts, a warning when something runs low, and search",["biz","wish"]],
   "Price calculator":["Build a price calculator app: my customers choose what they need and see the total",["biz","sell","phone"]]};
-/* what is true for every form: typed once, filled in the next time. It stays on this device (Settings, Memory shows it and forgets it). */
+/* what is true for every form: typed once, filled in the next time. It stays on this device. Settings, My business shows it, changes it and deletes it. */
 const KEEP=["biz","kind","place","phone","link","me","job","reach"], known=()=>{ try{ return S.biz||{}; }catch(_){ return {}; } };
 function learn(v){ try{ const b=Object.assign({},S.biz); let n=0; for(const k of KEEP) if(v[k]&&v[k]!==b[k]){ b[k]=v[k].slice(0,300); n++; } if(!b.phone&&v.host){ b.phone=v.host; n++; } if(n){ S.biz=b; save(); } }catch(_){} }
 const css=`#kcS .bd{padding:4px 20px 20px}#kcS .sp{margin:0 0 18px;color:var(--kd-soft,var(--muted));font-size:16px;line-height:1.45}
 #kcS .old{margin:-8px 0 18px;font-size:14px;line-height:1.45;color:var(--kd-soft,var(--muted))}#kcS .old button{border:0;background:none;padding:12px 4px;margin:-12px 0;font:inherit;font-weight:600;color:var(--kd-text,var(--text));text-decoration:underline;cursor:pointer}
 #kcS label{display:block;margin:0 0 16px;font-size:14px;font-weight:600;color:var(--kd-text,var(--text))}#kcS label i{font-style:normal;font-weight:400;color:var(--kd-soft,var(--muted))}
 #kcS input,#kcS textarea{display:block;box-sizing:border-box;width:100%;margin-top:6px;min-height:48px;padding:12px 14px;border:1px solid var(--kd-rule,var(--line));border-radius:12px;background:var(--kd-ground,var(--bg));color:var(--kd-text,var(--text));font-family:inherit;font-size:16px;font-weight:400;line-height:1.4;outline:0}
+#kcS select{display:block;box-sizing:border-box;width:100%;margin-top:6px;min-height:48px;padding:12px 14px;border:1px solid var(--kd-rule,var(--line));border-radius:12px;background:var(--kd-ground,var(--bg));color:var(--kd-text,var(--text));font-family:inherit;font-size:16px}#kcS .sp.end{margin:4px 0 0;font-size:14px}#kcS .lg{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px;padding:14px 8px 14px 16px;border-radius:12px;background:#fff}#kcS .lg img{display:block;max-width:180px;max-height:64px}#kcS .lg button{border:0;background:none;min-height:44px;padding:0 12px;font:inherit;font-size:14px;font-weight:600;color:#5c6069;cursor:pointer}
 #kcS textarea{min-height:88px;resize:vertical}#kcS input:focus,#kcS textarea:focus{border-color:var(--kd-gold,#cda650)}#kcS .miss input,#kcS .miss textarea{border-color:#d8574b}#kcS .miss::after{content:attr(data-miss);display:block;margin-top:6px;font-size:14px;font-weight:400;color:#e0776c}
 #kcS .sf{display:flex;gap:10px;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--kd-line,var(--line))}
 #kcS .sf button{flex:1;min-height:48px;border-radius:999px;border:1px solid var(--kd-rule,var(--line));background:none;color:var(--kd-text,var(--text));font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;padding:0 16px;cursor:pointer}
@@ -41,10 +43,10 @@ const css=`#kcS .bd{padding:4px 20px 20px}#kcS .sp{margin:0 0 18px;color:var(--k
 let el=null, idea="";
 function shell(){ if(el&&el.isConnected) return el; const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
   el=document.createElement("div"); el.className="sheet"; el.id="kcS"; el.innerHTML='<form class="card" role="dialog" aria-modal="true" novalidate></form>';
-  el.addEventListener("click",e=>{ if(e.target===el||e.target.closest("[data-close]")) return close(); if(e.target.closest("[data-forget]")){ e.target.closest(".old").remove(); el.querySelectorAll("input,textarea").forEach(i=>{ i.value=""; }); try{ delete S.biz; save(); }catch(_){} return; } if(e.target.closest("[data-self]")){ const t=T(IDEAS[idea][0]); close(); put(t); } });
+  el.addEventListener("click",e=>{ if(e.target===el||e.target.closest("[data-close]")) return close(); if(e.target.closest("[data-forget]")){ e.target.closest(".old").remove(); try{ const b=Object.assign({},S.biz); el.querySelectorAll("input,textarea").forEach(i=>{ i.value=""; delete b[i.name==="host"?"phone":i.name]; }); S.biz=b; save(); }catch(_){} return; } if(e.target.closest("[data-nologo]")){ e.target.closest(".lg").remove(); return; } if(e.target.closest("[data-wipe]")){ delete S.biz; save(); close(); sums(); toast("Deleted"); return; } if(e.target.closest("[data-self]")){ const t=T(IDEAS[idea][0]); close(); put(t); } });
   el.addEventListener("input",e=>{ const l=e.target.closest(".miss"); if(l) l.classList.remove("miss"); });
   el.addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } });
-  el.addEventListener("submit",e=>{ e.preventDefault(); send(); });
+  el.addEventListener("submit",e=>{ e.preventDefault(); idea==="My business"?keepBiz():send(); });
   document.body.appendChild(el); return el; }
 function close(){ if(el) el.classList.remove("show"); }
 function put(t){ const i=document.getElementById("aHIn"); if(!i) return null; i.value=t; i.dispatchEvent(new Event("input",{bubbles:true})); i.focus(); return i; }
@@ -81,5 +83,24 @@ function open(name){ if(!IDEAS[name]) return false; idea=name; const s=shell(), 
       return `<label data-miss="${esc(T("Please fill this in."))}"><span>${esc(T(l))}${need?"":` <i>(${esc(T("optional"))})</i>`}</span>${kind==="area"?`<textarea rows="3" ${at}>${esc(was)}</textarea>`:`<input type="${/^(tel|date|time)$/.test(kind)?kind:"text"}" value="${esc(was)}" ${kind==="url"?'inputmode="url" autocapitalize="off"':""} ${at}>`}</label>`; }).join("")}</div>
     <div class="sf"><button type="button" data-self>${esc(T("Write it myself"))}</button><button type="submit" class="k-yes">${esc(T("Build it"))}</button></div>`;
   s.classList.add("show"); if(matchMedia("(min-width:821px)").matches){ const i=[...s.querySelectorAll("input,textarea")].find(x=>!x.value); if(i) i.focus(); } return true; }
-window.kcStart={open,close,request,read,guess,title,known,learn,IDEAS,F,KEEP};
+/* ---------- My business: typed once, used wherever it helps ----------
+   In every form, in finished tools (the invoice carries logo, tax number and bank details), and in answers about the person's business.
+   The tax number and the bank details only go into invoices on this device and are never part of what an AI gets to read. */
+const BIZ=["biz","kind","place","phone","mail","link","cur","taxno","bank"], sums=()=>{ if(window.kcSettingsSums) kcSettingsSums(); };
+const CUR="USD EUR GBP INR AED CAD AUD NZD CHF SEK NOK DKK PLN CZK HUF RON TRY SAR QAR KWD BHD OMR PKR BDT LKR NPR IDR MYR SGD THB VND PHP JPY KRW CNY HKD TWD BRL MXN ARS CLP COP ZAR EGP NGN KES GHS MAD ILS UAH RUB".split(" ");
+const curName=c=>{ try{ return new Intl.DisplayNames([window.kcI18n&&kcI18n.lang||"en"],{type:"currency"}).of(c); }catch(_){ return c; } };
+function business(){ idea="My business"; const s=shell(), old=known(); s.firstChild.setAttribute("aria-label",T("My business"));
+  s.firstChild.innerHTML=`<div class="hd"><b>${esc(T("My business"))}</b><button type="button" class="iconbtn" data-close aria-label="${esc(T("Close"))}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="bd"><p class="sp">${esc(T("Write it once. KC then uses it in your invoices, logos, websites and answers."))}</p>${/^<svg /.test(old.logo||"")?`<div class="lg"><img alt="${esc(T("Your logo"))}" src="data:image/svg+xml,${encodeURIComponent(old.logo)}"><button type="button" data-nologo>${esc(T("Remove"))}</button></div>`:""}${BIZ.map(k=>{ const [l,ex,kind]=F[k], was=old[k]||"", at=`name="${k}" ${ex?`placeholder="${esc(T(ex))}"`:""} maxlength="${kind==="area"?600:160}" autocomplete="off"`;
+      return `<label><span>${esc(T(l))}</span>${kind==="area"?`<textarea rows="2" ${at}>${esc(was)}</textarea>`:kind==="cur"?`<select name="cur"><option value="">${esc(T("Automatic"))}</option>${CUR.map(c=>`<option value="${c}"${c===was?" selected":""}>${c} · ${esc(curName(c))}</option>`).join("")}</select>`:`<input type="${/^(tel|email)$/.test(kind)?kind:"text"}" value="${esc(was)}" ${kind==="url"?'inputmode="url" autocapitalize="off"':""} ${at}>`}</label>`; }).join("")}
+      <p class="sp end">${esc(T("This stays on your device. Tax number and bank details are only put on your invoices. No AI ever reads them."))}</p></div>
+    <div class="sf">${Object.keys(old).length?`<button type="button" data-wipe>${esc(T("Delete all"))}</button>`:""}<button type="submit" class="k-yes">${esc(T("Save"))}</button></div>`;
+  s.classList.add("show"); return true; }
+function keepBiz(){ const b=Object.assign({},S.biz); for(const k of BIZ){ const v=el.querySelector('[name="'+k+'"]').value.trim(); if(v) b[k]=v.slice(0,600); else delete b[k]; } if(!el.querySelector(".lg")) delete b.logo; if(Object.keys(b).length) S.biz=b; else delete S.biz; save(); close(); sums(); toast("Saved"); }
+/* "Make a website for my business": the name was typed long ago, so the request goes on with it */
+function mine(text){ const k=known(), f=flat(text); if(!k.biz||f.length>170||/\?$/.test(f)||f.toLowerCase().includes(k.biz.toLowerCase())||!/^(?:hi|hey|hello|please|pls|can you|could you|i (?:want|need|would like)|let'?s|help me|build|make|create|design|give|get|do|a|an|my|new)\b/i.test(f)) return null;
+  const m=/\b(logo|web ?site|web ?page|home ?page|landing page)\b[^.]*?\b(?:for|of) (?:my|our) (?:own |small |little |new )?([a-z]+)/i.exec(f)||(x=>x&&[x[0],x[2],x[1]])(/\b(?:my|our) (?:own |small |little |new )?([a-z]+)(?:'s)? (logo|web ?site|web ?page|home ?page|landing page)\b/i.exec(f)); if(!m) return null;
+  if(!/^(business|shop|store|company|brand|firm)$/i.test(m[2])&&!(k.kind||"").toLowerCase().includes(m[2].toLowerCase())) return null;
+  const name=/logo/i.test(m[1])?"Logo":"Shop website", v={}; for(const x of IDEAS[name][1]) if(k[x]) v[x]=k[x]; if(name==="Logo") v.wish=f; const r={idea:name,v,lines:IDEAS[name][1].filter(x=>v[x]&&x!=="wish").map(x=>label(F[x][0],T)+": "+flat(v[x])).join("\n")}; r.title=title(r); return r; }
+window.kcStart={open,close,request,read,guess,mine,business,title,known,learn,IDEAS,F,KEEP};
 })();

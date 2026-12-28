@@ -20,7 +20,7 @@ wrap("flush",f=>function(){ const was=S.cur; const t=S.chats.some(c=>c.temp&&c.i
 /* never listed */
 wrap("renderList",f=>function(){ return without(f,this,arguments); });
 /* no memory in, no memory out */
-wrap("chiefSystem",f=>function(){ if(!inTemp()) return f.apply(this,arguments); const m=S.memory; S.memory=[]; try{ return f.apply(this,arguments); } finally{ S.memory=m; } });
+wrap("chiefSystem",f=>function(){ if(!inTemp()) return f.apply(this,arguments); const m=S.memory, b=S.biz; S.memory=[]; S.biz=undefined; try{ return f.apply(this,arguments); } finally{ S.memory=m; if(b) S.biz=b; else delete S.biz; } });
 wrap("memCapture",f=>function(t){ if(!inTemp()) return f.apply(this,arguments); try{ return memStrip(t).trim(); }catch(_){ return String(t||"").replace(/\[\[remember:[^\]]*\]\]/gi,"").trim(); } });   /* the answer without its "remember" notes, nothing saved */
 /* a new chat started while temporary mode is on is temporary */
 wrap("ensureChat",f=>function(){ const had=cur(); const c=f.apply(this,arguments); if(on&&!had&&c&&!c.temp){ c.temp=true; c.title=tr("Temporary chat"); } return c; });

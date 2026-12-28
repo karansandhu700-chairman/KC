@@ -1931,6 +1931,27 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "Choose at least one.":"कम से कम एक चुनें।",
 "Saved. The first one is coming now.":"सेव हो गया। पहला अभी आ रहा है।",
 "Done in {1}":"{1} में तैयार",
-"All done.":"सब हो गया।"
+"All done.":"सब हो गया।",
+"is ready.":"तैयार है।",
+"Tap Share to send it to anyone.":"किसी को भी भेजने के लिए शेयर करें दबाएँ।",
+"What you type in it stays on this device.":"इसमें आप जो लिखते हैं वह इसी डिवाइस पर रहता है।",
+"Want something different? Just write it here.":"कुछ अलग चाहिए? बस यहाँ लिखें।",
+"Building it…":"बना रहे हैं…",
+"Writing the questions and checking every answer…":"सवाल लिख रहे हैं और हर जवाब जाँच रहे हैं…",
+"Change the look":"रूप बदलें",
+"Open":"खोलें",
+"KC filled in what you typed last time.":"KC ने वही भर दिया जो आपने पिछली बार लिखा था।",
+"Clear":"खाली करें",
+"Your WhatsApp number, for the answers":"जवाबों के लिए आपका WhatsApp नंबर",
+"This app holds more than KC can keep. The newest entries are not saved.":"इस ऐप में KC की सीमा से ज़्यादा जानकारी है। सबसे नई एंट्री सेव नहीं हुईं।",
+"Link copied. Paste it into a chat, a post or your profile.":"लिंक कॉपी हो गया। इसे चैट, पोस्ट या अपनी प्रोफ़ाइल में पेस्ट करें।",
+"My business":"मेरा व्यवसाय",
+"Write it once. KC then uses it in your invoices, logos, websites and answers.":"एक बार लिखें। फिर KC इसे आपके बिल, लोगो, वेबसाइट और जवाबों में इस्तेमाल करता है।",
+"This stays on your device. Tax number and bank details are only put on your invoices. No AI ever reads them.":"यह आपके डिवाइस पर रहता है। टैक्स नंबर और बैंक की जानकारी सिर्फ़ आपके बिल पर आती है। कोई AI उन्हें नहीं पढ़ता।",
+"Saved. KC now also puts this logo on your invoices.":"सेव हो गया। KC अब यह लोगो आपके बिल पर भी लगाएगा।",
+"Tax number":"टैक्स नंबर",
+"Bank details or payment link":"बैंक की जानकारी या पेमेंट लिंक",
+"Automatic":"अपने आप",
+"Delete all":"सब हटाएँ"
 };
 if(window.kcI18n)kcI18n.ready("hi");

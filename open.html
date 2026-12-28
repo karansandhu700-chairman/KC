@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Made with KC</title>
+<meta name="description" content="Someone made this with KC and sent it to you. Tap to open it.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Open it: made for you with KC">
+<meta property="og:description" content="Someone made this with KC and sent it to you. Tap to open it.">
+<meta property="og:image" content="https://kc-app.pages.dev/art/share-open.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1115">
+<link rel="icon" href="icon-192.png">
+<style>
+/* This page opens an app that someone made with KC and sent as a link. All of it stands in the link behind the #, which is never sent
+   to a server. The app runs in a frame of its own that cannot reach anything KC keeps on this device. */
+:root{color-scheme:dark light;--ground:#0f1115;--text:#f1ebdd;--soft:#a9a392}
+@media (prefers-color-scheme:light){:root{--ground:#f6f5f2;--text:#17161a;--soft:#65625a}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--ground);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:transparent}
+main{display:none;max-width:420px;margin:0 auto;padding:22vh 24px 40px;text-align:center}
+.off main{display:block}.off iframe{display:none}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin-bottom:10px}p{color:var(--soft)}
+a{display:inline-flex;align-items:center;min-height:48px;margin-top:22px;padding:0 24px;border-radius:999px;background:#cda650;color:#14110a;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<iframe id="app" title="Made with KC" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads" allow="web-share; clipboard-write"></iframe>
+<main><h1>This link is not complete</h1><p>Ask for it to be sent again. Some apps cut off the end of a long link.</p><a href="https://kc-app.pages.dev/?from=made">Make something with KC</a></main>
+<script src="kc-app-kit.js?v=2"></script>
+<script src="kc-ready.js?v=1"></script>
+<script>
+(function(){
+  var off=function(){ document.body.className="off"; };
+  function draw(){ document.body.className=""; if(!window.kcReady||location.hash.length<9) return off();
+    kcReady.unlink(location.hash).then(function(d){ return kcReady.make(d.idea,{},{lang:d.lang,config:d.config,look:d.look,words:d.words,made:d.made,url:location.href,id:"link"}); }).then(function(r){ if(!r) return off(); document.title=r.name; document.documentElement.lang=r.lang; document.getElementById("app").title=r.name; document.getElementById("app").srcdoc=kcReady.one(r.files); }).catch(off); }
+  addEventListener("hashchange",draw); draw();
+})();
+</script>
+</body>
+</html>

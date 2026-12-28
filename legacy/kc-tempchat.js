@@ -51,12 +51,15 @@
   });
   wrap("chiefSystem", (f) => function() {
     if (!inTemp()) return f.apply(this, arguments);
-    const m = S.memory;
+    const m = S.memory, b = S.biz;
     S.memory = [];
+    S.biz = void 0;
     try {
       return f.apply(this, arguments);
     } finally {
       S.memory = m;
+      if (b) S.biz = b;
+      else delete S.biz;
     }
   });
   wrap("memCapture", (f) => function(t) {

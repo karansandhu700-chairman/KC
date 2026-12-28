@@ -171,7 +171,7 @@
   const PARTY = [["wedding", /wedding|marriage|engag|hochzeit|verlobung|\bboda\b|mariage|fiançailles|casamento|matrimonio|nozze|свадьб|düğün|nişan|زفاف|زواج|خطوبة|شادی|شادي|शादी|विवाह|सगाई|ਵਿਆਹ|ਮੰਗਣੀ|結婚|婚礼|结婚|婚禮|pernikahan|বিয়ে|বিবাহ|bruiloft|ślub|wesele|esküvő|nunta|anniversary/i], ["baby", /baby|gender reveal|christening|baptism|\btaufe\b|bautizo|baptême|batizado|battesimo|крестин|naming ceremony|newborn|عقيقة|नामकरण/i], ["graduation", /graduat|abschluss|abitur|diplom|graduación|formatura|laurea|выпускн|mezuniyet|تخرج|wisuda|卒業|毕业/i], ["birthday", /birthday|b-?day|geburtstag|cumple|anniversaire|aniversário|aniversario|compleanno|день рождения|дня рождения|doğum günü|عيد ميلاد|سالگرہ|जन्मदिन|ਜਨਮ ?ਦਿਨ|誕生日|生日|ulang tahun|জন্মদিন|urodzin|születésnap|verjaardag|turning \d|\b\d+(st|nd|rd|th)\b/i], ["party", /party|fest\b|feier|fiesta|fête|festa|вечерин|parti|حفل|पार्टी|ਪਾਰਟੀ|পার্টি|パーティ|派对|dinner|barbecue|bbq|housewarming|new year|christmas|diwali|eid|halloween/i]];
   const partyOf = (s) => (PARTY.find((p) => p[1].test(s)) || ["other"])[0];
   const w0 = (k) => k, TOOLS = {
-    "Invoice maker": { say: "Write an invoice, save it as PDF or send it as a message. It numbers them and shows who still has to pay.", file: "invoice", look: [["green", "ink", "blue", "teal"], ["soft"], ["figtree", "sora"]], words: ["My business"], uses: ["money", "percent"], pick: (v, w) => ({ name: clean(v.biz, 60) || w("My business"), place: clean(v.place), phone: clean(v.phone, 40), mail: (reachIn(v.reach || "").find((x) => x.i === "mail") || {}).s || "", cur: currencyOf(v.wish + " " + v.sell) || v.cur || "", tax: percent(v.wish) || +v.tax || 0, items: priced(v.sell).filter((x) => x.p) }) },
+    "Invoice maker": { say: "Write an invoice, save it as PDF or send it as a message. It numbers them and shows who still has to pay.", file: "invoice", look: [["green", "ink", "blue", "teal"], ["soft"], ["figtree", "sora"]], words: ["My business"], uses: ["money", "percent"], pick: (v, w) => ({ name: clean(v.biz, 60) || w("My business"), place: clean(v.place), phone: clean(v.phone, 40), mail: (reachIn(v.reach || "").find((x) => x.i === "mail") || {}).s || "", vat: clean(v.vat, 60), bank: String(v.bank || "").trim().slice(0, 600), logo: /^<svg /.test(v.logo || "") && !/<(script|foreignObject)|\son\w+=|href=["']?(?!#)/i.test(v.logo) ? "data:image/svg+xml," + encodeURIComponent(v.logo) : "", cur: currencyOf(v.wish + " " + v.sell) || v.cur || "", tax: percent(v.wish) || +v.tax || 0, items: priced(v.sell).filter((x) => x.p) }) },
     "Appointment book": { say: "Add your appointments. It warns you when two overlap and writes the reminder for your customer.", file: "appointments", look: [["plum", "teal", "rose", "ink"], ["round", "soft"], ["outfit", "figtree"]], words: ["My business"], uses: ["timed", "named"], pick: (v, w) => {
       const t = timed(v.wish);
       return { name: clean(v.biz, 60) || w("My business"), services: t.length ? t : named(v.wish).map((n) => ({ n, m: 30 })), from: "09:00", till: "18:00" };
@@ -201,6 +201,18 @@
   const budgetIn = (s) => {
     const m = /(?:budget|presupuesto|orçamento|bütçe|бюджет|बजट|ਬਜਟ|বাজেট|بجٹ|ميزانية|予算|预算|anggaran)\D{0,24}(\d[\d., ]*)/i.exec(lat(s));
     return m ? amount(m[1]) : 0;
+  };
+  const DIAL = { 1: "USD", 7: "RUB", 20: "EGP", 27: "ZAR", 30: "EUR", 31: "EUR", 32: "EUR", 33: "EUR", 34: "EUR", 36: "HUF", 39: "EUR", 40: "RON", 41: "CHF", 43: "EUR", 44: "GBP", 45: "DKK", 46: "SEK", 47: "NOK", 48: "PLN", 49: "EUR", 52: "MXN", 54: "ARS", 55: "BRL", 56: "CLP", 57: "COP", 60: "MYR", 61: "AUD", 62: "IDR", 63: "PHP", 64: "NZD", 65: "SGD", 66: "THB", 81: "JPY", 82: "KRW", 84: "VND", 86: "CNY", 90: "TRY", 91: "INR", 92: "PKR", 94: "LKR", 212: "MAD", 233: "GHS", 234: "NGN", 254: "KES", 351: "EUR", 352: "EUR", 353: "EUR", 356: "EUR", 357: "EUR", 358: "EUR", 359: "EUR", 370: "EUR", 371: "EUR", 372: "EUR", 380: "UAH", 385: "EUR", 386: "EUR", 420: "CZK", 421: "EUR", 852: "HKD", 880: "BDT", 886: "TWD", 965: "KWD", 966: "SAR", 968: "OMR", 971: "AED", 972: "ILS", 973: "BHD", 974: "QAR", 977: "NPR" };
+  const ZONE = { INR: "Kolkata|Calcutta", AED: "Dubai", GBP: "London|Belfast|Jersey|Guernsey|Isle_of_Man", HUF: "Budapest", PLN: "Warsaw", CZK: "Prague", CHF: "Zurich|Vaduz", SEK: "Stockholm", NOK: "Oslo", DKK: "Copenhagen", RON: "Bucharest", TRY: "Istanbul", RUB: "Moscow|Samara|Yekaterinburg|Novosibirsk|Vladivostok", UAH: "Kiev|Kyiv", SAR: "Riyadh", QAR: "Qatar", KWD: "Kuwait", BHD: "Bahrain", OMR: "Muscat", PKR: "Karachi", BDT: "Dhaka", LKR: "Colombo", NPR: "Kathmandu|Katmandu", IDR: "Jakarta|Makassar|Pontianak|Jayapura", MYR: "Kuala_Lumpur|Kuching", SGD: "Singapore", THB: "Bangkok", VND: "Ho_Chi_Minh|Saigon", PHP: "Manila", JPY: "Tokyo", KRW: "Seoul", CNY: "Shanghai|Urumqi", HKD: "Hong_Kong", TWD: "Taipei", AUD: "Australia/", NZD: "Auckland", ZAR: "Johannesburg", EGP: "Cairo", NGN: "Lagos", KES: "Nairobi", GHS: "Accra", MAD: "Casablanca", ILS: "Jerusalem|Tel_Aviv", BRL: "Sao_Paulo|Bahia|Fortaleza|Recife|Manaus|Belem|Cuiaba", MXN: "Mexico_City|Monterrey|Tijuana|Cancun|Merida", ARS: "Buenos_Aires", CLP: "Santiago", COP: "Bogota", PEN: "Lima", CAD: "Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Montreal|Regina|St_Johns", USD: "New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Honolulu|Detroit", EUR: "Vienna|Brussels|Zagreb|Nicosia|Tallinn|Helsinki|Paris|Berlin|Busingen|Athens|Dublin|Rome|Riga|Vilnius|Luxembourg|Malta|Amsterdam|Lisbon|Bratislava|Ljubljana|Madrid|Sofia|Canary|Azores|Madeira" };
+  const homeCur = (phone) => {
+    const p = phoneOf(phone);
+    for (let n = 3; p && n; n--) if (DIAL[p.slice(0, n)]) return DIAL[p.slice(0, n)];
+    let z = "";
+    try {
+      z = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch (_) {
+    }
+    return Object.keys(ZONE).find((c) => new RegExp("(^|/)(" + ZONE[c] + ")").test(z)) || "";
   };
   const SAID = /\b(blue|navy|black|gr[ae]y|green|emerald|olive|teal|turquoise|purple|violet|pink|red|orange|yellow|gold|brown|sky|dark|light|white)\b/i;
   function left(idea, wish) {
@@ -236,6 +248,7 @@
   };
   const holes = (s) => (String(s).match(/\{\d\}/g) || []).sort().join();
   const good = (k, v) => typeof v === "string" && v.trim() && holes(k) === holes(v) && v.length < k.length * 4 + 24 && !/[<>{}]/.test(v.replace(/\{\d\}/g, ""));
+  const W0 = [];
   async function wordsFor(list, lang, ask, given) {
     const W = {};
     if (/^en/.test(lang)) return W;
@@ -258,7 +271,9 @@
       mem = JSON.parse(localStorage.getItem("kc-ready-" + lang) || "{}");
     } catch (_) {
     }
+    W0.length = 0;
     for (const k of list) {
+      if (!d[k]) W0.push(k);
       const v = d[k] || given && given[k] || own(k) || mem[k];
       if (v && good(k, v)) W[k] = v;
       else need.push(k);
@@ -318,16 +333,161 @@
     o = o || {};
     const lang = (o.lang || "en").toLowerCase(), [tpl, com] = await Promise.all([text(t.file), text("common")]), [html, css, js] = tpl.split(/\n===(?:css|js)===\n/), [ccss, cjs] = com.split("\n===js===\n");
     if (idea === "Quiz game" && !v.questions && o.ask) v = Object.assign({}, v, { questions: await questions(v.topic, lang, o.ask) });
-    const W = await wordsFor([...new Set(phrases(tpl).concat(phrases(com), t.words || []))], lang, o.ask, o.words), w = (k) => W[k] || k, c = o.config || t.pick(v, w, lang);
+    const W = await wordsFor([...new Set(phrases(tpl).concat(phrases(com), t.words || [], t.say))], lang, o.ask, o.words), loose = /^en/.test(lang) ? [] : W0.slice(), w = (k) => W[k] || k, c = o.config || t.pick(v, w, lang);
     if (t.ready && !t.ready(c)) return null;
+    if (c.cur === "") c.cur = homeCur(v.phone || v.host);
     const L = o.look || lookOf(t, c, v.wish, c.name + idea), put = (x) => x.replace(/\{\{([^}]+)\}\}/g, (m, k) => esc(w(k))).replace(/\[\[(\w+)\]\]/g, (m, k) => k === "mono" ? esc(initials(c.name)) : k === "gear" ? GEAR : k === "back" ? BACK : esc(c[k] || ""));
     const app = Object.assign({ key: t.file + "-" + (o.id || "1") }, c);
     if (o.url) app.url = o.url;
     const made = t.share && o.made !== false ? '<a class="made" href="https://kc-app.pages.dev/?from=made" target="_blank" rel="noopener">' + esc(w("Made with KC")) + "</a>" : "", F = K.FACES[L.face], font = F && F[0] ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=' + F[0] + '&display=swap">\n' : "";
     const page = '<!DOCTYPE html>\n<html lang="' + esc(lang) + '"' + (RTL.test(lang) ? ' dir="rtl"' : "") + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<title>' + esc(c.name) + "</title>\n" + font + '<link rel="stylesheet" href="style.css">\n</head>\n<body>\n' + put(html).replace("<!--made-->", made) + '\n<script src="kit.js"><\/script>\n<script src="script.js"><\/script>\n</body>\n</html>\n';
-    return { idea, say: t.say, name: c.name, look: L, config: c, words: W, share: !!t.share, left: left(idea, v.wish), files: { "index.html": page, "style.css": K.css(L) + ccss + css, "kit.js": K.js(), "script.js": "/* " + c.name.replace(/\*\//g, "") + ". What you filled in is in APP, the words of the app are in W. */\n(function () {\nvar APP = " + js0(app) + ";\nvar W = " + js0(W) + ";\n" + cjs + js + "})();\n" } };
+    const extra = {};
+    for (const k of loose) if (W[k] && k !== t.say) extra[k] = W[k];
+    return { idea, say: w(t.say), name: c.name, lang, look: L, config: c, words: W, extra, share: !!t.share, left: left(idea, v.wish), files: { "index.html": page, "style.css": K.css(L) + ccss + css, "kit.js": K.js(), "script.js": "/* " + c.name.replace(/\*\//g, "") + ". What you filled in is in APP, the words of the app are in W. */\n(function () {\nvar APP = " + js0(app) + ";\nvar W = " + js0(W) + ";\n" + cjs + js + "})();\n" } };
   }
   const GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>', BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>';
   const one = (f) => f["index.html"].replace('<link rel="stylesheet" href="style.css">', () => "<style>" + f["style.css"] + "</style>").replace(/<script src="(kit|script)\.js"><\/script>/g, (m, n) => "<script>" + f[n + ".js"].replace(/<\/script/gi, "<\\/script") + "<\/script>");
-  window.kcReady = { TOOLS, make, one, left, phrases, text, wordsFor, questions, currencyOf, amount, priced, named, percent, timed, counted, linksIn, reachIn, dateIn, partyOf, budgetIn, phoneOf, initials };
+  const HOME = "https://kc-app.pages.dev/open.html", IDS = Object.keys(TOOLS), b64 = (u) => {
+    let s = "";
+    for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }, un64 = (s) => {
+    const b = atob(s.replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u;
+  };
+  async function link(R, o) {
+    const d = { i: TOOLS[R.idea].file, l: R.lang || "en", c: R.config, k: R.look };
+    if (R.extra && Object.keys(R.extra).length) d.w = R.extra;
+    if (o && o.made === false) d.m = 0;
+    const raw = new TextEncoder().encode(JSON.stringify(d));
+    if (window.CompressionStream) try {
+      const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+      if (z.length < raw.length) return HOME + "#1" + b64(z);
+    } catch (_) {
+    }
+    return HOME + "#0" + b64(raw);
+  }
+  async function unlink(hash) {
+    const s = String(hash || "").replace(/^#/, ""), u = un64(s.slice(1));
+    let raw = u;
+    if (s[0] === "1") {
+      raw = null;
+      if (window.DecompressionStream) try {
+        raw = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+      } catch (_) {
+      }
+      if (!raw) raw = inflate(u);
+    } else if (s[0] !== "0") throw new Error("link");
+    const d = JSON.parse(new TextDecoder().decode(raw)), idea = IDS.find((k2) => TOOLS[k2].file === d.i);
+    if (!idea || !TOOLS[idea].share || !d.c || typeof d.c !== "object") throw new Error("link");
+    const K = window.kcAppKit, k = d.k || {}, has = (m, x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(m, x), look = has(K.HUES, k.hue) && has(K.SHAPES, k.shape) && has(K.FACES, k.face) ? { hue: k.hue, shape: k.shape, face: k.face } : null;
+    return { idea, lang: /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/i.test(d.l) ? d.l : "en", config: tidy(d.c), look, words: d.w && typeof d.w === "object" ? tidy2(d.w) : null, made: d.m !== 0 };
+  }
+  const tidy = (x, k, deep) => {
+    deep = deep || 0;
+    if (deep > 6) return null;
+    if (typeof x === "string") {
+      const s = x.slice(0, 600);
+      return k === "u" && !/^(https?:\/\/|mailto:|tel:)/i.test(s) ? "#" : s;
+    }
+    if (typeof x === "number") return isFinite(x) ? x : 0;
+    if (typeof x === "boolean" || x == null) return x;
+    if (Array.isArray(x)) return x.slice(0, 80).map((y) => tidy(y, "", deep + 1));
+    const o = {};
+    for (const n of Object.keys(x).slice(0, 40)) if (/^\w{1,20}$/.test(n) && n !== "__proto__") o[n] = tidy(x[n], n, deep + 1);
+    return o;
+  };
+  const tidy2 = (w) => {
+    const o = {};
+    for (const k of Object.keys(w).slice(0, 200)) if (typeof w[k] === "string") o[k] = w[k].slice(0, 300);
+    return o;
+  };
+  function inflate(d) {
+    let p = 0, bit = 0, n = 0;
+    const out = [], need = (k) => {
+      while (n < k) {
+        if (p >= d.length) throw new Error("link");
+        bit |= d[p++] << n;
+        n += 8;
+      }
+      const v = bit & (1 << k) - 1;
+      bit >>>= k;
+      n -= k;
+      return v;
+    };
+    const tree = (l) => {
+      const c = new Uint16Array(16), at = new Uint16Array(16), sy = [];
+      l.forEach((x) => c[x]++);
+      c[0] = 0;
+      for (let i = 1; i < 16; i++) at[i] = at[i - 1] + c[i - 1];
+      l.forEach((x, i) => {
+        if (x) sy[at[x]++] = i;
+      });
+      return { c, sy };
+    }, code = (t) => {
+      let v = 0, f = 0, ix = 0;
+      for (let i = 1; i < 16; i++) {
+        v |= need(1);
+        const c = t.c[i];
+        if (v - c < f) return t.sy[ix + (v - f)];
+        ix += c;
+        f = f + c << 1;
+        v <<= 1;
+      }
+      throw new Error("link");
+    };
+    const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LX = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0], DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], DX = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+    let last;
+    do {
+      last = need(1);
+      const t = need(2);
+      if (t === 0) {
+        bit = 0;
+        n = 0;
+        let l = d[p] | d[p + 1] << 8;
+        p += 4;
+        while (l--) out.push(d[p++]);
+        continue;
+      }
+      if (t === 3) throw new Error("link");
+      let L, D;
+      if (t === 1) {
+        const l = [];
+        for (let i = 0; i < 288; i++) l.push(i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8);
+        L = tree(l);
+        D = tree(new Array(30).fill(5));
+      } else {
+        const a = need(5) + 257, b = need(5) + 1, c = need(4) + 4, o = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15], l = new Array(19).fill(0);
+        for (let i = 0; i < c; i++) l[o[i]] = need(3);
+        const T = tree(l), all = [];
+        while (all.length < a + b) {
+          const s = code(T);
+          if (s < 16) all.push(s);
+          else {
+            const v = s === 16 ? all[all.length - 1] : 0;
+            let r = s === 16 ? 3 + need(2) : s === 17 ? 3 + need(3) : 11 + need(7);
+            while (r--) all.push(v);
+          }
+        }
+        L = tree(all.slice(0, a));
+        D = tree(all.slice(a));
+      }
+      for (; ; ) {
+        let s = code(L);
+        if (s < 256) out.push(s);
+        else if (s === 256) break;
+        else {
+          s -= 257;
+          let l = LB[s] + need(LX[s]);
+          const z = code(D), back = DB[z] + need(DX[z]);
+          if (back > out.length) throw new Error("link");
+          while (l--) out.push(out[out.length - back]);
+        }
+        if (out.length > 4e5) throw new Error("link");
+      }
+    } while (!last);
+    return Uint8Array.from(out);
+  }
+  window.kcReady = { link, unlink, inflate, homeCur, TOOLS, make, one, left, phrases, text, wordsFor, questions, currencyOf, amount, priced, named, percent, timed, counted, linksIn, reachIn, dateIn, partyOf, budgetIn, phoneOf, initials };
 })();

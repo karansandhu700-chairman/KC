@@ -1950,6 +1950,27 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Choose at least one.":"اختر واحدًا على الأقل.",
 "Saved. The first one is coming now.":"تم الحفظ. الأول قادم الآن.",
 "Done in {1}":"تم في {1}",
-"All done.":"تم كل شيء."
+"All done.":"تم كل شيء.",
+"is ready.":"جاهز.",
+"Tap Share to send it to anyone.":"اضغط «مشاركة» لإرساله إلى أي شخص.",
+"What you type in it stays on this device.":"ما تكتبه فيه يبقى على هذا الجهاز.",
+"Want something different? Just write it here.":"تريد تغيير شيء؟ اكتبه هنا.",
+"Building it…":"جارٍ الإنشاء…",
+"Writing the questions and checking every answer…":"كتابة الأسئلة والتحقق من كل إجابة…",
+"Change the look":"تغيير المظهر",
+"Open":"فتح",
+"KC filled in what you typed last time.":"ملأ KC ما كتبته في المرة السابقة.",
+"Clear":"مسح",
+"Your WhatsApp number, for the answers":"رقم واتساب لديك لاستلام الردود",
+"This app holds more than KC can keep. The newest entries are not saved.":"في هذا التطبيق أكثر مما يستطيع KC حفظه. لم تُحفظ أحدث الإدخالات.",
+"Link copied. Paste it into a chat, a post or your profile.":"تم نسخ الرابط. الصقه في محادثة أو منشور أو ملفك الشخصي.",
+"My business":"نشاطي التجاري",
+"Write it once. KC then uses it in your invoices, logos, websites and answers.":"اكتبه مرة واحدة، ثم يستخدمه KC في فواتيرك وشعاراتك ومواقعك وإجاباتك.",
+"This stays on your device. Tax number and bank details are only put on your invoices. No AI ever reads them.":"يبقى هذا على جهازك. الرقم الضريبي وبيانات البنك تظهر في فواتيرك فقط، ولا يقرؤها أي ذكاء اصطناعي.",
+"Saved. KC now also puts this logo on your invoices.":"تم الحفظ. سيضع KC هذا الشعار على فواتيرك أيضًا.",
+"Tax number":"الرقم الضريبي",
+"Bank details or payment link":"بيانات البنك أو رابط الدفع",
+"Automatic":"تلقائي",
+"Delete all":"حذف الكل"
 };
 if(window.kcI18n)kcI18n.ready("ar");

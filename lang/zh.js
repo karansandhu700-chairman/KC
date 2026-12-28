@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Choose at least one.":"请至少选择一项。",
 "Saved. The first one is coming now.":"已保存。第一份马上就来。",
 "Done in {1}":"用时 {1} 完成",
-"All done.":"全部完成。"
+"All done.":"全部完成。",
+"is ready.":"已准备好。",
+"Tap Share to send it to anyone.":"点“分享”，就能发给任何人。",
+"What you type in it stays on this device.":"你在里面写的内容只留在这台设备上。",
+"Want something different? Just write it here.":"想改点什么？写在这里就行。",
+"Building it…":"正在制作…",
+"Writing the questions and checking every answer…":"正在出题并核对每个答案…",
+"Change the look":"换个外观",
+"Open":"打开",
+"KC filled in what you typed last time.":"KC 已填入你上次写的内容。",
+"Clear":"清空",
+"Your WhatsApp number, for the answers":"用来接收回复的 WhatsApp 号码",
+"This app holds more than KC can keep. The newest entries are not saved.":"这个应用的内容超出了 KC 能保存的量，最新的记录没有保存。",
+"Link copied. Paste it into a chat, a post or your profile.":"链接已复制。可以粘贴到聊天、帖子或你的主页。",
+"My business":"我的店铺",
+"Write it once. KC then uses it in your invoices, logos, websites and answers.":"只写一次，KC 就会用在你的账单、标志、网站和回答里。",
+"This stays on your device. Tax number and bank details are only put on your invoices. No AI ever reads them.":"这些内容留在你的设备上。税号和银行账户只会写在你的账单上，任何 AI 都不会读取。",
+"Saved. KC now also puts this logo on your invoices.":"已保存。KC 也会把这个标志放到你的账单上。",
+"Tax number":"税号",
+"Bank details or payment link":"银行账户或付款链接",
+"Automatic":"自动",
+"Delete all":"全部删除"
 };
 if(window.kcI18n)kcI18n.ready("zh");

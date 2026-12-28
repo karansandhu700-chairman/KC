@@ -22,7 +22,9 @@ css.textContent=`
 #aLive iframe{display:block;width:100%;height:36vh;border:0;background:#fff}
 #aLive.min iframe{display:none}
 @media (max-width:420px){#aLive .lh{gap:6px;padding:6px 10px}html:root body #aLive .lh button,html:root body #aLive .lh .kc-pub.kc-pub.kc-pub{padding:0 11px!important}}
-#aLive iframe{transition:opacity .2s}`;
+#aLive iframe{transition:opacity .2s}
+/* a finished tool has its own Open and Share */
+#aLive.tool .kc-pub{display:none}`;
 document.head.appendChild(css);
 
 let lastPage=null, lastChat=null;
@@ -43,17 +45,18 @@ function dock(){
     pane.insertBefore(el,pane.querySelector(".acomp"));
     el.addEventListener("click",e=>{
       const b=e.target.closest("[data-l]"); if(!b) return;
-      if(b.dataset.l==="full"){ if(window.kcBrowser&&window.kcBrowser.open()) return; if(typeof openPreview==="function") openPreview(); return; }
+      if(b.dataset.l==="full"){ if(A().tool&&window.kcTool&&kcTool.open()) return; if(window.kcBrowser&&window.kcBrowser.open()) return; if(typeof openPreview==="function") openPreview(); return; }
       el.classList.toggle("min"); b.textContent=tr(el.classList.contains("min")?"Show":"Hide");
     });
   }
-  el.hidden=false;
+  el.hidden=false; el.classList.toggle("tool",!!a.tool);
   const lb=el.querySelector(".lh b"); if(lb){ lb.textContent=building?tr("Building…"):tr("Live preview"); lb.style.visibility=""; if(lb.scrollWidth>lb.clientWidth+1) lb.style.visibility="hidden"; } /* no room for the word: the dot says it */ el.classList.toggle("building",building);
   const id=a.id||"";
   /* what the app saved is part of the page too: only a changed app is drawn again, or a half-filled form would be lost */
   const now=window.buildPageClean?buildPageClean(a)+(bare&&building):page;
   if(now!==lastPage||id!==lastChat){
-    el.querySelector("iframe").srcdoc=page;
+    /* a new frame, not a new page in the old one: that would leave a step in the history for every change, and Back would walk through them */
+    { const f=el.querySelector("iframe"), n=f.cloneNode(false); n.removeAttribute("srcdoc"); n.srcdoc=page; f.replaceWith(n); }
     if(lastPage!=null&&id===lastChat){ el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
     lastPage=now; lastChat=id;
     if(window.kcBrowser) window.kcBrowser.refresh();
@@ -62,5 +65,5 @@ function dock(){
 }
 const prev=renderAgent;
 renderAgent=function(){ prev.apply(this,arguments); try{ dock(); }catch(_){} };
-window.kcLivePreview={refresh:dock};
+window.kcLivePreview={refresh:again=>{ if(again) lastPage=null; dock(); }};
 })();

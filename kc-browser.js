@@ -271,6 +271,6 @@ function open(page){
   ui(); hist=[]; cur=page&&files()[page]!=null?page:(files()["index.html"]!=null?"index.html":pages()[0]);
   el.hidden=false; document.documentElement.style.overflow="hidden"; land=false; load(); return true;
 }
-function close(){ if(!el) return; el.hidden=true; const sh=el.querySelector(".kcb-sheet"); if(sh) sh.remove(); frames.forEach(f=>{ f.srcdoc=""; }); document.documentElement.style.overflow=""; }
+function close(){ if(!el) return; el.hidden=true; const sh=el.querySelector(".kcb-sheet"); if(sh) sh.remove(); frames.forEach(f=>f.remove()); frames=[]; document.documentElement.style.overflow=""; }
 window.kcBrowser={open,close,refresh:()=>{ if(el&&!el.hidden) load(); }};
 })();
