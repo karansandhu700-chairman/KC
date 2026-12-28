@@ -317,8 +317,6 @@
     return out.subarray(0, n);
   }
   async function inflateRaw(d, max) {
-    /* Safari 16.4 has its own unpacker, but now and then the whole page dies in it (seen twice in the old iPhone check). Files of a normal size are unpacked here. */
-    if (d.length < 1e6) return inflateJS(d, max || 200e6);
     let native = null; try { native = new DecompressionStream("deflate-raw"); } catch (_) {}
     if (native) return new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(native)).arrayBuffer());
     return inflateJS(d, max || 200e6);

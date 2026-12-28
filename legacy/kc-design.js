@@ -270,9 +270,10 @@
     if (x.target.isConnected) fit(x.target);
     else sizes.unobserve(x.target);
   }))) : null;
-  const titles = (root) => {
-    if (sizes) root.querySelectorAll(".kd-card > b").forEach((b) => sizes.observe(b));
-  };
+  const titles = (root) => root.querySelectorAll(".kd-card > b").forEach((b) => {
+    fit(b);
+    if (sizes) sizes.observe(b);
+  });
   const refit = () => document.querySelectorAll(".kd-card > b").forEach((b) => {
     b.__fit = "";
     fit(b);

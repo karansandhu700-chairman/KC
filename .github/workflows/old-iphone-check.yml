@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ios: "16", image: "v1.33.0-focal", package: "playwright@1.33.0", module: playwright, light: "no" }
+          - { ios: "16", image: "v1.33.0-focal", package: "playwright@1.33.0", module: playwright, light: "no", nofont: "yes" }
           - { ios: "15", image: "v1.20.0-focal", package: "playwright@1.20.0", module: playwright, light: "no" }
           - { ios: "13", image: "v1.12.0-bionic", package: "playwright-webkit@1.0.2", module: playwright-webkit, light: "yes" }
     name: iOS ${{ matrix.ios }}
@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p /tmp/pw
           for i in 1 2 3; do docker pull -q mcr.microsoft.com/playwright:${{ matrix.image }} && break; sleep 15; done
-          docker run --rm --ipc=host -v "$PWD:/kc" -v /tmp/pw:/pw -w /pw -e PW=/root/pw/node_modules/${{ matrix.module }} -e LIGHT=${{ matrix.light }} \
+          docker run --rm --ipc=host -v "$PWD:/kc" -v /tmp/pw:/pw -w /pw -e PW=/root/pw/node_modules/${{ matrix.module }} -e LIGHT=${{ matrix.light }} -e NOFONT=${{ matrix.nofont }} \
             mcr.microsoft.com/playwright:${{ matrix.image }} bash -c '
               if [ "${{ matrix.ios }}" = 13 ]; then export PLAYWRIGHT_BROWSERS_PATH=/root/pwb PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.playwright.dev; mkdir -p /root/pwb; else export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1; fi
               mkdir -p /root/pw && cd /root/pw && npm init -y > /dev/null && npm install --unsafe-perm ${{ matrix.package }} 2>&1 | tail -12

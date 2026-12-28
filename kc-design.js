@@ -108,7 +108,7 @@ function fit(b){ const room=b.clientWidth, t=b.textContent, key=room+t; if(!room
   const f=getComputedStyle(b), px=parseFloat(f.fontSize), gap=parseFloat(f.letterSpacing)||0; pen.font=f.fontWeight+" "+f.fontSize+" "+f.fontFamily;
   const need=Math.max(...t.split(/[\s-]+/).map(w=>pen.measureText(w).width+gap*w.length)); if(need>room) b.style.setProperty("font-size",Math.max(12,Math.floor(px*room/need*20-1)/20)+"px","important"); }
 const sizes=window.ResizeObserver?new ResizeObserver(l=>requestAnimationFrame(()=>l.forEach(x=>{ if(x.target.isConnected) fit(x.target); else sizes.unobserve(x.target); }))):null;
-const titles=root=>{ if(sizes) root.querySelectorAll(".kd-card > b").forEach(b=>sizes.observe(b)); };
+const titles=root=>root.querySelectorAll(".kd-card > b").forEach(b=>{ fit(b); if(sizes) sizes.observe(b); }); /* at once: a tab that is tapped never shows a broken word, not even for one frame */
 const refit=()=>document.querySelectorAll(".kd-card > b").forEach(b=>{ b.__fit=""; fit(b); });
 if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener("loadingdone",refit);
 new MutationObserver(()=>setTimeout(refit,60)).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]}); /* another language: the box can keep its size while the words change */

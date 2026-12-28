@@ -19,7 +19,11 @@ const server = http.createServer((req, res) => {
   const p = await ctx.newPage(), errs = []; let asked = 0;
   p.on("pageerror", e => errs.push(String(e.message || e).slice(0, 220)));
   await p.route("**/*", route => {
-    const u = route.request().url(); if (/^http:\/\/127\.0\.0\.1/.test(u) || /^(data|blob|about):/.test(u)) return route.continue();
+    const u = route.request().url();
+    /* NOFONT: the Linux build of the iOS 16 engine frees a web font twice when a style sheet is added (pas_panic under cairo_font_face_destroy, read from its crash file
+       on 28 December 2026): 4 of 20 runs died, wherever the test happened to be. iPhones draw with CoreText, not cairo. Without web fonts 40 of 40 runs passed. The other engines load them. */
+    if (process.env.NOFONT === "yes" && /\.woff2?(\?|$)/.test(u)) return route.abort();
+    if (/^http:\/\/127\.0\.0\.1/.test(u) || /^(data|blob|about):/.test(u)) return route.continue();
     const say = (type, body) => route.fulfill({ status: 200, contentType: type, headers: { "Access-Control-Allow-Origin": "*" }, body });
     if (/workers\.dev\/ai/.test(u)) { asked++; return say("text/event-stream", 'data: {"choices":[{"delta":{"content":"The answer is **forty-two**."}}]}\n\ndata: [DONE]\n\n'); }
     if (/workers\.dev/.test(u)) return say("application/json", '{"ok":true}');
