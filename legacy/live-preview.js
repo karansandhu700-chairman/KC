@@ -40,7 +40,7 @@
     if (!el) {
       el = document.createElement("div");
       el.id = "aLive";
-      el.innerHTML = `<div class="lh"><span class="dot" aria-hidden="true"></span><b>${tr("Live preview")}</b><button type="button" data-l="min">${tr("Hide")}</button><button type="button" data-l="full">${tr("Preview")}</button></div><iframe title="${tr("Live preview")}" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads"></iframe>`;
+      el.innerHTML = `<div class="lh"><span class="dot" aria-hidden="true"></span><b>${tr("Live preview")}</b><button type="button" data-l="min">${tr("Hide")}</button><button type="button" data-l="full">${tr("Preview")}</button></div><iframe title="${tr("Live preview")}" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"></iframe>`;
       pane.insertBefore(el, pane.querySelector(".acomp"));
       el.addEventListener("click", (e) => {
         const b = e.target.closest("[data-l]");
@@ -63,14 +63,15 @@
     }
     el.classList.toggle("building", building);
     const id = a.id || "";
-    if (page !== lastPage || id !== lastChat) {
+    const now = window.buildPageClean ? buildPageClean(a) + (bare && building) : page;
+    if (now !== lastPage || id !== lastChat) {
       el.querySelector("iframe").srcdoc = page;
       if (lastPage != null && id === lastChat) {
         el.classList.remove("flash");
         void el.offsetWidth;
         el.classList.add("flash");
       }
-      lastPage = page;
+      lastPage = now;
       lastChat = id;
       if (window.kcBrowser) window.kcBrowser.refresh();
       const log = document.getElementById("aLog");

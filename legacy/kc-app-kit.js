@@ -195,7 +195,7 @@ dialog.sheet{border:0;padding:0;margin:auto auto 0;width:min(640px,100%);max-wid
 dialog.sheet>*{margin:22px 18px;display:grid;gap:14px}
 dialog.sheet::backdrop{background:rgb(0 0 0/.5)}
 @media (min-width:700px){dialog.sheet{margin:auto;border-radius:calc(var(--r) + 4px)}}
-.ktoast{position:fixed;z-index:99;left:50%;translate:-50% 0;bottom:calc(24px + env(safe-area-inset-bottom));max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:min(var(--rb),18px);font-weight:600;display:flex;gap:14px;align-items:center;box-shadow:0 8px 28px rgb(0 0 0/.25)}
+.ktoast{position:fixed;z-index:99;left:50%;translate:-50% 0;bottom:calc(24px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:min(var(--rb),18px);font-weight:600;display:flex;gap:14px;align-items:center;box-shadow:0 8px 28px rgb(0 0 0/.25)}
 body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
 .ktoast button{border:0;background:transparent;color:inherit;font-weight:750;text-decoration:underline;min-height:32px;cursor:pointer}
 @media (min-width:900px){.app.wide .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
@@ -213,6 +213,10 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
       } catch (e) {
         return start;
       }
+    };
+    K.words = {};
+    var word = function(k, en) {
+      return K.words[k] || en;
     };
     K.save = function(key, value) {
       try {
@@ -242,10 +246,10 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
     };
     K.date = function(iso) {
       var p = String(iso || "").slice(0, 10).split("-"), d = p.length === 3 ? new Date(+p[0], p[1] - 1, +p[2]) : new Date(iso);
-      return isNaN(d) ? "" : d.toLocaleDateString(void 0, { day: "numeric", month: "short", year: d.getFullYear() === (/* @__PURE__ */ new Date()).getFullYear() ? void 0 : "numeric" });
+      return isNaN(d) ? "" : d.toLocaleDateString(K.lang, { day: "numeric", month: "short", year: d.getFullYear() === (/* @__PURE__ */ new Date()).getFullYear() ? void 0 : "numeric" });
     };
     K.number = function(n, places) {
-      return (+n || 0).toLocaleString(void 0, { maximumFractionDigits: places == null ? 2 : places });
+      return (+n || 0).toLocaleString(K.lang, { maximumFractionDigits: places == null ? 2 : places });
     };
     var LAND = { US: "USD", GB: "GBP", IN: "INR", CA: "CAD", AU: "AUD", NZ: "NZD", AE: "AED", SA: "SAR", PK: "PKR", BD: "BDT", ID: "IDR", JP: "JPY", CN: "CNY", BR: "BRL", RU: "RUB", TR: "TRY", CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN", HU: "HUF", CZ: "CZK", RO: "RON", MX: "MXN", ZA: "ZAR", NG: "NGN", KE: "KES", SG: "SGD", MY: "MYR", PH: "PHP", TH: "THB", VN: "VND", KR: "KRW" }, EU = "AT BE CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES HR BG".split(" ");
     var land = ((navigator.language || "").split("-").pop() || "").toUpperCase(), cur = K.load("kit-currency", LAND[land] || (EU.indexOf(land) >= 0 || /^(de|fr|es|it|nl|pt|el|fi)$/i.test(navigator.language || "") ? "EUR" : "USD"));
@@ -259,7 +263,7 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
     K.money = function(n, code) {
       n = +n || 0;
       try {
-        return n.toLocaleString(void 0, { style: "currency", currency: code || cur });
+        return n.toLocaleString(K.lang, { style: "currency", currency: code || cur });
       } catch (e) {
         return n.toFixed(2) + " " + (code || cur);
       }
@@ -275,7 +279,7 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
       if (typeof undo === "function") {
         var b = D.createElement("button");
         b.type = "button";
-        b.textContent = "Undo";
+        b.textContent = word("undo", "Undo");
         b.onclick = function() {
           t.remove();
           undo();
@@ -308,8 +312,8 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
         d.innerHTML = '<div><h2></h2><div class="actions"><button type="button" class="btn ghost"></button><button type="button" class="btn"></button></div></div>';
         d.querySelector("h2").textContent = text;
         var b = d.querySelectorAll("button");
-        b[0].textContent = no || "Cancel";
-        b[1].textContent = yes || "Yes";
+        b[0].textContent = no || word("cancel", "Cancel");
+        b[1].textContent = yes || word("yes", "Yes");
         var end = function(v) {
           K.close(d);
           d.remove();
@@ -340,7 +344,7 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
     }, tint = function(x, i) {
       return x.color || "var(--c" + (i % 6 + 1) + ")";
     }, none = function(el, t) {
-      el.innerHTML = '<p class="empty">' + K.esc(t || "Nothing to show yet.") + "</p>";
+      el.innerHTML = '<p class="empty">' + K.esc(t || word("empty", "Nothing to show yet.")) + "</p>";
     };
     K.bars = function(el, list, format, empty) {
       el = box(el);
@@ -459,7 +463,7 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
       root.setAttribute("data-theme", m);
       [].forEach.call(D.querySelectorAll("[data-theme-toggle]"), function(b) {
         b.innerHTML = m === "dark" ? SUN : MOON;
-        b.setAttribute("aria-label", m === "dark" ? "Light mode" : "Dark mode");
+        b.setAttribute("aria-label", m === "dark" ? word("light", "Light mode") : word("dark", "Dark mode"));
       });
     };
     K.theme = function(m) {

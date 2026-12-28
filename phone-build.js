@@ -127,7 +127,7 @@ function mountStarters(){
 function start(name,s){
   const plain=()=>{ const i=$("#aHIn")||$("#aIn"); if(!i) return; i.value=t(s||name); i.dispatchEvent(new Event("input",{bubbles:true})); i.focus(); };
   if(typeof loadScript!=="function") return plain();
-  loadScript("kc-start.js?v=1").then(()=>{ if(!kcStart.open(name)) plain(); }).catch(plain);
+  loadScript("kc-start.js?v=2").then(()=>{ if(!kcStart.open(name)) plain(); }).catch(plain);
 }
 const MORE=["Logo","Link page","Expense tracker","Invoice maker","Appointment book","Habit tracker","Stock list","Price calculator"];
 function ideaRow(list,title){ const d=document.createElement("div"); d.className="kc-more"; const p=document.createElement("p"); p.textContent=t(title); d.appendChild(p); const r=document.createElement("div"); d.appendChild(r);

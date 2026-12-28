@@ -225,7 +225,7 @@ self.addEventListener("unhandledrejection",e=>send("error",[String(e.reason)]));
       i.focus();
     };
     if (typeof loadScript !== "function") return plain();
-    loadScript("legacy/kc-start.js?v=1").then(() => {
+    loadScript("legacy/kc-start.js?v=2").then(() => {
       if (!kcStart.open(name)) plain();
     }).catch(plain);
   }

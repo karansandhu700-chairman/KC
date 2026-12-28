@@ -758,7 +758,7 @@ html[data-light] .apill{background:#fff;box-shadow:0 8px 26px rgba(40,50,80,.12)
 .apair button{width:46px;height:44px;display:grid;place-items:center}
 #aLog{padding:10px 18px}
 #aLog .am{background:none;border:0;padding:6px 0;font-size:16px}
-#aLog .am.u{margin-left:auto;max-width:82%;width:fit-content;background:var(--bubble);border-radius:20px;padding:10px 14px}
+#aLog .am.u{white-space:pre-line;margin-left:auto;max-width:82%;width:fit-content;background:var(--bubble);border-radius:20px;padding:10px 14px}
 #aLog .am.t{background:var(--hover);border-radius:12px;padding:8px 10px}
 #agent.wrapcode #aLog pre,#agent.wrapcode #aLog code{white-space:pre-wrap!important;word-break:break-word}
 .aacts{display:flex;align-items:center;gap:12px;margin-top:6px;color:var(--muted);font-size:14px}
@@ -1296,7 +1296,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="sheet" id="preview"><div class="card wide">
   <div class="hd"><b>Preview</b><button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="bd"><div class="preview-controls" role="group" aria-label="Preview size"><button type="button" data-preview-size="100%">Fit</button><button type="button" data-preview-size="390px">Phone</button><button type="button" data-preview-size="768px">Tablet</button><button type="button" data-preview-size="1200px">Desktop</button><button type="button" id="previewReload">Reload</button></div><p class="hint">Preview sizes are limited by the available screen width.</p><div class="preview-stage"><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals" title="Code preview"></iframe></div></div>
+  <div class="bd"><div class="preview-controls" role="group" aria-label="Preview size"><button type="button" data-preview-size="100%">Fit</button><button type="button" data-preview-size="390px">Phone</button><button type="button" data-preview-size="768px">Tablet</button><button type="button" data-preview-size="1200px">Desktop</button><button type="button" id="previewReload">Reload</button></div><p class="hint">Preview sizes are limited by the available screen width.</p><div class="preview-stage"><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads" title="Code preview"></iframe></div></div>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -1655,12 +1655,12 @@ function loadCss(href){ const l=document.createElement("link"); l.rel="styleshee
 
 /* Logos: "design me a logo" gives six real logos (kc-logo.js), in Chat and in Code. Loaded the first time someone asks. */
 let logoReady=null;
-function logoMaker(){ return logoReady||(logoReady=loadScript("kc-logo.js?v=2").then(()=>kcLogo.load()).then(()=>window.kcLogo).catch(()=>{ logoReady=null; return null; })); }
+function logoMaker(){ return logoReady||(logoReady=loadScript("kc-logo.js?v=3").then(()=>kcLogo.load()).then(()=>window.kcLogo).catch(()=>{ logoReady=null; return null; })); }
 const LOGO_WORD=/logo|लोगो|ਲੋਗੋ|ਲੋਗੌ|لوگو|لوجو|شعار|логотип|标志|徽标|商标|ロゴ|লোগো/i;
 /* What to answer when this message is about a logo; null when it is not. */
-async function logoJob(text,msgs,site,signal,start){ const near=msgs.slice(-7).some(m=>m.logo||m.logoWait); if(!near&&!LOGO_WORD.test(text)) return null; const K=await logoMaker(); if(!K) return null;
+async function logoJob(text,msgs,site,signal,start,form){ const near=msgs.slice(-7).some(m=>m.logo||m.logoWait); if(!near&&!LOGO_WORD.test(text)) return null; const K=await logoMaker(); if(!K) return null; if(!form&&/[:：]/.test(text)){ const F=await startKit(), f=F&&F.read(text); if(f&&f.idea==="Logo") form=f; }
   const ask=async q=>{ if(start) start(); const c=new AbortController(), t=setTimeout(()=>c.abort(),7000), off=()=>c.abort(); if(signal) signal.addEventListener("abort",off); try{ const r=await routeChat([{role:"user",content:q}],{noAuto:true,search:false,vision:false,maxTokens:300,maxTries:2,timeout:6000},()=>{},c.signal); return r.text; } finally { clearTimeout(t); if(signal) signal.removeEventListener("abort",off); } };
-  return K.handle(text,msgs,{site,ask}); }
+  return K.handle(text,msgs,{site,ask,form:form&&form.idea==="Logo"?form.v:null}); }
 const logoEls=new WeakMap();
 /* Puts the six logos in their place in a message. The same tiles are used again when the list is drawn again. */
 function fillLogos(root,msgs,host){ const slots=root.querySelectorAll(".klgslot:empty"); if(!slots.length) return; const T=(window.kcI18n&&window.kcI18n.t)||(x=>x);
@@ -1672,7 +1672,7 @@ function kcPaperLoad(){ return paperReady||(paperReady=loadScript("kc-fileview.j
 function fillFiles(root,msgs){ root.querySelectorAll(".kpv:empty").forEach(el=>{ const m=msgs[+el.dataset.pv]; if(!m||!m.file||!m.file.text) return; const old=paperEls.get(m); if(old&&old.t===m.file.text){ el.appendChild(old.el); return; }
     kcPaperLoad().then(P=>{ if(!P||el.firstChild) return; const v=P.view(m.file); paperEls.set(m,{el:v,t:m.file.text}); el.appendChild(v); }); }); }
 /* Finished examples (kc-examples.js): the row on the home screen, the gallery, and the note in an open example. */
-let exReady=null; function kcExLoad(){ return exReady||(exReady=loadScript("kc-examples.js?v=2").then(()=>window.kcExamples).catch(e=>{ exReady=null; throw e; })); }
+let exReady=null; function kcExLoad(){ return exReady||(exReady=loadScript("kc-examples.js?v=3").then(()=>window.kcExamples).catch(e=>{ exReady=null; throw e; })); }
 function kcExamplesOpen(){ kcExLoad().then(X=>X.gallery()).catch(e=>toast(e.message)); }
 /* Your work (kc-work.js): everything the person made, with previews. The shelf on the start screen and the page behind the menu. */
 let workReady=null; function kcWorkLoad(){ return workReady||(workReady=loadScript("kc-work.js?v=1").then(()=>window.kcWork).catch(e=>{ workReady=null; throw e; })); }
@@ -3483,7 +3483,16 @@ async function addPhotos(files,a=A()){
 let siteReady=null;
 let kitReady=null;
 /* the design and helpers a new app starts with (kc-app-kit.js), loaded the first time Code is used */
-function appKit(){ return kitReady||(kitReady=loadScript("kc-app-kit.js?v=1").then(()=>window.kcAppKit).catch(()=>{ kitReady=null; return null; })); }
+function appKit(){ return kitReady||(kitReady=loadScript("kc-app-kit.js?v=2").then(()=>window.kcAppKit).catch(()=>{ kitReady=null; return null; })); }
+/* What a form says, answer by answer (kc-start.js), and the finished tools behind the forms (kc-ready.js). */
+let startReady=null, toolReady=null;
+function startKit(){ return startReady||(startReady=(window.kcStart?Promise.resolve():loadScript("kc-start.js?v=2")).then(()=>window.kcStart).catch(()=>{ startReady=null; return null; })); }
+function toolKit(){ return toolReady||(toolReady=loadScript("kc-ready.js?v=1").then(()=>window.kcReady).catch(()=>{ toolReady=null; return null; })); }
+/* A form that asks for a tool KC has finished: it is filled in and ready at once. Null when KC has none, or when something it needs is missing. */
+async function readyTool(a,form,signal){ await Promise.all([appKit(),toolKit()]); if(!window.kcReady||!kcReady.TOOLS[form.idea]) return null;
+  const ask=async(q,max)=>{ if(signal.aborted) return ""; const r=await routeChat([{role:"user",content:q}],{noAuto:true,search:false,vision:false,maxTokens:Math.min(6000,Math.round((max||400)*1.6)+300),maxTries:2},()=>{},signal); return r.text; };
+  const k=window.kcStart?kcStart.known():{}, v=Object.assign({cur:k.cur||"",tax:k.tax||0},form.v);
+  return kcReady.make(form.idea,v,{lang:window.kcI18n&&kcI18n.lang||"en",ask,id:a.id}); }
 const kitOn=a=>!!(window.kcAppKit&&kcAppKit.isKit(a));
 /* The two kit files are KC's: what the AI wrote over them is put back, its own extra rules stay at the end. */
 function useKit(a,text,before){ if(!window.kcAppKit||a.site) return; const was=before&&String(before["style.css"]||"").startsWith("/* App kit:");
@@ -3795,11 +3804,17 @@ async function agentSend(txt,proj){
   if(!text){ if(!given&&inp.offsetParent) inp.focus(); return; }
   if(Object.keys(BUSY).length>=3){ toast("3 Code tasks are already running. Wait for one to finish."); return; }
   if(!given) inp.value="";
-  a.msgs.push({role:"user",content:text}); { const c=BUSY[a.id]=new AbortController(); renderAgent(); await Promise.all([siteWork(),appKit()]); delete BUSY[a.id]; if(c.signal.aborted){ a.msgs.push({role:"assistant",content:T3("Stopped."),t:Date.now()}); save(); renderAgent(); return; } }
+  a.msgs.push({role:"user",content:text}); { const c=BUSY[a.id]=new AbortController(); renderAgent(); await Promise.all([siteWork(),appKit(),startKit()]); delete BUSY[a.id]; if(c.signal.aborted){ a.msgs.push({role:"assistant",content:T3("Stopped."),t:Date.now()}); save(); renderAgent(); return; } }
   const goal=!!a.goalNext; a.goalNext=false;
-  if(!goal){ const past=a.msgs.slice(0,-1); BUSY[a.id]=new AbortController(); renderAgent(); let lg=null; try{ lg=await logoJob(text,past,!!a.site,BUSY[a.id].signal); }catch(e){} const off=BUSY[a.id].signal.aborted; delete BUSY[a.id];
+  const first=!a.msgs.some((m,i)=>i<a.msgs.length-1&&m.role==="user")&&!Object.keys(a.files).length, form=first&&!goal&&window.kcStart?kcStart.read(text)||(a.mode==="build"?kcStart.guess(text):null):null; if(form) a.title=form.title;
+  if(!goal){ const past=a.msgs.slice(0,-1); BUSY[a.id]=new AbortController(); renderAgent(); let lg=null; try{ lg=await logoJob(text,past,!!a.site,BUSY[a.id].signal,null,form); }catch(e){} const off=BUSY[a.id].signal.aborted; delete BUSY[a.id];
     if(off){ a.msgs.push({role:"assistant",content:T3("Stopped."),t:Date.now()}); save(); renderAgent(); return; }
-    if(lg){ a.msgs.push({role:"assistant",content:lg.say,logo:lg.logo||undefined,logoWait:lg.wait||undefined,t:Date.now()}); (a.tasks||=[]).push({id:uid(),title:text.slice(0,80),status:lg.wait?"input":"done",at:Date.now()}); save(); renderAgent(); const next=(a.queue||[]).shift(); if(next) agentSend(next,a); return; } }
+    if(lg){ a.msgs.push({role:"assistant",content:lg.say,logo:lg.logo||undefined,logoWait:lg.wait||undefined,t:Date.now()}); (a.tasks||=[]).push({id:uid(),title:a.title||text.slice(0,80),status:lg.wait?"input":"done",at:Date.now()}); save(); renderAgent(); const next=(a.queue||[]).shift(); if(next) agentSend(next,a); return; } }
+  if(form&&form.idea!=="Logo"&&form.idea!=="Shop website"&&a.mode!=="plan"){ const c=BUSY[a.id]=new AbortController(), w={role:"assistant",content:form.idea==="Quiz game"?T3("Writing the questions and checking every answer…"):T3("Building it…"),t:Date.now()}; a.msgs.push(w); renderAgent(); let R=null; try{ R=await readyTool(a,form,c.signal); }catch(e){} delete BUSY[a.id]; a.msgs.splice(a.msgs.indexOf(w),1);
+    if(c.signal.aborted){ a.msgs.push({role:"assistant",content:T3("Stopped."),t:Date.now()}); save(); renderAgent(); return; }
+    if(R){ a.mode="build"; const was=snapFiles(a.files); Object.assign(a.files,R.files); a.look=R.look; a.sel="index.html"; a.tool={idea:R.idea,config:R.config,look:R.look,words:R.words,share:R.share}; const ch=fileChanges(was,a.files);
+      a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC built the app.",site:ch.map(x=>x.p)},{role:"assistant",content:"**"+R.name+"** "+T3("is ready.")+" "+T3(R.say)+" "+(R.share?T3("Tap Share to send it to anyone."):T3("What you type in it stays on this device."))+"\n\n"+T3("Want something different? Just write it here."),t:Date.now()});
+      (a.tasks||=[]).push({id:uid(),title:a.title||text.slice(0,80),status:"done",at:Date.now()}); save(); renderAgent(); if(A()!==a) toast("Code finished: {1}",(a.title||R.name).slice(0,40)); const next=R.left||(a.queue||[]).shift(); if(next) agentSend(next,a); return; } }
   /* Websites: KC decides in code what the message asks for (build from this page, redesign, colours, undo, preview, change
      these words) and does it. The AI only supplies words. What is not about a website goes to the code agent below. */
   const T=(window.kcI18n&&window.kcI18n.t)||(x=>x), SW=window.kcSiteWork, job=goal||!SW?null:SW.plan(a,text);
@@ -4492,10 +4507,10 @@ var homeGoal=false;
 <script src="resume.js?v=6"></script>
 <script src="plans.js?v=28"></script>
 <script src="two-sections.js?v=13"></script>
-<script src="phone-build.js?v=7"></script>
+<script src="phone-build.js?v=8"></script>
 <script src="kc-site-starter.js?v=7"></script>
 <script src="agents.js?v=8"></script>
-<script src="live-preview.js?v=6"></script>
+<script src="live-preview.js?v=7"></script>
 <script src="kc-browser.js?v=11"></script>
 <script src="open-routes.js?v=2"></script>
 <script src="projects.js?v=9"></script>
@@ -4510,14 +4525,14 @@ var homeGoal=false;
 <script src="connected-apps.js?v=8"></script>
 <script src="kc-design.js?v=7"></script>
 <script src="kc-light.js?v=2"></script>
-<script src="kc-glass.js?v=24"></script>
+<script src="kc-glass.js?v=25"></script>
 <script src="kc-files.js?v=4"></script>
 <script src="kc-search.js?v=10"></script>
 <script src="kc-native.js?v=7"></script>
 <script src="kc-cloud.js?v=5"></script>
 <script src="kc-puter.js?v=6"></script>
 <script src="kc-publish.js?v=3"></script>
-<script src="kc-apprun.js?v=1"></script>
+<script src="kc-apprun.js?v=2"></script>
 <script src="kc-tempchat.js?v=4"></script>
 <script src="kc-micro.js?v=2"></script>
 <script src="kc-polish.js?v=3"></script>

@@ -9,7 +9,7 @@
 (function(){
 "use strict";
 if(window.kcAppRun) return;
-const MAX=500000;   /* bytes of app data kept per project */
+const MAX=3000000;   /* bytes of app data kept per project */
 const pid=a=>(a&&a.id)||"cur";
 function shim(a){
   const data=(a&&a.appStore&&typeof a.appStore==="object")?a.appStore:{};
@@ -37,14 +37,17 @@ window.addEventListener("message",e=>{
   try{
     const a=A(); if(pid(a)!==d.pid) return;
     let size=0; const keep={};
-    for(const k of Object.keys(d.data)){ const v=String(d.data[k]); size+=k.length+v.length; if(size>MAX) break; keep[k]=v; }
+    for(const k of Object.keys(d.data)){ const v=String(d.data[k]); size+=k.length+v.length; keep[k]=v; }
+    /* never keep half of it without a word */
+    if(size>MAX){ if(!a.appFull){ a.appFull=1; toast("This app holds more than KC can keep. The newest entries are not saved."); } return; }
+    delete a.appFull;
     a.appStore=keep; if(typeof save==="function") save();
   }catch(_){}
 });
-/* let preview frames download files the app makes (exported bills, CSVs) */
+/* what a person expects of an app: it can save a file it made (a bill, a table) and open WhatsApp, a map or a web page, in a window of its own that is not caged */
 function allowDownloads(){
   document.querySelectorAll("#aLive iframe[sandbox],#previewFrame,#kcB iframe[sandbox]").forEach(f=>{
-    if(!/allow-downloads/.test(f.getAttribute("sandbox")||"")) f.setAttribute("sandbox",(f.getAttribute("sandbox")+" allow-downloads").trim());
+    const has=(f.getAttribute("sandbox")||"").split(/\s+/).filter(Boolean), need=["allow-downloads","allow-popups","allow-popups-to-escape-sandbox"].filter(x=>!has.includes(x)); if(need.length) f.setAttribute("sandbox",has.concat(need).join(" "));
   });
 }
 allowDownloads();

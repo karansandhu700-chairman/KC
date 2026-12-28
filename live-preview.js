@@ -39,7 +39,7 @@ function dock(){
     el=document.createElement("div"); el.id="aLive";
     el.innerHTML=`<div class="lh"><span class="dot" aria-hidden="true"></span><b>${tr("Live preview")}</b>`+
       `<button type="button" data-l="min">${tr("Hide")}</button><button type="button" data-l="full">${tr("Preview")}</button></div>`+
-      `<iframe title="${tr("Live preview")}" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads"></iframe>`;
+      `<iframe title="${tr("Live preview")}" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"></iframe>`;
     pane.insertBefore(el,pane.querySelector(".acomp"));
     el.addEventListener("click",e=>{
       const b=e.target.closest("[data-l]"); if(!b) return;
@@ -50,10 +50,12 @@ function dock(){
   el.hidden=false;
   const lb=el.querySelector(".lh b"); if(lb){ lb.textContent=building?tr("Building…"):tr("Live preview"); lb.style.visibility=""; if(lb.scrollWidth>lb.clientWidth+1) lb.style.visibility="hidden"; } /* no room for the word: the dot says it */ el.classList.toggle("building",building);
   const id=a.id||"";
-  if(page!==lastPage||id!==lastChat){
+  /* what the app saved is part of the page too: only a changed app is drawn again, or a half-filled form would be lost */
+  const now=window.buildPageClean?buildPageClean(a)+(bare&&building):page;
+  if(now!==lastPage||id!==lastChat){
     el.querySelector("iframe").srcdoc=page;
     if(lastPage!=null&&id===lastChat){ el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
-    lastPage=page; lastChat=id;
+    lastPage=now; lastChat=id;
     if(window.kcBrowser) window.kcBrowser.refresh();
     const log=document.getElementById("aLog"); if(log) log.scrollTop=log.scrollHeight;
   }
