@@ -1,8 +1,71 @@
 {
  "v": 1,
- "made": "2026-12-25",
- "week": 2973,
+ "made": "2026-12-28",
+ "week": 2974,
  "styles": [
+  {
+   "id": "brick-pulse-2974",
+   "name": "Brick Pulse",
+   "look": "pulse",
+   "hue": [
+    10,
+    62
+   ],
+   "mode": "",
+   "font": [
+    "Valley Sans",
+    "800",
+    "Valley Sans",
+    "400;500;600",
+    "sans",
+    0.822
+   ],
+   "move": "open",
+   "since": "2026-12-28",
+   "week": 2974
+  },
+  {
+   "id": "raspberry-market-2974",
+   "name": "Raspberry Market",
+   "look": "market",
+   "hue": [
+    332,
+    66
+   ],
+   "mode": "",
+   "font": [
+    "Special Gothic",
+    "700",
+    "Special Gothic",
+    "400;500;600",
+    "sans",
+    0.609
+   ],
+   "move": "zoom",
+   "since": "2026-12-28",
+   "week": 2974
+  },
+  {
+   "id": "honey-mosaic-2974",
+   "name": "Honey Mosaic",
+   "look": "mosaic",
+   "hue": [
+    40,
+    76
+   ],
+   "mode": "",
+   "font": [
+    "Atkinson Hyperlegible Mono",
+    "700",
+    "Albert Sans",
+    "400;500;600",
+    "sans",
+    0.796
+   ],
+   "move": "drift",
+   "since": "2026-12-28",
+   "week": 2974
+  },
   {
    "id": "orchid-heritage-2973",
    "name": "Orchid Heritage",
@@ -482,9 +545,20 @@
   "Schibsted Grotesk",
   "Scoutie Sans",
   "Monda",
-  "Charis SIL"
+  "Charis SIL",
+  "Valley Sans",
+  "Special Gothic",
+  "Atkinson Hyperlegible Mono"
  ],
  "log": [
+  {
+   "on": "2026-12-28",
+   "styles": [
+    "Brick Pulse",
+    "Raspberry Market",
+    "Honey Mosaic"
+   ]
+  },
   {
    "on": "2026-12-25",
    "styles": [
