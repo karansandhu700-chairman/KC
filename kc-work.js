@@ -27,7 +27,7 @@ html:root body #kcWork .kw-f button{flex:none;min-height:44px;padding:0 16px;bor
 
 /* "today", "2 days ago": the browser knows it in every language */
 function when(t){ if(!t) return ""; const l=document.documentElement.lang||"en", day=x=>{ const d=new Date(x); d.setHours(0,0,0,0); return d.getTime(); }, n=Math.round((day(t)-day(Date.now()))/864e5);
-  try{ if(n>-7&&window.Intl&&Intl.RelativeTimeFormat){ const s=new Intl.RelativeTimeFormat(l,{numeric:"auto"}).format(n,"day"); return s.charAt(0).toLocaleUpperCase(l)+s.slice(1); } }catch(_){} try{ return new Date(t).toLocaleDateString(l,{day:"numeric",month:"short"}); }catch(_){ return new Date(t).toDateString(); } }
+  try{ if(n>-7&&window.Intl&&Intl.RelativeTimeFormat){ const s=new Intl.RelativeTimeFormat(l,{numeric:"auto"}).format(n,"day"); if(s) return s.charAt(0).toLocaleUpperCase(l)+s.slice(1); } }catch(_){} try{ return new Date(t).toLocaleDateString(l,{day:"numeric",month:"short"}); }catch(_){ return new Date(t).toDateString(); } }
 const card=(w,i)=>`<button type="button" class="kw-c" data-w="${i}"><span class="kw-v kpv" style="margin:0;max-width:none" aria-hidden="true"></span><b dir="auto" data-noi18n>${E(w.name||T("Untitled page"))}</b><small>${E(when(w.t))}</small></button>`;
 
 /* ---------- the previews: one at a time, and only what is on the screen ---------- */

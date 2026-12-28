@@ -279,7 +279,7 @@
       else need.push(k);
     }
     if (need.length && ask) try {
-      const name = new Intl.DisplayNames(["en"], { type: "language" }).of(lang), a = await ask("Translate the texts of a small app from English into " + name + ". Short, natural, friendly, as in a good " + name + " app. Keep {1}, {2}, {3} exactly. Answer with only a JSON object: the number as key, the translation as value.\n" + JSON.stringify(Object.fromEntries(need.map((k, i) => [i, k]))), 90 + need.join("").length * 1.4), j = JSON.parse(/\{[\s\S]*\}/.exec(a)[0]);
+      const name = nameOf(lang), a = await ask("Translate the texts of a small app from English into " + name + ". Short, natural, friendly, as in a good " + name + " app. Keep {1}, {2}, {3} exactly. Answer with only a JSON object: the number as key, the translation as value.\n" + JSON.stringify(Object.fromEntries(need.map((k, i) => [i, k]))), 90 + need.join("").length * 1.4), j = JSON.parse(/\{[\s\S]*\}/.exec(a)[0]);
       need.forEach((k, i) => {
         if (good(k, j[i])) mem[k] = W[k] = j[i].trim();
       });
@@ -289,7 +289,7 @@
     return W;
   }
   async function questions(topic, lang, ask) {
-    const name = /^en/.test(lang) ? "English" : new Intl.DisplayNames(["en"], { type: "language" }).of(lang), list = (s) => {
+    const name = /^en/.test(lang) ? "English" : nameOf(lang), list = (s) => {
       const m = /\[[\s\S]*\]/.exec(s || "");
       let l = [];
       try {
@@ -318,6 +318,8 @@
     }
     return ok.slice(0, 10);
   }
+  const CAL = "az be bs gl ha hy ig is ka kk km lo mk mn my ne pa si so sq uz xh yo zu".split(" ");
+  const tagOf = (l) => l === "zht" ? "zh-Hant" : l, nameOf = (l) => new Intl.DisplayNames(["en"], { type: "language" }).of(tagOf(l));
   const js0 = (o) => JSON.stringify(o).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " "), RTL = /^(ar|fa|he|ur|ps|sd|ug|yi)\b/;
   const lookOf = (t, c, said, seed) => {
     const K = window.kcAppKit, [h, s, f] = typeof t.look === "function" ? t.look(c) : t.look;
@@ -331,19 +333,19 @@
     const t = TOOLS[idea], K = window.kcAppKit;
     if (!t || !K) return null;
     o = o || {};
-    const lang = (o.lang || "en").toLowerCase(), [tpl, com] = await Promise.all([text(t.file), text("common")]), [html, css, js] = tpl.split(/\n===(?:css|js)===\n/), [ccss, cjs] = com.split("\n===js===\n");
+    const lang = (o.lang || "en").toLowerCase(), [tpl, com, cal] = await Promise.all([text(t.file), text("common"), CAL.includes(lang) ? text("cal/" + lang).catch(() => "") : ""]), [html, css, js] = tpl.split(/\n===(?:css|js)===\n/), [ccss, cjs] = com.split("\n===js===\n");
     if (idea === "Quiz game" && !v.questions && o.ask) v = Object.assign({}, v, { questions: await questions(v.topic, lang, o.ask) });
-    const W = await wordsFor([...new Set(phrases(tpl).concat(phrases(com), t.words || [], t.say))], lang, o.ask, o.words), loose = /^en/.test(lang) ? [] : W0.slice(), w = (k) => W[k] || k, c = o.config || t.pick(v, w, lang);
+    const W = await wordsFor([...new Set(phrases(tpl).concat(phrases(com), t.words || [], t.say, "Made with KC"))], lang, o.ask, o.words), loose = /^en/.test(lang) ? [] : W0.slice(), w = (k) => W[k] || k, c = o.config || t.pick(v, w, lang);
     if (t.ready && !t.ready(c)) return null;
     if (c.cur === "") c.cur = homeCur(v.phone || v.host);
     const L = o.look || lookOf(t, c, v.wish, c.name + idea), put = (x) => x.replace(/\{\{([^}]+)\}\}/g, (m, k) => esc(w(k))).replace(/\[\[(\w+)\]\]/g, (m, k) => k === "mono" ? esc(initials(c.name)) : k === "gear" ? GEAR : k === "back" ? BACK : esc(c[k] || ""));
     const app = Object.assign({ key: t.file + "-" + (o.id || "1") }, c);
     if (o.url) app.url = o.url;
     const made = t.share && o.made !== false ? '<a class="made" href="https://kc-app.pages.dev/?from=made" target="_blank" rel="noopener">' + esc(w("Made with KC")) + "</a>" : "", F = K.FACES[L.face], font = F && F[0] ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=' + F[0] + '&display=swap">\n' : "";
-    const page = '<!DOCTYPE html>\n<html lang="' + esc(lang) + '"' + (RTL.test(lang) ? ' dir="rtl"' : "") + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<title>' + esc(c.name) + "</title>\n" + font + '<link rel="stylesheet" href="style.css">\n</head>\n<body>\n' + put(html).replace("<!--made-->", made) + '\n<script src="kit.js"><\/script>\n<script src="script.js"><\/script>\n</body>\n</html>\n';
+    const page = '<!DOCTYPE html>\n<html lang="' + esc(tagOf(lang)) + '"' + (RTL.test(lang) ? ' dir="rtl"' : "") + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<title>' + esc(c.name) + "</title>\n" + font + '<link rel="stylesheet" href="style.css">\n</head>\n<body>\n' + put(html).replace("<!--made-->", made) + '\n<script src="kit.js"><\/script>\n<script src="script.js"><\/script>\n</body>\n</html>\n';
     const extra = {};
     for (const k of loose) if (W[k] && k !== t.say) extra[k] = W[k];
-    return { idea, say: w(t.say), name: c.name, lang, look: L, config: c, words: W, extra, share: !!t.share, left: left(idea, v.wish), files: { "index.html": page, "style.css": K.css(L) + ccss + css, "kit.js": K.js(), "script.js": "/* " + c.name.replace(/\*\//g, "") + ". What you filled in is in APP, the words of the app are in W. */\n(function () {\nvar APP = " + js0(app) + ";\nvar W = " + js0(W) + ";\n" + cjs + js + "})();\n" } };
+    return { idea, say: w(t.say), name: c.name, lang, look: L, config: c, words: W, extra, share: !!t.share, left: left(idea, v.wish), files: { "index.html": page, "style.css": K.css(L) + ccss + css, "kit.js": K.js(), "script.js": "/* " + c.name.replace(/\*\//g, "") + ". What you filled in is in APP, the words of the app are in W. */\n" + cal + "(function () {\nvar APP = " + js0(app) + ";\nvar W = " + js0(W) + ";\n" + cjs + js + "})();\n" } };
   }
   const GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>', BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>';
   const one = (f) => f["index.html"].replace('<link rel="stylesheet" href="style.css">', () => "<style>" + f["style.css"] + "</style>").replace(/<script src="(kit|script)\.js"><\/script>/g, (m, n) => "<script>" + f[n + ".js"].replace(/<\/script/gi, "<\\/script") + "<\/script>");

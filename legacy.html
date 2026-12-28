@@ -13109,7 +13109,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
     if (d < day) return "Today";
     if (d < 7 * day) return "Previous 7 days";
     if (d < 30 * day) return "Previous 30 days";
-    return new Date(t).toLocaleDateString([], { month: "long", year: new Date(t).getFullYear() === (/* @__PURE__ */ new Date()).getFullYear() ? void 0 : "numeric" });
+    return new Date(t).toLocaleDateString(document.documentElement.lang || [], { month: "long", year: new Date(t).getFullYear() === (/* @__PURE__ */ new Date()).getFullYear() ? void 0 : "numeric" });
   }
   function renderHist() {
     const q = ($("#aQ").value || "").toLowerCase().trim();

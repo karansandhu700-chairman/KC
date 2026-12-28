@@ -4318,7 +4318,7 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
   let sortBy="date", showArch=false;
   const ENV='<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M4 19h16"/></svg>';
   function group(t){ const d=Date.now()-t, day=864e5; if(d<day) return "Today"; if(d<7*day) return "Previous 7 days"; if(d<30*day) return "Previous 30 days";
-    return new Date(t).toLocaleDateString([], {month:"long",year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:"numeric"}); }
+    return new Date(t).toLocaleDateString(document.documentElement.lang||[], {month:"long",year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:"numeric"}); }
   function renderHist(){ const q=($("#aQ").value||"").toLowerCase().trim();
     let L=all().filter(a=>!!a.archived===showArch && (!q||(a.title||"").toLowerCase().includes(q)));
     L.sort((x,y)=>y.updated-x.updated);
