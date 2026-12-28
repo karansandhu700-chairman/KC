@@ -170,7 +170,7 @@
     if (window.kcTasks && kcTasks.card) n += kcTasks.card();
     {
       const d = todo();
-      if (d) n += `<button type="button" class="kd-back kd-day" data-go="${E(d.c.id)}" data-at="${d.i}">${ring(d.done, d.all)}<span><small>${E(tr("Your list for today"))}</small><b dir="auto" data-noi18n>${E(d.c.title)}</b><small>${E(tr("{1} of {2} done", num(d.done), num(d.all)))}</small></span>${ARROW}</button>`;
+      if (d && !n.includes(`data-go="${E(d.c.id)}"`)) n += `<button type="button" class="kd-back kd-day" data-go="${E(d.c.id)}" data-at="${d.i}">${ring(d.done, d.all)}<span><small>${E(tr("Your list for today"))}</small><b dir="auto" data-noi18n>${E(d.c.title)}</b><small>${E(tr("{1} of {2} done", num(d.done), num(d.all)))}</small></span>${ARROW}</button>`;
     }
     if (c && !(made[0] && made[0].c === c.id) && !n.includes(`data-go="${E(c.id)}"`) && n.split("kd-back").length < 3) n += `<button type="button" class="kd-back" data-go="${E(c.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4v4.500H8M12 7.500V12l3 2"/></svg><span><small>${E(tr("Pick up where you left off"))}</small><b dir="auto" data-noi18n>${E(c.title)}</b></span>${ARROW}</button>`;
     next.innerHTML = n;

@@ -42,7 +42,7 @@ const wish=(L,about)=>tr("Good morning! Put this together for me, short:")+"\n"+
 /* what the start screen shows: a result that waits, the work going on, or the one offer (only for people who come back by themselves) */
 function card(){
   const D=window.kcDesign, day=localDay(Date.now()); if(!D||!st()) return "";
-  const row=(id,small,big,go)=>`<${go?`button type="button" data-go="${E(go)}" data-at="1"`:"div"} class="kd-back kd-am kd-w-sun">${D.pic("morning")}<span><small>${E(small)}</small><b dir="auto">${E(big)}</b></span>${go?D.ARROW:""}</${go?"button":"div"}>`;
+  const row=(id,small,big,go)=>`<${go?`button type="button" data-go="${E(go)}" data-at="1"`:"div"} class="kd-back kd-am kd-w-blue">${D.pic("clock")}<span><small>${E(small)}</small><b dir="auto">${E(big)}</b></span>${go?D.ARROW:""}</${go?"button":"div"}>`;
   const got=st().chats.find(c=>c.task&&!c.read&&!c.archived&&localDay(c.updated||0)===day); if(got){ const t=list().find(x=>x.id===got.task); return row(got.id,tr("Ready for you"),t?t.title:got.title,got.id); }
   if(now&&now.morning) return row("",tr("One moment…"),tr("KC is putting your morning together"));
   if(mine()||said()||(window.kcDays||0)<3||!chatsOf()) return "";
