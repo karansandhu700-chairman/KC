@@ -1,12 +1,12 @@
 /* Reasons to come back that are real: the start screen by the hour, Your work, lists that can be ticked, the end of a job, next steps about
    the person's own topic, My morning (only when wanted), and the honest daily count for the owner. The AI is a stand-in, the rest is the real app.
    Run: python3 -m http.server 8765 --bind 127.0.0.1 &  NODE_PATH=$(npm root -g) node .github/come-back-check.cjs   (ONLY=part, SHOT=folder for pictures) */
-const { chromium } = require('playwright'); const BASE = process.env.BASE || 'http://localhost:8765/', ONLY = (process.env.ONLY || '').split(',').filter(Boolean), SHOT = process.env.SHOT || ''; let bad = 0, n = 0;
+const engine = require('playwright')[process.env.BROWSER || 'chromium']; /* BROWSER=webkit: the engine of Safari */ const BASE = process.env.BASE || 'http://localhost:8765/', ONLY = (process.env.ONLY || '').split(',').filter(Boolean), SHOT = process.env.SHOT || ''; let bad = 0, n = 0;
 const ok = (c, l, x) => { n++; if (!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + l + (c || x === undefined ? '' : ' ' + JSON.stringify(x).slice(0, 500))); };
 const sse = t => t.match(/[\s\S]{1,40}/g).map(x => `data: ${JSON.stringify({ choices: [{ delta: { content: x } }] })}\n\n`).join('') + 'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n';
 const PLAN = 'Here is your day.\n\n- [ ] Call the bank at 9\n- [ ] Buy flour and eggs\n- [ ] Bake the birthday cake\n\n```\n- [ ] not a box\n```\n\nThe cake needs three hours.\n[[next: What do I ask the bank? | Move the cake to the evening | Remind me what the cake needs]]';
 (async () => {
-  const b = await chromium.launch();
+  const b = await engine.launch();
   const open = async (o = {}) => { const c = await b.newContext({ viewport: o.pc ? { width: 1366, height: 860 } : { width: 390, height: 844 }, isMobile: !o.pc, hasTouch: !o.pc, serviceWorkers: 'block', deviceScaleFactor: SHOT ? 2 : 1 }), S = { ai: [], sys: [], steps: [], errs: [], say: o.say || 'Fine.' };
     await c.addInitScript(o => { if (window !== top) return; const L = localStorage, s = (k, v) => { if (L.getItem(k) === null) L.setItem(k, v); }; s('kc_cookies', '1'); s('kc-welcomed', '1'); s('kc-lifted', '1'); s('kc-gate-skipped', '1'); if (o.light) s('kc-bg', 'platinum'); if (o.lang) s('kc-lang', o.lang); if (o.days) s('kc-days', JSON.stringify(o.days)); if (o.person) Object.defineProperty(navigator, 'webdriver', { get: () => false });
       const R = Date, z = () => +(L.getItem('t-add') || 0); if (o.hour != null && !L.getItem('t-add')) { const d = new R(), e = new R(d); e.setHours(o.hour, 12, 0, 0); L.setItem('t-add', String(e - d)); }
