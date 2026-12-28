@@ -13,19 +13,36 @@ Keys and passwords go only into the Stripe, Cloudflare and store websites named 
 Card payment is the one to do first. A customer on Revolut has to leave KC, type the amount and a note, and pay again every month
 by hand. Every one of those steps loses people, and nobody renews by accident. With a card it is one tap and it renews by itself.
 
-## First: can you open a Stripe account? (checked 23 December 2026)
+## First: can you open a Stripe account? (checked 28 December 2026)
 
 | Where the business and its bank account are | Stripe |
 |---|---|
 | India, no registered business | **No.** Stripe India is by invite only and does not accept individuals: https://docs.stripe.com/india-accept-international-payments |
 | India, registered (sole proprietor, LLP or company) | Only by invite. Ask at https://stripe.com/in/contact/sales |
-| A country on https://stripe.com/global | Yes, follow the steps below |
+| Hungary | Only a registered business; a sole proprietor counts: https://stripe.com/legal/ssa/hu |
+| United Arab Emirates, no licence | **No.** Stripe turns away individuals without a licence or permit: https://support.stripe.com/questions/what-types-of-businesses-can-open-a-uae-account |
+| United Arab Emirates, trade licence or freelancer permit from there | Yes. A one-person business may use a personal account at a UAE bank on Stripe's list: https://support.stripe.com/questions/supported-banks-in-the-uae |
+| Another country on https://stripe.com/global | Yes, once Stripe's form for that country is done. Follow the steps below |
 
-The alternative for an individual in India is Dodo Payments. It sells to the customer in its own name, handles sales tax and VAT, and
-accepts people without a registered business: https://docs.dodopayments.com/miscellaneous/faq
-It takes 4% + 40 cents, plus 0.5% for subscriptions and 1.5% for cards from outside the US, and $5 on a payout under $1,000
-(https://dodopayments.com/pricing). That is about $0.63 to $0.70 of a $5 month and $2.61 to $3.34 of a $49 year, so offer the year first.
-KC's server speaks only to Stripe today: Dodo needs its own connection written and tested before it can be switched on.
+**Pick the country once.** Stripe does not change the country of an account after it is activated
+(https://support.stripe.com/questions/stripe-account-country-can-t-be-changed-after-activation), and PayPal does not either
+(https://www.paypal.com/kh/cshelp/article/can-i-change-the-address-on-my-paypal-account-to-another-country-help210). Moving country means a
+new account. KC keeps an older PayPal account for customers who already pay there every month. With Stripe it keeps one account at a time:
+while customers pay every month through the first one, KC refuses a key of another account, so nobody's payments get lost.
+
+The alternative for an individual is Dodo Payments. It sells to the customer in its own name, handles sales tax and VAT, and accepts people
+without a registered business (https://docs.dodopayments.com/miscellaneous/faq). An individual account can become a business account later.
+
+- **Country:** it goes by the country that issued your ID, not by where you live or where a company is registered. India, Hungary and the
+  United Arab Emirates are on its list: https://docs.dodopayments.com/miscellaneous/accepted-countries-and-territories
+- **What it sells:** AI chat apps are looked at one by one before they are let in, and adult content is not allowed. Ask before you build:
+  https://docs.dodopayments.com/miscellaneous/merchant-acceptance
+- **Payout:** once $100 has come together (you can lower it to $50). Its price list says payouts are free; your bank may charge for the
+  transfer: https://docs.dodopayments.com/features/payouts/payout-structure
+- **Tax:** being accepted there says nothing about the tax or registration rules where you live. Ask an accountant there.
+
+It takes 4% + 40 cents, plus 0.5% for subscriptions and 1.5% for cards from outside the US (https://dodopayments.com/pricing). That is about $0.63 to $0.70 of a $5 month and $2.61 to $3.34 of a $49 year, so offer the year first.
+KC's server speaks to PayPal and Stripe today: Dodo needs its own connection written and tested before it can be switched on.
 
 ## Switch on card payments with Stripe
 

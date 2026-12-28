@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "2f68106a4342";
+const KC_VERSION = "ffb7d95d14e5";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -1788,6 +1788,10 @@ async function stripeConnect(env, me, said) {
   const key = String(said || "").trim();
   if (/^pk_/.test(key)) throw new Error("That is the publishable key. KC needs the secret one: it starts with sk_ or rk_.");
   if (!/^(sk|rk)_(live|test)_[A-Za-z0-9]{10,240}$/.test(key)) throw new Error("That isn't a Stripe key. It starts with sk_live_ or rk_live_.");
+  /* 0. people who pay every month belong to one Stripe account. A key of another one would cut KC off from their next payments, cancellations and refunds. */
+  const was = await payConf(env, true); await stripeTables(env); const [mine, test] = ownMails(env);
+  const pays = was && was.live ? (await env.DB.prepare("SELECT customer FROM stripe_subs WHERE status IN ('active','trialing','past_due') AND customer IS NOT NULL AND email<>? AND email NOT LIKE ? ESCAPE '!'").bind(mine, test).all()).results : [];
+  if (pays.length) await stripeAsk(key, "customers/" + pays[0].customer).catch(e => { throw /no such customer/i.test(e.message) ? new Error(pays.length + " customer(s) pay every month through the Stripe account you have now, and this key belongs to another account. KC would no longer see their payments, so nothing was changed.") : e; });
   const address = me + "/stripe-webhook";
   /* 1. does it work, and may it sell? A payment page is opened and closed again. */
   const page = await stripeAsk(key, "checkout/sessions", { mode: "subscription", success_url: "https://kc-app.pages.dev/", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": "500", "line_items[0][price_data][recurring][interval]": "month", "line_items[0][price_data][product_data][name]": "KC Pro Monthly", "line_items[0][quantity]": "1" });

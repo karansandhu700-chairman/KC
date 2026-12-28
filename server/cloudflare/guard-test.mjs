@@ -85,6 +85,14 @@ stripeCalls.length = 0; const buy = await act({ action: "checkout", session: oth
 db.prepare("INSERT INTO stripe_subs(email,customer,status,updated_at) VALUES('cust@example.com','cus_1','active',1)").run(); stripeCalls.length = 0; await act({ action: "billingPortal", session: other.session, origin: HOME }); ok("their own page uses KC's settings", stripeCalls[0][2].configuration === "bpc_1", stripeCalls);
 const drop = async () => act({ action: "payDrop", way: "card", session: owner.session, proof: await prove(owner) });
 ok("not disconnected while a customer pays every month through it", /pay every month/.test((await drop()).error));
+/* a key of another Stripe account: that account doesn't know the people who pay now, so KC would never hear of their next payment */
+const NEXT = "sk_live_" + "c3D4".repeat(12), locked = () => db.prepare("SELECT v FROM kc_state WHERE k='pay-stripe'").get().v, before = locked();
+stripeSays = (p, o) => atob(o.headers.Authorization.slice(6)) === NEXT + ":" && p === "customers/cus_1" && Response.json({ error: { message: "No such customer: 'cus_1'" } }, { status: 404 }); stripeCalls.length = 0;
+const moved = await set({ key: NEXT }); ok("another account's key is refused while people pay through this one", !moved.ok && /1 customer\(s\) pay every month/.test(moved.error), moved);
+ok("and nothing changed, here or at Stripe", locked() === before && !stripeCalls.some((x) => x[0] !== "GET"), stripeCalls);
+stripeSays = null; ok("a new key of the same account is fine", (await set({ key: NEXT })).ok === true && locked() !== before);
 db.prepare("UPDATE stripe_subs SET status='canceled'").run();
+stripeSays = (p) => p.startsWith("customers/") && Response.json({ error: { message: "No such customer: 'cus_1'" } }, { status: 404 });
+ok("and so is another account once nobody pays there any more", (await set({ key: KEY })).ok === true); stripeSays = null;
 await drop(); ok("disconnected again", (await act({ action: "payConfig" })).card === false && !db.prepare("SELECT 1 FROM kc_state WHERE k='pay-stripe'").get());
 console.log(`${good} checks passed${bad ? ", " + bad + " failed" : ""}`); process.exit(bad ? 1 : 0);
