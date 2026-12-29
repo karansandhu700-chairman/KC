@@ -1950,6 +1950,27 @@ window.kcLang=window.kcLang||{};kcLang.es={
 "Choose at least one.":"Elige al menos una cosa.",
 "Saved. The first one is coming now.":"Guardado. El primero llega ahora.",
 "Done in {1}":"Hecho en {1}",
-"All done.":"Todo hecho."
+"All done.":"Todo hecho.",
+"Next up":"A continuación",
+"Keep in Next up":"Guardar en A continuación",
+"In Next up":"Está en A continuación",
+"Done":"Hecho",
+"Tomorrow":"Mañana",
+"The day has passed":"El día ya pasó",
+"{1} cards to review":"{1} tarjetas para repasar",
+"Help me remember these":"Ayúdame a recordarlas",
+"Review my mistakes later":"Repasar mis errores más tarde",
+"KC brings each card back just before you may forget it.":"KC te muestra cada tarjeta justo antes de que puedas olvidarla.",
+"Write my follow-up message":"Escribir mi mensaje de seguimiento",
+"Write a short, polite follow-up message about my application. Company: {1}. Role: {2}. I applied on: {3}.":"Escribe un mensaje breve y amable para preguntar por mi solicitud. Empresa: {1}. Puesto: {2}. Me postulé el: {3}.",
+"Remind me in a week":"Recordármelo en una semana",
+"Worked out by the computer":"Calculado por el ordenador",
+"Checked by the computer: {1} is {2}.":"Comprobado por el ordenador: {1} es {2}.",
+"Pages read":"Páginas leídas",
+"Working it out…":"Calculando…",
+"Reading the page…":"Leyendo la página…",
+"Checking the sums…":"Comprobando los cálculos…",
+"Searching the web…":"Buscando en la web…",
+"Deep thinking: Auto. KC takes more time for hard questions.":"Pensamiento profundo: automático. KC dedica más tiempo a las preguntas difíciles."
 };
 if(window.kcI18n)kcI18n.ready("es");

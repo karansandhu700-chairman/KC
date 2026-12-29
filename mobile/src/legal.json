@@ -1,5 +1,5 @@
 {
-  "updated": "26 December 2026",
+  "updated": "29 December 2026",
   "operator": "Karandeep Singh Sandhu",
   "contact": "karansandhu700@gmail.com",
   "privacy": {
@@ -12,7 +12,7 @@
       ],
       [
         "Your chats",
-        "Chats are stored on your phone or computer. They are uploaded to KC's server only if you use Sync, so the same account can see them on another device. If you never sync, KC's server has no copy of your chat history. A chat file you import from ChatGPT or Claude is read on your device and is not uploaded."
+        "Chats are stored on your phone or computer. They are uploaded to KC's server only if you use Sync, so the same account can see them on another device. What you keep in Next up (dates, cards to review, job follow-ups) is stored and synced in the same way. If you never sync, KC's server has no copy of your chat history. A chat file you import from ChatGPT or Claude is read on your device and is not uploaded."
       ],
       [
         "How answers are made",
@@ -28,7 +28,7 @@
       ],
       [
         "Web search",
-        "When KC searches the web for you, the search words go to free sources: GDELT (news) and Wikipedia, and for studies Crossref. For weather, MET Norway gets the place of the town you asked about, never where you are. For exchange rates and gold, Frankfurter gets only the names of the currencies. KC does this when you tap Search, and by itself when a question needs facts of today. If you added your own Groq key, Groq does the search and gets the chat, as with any other AI provider. With \"Only KC's own AI\" switched on, KC searches only when you tap Search; in the Private profile and local-only mode it never does."
+        "When KC searches the web for you, the search words go to free sources: GDELT (news) and Wikipedia, and for studies Crossref. For weather, MET Norway gets the place of the town you asked about, never where you are. For exchange rates and gold, Frankfurter gets only the names of the currencies. KC does this when you tap Search, and by itself when a question needs facts of today. When you write a web address in a chat, KC's server opens that page for you and gives its text to the AI; in the Private profile and local-only mode it doesn't. If you added your own Groq key, Groq does the search and gets the chat, as with any other AI provider. With \"Only KC's own AI\" switched on, KC searches only when you tap Search; in the Private profile and local-only mode it never does."
       ],
       [
         "KC agent",

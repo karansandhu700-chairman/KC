@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "Choose at least one.":"کم از کم ایک چنیں۔",
 "Saved. The first one is coming now.":"محفوظ ہو گیا۔ پہلا ابھی آ رہا ہے۔",
 "Done in {1}":"{1} میں تیار",
-"All done.":"سب ہو گیا۔"
+"All done.":"سب ہو گیا۔",
+"Next up":"آگے کیا",
+"Keep in Next up":"آگے کیا میں رکھیں",
+"In Next up":"آگے کیا میں ہے",
+"Done":"ہو گیا",
+"Tomorrow":"کل",
+"The day has passed":"دن گزر چکا ہے",
+"{1} cards to review":"دہرانے کے لیے {1} کارڈ",
+"Help me remember these":"انہیں یاد رکھنے میں میری مدد کریں",
+"Review my mistakes later":"میری غلطیاں بعد میں دہرائیں",
+"KC brings each card back just before you may forget it.":"KC ہر کارڈ آپ کے بھولنے سے ٹھیک پہلے واپس لاتا ہے۔",
+"Write my follow-up message":"میرا فالو اپ پیغام لکھیں",
+"Write a short, polite follow-up message about my application. Company: {1}. Role: {2}. I applied on: {3}.":"میری درخواست کے بارے میں پوچھنے کے لیے ایک مختصر، شائستہ پیغام لکھیں۔ کمپنی: {1}۔ عہدہ: {2}۔ درخواست کی تاریخ: {3}۔",
+"Remind me in a week":"ایک ہفتے میں یاد دلائیں",
+"Worked out by the computer":"کمپیوٹر نے حساب کیا",
+"Checked by the computer: {1} is {2}.":"کمپیوٹر نے جانچا: {1} کا جواب {2} ہے۔",
+"Pages read":"پڑھے گئے صفحات",
+"Working it out…":"حساب ہو رہا ہے…",
+"Reading the page…":"صفحہ پڑھا جا رہا ہے…",
+"Checking the sums…":"حساب جانچا جا رہا ہے…",
+"Searching the web…":"ویب پر تلاش جاری ہے…",
+"Deep thinking: Auto. KC takes more time for hard questions.":"گہری سوچ: خودکار۔ مشکل سوالوں پر KC زیادہ وقت لیتا ہے۔"
 };
 if(window.kcI18n)kcI18n.ready("ur");

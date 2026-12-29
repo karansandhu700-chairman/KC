@@ -562,7 +562,7 @@ textarea.rs-f{min-height:70px;resize:vertical}
     <input class="rs-f" id="rjLink" placeholder="${esc(tr("Link to the job (optional)"))}"><div class="rs-row"><button class="btn" data-act="addjob">+ ${tr("Add")}</button></div></div>
   <p class="rs-note">${STATUSES.map((s) => `${tr(s)}: ${c(s)}`).join(" \xB7 ")}</p>
   ${D.jobs.map((j, i) => `<div class="rs-card rs-job"><div><b>${esc(j.co)}</b><div class="rs-note" style="margin:2px 0">${esc(j.role)} \xB7 ${esc(j.d)}${j.link ? ` \xB7 <a href="${esc(j.link)}" target="_blank" rel="noopener">${tr("link")}</a>` : ""}</div></div>
-    <div style="display:flex;gap:4px;align-items:center"><select class="rs-f" style="width:auto;margin:0" data-jobs="${i}">${STATUSES.map((s) => `<option${j.s === s ? " selected" : ""} value="${s}">${tr(s)}</option>`).join("")}</select><button class="rs-x" data-deljob="${i}" aria-label="Delete">\xD7</button></div></div>`).join("")}`;
+    ${j.s === "Applied" && window.kcNext ? `<button class="btn ghost" data-act="followup" data-i="${i}"${kcNext.hasJob(j.co, j.role) ? " disabled" : ""}>${tr(kcNext.hasJob(j.co, j.role) ? "In Next up" : "Remind me in a week")}</button>` : ""}<div style="display:flex;gap:4px;align-items:center"><select class="rs-f" style="width:auto;margin:0" data-jobs="${i}">${STATUSES.map((s) => `<option${j.s === s ? " selected" : ""} value="${s}">${tr(s)}</option>`).join("")}</select><button class="rs-x" data-deljob="${i}" aria-label="Delete">\xD7</button></div></div>`).join("")}`;
   }
   function render() {
     bd.innerHTML = `<div class="rs-tabs">${[["edit", "Edit"], ["preview", "Design"], ["match", "Job match"], ["jobs", "Tracker"]].map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${tr(l)}</button>`).join("")}</div>` + (tab === "edit" ? viewEdit() : tab === "preview" ? viewPreview() : tab === "match" ? viewMatch() : viewJobs());
@@ -645,7 +645,11 @@ textarea.rs-f{min-height:70px;resize:vertical}
       render();
     } else if (act === "pdf") downloadPdf();
     else if (act === "docx") downloadDocx();
-    else if (act === "match") {
+    else if (act === "followup") {
+      const j = D.jobs[+b.dataset.i];
+      if (j) kcNext.addJob(j.co, j.role);
+      render();
+    } else if (act === "match") {
       D.jd = q("#rsJd").value;
       save();
       render();

@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Choose at least one.":"En az birini seç.",
 "Saved. The first one is coming now.":"Kaydedildi. İlki şimdi geliyor.",
 "Done in {1}":"{1} içinde tamam",
-"All done.":"Hepsi tamam."
+"All done.":"Hepsi tamam.",
+"Next up":"Sıradaki",
+"Keep in Next up":"Sıradakilere ekle",
+"In Next up":"Sıradakilerde",
+"Done":"Bitti",
+"Tomorrow":"Yarın",
+"The day has passed":"Gün geçti",
+"{1} cards to review":"Tekrar edilecek {1} kart",
+"Help me remember these":"Bunları hatırlamama yardım et",
+"Review my mistakes later":"Hatalarımı sonra tekrar et",
+"KC brings each card back just before you may forget it.":"KC her kartı, unutabileceğin zamandan hemen önce geri getirir.",
+"Write my follow-up message":"Takip mesajımı yaz",
+"Write a short, polite follow-up message about my application. Company: {1}. Role: {2}. I applied on: {3}.":"Başvurumu sormak için kısa ve kibar bir mesaj yaz. Şirket: {1}. Pozisyon: {2}. Başvuru tarihi: {3}.",
+"Remind me in a week":"Bir hafta sonra hatırlat",
+"Worked out by the computer":"Bilgisayar hesapladı",
+"Checked by the computer: {1} is {2}.":"Bilgisayar kontrol etti: {1}, sonuç {2}.",
+"Pages read":"Okunan sayfalar",
+"Working it out…":"Hesaplanıyor…",
+"Reading the page…":"Sayfa okunuyor…",
+"Checking the sums…":"Hesaplar kontrol ediliyor…",
+"Searching the web…":"Web'de aranıyor…",
+"Deep thinking: Auto. KC takes more time for hard questions.":"Derin düşünme: Otomatik. KC zor sorulara daha fazla zaman ayırır."
 };
 if(window.kcI18n)kcI18n.ready("tr");

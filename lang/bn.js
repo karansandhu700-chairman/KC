@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "Choose at least one.":"অন্তত একটি বেছে নিন।",
 "Saved. The first one is coming now.":"সংরক্ষিত হয়েছে। প্রথমটি এখনই আসছে।",
 "Done in {1}":"{1}-এ তৈরি",
-"All done.":"সব হয়ে গেছে।"
+"All done.":"সব হয়ে গেছে।",
+"Next up":"এরপর কী",
+"Keep in Next up":"এরপর কী-তে রাখুন",
+"In Next up":"এরপর কী-তে আছে",
+"Done":"হয়ে গেছে",
+"Tomorrow":"আগামীকাল",
+"The day has passed":"দিনটি পেরিয়ে গেছে",
+"{1} cards to review":"ঝালিয়ে নেওয়ার {1}টি কার্ড",
+"Help me remember these":"এগুলো মনে রাখতে সাহায্য করুন",
+"Review my mistakes later":"আমার ভুলগুলো পরে ঝালিয়ে নিন",
+"KC brings each card back just before you may forget it.":"ভুলে যাওয়ার ঠিক আগে KC প্রতিটি কার্ড ফিরিয়ে আনে।",
+"Write my follow-up message":"আমার ফলো-আপ বার্তা লিখুন",
+"Write a short, polite follow-up message about my application. Company: {1}. Role: {2}. I applied on: {3}.":"আমার আবেদনের খোঁজ নিতে একটি ছোট, ভদ্র বার্তা লিখুন। প্রতিষ্ঠান: {1}। পদ: {2}। আবেদনের তারিখ: {3}।",
+"Remind me in a week":"এক সপ্তাহ পরে মনে করান",
+"Worked out by the computer":"কম্পিউটার হিসাব করেছে",
+"Checked by the computer: {1} is {2}.":"কম্পিউটার যাচাই করেছে: {1}-এর ফল {2}।",
+"Pages read":"পড়া পৃষ্ঠা",
+"Working it out…":"হিসাব করা হচ্ছে…",
+"Reading the page…":"পৃষ্ঠা পড়া হচ্ছে…",
+"Checking the sums…":"হিসাব যাচাই হচ্ছে…",
+"Searching the web…":"ওয়েবে খোঁজা হচ্ছে…",
+"Deep thinking: Auto. KC takes more time for hard questions.":"গভীর চিন্তা: অটো। কঠিন প্রশ্নে KC বেশি সময় নেয়।"
 };
 if(window.kcI18n)kcI18n.ready("bn");

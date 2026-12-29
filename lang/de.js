@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "Choose at least one.":"Wähle mindestens eins aus.",
 "Saved. The first one is coming now.":"Gespeichert. Das erste kommt jetzt.",
 "Done in {1}":"Fertig in {1}",
-"All done.":"Alles erledigt."
+"All done.":"Alles erledigt.",
+"Next up":"Als Nächstes",
+"Keep in Next up":"In „Als Nächstes“ merken",
+"In Next up":"Steht in „Als Nächstes“",
+"Done":"Erledigt",
+"Tomorrow":"Morgen",
+"The day has passed":"Der Tag ist vorbei",
+"{1} cards to review":"{1} Karten zum Wiederholen",
+"Help me remember these":"Hilf mir, das zu behalten",
+"Review my mistakes later":"Meine Fehler später wiederholen",
+"KC brings each card back just before you may forget it.":"KC bringt jede Karte zurück, kurz bevor du sie vergessen könntest.",
+"Write my follow-up message":"Meine Nachfrage schreiben",
+"Write a short, polite follow-up message about my application. Company: {1}. Role: {2}. I applied on: {3}.":"Schreib eine kurze, höfliche Nachfrage zu meiner Bewerbung. Firma: {1}. Stelle: {2}. Beworben am: {3}.",
+"Remind me in a week":"In einer Woche erinnern",
+"Worked out by the computer":"Vom Computer ausgerechnet",
+"Checked by the computer: {1} is {2}.":"Vom Computer geprüft: {1} ist {2}.",
+"Pages read":"Gelesene Seiten",
+"Working it out…":"Wird ausgerechnet…",
+"Reading the page…":"Seite wird gelesen…",
+"Checking the sums…":"Rechnungen werden geprüft…",
+"Searching the web…":"Suche im Web…",
+"Deep thinking: Auto. KC takes more time for hard questions.":"Tiefes Nachdenken: Auto. KC nimmt sich für schwere Fragen mehr Zeit."
 };
 if(window.kcI18n)kcI18n.ready("de");

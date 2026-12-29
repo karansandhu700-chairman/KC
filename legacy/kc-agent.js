@@ -22,26 +22,7 @@
   };
   const ICO = { ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', no: '<path d="M12 6v7M12 17.500v.1"/>', dot: '<circle cx="12" cy="12" r="3"/>', x: '<path d="M7 7l10 10M17 7L7 17"/>', bin: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>' };
   const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-  function calc(code) {
-    return new Promise((done) => {
-      const f = document.createElement("iframe"), id = Math.random().toString(36).slice(2);
-      f.sandbox = "allow-scripts";
-      f.style.display = "none";
-      const end2 = (r) => {
-        removeEventListener("message", hear);
-        clearTimeout(late);
-        f.remove();
-        done(r);
-      }, hear = (e) => {
-        if (e.source === f.contentWindow && e.data && e.data.id === id) end2(e.data);
-      };
-      const late = setTimeout(() => end2({ err: "it took longer than 4 seconds" }), 4500);
-      addEventListener("message", hear);
-      const inner = "const L=[],w=a=>a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ');console.log=(...a)=>L.push(w(a));let r;try{r=(0,eval)(" + JSON.stringify(String(code)) + ");postMessage({out:L.join('\\n'),ret:r===undefined?'':String(r)})}catch(e){postMessage({out:L.join('\\n'),err:String(e)})}";
-      f.srcdoc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'unsafe-eval' blob:;worker-src blob:"><script>const say=o=>parent.postMessage(Object.assign({id:` + JSON.stringify(id) + "},o),'*');try{const w=new Worker(URL.createObjectURL(new Blob([" + JSON.stringify(inner).replace(/</g, "\\u003c") + "],{type:'text/javascript'})));w.onmessage=e=>say(e.data);w.onerror=e=>say({err:e.message||'error'});setTimeout(()=>{w.terminate();say({err:'too slow'})},4000)}catch(e){say({err:String(e)})}<\/script>";
-      document.body.appendChild(f);
-    });
-  }
+  const calc = (code) => window.kcEngine.calc(code);
   async function search(q, signal) {
     if (closed()) return [];
     let has = false;
@@ -61,8 +42,7 @@
   const ownerPass = () => window.kcAccount && kcAccount.pass ? kcAccount.pass() : void 0;
   async function read(url, signal) {
     if (closed() || !server()) return null;
-    const r = await fetch(server() + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, session: ownerPass() }), signal }), j = await r.json().catch(() => null);
-    return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
+    return window.kcEngine.read(url, signal, ownerPass());
   }
   const facts = () => (S.memory || []).slice(-15).map((x) => String(x).slice(0, 160));
   function hands(job, signal, changed) {

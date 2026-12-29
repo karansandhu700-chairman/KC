@@ -32,6 +32,8 @@ jobs:
         run: node .github/search-check.cjs
       - name: KC Brain (learning and daily self-upgrade) tests
         run: node .github/kc-brain-test.cjs
+      - name: KC engine (sums, web pages, long files, the check) and the everyday skills
+        run: node .github/engine-test.cjs && node .github/kc-skills-test.cjs && node scripts/model-test.mjs --check
       - name: Every name the app uses is defined
         run: node .github/undef-check.cjs
       - name: Exercise app in desktop and mobile viewports
@@ -106,6 +108,8 @@ jobs:
         run: node .github/mark-check.cjs
       - name: Only KC's own AI, nobody else gets the words
         run: node .github/own-only-check.cjs
+      - name: The KC engine on the screen, and Next up
+        run: node .github/next-check.cjs
       - name: KC 1, the model family
         run: node .github/kc-models-check.cjs
       - name: Every language, and the list to choose one

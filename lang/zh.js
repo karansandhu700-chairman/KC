@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "Choose at least one.":"请至少选择一项。",
 "Saved. The first one is coming now.":"已保存。第一份马上就来。",
 "Done in {1}":"用时 {1} 完成",
-"All done.":"全部完成。"
+"All done.":"全部完成。",
+"Next up":"接下来",
+"Keep in Next up":"放进“接下来”",
+"In Next up":"已在“接下来”",
+"Done":"完成",
+"Tomorrow":"明天",
+"The day has passed":"日期已过",
+"{1} cards to review":"待复习卡片：{1} 张",
+"Help me remember these":"帮我记住这些",
+"Review my mistakes later":"稍后复习我的错题",
+"KC brings each card back just before you may forget it.":"KC 会在你快要忘记之前再次拿出每张卡片。",
+"Write my follow-up message":"写我的跟进消息",
+"Write a short, polite follow-up message about my application. Company: {1}. Role: {2}. I applied on: {3}.":"请写一条简短、礼貌的消息，询问我的求职申请进展。公司：{1}。职位：{2}。申请日期：{3}。",
+"Remind me in a week":"一周后提醒我",
+"Worked out by the computer":"由计算机算出",
+"Checked by the computer: {1} is {2}.":"计算机已核对：{1} 等于 {2}。",
+"Pages read":"读过的网页",
+"Working it out…":"正在计算…",
+"Reading the page…":"正在读取网页…",
+"Checking the sums…":"正在核对计算…",
+"Searching the web…":"正在搜索网页…",
+"Deep thinking: Auto. KC takes more time for hard questions.":"深度思考：自动。遇到难题时 KC 会多花时间。"
 };
 if(window.kcI18n)kcI18n.ready("zh");

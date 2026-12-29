@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "Choose at least one.":"請至少選擇一項。",
 "Saved. The first one is coming now.":"已儲存。第一份馬上就來。",
 "Done in {1}":"用時 {1} 完成",
-"All done.":"全部完成。"
+"All done.":"全部完成。",
+"Next up":"接下來",
+"Keep in Next up":"放進「接下來」",
+"In Next up":"已在「接下來」",
+"Done":"完成",
+"Tomorrow":"明天",
+"The day has passed":"日期已過",
+"{1} cards to review":"待複習卡片：{1} 張",
+"Help me remember these":"幫我記住這些",
+"Review my mistakes later":"稍後複習我的錯題",
+"KC brings each card back just before you may forget it.":"KC 會在你快要忘記之前再次拿出每張卡片。",
+"Write my follow-up message":"寫我的跟進訊息",
+"Write a short, polite follow-up message about my application. Company: {1}. Role: {2}. I applied on: {3}.":"請寫一則簡短、有禮貌的訊息，詢問我的應徵進度。公司：{1}。職位：{2}。應徵日期：{3}。",
+"Remind me in a week":"一週後提醒我",
+"Worked out by the computer":"由電腦算出",
+"Checked by the computer: {1} is {2}.":"電腦已核對：{1} 等於 {2}。",
+"Pages read":"讀過的網頁",
+"Working it out…":"正在計算…",
+"Reading the page…":"正在讀取網頁…",
+"Checking the sums…":"正在核對計算…",
+"Searching the web…":"正在搜尋網頁…",
+"Deep thinking: Auto. KC takes more time for hard questions.":"深度思考：自動。遇到難題時 KC 會多花時間。"
 };
 if(window.kcI18n)kcI18n.ready("zht");

@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "87cd0c2dd6c0";
+const KC_VERSION = "6e3f38d413c7";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -2269,12 +2269,17 @@ async function paced(rd, onText) {
 /* How a family of models is asked: gpt-oss always thinks first, so it is told to think little; Gemma, GLM and Qwen answer at once
    when their thinking is switched off. A newer model of the same family is asked in the same way. */
 const kcThinks = model => /\/gpt-oss/.test(model);
-const kcManner = model => kcThinks(model) ? { reasoning: { effort: /-120b/.test(model) ? "medium" : "low" } } : /\/(gemma-([4-9]|\d\d)|glm-|qwen-?([3-9]|\d\d))/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {};
+/* A hard question (the app marks it: body.think) lets the everyday model think first as well. Its thoughts stay on the server, like those of gpt-oss.
+   Off switch: KC_THINK = "off". When half of the day's free units are gone, nobody gets the longer way. */
+const KC_THINK_ROOM = 2500, canThink = model => /\/(gemma-([4-9]|\d\d))/.test(model);
+const wantsThink = (q, env, tight) => q.body?.think === true && !tight && env.KC_THINK !== "off" && !kcCode(q);
+const kcManner = (model, think) => think && canThink(model) ? { chat_template_kwargs: { enable_thinking: true } } : kcThinks(model) ? { reasoning: { effort: /-120b/.test(model) ? "medium" : "low" } } : /\/(gemma-([4-9]|\d\d)|glm-|qwen-?([3-9]|\d\d))/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {};
 /* Start one model. settled comes true once its pace is known (out) or it failed (err); text says whether words have come. */
-function launch(env, model, msgs, max_tokens, patient = kcThinks(model)) {
-  const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens, ...kcManner(model) })).getReader())();
+function launch(env, model, msgs, max_tokens, think = false, calm = false) {
+  const thinks = kcThinks(model) || (think && canThink(model)), patient = thinks || calm;
+  const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens: think && canThink(model) ? max_tokens + KC_THINK_ROOM : max_tokens, ...kcManner(model, think) })).getReader())();
   src.catch(() => {});
-  const run = { model, text: false, out: null, err: null, cancel: () => { src.then(r => r.cancel()).catch(() => {}); } };
+  const run = { model, thinks, text: false, out: null, err: null, cancel: () => { src.then(r => r.cancel()).catch(() => {}); } };
   /* patient: a model that thinks before it writes is not called slow */
   run.settled = patient ? src.then(rd => { run.text = true; run.out = { slow: false, res: new ReadableStream({ async pull(c) { const r = await rd.read(); r.done ? c.close() : c.enqueue(r.value); }, cancel(why) { return rd.cancel(why); } }) }; }, e => { run.err = e || true; }) : paced({ read: async () => (await src).read(), cancel: async why => (await src).cancel(why) }, () => { run.text = true; }).then(o => { run.out = o; }, e => { run.err = e || true; });
   return run;
@@ -2293,10 +2298,10 @@ const KC_LATE = "KC's free AI of today is not back yet, for everyone. KC tries a
 const spentOut = async (env, cors) => { const late = await renewsLate(env); return new Response(JSON.stringify({ ok: false, limit: true, shared: true, error: late ? KC_LATE : KC_SPENT }), { status: 429, headers: { ...cors, "Content-Type": "application/json", "Retry-After": String(late ? 1800 : untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } }); };
 const KC_HEDGE_MS = 2000, KC_CODE_HEDGE_MS = 8000 /* a working app is worth a few seconds */, KC_STALL_MS = 12000;
 const kcSlow = {};   /* model -> do not start with it until then */
-async function runKC(env, msgs, max_tokens, code, top) {
+async function runKC(env, msgs, max_tokens, code, top, think) {
   const M = await kcTeam(env), forCode = code && !kcHasImages(msgs), forMax = top && !kcHasImages(msgs), pair = forMax ? [M.max, forCode ? M.code : M.main] : forCode ? [M.code, M.codeSpare] : [M.main, M.backup];
   const good = r => r.out && !r.out.slow, [one, two] = Date.now() < (kcSlow[pair[0]] || 0) ? pair.reverse() : pair;
-  const runs = [launch(env, one, msgs, max_tokens)];
+  const runs = [launch(env, one, msgs, max_tokens, think)];
   await Promise.race([runs[0].settled, wait(forCode || forMax ? KC_CODE_HEDGE_MS : KC_HEDGE_MS)]);
   if (runs[0].err && spentToday(runs[0].err)) throw runs[0].err;
   if (runs[0].text) await runs[0].settled;
@@ -2320,10 +2325,10 @@ const KC_BEAT = "data: {\"choices\":[{\"index\":0,\"delta\":{}}]}\n\n";
 function steady(env, msgs, max_tokens, run, M, asked) {
   let rd = run.out.res.getReader(), dec = new TextDecoder(), buf = "", text = "", thought = "", whole = false, rescued = false;
   let told = false; const paid = () => { if (told) return null; told = true; return potAdd(env, asked + unitsFor(run.model, 0, tokensIn(text) + tokensIn(thought))); };
-  const thinks = () => kcThinks(run.model) && !rescued && !text.trim(); /* nothing written yet, only thoughts */
+  const thinks = () => run.thinks && !rescued && !text.trim(); /* nothing written yet, only thoughts */
   const see = chunk => { buf += dec.decode(chunk, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
     for (const l of ls) { const d = l.replace(/^data:/, "").trim(); if (d === "[DONE]") whole = true; if (d[0] !== "{") continue;
-      try { const j = JSON.parse(d), c = j.choices?.[0]; text += c?.delta?.content || (typeof j.response === "string" ? j.response : "") || ""; thought += c?.delta?.reasoning_content || ""; if (c?.finish_reason) whole = true; } catch (_) {} } };
+      try { const j = JSON.parse(d), c = j.choices?.[0]; text += c?.delta?.content || (typeof j.response === "string" ? j.response : "") || ""; thought += c?.delta?.reasoning_content || c?.delta?.reasoning || ""; if (c?.finish_reason) whole = true; } catch (_) {} } };
   return new ReadableStream({
     async pull(c) {
       for (;;) {
@@ -2412,7 +2417,7 @@ function modelCard(m) {
 /* a tiny job of each kind, with an answer that can be checked without another AI */
 async function exam(env, model, job) {
   const code = job === "code" || job === "codeSpare", t0 = Date.now();
-  const ask = async (sys, user, max) => { const run = launch(env, model, [{ role: "system", content: sys }, { role: "user", content: user }], max, true); let text = "", first = 0, whole = false, buf = "";
+  const ask = async (sys, user, max) => { const run = launch(env, model, [{ role: "system", content: sys }, { role: "user", content: user }], max, false, true); let text = "", first = 0, whole = false, buf = "";
     await Promise.race([run.settled, wait(20000)]); if (!run.out) { run.cancel(); throw run.err instanceof Error ? run.err : new Error("no answer"); }
     const rd = run.out.res.getReader(), dec = new TextDecoder(), late = Date.now() + 45000;
     for (;;) { const r = await Promise.race([rd.read(), wait(Math.max(0, late - Date.now()))]); if (!r) { run.cancel(); throw new Error("too slow"); } if (r.done) break;
@@ -2994,7 +2999,7 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   const n = await kcCount(env, ipKey, day);
   if (n.used > n.share || n.heavy) { await kcUncount(env, ipKey, day, ctx); return n.used <= n.share ? limitOut(corsHeaders, KC_HEAVY) : n.tight ? limitOut(corsHeaders, KC_SHARED, { shared: true }) : limitOut(corsHeaders, "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds."); }
   let res;
-    try { res = await runKC(asWho(env, ipKey), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 800, code ? 8000 : 3000), code); }
+    try { res = await runKC(asWho(env, ipKey), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 800, code ? 8000 : 3000), code, false, wantsThink(q, env, n.tight)); }
   catch (e) { await kcUncount(env, ipKey, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }
@@ -3006,7 +3011,7 @@ async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
   const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_USER);
   if (!msgs.length) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "Nothing to answer." }, 400); }
   let res;
-  try { res = await runKC(asWho(env, email), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 1200, code ? 8000 : 4000), code); }
+  try { res = await runKC(asWho(env, email), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 1200, code ? 8000 : 4000), code, false, wantsThink(q, env, used.tight)); }
   catch (e) { await kcUncount(env, email, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
 }

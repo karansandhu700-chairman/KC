@@ -321,13 +321,14 @@
     const head = `<h4><span>${E(st.title || T("Quiz"))}</span><small data-noi18n dir="ltr">${Math.min(st.i + 1, st.qs.length)} / ${st.qs.length}</small></h4><div class="kcc-bar"><i style="width:${Math.round(100 * st.got.length / st.qs.length)}%"></i></div>`;
     if (st.i >= st.qs.length) {
       const ok = st.got.filter(Boolean).length, miss = st.qs.filter((q2, i) => !st.got[i]);
-      box.innerHTML = head + `<p class="kcc-score"><b data-noi18n><bdi dir="ltr">${ok} / ${st.qs.length}</bdi></b>${E(T(ok === st.qs.length ? "All correct. Well done." : ok * 2 >= st.qs.length ? "Good. A few to look at again." : "Keep going. Look at these again."))}</p>${miss.length ? `<ul class="kcc-miss">${miss.map((q2) => `<li dir="auto">${E(q2.q)}<b>${E(q2.right)}</b></li>`).join("")}</ul>` : ""}<div class="kcc-row">${miss.length ? `<button type="button" class="btn" data-kcc="explain">${E(T("Explain what I got wrong"))}</button>` : ""}<button type="button" class="btn ghost" data-kcc="again">${E(T("Try again"))}</button><button type="button" class="btn ghost" data-kcc="more">${E(T("New questions"))}</button></div>`;
+      box.innerHTML = head + `<p class="kcc-score"><b data-noi18n><bdi dir="ltr">${ok} / ${st.qs.length}</bdi></b>${E(T(ok === st.qs.length ? "All correct. Well done." : ok * 2 >= st.qs.length ? "Good. A few to look at again." : "Keep going. Look at these again."))}</p>${miss.length ? `<ul class="kcc-miss">${miss.map((q2) => `<li dir="auto">${E(q2.q)}<b>${E(q2.right)}</b></li>`).join("")}</ul>` : ""}<div class="kcc-row">${miss.length ? `<button type="button" class="btn" data-kcc="explain">${E(T("Explain what I got wrong"))}</button>` : ""}${miss.length ? keepBtn("missed", window.kcNext && kcNext.hasCards(st.title, miss.map((q2) => ({ f: q2.q, b: q2.right }))), "Review my mistakes later") : ""}<button type="button" class="btn ghost" data-kcc="again">${E(T("Try again"))}</button><button type="button" class="btn ghost" data-kcc="more">${E(T("New questions"))}</button></div>`;
       return true;
     }
     const q = st.qs[st.i], done = st.pick != null;
     box.innerHTML = head + `<p class="kcc-q" dir="auto">${E(q.q)}</p><div class="kcc-as">${q.all.map((a, i) => `<button type="button" data-kcc="pick" data-n="${i}" dir="auto"${done ? " disabled" : ""} class="${done ? a === q.right ? "ok" : i === st.pick ? "no" : "" : ""}">${E(a)}${done && (a === q.right || i === st.pick) ? svg(a === q.right ? '<path d="m5 13 4 4L19 7"/>' : '<path d="M6 6l12 12M18 6 6 18"/>') : ""}</button>`).join("")}</div>${done ? `<p class="kcc-why" dir="auto" role="status"><b>${E(T(q.all[st.pick] === q.right ? "Correct." : "Not quite."))}</b> ${E(q.why)}</p><button type="button" class="btn" data-kcc="next">${E(T(st.i + 1 < st.qs.length ? "Next question" : "See my result"))}</button>` : ""}`;
     return true;
   }
+  const keepBtn = (k, on, t) => window.kcNext ? `<button type="button" class="btn ghost" data-kcc="${k}"${on ? " disabled" : ""}>${E(T(on ? "In Next up" : t))}</button>` : "";
   function drawCards(d, box, st) {
     if (!st.cs) {
       st.title = S(d.title, 90);
@@ -338,7 +339,7 @@
     if (!st.cs.length) return false;
     const n = st.cs.length, head = `<h4><span>${E(st.title || T("Flashcards"))}</span><small data-noi18n dir="ltr">${st.know} / ${n}</small></h4><div class="kcc-bar"><i style="width:${Math.round(100 * st.know / n)}%"></i></div>`;
     if (!st.todo.length) {
-      box.innerHTML = head + `<p class="kcc-score"><b data-noi18n><bdi dir="ltr">${n} / ${n}</bdi></b>${E(T("You know them all."))}</p><div class="kcc-row"><button type="button" class="btn" data-kcc="again">${E(T("Start again"))}</button><button type="button" class="btn ghost" data-kcc="test">${E(T("Quiz me on this"))}</button></div>`;
+      box.innerHTML = head + `<p class="kcc-score"><b data-noi18n><bdi dir="ltr">${n} / ${n}</bdi></b>${E(T("You know them all."))}</p><div class="kcc-row"><button type="button" class="btn" data-kcc="again">${E(T("Start again"))}</button>${keepBtn("review", window.kcNext && kcNext.hasCards(st.title, st.cs), "Help me remember these")}<button type="button" class="btn ghost" data-kcc="test">${E(T("Quiz me on this"))}</button></div>`;
       return true;
     }
     const c = st.cs[st.todo[0]];
@@ -452,7 +453,7 @@
     } catch (_) {
     }
     const left = Math.max(0, Math.round((day - (/* @__PURE__ */ new Date()).setHours(0, 0, 0, 0)) / 864e5));
-    box.innerHTML = `<h4>${svg('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')}<span dir="auto">${E(st.what)}</span></h4><p class="kcc-date"><b data-noi18n>${E(show)}</b><span>${E(left ? T("{1} days left", left) : T("Today"))}</span></p><div class="kcc-row"><button type="button" class="btn" data-kcc="cal">${E(T("Add to my calendar"))}</button><button type="button" class="btn ghost" data-kcc="reply">${E(T("Write my reply"))}</button></div>`;
+    box.innerHTML = `<h4>${svg('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')}<span dir="auto">${E(st.what)}</span></h4><p class="kcc-date"><b data-noi18n>${E(show)}</b><span>${E(left ? T("{1} days left", left) : T("Today"))}</span></p><div class="kcc-row"><button type="button" class="btn" data-kcc="cal">${E(T("Add to my calendar"))}</button>${keepBtn("next", window.kcNext && kcNext.hasDate(st.day, st.what), "Keep in Next up")}<button type="button" class="btn ghost" data-kcc="reply">${E(T("Write my reply"))}</button></div>`;
     return true;
   }
   const PLAY = '<path d="M8 5.5v13l10.5-6.500z" fill="currentColor"/>', HOLD = '<path d="M8 6v12M16 6v12"/>', RATES = [1, 1.2, 1.5, 0.8];
@@ -615,7 +616,7 @@
         st.pick = +b.dataset.n;
         st.got[st.i] = st.qs[st.i].all[st.pick] === st.qs[st.i].right;
         step = "next";
-      } else if (a === "next") {
+      } else if (a === "next" && k !== "deadline") {
         st.i++;
         st.pick = null;
         step = "pick";
@@ -625,12 +626,27 @@
       else if (a === "flip") {
         st.back = !st.back;
         step = "flip";
+      } else if (a === "missed") {
+        kcNext.addCards(st.title, st.qs.filter((q, i) => !st.got[i]).map((q) => ({ f: q.q, b: q.right })));
+        step = "again";
+      } else if (a === "review") {
+        kcNext.addCards(st.title, st.cs);
+        window.toast && toast(T("KC brings each card back just before you may forget it."));
+        step = "again";
+      } else if (a === "next" && k === "deadline") {
+        kcNext.addDate(st.day, st.what);
+        step = "cal";
       } else if (a === "know") {
+        const i = st.todo[0];
+        if (window.kcNext && !(st.miss || {})[i]) kcNext.learned(st.title, st.cs[i].f, true);
         st.todo.shift();
         st.know++;
         st.back = false;
         step = "flip";
       } else if (a === "dont") {
+        const i = st.todo[0];
+        (st.miss = st.miss || {})[i] = 1;
+        if (window.kcNext) kcNext.learned(st.title, st.cs[i].f, false);
         st.todo.push(st.todo.shift());
         st.back = false;
         step = "flip";

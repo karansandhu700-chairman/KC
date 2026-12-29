@@ -1,0 +1,90 @@
+/* Next up: at most three lines on the start screen with what this person chose to keep. Nothing enters without a tap.
+     date   a day to act by, from a letter or a paper (kc-cards.js: "Keep in Next up")
+     cards  flashcards or quiz mistakes, each brought back just before it may be forgotten: 1, 3, 7, 16, 35, 90 days
+     job    a follow-up for an application (resume.js)
+   No notices, no streaks, no counting of days missed. Uses no AI. Data: S.nextUp and S.decks, kept with the chats on this device. */
+(function () {
+  "use strict";
+  if (window.kcNext) return;
+  const T = (s, ...a) => window.kcI18n && kcI18n.t ? kcI18n.t(s, ...a) : s.replace(/\{(\d)\}/g, (m, i) => a[i - 1]);
+  const E = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const str = (v, n) => String(v == null ? "" : v).trim().slice(0, n || 120), DAY = 864e5, STEPS = [1, 3, 7, 16, 35, 90];
+  const st = () => (window.__keychat || {}).S || {}, keep = () => { try { save(); } catch (_) { /* the app is still starting */ } };
+  const start = t => new Date(t).setHours(0, 0, 0, 0), plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.setHours(0, 0, 0, 0); };
+  const id = () => Math.random().toString(36).slice(2, 10);
+  /* what a backup or an old version brings is somebody else's data until it has the right shape */
+  const items = () => { const s = st(); if (!Array.isArray(s.nextUp)) s.nextUp = []; return s.nextUp = s.nextUp.filter(x => x && typeof x === "object" && /^(date|job)$/.test(x.k) && x.w && Number.isFinite(x.due)); };
+  const decks = () => { const s = st(); if (!Array.isArray(s.decks)) s.decks = []; return s.decks = s.decks.filter(d => d && typeof d === "object" && Array.isArray(d.c) && d.c.length); };
+  const dayOf = s => { const m = /^(\d{4})-?(\d\d)-?(\d\d)$/.exec(String(s)); return m ? new Date(+m[1], m[2] - 1, +m[3]).getTime() : NaN; };
+  const again = () => { if (typeof window.renderAll === "function") renderAll(); else try { renderAll(); } catch (_) { /* nothing on screen yet */ } };
+
+  /* ---------- keeping ---------- */
+  function addDate(day, what) { const due = dayOf(day), w = str(what); if (!w || !Number.isFinite(due)) return false; if (hasDate(day, what)) return true; items().push({ id: id(), k: "date", w, due, go: str(st().cur, 40) }); keep(); return true; }
+  const hasDate = (day, what) => { const due = dayOf(day), w = str(what); return items().some(x => x.k === "date" && x.due === due && x.w === w); };
+  function addJob(co, role) { co = str(co, 80); if (!co) return false; if (!hasJob(co, role)) { items().push({ id: id(), k: "job", w: co, role: str(role, 80), at: Date.now(), due: plus(7) }); keep(); } return true; }
+  const hasJob = (co, role) => items().some(x => x.k === "job" && x.w === str(co, 80) && x.role === str(role, 80));
+  /* cards: [{f, b}]. A deck with the same name grows; a card that is already in it keeps its place */
+  function addCards(title, cards) {
+    title = str(title, 90) || T("Flashcards"); const D = decks(); let d = D.find(x => x.t === title); if (!d) { d = { id: id(), t: title, c: [] }; D.push(d); }
+    for (const c of cards) { const f = str(c.f, 300), b = str(c.b, 500); if (f && b && !d.c.some(x => x.f === f) && d.c.length < 300) d.c.push({ f, b, n: 0, due: plus(1) }); }
+    if (!d.c.length) D.splice(D.indexOf(d), 1); if (D.length > 40) D.shift(); keep(); return d.c.length > 0;
+  }
+  const hasCards = (title, cards) => { const d = decks().find(x => x.t === (str(title, 90) || T("Flashcards"))); return !!d && cards.every(c => d.c.some(x => x.f === str(c.f, 300))); };
+  /* the person said "I know it" (first try or not) or "Again later" */
+  function learned(title, front, knew) { const d = decks().find(x => x.t === str(title, 90)), c = d && d.c.find(x => x.f === front); if (!c) return; c.n = knew ? Math.min(STEPS.length - 1, (c.n || 0) + 1) : 0; c.due = plus(STEPS[c.n]); keep(); }
+
+  /* ---------- what is due ---------- */
+  function list(all) {
+    const now = Date.now(), L = items().filter(x => all || (x.off || 0) <= now && (x.k !== "date" || x.due - now < 60 * DAY && now - x.due < 14 * DAY) && (x.k !== "job" || x.due <= now)).map(x => ({ id: x.id, k: x.k, w: x.w, role: x.role, due: x.due }));
+    for (const d of decks()) { const n = d.c.filter(c => !(c.due > now)).length; if (all || n && (d.off || 0) <= now) L.push({ id: d.id, k: "cards", w: d.t, n, due: Math.min(...d.c.map(c => c.due || 0)) }); }
+    return L.sort((a, b) => a.due - b.due);
+  }
+  const left = due => { const n = Math.round((start(due) - start(Date.now())) / DAY); return n > 0 ? T("{1} days left", n) : n ? T("The day has passed") : T("Today"); };
+  const line = x => x.k === "cards" ? x.n ? T("{1} cards to review", x.n) : left(x.due) : x.k === "job" ? T("Write my follow-up message") + (x.due > Date.now() ? " · " + left(x.due) : "") : left(x.due);
+  const PIC = { date: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', cards: '<rect x="3" y="7" width="14" height="14" rx="2.500"/><path d="M8 3h10.500A2.500 2.500 0 0 1 21 5.500V16"/>', job: '<rect x="3" y="7" width="18" height="13" rx="2.500"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' };
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const row = x => `<div class="kn-row" data-kn="${E(x.id)}"><button type="button" class="kn-go" data-kn-do="go">${svg(PIC[x.k])}<span><b dir="auto" data-noi18n>${E(x.w)}</b><small>${E(line(x))}</small></span></button>${x.k === "cards" ? "" : `<button type="button" class="kn-b" data-kn-do="done" aria-label="${E(T("Done"))}: ${E(x.w)}">${svg('<path d="m5 13 4 4L19 7"/>')}</button>`}<button type="button" class="kn-b" data-kn-do="more" aria-expanded="false" aria-label="${E(T("More"))}: ${E(x.w)}">${svg('<path d="M5 12h.01M12 12h.01M19 12h.01"/>')}</button><div class="kn-act" hidden><button type="button" data-kn-do="later">${E(T("Tomorrow"))}</button><button type="button" data-kn-do="off">${E(T("Remove"))}</button></div></div>`;
+  function html() { const L = list(), all = list(true).length; if (!all) return ""; if (!L.length) return ""; return `<section class="kn" aria-label="${E(T("Next up"))}"><h2>${E(T("Next up"))}${all > Math.min(3, L.length) ? `<button type="button" data-kn-do="all">${E(T("See all"))}</button>` : ""}</h2>${L.slice(0, 3).map(row).join("")}</section>`; }
+
+  /* ---------- acting ---------- */
+  function drop(key) { const s = st(), was = { a: items().slice(), b: decks().slice() }; s.nextGone = (Array.isArray(s.nextGone) ? s.nextGone : []).concat(key).slice(-300); s.nextUp = was.a.filter(x => x.id !== key); s.decks = was.b.filter(x => x.id !== key); keep(); draw(); return () => { s.nextGone = s.nextGone.filter(x => x !== key); s.nextUp = was.a; s.decks = was.b; keep(); draw(); }; }
+  function review(d) {
+    const now = Date.now(); let due = d.c.filter(c => !(c.due > now)); if (!due.length) due = d.c.slice(); due = due.slice(0, 20);
+    const s = st(), text = "```cards\n" + JSON.stringify({ title: d.t, day: new Date().toISOString().slice(0, 10), cards: due.map(c => ({ front: c.f, back: c.b })) }) + "\n```"; let c = (s.chats || []).find(x => x.id === d.chat);
+    if (!c) { s.cur = null; c = ensureChat(d.t); d.chat = c.id; } s.cur = c.id; const last = c.msgs[c.msgs.length - 1]; if (!last || last.content !== text) c.msgs.push({ role: "assistant", content: text, t: now }); c.updated = now; keep(); renderAll();
+  }
+  function go(key) {
+    const x = items().find(i => i.id === key), d = decks().find(i => i.id === key), sh = document.getElementById("kcNextSheet"); if (sh) sh.classList.remove("show"); if (d) return review(d); if (!x) return;
+    if (x.k === "date") { if ((st().chats || []).some(c => c.id === x.go)) return window.kcDesign ? kcDesign.goTo(x.go) : void 0; return fill(x.w + ": "); }
+    let on = ""; try { on = new Date(x.at).toLocaleDateString(document.documentElement.lang || "en", { day: "numeric", month: "long" }); } catch (_) { /* no date is fine */ }
+    fill(T("Write a short, polite follow-up message about my application. Company: {1}. Role: {2}. I applied on: {3}.", x.w, x.role || "-", on || "-"));
+  }
+  /* the words are put into the box: the person reads them and sends them */
+  function fill(t) { try { st().cur = null; renderAll(); } catch (_) { /* stay in this chat */ } const i = document.getElementById("input"); if (!i) return; i.value = t; i.dispatchEvent(new Event("input", { bubbles: true })); i.focus(); }
+  function act(e) {
+    const b = e.target.closest("[data-kn-do]"); if (!b) return; e.stopPropagation(); const what = b.dataset.knDo, r = b.closest("[data-kn]"), key = r && r.dataset.kn;
+    if (what === "all") return open(); if (what === "go") return go(key);
+    if (what === "more") { const a = r.querySelector(".kn-act"); a.hidden = !a.hidden; b.setAttribute("aria-expanded", String(!a.hidden)); return; }
+    if (what === "later") { const x = items().find(i => i.id === key) || decks().find(i => i.id === key); if (x) { x.off = plus(1); keep(); draw(); } return; }
+    const undo = drop(key); if (window.kcUndoToast) kcUndoToast(T(what === "done" ? "Done" : "Removed"), undo);
+  }
+  document.addEventListener("click", e => { if (e.target.closest(".kn,#kcNextSheet")) act(e); });
+  function draw() { const sh = document.getElementById("kcNextSheet"); if (sh && sh.classList.contains("show")) fillSheet(sh); again(); }
+  const fillSheet = sh => { sh.querySelector(".kn").innerHTML = list(true).map(row).join("") || `<p class="kn-none">${E(T("All done."))}</p>`; };
+  function open() {
+    let sh = document.getElementById("kcNextSheet");
+    if (!sh) { sh = document.createElement("div"); sh.className = "sheet"; sh.id = "kcNextSheet"; sh.innerHTML = `<div class="card"><div class="hd"><b></b><button class="iconbtn" data-close type="button">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div><div class="bd"><div class="kn"></div></div></div>`; document.body.appendChild(sh); sh.addEventListener("click", e => { if (e.target === sh || e.target.closest("[data-close]")) sh.classList.remove("show"); }); }
+    sh.querySelector(".hd b").textContent = T("Next up"); sh.querySelector("[data-close]").setAttribute("aria-label", T("Close")); fillSheet(sh); sh.classList.add("show");
+  }
+  /* a backup, a move to a new phone, the account: what is new comes in, what was removed here stays removed, and of a card the later date counts.
+     The data is somebody else's until it is rebuilt here, field by field */
+  const out = () => ({ items: items(), decks: decks() });
+  function take(d) {
+    if (!d || typeof d !== "object") return; const s = st(), I = items(), D = decks(), gone = new Set(Array.isArray(s.nextGone) ? s.nextGone : []), own = v => /^[\w.:@-]{1,40}$/.test(String(v || "")) ? String(v) : "", num = v => Number.isFinite(v) ? v : 0, list = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [];
+    for (const x of list(d.items).slice(0, 500)) { const key = own(x.id), w = str(x.w); if (!key || gone.has(key) || !w || !/^(date|job)$/.test(x.k) || !Number.isFinite(x.due) || I.some(y => y.id === key)) continue; I.push({ id: key, k: x.k, w, due: x.due, go: own(x.go), role: str(x.role, 80), at: num(x.at) || Date.now(), off: num(x.off) }); }
+    for (const x of list(d.decks).slice(0, 40)) { const key = own(x.id), t = str(x.t, 90); if (!key || gone.has(key) || !t) continue; let mine = D.find(y => y.id === key || y.t === t); if (!mine) { mine = { id: key, t, c: [], chat: own(x.chat) }; D.push(mine); }
+      for (const c of list(x.c).slice(0, 300)) { const f = str(c.f, 300), b = str(c.b, 500), n = Math.max(0, Math.min(STEPS.length - 1, Math.floor(num(c.n)))), had = mine.c.find(y => y.f === f); if (!f || !b) continue; if (!had) mine.c.push({ f, b, n, due: num(c.due) }); else if (num(c.due) > (had.due || 0)) { had.n = n; had.due = c.due; } } }
+    s.decks = D.filter(x => x.c.length); keep();
+  }
+  window.kcNext = { out, take, html, list, addDate, hasDate, addCards, hasCards, learned, addJob, hasJob, open, _: { items, decks, STEPS } };
+})();

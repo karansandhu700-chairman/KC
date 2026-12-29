@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Choose at least one.":"ਘੱਟੋ-ਘੱਟ ਇੱਕ ਚੁਣੋ।",
 "Saved. The first one is coming now.":"ਸੇਵ ਹੋ ਗਿਆ। ਪਹਿਲਾ ਹੁਣੇ ਆ ਰਿਹਾ ਹੈ।",
 "Done in {1}":"{1} ਵਿੱਚ ਤਿਆਰ",
-"All done.":"ਸਭ ਹੋ ਗਿਆ।"
+"All done.":"ਸਭ ਹੋ ਗਿਆ।",
+"Next up":"ਅੱਗੇ ਕੀ",
+"Keep in Next up":"ਅੱਗੇ ਕੀ ਵਿੱਚ ਰੱਖੋ",
+"In Next up":"ਅੱਗੇ ਕੀ ਵਿੱਚ ਹੈ",
+"Done":"ਹੋ ਗਿਆ",
+"Tomorrow":"ਕੱਲ੍ਹ",
+"The day has passed":"ਦਿਨ ਲੰਘ ਗਿਆ ਹੈ",
+"{1} cards to review":"ਦੁਹਰਾਉਣ ਲਈ {1} ਕਾਰਡ",
+"Help me remember these":"ਇਹ ਯਾਦ ਰੱਖਣ ਵਿੱਚ ਮੇਰੀ ਮਦਦ ਕਰੋ",
+"Review my mistakes later":"ਮੇਰੀਆਂ ਗਲਤੀਆਂ ਬਾਅਦ ਵਿੱਚ ਦੁਹਰਾਓ",
+"KC brings each card back just before you may forget it.":"KC ਹਰ ਕਾਰਡ ਤੁਹਾਡੇ ਭੁੱਲਣ ਤੋਂ ਠੀਕ ਪਹਿਲਾਂ ਵਾਪਸ ਲਿਆਉਂਦਾ ਹੈ।",
+"Write my follow-up message":"ਮੇਰਾ ਫਾਲੋ-ਅੱਪ ਸੁਨੇਹਾ ਲਿਖੋ",
+"Write a short, polite follow-up message about my application. Company: {1}. Role: {2}. I applied on: {3}.":"ਮੇਰੀ ਅਰਜ਼ੀ ਬਾਰੇ ਪੁੱਛਣ ਲਈ ਇੱਕ ਛੋਟਾ, ਨਿਮਰ ਸੁਨੇਹਾ ਲਿਖੋ। ਕੰਪਨੀ: {1}। ਅਹੁਦਾ: {2}। ਅਰਜ਼ੀ ਦੀ ਤਾਰੀਖ: {3}।",
+"Remind me in a week":"ਇੱਕ ਹਫ਼ਤੇ ਵਿੱਚ ਯਾਦ ਕਰਾਓ",
+"Worked out by the computer":"ਕੰਪਿਊਟਰ ਨੇ ਹਿਸਾਬ ਕੀਤਾ",
+"Checked by the computer: {1} is {2}.":"ਕੰਪਿਊਟਰ ਨੇ ਜਾਂਚਿਆ: {1} ਦਾ ਜਵਾਬ {2} ਹੈ।",
+"Pages read":"ਪੜ੍ਹੇ ਗਏ ਪੰਨੇ",
+"Working it out…":"ਹਿਸਾਬ ਹੋ ਰਿਹਾ ਹੈ…",
+"Reading the page…":"ਪੰਨਾ ਪੜ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
+"Checking the sums…":"ਹਿਸਾਬ ਜਾਂਚਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
+"Searching the web…":"ਵੈੱਬ 'ਤੇ ਖੋਜ ਹੋ ਰਹੀ ਹੈ…",
+"Deep thinking: Auto. KC takes more time for hard questions.":"ਡੂੰਘੀ ਸੋਚ: ਆਟੋ। ਔਖੇ ਸਵਾਲਾਂ ਲਈ KC ਵੱਧ ਸਮਾਂ ਲੈਂਦਾ ਹੈ।"
 };
 if(window.kcI18n)kcI18n.ready("pa");

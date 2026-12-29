@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Choose at least one.":"Pilih minimal satu.",
 "Saved. The first one is coming now.":"Tersimpan. Yang pertama sedang dibuat.",
 "Done in {1}":"Selesai dalam {1}",
-"All done.":"Semua selesai."
+"All done.":"Semua selesai.",
+"Next up":"Berikutnya",
+"Keep in Next up":"Simpan di Berikutnya",
+"In Next up":"Ada di Berikutnya",
+"Done":"Selesai",
+"Tomorrow":"Besok",
+"The day has passed":"Harinya sudah lewat",
+"{1} cards to review":"{1} kartu untuk diulang",
+"Help me remember these":"Bantu saya mengingat ini",
+"Review my mistakes later":"Ulangi kesalahan saya nanti",
+"KC brings each card back just before you may forget it.":"KC menampilkan lagi setiap kartu tepat sebelum kamu mungkin lupa.",
+"Write my follow-up message":"Tulis pesan tindak lanjut saya",
+"Write a short, polite follow-up message about my application. Company: {1}. Role: {2}. I applied on: {3}.":"Tulis pesan singkat dan sopan untuk menanyakan lamaran saya. Perusahaan: {1}. Posisi: {2}. Saya melamar pada: {3}.",
+"Remind me in a week":"Ingatkan saya seminggu lagi",
+"Worked out by the computer":"Dihitung oleh komputer",
+"Checked by the computer: {1} is {2}.":"Diperiksa oleh komputer: {1} hasilnya {2}.",
+"Pages read":"Halaman yang dibaca",
+"Working it out…":"Sedang menghitung…",
+"Reading the page…":"Membaca halaman…",
+"Checking the sums…":"Memeriksa hitungan…",
+"Searching the web…":"Mencari di web…",
+"Deep thinking: Auto. KC takes more time for hard questions.":"Berpikir mendalam: Otomatis. KC memakai lebih banyak waktu untuk pertanyaan sulit."
 };
 if(window.kcI18n)kcI18n.ready("id");

@@ -1950,6 +1950,27 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Choose at least one.":"اختر واحدًا على الأقل.",
 "Saved. The first one is coming now.":"تم الحفظ. الأول قادم الآن.",
 "Done in {1}":"تم في {1}",
-"All done.":"تم كل شيء."
+"All done.":"تم كل شيء.",
+"Next up":"التالي",
+"Keep in Next up":"احفظ في «التالي»",
+"In Next up":"موجود في «التالي»",
+"Done":"تم",
+"Tomorrow":"غدًا",
+"The day has passed":"انقضى اليوم المحدد",
+"{1} cards to review":"بطاقات للمراجعة: {1}",
+"Help me remember these":"ساعدني على تذكرها",
+"Review my mistakes later":"راجع أخطائي لاحقًا",
+"KC brings each card back just before you may forget it.":"يعيد KC كل بطاقة قبل أن تنساها بقليل.",
+"Write my follow-up message":"اكتب رسالة المتابعة",
+"Write a short, polite follow-up message about my application. Company: {1}. Role: {2}. I applied on: {3}.":"اكتب رسالة متابعة قصيرة ومهذبة بشأن طلب التوظيف الخاص بي. الشركة: {1}. الوظيفة: {2}. تاريخ التقديم: {3}.",
+"Remind me in a week":"ذكّرني بعد أسبوع",
+"Worked out by the computer":"حسبه الحاسوب",
+"Checked by the computer: {1} is {2}.":"تحقق الحاسوب: ناتج {1} هو {2}.",
+"Pages read":"الصفحات المقروءة",
+"Working it out…":"جارٍ الحساب…",
+"Reading the page…":"جارٍ قراءة الصفحة…",
+"Checking the sums…":"جارٍ التحقق من الحسابات…",
+"Searching the web…":"جارٍ البحث في الويب…",
+"Deep thinking: Auto. KC takes more time for hard questions.":"التفكير العميق: تلقائي. يأخذ KC وقتًا أطول للأسئلة الصعبة."
 };
 if(window.kcI18n)kcI18n.ready("ar");

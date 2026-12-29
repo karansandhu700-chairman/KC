@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Choose at least one.":"Выберите хотя бы одно.",
 "Saved. The first one is coming now.":"Сохранено. Первое уже готовится.",
 "Done in {1}":"Готово за {1}",
-"All done.":"Всё готово."
+"All done.":"Всё готово.",
+"Next up":"Дальше",
+"Keep in Next up":"Сохранить в «Дальше»",
+"In Next up":"Есть в «Дальше»",
+"Done":"Готово",
+"Tomorrow":"Завтра",
+"The day has passed":"День уже прошёл",
+"{1} cards to review":"Карточек для повторения: {1}",
+"Help me remember these":"Помоги мне это запомнить",
+"Review my mistakes later":"Повторить мои ошибки позже",
+"KC brings each card back just before you may forget it.":"KC возвращает каждую карточку незадолго до того, как её можно забыть.",
+"Write my follow-up message":"Написать напоминание о себе",
+"Write a short, polite follow-up message about my application. Company: {1}. Role: {2}. I applied on: {3}.":"Напиши короткое вежливое сообщение, чтобы узнать о моём отклике. Компания: {1}. Должность: {2}. Я откликнулся(-ась): {3}.",
+"Remind me in a week":"Напомнить через неделю",
+"Worked out by the computer":"Посчитано компьютером",
+"Checked by the computer: {1} is {2}.":"Проверено компьютером: {1} будет {2}.",
+"Pages read":"Прочитанные страницы",
+"Working it out…":"Считаю…",
+"Reading the page…":"Читаю страницу…",
+"Checking the sums…":"Проверяю расчёты…",
+"Searching the web…":"Ищу в интернете…",
+"Deep thinking: Auto. KC takes more time for hard questions.":"Глубокое размышление: авто. На трудные вопросы KC тратит больше времени."
 };
 if(window.kcI18n)kcI18n.ready("ru");

@@ -1901,6 +1901,27 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Choose at least one.":"少なくとも1つ選んでください。",
 "Saved. The first one is coming now.":"保存しました。最初の1つを作っています。",
 "Done in {1}":"{1}で完成",
-"All done.":"すべて完了しました。"
+"All done.":"すべて完了しました。",
+"Next up":"次にすること",
+"Keep in Next up":"「次にすること」に残す",
+"In Next up":"「次にすること」にあります",
+"Done":"完了",
+"Tomorrow":"明日",
+"The day has passed":"期日が過ぎました",
+"{1} cards to review":"復習するカード {1} 枚",
+"Help me remember these":"覚えるのを手伝って",
+"Review my mistakes later":"間違えた問題をあとで復習",
+"KC brings each card back just before you may forget it.":"忘れそうになる少し前に、KCがカードをもう一度出します。",
+"Write my follow-up message":"確認のメッセージを書く",
+"Write a short, polite follow-up message about my application. Company: {1}. Role: {2}. I applied on: {3}.":"応募の状況を尋ねる、短く丁寧なメッセージを書いてください。会社：{1}。職種：{2}。応募日：{3}。",
+"Remind me in a week":"1週間後に知らせる",
+"Worked out by the computer":"コンピューターで計算",
+"Checked by the computer: {1} is {2}.":"コンピューターで確認：{1} は {2} です。",
+"Pages read":"読んだページ",
+"Working it out…":"計算しています…",
+"Reading the page…":"ページを読んでいます…",
+"Checking the sums…":"計算を確認しています…",
+"Searching the web…":"ウェブを検索しています…",
+"Deep thinking: Auto. KC takes more time for hard questions.":"じっくり考える：自動。難しい質問には時間をかけます。"
 };
 if(window.kcI18n)kcI18n.ready("ja");

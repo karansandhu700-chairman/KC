@@ -108,6 +108,20 @@ html:root body .kd-back{display:flex;align-items:center;gap:12px;width:100%;min-
 .kd-next svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--kd-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html[dir=rtl] .kd-back svg:last-child{transform:scaleX(-1)}
 @media (hover:hover){html:root body .kd-back:hover{background:var(--kd-hover)}}
+/* Next up (kc-next.js): one quiet plate, a line for each thing */
+.kn h2{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0;color:var(--kd-text);font-size:16px;font-weight:700}
+html:root body .kn button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+html:root body .kn h2 button{min-height:44px;padding:0 4px;color:var(--kd-mark);font-size:14px;font-weight:600}
+.kn-row{display:flex;flex-wrap:wrap;align-items:center;margin-top:8px;border-radius:16px;background:var(--kd-plate);color:var(--kd-text)}
+html:root body .kn .kn-go{display:flex;flex:1;align-items:center;gap:12px;min-width:0;min-height:60px;padding:10px 0 10px 14px;text-align:start}
+html[dir=rtl] body .kn .kn-go{padding:10px 14px 10px 0}
+.kn-go>span{flex:1;min-width:0}.kn-go b{display:-webkit-box;overflow:hidden;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2}html[dir=rtl] .kn-go b{text-align:right}.kn-go small{display:block;color:var(--kd-soft);font-size:14px;line-height:1.35}
+.kn svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--kd-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html:root body .kn .kn-b{display:grid;place-items:center;width:44px;height:44px;padding:0}
+.kn-act{display:flex;flex-basis:100%;gap:8px;padding:0 14px 10px}.kn-act[hidden]{display:none}
+html:root body .kn .kn-act button{flex:1;min-height:44px;border-radius:12px;background:var(--kd-hover);font-size:15px}
+.kn button:focus-visible{outline:2px solid var(--kd-mark);outline-offset:-2px;border-radius:12px}.kn-none{color:var(--kd-soft)}
+@media (hover:hover){html:root body .kn button:hover{background:var(--kd-hover)}}
 html:root body .kd-home .kc-langbar{margin:20px 12px 0!important;align-items:flex-start!important}
 html:root body .kd-home .kc-langbtn{min-height:44px;border-radius:999px!important}
 @media (min-width:760px){

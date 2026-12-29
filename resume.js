@@ -301,7 +301,7 @@ function viewJobs(){
     <input class="rs-f" id="rjLink" placeholder="${esc(tr("Link to the job (optional)"))}"><div class="rs-row"><button class="btn" data-act="addjob">+ ${tr("Add")}</button></div></div>
   <p class="rs-note">${STATUSES.map(s=>`${tr(s)}: ${c(s)}`).join(" · ")}</p>
   ${D.jobs.map((j,i)=>`<div class="rs-card rs-job"><div><b>${esc(j.co)}</b><div class="rs-note" style="margin:2px 0">${esc(j.role)} · ${esc(j.d)}${j.link?` · <a href="${esc(j.link)}" target="_blank" rel="noopener">${tr("link")}</a>`:""}</div></div>
-    <div style="display:flex;gap:4px;align-items:center"><select class="rs-f" style="width:auto;margin:0" data-jobs="${i}">${STATUSES.map(s=>`<option${j.s===s?" selected":""} value="${s}">${tr(s)}</option>`).join("")}</select><button class="rs-x" data-deljob="${i}" aria-label="Delete">×</button></div></div>`).join("")}`;
+    ${j.s==="Applied"&&window.kcNext?`<button class="btn ghost" data-act="followup" data-i="${i}"${kcNext.hasJob(j.co,j.role)?" disabled":""}>${tr(kcNext.hasJob(j.co,j.role)?"In Next up":"Remind me in a week")}</button>`:""}<div style="display:flex;gap:4px;align-items:center"><select class="rs-f" style="width:auto;margin:0" data-jobs="${i}">${STATUSES.map(s=>`<option${j.s===s?" selected":""} value="${s}">${tr(s)}</option>`).join("")}</select><button class="rs-x" data-deljob="${i}" aria-label="Delete">×</button></div></div>`).join("")}`;
 }
 function render(){
   bd.innerHTML=`<div class="rs-tabs">${[["edit","Edit"],["preview","Design"],["match","Job match"],["jobs","Tracker"]].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${tr(l)}</button>`).join("")}</div>`+
@@ -329,6 +329,7 @@ bd.addEventListener("click",async e=>{
   else if(act==="del"){ D.r[b.dataset.list].splice(+b.dataset.i,1); if(!D.r[b.dataset.list].length) D.r[b.dataset.list]=blankR()[b.dataset.list]; save(); render(); }
   else if(act==="pdf") downloadPdf();
   else if(act==="docx") downloadDocx();
+  else if(act==="followup"){ const j=D.jobs[+b.dataset.i]; if(j) kcNext.addJob(j.co,j.role); render(); }
   else if(act==="match"){ D.jd=q("#rsJd").value; save(); render(); }
   else if(act==="addjob"){ const co=q("#rjCo").value.trim(); if(!co){ say(tr("Add the company name")); return; } D.jobs.unshift({co,role:q("#rjRole").value.trim(),link:/^https?:\/\//.test(q("#rjLink").value.trim())?q("#rjLink").value.trim():"",s:"Applied",d:new Date().toISOString().slice(0,10)}); save(); render(); }
   else if((act==="fill"||act==="tailor")&&!busy){

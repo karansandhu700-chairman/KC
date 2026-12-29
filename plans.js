@@ -232,7 +232,7 @@ function daysLeft(){ if(!D.licUntil) return Infinity; return Math.ceil((new Date
 const ROWS=[
  ["AI chat",()=>FREE_LIMITS.chat,()=>PRODAY],
  ["File exports (PDF, Word, Excel)",()=>FREE_LIMITS.file,"No KC limit"],
- ["AI image generation",()=>FREE_LIMITS.image,"No KC limit"],
+ ["AI image generation",()=>FREE_LIMITS.image,()=>12],
  ["Websites and apps in Code",true,true],
  ["AI agents",true,true],
  ["KC agent while KC is closed","1 job","5 jobs"],
