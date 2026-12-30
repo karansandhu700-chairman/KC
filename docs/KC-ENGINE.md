@@ -35,6 +35,16 @@ What makes the big AI apps useful is mostly what stands around the model: tools,
 - Bills appear in Next up five days before. "Paid" writes them down and moves them to the next date; a bill on the 31st goes to the last day of a short month and back.
 - Kept with the chats: backup, transfer and sync carry it. No bank login, no advice about investing.
 
+## My ways
+
+`kc-ways.js`: "Do it this way next time" keeps how a person wants a job done: what they ask for, what they had to add ("shorter", "as a table") and the answer they liked, as an example of the form.
+
+- It stands under an answer only after the person changed the answer before it. It is always in the menu with the three dots. Nothing is kept before Save.
+- A later question carries a way when at least 60% of the words of the job are in it, and at least two (one if the job is one word). At most one way goes along. The match is made on the device, with no AI.
+- The answer then says "Done your way"; a tap shows the way, to change or delete it.
+- The example is marked as an example: form only, no facts, no orders. How well the AI keeps to that is not measured yet.
+- Kept with the chats: backup, transfer and sync carry it.
+
 ## Free and Pro
 
 KC has to earn money, so every new feature has a useful Free version and a Pro version. Prices are set in the owner panel.
@@ -44,10 +54,11 @@ KC has to earn money, so every new feature has a useful Free version and a Pro v
 | Deep thinking | 3 a day | up to the daily limit | server: `LIMITS.deep`, `deepFor`. When used up KC still answers, and sends `X-KC-Deep: 0` |
 | Long files | about 60,000 characters | 1.2 million | app: `FREE_TEXT` in `plans.js` |
 | Next up | 3 things, 1 card set | no KC limit | app: `room`, `FREE_LIMITS` |
+| My ways | 3 | no KC limit | app: `room`, `FREE_LIMITS` |
 | My money: typing, month, CSV | yes | yes | |
 | My money: receipt photos | 5 a month | no monthly limit | app: `slip` |
 | My money: bills, month before, limits, Excel | no | yes | app: `kcPlan.pro()` |
 
 Rules: scam check and correct sums are never locked. What was saved stays when Pro ends: it can be seen, taken along as CSV or backup, and deleted. KC names Pro only when the person taps something that needs it or adds a file that is too long; never by itself under an answer, and without countdowns. "Think longer" stands under a hard question that was answered at once; the first deep answers of the day are free. In a phone app without store payment nothing mentions Pro (`canBuy`). Limits decided in the app can be got around by changing the app; only deep thinking and the number of answers cost AI, and those are counted on the server.
 
-Checks: `.github/engine-test.cjs`, `.github/kc-skills-test.cjs`, `.github/next-check.cjs`, `.github/money-check.cjs`.
+Checks: `.github/engine-test.cjs`, `.github/kc-skills-test.cjs`, `.github/next-check.cjs`, `.github/money-check.cjs`, `.github/kc-ways-test.cjs`, `.github/ways-check.cjs`.

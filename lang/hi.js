@@ -2027,6 +2027,22 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "Last month up to this day: {1}":"पिछले महीने इस दिन तक: {1}",
 "The month before: {1}":"उससे पिछला महीना: {1}",
 "Deep thinking: {1} a day.":"गहरी सोच: दिन में {1}।",
-"Pro reads up to about {1} pages.":"Pro लगभग {1} पन्नों तक पढ़ता है।"
+"Pro reads up to about {1} pages.":"Pro लगभग {1} पन्नों तक पढ़ता है।",
+"Do it this way next time":"अगली बार भी ऐसे ही करना",
+"Done your way":"आपके तरीके से किया",
+"My ways":"मेरा तरीका",
+"Jobs KC does the way you like":"वे काम जो KC आपकी पसंद से करता है",
+"KC does these jobs the way you liked. They stay with your chats on this device.":"KC ये काम वैसे ही करता है जैसे आपको पसंद आए। ये इसी डिवाइस पर आपकी चैट के साथ रहते हैं।",
+"When you like an answer, tap the three dots under it, then “Do it this way next time”. Or write a way here.":"कोई जवाब पसंद आए तो उसके नीचे तीन बिंदुओं पर टैप करें, फिर “अगली बार भी ऐसे ही करना” चुनें। या यहाँ लिखें।",
+"Add a way":"जोड़ें",
+"When I ask for":"जब मैं यह माँगूँ",
+"Do it like this":"ऐसे करो",
+"Short, friendly, no more than five lines":"छोटा, दोस्ताना, पाँच लाइन से ज़्यादा नहीं",
+"An answer you liked. KC copies its form, not its facts.":"आपको पसंद आया जवाब। KC उसका ढंग लेता है, उसकी जानकारी नहीं।",
+"Use it now":"अभी इस्तेमाल करें",
+"Saved. KC does it like this next time.":"सेव हो गया। KC अगली बार ऐसे ही करेगा।",
+"Free keeps {1} of your ways. Pro has no KC limit.":"फ़्री में KC आपके {1} तरीके रखता है। Pro में KC की कोई सीमा नहीं।",
+"KC keeps {1} of your ways. Remove one first.":"KC आपके {1} तरीके रखता है। पहले एक हटाएँ।",
+"My ways: jobs done how you like":"मेरा तरीका: काम आपकी पसंद से"
 };
 if(window.kcI18n)kcI18n.ready("hi");

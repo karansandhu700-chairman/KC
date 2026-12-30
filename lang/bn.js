@@ -1997,6 +1997,22 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "Last month up to this day: {1}":"গত মাসে এই দিন পর্যন্ত: {1}",
 "The month before: {1}":"তার আগের মাস: {1}",
 "Deep thinking: {1} a day.":"গভীর চিন্তা: দিনে {1}টি।",
-"Pro reads up to about {1} pages.":"Pro প্রায় {1} পৃষ্ঠা পর্যন্ত পড়ে।"
+"Pro reads up to about {1} pages.":"Pro প্রায় {1} পৃষ্ঠা পর্যন্ত পড়ে।",
+"Do it this way next time":"পরের বারও এভাবেই করো",
+"Done your way":"আপনার মতো করে করা",
+"My ways":"আমার ধরন",
+"Jobs KC does the way you like":"যেসব কাজ KC আপনার পছন্দমতো করে",
+"KC does these jobs the way you liked. They stay with your chats on this device.":"KC এই কাজগুলো আপনার পছন্দের ধরনে করে। এগুলো এই ডিভাইসে আপনার চ্যাটের সঙ্গেই থাকে।",
+"When you like an answer, tap the three dots under it, then “Do it this way next time”. Or write a way here.":"কোনো উত্তর ভালো লাগলে তার নিচের তিনটি বিন্দুতে ট্যাপ করুন, তারপর “পরের বারও এভাবেই করো”। অথবা এখানে লিখুন।",
+"Add a way":"যোগ করুন",
+"When I ask for":"যখন আমি চাইব",
+"Do it like this":"এভাবে করো",
+"Short, friendly, no more than five lines":"ছোট, বন্ধুসুলভ, পাঁচ লাইনের বেশি নয়",
+"An answer you liked. KC copies its form, not its facts.":"আপনার পছন্দের একটি উত্তর। KC এর ধরন নেয়, তথ্য নয়।",
+"Use it now":"এখনই ব্যবহার করুন",
+"Saved. KC does it like this next time.":"সেভ হয়েছে। KC পরের বারও এভাবেই করবে।",
+"Free keeps {1} of your ways. Pro has no KC limit.":"ফ্রি-তে KC আপনার {1}টি ধরন রাখে। Pro-তে KC-র কোনো সীমা নেই।",
+"KC keeps {1} of your ways. Remove one first.":"KC আপনার {1}টি ধরন রাখে। আগে একটি সরান।",
+"My ways: jobs done how you like":"আমার ধরন: আপনার পছন্দমতো কাজ"
 };
 if(window.kcI18n)kcI18n.ready("bn");

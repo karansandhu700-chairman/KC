@@ -1997,6 +1997,22 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "Last month up to this day: {1}":"Прошлый месяц к этому дню: {1}",
 "The month before: {1}":"Предыдущий месяц: {1}",
 "Deep thinking: {1} a day.":"Глубокое обдумывание: {1} в день.",
-"Pro reads up to about {1} pages.":"Pro читает примерно до {1} страниц."
+"Pro reads up to about {1} pages.":"Pro читает примерно до {1} страниц.",
+"Do it this way next time":"В следующий раз так же",
+"Done your way":"Сделано по-вашему",
+"My ways":"По-моему",
+"Jobs KC does the way you like":"Задачи, которые KC делает, как вам нравится",
+"KC does these jobs the way you liked. They stay with your chats on this device.":"KC делает эти задачи так, как вам понравилось. Они хранятся вместе с чатами на этом устройстве.",
+"When you like an answer, tap the three dots under it, then “Do it this way next time”. Or write a way here.":"Если ответ понравился, нажмите три точки под ним, затем «В следующий раз так же». Или напишите здесь.",
+"Add a way":"Добавить",
+"When I ask for":"Когда я прошу",
+"Do it like this":"Делай так",
+"Short, friendly, no more than five lines":"Коротко, дружелюбно, не больше пяти строк",
+"An answer you liked. KC copies its form, not its facts.":"Ответ, который вам понравился. KC берёт форму, а не факты.",
+"Use it now":"Использовать",
+"Saved. KC does it like this next time.":"Сохранено. В следующий раз KC сделает так же.",
+"Free keeps {1} of your ways. Pro has no KC limit.":"Бесплатно KC хранит {1}. В Pro нет лимита KC.",
+"KC keeps {1} of your ways. Remove one first.":"KC хранит {1}. Сначала удалите что-нибудь.",
+"My ways: jobs done how you like":"По-моему: задачи так, как вам нравится"
 };
 if(window.kcI18n)kcI18n.ready("ru");

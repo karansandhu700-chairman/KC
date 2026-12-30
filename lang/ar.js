@@ -2046,6 +2046,22 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "Last month up to this day: {1}":"الشهر الماضي حتى هذا اليوم: {1}",
 "The month before: {1}":"الشهر الذي قبله: {1}",
 "Deep thinking: {1} a day.":"التفكير العميق: {1} في اليوم.",
-"Pro reads up to about {1} pages.":"يقرأ Pro حتى نحو {1} صفحة."
+"Pro reads up to about {1} pages.":"يقرأ Pro حتى نحو {1} صفحة.",
+"Do it this way next time":"افعلها هكذا في المرة القادمة",
+"Done your way":"تم على طريقتك",
+"My ways":"طريقتي",
+"Jobs KC does the way you like":"مهام ينجزها KC كما تحب",
+"KC does these jobs the way you liked. They stay with your chats on this device.":"ينجز KC هذه المهام بالطريقة التي أعجبتك. تبقى مع محادثاتك على هذا الجهاز.",
+"When you like an answer, tap the three dots under it, then “Do it this way next time”. Or write a way here.":"عندما يعجبك رد، اضغط النقاط الثلاث أسفله ثم «افعلها هكذا في المرة القادمة». أو اكتب طريقتك هنا.",
+"Add a way":"إضافة",
+"When I ask for":"عندما أطلب",
+"Do it like this":"افعلها هكذا",
+"Short, friendly, no more than five lines":"قصير وودود، خمسة أسطر على الأكثر",
+"An answer you liked. KC copies its form, not its facts.":"رد أعجبك. يأخذ KC شكله وليس معلوماته.",
+"Use it now":"استخدمها الآن",
+"Saved. KC does it like this next time.":"تم الحفظ. سيفعلها KC هكذا في المرة القادمة.",
+"Free keeps {1} of your ways. Pro has no KC limit.":"مجانًا يحفظ KC عدد {1} من طرقك. لا حدّ من KC في Pro.",
+"KC keeps {1} of your ways. Remove one first.":"يحفظ KC عدد {1} من طرقك. أزل واحدة أولًا.",
+"My ways: jobs done how you like":"طريقتي: مهام تُنجز كما تحب"
 };
 if(window.kcI18n)kcI18n.ready("ar");

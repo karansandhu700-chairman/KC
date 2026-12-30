@@ -103,6 +103,7 @@
     S.chats = [...by.values()];
     if (window.kcNext) kcNext.take(data.next);
     if (window.kcMoney) kcMoney.take(data.money);
+    if (window.kcWays) kcWays.take(data.ways);
     if (!S.cur && data.current) S.cur = data.current;
     app().flush();
     (_a = window.renderAll) == null ? void 0 : _a.call(window);

@@ -1997,6 +1997,22 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "Last month up to this day: {1}":"Bulan lalu sampai hari ini: {1}",
 "The month before: {1}":"Bulan sebelumnya: {1}",
 "Deep thinking: {1} a day.":"Berpikir mendalam: {1} sehari.",
-"Pro reads up to about {1} pages.":"Pro membaca hingga sekitar {1} halaman."
+"Pro reads up to about {1} pages.":"Pro membaca hingga sekitar {1} halaman.",
+"Do it this way next time":"Lakukan seperti ini lain kali",
+"Done your way":"Dibuat dengan caramu",
+"My ways":"Caraku",
+"Jobs KC does the way you like":"Tugas yang KC kerjakan sesuai seleramu",
+"KC does these jobs the way you liked. They stay with your chats on this device.":"KC mengerjakan tugas ini dengan cara yang kamu suka. Semuanya tetap bersama obrolanmu di perangkat ini.",
+"When you like an answer, tap the three dots under it, then “Do it this way next time”. Or write a way here.":"Kalau kamu suka sebuah jawaban, ketuk tiga titik di bawahnya, lalu “Lakukan seperti ini lain kali”. Atau tulis di sini.",
+"Add a way":"Tambah",
+"When I ask for":"Saat aku minta",
+"Do it like this":"Lakukan seperti ini",
+"Short, friendly, no more than five lines":"Singkat, ramah, paling banyak lima baris",
+"An answer you liked. KC copies its form, not its facts.":"Jawaban yang kamu suka. KC meniru bentuknya, bukan faktanya.",
+"Use it now":"Pakai sekarang",
+"Saved. KC does it like this next time.":"Tersimpan. Lain kali KC melakukannya seperti ini.",
+"Free keeps {1} of your ways. Pro has no KC limit.":"Versi gratis menyimpan {1} cara. Pro tanpa batas KC.",
+"KC keeps {1} of your ways. Remove one first.":"KC menyimpan {1} cara. Hapus satu dulu.",
+"My ways: jobs done how you like":"Caraku: tugas dikerjakan sesuai seleramu"
 };
 if(window.kcI18n)kcI18n.ready("id");

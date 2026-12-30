@@ -138,7 +138,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const tr = (k, ...a) => window.kcI18n ? window.kcI18n.t(k, ...a) : a.reduce((s, v, i) => s.replace("{" + (i + 1) + "}", v), k);
   const q = (s, r) => (r || document).querySelector(s);
-  const FREE_LIMITS = { chat: 25, file: 3, image: 3, deep: 3, next: 3, sets: 1, slips: 5 }, FREE_TEXT = 6e4;
+  const FREE_LIMITS = { chat: 25, file: 3, image: 3, deep: 3, next: 3, sets: 1, slips: 5, ways: 3 }, FREE_TEXT = 6e4;
   let PRODAY = 300;
   const GATED = { studio: "Studio", earn: "Earn desk", sync: "Sync", resume: "This CV design" };
   function has(feature) {
@@ -384,7 +384,7 @@
     if (l.chats) FREE_LIMITS.chat = l.chats;
     if (l.files) FREE_LIMITS.file = l.files;
     if (l.images) FREE_LIMITS.image = l.images;
-    for (const k of ["deep", "next", "sets", "slips"]) if (l[k]) FREE_LIMITS[k] = l[k];
+    for (const k of ["deep", "next", "sets", "slips", "ways"]) if (l[k]) FREE_LIMITS[k] = l[k];
     if (l.pro) PRODAY = l.pro;
     if (l.trial !== void 0) trialSet(l.trial);
   }
@@ -432,6 +432,7 @@
     ["Deep thinking on hard questions", () => FREE_LIMITS.deep, () => PRODAY],
     ["Long files", () => tr("About {1} pages", 20), () => tr("About {1} pages", 400)],
     ["Next up: dates, bills and reminders", () => tr("{1} things, {2} card set", FREE_LIMITS.next, FREE_LIMITS.sets), "No KC limit"],
+    ["My ways: jobs done how you like", () => FREE_LIMITS.ways, "No KC limit"],
     ["My money: type your spending", true, true],
     ["My money: receipt photos", () => tr("{1} a month", FREE_LIMITS.slips), "No monthly limit"],
     ["My money: bills, limits, Excel", false, true],

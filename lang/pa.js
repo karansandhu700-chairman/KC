@@ -1997,6 +1997,22 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "Last month up to this day: {1}":"ਪਿਛਲੇ ਮਹੀਨੇ ਇਸ ਦਿਨ ਤੱਕ: {1}",
 "The month before: {1}":"ਉਸ ਤੋਂ ਪਿਛਲਾ ਮਹੀਨਾ: {1}",
 "Deep thinking: {1} a day.":"ਡੂੰਘੀ ਸੋਚ: ਦਿਨ ਵਿੱਚ {1}।",
-"Pro reads up to about {1} pages.":"Pro ਲਗਭਗ {1} ਪੰਨਿਆਂ ਤੱਕ ਪੜ੍ਹਦਾ ਹੈ।"
+"Pro reads up to about {1} pages.":"Pro ਲਗਭਗ {1} ਪੰਨਿਆਂ ਤੱਕ ਪੜ੍ਹਦਾ ਹੈ।",
+"Do it this way next time":"ਅਗਲੀ ਵਾਰ ਵੀ ਇਸੇ ਤਰ੍ਹਾਂ ਕਰੀਂ",
+"Done your way":"ਤੁਹਾਡੇ ਤਰੀਕੇ ਨਾਲ ਕੀਤਾ",
+"My ways":"ਮੇਰਾ ਤਰੀਕਾ",
+"Jobs KC does the way you like":"ਉਹ ਕੰਮ ਜੋ KC ਤੁਹਾਡੀ ਪਸੰਦ ਨਾਲ ਕਰਦਾ ਹੈ",
+"KC does these jobs the way you liked. They stay with your chats on this device.":"KC ਇਹ ਕੰਮ ਉਵੇਂ ਕਰਦਾ ਹੈ ਜਿਵੇਂ ਤੁਹਾਨੂੰ ਪਸੰਦ ਆਏ। ਇਹ ਇਸੇ ਡਿਵਾਈਸ 'ਤੇ ਤੁਹਾਡੀਆਂ ਚੈਟਾਂ ਨਾਲ ਰਹਿੰਦੇ ਹਨ।",
+"When you like an answer, tap the three dots under it, then “Do it this way next time”. Or write a way here.":"ਕੋਈ ਜਵਾਬ ਪਸੰਦ ਆਵੇ ਤਾਂ ਉਸ ਦੇ ਹੇਠਾਂ ਤਿੰਨ ਬਿੰਦੀਆਂ 'ਤੇ ਟੈਪ ਕਰੋ, ਫਿਰ “ਅਗਲੀ ਵਾਰ ਵੀ ਇਸੇ ਤਰ੍ਹਾਂ ਕਰੀਂ” ਚੁਣੋ। ਜਾਂ ਇੱਥੇ ਲਿਖੋ।",
+"Add a way":"ਜੋੜੋ",
+"When I ask for":"ਜਦੋਂ ਮੈਂ ਇਹ ਮੰਗਾਂ",
+"Do it like this":"ਇਸ ਤਰ੍ਹਾਂ ਕਰੋ",
+"Short, friendly, no more than five lines":"ਛੋਟਾ, ਦੋਸਤਾਨਾ, ਪੰਜ ਲਾਈਨਾਂ ਤੋਂ ਵੱਧ ਨਹੀਂ",
+"An answer you liked. KC copies its form, not its facts.":"ਤੁਹਾਨੂੰ ਪਸੰਦ ਆਇਆ ਜਵਾਬ। KC ਉਸ ਦਾ ਢੰਗ ਲੈਂਦਾ ਹੈ, ਉਸ ਦੀ ਜਾਣਕਾਰੀ ਨਹੀਂ।",
+"Use it now":"ਹੁਣੇ ਵਰਤੋ",
+"Saved. KC does it like this next time.":"ਸੇਵ ਹੋ ਗਿਆ। KC ਅਗਲੀ ਵਾਰ ਇਸੇ ਤਰ੍ਹਾਂ ਕਰੇਗਾ।",
+"Free keeps {1} of your ways. Pro has no KC limit.":"ਮੁਫ਼ਤ ਵਿੱਚ KC ਤੁਹਾਡੇ {1} ਤਰੀਕੇ ਰੱਖਦਾ ਹੈ। Pro ਵਿੱਚ KC ਦੀ ਕੋਈ ਹੱਦ ਨਹੀਂ।",
+"KC keeps {1} of your ways. Remove one first.":"KC ਤੁਹਾਡੇ {1} ਤਰੀਕੇ ਰੱਖਦਾ ਹੈ। ਪਹਿਲਾਂ ਇੱਕ ਹਟਾਓ।",
+"My ways: jobs done how you like":"ਮੇਰਾ ਤਰੀਕਾ: ਕੰਮ ਤੁਹਾਡੀ ਪਸੰਦ ਨਾਲ"
 };
 if(window.kcI18n)kcI18n.ready("pa");

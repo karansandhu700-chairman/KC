@@ -1997,6 +1997,22 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "Last month up to this day: {1}":"上個月截至同一天：{1}",
 "The month before: {1}":"前一個月：{1}",
 "Deep thinking: {1} a day.":"深入思考：每天 {1} 次。",
-"Pro reads up to about {1} pages.":"Pro 最多約可讀 {1} 頁。"
+"Pro reads up to about {1} pages.":"Pro 最多約可讀 {1} 頁。",
+"Do it this way next time":"下次也這樣做",
+"Done your way":"已照你的方式完成",
+"My ways":"我的方式",
+"Jobs KC does the way you like":"KC 照你喜歡的方式做的事",
+"KC does these jobs the way you liked. They stay with your chats on this device.":"KC 會照你喜歡的方式做這些事。它們和你的聊天一起保存在這台裝置上。",
+"When you like an answer, tap the three dots under it, then “Do it this way next time”. Or write a way here.":"喜歡某個回答時，點它下方的三個點，再點「下次也這樣做」。也可以在這裡寫。",
+"Add a way":"新增",
+"When I ask for":"當我要求",
+"Do it like this":"就這樣做",
+"Short, friendly, no more than five lines":"簡短、友善、不超過五行",
+"An answer you liked. KC copies its form, not its facts.":"你喜歡的一個回答。KC 只學它的形式，不用其中的內容。",
+"Use it now":"現在使用",
+"Saved. KC does it like this next time.":"已儲存。KC 下次也會這樣做。",
+"Free keeps {1} of your ways. Pro has no KC limit.":"免費版可保存 {1} 個方式。Pro 沒有 KC 限制。",
+"KC keeps {1} of your ways. Remove one first.":"KC 可保存 {1} 個方式。請先移除一個。",
+"My ways: jobs done how you like":"我的方式：照你喜歡的方式做事"
 };
 if(window.kcI18n)kcI18n.ready("zht");

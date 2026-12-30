@@ -1997,6 +1997,22 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "Last month up to this day: {1}":"先月の同じ日まで：{1}",
 "The month before: {1}":"その前の月：{1}",
 "Deep thinking: {1} a day.":"じっくり考える回答：1日{1}回。",
-"Pro reads up to about {1} pages.":"Pro は約{1}ページまで読みます。"
+"Pro reads up to about {1} pages.":"Pro は約{1}ページまで読みます。",
+"Do it this way next time":"次もこのやり方で",
+"Done your way":"あなたのやり方で作成",
+"My ways":"自分のやり方",
+"Jobs KC does the way you like":"KC があなた好みにする作業",
+"KC does these jobs the way you liked. They stay with your chats on this device.":"KC はこれらの作業を、あなたが気に入ったやり方で行います。チャットと一緒にこの端末に残ります。",
+"When you like an answer, tap the three dots under it, then “Do it this way next time”. Or write a way here.":"気に入った回答があれば、下の三つの点をタップし、「次もこのやり方で」を選んでください。ここに書くこともできます。",
+"Add a way":"追加",
+"When I ask for":"これを頼んだら",
+"Do it like this":"こうしてほしい",
+"Short, friendly, no more than five lines":"短く、親しみやすく、5行以内",
+"An answer you liked. KC copies its form, not its facts.":"気に入った回答。KC は形だけをまね、内容は使いません。",
+"Use it now":"今すぐ使う",
+"Saved. KC does it like this next time.":"保存しました。次も KC はこのやり方で行います。",
+"Free keeps {1} of your ways. Pro has no KC limit.":"無料版では {1} 個まで保存できます。Pro には KC の上限がありません。",
+"KC keeps {1} of your ways. Remove one first.":"KC が保存できるのは {1} 個です。先に一つ削除してください。",
+"My ways: jobs done how you like":"自分のやり方：あなた好みに作業"
 };
 if(window.kcI18n)kcI18n.ready("ja");

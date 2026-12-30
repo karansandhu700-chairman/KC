@@ -1997,6 +1997,22 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "Last month up to this day: {1}":"Geçen ay bu güne kadar: {1}",
 "The month before: {1}":"Önceki ay: {1}",
 "Deep thinking: {1} a day.":"Derin düşünme: günde {1}.",
-"Pro reads up to about {1} pages.":"Pro yaklaşık {1} sayfaya kadar okur."
+"Pro reads up to about {1} pages.":"Pro yaklaşık {1} sayfaya kadar okur.",
+"Do it this way next time":"Bir dahaki sefere de böyle yap",
+"Done your way":"Senin tarzında yapıldı",
+"My ways":"Benim tarzım",
+"Jobs KC does the way you like":"KC'nin sevdiğin gibi yaptığı işler",
+"KC does these jobs the way you liked. They stay with your chats on this device.":"KC bu işleri beğendiğin şekilde yapar. Bu cihazda, sohbetlerinle birlikte kalırlar.",
+"When you like an answer, tap the three dots under it, then “Do it this way next time”. Or write a way here.":"Bir yanıtı beğenince altındaki üç noktaya, sonra “Bir dahaki sefere de böyle yap” seçeneğine dokun. Ya da buraya yaz.",
+"Add a way":"Ekle",
+"When I ask for":"Şunu istediğimde",
+"Do it like this":"Böyle yap",
+"Short, friendly, no more than five lines":"Kısa, samimi, en fazla beş satır",
+"An answer you liked. KC copies its form, not its facts.":"Beğendiğin bir yanıt. KC biçimini alır, bilgilerini değil.",
+"Use it now":"Şimdi kullan",
+"Saved. KC does it like this next time.":"Kaydedildi. KC bir dahaki sefere de böyle yapar.",
+"Free keeps {1} of your ways. Pro has no KC limit.":"Ücretsiz sürüm {1} tane saklar. Pro'da KC sınırı yok.",
+"KC keeps {1} of your ways. Remove one first.":"KC {1} tane saklar. Önce birini kaldır.",
+"My ways: jobs done how you like":"Benim tarzım: sevdiğin gibi yapılan işler"
 };
 if(window.kcI18n)kcI18n.ready("tr");

@@ -2046,6 +2046,22 @@ window.kcLang=window.kcLang||{};kcLang.es={
 "Last month up to this day: {1}":"El mes pasado hasta este día: {1}",
 "The month before: {1}":"El mes anterior: {1}",
 "Deep thinking: {1} a day.":"Pensar a fondo: {1} al día.",
-"Pro reads up to about {1} pages.":"Pro lee hasta unas {1} páginas."
+"Pro reads up to about {1} pages.":"Pro lee hasta unas {1} páginas.",
+"Do it this way next time":"Hazlo así la próxima vez",
+"Done your way":"Hecho a tu manera",
+"My ways":"A mi manera",
+"Jobs KC does the way you like":"Tareas que KC hace como te gusta",
+"KC does these jobs the way you liked. They stay with your chats on this device.":"KC hace estas tareas como te gustó. Se quedan con tus chats en este dispositivo.",
+"When you like an answer, tap the three dots under it, then “Do it this way next time”. Or write a way here.":"Cuando te guste una respuesta, toca los tres puntos debajo y luego «Hazlo así la próxima vez». O escríbelo aquí.",
+"Add a way":"Añadir",
+"When I ask for":"Cuando pida",
+"Do it like this":"Hazlo así",
+"Short, friendly, no more than five lines":"Breve, amable, máximo cinco líneas",
+"An answer you liked. KC copies its form, not its facts.":"Una respuesta que te gustó. KC copia la forma, no los datos.",
+"Use it now":"Usar ahora",
+"Saved. KC does it like this next time.":"Guardado. KC lo hará así la próxima vez.",
+"Free keeps {1} of your ways. Pro has no KC limit.":"Gratis, KC guarda {1}. Pro no tiene límite de KC.",
+"KC keeps {1} of your ways. Remove one first.":"KC guarda {1}. Quita una primero.",
+"My ways: jobs done how you like":"A mi manera: tareas hechas como te gusta"
 };
 if(window.kcI18n)kcI18n.ready("es");
