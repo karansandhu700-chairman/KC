@@ -499,7 +499,10 @@
       return ask(t, data().list);
     }
     if (!p) return;
-    if (a === "ask") return ask(sheet.querySelector("#kprAsk").value, [p]);
+    if (a === "ask") {
+      const i = sheet.querySelector("#kprAsk");
+      return str(i.value, 600) ? ask(i.value, [p]) : i.focus();
+    }
     if (a === "edit") {
       draft = { ...p, days: ends(p.t).days };
       pics = [];

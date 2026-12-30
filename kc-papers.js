@@ -163,7 +163,7 @@
     if (a === "see") { at = b.dataset.id; view = "one"; show(); return sheet.querySelector(".bd").scrollTo(0, 0); } if (a === "back") { view = "list"; return show(); } if (a === "save") return store(); if (a === "ai") return askAI();
     if (a === "cancel") { run++; busy = ""; view = draft && draft.id ? "one" : "list"; draft = null; pics = []; return show(); } if (a === "day") { draft.e = b.dataset.d; return show(); }
     if (a === "askall") { if (!pro()) return kcPlan.wall(T("{1} is part of KC Pro.", T("Ask KC about all papers"))); if (!str(q)) return sheet.querySelector("[name=q]").focus(); const t = q; q = ""; return ask(t, data().list); } if (!p) return;
-    if (a === "ask") return ask(sheet.querySelector("#kprAsk").value, [p]); if (a === "edit") { draft = { ...p, days: ends(p.t).days }; pics = []; view = "check"; return show(); } if (a === "bin") return remove(p);
+    if (a === "ask") { const i = sheet.querySelector("#kprAsk"); return str(i.value, 600) ? ask(i.value, [p]) : i.focus(); } if (a === "edit") { draft = { ...p, days: ends(p.t).days }; pics = []; view = "check"; return show(); } if (a === "bin") return remove(p);
     const F = await files(p); if (!F.length) return say(T("The file is not on this device. Its words and dates are.")); if (a === "file") { for (const f of F) await saveBlob(new Uint8Array(await f.arrayBuffer()), f.name, f.type); } if (a === "pdf") { sheet.classList.remove("show"); kcBox.go("pdf", F); }
   }
   function click(e) { if (e.target === sheet || e.target.closest("[data-close]")) { sheet.classList.remove("show"); if (!busy && view === "check" && draft && !draft.id) return; run++; busy = ""; return; } const b = e.target.closest("[data-pp]"); if (b) act(b.dataset.pp, b); }
