@@ -134,7 +134,6 @@ window.kcLang=window.kcLang||{};kcLang.zu={
 "Your own API keys, no markup":"Okhiye bakho be-API, akukho okwengeziwe",
 "1 design":"Umklamo ongu-1",
 "All designs":"Yonke imiklamo",
-"Match your CV to a job":"Qondanisa i-CV yakho nomsebenzi",
 "Studio: plan, build and spec":"Istudiyo: hlela, yakha, uchaze",
 "Who pays for the AI?":"Ubani okhokhela i-AI?",
 "Free models":"Amamodeli amahhala",

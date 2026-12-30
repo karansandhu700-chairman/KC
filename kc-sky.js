@@ -33,7 +33,11 @@ window.kcSky=function(host,o){
   o=o||{}; const cv=document.createElement("canvas"), soft=document.createElement("canvas"), x=cv.getContext("2d"), sx=soft.getContext("2d"); cv.className="g-cv"; soft.className="g-soft"; host.append(cv,soft);
   let W=0,H=0,D=1, B=[], P=[], S={}, F=null, keep=[], big=null, raf=0, last=0, t=0, off=false, light=!!o.light, open=o.intro?null:1, quiet=false, centre={x:0,y:0,r:0};
   let sx0=1, sy0=.92; const calm=still(), pics=Array.from({length:16},(_,i)=>i);
-  const paint=()=>{ S={}; F=null; pics.concat(-1).forEach(k=>S[k]=sprite(k,light)); if(open!==1){ F={}; for(const k in S) F[k]=haze(S[k]); } };
+  /* One bubble at a time, with a pause for the finger in between: painting all of them at once froze a slow phone for more than a second.
+     Until its picture is painted, a bubble is a plain one (or keeps the look it had). */
+  let todo=[], tick=0;
+  const one=k=>{ S[k]=sprite(k,light); if(open!==1&&F) F[k]=haze(S[k]); }, pump=()=>{ tick=0; if(off||!todo.length) return; one(todo.shift()); if(!todo.length){ if(calm||quiet) draw(); } else tick=setTimeout(pump,24); };
+  const paint=()=>{ if(open!==1&&!F) F={}; one(-1); todo=sheet?[...new Set(B.map(b=>b.k).concat(pics))].filter(k=>k>=0):[]; if(todo.length&&!tick) tick=setTimeout(pump,24); };
   if(!sheetAsked){ sheetAsked=true; const im=new Image(); im.onload=()=>{ sheet=im; document.dispatchEvent(new Event("kc-sky-pics")); }; im.src=(o.base||"")+"art/bubbles.webp?v=1"; }
   const got=()=>{ paint(); if(calm) draw(); }; document.addEventListener("kc-sky-pics",got);
   /* small ones gather around the word in the middle, big ones rise at the sides */
@@ -57,7 +61,7 @@ window.kcSky=function(host,o){
     c.globalAlpha=1; }
   function draw(){ stamp(x,D,S);
     for(const p of P){ x.globalAlpha=Math.min(1,p.l*2.2); if(p.ring){ x.strokeStyle="#fff"; x.lineWidth=1.4; x.beginPath(); x.arc(p.x,p.y,p.ring+(1-p.l/.5)*16,0,TAU); x.stroke(); }else{ x.fillStyle=p.c; x.beginPath(); x.arc(p.x,p.y,p.s,0,TAU); x.fill(); } } x.globalAlpha=1;
-    if(open!==1){ F=F||S; stamp(sx,soft.width/W,F);
+    if(open!==1){ F=F||{}; stamp(sx,soft.width/W,F[-1]?F:S);
       const p=open===null?0:open;
       if(open===null){ cv.style.opacity="0"; }
       else{ const far=Math.hypot(W,H)*.62, r=far+(centre.r-far)*ease(p); cv.style.opacity="1"; soft.style.opacity="1"; soft.style.clipPath=soft.style.webkitClipPath=`circle(${r.toFixed(1)}px at ${centre.x}px ${centre.y}px)`; big=big||ring(); const d=r*2*1100/1040; x.globalAlpha=1-Math.max(0,p-.9)*10; x.drawImage(big,centre.x-d/2,centre.y-d/2,d,d); x.globalAlpha=1; } }
@@ -70,7 +74,7 @@ window.kcSky=function(host,o){
   cv.addEventListener("pointerdown",tap);
   const grow=()=>{ size(); if(calm) draw(); }, ro=window.ResizeObserver?new ResizeObserver(()=>{ const r=host.getBoundingClientRect(); if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>140) grow(); }):null; if(ro) ro.observe(host);
   paint(); size(); if(calm||open===1){ open=1; soft.style.display="none"; cv.style.opacity="1"; } draw(); go();
-  const api={ centre:()=>centre, open(){ if(open===null){ open=0; go(); } }, light(v){ light=v; paint(); if(calm||quiet) draw(); }, quiet(v){ quiet=v; if(!v) go(); }, again:grow, end(){ off=true; stop(); if(ro) ro.disconnect(); document.removeEventListener("kc-sky-pics",got); cv.remove(); soft.remove(); }, get running(){ return !!raf; } };
+  const api={ centre:()=>centre, open(){ if(open===null){ open=0; go(); } }, light(v){ light=v; paint(); if(calm||quiet) draw(); }, quiet(v){ quiet=v; if(!v) go(); }, again:grow, end(){ off=true; stop(); clearTimeout(tick); if(ro) ro.disconnect(); document.removeEventListener("kc-sky-pics",got); cv.remove(); soft.remove(); }, get running(){ return !!raf; } };
   return api;
 };
 })();

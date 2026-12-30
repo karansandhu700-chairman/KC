@@ -134,7 +134,6 @@ window.kcLang=window.kcLang||{};kcLang.is={
 "Your own API keys, no markup":"Eigin API-lyklar, án álags",
 "1 design":"1 hönnun",
 "All designs":"Öll hönnun",
-"Match your CV to a job":"Laga ferilskrá að starfi",
 "Studio: plan, build and spec":"Stúdíó: skipuleggja, smíða og lýsa",
 "Who pays for the AI?":"Hver borgar fyrir gervigreindina?",
 "Free models":"Ókeypis líkön",

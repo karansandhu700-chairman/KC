@@ -46,7 +46,6 @@
     badge.textContent = p ? t(p) : "";
     badge.hidden = !p;
     badge.classList.toggle("pro", p !== "Free");
-    h.setAttribute("aria-label", guest ? name : t("Account") + ": " + name);
   }
   const s = document.getElementById("settings");
   if (s) new MutationObserver(() => {

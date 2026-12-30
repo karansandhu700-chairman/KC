@@ -134,7 +134,6 @@ window.kcLang=window.kcLang||{};kcLang.ka={
 "Your own API keys, no markup":"თქვენი API გასაღებები, დანამატის გარეშე",
 "1 design":"1 დიზაინი",
 "All designs":"ყველა დიზაინი",
-"Match your CV to a job":"CV-ის მორგება სამუშაოზე",
 "Studio: plan, build and spec":"სტუდია: დაგეგმვა, შექმნა და აღწერა",
 "Who pays for the AI?":"ვინ იხდის AI-ში?",
 "Free models":"უფასო მოდელები",

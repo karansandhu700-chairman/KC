@@ -141,6 +141,7 @@ css.textContent=`
 .pw-row{display:grid;grid-template-columns:1fr 70px 80px;column-gap:6px;align-items:center;min-height:46px;font-size:14px;line-height:1.35}
 .pw-row .c{display:flex;justify-content:center;text-align:center;color:var(--muted)}
 .pw-row .c.pro{color:var(--accent)}
+.pw-table summary{display:flex;align-items:center;min-height:48px;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer;list-style:none}.pw-table summary::-webkit-details-marker{display:none}.pw-table details[open] summary{display:none}
 .pw-head{color:var(--muted);font-weight:600}
 .pw-head span:not(:first-child){text-align:center;font-size:14px}
 .pw-head .pro{color:var(--accent)}
@@ -241,25 +242,25 @@ function daysLeft(){ if(!D.licUntil) return Infinity; return Math.ceil((new Date
 
 /* Comparison rows: [feature, free, pro]. true = included, false = not, a string = what you get. */
 /* Only things that are true today: every "false" on the free side is really blocked without Pro, every limit is really counted. */
-const ROWS=[
+const ROWS=[   /* what most people come for stands first; the rest opens with a tap */
  ["AI chat",()=>FREE_LIMITS.chat,()=>PRODAY],
  ["File exports (PDF, Word, Excel)",()=>FREE_LIMITS.file,"No KC limit"],
  ["AI image generation",()=>FREE_LIMITS.image,()=>12],
  ["Deep thinking on hard questions",()=>FREE_LIMITS.deep,()=>PRODAY],
  ["Long files",()=>tr("About {1} pages",20),()=>tr("About {1} pages",400)],
+ ["CV builder","1 design","All designs"],
+ ["Tailor my resume to this job",false,true],
  ["Next up: dates, bills and reminders",()=>tr("{1} things, {2} card set",FREE_LIMITS.next,FREE_LIMITS.sets),"No KC limit"],
  ["My ways: jobs done how you like",()=>FREE_LIMITS.ways,"No KC limit"],
- ["Talk mode: interrupt KC by speaking",false,true],
  ["My money: type your spending",true,true],
  ["My money: receipt photos",()=>tr("{1} a month",FREE_LIMITS.slips),"No monthly limit"],
  ["My money: bills, limits, Excel",false,true],
- ["Websites and apps in Code",true,true],
- ["AI agents",true,true],
+ ["Talk mode: interrupt KC by speaking",false,true],
  ["KC agent while KC is closed","1 job","5 jobs"],
- ["Your own API keys, no markup",true,true],
- ["CV builder","1 design","All designs"],
- ["Match your CV to a job",false,true],
- ["Studio: plan, build and spec",false,true]
+ ["AI agents",true,true],
+ ["Websites and apps in Code",true,true],
+ ["Studio: plan, build and spec",false,true],
+ ["Your own API keys, no markup",true,true]
 ];
 const TICK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>';
 /* the year first; whoever chose the month finds the month again after the payment page */
@@ -272,7 +273,8 @@ const useHtml=()=>{ const u=usedToday, L=FREE_LIMITS; return `<div class="pl-use
 const cell=v=>v===true?TICK:v===false?"–":"<small>"+esc(typeof v==="function"?(x=>typeof x==="number"?tr("{1}/day",String(x)):x)(v()):tr(v))+"</small>";
 const tableHtml=()=>{ const rows=PROAI?[ROWS[0],["KC 1 Max",()=>1,()=>PROAI]].concat(ROWS.slice(1)):ROWS;
   return `<div class="pw-table"><div class="pw-row pw-head"><span>${tr("Features")}</span><span>${tr("Free")}</span><span class="pro">Pro</span></div>
-    ${rows.map(r=>`<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${cell(r[1])}</span><span class="c pro">${cell(r[2])}</span></div>`).join("")}</div>`; };
+    ${rows.slice(0,8).map(rowHtml).join("")}<details><summary>${tr("Show all")}</summary>${rows.slice(8).map(rowHtml).join("")}</details></div>`; };
+const rowHtml=r=>`<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${cell(r[1])}</span><span class="c pro">${cell(r[2])}</span></div>`;
 /* what the owner sees in place of a plan (their own pages are in English) */
 const OWNER_BOX=`<div class="pw-status" data-noi18n><b>No limits for you</b><span>KC sets you no daily limit on messages, files, pictures, voice or jobs. One ceiling isn't KC's: Cloudflare gives 10,000 free units of AI a day to you and all your customers together, and they start again at midnight UTC.</span></div>
   <div class="row" style="margin:0 0 14px"><button type="button" class="btn ghost" data-act="ownprices" data-noi18n>Prices and customers' limits</button></div>
@@ -320,7 +322,7 @@ const payCur=way=>way==="paypal"&&CONF&&CONF.ppcur&&!CONF.ppcur.includes(D.cur.t
 const first=(way,plan)=>{ const C=payCur(way), n=cents(plan||planOf(),C), unit=WHOLE.test(C.toLowerCase())?100:1; return CODE&&way!=="link"?Math.max(unit,Math.round(n*(100-CODE.off)/100/unit)*unit):n; };
 const ways=()=>WAYS.order.filter(w=>w==="link"?WAYS.link:WAYS[w]);
 const dayOf=v=>{ const d=new Date(typeof v==="string"&&v.length===10?v+"T12:00:00":v); try{ return d.toLocaleDateString(document.documentElement.lang||undefined,{day:"numeric",month:"long",year:"numeric"}); }catch(_){ return d.toDateString(); } };
-const renews=()=>!!(SUB&&/active|trialing|past_due/.test(SUB.status||""));
+const renews=()=>!!(SUB&&/active|trialing|past_due/.test(SUB.status||"")), onWay=()=>!!SUB&&SUB.status==="waiting"; /* a bank payment takes days to arrive */
 const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 /* what this person pays now, and how to stop it: two taps, nobody to write to */
 function mineHtml(){ if(!renews()) return ""; const y=SUB.plan==="year", n=SUB.amount?show(SUB.amount,String(SUB.currency||"usd").toUpperCase()):"", who=SUB.way==="paypal"?"PayPal":"Stripe";
@@ -348,10 +350,10 @@ function render(){
   if(N){ renderApp(); return; }
   if(DONE){ q("#plansBody").innerHTML=doneHtml(); return; }
   if(!ON.month&&ON.year) PICK="proyear"; else if(!ON.year&&PICK==="proyear"&&ON.month) PICK="pro";
-  const own=boss(), left=daysLeft(), buy=!own&&(inTrial()||!D.pro||left<=5)&&!renews(), sold=(ON.month||ON.year)&&ways().length>0;
+  const own=boss(), left=daysLeft(), buy=!own&&(inTrial()||!D.pro||left<=5)&&!renews()&&!onWay(), sold=(ON.month||ON.year)&&ways().length>0;
   if(PAYING&&buy&&sold){ q("#plansBody").innerHTML=(NOTE?`<div class="pw-status warn" role="status">${NOTE}</div>`:"")+payHtml(); return; }
   const x=TIERS.find(x=>x.id===PICK)||TIERS[1];
-  let h=`<div class="pw-hero kd-scene kd-w-blue"><div><h2>${own?"KC is yours":D.pro&&D.lic&&left>5?tr("You have KC Pro"):tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>${window.kcDesign?kcDesign.pic("logo"):""}</div>`;
+  let h=`<div class="pw-hero kd-scene kd-w-blue"><div><h2>${own?"KC is yours":D.pro&&D.lic&&left>5?tr("You have KC Pro"):tr("Get KC Pro")}</h2><p>${tr("More answers every day, longer files, and no KC limit on the files you make")}</p></div>${window.kcDesign?kcDesign.pic("logo"):""}</div>`;
   if(NOTE) h+=`<div class="pw-status warn" role="status">${NOTE}</div>`;
   if(own) h+=OWNER_BOX;
   else if(inTrial()){
@@ -366,7 +368,7 @@ function render(){
   } else if(D.licExpired){
     h+=`<div class="pw-status warn"><b>${tr("Your Pro has ended.")}</b><span>${tr("Pay again to keep it.")}</span></div>`;
   }
-  h+=mineHtml();
+  h+=mineHtml(); if(onWay()) h+=`<div class="pw-status" role="status">${tr("{1} is still checking your payment. Pro turns on by itself when it is done.","Stripe")}</div>`;
   if(!pro()) h+=useHtml();
   if(buy&&!sold) h+=`<div class="pw-status">${tr("Pro is not for sale right now. If you have it, nothing changes for you.")}</div>`;
   if(buy&&sold){ const save=saves();

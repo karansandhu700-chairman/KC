@@ -264,7 +264,10 @@
     const now = today().slice(0, 7), L = inMonth(at).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.u - a.u), R = sums(L), M = data();
     let h = `<div class="kmo-add"><input id="kmoText" autocomplete="off" placeholder="${E(T("12.50 lunch, 40 petrol"))}" aria-label="${E(T("What did you spend?"))}"><button type="button" class="btn" data-mo="add">${E(T("Add"))}</button></div><div class="kmo-row"><button type="button" class="btn ghost" data-mo="photo">${E(T("Photo of a receipt"))}</button>${offer() ? `<button type="button" class="btn ghost" data-mo="bills">${E(T("Bills"))}${tag()}</button><button type="button" class="btn ghost" data-mo="limit">${E(T("Monthly limit"))}${tag()}</button>` : ""}</div>
       ${pro() ? "" : `<p class="kmo-soft">${E(T("Receipt photos left this month: {1}", slipsLeft()))}</p>`}<div class="kmo-nav"><button type="button" data-mo="prev" aria-label="${E(T("Month before"))}">${svg('<path d="m15 6-6 6 6 6"/>')}</button><h3>${E(named(at))}</h3><button type="button" data-mo="next" aria-label="${E(T("Next month"))}"${at >= now ? " disabled" : ""}>${svg('<path d="m9 6 6 6-6 6"/>')}</button></div>`;
-    if (!L.length) h += `<p class="kmo-soft">${E(T(M.list.length ? "Nothing here for this month." : "Type what you spent, or take a photo of a receipt. It stays with your chats on this device."))}</p>`;
+    if (!L.length) {
+      const own = "Type what you spent, or take a photo of a receipt. It stays with your chats on this device.";
+      h += M.list.length || !window.kcDesign ? `<p class="kmo-soft">${E(T(M.list.length ? "Nothing here for this month." : own))}</p>` : kcDesign.scene("register", "green", T(own));
+    }
     for (const [c, r] of R) {
       const cap = pro() && at === now ? (k) => M.caps[k] && M.caps[k].c === c ? M.caps[k].a : 0 : () => 0, bar = (k, a) => {
         const x = cap(k);

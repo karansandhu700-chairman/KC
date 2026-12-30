@@ -6813,10 +6813,10 @@ function candidatesRest(list) {
 }
 const retryable = (s) => s === 408 || s === 409 || s === 425 || s === 429 || s >= 500;
 async function* sse(resp) {
-  const reader = resp.body.getReader(), dec = new TextDecoder();
+  const reader2 = resp.body.getReader(), dec = new TextDecoder();
   let buf = "";
   while (true) {
-    const { value, done } = await reader.read();
+    const { value, done } = await reader2.read();
     if (done) break;
     buf += dec.decode(value, { stream: true });
     let i;
@@ -8674,7 +8674,17 @@ async function shrink(file) {
     URL.revokeObjectURL(u);
   }
 }
+const reader = () => window.kcRead ? Promise.resolve() : loadScript("legacy/kc-read.js?v=1").catch(() => {
+});
+const pageText = (items) => {
+  try {
+    if (window.kcRead) return kcRead.page(items);
+  } catch (_) {
+  }
+  return items.map((i) => i.str).join(" ");
+};
 async function pdfText(file) {
+  await reader();
   if (!window.pdfjsLib) {
     await loadScript("legacy/vendor/pdf.min.js");
     pdfjsLib.GlobalWorkerOptions.workerSrc = "legacy/vendor/pdf.worker.min.js";
@@ -8685,7 +8695,7 @@ async function pdfText(file) {
     const tc = await (await pdf.getPage(p)).getTextContent();
     out += `
 --- page ${p} ---
-` + tc.items.map((i) => i.str).join(" ");
+` + pageText(tc.items);
   }
   pdfText.part = pdf.numPages ? Math.min(1, (out.match(/\n--- page \d+ ---\n/g) || []).length / pdf.numPages) : 1;
   return out;
@@ -8704,7 +8714,16 @@ async function pdfPages(file) {
 }
 async function docxText(file) {
   if (!window.mammoth) await loadScript("vendor/mammoth.browser.min.js");
-  return (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
+  await reader();
+  const arrayBuffer = await file.arrayBuffer();
+  try {
+    if (window.kcRead) {
+      const t = kcRead.word((await mammoth.convertToHtml({ arrayBuffer }, { convertImage: mammoth.images.imgElement(async () => ({ src: "" })) })).value);
+      if (t) return t;
+    }
+  } catch (_) {
+  }
+  return (await mammoth.extractRawText({ arrayBuffer })).value;
 }
 const LIMIT = 12e5;
 async function addFiles(files) {

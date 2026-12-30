@@ -134,7 +134,6 @@ window.kcLang=window.kcLang||{};kcLang.hy={
 "Your own API keys, no markup":"Ձեր API բանալիները, առանց հավելավճարի",
 "1 design":"1 դիզայն",
 "All designs":"Բոլոր դիզայնները",
-"Match your CV to a job":"Հարմարեցնել CV-ն աշխատանքին",
 "Studio: plan, build and spec":"Ստուդիա՝ պլան, ստեղծում և նկարագրություն",
 "Who pays for the AI?":"Ո՞վ է վճարում ԱԲ-ի համար",
 "Free models":"Անվճար մոդելներ",

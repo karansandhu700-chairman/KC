@@ -134,7 +134,6 @@ window.kcLang=window.kcLang||{};kcLang.uz={
 "Your own API keys, no markup":"O‘z API kalitlaringiz, ustamasiz",
 "1 design":"1 dizayn",
 "All designs":"Barcha dizaynlar",
-"Match your CV to a job":"CV ni ishga moslash",
 "Studio: plan, build and spec":"Studiya: reja, yaratish va tavsif",
 "Who pays for the AI?":"AI uchun kim to‘laydi?",
 "Free models":"Bepul modellar",

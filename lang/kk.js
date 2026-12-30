@@ -134,7 +134,6 @@ window.kcLang=window.kcLang||{};kcLang.kk={
 "Your own API keys, no markup":"Өз API кілттеріңіз, үстемесіз",
 "1 design":"1 дизайн",
 "All designs":"Барлық дизайндар",
-"Match your CV to a job":"Түйіндемені жұмысқа сәйкестендіру",
 "Studio: plan, build and spec":"Студия: жоспар, жасау және сипаттау",
 "Who pays for the AI?":"ЖИ үшін кім төлейді?",
 "Free models":"Тегін модельдер",

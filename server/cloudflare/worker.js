@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "ae19cf2c7958";
+const KC_VERSION = "db3897c371d5";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -743,7 +743,7 @@ const ACTIONS = {
     let sub = await env.DB.prepare("SELECT customer,status FROM stripe_subs WHERE email=?").bind(u.email).first();
     /* A customer made while testing does not exist once the live key is in: forget it and start a fresh checkout. */
     const gone = async e => { if (!/no such customer/i.test(String(e && e.message))) throw e; await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run(); sub = null; };
-    if (sub?.customer && ["active", "trialing", "past_due", "ending"].includes(sub.status)) {
+    if (sub?.customer && ["active", "trialing", "past_due", "ending", "waiting"].includes(sub.status)) {
       try { const j = await stripe(env, "/v1/billing_portal/sessions", new URLSearchParams({ customer: sub.customer, return_url: back, ...(env.STRIPE_PORTAL ? { configuration: env.STRIPE_PORTAL } : {}) })); return { ok: true, url: j.url, portal: true }; }
       catch (e) { await gone(e); }
     }
@@ -1778,13 +1778,13 @@ async function refund(env, id, part) {
 }
 
 /* does this person already pay automatically? */
-async function paysNow(env, email) { await stripeTables(env); await ownerTables(env); return !!await env.DB.prepare("SELECT 1 FROM stripe_subs WHERE email=?1 AND status IN ('active','trialing','past_due') UNION ALL SELECT 1 FROM paypal_subs WHERE email=?1 AND status='ACTIVE'").bind(email).first(); }
+async function paysNow(env, email) { await stripeTables(env); await ownerTables(env); return !!await env.DB.prepare("SELECT 1 FROM stripe_subs WHERE email=?1 AND status IN ('active','trialing','past_due','waiting') UNION ALL SELECT 1 FROM paypal_subs WHERE email=?1 AND status='ACTIVE'").bind(email).first(); }
 /* the address of the app the person came from, to send them back to */
 function homeOf(env, origin) { const all = allowedSites(env), b = all.includes(String(origin || "")) ? String(origin) : (all[0] || "https://kc-app.pages.dev"); return b.replace(/\/$/, "") + (/github\.io$/.test(b) ? "/KC/" : "/"); }
 /* what a person says yes to when they want KC's news; the app shows the same words */
 const NEWS = "Send me news and offers about KC by email. I can stop this at any time.";
 /* Stripe: check the key, set everything up there, keep the key locked */
-const STRIPE_TELLS = ["checkout.session.completed", "invoice.paid", "invoice.payment_failed", "charge.refunded", "customer.subscription.updated", "customer.subscription.deleted", "charge.dispute.created", "charge.dispute.closed"];
+const STRIPE_TELLS = ["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "invoice.paid", "invoice.payment_failed", "charge.refunded", "customer.subscription.updated", "customer.subscription.deleted", "charge.dispute.created", "charge.dispute.closed"];
 async function stripeConnect(env, me, said) {
   const key = String(said || "").trim();
   if (/^pk_/.test(key)) throw new Error("That is the publishable key. KC needs the secret one: it starts with sk_ or rk_.");
@@ -2019,7 +2019,16 @@ async function stripeWebhook(req, env, cors) {
   const invoiceOf = async charge => { if (!charge || event.livemode === false) return null; const c = await stripeAsk(env.STRIPE_SECRET, "charges/" + charge, null, "GET", "2024-06-20").catch(() => null); return c && (c.invoice || c.payment_intent) || null; };
   const byCustomer = c => c ? env.DB.prepare("SELECT * FROM stripe_subs WHERE customer=?").bind(c).first() : null;
 
-  if (event.type === "checkout.session.completed" && o.payment_status === "paid") {
+  /* The payment a refund or a dispute is about, and the Pro that this payment gave: only that is taken back. */
+  const payOf = ref => ref ? env.DB.prepare("SELECT m.id, m.email, m.plan FROM money_more x JOIN money m ON m.id=x.id WHERE x.ref=? AND m.way='card' AND m.kind='paid'").bind(ref).first() : null;
+  const takeBack = async pay => { await env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND stripe_session=?").bind(pay.email, pay.id).run(); await planFromLicences(env, pay.email); };
+  await ownerTables(env);
+
+  if (/^checkout\.session\.(completed|async_payment_(succeeded|failed))$/.test(event.type) && o.payment_status !== "paid" && o.payment_status !== "no_payment_required") {
+    /* A bank payment (SEPA and others) is confirmed or refused days after the page is closed: written down as waiting, Pro comes with the money. */
+    const email = cleanId(o.metadata?.email || o.customer_details?.email || o.customer_email || ""), plan = o.metadata?.plan === "year" ? "year" : "month", no = /failed$/.test(event.type), was = await env.DB.prepare("SELECT kind FROM money WHERE id=?").bind(o.id).first();
+    if (email && (!was || was.kind !== "paid")) { await wrote(o.id, email, no ? "failed" : "wait", plan, o.amount_total, o.currency, { ref: o.invoice || o.payment_intent || o.id }); if (o.mode === "subscription") await setSub(email, o.customer || null, o.subscription || null, plan, no ? "canceled" : "waiting"); }
+  } else if (/^checkout\.session\.(completed|async_payment_succeeded)$/.test(event.type) && o.payment_status === "paid") {
     const email = cleanId(o.metadata?.email || o.customer_details?.email || o.customer_email || "");
     const plan = o.metadata?.plan === "year" ? "year" : "month";
     await grant(email, plan, o.id, o.metadata?.once === "1"); await wrote(o.id, email, "paid", plan, o.amount_total, o.currency, { ref: o.invoice || o.payment_intent || o.id, code: o.metadata?.code || undefined });
@@ -2031,24 +2040,26 @@ async function stripeWebhook(req, env, cors) {
     if (email) { const plan = sub?.plan === "year" ? "year" : "month"; await grant(email, plan, o.id); await wrote(o.id, email, "paid", plan, o.amount_paid, o.currency, { ref: o.id }); await setSub(email, o.customer, o.subscription || null, plan, "active"); }
   } else if (event.type === "invoice.payment_failed") {
     /* Stripe retries the card by itself and emails the customer; Pro stays on until the paid period ends. */
-    const sub = await byCustomer(o.customer); if (sub) { await setSub(sub.email, null, null, null, "past_due"); await wrote("fail-" + o.id, sub.email, "failed", sub.plan, o.amount_due, o.currency); }
+    const sub = await byCustomer(o.customer); if (sub && sub.status !== "canceled") { await setSub(sub.email, null, null, null, "past_due"); await wrote("fail-" + o.id, sub.email, "failed", sub.plan, o.amount_due, o.currency); }
   } else if (event.type === "charge.refunded") {
     /* All the money went back: Pro goes with it. A part refund (goodwill) changes nothing but the books. */
-    const sub = await byCustomer(o.customer);
-    await wrote("back-" + o.id, sub?.email || (o.billing_details?.email ? cleanEmail(o.billing_details.email) : null), o.refunded === true ? "refund" : "part", sub?.plan, o.amount_refunded, o.currency, { ref: o.invoice || await invoiceOf(o.id) || o.payment_intent || o.id });
-    if (sub && o.refunded === true) {
+    const sub = await byCustomer(o.customer), ref = o.invoice || await invoiceOf(o.id) || o.payment_intent || o.id, pay = await payOf(ref) || await payOf(o.payment_intent);
+    await wrote("back-" + o.id, pay?.email || sub?.email || (o.billing_details?.email ? cleanEmail(o.billing_details.email) : null), o.refunded === true ? "refund" : "part", pay?.plan || sub?.plan, o.amount_refunded, o.currency, { ref });
+    if (pay && o.refunded === true) await takeBack(pay);
+    else if (sub && o.refunded === true) { /* KC doesn't know which payment it was */
       await env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND " + CARD_REF).bind(sub.email).run();
       await planFromLicences(env, sub.email);
     }
   } else if (event.type === "customer.subscription.updated") {
     /* the person pressed "cancel": it runs to the end of what is paid. Or they changed their mind again. */
-    const sub = await byCustomer(o.customer), said = o.cancel_at_period_end || o.cancel_at ? "ending" : o.status; if (sub && ["active", "trialing", "past_due", "ending"].includes(said)) await setSub(sub.email, null, null, null, said);
+    const sub = await byCustomer(o.customer), said = o.cancel_at_period_end || o.cancel_at ? "ending" : o.status; if (sub && (!sub.subscription || !o.id || sub.subscription === o.id) && ["active", "trialing", "past_due", "ending"].includes(said)) await setSub(sub.email, null, null, null, said);
   } else if (/^charge\.dispute\.(created|closed)$/.test(event.type)) {
-    const over = /closed$/.test(event.type), ref = await invoiceOf(o.charge); await ownerTables(env); if (ref) await env.DB.prepare("UPDATE money_more SET hold=? WHERE ref=?").bind(over ? o.status === "won" ? "dispute won" : "dispute lost" : "dispute", ref).run();
+    const over = /closed$/.test(event.type), ref = await invoiceOf(o.charge) || o.payment_intent; if (ref) await env.DB.prepare("UPDATE money_more SET hold=? WHERE ref=?").bind(over ? o.status === "won" ? "dispute won" : "dispute lost" : "dispute", ref).run();
+    if (over && o.status === "lost") { const pay = await payOf(ref); if (pay) { await wrote("lost-" + o.id, pay.email, "refund", pay.plan, o.amount, o.currency, { ref }); await takeBack(pay); } } /* the bank gave the customer the money back */
     const sum = inWords(fromStripe(o.amount, o.currency), o.currency) + " " + String(o.currency).toUpperCase(); if (event.livemode !== false) { await logOwner(env, "pay", over ? "dispute closed" : "dispute", (over ? "Stripe closed a dispute about " : "A customer opened a dispute at Stripe about ") + sum + "."); if (!over) await tellOwner(env, "KC: a customer opened a dispute", sum + ". Answer it on Stripe's page."); }
   } else if (event.type === "customer.subscription.deleted") {
     /* Cancelled: nothing more is charged. Pro stays on to the end of what was paid for, then the licence runs out by itself. */
-    const sub = await byCustomer(o.customer); if (sub) await setSub(sub.email, null, null, null, "canceled");
+    const sub = await byCustomer(o.customer); if (sub && (!sub.subscription || !o.id || sub.subscription === o.id)) await setSub(sub.email, null, null, null, "canceled"); /* a late report about an older subscription changes nothing */
   }
   await env.DB.prepare("INSERT INTO stripe_events(id,at) VALUES(?,?)").bind(event.id, t).run();
   return out({ ok: true, received: true });

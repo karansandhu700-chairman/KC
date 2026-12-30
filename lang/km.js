@@ -134,7 +134,6 @@ window.kcLang=window.kcLang||{};kcLang.km={
 "Your own API keys, no markup":"សោ API ផ្ទាល់ខ្លួន គ្មានថ្លៃបន្ថែម",
 "1 design":"ការរចនា 1",
 "All designs":"ការរចនាទាំងអស់",
-"Match your CV to a job":"កែ CV ឱ្យត្រូវនឹងការងារ",
 "Studio: plan, build and spec":"ស្ទូឌីយោ៖ រៀបចំ បង្កើត និងពិពណ៌នា",
 "Who pays for the AI?":"តើអ្នកណាបង់ថ្លៃ AI?",
 "Free models":"ម៉ូដែលឥតគិតថ្លៃ",

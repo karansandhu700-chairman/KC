@@ -134,7 +134,6 @@ window.kcLang=window.kcLang||{};kcLang.ig={
 "Your own API keys, no markup":"Igodo API nke gị, enweghị ego mgbakwunye",
 "1 design":"Atụmatụ imewe 1",
 "All designs":"Imewe niile",
-"Match your CV to a job":"Mee ka CV gị dabara n'ọrụ",
 "Studio: plan, build and spec":"Studio: hazie, wuo ma kọwaa",
 "Who pays for the AI?":"Onye na-akwụ ụgwọ AI?",
 "Free models":"Ụdị efu",

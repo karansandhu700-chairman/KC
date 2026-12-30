@@ -134,7 +134,6 @@ window.kcLang=window.kcLang||{};kcLang.ha={
 "Your own API keys, no markup":"Maɓallan API naka, babu ƙarin kuɗi",
 "1 design":"Zane 1",
 "All designs":"Duk zane-zane",
-"Match your CV to a job":"Daidaita CV ɗinka da aiki",
 "Studio: plan, build and spec":"Studio: tsara, gina ka bayyana",
 "Who pays for the AI?":"Wa ke biyan AI?",
 "Free models":"Samfura kyauta",

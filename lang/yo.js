@@ -134,7 +134,6 @@ window.kcLang=window.kcLang||{};kcLang.yo={
 "Your own API keys, no markup":"Àwọn kọ́kọ́rọ́ API tìrẹ, kò sí àfikún owó",
 "1 design":"Àwòṣe 1",
 "All designs":"Gbogbo àwòṣe",
-"Match your CV to a job":"Mú CV rẹ bá iṣẹ́ mu",
 "Studio: plan, build and spec":"Sítúdíò: ṣètò, kọ́ kí o sì ṣàpèjúwe",
 "Who pays for the AI?":"Ta ni ó ń sanwó fún AI?",
 "Free models":"Àwọn módẹ́ẹ̀lì ọ̀fẹ́",

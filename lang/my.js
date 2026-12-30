@@ -134,7 +134,6 @@ window.kcLang=window.kcLang||{};kcLang.my={
 "Your own API keys, no markup":"သင့်ကိုယ်ပိုင် API ကီးများ၊ အပိုကြေးမရှိ",
 "1 design":"ဒီဇိုင်း 1 ခု",
 "All designs":"ဒီဇိုင်းအားလုံး",
-"Match your CV to a job":"CV ကို အလုပ်နှင့် ကိုက်ညီစေရန်",
 "Studio: plan, build and spec":"စတူဒီယို- စီစဉ်၊ တည်ဆောက်၊ ဖော်ပြ",
 "Who pays for the AI?":"AI အတွက် ဘယ်သူ ပေးချေသလဲ?",
 "Free models":"အခမဲ့ မော်ဒယ်များ",

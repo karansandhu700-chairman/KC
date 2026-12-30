@@ -134,7 +134,6 @@ window.kcLang=window.kcLang||{};kcLang.si={
 "Your own API keys, no markup":"ඔබේම API යතුරු, අමතර ගාස්තු නැත",
 "1 design":"නිර්මාණ 1",
 "All designs":"සියලු නිර්මාණ",
-"Match your CV to a job":"CV රැකියාවකට ගළපන්න",
 "Studio: plan, build and spec":"ස්ටුඩියෝ: සැලසුම් කරන්න, සාදන්න, විස්තර කරන්න",
 "Who pays for the AI?":"AI සඳහා ගෙවන්නේ කවුද?",
 "Free models":"නොමිලේ ආකෘති",

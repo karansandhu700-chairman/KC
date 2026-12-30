@@ -112,6 +112,8 @@ jobs:
         run: node .github/next-check.cjs
       - name: "My money, and what Free and Pro get"
         run: node .github/money-check.cjs
+      - name: "Files KC reads (tables stay tables), and the CV check"
+        run: node .github/read-check.cjs
       - name: "My ways: KC does a job the way the person liked"
         run: node .github/kc-ways-test.cjs && node .github/ways-check.cjs
       - name: KC 1, the model family
