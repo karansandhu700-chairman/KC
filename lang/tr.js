@@ -2281,6 +2281,11 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "KC couldn't translate that. Try again in a moment.":"KC bunu çeviremedi. Birazdan yeniden dene.",
 "Tap the microphone for each turn.":"Her sırada mikrofona dokun.",
 "One phone, two languages":"Tek telefon, iki dil",
-"Translator for two: kept talks, turns that change by themselves":"İki kişilik çevirmen: saklanan konuşmalar, otomatik sıra"
+"Translator for two: kept talks, turns that change by themselves":"İki kişilik çevirmen: saklanan konuşmalar, otomatik sıra",
+"Again":"Tekrar",
+"Hard":"Zor",
+"Good":"İyi",
+"Easy":"Kolay",
+"Show the answer":"Cevabı göster"
 };
 if(window.kcI18n)kcI18n.ready("tr");

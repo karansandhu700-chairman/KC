@@ -2281,6 +2281,11 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "KC couldn't translate that. Try again in a moment.":"KC এটি অনুবাদ করতে পারেনি। একটু পরে আবার চেষ্টা করুন।",
 "Tap the microphone for each turn.":"প্রতি পালায় মাইক্রোফোনে ট্যাপ করুন।",
 "One phone, two languages":"এক ফোন, দুই ভাষা",
-"Translator for two: kept talks, turns that change by themselves":"দুজনের অনুবাদক: রাখা কথাবার্তা, নিজে বদলানো পালা"
+"Translator for two: kept talks, turns that change by themselves":"দুজনের অনুবাদক: রাখা কথাবার্তা, নিজে বদলানো পালা",
+"Again":"আবার",
+"Hard":"কঠিন",
+"Good":"ভালো",
+"Easy":"সহজ",
+"Show the answer":"উত্তর দেখাও"
 };
 if(window.kcI18n)kcI18n.ready("bn");

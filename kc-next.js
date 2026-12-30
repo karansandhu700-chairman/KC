@@ -1,6 +1,6 @@
 /* Next up: at most three lines on the start screen with what this person chose to keep. Nothing enters without a tap.
      date   a day to act by, from a letter or a paper (kc-cards.js: "Keep in Next up")
-     cards  flashcards or quiz mistakes, each brought back just before it may be forgotten: 1, 3, 7, 16, 35, 90 days
+     cards  flashcards or quiz mistakes, each brought back just before it may be forgotten (FSRS, vendor/fsrs)
      job    a follow-up for an application (resume.js)
      bill   a bill that is due soon (kc-money.js keeps it)
      paper  a paper that ends soon (kc-papers.js keeps it; how many days before is the person's choice)
@@ -35,7 +35,26 @@
   }
   const hasCards = (title, cards) => { const d = decks().find(x => x.t === (str(title, 90) || T("Flashcards"))); return !!d && cards.every(c => d.c.some(x => x.f === str(c.f, 300))); };
   /* the person said "I know it" (first try or not) or "Again later" */
-  function learned(title, front, knew) { const d = decks().find(x => x.t === str(title, 90)), c = d && d.c.find(x => x.f === front); if (!c) return; c.n = knew ? Math.min(STEPS.length - 1, (c.n || 0) + 1) : 0; c.due = plus(STEPS[c.n]); keep(); }
+  function learned(title, front, knew) { const d = decks().find(x => x.t === str(title, 90)), c = d && d.c.find(x => x.f === front); if (!c || c.l === day0(Date.now())) return; c.n = knew ? Math.min(STEPS.length - 1, (c.n || 0) + 1) : 0; c.due = plus(STEPS[c.n]); if (c.s) { c.s = knew ? Math.max(c.s, STEPS[c.n]) : 1; c.l = day0(Date.now()); } keep(); }
+
+  /* When a card comes back: the FSRS-6 model works it out for every card from the four answers Again, Hard, Good and Easy (90% to be remembered then).
+     A card has s (days until the chance to know it falls to 90%), d (how hard, 1 to 10), l (day of the last answer), r (answers), x (forgotten).
+     Cards from before have only their step; they start with the days they had already reached. Without the library KC keeps the old fixed steps. */
+  let sched = null, asked = null; const day0 = t => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const ready = () => asked || (asked = (async () => { await window.kcMemoKit(); sched = await window.FSRS.DefaultScheduler({ version: "FSRS-6", desiredRetention: .9, maximumInterval: 365, enableShortTerm: false, enableFuzz: false }); })().catch(() => { asked = null; }));
+  const find = (title, front) => { const d = decks().find(x => x.t === str(title, 90)); return d && d.c.find(x => x.f === str(front, 300)); };
+  function state(c, now) {
+    const blank = sched.newCard({ now: new Date(now), cardId: "kc" }), old = !c.s && c.n > 0; if (!c.s && !old) return blank;
+    const s = old ? STEPS[Math.min(STEPS.length - 1, Math.floor(c.n))] : c.s, due = Number.isFinite(c.due) ? day0(c.due) : now, last = Math.min(now, old ? due - s * DAY : c.l || now);
+    return { ...blank, stability: s, difficulty: old ? 5 : c.d, state: 2, scheduleStatus: "review", lastReviewAt: new Date(last), dueAt: new Date(due), reps: old ? c.n : c.r || 1, lapses: c.x || 0, scheduledDays: Math.max(0, Math.round((due - last) / DAY)) };
+  }
+  /* the days until the card comes back, for the four answers. null: the library is not here, the card is not kept, or it was answered today */
+  function days(title, front) { const c = sched && find(title, front), now = day0(Date.now()); if (!c || c.l === now) return null; try { return [...sched.preview({ card: state(c, now), now: new Date(now) })].map(x => Math.max(1, Math.round((x.card.dueAt - now) / DAY))); } catch (_) { return null; } }
+  /* only the first answer of a day counts: practising a card ten times in one evening is not ten evenings */
+  function grade(title, front, g) {
+    const c = find(title, front); if (!c) return; if (!sched) return learned(title, front, g > 1); const now = day0(Date.now()); if (c.l === now) return;
+    const r = sched.review({ card: state(c, now), grade: g, now: new Date(now) }).card, n = Math.max(1, Math.round((r.dueAt - now) / DAY)); Object.assign(c, { s: r.stability, d: r.difficulty, l: now, r: r.reps, x: r.lapses, due: plus(n), n: g === 1 ? 0 : STEPS.filter(s => s <= n).length - 1 }); keep();
+  }
 
   /* ---------- what is due ---------- */
   /* the papers load only when somebody opens them, so their days are read straight from where they are kept */
@@ -63,6 +82,7 @@
   /* ---------- acting ---------- */
   function drop(key) { const s = st(), was = { a: items().slice(), b: decks().slice() }; s.nextGone = (Array.isArray(s.nextGone) ? s.nextGone : []).concat(key).slice(-300); s.nextUp = was.a.filter(x => x.id !== key); s.decks = was.b.filter(x => x.id !== key); keep(); draw(); return () => { s.nextGone = s.nextGone.filter(x => x !== key); s.nextUp = was.a; s.decks = was.b; keep(); draw(); }; }
   function review(d) {
+    ready();
     const now = Date.now(); let due = d.c.filter(c => !(c.due > now)); if (!due.length) due = d.c.slice(); due = due.slice(0, 20);
     const s = st(), text = "```cards\n" + JSON.stringify({ title: d.t, day: new Date().toISOString().slice(0, 10), cards: due.map(c => ({ front: c.f, back: c.b })) }) + "\n```"; let c = (s.chats || []).find(x => x.id === d.chat);
     if (!c) { s.cur = null; c = ensureChat(d.t); d.chat = c.id; } s.cur = c.id; const last = c.msgs[c.msgs.length - 1]; if (!last || last.content !== text) c.msgs.push({ role: "assistant", content: text, t: now }); c.updated = now; keep(); renderAll();
@@ -101,8 +121,8 @@
     if (!d || typeof d !== "object") return; const s = st(), I = items(), D = decks(), gone = new Set(Array.isArray(s.nextGone) ? s.nextGone : []), own = v => /^[\w.:@-]{1,40}$/.test(String(v || "")) ? String(v) : "", num = v => Number.isFinite(v) ? v : 0, list = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [];
     for (const x of list(d.items).slice(0, 500)) { const key = own(x.id), w = str(x.w); if (!key || gone.has(key) || !w || !/^(date|job)$/.test(x.k) || !Number.isFinite(x.due) || I.some(y => y.id === key)) continue; I.push({ id: key, k: x.k, w, due: x.due, go: own(x.go), role: str(x.role, 80), at: num(x.at) || Date.now(), off: num(x.off) }); }
     for (const x of list(d.decks).slice(0, 40)) { const key = own(x.id), t = str(x.t, 90); if (!key || gone.has(key) || !t) continue; let mine = D.find(y => y.id === key || y.t === t); if (!mine) { mine = { id: key, t, c: [], chat: own(x.chat) }; D.push(mine); }
-      for (const c of list(x.c).slice(0, 300)) { const f = str(c.f, 300), b = str(c.b, 500), n = Math.max(0, Math.min(STEPS.length - 1, Math.floor(num(c.n)))), had = mine.c.find(y => y.f === f); if (!f || !b) continue; if (!had) mine.c.push({ f, b, n, due: num(c.due) }); else if (num(c.due) > (had.due || 0)) { had.n = n; had.due = c.due; } } }
+      for (const c of list(x.c).slice(0, 300)) { const f = str(c.f, 300), b = str(c.b, 500), n = Math.max(0, Math.min(STEPS.length - 1, Math.floor(num(c.n)))), had = mine.c.find(y => y.f === f); if (!f || !b) continue; const mem = c.s > 0 && c.s < 4e4 && c.d >= 1 && c.d <= 10 && num(c.l) > 0 && c.l < Date.now() + DAY ? { s: c.s, d: c.d, l: c.l, r: Math.max(1, Math.floor(num(c.r))), x: Math.max(0, Math.floor(num(c.x))) } : null; if (!had) mine.c.push({ f, b, n, due: num(c.due), ...mem }); else if (mem || had.l ? num(mem && mem.l) > num(had.l) : num(c.due) > (had.due || 0)) { for (const k of ["s", "d", "l", "r", "x"]) delete had[k]; Object.assign(had, { n, due: num(c.due) }, mem); } } }
     s.decks = D.filter(x => x.c.length); keep();
   }
-  window.kcNext = { out, take, html, list, addDate, hasDate, addCards, hasCards, learned, addJob, hasJob, open, _: { items, decks, STEPS } };
+  window.kcNext = { out, take, html, list, addDate, hasDate, addCards, hasCards, learned, ready, days, grade, addJob, hasJob, open, _: { items, decks, STEPS } };
 })();

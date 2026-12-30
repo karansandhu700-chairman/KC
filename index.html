@@ -2778,9 +2778,9 @@ const reader=()=>window.kcRead?Promise.resolve():loadScript("kc-read.js?v=1").ca
 const pageText=items=>{ try{ if(window.kcRead) return kcRead.page(items); }catch(_){} return items.map(i=>i.str).join(" "); };
 async function kcPdfJs(){ if(!window.pdfjsLib){ await loadScript("vendor/pdf.min.js"); pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.js"; } }
 /* the everyday tools (kc-box.js) and the libraries they use: loaded when one is opened */
-const kcPdfKit=()=>window.PDFLib?Promise.resolve():loadScript("vendor/pdf-lib/pdf-lib.min.js"), kcPenKit=()=>window.SignaturePad?Promise.resolve():loadScript("vendor/signature/signature_pad.min.js");
+const kcPdfKit=()=>window.PDFLib?Promise.resolve():loadScript("vendor/pdf-lib/pdf-lib.min.js"), kcPenKit=()=>window.SignaturePad?Promise.resolve():loadScript("vendor/signature/signature_pad.min.js"), kcMemoKit=()=>window.FSRS?Promise.resolve():loadScript("vendor/fsrs/ts-fsrs.umd.js");
 const TOOL_JS={pdf:()=>window.kcPdf||loadScript("kc-pdf.js?v=1"),papers:()=>window.kcPapers||loadScript("kc-papers.js?v=1"),invoice:()=>window.kcInvoice||loadScript("kc-invoice.js?v=1"),talk:()=>window.kcTalk2||loadScript("kc-talk2.js?v=1")}, kcToolLoad=async k=>{ await TOOL_JS[k](); };
-Object.assign(window,{kcPdfJs,kcPdfKit,kcPenKit,kcToolLoad});
+Object.assign(window,{kcPdfJs,kcPdfKit,kcPenKit,kcMemoKit,kcToolLoad});
 let pdfHeld=[];   /* the PDFs of this visit as files, for the PDF tools: a chat keeps only their words */
 async function pdfText(file){ await reader();
   await kcPdfJs();

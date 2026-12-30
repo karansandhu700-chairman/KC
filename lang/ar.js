@@ -2330,6 +2330,11 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "KC couldn't translate that. Try again in a moment.":"لم يستطع KC ترجمة ذلك. حاول بعد قليل.",
 "Tap the microphone for each turn.":"انقر على الميكروفون في كل دور.",
 "One phone, two languages":"هاتف واحد ولغتان",
-"Translator for two: kept talks, turns that change by themselves":"مترجم لشخصين: أحاديث محفوظة، تبديل الأدوار تلقائيًا"
+"Translator for two: kept talks, turns that change by themselves":"مترجم لشخصين: أحاديث محفوظة، تبديل الأدوار تلقائيًا",
+"Again":"مرة أخرى",
+"Hard":"صعب",
+"Good":"جيد",
+"Easy":"سهل",
+"Show the answer":"أظهر الإجابة"
 };
 if(window.kcI18n)kcI18n.ready("ar");

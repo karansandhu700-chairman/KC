@@ -2281,6 +2281,11 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "KC couldn't translate that. Try again in a moment.":"O KC não conseguiu traduzir. Tente de novo daqui a pouco.",
 "Tap the microphone for each turn.":"Toque no microfone a cada vez.",
 "One phone, two languages":"Um telefone, dois idiomas",
-"Translator for two: kept talks, turns that change by themselves":"Tradutor para dois: conversas guardadas, vez automática"
+"Translator for two: kept talks, turns that change by themselves":"Tradutor para dois: conversas guardadas, vez automática",
+"Again":"De novo",
+"Hard":"Difícil",
+"Good":"Bom",
+"Easy":"Fácil",
+"Show the answer":"Mostrar a resposta"
 };
 if(window.kcI18n)kcI18n.ready("pt");

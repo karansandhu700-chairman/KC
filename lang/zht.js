@@ -2281,6 +2281,11 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "KC couldn't translate that. Try again in a moment.":"KC 沒能翻譯。請稍後再試。",
 "Tap the microphone for each turn.":"每次說話前請點麥克風。",
 "One phone, two languages":"一支手機，兩種語言",
-"Translator for two: kept talks, turns that change by themselves":"雙人翻譯：保留對話、自動輪流"
+"Translator for two: kept talks, turns that change by themselves":"雙人翻譯：保留對話、自動輪流",
+"Again":"重來",
+"Hard":"困難",
+"Good":"良好",
+"Easy":"簡單",
+"Show the answer":"顯示答案"
 };
 if(window.kcI18n)kcI18n.ready("zht");

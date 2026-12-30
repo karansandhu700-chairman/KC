@@ -2281,6 +2281,11 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "KC couldn't translate that. Try again in a moment.":"KC は翻訳できませんでした。少ししてからもう一度お試しください。",
 "Tap the microphone for each turn.":"話すたびにマイクをタップしてください。",
 "One phone, two languages":"1 台で 2 つの言語",
-"Translator for two: kept talks, turns that change by themselves":"ふたりの通訳：会話を残す、自動で交代"
+"Translator for two: kept talks, turns that change by themselves":"ふたりの通訳：会話を残す、自動で交代",
+"Again":"もう一度",
+"Hard":"難しい",
+"Good":"できた",
+"Easy":"簡単",
+"Show the answer":"答えを見る"
 };
 if(window.kcI18n)kcI18n.ready("ja");

@@ -2281,6 +2281,11 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "KC couldn't translate that. Try again in a moment.":"KC не смог это перевести. Попробуйте чуть позже.",
 "Tap the microphone for each turn.":"Нажимайте на микрофон для каждой реплики.",
 "One phone, two languages":"Один телефон, два языка",
-"Translator for two: kept talks, turns that change by themselves":"Переводчик для двоих: сохранённые разговоры, очередь меняется сама"
+"Translator for two: kept talks, turns that change by themselves":"Переводчик для двоих: сохранённые разговоры, очередь меняется сама",
+"Again":"Снова",
+"Hard":"Трудно",
+"Good":"Хорошо",
+"Easy":"Легко",
+"Show the answer":"Показать ответ"
 };
 if(window.kcI18n)kcI18n.ready("ru");

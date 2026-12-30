@@ -20,9 +20,19 @@ What makes the big AI apps useful is mostly what stands around the model: tools,
 
 `scripts/real-answers.mjs` puts 40 everyday questions (English, Hindi, Punjabi, Arabic, German, Spanish; a receipt photo and a long file too) to the real app with the real server code and the real AI, and keeps every answer with a phone picture. A person judges them as a customer: answered at the start, right, about this person, a next step, easy to read, better than a web search. Goal: 36 of 40, and no wrong fact about money, health, law or scams. **Not run against the live AI yet.** Pictures with a stand-in answer show the layout only, never how good KC is.
 
+## When a card comes back
+
+A kept set asks for the answer first, then shows four buttons, Again, Hard, Good and Easy, each with the day the card would come back. `kc-next.js` works this out for every card with FSRS-6 (`vendor/fsrs`, ts-fsrs, MIT), aiming at a 90% chance that the person still knows it, at most a year away. The standard numbers of the model are used; KC does not fit them to one person.
+
+- Only the first answer of a day counts. A forgotten card is practised again the same day without a second mark.
+- Cards from before go on from the days they had already reached (1, 3, 7, 16, 35 or 90).
+- The library loads with the first review. If it can't load, the old fixed steps are used.
+- A backup or a second phone brings every card's numbers; the later review counts, and broken numbers are left out.
+- No AI. Free 1 card set, Pro no KC limit, as before.
+
 ## Next up
 
-`kc-next.js`: at most three lines on the start screen with things the person chose to keep: a date from a letter, flashcards or quiz mistakes (back after 1, 3, 7, 16, 35 and 90 days), a job follow-up after a week. Nothing enters without a tap, nothing sends a notice, nothing counts missed days. It uses no AI.
+`kc-next.js`: at most three lines on the start screen with things the person chose to keep: a date from a letter, flashcards or quiz mistakes (see "When a card comes back"), a job follow-up after a week. Nothing enters without a tap, nothing sends a notice, nothing counts missed days. It uses no AI.
 
 ## Everyday tools
 

@@ -13,6 +13,7 @@ The page customers see is `credits.html`. Checked on 25 December 2026.
 | PDF.js | Mozilla Foundation | Apache-2.0 |
 | pdf-lib, in the version of Cantoo Scribe (`vendor/pdf-lib`) | Andrew Dillon, Cantoo Scribe and contributors | MIT |
 | signature_pad (`vendor/signature`) | Szymon Nowak and contributors | MIT |
+| ts-fsrs 6.0.1 with srs-kit 1.0.1 (`vendor/fsrs`) | Open Spaced Repetition | MIT |
 | mammoth.js | Michael Williamson | BSD-2-Clause |
 | DOMPurify | Cure53 and contributors | Apache-2.0 |
 | Tesseract.js and Tesseract | the Tesseract authors and Project Naptha | Apache-2.0 |

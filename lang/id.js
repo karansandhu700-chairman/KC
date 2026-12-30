@@ -2281,6 +2281,11 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "KC couldn't translate that. Try again in a moment.":"KC tidak bisa menerjemahkannya. Coba lagi sebentar.",
 "Tap the microphone for each turn.":"Ketuk mikrofon untuk setiap giliran.",
 "One phone, two languages":"Satu ponsel, dua bahasa",
-"Translator for two: kept talks, turns that change by themselves":"Penerjemah untuk dua orang: percakapan tersimpan, giliran otomatis"
+"Translator for two: kept talks, turns that change by themselves":"Penerjemah untuk dua orang: percakapan tersimpan, giliran otomatis",
+"Again":"Ulangi",
+"Hard":"Sulit",
+"Good":"Baik",
+"Easy":"Mudah",
+"Show the answer":"Tampilkan jawaban"
 };
 if(window.kcI18n)kcI18n.ready("id");

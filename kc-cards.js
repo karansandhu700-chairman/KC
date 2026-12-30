@@ -162,7 +162,10 @@ function drawCards(d,box,st){
   const n=st.cs.length, head=`<h4><span>${E(st.title||T("Flashcards"))}</span><small data-noi18n dir="ltr">${st.know} / ${n}</small></h4><div class="kcc-bar"><i style="width:${Math.round(100*st.know/n)}%"></i></div>`;
   if(!st.todo.length){ box.innerHTML=head+`<p class="kcc-score"><b data-noi18n><bdi dir="ltr">${n} / ${n}</bdi></b>${E(T("You know them all."))}</p><div class="kcc-row"><button type="button" class="btn" data-kcc="again">${E(T("Start again"))}</button>${keepBtn("review",window.kcNext&&kcNext.hasCards(st.title,st.cs),"Help me remember these")}<button type="button" class="btn ghost" data-kcc="test">${E(T("Quiz me on this"))}</button></div>`; return true; }
   const c=st.cs[st.todo[0]];
-  box.innerHTML=head+`<button type="button" class="kcc-card${st.back?" back":""}" data-kcc="flip" aria-live="polite" dir="auto"><span>${E(st.back?c.b:c.f)}</span><small>${E(T(st.back?"Tap to see the question":"Tap to see the answer"))}</small></button><div class="kcc-row two"><button type="button" class="btn ghost" data-kcc="dont">${E(T("Again later"))}</button><button type="button" class="btn ghost" data-kcc="know">${E(T("I know it"))}</button></div>`; return true; }
+  /* a kept set (kc-next.js): four answers, each with the day the card comes back. Other sets: known or not, as a quick round */
+  const plan=st.memo&&!(st.miss||{})[st.todo[0]]&&window.kcNext&&kcNext.days(st.title,c.f), two=!plan||!plan.length, wait=n=>{ const long=n>59; try{ return new Intl.NumberFormat(document.documentElement.lang||"en",{style:"unit",unit:long?"month":"day",unitDisplay:"short",maximumFractionDigits:0}).format(long?n/30.4:n); }catch(_){ return n+" d"; } };
+  const say=two?`<div class="kcc-row two"><button type="button" class="btn ghost" data-kcc="dont">${E(T("Again later"))}</button><button type="button" class="btn ghost" data-kcc="know">${E(T("I know it"))}</button></div>`:!st.back?`<div class="kcc-row"><button type="button" class="btn kcc-wide" data-kcc="flip2">${E(T("Show the answer"))}</button></div>`:`<div class="kcc-row four">${["Again","Hard","Good","Easy"].map((w,i)=>`<button type="button" class="btn ghost" data-kcc="grade" data-n="${i+1}">${E(T(w))}<small data-noi18n>${E(wait(plan[i]))}</small></button>`).join("")}</div>`;
+  box.innerHTML=head+`<button type="button" class="kcc-card${st.back?" back":""}" data-kcc="flip" aria-live="polite" dir="auto"><span>${E(st.back?c.b:c.f)}</span><small>${E(T(st.back?"Tap to see the question":"Tap to see the answer"))}</small></button>${say}`; return true; }
 
 /* the map: the topic on top, each branch on a coloured line, its points beside it (under it on a phone), so nothing has to be pushed sideways to read it */
 const HUE=["#2b5be0","#ff704e","#0f7444","#f0b942","#d9527a","#7a5cd6"];
@@ -233,16 +236,20 @@ function calendar(st){ const e=s=>s.replace(/([\\,;])/g,"\\$1"), next=(()=>{ con
 function upgrade(code){ const pre=code.closest("pre"), k=(/language-(quiz|cards|mindmap|deadline|form|podcast|film)\b/.exec(code.className)||[])[1]; if(!pre||!k||pre.closest(".cursor")) return;
   const raw=code.textContent, d=loose(raw); if(!d) return; let st=kept.get(raw); if(!st){ st={}; kept.set(raw,st); }
   const box=document.createElement("section"); box.className="kcc kcc-"+k; const draw=()=>DO[k](d,box,st); if(!draw()) { if(k==="deadline") pre.remove(); return; }
+  const memo=()=>{ if(k==="cards"&&!st.memo&&window.kcNext&&kcNext.ready&&kcNext.hasCards(st.title,st.cs)) kcNext.ready().then(()=>{ st.memo=true; if(box.isConnected&&st.todo&&st.todo.length) draw(); }); };
+  memo();
   box.addEventListener("click",e=>{ const b=e.target.closest("[data-kcc]"); if(!b) return; const a=b.dataset.kcc; e.stopPropagation(); let step=null;
     if(a==="pick"){ st.pick=+b.dataset.n; st.got[st.i]=st.qs[st.i].all[st.pick]===st.qs[st.i].right; step="next"; }
     else if(a==="next"&&k!=="deadline"){ st.i++; st.pick=null; step="pick"; }
-    else if(a==="again") for(const x in st) delete st[x];
+    else if(a==="again"){ for(const x in st) delete st[x]; draw(); memo(); }
     else if(a==="more") return ask(T("Make me a new quiz on the same topic with different questions"));
     else if(a==="explain") return ask(T("Explain simply what I got wrong:")+"\n"+st.qs.filter((q,i)=>!st.got[i]).map(q=>"- "+q.q+" ("+q.right+")").join("\n"));
     else if(a==="flip"){ st.back=!st.back; step="flip"; }
     else if(a==="missed"){ kcNext.addCards(st.title,st.qs.filter((q,i)=>!st.got[i]).map(q=>({f:q.q,b:q.right}))); step="again"; }
     else if(a==="review"){ if(kcNext.addCards(st.title,st.cs)) window.toast&&toast(T("KC brings each card back just before you may forget it.")); step="again"; }
     else if(a==="next"&&k==="deadline"){ kcNext.addDate(st.day,st.what); step="cal"; }
+    else if(a==="flip2"){ st.back=true; step="flip"; }
+    else if(a==="grade"){ const i=st.todo[0], g=+b.dataset.n; kcNext.grade(st.title,st.cs[i].f,g); st.todo.shift(); if(g===1){ (st.miss=st.miss||{})[i]=1; st.todo.push(i); } else st.know++; st.back=false; step=(st.miss||{})[st.todo[0]]?"flip":"flip2"; }
     else if(a==="know"){ const i=st.todo[0]; if(window.kcNext&&!(st.miss||{})[i]) kcNext.learned(st.title,st.cs[i].f,true); st.todo.shift(); st.know++; st.back=false; step="flip"; }
     else if(a==="dont"){ const i=st.todo[0]; (st.miss=st.miss||{})[i]=1; if(window.kcNext) kcNext.learned(st.title,st.cs[i].f,false); st.todo.push(st.todo.shift()); st.back=false; step="flip"; }
     else if(a==="test") return ask(T("Make me a quiz about {1}",st.title||st.m&&st.m.title||""));
@@ -275,7 +282,7 @@ const css=document.createElement("style"); css.textContent=`
 .kcc svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .kcc p{margin:0 0 12px}.kcc p:last-child{margin:0}
 .kcc .btn{min-height:44px;margin:0;font-size:16px}
-.kcc-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.kcc-row.two{display:grid;grid-template-columns:1fr 1fr}
+.kcc-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.kcc-row.two{display:grid;grid-template-columns:1fr 1fr}.kcc-row.four{display:grid;grid-template-columns:repeat(4,1fr)}.kcc-row.four .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:60px;padding:6px 2px;white-space:normal;overflow-wrap:anywhere;line-height:1.15}.kcc-row.four small{font-size:14px;font-weight:400;color:var(--kd-soft)}.kcc-wide{flex:1}@media(max-width:350px){.kcc-row.four{grid-template-columns:1fr 1fr}}
 .kcc-check{--k:#8a8d95;--ki:#fff;padding:0;overflow:hidden}.kcc-check.scam{--k:#c8321f}.kcc-check.careful{--k:#f0b942;--ki:#14110a}.kcc-check.none{--k:#3a3e47}
 .kcc-check h4{margin:0;padding:14px 16px;background:var(--k);color:var(--ki)}.kcc-check ul{margin:14px 16px 0;padding:0;list-style:none}.kcc-check li{position:relative;margin:0 0 8px;padding-inline-start:18px}.kcc-check li::before{content:"";position:absolute;inset-inline-start:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--k)}
 .kcc-check li b{overflow-wrap:anywhere}.kcc-check p{margin:12px 16px 16px!important;color:var(--kd-soft)}.kcc-check .btn{margin:0 16px 16px}

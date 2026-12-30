@@ -2311,6 +2311,11 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "KC couldn't translate that. Try again in a moment.":"KC इसका अनुवाद नहीं कर सका। थोड़ी देर में फिर कोशिश करें।",
 "Tap the microphone for each turn.":"हर बारी के लिए माइक्रोफ़ोन पर टैप करें।",
 "One phone, two languages":"एक फ़ोन, दो भाषाएँ",
-"Translator for two: kept talks, turns that change by themselves":"दो लोगों का अनुवादक: रखी हुई बातचीत, अपने आप बदलती बारी"
+"Translator for two: kept talks, turns that change by themselves":"दो लोगों का अनुवादक: रखी हुई बातचीत, अपने आप बदलती बारी",
+"Again":"फिर से",
+"Hard":"कठिन",
+"Good":"ठीक",
+"Easy":"आसान",
+"Show the answer":"जवाब दिखाएँ"
 };
 if(window.kcI18n)kcI18n.ready("hi");

@@ -91,9 +91,53 @@
   };
   function learned(title, front, knew) {
     const d = decks().find((x) => x.t === str(title, 90)), c = d && d.c.find((x) => x.f === front);
-    if (!c) return;
+    if (!c || c.l === day0(Date.now())) return;
     c.n = knew ? Math.min(STEPS.length - 1, (c.n || 0) + 1) : 0;
     c.due = plus(STEPS[c.n]);
+    if (c.s) {
+      c.s = knew ? Math.max(c.s, STEPS[c.n]) : 1;
+      c.l = day0(Date.now());
+    }
+    keep();
+  }
+  let sched = null, asked = null;
+  const day0 = (t) => {
+    const d = new Date(t);
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  };
+  const ready = () => asked || (asked = (async () => {
+    await window.kcMemoKit();
+    sched = await window.FSRS.DefaultScheduler({ version: "FSRS-6", desiredRetention: 0.9, maximumInterval: 365, enableShortTerm: false, enableFuzz: false });
+  })().catch(() => {
+    asked = null;
+  }));
+  const find = (title, front) => {
+    const d = decks().find((x) => x.t === str(title, 90));
+    return d && d.c.find((x) => x.f === str(front, 300));
+  };
+  function state(c, now) {
+    const blank = sched.newCard({ now: new Date(now), cardId: "kc" }), old = !c.s && c.n > 0;
+    if (!c.s && !old) return blank;
+    const s = old ? STEPS[Math.min(STEPS.length - 1, Math.floor(c.n))] : c.s, due = Number.isFinite(c.due) ? day0(c.due) : now, last = Math.min(now, old ? due - s * DAY : c.l || now);
+    return { ...blank, stability: s, difficulty: old ? 5 : c.d, state: 2, scheduleStatus: "review", lastReviewAt: new Date(last), dueAt: new Date(due), reps: old ? c.n : c.r || 1, lapses: c.x || 0, scheduledDays: Math.max(0, Math.round((due - last) / DAY)) };
+  }
+  function days(title, front) {
+    const c = sched && find(title, front), now = day0(Date.now());
+    if (!c || c.l === now) return null;
+    try {
+      return [...sched.preview({ card: state(c, now), now: new Date(now) })].map((x) => Math.max(1, Math.round((x.card.dueAt - now) / DAY)));
+    } catch (_) {
+      return null;
+    }
+  }
+  function grade(title, front, g) {
+    const c = find(title, front);
+    if (!c) return;
+    if (!sched) return learned(title, front, g > 1);
+    const now = day0(Date.now());
+    if (c.l === now) return;
+    const r = sched.review({ card: state(c, now), grade: g, now: new Date(now) }).card, n = Math.max(1, Math.round((r.dueAt - now) / DAY));
+    Object.assign(c, { s: r.stability, d: r.difficulty, l: now, r: r.reps, x: r.lapses, due: plus(n), n: g === 1 ? 0 : STEPS.filter((s) => s <= n).length - 1 });
     keep();
   }
   const kept = () => {
@@ -159,6 +203,7 @@
     };
   }
   function review(d) {
+    ready();
     const now = Date.now();
     let due = d.c.filter((c2) => !(c2.due > now));
     if (!due.length) due = d.c.slice();
@@ -323,15 +368,16 @@
       for (const c of list2(x.c).slice(0, 300)) {
         const f = str(c.f, 300), b = str(c.b, 500), n = Math.max(0, Math.min(STEPS.length - 1, Math.floor(num(c.n)))), had = mine.c.find((y) => y.f === f);
         if (!f || !b) continue;
-        if (!had) mine.c.push({ f, b, n, due: num(c.due) });
-        else if (num(c.due) > (had.due || 0)) {
-          had.n = n;
-          had.due = c.due;
+        const mem = c.s > 0 && c.s < 4e4 && c.d >= 1 && c.d <= 10 && num(c.l) > 0 && c.l < Date.now() + DAY ? { s: c.s, d: c.d, l: c.l, r: Math.max(1, Math.floor(num(c.r))), x: Math.max(0, Math.floor(num(c.x))) } : null;
+        if (!had) mine.c.push({ f, b, n, due: num(c.due), ...mem });
+        else if (mem || had.l ? num(mem && mem.l) > num(had.l) : num(c.due) > (had.due || 0)) {
+          for (const k of ["s", "d", "l", "r", "x"]) delete had[k];
+          Object.assign(had, { n, due: num(c.due) }, mem);
         }
       }
     }
     s.decks = D.filter((x) => x.c.length);
     keep();
   }
-  window.kcNext = { out, take, html, list, addDate, hasDate, addCards, hasCards, learned, addJob, hasJob, open, _: { items, decks, STEPS } };
+  window.kcNext = { out, take, html, list, addDate, hasDate, addCards, hasCards, learned, ready, days, grade, addJob, hasJob, open, _: { items, decks, STEPS } };
 })();
