@@ -108,6 +108,24 @@ jobs:
         run: node .github/mark-check.cjs
       - name: Only KC's own AI, nobody else gets the words
         run: node .github/own-only-check.cjs
+      - name: KC 1, the model family
+        run: node .github/kc-models-check.cjs
+      - name: Every language, and the list to choose one
+        run: node .github/lang-check.cjs
+  tools:
+    name: Everyday tools (Next up, money, PDF, papers, invoices, translator, ways)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install browser test tools
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install chromium
+          python3 -m http.server 8765 > /tmp/keychat-server.log 2>&1 &
       - name: The KC engine on the screen, and Next up
         run: node .github/next-check.cjs
       - name: "My money, and what Free and Pro get"
@@ -124,10 +142,6 @@ jobs:
         run: node .github/read-check.cjs
       - name: "My ways: KC does a job the way the person liked"
         run: node .github/kc-ways-test.cjs && node .github/ways-check.cjs
-      - name: KC 1, the model family
-        run: node .github/kc-models-check.cjs
-      - name: Every language, and the list to choose one
-        run: node .github/lang-check.cjs
   buttons:
     name: Press every button
     # a monthly tool update does not change the app: six machines for each would keep a real update waiting
