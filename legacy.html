@@ -13,7 +13,7 @@
 <script src="legacy/phone-model.js?v=3"></script>
 <script src="legacy/i18n.js?v=54"></script>
 <script src="legacy/kc-config.js?v=4"></script>
-<script src="legacy/kc-errors.js?v=2" data-build="194"></script>
+<script src="legacy/kc-errors.js?v=2" data-build="195"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -5381,7 +5381,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="keychat-v28.css?v=3">
 <link rel="stylesheet" href="native.css?v=41">
 <link rel="stylesheet" href="kc-glass.css?v=32">
-<link rel="stylesheet" href="kc-design.css?v=15">
+<link rel="stylesheet" href="kc-design.css?v=16">
 <style>#platinumBtn,
 #platinumNav,
 #agentNav {
@@ -7892,6 +7892,18 @@ async function send(override) {
       c2.msgs = c2.msgs.filter((m) => m !== u && m !== ai);
     }
   }
+  if (!compareMode && !imageOn && !old && window.kcBox) {
+    const k = kcBox.wants(text);
+    if (k && (k !== "pdf" || !att.some((a) => isImg(a) && !pdfsIn([a]).length))) {
+      const L = k === "pdf" ? pdfsIn(att).length ? pdfsIn(att) : cur ? pdfsIn(cur.msgs.flatMap((m) => m.att || [])).slice(-1) : [] : null;
+      pendingAtt = [];
+      renderPending();
+      $("#input").value = "";
+      autosize();
+      updateSend();
+      return kcBox.go(k, L);
+    }
+  }
   const past = cur ? cur.msgs.slice(0, old ? editIdx : cur.msgs.length) : [], lastA = past[past.length - 1], fm = changing && past.includes(changing) ? changing : !compareMode && !imageOn && !searchOn && !att.length && lastA && lastA.file && lastA.file.text ? lastA : null;
   const ff = fm && text && window.KCTools && KCTools.fileFollow ? KCTools.fileFollow(text, fm.file.kind) || (fm === changing ? { change: true } : null) : null;
   const want = ff ? { tool: ff.to || fm.file.kind, prompt: text, from: fm.file, to: ff.to } : compareMode ? { tool: "chat" } : imageNow && window.kcLooks && kcLooks.find(text) ? { tool: "edit-image", prompt: text } : imageOn && text ? { tool: "image", prompt: text } : window.kcCards && kcCards.wants(text) ? { tool: "chat" } : window.KCTools ? KCTools.intent(text, { hasImage, imageNow }) : { tool: "chat" };
@@ -8683,12 +8695,21 @@ const pageText = (items) => {
   }
   return items.map((i) => i.str).join(" ");
 };
-async function pdfText(file) {
-  await reader();
+async function kcPdfJs() {
   if (!window.pdfjsLib) {
     await loadScript("legacy/vendor/pdf.min.js");
     pdfjsLib.GlobalWorkerOptions.workerSrc = "legacy/vendor/pdf.worker.min.js";
   }
+}
+const kcPdfKit = () => window.PDFLib ? Promise.resolve() : loadScript("legacy/vendor/pdf-lib/pdf-lib.min.js"), kcPenKit = () => window.SignaturePad ? Promise.resolve() : loadScript("legacy/vendor/signature/signature_pad.min.js");
+const TOOL_JS = { pdf: () => window.kcPdf || loadScript("legacy/kc-pdf.js?v=1") }, kcToolLoad = async (k) => {
+  await TOOL_JS[k]();
+};
+Object.assign(window, { kcPdfJs, kcPdfKit, kcPenKit, kcToolLoad });
+let pdfHeld = [];
+async function pdfText(file) {
+  await reader();
+  await kcPdfJs();
   const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
   let out = "";
   for (let p = 1; p <= pdf.numPages && out.length < LIMIT; p++) {
@@ -8729,6 +8750,7 @@ const LIMIT = 12e5;
 async function addFiles(files) {
   for (const f of files) {
     try {
+      if (/\.pdf$/i.test(f.name)) pdfHeld = [...pdfHeld.filter((x) => x.name !== f.name), f].slice(-5);
       if (f.type.startsWith("image/")) pendingAtt.push({ kind: "img", name: f.name, data: await shrink(f) });
       else {
         toast("Reading {1}\u2026", f.name);
@@ -8758,8 +8780,12 @@ function renderPending() {
   el.innerHTML = pendingAtt.map((a, i) => `<div class="pa">${a.kind === "img" ? `<img src="${picSrc(a.data)}" alt="">` : `<span class="filepill">${I.file}${esc(a.name)}</span>`}<button class="x" data-rm="${i}" aria-label="Remove">\xD7</button></div>`).join("") + pendingAtt.filter((a) => a.part).slice(0, 1).map((a) => {
     var _a2;
     return `<p class="offer">${esc(a.part)}${((_a2 = window.kcPlan) == null ? void 0 : _a2.canBuy()) ? ` ${esc(T3("Pro reads up to about {1} pages.", 400))} <button type="button" data-offer>${esc(T3("See Pro"))}</button>` : ""}</p>`;
-  }).join("");
+  }).join("") + (pdfsIn(pendingAtt).length ? `<button type="button" class="btn ghost topdf" data-topdf>${esc(T3("Sign, fill in or join this PDF"))}</button>` : "");
 }
+const pdfsIn = (att) => pdfHeld.filter((f) => (att || []).some((a) => {
+  var _a2;
+  return a.name === f.name || ((_a2 = a.name) == null ? void 0 : _a2.startsWith(f.name + " "));
+}));
 let THINK_NOW = false;
 const offerWay = (i) => !!(window.kcWays && curChat() && kcWays.offer(curChat().msgs, i));
 const moreHtml = (m, last) => {
@@ -8793,6 +8819,13 @@ const moneyHtml = (m) => m.money && window.kcMoney ? `<button type="button" clas
 document.addEventListener("click", (e) => {
   var _a2;
   if (e.target.closest("[data-longer]")) return thinkLonger();
+  if (e.target.closest("[data-topdf]")) {
+    const L = pdfsIn(pendingAtt);
+    pendingAtt = pendingAtt.filter((a) => !pdfsIn([a]).length);
+    renderPending();
+    updateSend();
+    return kcBox.go("pdf", L);
+  }
   const wu = e.target.closest("[data-wayused]"), wk = e.target.closest("[data-keepway]");
   if (wu) return kcWays.open(wu.dataset.wayused);
   if (wk) {
@@ -9649,8 +9682,7 @@ $("#attachBtn").onclick = () => popMenu([
     } else kcAgentOpen();
   } },
   { label: "Agents", sub: "Make your own AI agent", fn: () => window.KCAgents && KCAgents.open() },
-  { label: "My money", sub: "Add what you spent, see your month", fn: () => window.kcMoney && kcMoney.open() },
-  { label: "My ways", sub: "Jobs KC does the way you like", fn: () => window.kcWays && kcWays.open() },
+  { label: "Everyday tools", sub: "PDFs, money and more", fn: () => window.kcBox && kcBox.open() },
   { label: "Web search", sub: searchOn ? "On, tap to turn off" : "Answer with live web results", on: searchOn, fn: () => setToggle("search", !searchOn) },
   { label: "Create image", sub: imageOn ? "On, tap to turn off" : "Describe a picture to make", on: imageOn, fn: () => setToggle("image", !imageOn) },
   ...plugItems(),
@@ -13928,7 +13960,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 })();
 </script>
 <script src="legacy/premium-features.js?v=40"></script><script src="legacy/keychat-v28.js?v=4"></script>
-<script src="legacy/native.js?v=42"></script>
+<script src="legacy/native.js?v=43"></script>
 <script src="legacy/local-ai.js?v=3"></script>
 <script src="legacy/photo-edit.js?v=2"></script>
 <script>try {
@@ -13950,6 +13982,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/charts.js?v=5"></script>
 <script src="legacy/study.js?v=2"></script>
 <script src="legacy/kc-money.js?v=1"></script>
+<script src="legacy/kc-box.js?v=1"></script>
 <script src="legacy/kc-ways.js?v=1"></script>
 <script src="legacy/kc-hear.js?v=1"></script>
 <script src="legacy/kc-next.js?v=1"></script>

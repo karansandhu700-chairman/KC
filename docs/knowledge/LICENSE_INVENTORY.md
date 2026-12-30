@@ -11,6 +11,8 @@ The page customers see is `credits.html`. Checked on 25 December 2026.
 | KaTeX and its fonts | Khan Academy and contributors | MIT |
 | Silero VAD (speech detector, `vendor/silero`) | Silero Team | MIT |
 | PDF.js | Mozilla Foundation | Apache-2.0 |
+| pdf-lib, in the version of Cantoo Scribe (`vendor/pdf-lib`) | Andrew Dillon, Cantoo Scribe and contributors | MIT |
+| signature_pad (`vendor/signature`) | Szymon Nowak and contributors | MIT |
 | mammoth.js | Michael Williamson | BSD-2-Clause |
 | DOMPurify | Cure53 and contributors | Apache-2.0 |
 | Tesseract.js and Tesseract | the Tesseract authors and Project Naptha | Apache-2.0 |

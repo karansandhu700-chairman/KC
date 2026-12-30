@@ -24,6 +24,12 @@ What makes the big AI apps useful is mostly what stands around the model: tools,
 
 `kc-next.js`: at most three lines on the start screen with things the person chose to keep: a date from a letter, flashcards or quiz mistakes (back after 1, 3, 7, 16, 35 and 90 days), a job follow-up after a week. Nothing enters without a tap, nothing sends a notice, nothing counts missed days. It uses no AI.
 
+## Everyday tools
+
+`kc-box.js` is the page behind "+", "Everyday tools": one card for each tool. It also reads a chat message such as "Sign this PDF" and opens the tool at once, without the AI. A tool's own file loads when it is first opened (`kcToolLoad` in `index.html`).
+
+`kc-pdf.js`: scan with the camera, sign, write on it, fill in forms, join, split, turn and reorder. Nothing leaves the device. It writes with `vendor/pdf-lib`, shows pages with `vendor/pdf.min.js` and reads the pen with `vendor/signature`. The finished file is opened again and its pages counted before it is handed over; only then does it count. Free: 3 finished files a day (`FREE_LIMITS.pdf`), 5 joined at once. Pro: no KC limit, 50 at once, a signature kept on the device. Test: `.github/pdf-check.cjs`.
+
 ## My money
 
 `kc-money.js`: type "12.50 lunch, 40 petrol" or photograph a receipt, look at it, save. KC adds up the month by type and answers "How much did I spend on food?" from those sums.

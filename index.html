@@ -5,7 +5,7 @@
 <script src="phone-model.js?v=3"></script>
 <script src="i18n.js?v=54"></script>
 <script src="kc-config.js?v=4"></script>
-<script src="kc-errors.js?v=2" data-build="194"></script>
+<script src="kc-errors.js?v=2" data-build="195"></script>
 <script src="kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -980,7 +980,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="keychat-v28.css?v=3">
 <link rel="stylesheet" href="native.css?v=41">
 <link rel="stylesheet" href="kc-glass.css?v=32">
-<link rel="stylesheet" href="kc-design.css?v=15">
+<link rel="stylesheet" href="kc-design.css?v=16">
 <style>
 /* Two sections from the first picture on: Chat and Code (two-sections.js) */
 #platinumBtn,#platinumNav,#agentNav{display:none!important}
@@ -2365,6 +2365,8 @@ async function send(override){
     const lg=await logoJob(text,past,false,null,start).catch(()=>null);
     if(lg){ start(); ai.content=lg.say; if(lg.logo) ai.logo=lg.logo; if(lg.wait) ai.logoWait=lg.wait; c.updated=Date.now(); save(); renderAll(); return; }
     if(c){ c.msgs=c.msgs.filter(m=>m!==u&&m!==ai); } }
+  /* "sign this PDF": the tool itself opens, with the file from this message or the last one of this visit */
+  if(!compareMode&&!imageOn&&!old&&window.kcBox){ const k=kcBox.wants(text); if(k&&(k!=="pdf"||!att.some(a=>isImg(a)&&!pdfsIn([a]).length))){ const L=k==="pdf"?(pdfsIn(att).length?pdfsIn(att):cur?pdfsIn(cur.msgs.flatMap(m=>m.att||[])).slice(-1):[]):null; pendingAtt=[]; renderPending(); $("#input").value=""; autosize(); updateSend(); return kcBox.go(k,L); } }
   /* words after a made file: "change the price to 50" changes the file, "make it a Word file" turns it into one */
   const past=cur?cur.msgs.slice(0,old?editIdx:cur.msgs.length):[], lastA=past[past.length-1], fm=changing&&past.includes(changing)?changing:!compareMode&&!imageOn&&!searchOn&&!att.length&&lastA&&lastA.file&&lastA.file.text?lastA:null;
   const ff=fm&&text&&window.KCTools&&KCTools.fileFollow?KCTools.fileFollow(text,fm.file.kind)||(fm===changing?{change:true}:null):null;
@@ -2774,8 +2776,14 @@ async function shrink(file){ const u=URL.createObjectURL(file); try{ return awai
 /* lines stay lines and tables stay tables (kc-read.js); if that file can't be loaded, the words still come through */
 const reader=()=>window.kcRead?Promise.resolve():loadScript("kc-read.js?v=1").catch(()=>{});
 const pageText=items=>{ try{ if(window.kcRead) return kcRead.page(items); }catch(_){} return items.map(i=>i.str).join(" "); };
+async function kcPdfJs(){ if(!window.pdfjsLib){ await loadScript("vendor/pdf.min.js"); pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.js"; } }
+/* the everyday tools (kc-box.js) and the libraries they use: loaded when one is opened */
+const kcPdfKit=()=>window.PDFLib?Promise.resolve():loadScript("vendor/pdf-lib/pdf-lib.min.js"), kcPenKit=()=>window.SignaturePad?Promise.resolve():loadScript("vendor/signature/signature_pad.min.js");
+const TOOL_JS={pdf:()=>window.kcPdf||loadScript("kc-pdf.js?v=1")}, kcToolLoad=async k=>{ await TOOL_JS[k](); };
+Object.assign(window,{kcPdfJs,kcPdfKit,kcPenKit,kcToolLoad});
+let pdfHeld=[];   /* the PDFs of this visit as files, for the PDF tools: a chat keeps only their words */
 async function pdfText(file){ await reader();
-  if(!window.pdfjsLib){ await loadScript("vendor/pdf.min.js"); pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.js"; }
+  await kcPdfJs();
   const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise; let out="";
   for(let p=1;p<=pdf.numPages&&out.length<LIMIT;p++){ const tc=await (await pdf.getPage(p)).getTextContent(); out+=`\n--- page ${p} ---\n`+pageText(tc.items); }
   pdfText.part=pdf.numPages?Math.min(1,(out.match(/\n--- page \d+ ---\n/g)||[]).length/pdf.numPages):1; return out;   /* how much of it was read */
@@ -2794,6 +2802,7 @@ const LIMIT=1_200_000;   /* about 400 pages stay with the chat; toApi sends the 
 async function addFiles(files){
   for(const f of files){
     try{
+      if(/\.pdf$/i.test(f.name)) pdfHeld=[...pdfHeld.filter(x=>x.name!==f.name),f].slice(-5);
       if(f.type.startsWith("image/")) pendingAtt.push({kind:"img",name:f.name,data:await shrink(f)});
       else{ toast("Reading {1}…",f.name);
         let t=/\.pdf$/i.test(f.name)?await pdfText(f):/\.docx$/i.test(f.name)?await docxText(f):await f.text();
@@ -2806,7 +2815,8 @@ async function addFiles(files){
   renderPending(); updateSend();
 }
 function renderPending(){ const el=$("#pending"); el.classList.toggle("hidden",!pendingAtt.length);
-  el.innerHTML=pendingAtt.map((a,i)=>`<div class="pa">${a.kind==="img"?`<img src="${picSrc(a.data)}" alt="">`:`<span class="filepill">${I.file}${esc(a.name)}</span>`}<button class="x" data-rm="${i}" aria-label="Remove">×</button></div>`).join("")+pendingAtt.filter(a=>a.part).slice(0,1).map(a=>`<p class="offer">${esc(a.part)}${window.kcPlan?.canBuy()?` ${esc(T3("Pro reads up to about {1} pages.",400))} <button type="button" data-offer>${esc(T3("See Pro"))}</button>`:""}</p>`).join(""); }
+  el.innerHTML=pendingAtt.map((a,i)=>`<div class="pa">${a.kind==="img"?`<img src="${picSrc(a.data)}" alt="">`:`<span class="filepill">${I.file}${esc(a.name)}</span>`}<button class="x" data-rm="${i}" aria-label="Remove">×</button></div>`).join("")+pendingAtt.filter(a=>a.part).slice(0,1).map(a=>`<p class="offer">${esc(a.part)}${window.kcPlan?.canBuy()?` ${esc(T3("Pro reads up to about {1} pages.",400))} <button type="button" data-offer>${esc(T3("See Pro"))}</button>`:""}</p>`).join("")+(pdfsIn(pendingAtt).length?`<button type="button" class="btn ghost topdf" data-topdf>${esc(T3("Sign, fill in or join this PDF"))}</button>`:""); }
+const pdfsIn=att=>pdfHeld.filter(f=>(att||[]).some(a=>a.name===f.name||a.name?.startsWith(f.name+" ")));
 /* "Think longer" on a hard question that KC answered at once. It is the person's own tap: Pro is named only when today's deep answers are used */
 let THINK_NOW=false;
 /* after "shorter" or "as a table": keep it, so nobody has to say it again */
@@ -2821,7 +2831,7 @@ async function thinkLonger(){ const c=curChat(), old=c?.msgs.at(-1); if(busy||ol
 /* the answer followed something this person saved (kc-ways.js): one tap shows and changes it */
 const wayHtml=m=>m.way&&(S.ways||[]).some(x=>x&&x.id===m.way)?`<button type="button" class="wayused" data-wayused="${esc(m.way)}">${esc(T3("Done your way"))}</button>`:"";
 const moneyHtml=m=>m.money&&window.kcMoney?`<button type="button" class="btn ghost tomoney" data-tomoney="${m.money==="add"?"add":"see"}">${esc(T3(m.money==="add"?"Keep in My money":"Open My money"))}</button>`:"";
-document.addEventListener("click",e=>{ if(e.target.closest("[data-longer]")) return thinkLonger(); const wu=e.target.closest("[data-wayused]"), wk=e.target.closest("[data-keepway]"); if(wu) return kcWays.open(wu.dataset.wayused); if(wk){ const c=curChat(); return c&&kcWays.start(c.msgs,+wk.dataset.keepway); } if(e.target.closest("[data-offer]")) return kcPlan.open(); const b=e.target.closest("[data-tomoney]"); if(!b) return;
+document.addEventListener("click",e=>{ if(e.target.closest("[data-longer]")) return thinkLonger(); if(e.target.closest("[data-topdf]")){ const L=pdfsIn(pendingAtt); pendingAtt=pendingAtt.filter(a=>!pdfsIn([a]).length); renderPending(); updateSend(); return kcBox.go("pdf",L); } const wu=e.target.closest("[data-wayused]"), wk=e.target.closest("[data-keepway]"); if(wu) return kcWays.open(wu.dataset.wayused); if(wk){ const c=curChat(); return c&&kcWays.start(c.msgs,+wk.dataset.keepway); } if(e.target.closest("[data-offer]")) return kcPlan.open(); const b=e.target.closest("[data-tomoney]"); if(!b) return;
   const i=[...document.querySelectorAll("#thread .msg")].indexOf(b.closest(".msg")), u=curChat()?.msgs[i-1]; kcMoney.open(b.dataset.tomoney==="add"&&u?.role==="user"?{text:u.content,att:u.att}:{}); });
 
 /* ============ Voice in: works for everyone, in every browser, with no key ============
@@ -3149,8 +3159,7 @@ $("#attachBtn").onclick=()=>popMenu([
   ...(window.kcNativeMenu?window.kcNativeMenu():[]),
   {label:"KC agent",sub:"Give it a goal, it does the whole job",fn:()=>{ const t=input.value.trim(); if(t){ const files=pendingAtt.filter(a=>a.text); pendingAtt=pendingAtt.filter(a=>!a.text); renderPending(); input.value=""; autosize(); kcAgentStart(t,{files}); } else kcAgentOpen(); }},
   {label:"Agents",sub:"Make your own AI agent",fn:()=>window.KCAgents&&KCAgents.open()},
-  {label:"My money",sub:"Add what you spent, see your month",fn:()=>window.kcMoney&&kcMoney.open()},
-  {label:"My ways",sub:"Jobs KC does the way you like",fn:()=>window.kcWays&&kcWays.open()},
+  {label:"Everyday tools",sub:"PDFs, money and more",fn:()=>window.kcBox&&kcBox.open()},
   {label:"Web search",sub:searchOn?"On, tap to turn off":"Answer with live web results",on:searchOn,fn:()=>setToggle("search",!searchOn)},
   {label:"Create image",sub:imageOn?"On, tap to turn off":"Describe a picture to make",on:imageOn,fn:()=>setToggle("image",!imageOn)},
   ...plugItems(),
@@ -4552,7 +4561,7 @@ var homeGoal=false;
 })();
 </script>
 <script src="premium-features.js?v=40"></script><script src="keychat-v28.js?v=4"></script>
-<script src="native.js?v=42"></script>
+<script src="native.js?v=43"></script>
 <script src="local-ai.js?v=3"></script>
 <script src="photo-edit.js?v=2"></script>
 <script>/* the owner's own desk: other people never download it */try{ if(localStorage.getItem("kc-owner")==="1") document.write('<script src="earn.js?v=4"><\/script>'); }catch(e){}</script>
@@ -4570,6 +4579,7 @@ var homeGoal=false;
 <script src="charts.js?v=5"></script>
 <script src="study.js?v=2"></script>
 <script src="kc-money.js?v=1"></script>
+<script src="kc-box.js?v=1"></script>
 <script src="kc-ways.js?v=1"></script>
 <script src="kc-hear.js?v=1"></script>
 <script src="kc-next.js?v=1"></script>

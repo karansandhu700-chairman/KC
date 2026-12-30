@@ -138,7 +138,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const tr = (k, ...a) => window.kcI18n ? window.kcI18n.t(k, ...a) : a.reduce((s, v, i) => s.replace("{" + (i + 1) + "}", v), k);
   const q = (s, r) => (r || document).querySelector(s);
-  const FREE_LIMITS = { chat: 25, file: 3, image: 3, deep: 3, next: 3, sets: 1, slips: 5, ways: 3 }, FREE_TEXT = 6e4;
+  const FREE_LIMITS = { chat: 25, file: 3, image: 3, deep: 3, next: 3, sets: 1, slips: 5, ways: 3, pdf: 3, papers: 10, invoices: 3 }, FREE_TEXT = 6e4;
   let PRODAY = 300;
   const GATED = { studio: "Studio", earn: "Earn desk", sync: "Sync", resume: "This CV design" };
   function has(feature) {
@@ -227,7 +227,7 @@
   function showUpgradeWall(kind, cap) {
     const canBuy2 = !N || STORE;
     const msg = canBuy2 ? { chat: "You've used today's {1} free messages. Pro has 300 a day.", file: "You've made today's {1} free files. Pro has no daily limit.", image: "You've made today's {1} free images. Pro has no daily limit." } : { chat: "You've used today's {1} free messages. They start again tomorrow.", file: "You've made today's {1} free files. They start again tomorrow.", image: "You've made today's {1} free images. They start again tomorrow." };
-    say(tr(msg[kind] || msg.chat, cap).replace("300", String(PRODAY)));
+    say(tr(msg[kind] || (kind === "pdf" ? msg.file : msg.chat), cap).replace("300", String(PRODAY)));
     if (canBuy2) open();
   }
   const css = document.createElement("style");
@@ -385,7 +385,7 @@
     if (l.chats) FREE_LIMITS.chat = l.chats;
     if (l.files) FREE_LIMITS.file = l.files;
     if (l.images) FREE_LIMITS.image = l.images;
-    for (const k of ["deep", "next", "sets", "slips", "ways"]) if (l[k]) FREE_LIMITS[k] = l[k];
+    for (const k of ["deep", "next", "sets", "slips", "ways", "pdf", "papers", "invoices"]) if (l[k]) FREE_LIMITS[k] = l[k];
     if (l.pro) PRODAY = l.pro;
     if (l.trial !== void 0) trialSet(l.trial);
   }
@@ -435,6 +435,7 @@
     ["Long files", () => tr("About {1} pages", 20), () => tr("About {1} pages", 400)],
     ["CV builder", "1 design", "All designs"],
     ["Tailor my resume to this job", false, true],
+    ["PDF tools: scan, sign, fill in, join", () => FREE_LIMITS.pdf, "No KC limit"],
     ["Next up: dates, bills and reminders", () => tr("{1} things, {2} card set", FREE_LIMITS.next, FREE_LIMITS.sets), "No KC limit"],
     ["My ways: jobs done how you like", () => FREE_LIMITS.ways, "No KC limit"],
     ["My money: type your spending", true, true],

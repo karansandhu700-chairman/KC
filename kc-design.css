@@ -654,6 +654,22 @@ html:root body .kagslot .btn{min-height:44px}
 #kcAgent .kag-rec{margin:0 0 10px;font-size:14px;line-height:1.5}#kcAgent .err{min-height:18px;margin-top:8px;font-size:14px;line-height:1.45;color:var(--kd-bad)}
 /* the way from "What can KC do?" to the finished examples */
 html:root body #helpSheet .kd-seeall{display:block;width:100%;min-height:52px;margin:0 0 12px;padding:0 20px;border:0;border-radius:14px;background:var(--kd-gold);color:var(--kd-ink);font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+/* Everyday tools (kc-box.js) and the PDF tools (kc-pdf.js) */
+.kbx{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 0 12px}@media (max-width:339px){.kbx{grid-template-columns:1fr}}
+html:root body #pending .topdf{min-height:44px;flex-basis:100%}
+.kpd-bar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:48px}.kpd-bar.on{gap:8px}.kpd-bar.on span{flex-basis:100%}.kpd-bar span{flex:1 1 130px;color:var(--kd-soft);font-size:15px}
+html:root body .kpd-bar button,html:root body .kpd-nav button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:var(--kd-hover);color:inherit}.kpd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.kpd-nav button:disabled{opacity:.3}
+html[dir=rtl] .kpd-nav svg{transform:scaleX(-1)}
+.kpd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px;margin:8px 0}
+html:root body .kpd-page{display:block;min-width:0;padding:6px;border:2px solid transparent;border-radius:12px;background:var(--kd-plate);color:inherit;font:inherit;font-size:14px}html:root body .kpd-page[aria-pressed=true]{border-color:var(--kd-gold);background:var(--kd-hover)}.kpd-page canvas{display:block;width:100%;height:auto;border-radius:4px;background:#fff}.kpd-page span{display:block;padding-top:4px}
+.kpd-nav{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+.kpd-stage{position:relative;width:100%;max-width:560px;margin:8px auto;touch-action:pan-y pinch-zoom}.kpd-stage canvas{display:block;width:100%;height:auto;border-radius:4px;background:#fff}
+.kpd-mark{position:absolute;box-sizing:border-box;cursor:move;touch-action:none;outline:1.5px dashed #2b5be0;outline-offset:3px;border-radius:2px}.kpd-mark::before{content:"";position:absolute;inset:min(-10px,calc((100% - 44px)/2))}.kpd-mark.on{outline:2.5px solid #2b5be0}.kpd-mark img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-select:none;user-select:none}
+.kpd-pad{display:block;width:100%;height:220px;border:1px solid var(--kd-rule);border-radius:12px;background:#fff;touch-action:none;cursor:crosshair}.kpd-kept{display:block;max-width:100%;max-height:110px;margin:8px 0;padding:8px;box-sizing:border-box;border-radius:12px;background:#fff}
+html:root body .kpd .kpd-keep{display:flex;align-items:center;gap:12px;min-height:44px;margin:8px 0;color:var(--kd-text);font-size:16px}html:root body .kpd .kpd-keep input{-webkit-appearance:auto;appearance:auto;flex:none;width:24px;height:24px;margin:0;accent-color:var(--kd-gold)}html:root body .kpd .kpd-keep input::before,html:root body .kpd .kpd-keep input::after{content:none}.kpd-keep i{padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--accentText);font-size:12px;font-style:normal;font-weight:700}
+.kpd-strip{display:block;width:100%;height:auto;margin-bottom:10px;border-radius:8px;background:#fff}.kpd input[type=range]{padding:0;accent-color:var(--kd-gold)}
+.kpd-shape{position:absolute;inset:0;width:100%!important;height:100%!important}.kpd-shape polygon{fill:rgba(43,91,224,.14);stroke:#2b5be0;stroke-width:2;vector-effect:non-scaling-stroke}html:root body .kpd-dot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle,#2b5be0 0 9px,#fff 9px 12px,transparent 12.5px);touch-action:none;cursor:grab}
+.kpd button:focus-visible,.kpd-mark:focus-visible{outline:3px solid var(--kd-mark);outline-offset:2px}
 /* My money (kc-money.js) */
 .kmo{max-width:720px;margin-inline:auto;color:var(--kd-text);font-size:16px;line-height:1.45}.kmo p{margin:0}.kmo .kmo-soft{margin:12px 0;color:var(--kd-soft);font-size:15px}
 .kmo-add{display:flex;gap:8px}.kmo-add input{flex:1;min-width:0}.kmo-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
