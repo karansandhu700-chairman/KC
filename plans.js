@@ -113,8 +113,9 @@ const canBuy=()=>!N||STORE;
 const room=(kind,have)=>pro()||have<FREE_LIMITS[kind];
 /* the person asked for something that is part of Pro: say what, then show Plans. say2: the words where nothing may be sold */
 function wall(text,text2){ say(canBuy()?text:text2||text); if(canBuy()) open(); return false; }
-/* KC's own offers, the ones nobody asked for: at most one a day, never to a member and never where nothing may be sold */
-function mayOffer(){ if(pro()||!canBuy()) return false; const d=today(); if(D.offered===d) return false; D.offered=d; save(); return true; }
+/* the server counts deep answers; here KC only remembers that today's are used, so a tap needs no second try */
+const deepLeft=()=>pro()||D.deepOut!==today();
+function deepOut(){ if(pro()) return; D.deepOut=today(); save(); }
 /* receipt photos, counted by the month */
 const slipsUsed=()=>D.slips&&D.slips.m===today().slice(0,7)?D.slips.n:0;
 function slip(n){ D.slips={m:today().slice(0,7),n:Math.max(0,slipsUsed()+n)}; save(); }
@@ -511,5 +512,5 @@ window.addEventListener("hashchange",function(){ if(location.hash==="#plans") op
 function drop(){ if(!D.lic) return; D.lic=""; D.licFor=""; D.licUntil=""; D.licYear=false; D.licExpired=false; D.sync=false; D.pro=inTrial(); save(); if(sheet.classList.contains("show")) render(); }
 
 if(N) setTimeout(storeOpen,1200); /* know early whether this app can sell Pro, so Settings and the daily limit say the right thing */
-window.kcPlan={ drop:drop, warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, room:room, wall:wall, mayOffer:mayOffer, canBuy:canBuy, cur:()=>D.cur, FREE_TEXT:FREE_TEXT, slipsUsed:slipsUsed, slip:slip, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, giveBack:giveBack, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:()=>!boss()&&inTrial(), trialDaysLeft:trialDaysLeft, trialExpired:()=>!boss()&&trialExpired() };
+window.kcPlan={ drop:drop, warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, room:room, wall:wall, deepLeft:deepLeft, deepOut:deepOut, canBuy:canBuy, cur:()=>D.cur, FREE_TEXT:FREE_TEXT, slipsUsed:slipsUsed, slip:slip, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, giveBack:giveBack, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:()=>!boss()&&inTrial(), trialDaysLeft:trialDaysLeft, trialExpired:()=>!boss()&&trialExpired() };
 })();

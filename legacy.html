@@ -6901,7 +6901,7 @@ function engineAnswer(api, o, paint, signal) {
     signal,
     onToken: paint,
     ask: routeChat,
-    plan: kcEngine.plan(o.q, { kind: BRAIN_KIND, hard: o.hard, speed: S.speed }),
+    plan: kcEngine.plan(o.q, { kind: BRAIN_KIND, hard: o.hard, speed: o.longer ? "deep" : S.speed }),
     opts: { vision: o.vision, search: searchOn, main: true },
     say: (k) => {
       const e = thread.querySelector(".msg.ai:last-child .b"), s = e && e.querySelector(".kd-say"), t = T3(SAY[k]);
@@ -7645,7 +7645,7 @@ function didHtml(x) {
 }
 function metaHtml(m) {
   if (!m.meta) return "";
-  return didHtml(m.meta) + moneyHtml(m) + offerHtml(m) + metaLine(m);
+  return didHtml(m.meta) + moneyHtml(m) + metaLine(m);
 }
 function metaLine(m) {
   const x = m.meta, t = x.trail || [], shown = t.slice(-10), more = t.length - shown.length;
@@ -7687,7 +7687,7 @@ function msgHtml(m, i, last) {
   } else body = `<div class="b" dir="auto">${tickable(md(m.content), m, i)}</div>${mailBtns(m)}${metaHtml(m)}`;
   const canvasBtn = m.content && m.content.length > 50 && !m.logo ? `<button data-canvas="${i}" class="x" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>` : "";
   const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}<i class="wv" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i></button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred ? "on" : "x"}">${I.star}</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : "x"}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : "x"}">${I.down}</button>` : ""}${m.content && !m.error ? `<button data-report="${i}" class="x" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>` : ""}${last && !m.agent ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}<button data-fork="${i + 1}" class="x" aria-label="Copy this chat from here">${I.fork}</button><button data-more aria-label="More"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div>`;
-  return `<div class="msg ai" data-i="${i}">${m.check && window.kcCards ? kcCards.checkHtml(m.check) : ""}${body}${asChat}${m.error || m.agent && !m.content ? "" : artCards(m, i)}${last && !m.error && m.next ? `<div class="suggest-row">${m.next.map((x) => `<button type="button" data-next dir="auto">${esc(x)}</button>`).join("")}</div>` : ""}${m.agent && !m.content ? "" : acts}</div>`;
+  return `<div class="msg ai" data-i="${i}">${m.check && window.kcCards ? kcCards.checkHtml(m.check) : ""}${body}${asChat}${m.error || m.agent && !m.content ? "" : artCards(m, i)}${last && !m.error && (m.next || moreHtml(m, last)) ? `<div class="suggest-row">${(m.next || []).map((x) => `<button type="button" data-next dir="auto">${esc(x)}</button>`).join("")}${moreHtml(m, last)}</div>` : ""}${m.agent && !m.content ? "" : acts}</div>`;
 }
 function mailBtns(m) {
   var _a2;
@@ -8257,7 +8257,7 @@ Write the whole ${WHAT} again with that change made. Keep everything the change 
   return { file: { name, mime, size: bytes.length, kind, text, topic: subject, day }, bytes, meta: r.meta, swapped };
 }
 async function answer(c, want) {
-  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j;
+  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k;
   if (c.ex) c.exN = -1;
   const W = want && typeof want === "object" ? want : want ? { tool: "image", prompt: want } : { tool: "chat" };
   const imagePrompt2 = W.tool === "image" ? W.prompt || "" : "";
@@ -8489,11 +8489,11 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
         BRAIN_KIND = KCBrain.kind(typeof lastQ === "string" ? lastQ : "");
         ai.kind = BRAIN_KIND;
       }
-      const hard = deepWanted(lastQ), own = ownFirst(vision);
-      if (!searchOn && !vision && hard && (S.deep === "always" || !own)) r = await deepAnswer(api, { vision, search: false }, paint, ctl.signal);
+      const longer = THINK_NOW, hard = longer || deepWanted(lastQ), own = ownFirst(vision);
+      if (!searchOn && !vision && hard && !longer && (S.deep === "always" || !own)) r = await deepAnswer(api, { vision, search: false }, paint, ctl.signal);
       if (!r) {
         try {
-          r = window.kcEngine ? await engineAnswer(api, { q: String(lastQ), vision, hard, files: (((_g = c.msgs[c.msgs.length - 2]) == null ? void 0 : _g.att) || []).some((a) => a.kind === "doc") }, paint, ctl.signal) : await routeChat(api, { vision, search: searchOn, main: true }, paint, ctl.signal);
+          r = window.kcEngine ? await engineAnswer(api, { q: String(lastQ), vision, hard, longer, files: (((_g = c.msgs[c.msgs.length - 2]) == null ? void 0 : _g.att) || []).some((a) => a.kind === "doc") }, paint, ctl.signal) : await routeChat(api, { vision, search: searchOn, main: true }, paint, ctl.signal);
         } catch (e) {
           if (!vision || e.stopped || ctl.signal.aborted) throw e;
           paint("_Reading your photo on this phone\u2026_");
@@ -8515,13 +8515,14 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
         if (acts.length > 1) ai.acts = acts;
       }
       if (lastSkills.length) ai.skills = lastSkills.slice();
-      if (((_h = r.meta) == null ? void 0 : _h.nodeep) && ((_i = window.kcPlan) == null ? void 0 : _i.mayOffer())) ai.offer = "deep";
+      if ((_h = r.meta) == null ? void 0 : _h.nodeep) (_i = window.kcPlan) == null ? void 0 : _i.deepOut();
+      if (!vision && !mailTo && !acts.length && BRAIN_KIND !== "code" && ((_j = r.meta) == null ? void 0 : _j.p) === "kc" && (hard || r.meta.nodeep || String(lastQ).length > 60 || DEEP_RE.test(lastQ)) && ai.content.length > 200) ai.more = 1;
       {
         const um = c.msgs[c.msgs.length - 2], k = window.kcMoney && (um == null ? void 0 : um.role) === "user" ? kcMoney.spot(um.content, um.att) : "";
         if (k) ai.money = k;
       }
       if (mailTo) ai.email = { to: mailTo.to };
-      if (!String(ai.content || "").trim() && !acts.length && !ai.image) throw Object.assign(new Error("No model answered. Open What was tried below to see what each one said."), { trail: (_j = r.meta) == null ? void 0 : _j.trail });
+      if (!String(ai.content || "").trim() && !acts.length && !ai.image) throw Object.assign(new Error("No model answered. Open What was tried below to see what each one said."), { trail: (_k = r.meta) == null ? void 0 : _k.trail });
     }
   } catch (err) {
     cancelAnimationFrame(raf);
@@ -8596,14 +8597,9 @@ async function suggestFollowUps(text, c) {
     const suggestions = [];
     if (kind === "check") suggestions.push("What do I do if I already paid?", "How do I report it?");
     else if (kind === "letter") suggestions.push(.../```deadline/.test(text) ? [] : ["Write my reply to this letter"], "Help me fill in this form", "Explain it more simply");
-    else {
-      if (/```/.test(text)) suggestions.push("Can you explain this code step by step?");
-      if (text.length > 400) suggestions.push("Summarise this in 3 bullet points");
-      if (c.study || text.length > 900) suggestions.push("Quiz me on this");
-      if (text.length > 900 && !/```/.test(text)) suggestions.push(c.msgs.length % 4 === 2 && window.speechSynthesis ? "Turn this into a podcast" : "Turn this into a video");
-      if (suggestions.length < 3) suggestions.push("Go deeper on this topic");
-      if (suggestions.length < 3) suggestions.push("Give me a practical example");
-    }
+    else if (/```/.test(text)) suggestions.push("Can you explain this code step by step?");
+    else if (c.study) suggestions.push("Quiz me on this");
+    if (!suggestions.length) return;
     const picks = suggestions.slice(0, 3);
     const row = document.createElement("div");
     row.className = "suggest-row";
@@ -8713,10 +8709,37 @@ function renderPending() {
     return `<p class="offer">${esc(a.part)}${((_a2 = window.kcPlan) == null ? void 0 : _a2.canBuy()) ? ` ${esc(T3("Pro reads up to about {1} pages.", 400))} <button type="button" data-offer>${esc(T3("See Pro"))}</button>` : ""}</p>`;
   }).join("");
 }
-const offerHtml = (m) => m.offer === "deep" && window.kcPlan && !kcPlan.pro() && kcPlan.canBuy() ? `<p class="offer">${esc(T3("KC answered this one quickly. Today's {1} deep answers are used. Pro thinks first on every hard question.", kcPlan.FREE_LIMITS.deep))} <button type="button" data-offer>${esc(T3("See Pro"))}</button></p>` : "";
+let THINK_NOW = false;
+const moreHtml = (m, last) => {
+  var _a2;
+  return last && m.more && (!((_a2 = m.meta) == null ? void 0 : _a2.think) || m.meta.nodeep) && window.kcPlan && (kcPlan.deepLeft() || kcPlan.canBuy()) ? `<button type="button" data-longer>${esc(T3("Think longer"))}</button>` : "";
+};
+const deepWall = () => kcPlan.wall(T3("Today's {1} deep answers are used. Pro thinks longer whenever you ask.", kcPlan.FREE_LIMITS.deep), T3("Today's {1} deep answers are used. They start again tomorrow.", kcPlan.FREE_LIMITS.deep));
+async function thinkLonger() {
+  var _a2, _b;
+  const c = curChat(), old = c == null ? void 0 : c.msgs.at(-1);
+  if (busy || (old == null ? void 0 : old.role) !== "assistant") return;
+  if (!kcPlan.deepLeft()) return deepWall();
+  c.msgs.pop();
+  THINK_NOW = true;
+  try {
+    await answer(c, { tool: "chat" });
+  } finally {
+    THINK_NOW = false;
+  }
+  const n = c.msgs.at(-1);
+  if ((n == null ? void 0 : n.role) === "assistant" && !n.error && ((_a2 = n.meta) == null ? void 0 : _a2.think) && !n.meta.nodeep) return;
+  if ((n == null ? void 0 : n.role) === "assistant") c.msgs.pop();
+  c.msgs.push(old);
+  save();
+  if (curChat() === c) renderAll();
+  if ((_b = n == null ? void 0 : n.meta) == null ? void 0 : _b.nodeep) deepWall();
+  else if (n == null ? void 0 : n.error) toast(n.error);
+}
 const moneyHtml = (m) => m.money && window.kcMoney ? `<button type="button" class="btn ghost tomoney" data-tomoney="${m.money === "add" ? "add" : "see"}">${esc(T3(m.money === "add" ? "Keep in My money" : "Open My money"))}</button>` : "";
 document.addEventListener("click", (e) => {
   var _a2;
+  if (e.target.closest("[data-longer]")) return thinkLonger();
   if (e.target.closest("[data-offer]")) return kcPlan.open();
   const b = e.target.closest("[data-tomoney]");
   if (!b) return;
@@ -12571,7 +12594,7 @@ $("#tidyBtn").onclick = () => {
   }
 })();
 $("#helpBtn").onclick = () => openSheet("#helpSheet");
-const SHARPEN = "HOW TO WORK: Before answering, work out silently what the person actually wants (the goal), what you already know from this chat (context), what to leave alone (scope) and what a finished answer looks like (done). Then give that finished answer. Do only what was asked, completely. If one missing fact truly blocks you, ask one short question; otherwise make a sensible assumption and say it in one line. Never invent facts, figures or sources.";
+const SHARPEN = "HOW TO WORK: Before answering, work out silently what the person actually wants (the goal), what you already know from this chat (context), what to leave alone (scope) and what a finished answer looks like (done). Then give that finished answer. Do only what was asked, completely. If one missing fact truly blocks you, ask one short question; otherwise make a sensible assumption and say it in one line. Never invent facts, figures or sources.\nTHE ANSWER: The first sentence answers the question or says what decides it; no introduction, no praise of the question. Then only what helps this person act: comparing two or more things, a short table and who each one suits; a choice, your pick and the reason; how to do something, numbered steps in order; numbers of your own are marked as an example. Prefer what is particular to their case over general advice. If one fact about them would make the answer much better, end with one short question for it.";
 const LENGTH_RULES = { short: "BREVITY: Keep every reply under 3 sentences unless the user asked for a list or detailed explanation. No filler.", normal: "", detailed: "DETAIL: Give thorough, comprehensive answers. Include examples, edge cases, and nuances. Explain your reasoning." };
 const EASY_RULE = "EASY MODE: The person finds long or difficult text hard. Use short sentences and everyday words a 10 year old knows. At most 6 short sentences or 5 steps. One idea per sentence. No tables, no jargon, no abbreviations. Offer to say more.";
 function lengthRule() {
@@ -12583,13 +12606,12 @@ const ACT_RE = /\[\[do:\s*([a-z][\w-]*)\s*\|\s*((?:[^\]]|\](?!\]))*)\]\]/i;
 const actStrip = (t) => (t || "").replace(/\n?\[\[do:\s*[a-z][\w-]*[^\]]*\]\]/gi, "").replace(/\n?\[\[do:?\s*[a-z][\w-]*[^\]]*$/i, "");
 const MEM_RULE = "MEMORY: When the user states a lasting fact about themselves, their people, projects or preferences, end your reply with one line per fact in exactly this form: [[remember: the fact]]. Never use it for passing details. The app saves these lines and hides them.";
 const LIST_RULE = "LISTS TO TICK: When your answer is a list of things the person will do or get themselves (a plan for the day, shopping, packing, a checklist), write each one on its own line as '- [ ] thing'. KC lets them tick it. Not for explanations, facts or ideas.";
-const NEXT_RULE = "NEXT STEPS: End your reply with one last line in exactly this form: [[next: first | second | third]]. Up to three short messages this person may well want to send you next about exactly this, written as their own words to you, in the language they use, at most 8 words each, each naming the topic itself. A whole request or question (after a recipe: 'Make it without milk'), never a heading such as 'nutrition', and never a general one such as 'tell me more'. Leave the line out after a greeting or thanks, when you ask them something, or when you use a tool line. KC shows them as buttons and hides the line.";
+const NEXT_RULE = "NEXT STEPS: End your reply with one last line in exactly this form: [[next: first | second | third]]. Up to three short messages this person may well want to send you next about exactly this, written as their own words to you, in the language they use, at most 8 words each, each naming the topic itself. A whole request or question (after a recipe: 'Make it without milk'), never a heading such as 'nutrition', and never a general one such as 'tell me more'. Leave the line out after a greeting or thanks, when you can't answer before they tell you something, or when you use a tool line. KC shows them as buttons and hides the line.";
 const nextOf = (t, said) => {
   const m = /\[\[next:\s*([^\]]+)\]\]/i.exec(t || "");
   if (!m || /```(quiz|cards|mindmap|form|podcast|film|deadline)/.test(said || "")) return [];
   const L = m[1].split("|").map((x) => x.trim().replace(/^["'\u201c]+|["'\u201d]+$/g, "")).filter((x) => x.length > 3 && x.length < 90 && !/https?:|www\.|[[\]]/i.test(x) && !/^(first|second|third)$/i.test(x)).slice(0, 3).map((x) => x[0].toLocaleUpperCase() + x.slice(1));
-  const T = window.kcI18n && kcI18n.t || ((x) => x);
-  return L.length && said.length > 900 && !/```|^\s*[-*] \[[ x]\]/im.test(said) ? [...L.slice(0, 2), T("Turn this into a video")] : L;
+  return L;
 };
 const memStrip = (t) => actStrip(t).replace(/\n?\[\[next:[^\]]*\]\]?/gi, "").replace(/\n?\[\[n(?:e(?:x(?:t(?::[^\]]*)?)?)?)?$/i, "").replace(/\n?\[\[remember:[^\]]*\]\]?/gi, "").replace(/\n?\[\[rem[a-z]*:?[^\]]*$/i, "").replace(/\s*\[\[\s*(?:\]\]?\s*)?$/, "");
 function memAdd(f) {

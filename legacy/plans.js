@@ -213,13 +213,11 @@
     if (canBuy()) open();
     return false;
   }
-  function mayOffer() {
-    if (pro() || !canBuy()) return false;
-    const d = today();
-    if (D.offered === d) return false;
-    D.offered = d;
+  const deepLeft = () => pro() || D.deepOut !== today();
+  function deepOut() {
+    if (pro()) return;
+    D.deepOut = today();
     save();
-    return true;
   }
   const slipsUsed = () => D.slips && D.slips.m === today().slice(0, 7) ? D.slips.n : 0;
   function slip(n) {
@@ -1137,5 +1135,5 @@
     if (sheet.classList.contains("show")) return;
     cardCheck();
     render();
-  }, pro, sync: () => D.pro && D.sync, has, need, use: bump, room, wall, mayOffer, canBuy, cur: () => D.cur, FREE_TEXT, slipsUsed, slip, usedToday, open, testMode: () => false, verify, useOrWall, giveBack, limitLeft, FREE_LIMITS, inTrial: () => !boss() && inTrial(), trialDaysLeft, trialExpired: () => !boss() && trialExpired() };
+  }, pro, sync: () => D.pro && D.sync, has, need, use: bump, room, wall, deepLeft, deepOut, canBuy, cur: () => D.cur, FREE_TEXT, slipsUsed, slip, usedToday, open, testMode: () => false, verify, useOrWall, giveBack, limitLeft, FREE_LIMITS, inTrial: () => !boss() && inTrial(), trialDaysLeft, trialExpired: () => !boss() && trialExpired() };
 })();

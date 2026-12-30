@@ -18,6 +18,8 @@ What makes the big AI apps useful is mostly what stands around the model: tools,
 
 `scripts/model-test.mjs` asks the same questions with and without the engine, in 15 languages, and the computer marks them. It needs Cloudflare access and uses part of the free daily AI, so it does not run by itself. **It has not been run against the live AI yet**, so there is no number to quote.
 
+`scripts/real-answers.mjs` puts 40 everyday questions (English, Hindi, Punjabi, Arabic, German, Spanish; a receipt photo and a long file too) to the real app with the real server code and the real AI, and keeps every answer with a phone picture. A person judges them as a customer: answered at the start, right, about this person, a next step, easy to read, better than a web search. Goal: 36 of 40, and no wrong fact about money, health, law or scams. **Not run against the live AI yet.** Pictures with a stand-in answer show the layout only, never how good KC is.
+
 ## Next up
 
 `kc-next.js`: at most three lines on the start screen with things the person chose to keep: a date from a letter, flashcards or quiz mistakes (back after 1, 3, 7, 16, 35 and 90 days), a job follow-up after a week. Nothing enters without a tap, nothing sends a notice, nothing counts missed days. It uses no AI.
@@ -46,6 +48,6 @@ KC has to earn money, so every new feature has a useful Free version and a Pro v
 | My money: receipt photos | 5 a month | no monthly limit | app: `slip` |
 | My money: bills, month before, limits, Excel | no | yes | app: `kcPlan.pro()` |
 
-Rules: scam check and correct sums are never locked. What was saved stays when Pro ends: it can be seen, taken along as CSV or backup, and deleted. KC offers Pro where it is needed and by itself at most once a day (`mayOffer`), without countdowns. In a phone app without store payment nothing mentions Pro (`canBuy`). Limits decided in the app can be got around by changing the app; only deep thinking and the number of answers cost AI, and those are counted on the server.
+Rules: scam check and correct sums are never locked. What was saved stays when Pro ends: it can be seen, taken along as CSV or backup, and deleted. KC names Pro only when the person taps something that needs it or adds a file that is too long; never by itself under an answer, and without countdowns. "Think longer" stands under a hard question that was answered at once; the first deep answers of the day are free. In a phone app without store payment nothing mentions Pro (`canBuy`). Limits decided in the app can be got around by changing the app; only deep thinking and the number of answers cost AI, and those are counted on the server.
 
 Checks: `.github/engine-test.cjs`, `.github/kc-skills-test.cjs`, `.github/next-check.cjs`, `.github/money-check.cjs`.
