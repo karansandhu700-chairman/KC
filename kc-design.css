@@ -670,6 +670,9 @@ html:root body .kpd .kpd-keep{display:flex;align-items:center;gap:12px;min-heigh
 .kpd-strip{display:block;width:100%;height:auto;margin-bottom:10px;border-radius:8px;background:#fff}.kpd input[type=range]{padding:0;accent-color:var(--kd-gold)}
 .kpd-shape{position:absolute;inset:0;width:100%!important;height:100%!important}.kpd-shape polygon{fill:rgba(43,91,224,.14);stroke:#2b5be0;stroke-width:2;vector-effect:non-scaling-stroke}html:root body .kpd-dot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle,#2b5be0 0 9px,#fff 9px 12px,transparent 12.5px);touch-action:none;cursor:grab}
 .kpd button:focus-visible,.kpd-mark:focus-visible{outline:3px solid var(--kd-mark);outline-offset:2px}
+/* My papers (kc-papers.js) */
+.kpr-pic{display:block;max-width:100%;max-height:260px;margin:4px auto 12px;border-radius:8px;border:1px solid var(--kd-rule);background:#fff}.kpr h3{overflow-wrap:anywhere}.kpr-note{white-space:pre-wrap;overflow-wrap:anywhere}
+html:root body .kpr textarea{width:100%;min-height:72px;box-sizing:border-box}.kpr details{margin:8px 0}.kpr summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--kd-soft)}.kpr summary::after{content:"";width:8px;height:8px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.kpr details[open] summary::after{margin-top:4px;transform:rotate(225deg)}.kpr-words{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 inherit;font-family:inherit;color:var(--kd-soft)}
 /* My money (kc-money.js) */
 .kmo{max-width:720px;margin-inline:auto;color:var(--kd-text);font-size:16px;line-height:1.45}.kmo p{margin:0}.kmo .kmo-soft{margin:12px 0;color:var(--kd-soft);font-size:15px}
 .kmo-add{display:flex;gap:8px}.kmo-add input{flex:1;min-width:0}.kmo-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}

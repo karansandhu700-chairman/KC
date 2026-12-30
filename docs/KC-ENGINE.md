@@ -30,6 +30,18 @@ What makes the big AI apps useful is mostly what stands around the model: tools,
 
 `kc-pdf.js`: scan with the camera, sign, write on it, fill in forms, join, split, turn and reorder. Nothing leaves the device. It writes with `vendor/pdf-lib`, shows pages with `vendor/pdf.min.js` and reads the pen with `vendor/signature`. The finished file is opened again and its pages counted before it is handed over; only then does it count. Free: 3 finished files a day (`FREE_LIMITS.pdf`), 5 joined at once. Pro: no KC limit, 50 at once, a signature kept on the device. Test: `.github/pdf-check.cjs`.
 
+## My papers
+
+`kc-papers.js`: contracts, IDs, warranties, letters. KC reads a PDF, Word file, text or photo on the device and suggests a name, a kind and the day it ends. The person checks them, then saves.
+
+- A day is filled in only when one day stands next to words such as "valid until" (15 languages) or in the check-digit lines of a passport. "03/04/2027" can be two days, so both are offered. Otherwise KC shows the days it found.
+- "Let KC's AI read it" is a separate tap that sends the paper and counts as one message. A day the AI names counts only if it also stands in the paper.
+- A question sends the fitting parts, up to about 9,000 characters, into a chat where the person sees them. Free: one paper. Pro: all papers together.
+- "When does my passport expire?" opens the paper itself, without the AI.
+- Next up shows a paper 7 to 90 days before its end, as chosen. "Done" ends the reminder, not the paper.
+- Words and dates: `S.papers`. Files: IndexedDB `kc-papers`, 15 MB a paper. Not in sync. The transfer file carries both, up to 60 MB; larger papers are named. "Delete everything" takes the files too.
+- Free: 10 papers. What is kept stays when Pro ends.
+
 ## My money
 
 `kc-money.js`: type "12.50 lunch, 40 petrol" or photograph a receipt, look at it, save. KC adds up the month by type and answers "How much did I spend on food?" from those sums.

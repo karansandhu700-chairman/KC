@@ -5592,7 +5592,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
     </div>
     <div class="spage" data-page="storage">
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn ghost" id="copyExport">Copy backup of chats</button><button class="btn ghost" id="transferExport" type="button">Download chat transfer</button><button class="btn ghost" id="transferImport" type="button">Import chats</button><input type="file" id="transferFile" accept=".json,.zip,application/json,application/zip" hidden><div class="hint">Coming from ChatGPT or Claude? Export your data there, then import the file here. It is read on this device only.</div><div class="hint">Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.</div>
+      <button class="btn ghost" id="copyExport">Copy backup of chats</button><button class="btn ghost" id="transferExport" type="button">Download chat transfer</button><button class="btn ghost" id="transferImport" type="button">Import chats</button><input type="file" id="transferFile" accept=".json,.zip,application/json,application/zip" hidden><div class="hint">Coming from ChatGPT or Claude? Export your data there, then import the file here. It is read on this device only.</div><div class="hint">Manual transfer between devices. Files contain chat content and attachments; API keys are not included. Existing chats are kept.</div><div class="hint">The file also holds My papers.</div>
       <button class="btn ghost" id="importBtn">Restore from backup</button>
       <button class="btn danger" id="wipe">Delete everything</button>
     </div>
@@ -7895,7 +7895,7 @@ async function send(override) {
   if (!compareMode && !imageOn && !old && window.kcBox) {
     const k = kcBox.wants(text);
     if (k && (k !== "pdf" || !att.some((a) => isImg(a) && !pdfsIn([a]).length))) {
-      const L = k === "pdf" ? pdfsIn(att).length ? pdfsIn(att) : cur ? pdfsIn(cur.msgs.flatMap((m) => m.att || [])).slice(-1) : [] : null;
+      const L = k !== "pdf" ? { text, files: pdfsIn(att), att } : pdfsIn(att).length ? pdfsIn(att) : cur ? pdfsIn(cur.msgs.flatMap((m) => m.att || [])).slice(-1) : [];
       pendingAtt = [];
       renderPending();
       $("#input").value = "";
@@ -8702,7 +8702,7 @@ async function kcPdfJs() {
   }
 }
 const kcPdfKit = () => window.PDFLib ? Promise.resolve() : loadScript("legacy/vendor/pdf-lib/pdf-lib.min.js"), kcPenKit = () => window.SignaturePad ? Promise.resolve() : loadScript("legacy/vendor/signature/signature_pad.min.js");
-const TOOL_JS = { pdf: () => window.kcPdf || loadScript("legacy/kc-pdf.js?v=1") }, kcToolLoad = async (k) => {
+const TOOL_JS = { pdf: () => window.kcPdf || loadScript("legacy/kc-pdf.js?v=1"), papers: () => window.kcPapers || loadScript("legacy/kc-papers.js?v=1") }, kcToolLoad = async (k) => {
   await TOOL_JS[k]();
 };
 Object.assign(window, { kcPdfJs, kcPdfKit, kcPenKit, kcToolLoad });
@@ -10039,10 +10039,11 @@ $("#provList").onclick = (e) => {
   }
 };
 $("#copyExport").onclick = async () => {
+  var _a2;
   const data = JSON.stringify({ chats: S.chats, chain: S.chain, system: S.system, mode: S.mode, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0 });
   try {
     await navigator.clipboard.writeText(data);
-    toast("Backup copied (keys not included). Paste it into Notes to keep it.");
+    toast((((_a2 = S.papers) == null ? void 0 : _a2.list) || []).length ? "Backup copied, without keys and My papers." : "Backup copied (keys not included). Paste it into Notes to keep it.");
   } catch (e) {
     toast("Couldn't copy");
   }
@@ -10076,12 +10077,19 @@ $("#importBtn").onclick = () => {
 };
 let wipeArmed = 0;
 $("#wipe").onclick = () => {
+  var _a2;
   if (Date.now() - wipeArmed > 4e3) {
     wipeArmed = Date.now();
     $("#wipe").textContent = "Tap again to delete everything";
     setTimeout(() => $("#wipe").textContent = "Delete everything", 4e3);
     return;
   }
+  if ((((_a2 = S.papers) == null ? void 0 : _a2.list) || []).length) kcToolLoad("papers").then(() => kcPapers.wipe()).catch(() => {
+    try {
+      indexedDB.deleteDatabase("kc-papers");
+    } catch (_) {
+    }
+  });
   S = blank();
   S.chain = defaultChain();
   save();
@@ -13921,8 +13929,18 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 </script>
 <script>(() => {
   const file = document.getElementById("transferFile");
-  document.getElementById("transferExport").addEventListener("click", () => {
-    const payload = { format: "key-chat-transfer", version: 1, chats: S.chats, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0 };
+  document.getElementById("transferExport").addEventListener("click", async () => {
+    var _a;
+    let papers;
+    if ((((_a = S.papers) == null ? void 0 : _a.list) || []).length) try {
+      await kcToolLoad("papers");
+      papers = await kcPapers.pack();
+      if (papers.left.length) toast("Too big for this file: {1}. Save those papers one by one.", papers.left.slice(0, 4).join(", "));
+      delete papers.left;
+    } catch (_) {
+      papers = { list: S.papers.list };
+    }
+    const payload = { format: "key-chat-transfer", version: 1, chats: S.chats, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, papers };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -13936,7 +13954,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
     file.value = "";
     if (!f) return;
     try {
-      if (!window.kcImport) await loadScript("legacy/kc-import.js?v=3");
+      if (!window.kcImport) await loadScript("legacy/kc-import.js?v=4");
       toast("Reading your chats\u2026");
       const data = await kcImport.file(f);
       const known = new Set(S.chats.map((c) => c.id));
@@ -13948,6 +13966,10 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       if (window.kcNext) kcNext.take(data.next);
       if (window.kcMoney) kcMoney.take(data.money);
       if (window.kcWays) kcWays.take(data.ways);
+      if (data.papers) {
+        await kcToolLoad("papers");
+        await kcPapers.take(data.papers);
+      }
       S.chats.push(...incoming);
       S.chats.sort((a, b) => (b.updated || 0) - (a.updated || 0));
       save();
@@ -13985,7 +14007,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-box.js?v=1"></script>
 <script src="legacy/kc-ways.js?v=1"></script>
 <script src="legacy/kc-hear.js?v=1"></script>
-<script src="legacy/kc-next.js?v=1"></script>
+<script src="legacy/kc-next.js?v=2"></script>
 <script src="legacy/kc-cards.js?v=4"></script>
 <script src="legacy/kc-links.js?v=2"></script>
 <script src="legacy/kc-looks.js?v=2"></script>

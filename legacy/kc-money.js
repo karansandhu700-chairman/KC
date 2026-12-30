@@ -26,16 +26,20 @@
     ["trip", /hotel|flight|airbnb|hostel|flug|vuelo|\bvol\b|voo\b|होटल|ਹੋਟਲ|فندق|طيران|ہوٹل|হোটেল|отель|авиа|uçak|ホテル|酒店|機票|机票/i],
     ["learn", /book|course|school|tuition|buch|libro|livre|livro|escuela|école|escola|किताब|स्कूल|फीस|ਕਿਤਾਬ|ਸਕੂਲ|كتاب|مدرسة|کتاب|اسکول|বই|স্কুল|книг|школ|kitap|okul|buku|sekolah|本\b|书|書|学费|學費/i]
   ];
+  const SOME = "USD EUR GBP INR AED ARS AUD BDT BGN BHD BRL CAD CHF CLP CNY COP CZK DKK DZD EGP ETB GEL GHS HKD HUF IDR ILS ISK JOD JPY KES KRW KWD KZT LBP LKR MAD MXN MYR NGN NOK NPR NZD OMR PEN PHP PKR PLN QAR RON RSD RUB SAR SEK SGD THB TND TRY TWD TZS UAH UGX UYU UZS VND XAF XOF ZAR".split(" ");
   const latin = (s) => String(s == null ? "" : s).replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\u0a66-\u0a6f\uff10-\uff19]/g, (c) => {
     const n = c.charCodeAt(0);
     return String(n < 1776 ? n - 1632 : n < 2406 ? n - 1776 : n < 2534 ? n - 2406 : n < 2662 ? n - 2534 : n < 65296 ? n - 2662 : n - 65296);
   }).replace(/\u066b/g, ".").replace(/\u066c/g, ",");
+  let REAL = null;
   const isCur = (c) => {
-    try {
-      return /^[A-Z]{3}$/.test(c) && !!new Intl.NumberFormat("en", { style: "currency", currency: c });
+    if (!/^[A-Z]{3}$/.test(c)) return false;
+    if (!REAL) try {
+      REAL = new Set(Intl.supportedValuesOf("currency"));
     } catch (_) {
-      return false;
+      REAL = new Set(SOME);
     }
+    return REAL.has(c);
   };
   const digits = (c) => {
     try {
@@ -70,7 +74,7 @@
       return plain(n, c) + " " + c;
     }
   };
-  const SIGN = [["EUR", /€|\beuros?\b/i], ["GBP", /£|\bpounds?\b/i], ["INR", /₹|\brs\.?(?=\s?\d|\b)|\brupees?\b|रुपय|रु\.?|ਰੁਪ/i], ["RUB", /₽|руб/i], ["TRY", /₺|\btl\b/i], ["BDT", /৳|টাকা/i], ["KRW", /₩/], ["VND", /₫/], ["NGN", /₦/], ["PHP", /₱/], ["ILS", /₪/], ["UAH", /₴/], ["HUF", /\bft\b|forint/i], ["PLN", /zł/i], ["AED", /\bdhs?\b|dirham|درهم/i], ["IDR", /\brp\.?(?=\s?\d)|rupiah/i], ["BRL", /r\$/i]];
+  const SIGN = [["EUR", /€|\beuros?\b/i], ["GBP", /£|\bpounds?\b/i], ["INR", /₹|\brs\.?(?=\s?\d|\b)|\brupees?\b|रुपय|रु\.?|ਰੁਪ/i], ["RUB", /₽|руб/i], ["TRY", /₺|\btl\b/i], ["BDT", /৳|টাকা/i], ["KRW", /₩/], ["VND", /₫/], ["NGN", /₦/], ["PHP", /₱/], ["ILS", /₪/], ["UAH", /₴/], ["HUF", /\bft\b|forint/i], ["PLN", /zł/i], ["AED", /\bdhs?\b|dirham|درهم/i], ["IDR", /\brp\.?(?=\s?\d)|rupiah/i], ["BRL", /r\$|\breais\b/i]];
   const signOf = (t) => {
     const s = String(t || ""), iso = (s.match(/(?:^|[\s\d])([A-Z]{3})(?=$|[\s\d.,])/) || [])[1];
     if (iso && isCur(iso)) return iso;
@@ -248,7 +252,7 @@
       try {
         CURS = Intl.supportedValuesOf("currency");
       } catch (_) {
-        CURS = "USD EUR GBP INR AED AUD BDT BRL CAD CHF CNY CZK DKK EGP HKD HUF IDR ILS JPY KRW KWD MXN MYR NGN NOK NZD PHP PKR PLN QAR RON RUB SAR SEK SGD THB TRY TWD UAH VND ZAR".split(" ");
+        CURS = SOME;
       }
     }
     return (CURS.includes(c) ? CURS : [c].concat(CURS)).map((x) => `<option${x === c ? " selected" : ""}>${x}</option>`).join("");
@@ -536,5 +540,5 @@
     const m = today().slice(0, 7), R = sums(inMonth(m));
     return R.length ? named(m) + ": " + R.slice(0, 2).map(([c, r]) => money(r.all, c)).join(" + ") : "";
   };
-  window.kcMoney = { line, open, spot, context, out, take, due, paid, has, _: { parse, cents, plain, fromAI, move, sums, data, kindOf, signOf } };
+  window.kcMoney = { line, open, spot, context, out, take, due, paid, has, _: { parse, cents, plain, fromAI, move, sums, data, kindOf, signOf, isCur, digits, latin, curs, cur, dayStr, isDay } };
 })();

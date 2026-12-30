@@ -114,6 +114,8 @@ jobs:
         run: node .github/money-check.cjs
       - name: PDF tools (sign, fill in, join, scan, locked and damaged files)
         run: node .github/pdf-check.cjs
+      - name: My papers (dates in 15 languages, photos, full device, backup)
+        run: node .github/papers-check.cjs
       - name: "Files KC reads (tables stay tables), and the CV check"
         run: node .github/read-check.cjs
       - name: "My ways: KC does a job the way the person liked"

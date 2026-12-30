@@ -20,8 +20,10 @@
     ["fun", /cinema|movie|netflix|spotify|game|concert|kino|cine\b|cinéma|फ़?िल्म|सिनेमा|ਫ਼?ਿਲਮ|سينما|فلم|সিনেমা|кино|sinema|bioskop|映画|电影|電影/i], ["trip", /hotel|flight|airbnb|hostel|flug|vuelo|\bvol\b|voo\b|होटल|ਹੋਟਲ|فندق|طيران|ہوٹل|হোটেল|отель|авиа|uçak|ホテル|酒店|機票|机票/i], ["learn", /book|course|school|tuition|buch|libro|livre|livro|escuela|école|escola|किताब|स्कूल|फीस|ਕਿਤਾਬ|ਸਕੂਲ|كتاب|مدرسة|کتاب|اسکول|বই|স্কুল|книг|школ|kitap|okul|buku|sekolah|本\b|书|書|学费|學費/i]];
 
   /* ---------- numbers and money ---------- */
+  const SOME = "USD EUR GBP INR AED ARS AUD BDT BGN BHD BRL CAD CHF CLP CNY COP CZK DKK DZD EGP ETB GEL GHS HKD HUF IDR ILS ISK JOD JPY KES KRW KWD KZT LBP LKR MAD MXN MYR NGN NOK NPR NZD OMR PEN PHP PKR PLN QAR RON RSD RUB SAR SEK SGD THB TND TRY TWD TZS UAH UGX UYU UZS VND XAF XOF ZAR".split(" ");
   const latin = s => String(s == null ? "" : s).replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\u0a66-\u0a6f\uff10-\uff19]/g, c => { const n = c.charCodeAt(0); return String(n < 0x6f0 ? n - 0x660 : n < 0x966 ? n - 0x6f0 : n < 0x9e6 ? n - 0x966 : n < 0xa66 ? n - 0x9e6 : n < 0xff10 ? n - 0xa66 : n - 0xff10); }).replace(/\u066b/g, ".").replace(/\u066c/g, ",");
-  const isCur = c => { try { return /^[A-Z]{3}$/.test(c) && !!new Intl.NumberFormat("en", { style: "currency", currency: c }); } catch (_) { return false; } };
+  /* the browser formats any three letters, so "VAT" would pass for a currency: only a real one counts */
+  let REAL = null; const isCur = c => { if (!/^[A-Z]{3}$/.test(c)) return false; if (!REAL) try { REAL = new Set(Intl.supportedValuesOf("currency")); } catch (_) { REAL = new Set(SOME); } return REAL.has(c); };
   const digits = c => { try { return new Intl.NumberFormat("en", { style: "currency", currency: c }).resolvedOptions().maximumFractionDigits; } catch (_) { return 2; } };
   /* "1.234,50", "1,234.50", "1 234,50", "1,23,456", "12.5": the whole number of cents, or null when it can't be read for certain */
   function cents(v, c) {
@@ -31,7 +33,7 @@
   }
   const plain = (n, c) => { const d = digits(c), s = String(Math.abs(n)).padStart(d + 1, "0"); return (n < 0 ? "-" : "") + (d ? s.slice(0, -d) + "." + s.slice(-d) : s); };
   const money = (n, c) => { try { return new Intl.NumberFormat(lang(), { style: "currency", currency: c, currencyDisplay: "narrowSymbol" }).format(Number(plain(n, c))); } catch (_) { return plain(n, c) + " " + c; } };
-  const SIGN = [["EUR", /€|\beuros?\b/i], ["GBP", /£|\bpounds?\b/i], ["INR", /₹|\brs\.?(?=\s?\d|\b)|\brupees?\b|रुपय|रु\.?|ਰੁਪ/i], ["RUB", /₽|руб/i], ["TRY", /₺|\btl\b/i], ["BDT", /৳|টাকা/i], ["KRW", /₩/], ["VND", /₫/], ["NGN", /₦/], ["PHP", /₱/], ["ILS", /₪/], ["UAH", /₴/], ["HUF", /\bft\b|forint/i], ["PLN", /zł/i], ["AED", /\bdhs?\b|dirham|درهم/i], ["IDR", /\brp\.?(?=\s?\d)|rupiah/i], ["BRL", /r\$/i]];
+  const SIGN = [["EUR", /€|\beuros?\b/i], ["GBP", /£|\bpounds?\b/i], ["INR", /₹|\brs\.?(?=\s?\d|\b)|\brupees?\b|रुपय|रु\.?|ਰੁਪ/i], ["RUB", /₽|руб/i], ["TRY", /₺|\btl\b/i], ["BDT", /৳|টাকা/i], ["KRW", /₩/], ["VND", /₫/], ["NGN", /₦/], ["PHP", /₱/], ["ILS", /₪/], ["UAH", /₴/], ["HUF", /\bft\b|forint/i], ["PLN", /zł/i], ["AED", /\bdhs?\b|dirham|درهم/i], ["IDR", /\brp\.?(?=\s?\d)|rupiah/i], ["BRL", /r\$|\breais\b/i]];
   const signOf = t => { const s = String(t || ""), iso = (s.match(/(?:^|[\s\d])([A-Z]{3})(?=$|[\s\d.,])/) || [])[1]; if (iso && isCur(iso)) return iso; const x = SIGN.find(x => x[1].test(s)); if (x) return x[0]; return /[$¥]/.test(s) && !/[$¥]/.test(sym(cur())) ? (/\$/.test(s) ? "USD" : "JPY") : ""; };
   const sym = c => { try { return new Intl.NumberFormat("en", { style: "currency", currency: c, currencyDisplay: "narrowSymbol" }).formatToParts(1).find(x => x.type === "currency").value; } catch (_) { return c; } };
 
@@ -105,7 +107,7 @@
   /* ---------- the screen ---------- */
   let sheet = null, at = "", draft = [], view = "month"; const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, CROSS = '<path d="M6 6l12 12M18 6 6 18"/>';
   const nice = d => { try { return new Date(d + "T12:00:00").toLocaleDateString(lang(), { day: "numeric", month: "short" }); } catch (_) { return d; } }, named = m => { try { return new Date(m + "-15T12:00:00").toLocaleDateString(lang(), { month: "long", year: "numeric" }); } catch (_) { return m; } };
-  let CURS = null; const curs = c => { if (!CURS) { try { CURS = Intl.supportedValuesOf("currency"); } catch (_) { CURS = "USD EUR GBP INR AED AUD BDT BRL CAD CHF CNY CZK DKK EGP HKD HUF IDR ILS JPY KRW KWD MXN MYR NGN NOK NZD PHP PKR PLN QAR RON RUB SAR SEK SGD THB TRY TWD UAH VND ZAR".split(" "); } } return (CURS.includes(c) ? CURS : [c].concat(CURS)).map(x => `<option${x === c ? " selected" : ""}>${x}</option>`).join(""); };
+  let CURS = null; const curs = c => { if (!CURS) { try { CURS = Intl.supportedValuesOf("currency"); } catch (_) { CURS = SOME; } } return (CURS.includes(c) ? CURS : [c].concat(CURS)).map(x => `<option${x === c ? " selected" : ""}>${x}</option>`).join(""); };
   const kinds = k => TYPES.map(([v, n]) => `<option value="${v}"${v === k ? " selected" : ""}>${E(T(n))}</option>`).join("");
   const card = (x, i) => `<div class="kmo-card" data-i="${i}">${x.miss ? `<p class="kmo-warn" role="note">${E(T("KC couldn't read this one. Type it in from the paper."))}</p>` : x.slip && (!x.n || !x.d) ? `<p class="kmo-warn" role="note">${E(T("KC left empty what it couldn't read for certain."))}</p>` : ""}
     <label>${E(T("What or where"))}<input name="w" maxlength="80" dir="auto" value="${E(x.w)}"></label><div class="kmo-two"><label>${E(T("Amount"))}<input name="n" inputmode="decimal" dir="ltr" autocomplete="off" value="${E(x.n)}"></label><label>${E(T("Currency"))}<select name="c" data-noi18n>${curs(x.c)}</select></label></div>
@@ -183,5 +185,5 @@
   function open(o) { o = o || {}; at = today().slice(0, 7); draft = o.text ? parse(o.text) : []; view = o.bill ? "bills" : "month"; const P = (o.att || []).filter(a => a.kind === "img" && a.data).map(a => a.data); if (P.length) { draft = []; show(); return photo(P); } show(); }
   /* one line for the start screen, only while this month has something in it */
   const line = () => { const m = today().slice(0, 7), R = sums(inMonth(m)); return R.length ? named(m) + ": " + R.slice(0, 2).map(([c, r]) => money(r.all, c)).join(" + ") : ""; };
-  window.kcMoney = { line, open, spot, context, out, take, due, paid, has, _: { parse, cents, plain, fromAI, move, sums, data, kindOf, signOf } };
+  window.kcMoney = { line, open, spot, context, out, take, due, paid, has, _: { parse, cents, plain, fromAI, move, sums, data, kindOf, signOf, isCur, digits, latin, curs, cur, dayStr, isDay } };
 })();

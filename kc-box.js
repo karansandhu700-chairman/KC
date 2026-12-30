@@ -8,13 +8,18 @@
   /* name, what it does, colour and picture (docs/DESIGN.md), how it opens */
   const TOOLS = {
     pdf: ["PDF tools", "Scan, sign, fill in or join", "pink", "file", x => kcToolLoad("pdf").then(() => kcPdf.open(x))],
+    papers: ["My papers", "Find them, know when they end", "blue", "binder", x => kcToolLoad("papers").then(() => kcPapers.open(x))],
     money: ["My money", "Add what you spent, see your month", "green", "register", () => kcMoney.open()],
     ways: ["My ways", "Jobs KC does the way you like", "sun", "clipboard", () => kcWays.open()]
   };
   const PDF = /\b(?:sign|merge|combine|join|split|rotate|reorder|fill (?:in|out)|scan)\b.{0,40}\bpdfs?\b|\bpdfs?\b.{0,40}\b(?:sign|merge|combine|join|split|rotate|fill (?:in|out))\b|\bpdf\b.{0,40}(?:unterschreib|zusammenf|teilen|ausf[üu]ll|firmar|unir|dividir|rellenar|signer|fusionner|diviser|remplir|assinar|juntar|preencher|imzala|birleştir|подписать|объединить|tanda ?tangan|gabung)|(?:unterschreib|zusammenf|firmar|unir|rellenar|signer|fusionner|remplir|assinar|juntar|preencher|подписать|объединить|gabung)\S*.{0,40}\bpdf\b|\bpdf\b.{0,30}(?:साइन|जोड़|भर|ਸਾਈਨ|ਜੋੜ|دستخط|جوڑ|توقيع|وقع|دمج|সই|জোড়া|签名|簽名|合并|合併|署名|結合)|(?:توقيع|وقّ?ع|دمج|签名|簽名|合并|合併).{0,20}pdf/i;
   /* "make a PDF to sign" is a new file, not work on an old one */
   const NEW = /\b(?:make|create|write|generate|design|draft|prepare|explain|what|why|erstell\w*|schreib\w*|crea\w*|escrib\w*|cr[ée]e\w*|[ée]cri\w*|cri[ea]\w*|escrev\w*)\b|बना|लिख|ਬਣਾ|ਲਿਖ|بنا|لکھ|أنشئ|اكتب|বানা|লিখ|созда|напиш|作成|制作|生成/i;
-  function wants(text) { const t = String(text || "").trim(); if (!t || t.length > 140) return ""; if (PDF.test(t) && !NEW.test(t)) return "pdf"; return ""; }
+  const PAPERS = /\bmy (?:papers|documents)\b|meine (?:papiere|unterlagen|dokumente)|mis (?:papeles|documentos)|mes (?:papiers|documents)|meus (?:papéis|documentos)|dokumen saya|belgelerim|мои (?:документы|бумаги)|मेरे (?:काग़?ज़?|दस्तावेज़)|ਮੇਰੇ (?:ਕਾਗਜ਼|ਦਸਤਾਵੇਜ਼)|میرے کاغذات|أوراقي|مستنداتي|আমার কাগজ|我的(?:文件|文档|證件|证件)|自分の書類/iu;
+  /* "When does my passport expire?": a paper with that word in its name is opened, with its day on it. The question does not leave the device */
+  const RUNOUT = /\b(?:when|until when|how long|wann|bis wann|cuándo|quand|quando|kapan|ne zaman)\b|कब|ਕਦੋਂ|کب|متى|কবে|когда|什么时候|何時|いつ/iu, OWN = /\b(?:my|mine?|meine?r?|mi|mon|ma|meu|minha|saya)\b|ım\b|im\b|मेर|ਮੇਰ|میر|ي\b|আমার|мо[йяёи]|我的|私の/iu;
+  const paper = t => { const L = ((window.__keychat || {}).S || {}).papers; if (!L || !Array.isArray(L.list) || !RUNOUT.test(t) || !OWN.test(t)) return null; const w = t.toLowerCase(), F = L.list.filter(p => p && p.e && (String(p.w).toLowerCase().match(/[\p{L}\p{M}]{4,}/gu) || []).some(x => w.includes(x))); return F.length === 1 ? F[0] : null; };
+  function wants(text) { const t = String(text || "").trim(); if (!t || t.length > 140) return ""; if (PDF.test(t) && !NEW.test(t)) return "pdf"; if (PAPERS.test(t) && !NEW.test(t) || paper(t)) return "papers"; return ""; }
   const go = (k, x) => Promise.resolve().then(() => TOOLS[k][4](x)).catch(() => { if (window.toast) toast(T("This tool needs the internet the first time.")); });
 
   let sheet = null;
@@ -24,5 +29,5 @@
     sheet.querySelector(".hd b").textContent = T("Everyday tools"); sheet.querySelector("[data-close]").setAttribute("aria-label", T("Close"));
     sheet.querySelector(".kbx").innerHTML = Object.entries(TOOLS).map(([k, [n, s, w, art]]) => `<button type="button" class="kd-card kd-w-${w}" data-box="${k}"><b>${E(T(n))}</b><span>${E(T(s))}</span>${window.kcDesign ? kcDesign.pic(art) : ""}</button>`).join(""); sheet.classList.add("show");
   }
-  window.kcBox = { open, go, wants, TOOLS };
+  window.kcBox = { open, go, wants, paper, TOOLS };
 })();
