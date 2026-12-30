@@ -1107,7 +1107,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <div class="spage" data-page="voice">
       <div class="sec" style="margin-top:0">Read aloud voice</div>
     <select class="field" id="voiceSel"></select>
-    <div class="sgrp" style="margin-top:12px"><label class="srow"><span>Talk mode on a full screen</span><input type="checkbox" id="voiceFull"></label></div>
+    <div class="sgrp" style="margin-top:12px"><label class="srow"><span>Talk mode on a full screen</span><input type="checkbox" id="voiceFull"></label><label class="srow" id="voiceOverRow"><span>Interrupt KC by speaking<small style="display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--muted)"><b id="voiceOverPro" data-noi18n style="color:var(--accent)">Pro · </b><span>Best with headphones</span></small></span><input type="checkbox" id="voiceOver"></label></div>
     </div>
     <div class="spage" data-page="security">
       <div class="sec" style="margin-top:0">App lock</div>
@@ -2857,20 +2857,29 @@ async function transcribe(blob, ext){
 /* Records until stop() is called, or until the person has finished speaking (o.auto). Gives back the sound, or null when nobody spoke.
    The microphone is let go every time: installed iPhone apps can lose it otherwise. */
 async function recordVoice(o){
-  const stream=await navigator.mediaDevices.getUserMedia({audio:true}), mime=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported?.(t))||"";
-  const rec=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{}), chunks=[]; let timer=0, node=null, spoke=false, silent=false, dead=false;
+  const hear=window.kcHear, stream=await navigator.mediaDevices.getUserMedia({audio:o.over?{echoCancellation:true,noiseSuppression:true}:true}), mime=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported?.(t))||"";
+  let rec=null, timer=0, limit=0, node=null, spoke=false, silent=false, dead=false, wait=!!o.over;   /* wait: KC is reading aloud, and nobody has spoken over it yet */
   const free=()=>{ clearInterval(timer); clearTimeout(limit); try{ node?.disconnect(); }catch(_){} stream.getTracks().forEach(t=>t.stop()); };
-  const stop=()=>{ if(rec.state!=="inactive") rec.stop(); }, limit=setTimeout(stop,o.max||120_000);
-  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  rec.onstop=()=>{ free(); if(dead) return; const type=rec.mimeType||mime||"audio/mp4", blob=new Blob(chunks,{type}); o.done((o.auto?spoke:!silent)&&blob.size>=800?blob:null,/webm/.test(type)?"webm":/ogg/.test(type)?"ogg":"m4a"); };
+  const stop=()=>{ if(rec.state!=="inactive") rec.stop(); }, clock=()=>{ limit=setTimeout(stop,o.max||120_000); };
+  const begin=()=>{ const r=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{}), chunks=[]; r.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    r.onstop=()=>{ if(r!==rec) return; free(); if(dead) return; const type=r.mimeType||mime||"audio/mp4", blob=new Blob(chunks,{type}); o.done((o.auto?spoke:!silent)&&blob.size>=800?blob:null,/webm/.test(type)?"webm":/ogg/.test(type)?"ogg":"m4a"); };
+    rec=r; r.start(); };
   if(vCtx&&vCtx.state==="running") try{   /* is someone speaking, over the noise of the room? and the pause after the last word */
-    node=vCtx.createMediaStreamSource(stream); const an=vCtx.createAnalyser(); an.fftSize=1024; node.connect(an); const buf=new Uint8Array(an.fftSize), last=[]; let loud=0, quiet=0, idle=0, peak=0;
+    node=vCtx.createMediaStreamSource(stream); const an=vCtx.createAnalyser(); an.fftSize=1024; node.connect(an); const buf=new Uint8Array(an.fftSize), last=[]; let loud=0, quiet=0, idle=0, peak=0, sp=null, turn=null, look=null, cost=0, seen=0, over=0, calm=0, age=0;
     timer=setInterval(()=>{ an.getByteTimeDomainData(buf); let x=0; for(const v of buf){ const d=(v-128)/128; x+=d*d; } const rms=Math.sqrt(x/buf.length); last.push(rms); if(last.length>25) last.shift(); peak=Math.max(peak,rms); silent=peak<.006;
+      /* the speech detector (kc-hear.js) knows a voice from a fan, music or typing. Not there when the turn began, or this phone is too slow for it: loudness, as below */
+      if(o.auto&&!sp&&last.length<6&&hear?.ready()&&!hear.slow){ sp=hear.speech(); turn=new hear.Turn(); look=hear.tap(vCtx,node); }
+      if(sp&&!hear.slow){ const t0=performance.now(), ps=sp.push(look(),vCtx.sampleRate); cost+=performance.now()-t0; seen+=ps.length; if(seen>=30&&cost/seen>16){ hear.slow=true; if(wait) stop(); return; }
+        if(wait){ age++; for(const p of ps){ over=p>.7?over+1:0; calm=p<.35?calm+1:0; }
+          if(over>=10){ wait=false; spoke=turn.spoke=true; turn.said=.4; clock(); o.over(); }   /* a third of a second of a clear voice */
+          else if(age>=15&&calm>=12){ const old=rec; age=0; begin(); old.stop(); }   /* a fresh recording now and then, so the first word is always in it */
+          return; }
+        for(const p of ps) if(turn.add(p)){ spoke=turn.spoke; return stop(); } if(turn.spoke) spoke=true; return; }
       if(rms>Math.max(.012,Math.min(...last)*2)){ quiet=0; if(++loud>=2) spoke=true; } else { quiet++; idle++; if(!spoke) loud=0; }
-      if(o.auto&&(spoke&&quiet>=14||!spoke&&idle>=120)) stop(); },100);
+      if(o.auto&&!wait&&(spoke&&quiet>=14||!spoke&&idle>=120)) stop(); },100);
   }catch(_){ spoke=true; }
   else spoke=true;
-  rec.start(); return {stop,send:()=>{ if(!silent) spoke=true; stop(); },cancel:()=>{ dead=true; stop(); free(); }};
+  begin(); if(!wait) clock(); return {stop,get waiting(){ return wait; },send:()=>{ if(!silent) spoke=true; stop(); },cancel:()=>{ dead=true; stop(); free(); }};
 }
 /* Dictation into any text box: tap, speak, tap again. */
 async function dictate(btn,ta,done){
@@ -2999,7 +3008,7 @@ function provHtml(p){
 }
 let openGroups=new Set(["nokey","free"]);
 function renderSettings(){
-  $("#voiceFull").checked=!!S.voiceFull; $("#ownOnly").checked=!!S.ownOnly; $("#kcLocalOnly").checked=!!window.KeyChatLocalOnly?.enabled;
+  $("#voiceFull").checked=!!S.voiceFull; const vp=!!window.kcPlan?.pro(); $("#voiceOver").checked=vp&&!!S.voiceOver; $("#voiceOverPro").classList.toggle("hidden",vp); $("#voiceOverRow").classList.toggle("hidden",!canRecord||!window.speechSynthesis||!vp&&!window.kcPlan?.canBuy()); $("#ownOnly").checked=!!S.ownOnly; $("#kcLocalOnly").checked=!!window.KeyChatLocalOnly?.enabled;
   document.querySelectorAll("#perfSeg button").forEach(x=>x.classList.toggle("on",(x.dataset.perf==="battery")===!!S.battery));
   const q=$("#provQ").value.toLowerCase().trim();
   $("#provList").innerHTML=GROUPS.map(([g,label])=>{
@@ -3968,15 +3977,26 @@ $("#searchToggle").onclick=()=>{ const b=$("#searchBox"); b.classList.toggle("hi
 updateSend();
 renderSpeedChip();
 /* ---- Talk mode: speak, KC answers out loud, and listens again. No key, in every browser. ---- */
-let vOn=false, vSR=null, vRec=null, vMiss=0;
+let vOn=false, vSR=null, vRec=null, vMiss=0, vEcho=false, vNo=0;
 const vSet=(st,txt)=>{ $("#vbar").dataset.st=st; $("#vtxt").textContent=txt; $("#vfull").dataset.st=st; $("#vfullTxt").textContent=txt; };
-function vStop(){ vOn=false; try{ vSR?.abort(); }catch{} vSR=null; vRec?.cancel(); vRec=null;
+function vStop(){ vOn=false; vNo++; try{ vSR?.abort(); }catch{} vSR=null; vRec?.cancel(); vRec=null;
   window.speechSynthesis?.cancel(); $("#vsend").classList.add("hidden"); $("#vbar").classList.add("hidden"); $("#vfull").classList.remove("show"); $("#voiceBtn").classList.remove("on"); }
 async function vTurn(text){ if(!vOn) return;
   if(!text){ if(++vMiss>=3){ toast(T3("Talk mode is off: KC didn't hear anyone speaking.")); vStop(); return; } vListen(); return; }
   vMiss=0; vSet("thinking",T3("Thinking…")); await send(text); if(!vOn) return;
   const m=curChat()?.msgs.at(-1); if(!m?.content||!window.speechSynthesis){ vListen(); return; }
-  vSet("speaking",T3("Speaking… tap here to interrupt")); if(!say(plain(m.content), ()=>{ if(vOn) vListen(); })) vListen(); }
+  const read=plain(m.content), no=++vNo, cut=vOver(read,no); vSet("speaking",T3(cut?"Speaking… just talk, or tap here":"Speaking… tap here to interrupt"));
+  if(!say(read, ()=>{ if(!vOn||no!==vNo) return; vNo++; vRec?.cancel(); vRec=null; vListen(); })) vListen(); }
+/* Pro: speak while KC is reading aloud and it stops. The beginning of what was said is already recorded, so nothing has to be repeated. */
+const vOverOn=()=>!!S.voiceOver&&!!window.kcPlan?.pro()&&canRecord&&!voicePrivate();
+function vOver(read,no){ if(!vOverOn()||vEcho||!window.kcHear?.ready()||kcHear.slow||vCtx?.state!=="running"||!window.speechSynthesis) return false;
+  recordVoice({auto:true,max:60_000,over:()=>{ if(!vOn||no!==vNo) return; vNo++; window.speechSynthesis.cancel(); vSet("listening",T3("Listening… stop speaking, or tap Send")); $("#vsend").classList.remove("hidden"); },done:(b,ext)=>{ if(b) vHeard(b,ext,read); }})
+    .then(r=>{ if(no===vNo&&vOn&&r.waiting) vRec=r; else r.cancel(); }).catch(()=>{});
+  return true; }
+/* on a loudspeaker the microphone can hear KC itself: those words are not the person's */
+function vOwn(said,read){ const w=t=>t.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[], a=w(said), b=" "+w(read).join(" ")+" "; if(a.length<3) return false; let hit=0; for(let i=0;i+2<a.length;i++) if(b.includes(" "+a.slice(i,i+3).join(" ")+" ")) hit++; return hit/(a.length-2)>=.6; }
+async function vHeard(blob,ext,read){ vRec=null; $("#vsend").classList.add("hidden"); if(!vOn) return; if(!blob){ vTurn(""); return; }
+  vSet("thinking",T3("Turning speech into text…")); try{ const t=await transcribe(blob,ext); if(read&&vOwn(t,read)){ vEcho=true; toast(T3("KC heard its own voice. Use headphones to interrupt by speaking.")); vListen(); return; } vTurn(t); }catch(e){ toast(e.message); vStop(); } }
 async function vListen(){ if(!vOn) return; $("#vsend").classList.add("hidden");
   if(srOn()){ vSet("listening",T3("Listening…")); let said="", bad=""; vSR=new SR(); vSR.interimResults=true; vSR.lang=(window.kcI18n?.speechLang()||navigator.language||"en-US");
     vSR.onresult=e=>{ said=[...e.results].map(r=>r[0].transcript).join(""); vSet("listening",said||T3("Listening…")); };
@@ -3984,17 +4004,17 @@ async function vListen(){ if(!vOn) return; $("#vsend").classList.add("hidden");
     vSR.onend=()=>{ vSR=null; if(!vOn) return; if(bad&&!said){ srBad=true; if(canRecord) vListen(); else { micBlocked(); vStop(); } return; } vTurn(said.trim()); };
     try{ vSR.start(); return; }catch{ vSR=null; srBad=true; } }
   if(voicePrivate()){ toast(T3("Private mode is on, so your voice never leaves this phone. Turn it off in Settings to use voice.")); vStop(); return; }
-  try{ const r=await recordVoice({auto:true,max:60_000,done:async(blob,ext)=>{ vRec=null; $("#vsend").classList.add("hidden"); if(!vOn) return; if(!blob){ vTurn(""); return; }
-      vSet("thinking",T3("Turning speech into text…")); try{ const t=await transcribe(blob,ext); vTurn(t); }catch(e){ toast(e.message); vStop(); } }});
+  try{ const r=await recordVoice({auto:true,max:60_000,done:vHeard});
     if(!vOn){ r.cancel(); return; } vRec=r; vSet("listening",T3("Listening… stop speaking, or tap Send")); $("#vsend").classList.remove("hidden"); }
   catch(e){ if(/NotAllowed|Security/.test(e.name)) micBlocked(); else toast(T3("KC can't find a microphone on this device.")); vStop(); } }
 $("#voiceBtn").onclick=()=>{ if(vOn){ vStop(); return; }
   if(!SR&&!canRecord){ toast(T3("This browser can't record sound. Use the microphone on your keyboard instead.")); return; }
-  voiceWake(); vMiss=0; vOn=true; $("#voiceBtn").classList.add("on"); if(S.voiceFull) $("#vfull").classList.add("show"); else $("#vbar").classList.remove("hidden"); vListen(); };
+  voiceWake(); if(vOverOn()||!srOn()) window.kcHear?.load(); vMiss=0; vEcho=false; vOn=true; $("#voiceBtn").classList.add("on"); if(S.voiceFull) $("#vfull").classList.add("show"); else $("#vbar").classList.remove("hidden"); vListen(); };
 $("#vend").onclick=vStop; $("#vfullEnd").onclick=vStop;
 /* Interrupt: tap the status (or the orb) while KC is speaking; it stops talking and listens again. */
 ["#vtxt","#vfullTxt","#vfull .orb"].forEach(q=>{ const el=document.querySelector(q); if(el) el.addEventListener("click",e=>{ if(vOn&&$("#vbar").dataset.st==="speaking"){ e.stopPropagation(); window.speechSynthesis?.cancel(); } }); }); $("#vsend").onclick=()=>vRec?.send();
 $("#voiceFull").onchange=e=>{ S.voiceFull=e.target.checked; save(); };
+$("#voiceOver").onchange=e=>{ if(e.target.checked&&!kcPlan.pro()){ e.target.checked=false; kcPlan.wall(T3("With Pro you can interrupt KC just by speaking.")); return; } S.voiceOver=e.target.checked; save(); };
 $("#kcLocalOnly").disabled=!window.KeyChatLocalOnly; $("#kcLocalOnly").onchange=e=>window.KeyChatLocalOnly.set(e.target.checked); /* local-only.js does the enforcing */
 $("#ownOnly").onchange=e=>{ S.ownOnly=e.target.checked; kcKeep(); save(); };
 /* ---- Approval card (replaces browser confirm) ---- */
@@ -4544,6 +4564,7 @@ var homeGoal=false;
 <script src="study.js?v=2"></script>
 <script src="kc-money.js?v=1"></script>
 <script src="kc-ways.js?v=1"></script>
+<script src="kc-hear.js?v=1"></script>
 <script src="kc-next.js?v=1"></script>
 <script src="kc-cards.js?v=4"></script>
 <script src="kc-links.js?v=2"></script>

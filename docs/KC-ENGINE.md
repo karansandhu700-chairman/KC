@@ -45,6 +45,27 @@ What makes the big AI apps useful is mostly what stands around the model: tools,
 - The example is marked as an example: form only, no facts, no orders. How well the AI keeps to that is not measured yet.
 - Kept with the chats: backup, transfer and sync carry it.
 
+## Talk mode: has the person finished?
+
+`kc-hear.js` calculates the Silero speech detector (MIT, `vendor/silero`, 0.25 MB, fetched the first time someone talks) in plain JavaScript. It is used where KC records by itself: browsers without their own speech recognition, or where that fails. A turn ends after 1.7 s of quiet, or 1.4 s after more than 2.5 s of speech, and 0.4 s later when the person paused before. If the file can't load or the phone needs more than 16 ms for 32 ms of sound, KC measures loudness as before.
+
+Measured on 30 December 2026 with recorded speech mixed with made-up room noise, 29 turns per noise, old loudness check against the detector:
+
+| Room | Never ended: old | Never ended: new | Noise alone sent: old | new |
+|---|---|---|---|---|
+| Quiet | 0 | 0 | 0 of 4 | 0 of 4 |
+| Fan | 10 | 0 | 2 of 4 | 0 of 4 |
+| Traffic | 0 | 0 | 4 of 4 | 0 of 4 |
+| Music | 29 | 0 | 4 of 4 | 0 of 4 |
+| Typing | 10 | 0 | 1 of 4 | 0 of 4 |
+| Dishes | 29 | 0 | 4 of 4 | 0 of 4 |
+
+"Never ended" means more than 5 s after the last word. In a quiet room the new wait is about half a second longer, and it cut 2 thinking pauses where the old one cut 6. Another person or a TV talking is still a voice: the detector does not know who speaks. Not tested on a real phone or in a real room.
+
+With Pro, "Interrupt KC by speaking" (off at first) listens while KC reads aloud. A third of a second of clear voice stops it, and the recording already holds the first word. If the words are KC's own (a loudspeaker), KC says so and does not answer itself.
+
+Tests: `.github/hear-test.cjs`, `.github/voice-check.cjs`. New weights: `scripts/build-hear.mjs`.
+
 ## Free and Pro
 
 KC has to earn money, so every new feature has a useful Free version and a Pro version. Prices are set in the owner panel.
@@ -55,6 +76,7 @@ KC has to earn money, so every new feature has a useful Free version and a Pro v
 | Long files | about 60,000 characters | 1.2 million | app: `FREE_TEXT` in `plans.js` |
 | Next up | 3 things, 1 card set | no KC limit | app: `room`, `FREE_LIMITS` |
 | My ways | 3 | no KC limit | app: `room`, `FREE_LIMITS` |
+| Talk mode: interrupt KC by speaking | tap to interrupt | yes | app: `vOverOn` |
 | My money: typing, month, CSV | yes | yes | |
 | My money: receipt photos | 5 a month | no monthly limit | app: `slip` |
 | My money: bills, month before, limits, Excel | no | yes | app: `kcPlan.pro()` |

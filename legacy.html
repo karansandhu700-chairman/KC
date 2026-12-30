@@ -5577,7 +5577,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
     <div class="spage" data-page="voice">
       <div class="sec" style="margin-top:0">Read aloud voice</div>
     <select class="field" id="voiceSel"></select>
-    <div class="sgrp" style="margin-top:12px"><label class="srow"><span>Talk mode on a full screen</span><input type="checkbox" id="voiceFull"></label></div>
+    <div class="sgrp" style="margin-top:12px"><label class="srow"><span>Talk mode on a full screen</span><input type="checkbox" id="voiceFull"></label><label class="srow" id="voiceOverRow"><span>Interrupt KC by speaking<small style="display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--muted)"><b id="voiceOverPro" data-noi18n style="color:var(--accent)">Pro · </b><span>Best with headphones</span></small></span><input type="checkbox" id="voiceOver"></label></div>
     </div>
     <div class="spage" data-page="security">
       <div class="sec" style="margin-top:0">App lock</div>
@@ -8849,12 +8849,11 @@ async function transcribe(blob, ext) {
   throw Object.assign(new Error(T3(why || "KC couldn't hear that. Try again.")), { plain: true });
 }
 async function recordVoice(o) {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), mime = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find((t) => {
+  const hear = window.kcHear, stream = await navigator.mediaDevices.getUserMedia({ audio: o.over ? { echoCancellation: true, noiseSuppression: true } : true }), mime = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find((t) => {
     var _a2;
     return (_a2 = MediaRecorder.isTypeSupported) == null ? void 0 : _a2.call(MediaRecorder, t);
   }) || "";
-  const rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32e3 } : {}), chunks = [];
-  let timer = 0, node = null, spoke = false, silent = false, dead = false;
+  let rec = null, timer = 0, limit = 0, node = null, spoke = false, silent = false, dead = false, wait = !!o.over;
   const free = () => {
     clearInterval(timer);
     clearTimeout(limit);
@@ -8866,13 +8865,21 @@ async function recordVoice(o) {
   };
   const stop = () => {
     if (rec.state !== "inactive") rec.stop();
-  }, limit = setTimeout(stop, o.max || 12e4);
-  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-  rec.onstop = () => {
-    free();
-    if (dead) return;
-    const type = rec.mimeType || mime || "audio/mp4", blob = new Blob(chunks, { type });
-    o.done((o.auto ? spoke : !silent) && blob.size >= 800 ? blob : null, /webm/.test(type) ? "webm" : /ogg/.test(type) ? "ogg" : "m4a");
+  }, clock = () => {
+    limit = setTimeout(stop, o.max || 12e4);
+  };
+  const begin = () => {
+    const r = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32e3 } : {}), chunks = [];
+    r.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    r.onstop = () => {
+      if (r !== rec) return;
+      free();
+      if (dead) return;
+      const type = r.mimeType || mime || "audio/mp4", blob = new Blob(chunks, { type });
+      o.done((o.auto ? spoke : !silent) && blob.size >= 800 ? blob : null, /webm/.test(type) ? "webm" : /ogg/.test(type) ? "ogg" : "m4a");
+    };
+    rec = r;
+    r.start();
   };
   if (vCtx && vCtx.state === "running") try {
     node = vCtx.createMediaStreamSource(stream);
@@ -8880,7 +8887,7 @@ async function recordVoice(o) {
     an.fftSize = 1024;
     node.connect(an);
     const buf = new Uint8Array(an.fftSize), last = [];
-    let loud = 0, quiet = 0, idle = 0, peak = 0;
+    let loud = 0, quiet = 0, idle = 0, peak = 0, sp = null, turn = null, look = null, cost = 0, seen = 0, over = 0, calm = 0, age = 0;
     timer = setInterval(() => {
       an.getByteTimeDomainData(buf);
       let x = 0;
@@ -8893,6 +8900,47 @@ async function recordVoice(o) {
       if (last.length > 25) last.shift();
       peak = Math.max(peak, rms);
       silent = peak < 6e-3;
+      if (o.auto && !sp && last.length < 6 && (hear == null ? void 0 : hear.ready()) && !hear.slow) {
+        sp = hear.speech();
+        turn = new hear.Turn();
+        look = hear.tap(vCtx, node);
+      }
+      if (sp && !hear.slow) {
+        const t0 = performance.now(), ps = sp.push(look(), vCtx.sampleRate);
+        cost += performance.now() - t0;
+        seen += ps.length;
+        if (seen >= 30 && cost / seen > 16) {
+          hear.slow = true;
+          if (wait) stop();
+          return;
+        }
+        if (wait) {
+          age++;
+          for (const p of ps) {
+            over = p > 0.7 ? over + 1 : 0;
+            calm = p < 0.35 ? calm + 1 : 0;
+          }
+          if (over >= 10) {
+            wait = false;
+            spoke = turn.spoke = true;
+            turn.said = 0.4;
+            clock();
+            o.over();
+          } else if (age >= 15 && calm >= 12) {
+            const old = rec;
+            age = 0;
+            begin();
+            old.stop();
+          }
+          return;
+        }
+        for (const p of ps) if (turn.add(p)) {
+          spoke = turn.spoke;
+          return stop();
+        }
+        if (turn.spoke) spoke = true;
+        return;
+      }
       if (rms > Math.max(0.012, Math.min(...last) * 2)) {
         quiet = 0;
         if (++loud >= 2) spoke = true;
@@ -8901,14 +8949,17 @@ async function recordVoice(o) {
         idle++;
         if (!spoke) loud = 0;
       }
-      if (o.auto && (spoke && quiet >= 14 || !spoke && idle >= 120)) stop();
+      if (o.auto && !wait && (spoke && quiet >= 14 || !spoke && idle >= 120)) stop();
     }, 100);
   } catch (_) {
     spoke = true;
   }
   else spoke = true;
-  rec.start();
-  return { stop, send: () => {
+  begin();
+  if (!wait) clock();
+  return { stop, get waiting() {
+    return wait;
+  }, send: () => {
     if (!silent) spoke = true;
     stop();
   }, cancel: () => {
@@ -9273,10 +9324,14 @@ function provHtml(p) {
 }
 let openGroups = /* @__PURE__ */ new Set(["nokey", "free"]);
 function renderSettings() {
-  var _a2, _b;
+  var _a2, _b, _c, _d;
   $("#voiceFull").checked = !!S.voiceFull;
+  const vp = !!((_a2 = window.kcPlan) == null ? void 0 : _a2.pro());
+  $("#voiceOver").checked = vp && !!S.voiceOver;
+  $("#voiceOverPro").classList.toggle("hidden", vp);
+  $("#voiceOverRow").classList.toggle("hidden", !canRecord || !window.speechSynthesis || !vp && !((_b = window.kcPlan) == null ? void 0 : _b.canBuy()));
   $("#ownOnly").checked = !!S.ownOnly;
-  $("#kcLocalOnly").checked = !!((_a2 = window.KeyChatLocalOnly) == null ? void 0 : _a2.enabled);
+  $("#kcLocalOnly").checked = !!((_c = window.KeyChatLocalOnly) == null ? void 0 : _c.enabled);
   document.querySelectorAll("#perfSeg button").forEach((x) => x.classList.toggle("on", x.dataset.perf === "battery" === !!S.battery));
   const q = $("#provQ").value.toLowerCase().trim();
   $("#provList").innerHTML = GROUPS.map(([g, label]) => {
@@ -9291,7 +9346,7 @@ function renderSettings() {
   $("#relayToken").value = S.relay.token;
   fillVoices();
   $("#relayStatus").textContent = S.relay.url ? S.relay.ok ? "Relay connected." : S.relay.err || "Relay saved." : "";
-  if ((_b = navigator.storage) == null ? void 0 : _b.estimate) navigator.storage.estimate().then((e) => {
+  if ((_d = navigator.storage) == null ? void 0 : _d.estimate) navigator.storage.estimate().then((e) => {
     $("#storageInfo").textContent = `Stored on this device: ${(e.usage / 1048576).toFixed(1)} MB${useIDB ? "" : " (basic storage mode)"}.`;
   });
 }
@@ -12009,7 +12064,7 @@ $("#searchToggle").onclick = () => {
 };
 updateSend();
 renderSpeedChip();
-let vOn = false, vSR = null, vRec = null, vMiss = 0;
+let vOn = false, vSR = null, vRec = null, vMiss = 0, vEcho = false, vNo = 0;
 const vSet = (st2, txt) => {
   $("#vbar").dataset.st = st2;
   $("#vtxt").textContent = txt;
@@ -12019,6 +12074,7 @@ const vSet = (st2, txt) => {
 function vStop() {
   var _a;
   vOn = false;
+  vNo++;
   try {
     vSR == null ? void 0 : vSR.abort();
   } catch (e) {
@@ -12053,10 +12109,67 @@ async function vTurn(text) {
     vListen();
     return;
   }
-  vSet("speaking", T3("Speaking\u2026 tap here to interrupt"));
-  if (!say(plain(m.content), () => {
-    if (vOn) vListen();
+  const read = plain(m.content), no = ++vNo, cut = vOver(read, no);
+  vSet("speaking", T3(cut ? "Speaking\u2026 just talk, or tap here" : "Speaking\u2026 tap here to interrupt"));
+  if (!say(read, () => {
+    if (!vOn || no !== vNo) return;
+    vNo++;
+    vRec == null ? void 0 : vRec.cancel();
+    vRec = null;
+    vListen();
   })) vListen();
+}
+const vOverOn = () => {
+  var _a;
+  return !!S.voiceOver && !!((_a = window.kcPlan) == null ? void 0 : _a.pro()) && canRecord && !voicePrivate();
+};
+function vOver(read, no) {
+  var _a;
+  if (!vOverOn() || vEcho || !((_a = window.kcHear) == null ? void 0 : _a.ready()) || kcHear.slow || (vCtx == null ? void 0 : vCtx.state) !== "running" || !window.speechSynthesis) return false;
+  recordVoice({ auto: true, max: 6e4, over: () => {
+    if (!vOn || no !== vNo) return;
+    vNo++;
+    window.speechSynthesis.cancel();
+    vSet("listening", T3("Listening\u2026 stop speaking, or tap Send"));
+    $("#vsend").classList.remove("hidden");
+  }, done: (b, ext) => {
+    if (b) vHeard(b, ext, read);
+  } }).then((r) => {
+    if (no === vNo && vOn && r.waiting) vRec = r;
+    else r.cancel();
+  }).catch(() => {
+  });
+  return true;
+}
+function vOwn(said, read) {
+  const w = (t) => t.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || [], a = w(said), b = " " + w(read).join(" ") + " ";
+  if (a.length < 3) return false;
+  let hit = 0;
+  for (let i = 0; i + 2 < a.length; i++) if (b.includes(" " + a.slice(i, i + 3).join(" ") + " ")) hit++;
+  return hit / (a.length - 2) >= 0.6;
+}
+async function vHeard(blob, ext, read) {
+  vRec = null;
+  $("#vsend").classList.add("hidden");
+  if (!vOn) return;
+  if (!blob) {
+    vTurn("");
+    return;
+  }
+  vSet("thinking", T3("Turning speech into text\u2026"));
+  try {
+    const t = await transcribe(blob, ext);
+    if (read && vOwn(t, read)) {
+      vEcho = true;
+      toast(T3("KC heard its own voice. Use headphones to interrupt by speaking."));
+      vListen();
+      return;
+    }
+    vTurn(t);
+  } catch (e) {
+    toast(e.message);
+    vStop();
+  }
 }
 async function vListen() {
   var _a;
@@ -12103,23 +12216,7 @@ async function vListen() {
     return;
   }
   try {
-    const r = await recordVoice({ auto: true, max: 6e4, done: async (blob, ext) => {
-      vRec = null;
-      $("#vsend").classList.add("hidden");
-      if (!vOn) return;
-      if (!blob) {
-        vTurn("");
-        return;
-      }
-      vSet("thinking", T3("Turning speech into text\u2026"));
-      try {
-        const t = await transcribe(blob, ext);
-        vTurn(t);
-      } catch (e) {
-        toast(e.message);
-        vStop();
-      }
-    } });
+    const r = await recordVoice({ auto: true, max: 6e4, done: vHeard });
     if (!vOn) {
       r.cancel();
       return;
@@ -12134,6 +12231,7 @@ async function vListen() {
   }
 }
 $("#voiceBtn").onclick = () => {
+  var _a;
   if (vOn) {
     vStop();
     return;
@@ -12143,7 +12241,9 @@ $("#voiceBtn").onclick = () => {
     return;
   }
   voiceWake();
+  if (vOverOn() || !srOn()) (_a = window.kcHear) == null ? void 0 : _a.load();
   vMiss = 0;
+  vEcho = false;
   vOn = true;
   $("#voiceBtn").classList.add("on");
   if (S.voiceFull) $("#vfull").classList.add("show");
@@ -12165,6 +12265,15 @@ $("#vfullEnd").onclick = vStop;
 $("#vsend").onclick = () => vRec == null ? void 0 : vRec.send();
 $("#voiceFull").onchange = (e) => {
   S.voiceFull = e.target.checked;
+  save();
+};
+$("#voiceOver").onchange = (e) => {
+  if (e.target.checked && !kcPlan.pro()) {
+    e.target.checked = false;
+    kcPlan.wall(T3("With Pro you can interrupt KC just by speaking."));
+    return;
+  }
+  S.voiceOver = e.target.checked;
   save();
 };
 $("#kcLocalOnly").disabled = !window.KeyChatLocalOnly;
@@ -13808,6 +13917,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/study.js?v=2"></script>
 <script src="legacy/kc-money.js?v=1"></script>
 <script src="legacy/kc-ways.js?v=1"></script>
+<script src="legacy/kc-hear.js?v=1"></script>
 <script src="legacy/kc-next.js?v=1"></script>
 <script src="legacy/kc-cards.js?v=4"></script>
 <script src="legacy/kc-links.js?v=2"></script>

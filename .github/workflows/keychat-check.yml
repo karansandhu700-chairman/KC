@@ -71,7 +71,7 @@ jobs:
       - name: A logo is a logo
         run: node .github/logo-check.cjs
       - name: Voice works with no key
-        run: node .github/voice-check.cjs
+        run: node .github/hear-test.cjs && node .github/voice-check.cjs
       - name: Ideas, the design gallery and the weekly list
         run: node .github/styles-check.cjs
       - name: Signing in (fingerprint, GitHub, the owner's setup)

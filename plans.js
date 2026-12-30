@@ -249,6 +249,7 @@ const ROWS=[
  ["Long files",()=>tr("About {1} pages",20),()=>tr("About {1} pages",400)],
  ["Next up: dates, bills and reminders",()=>tr("{1} things, {2} card set",FREE_LIMITS.next,FREE_LIMITS.sets),"No KC limit"],
  ["My ways: jobs done how you like",()=>FREE_LIMITS.ways,"No KC limit"],
+ ["Talk mode: interrupt KC by speaking",false,true],
  ["My money: type your spending",true,true],
  ["My money: receipt photos",()=>tr("{1} a month",FREE_LIMITS.slips),"No monthly limit"],
  ["My money: bills, limits, Excel",false,true],

@@ -9,6 +9,7 @@ The page customers see is `credits.html`. Checked on 25 December 2026.
 | marked | Christopher Jeffrey and contributors | MIT |
 | highlight.js, with the GitHub themes | Ivan Sagalaev and contributors | BSD-3-Clause |
 | KaTeX and its fonts | Khan Academy and contributors | MIT |
+| Silero VAD (speech detector, `vendor/silero`) | Silero Team | MIT |
 | PDF.js | Mozilla Foundation | Apache-2.0 |
 | mammoth.js | Michael Williamson | BSD-2-Clause |
 | DOMPurify | Cure53 and contributors | Apache-2.0 |
