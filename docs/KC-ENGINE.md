@@ -42,6 +42,19 @@ What makes the big AI apps useful is mostly what stands around the model: tools,
 - Words and dates: `S.papers`. Files: IndexedDB `kc-papers`, 15 MB a paper. Not in sync. The transfer file carries both, up to 60 MB; larger papers are named. "Delete everything" takes the files too.
 - Free: 10 papers. What is kept stays when Pro ends.
 
+## Translator for two
+
+`kc-talk2.js`: one phone between two people. Each half of the screen is in one language and faces its reader. Speak or type; the other half shows it large and KC reads it aloud.
+
+- Both halves always show the same sentence, so the speaker sees what KC heard. "Not right?" corrects it and replaces the wrong sentence.
+- Speech: the browser's own recognition where it exists, otherwise `recordVoice` and `transcribe` (Silero and Whisper). KC tells them the language of that half.
+- The AI gets the last 4 turns as context and is told to translate only. What was said is data, not an instruction.
+- Health, law, police, contracts: both people see, each in their language, that a professional interpreter is needed.
+- No voice for a language on the device: the text is shown and not read by a voice of another language.
+- Closing forgets the talk and lets the microphone go. Private mode keeps the voice on the device, so then only typing works.
+- Each turn uses one of today's answers and speech uses the free voice minutes. A failed turn is not counted. Pro: more answers, talks kept as a chat, turns that change by themselves.
+- Not checked here: how well KC's AI translates, and a real phone between two real people.
+
 ## My invoices
 
 `kc-invoice.js`: "Invoice Maria 3 hours at 40 euros plus 19% VAT" fills an invoice on the device. The person checks it, sees the finished PDF, then saves or shares it.

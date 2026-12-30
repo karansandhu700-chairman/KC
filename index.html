@@ -2779,7 +2779,7 @@ const pageText=items=>{ try{ if(window.kcRead) return kcRead.page(items); }catch
 async function kcPdfJs(){ if(!window.pdfjsLib){ await loadScript("vendor/pdf.min.js"); pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.js"; } }
 /* the everyday tools (kc-box.js) and the libraries they use: loaded when one is opened */
 const kcPdfKit=()=>window.PDFLib?Promise.resolve():loadScript("vendor/pdf-lib/pdf-lib.min.js"), kcPenKit=()=>window.SignaturePad?Promise.resolve():loadScript("vendor/signature/signature_pad.min.js");
-const TOOL_JS={pdf:()=>window.kcPdf||loadScript("kc-pdf.js?v=1"),papers:()=>window.kcPapers||loadScript("kc-papers.js?v=1"),invoice:()=>window.kcInvoice||loadScript("kc-invoice.js?v=1")}, kcToolLoad=async k=>{ await TOOL_JS[k](); };
+const TOOL_JS={pdf:()=>window.kcPdf||loadScript("kc-pdf.js?v=1"),papers:()=>window.kcPapers||loadScript("kc-papers.js?v=1"),invoice:()=>window.kcInvoice||loadScript("kc-invoice.js?v=1"),talk:()=>window.kcTalk2||loadScript("kc-talk2.js?v=1")}, kcToolLoad=async k=>{ await TOOL_JS[k](); };
 Object.assign(window,{kcPdfJs,kcPdfKit,kcPenKit,kcToolLoad});
 let pdfHeld=[];   /* the PDFs of this visit as files, for the PDF tools: a chat keeps only their words */
 async function pdfText(file){ await reader();
@@ -2851,18 +2851,18 @@ function voiceWake(){ try{ const AC=window.AudioContext||window.webkitAudioConte
   try{ if(window.speechSynthesis&&!voiceWake.said){ voiceWake.said=true; const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); } }catch(_){} }
 /* the free AI starts again at midnight UTC: said in the person's own time */
 const kcBack=()=>{ const n=new Date(); return new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1)).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}); };
-async function transcribe(blob, ext){
+async function transcribe(blob, ext, spoken){   /* spoken: the language, where KC knows it (the translator) */
   if(voicePrivate()) throw Object.assign(new Error(T3("Private mode is on, so your voice never leaves this phone. Turn it off in Settings to use voice.")),{plain:true});
   if(!blob||blob.size<800) return "";
   if(blob.size>4.4e6) throw Object.assign(new Error(T3("That recording is too long. KC can hear about 10 minutes at a time.")),{plain:true});
   let why="";
   for(const r of STT_ROUTES.filter(r=>configured(r.p))){   /* the person's own key first, if they have one */
-    try{ const fd=new FormData(); fd.append("file",blob,"voice."+ext); fd.append("model",r.m);
+    try{ const fd=new FormData(); fd.append("file",blob,"voice."+ext); fd.append("model",r.m); if(spoken) fd.append("language",spoken);
       const resp=await fetch(endpoint(r.p,"/audio/transcriptions"),{method:"POST",headers:authHeaders(r.p,false),body:fd});
       if(!resp.ok) throw new Error(resp.status); const j=await resp.json(); return (j.text||"").trim(); }catch(_){} }
   const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),60_000);
   try{ const audio=await new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(String(f.result).replace(/^[^,]*,/,"")); f.onerror=()=>no(f.error); f.readAsDataURL(blob); });
-    const l=(window.kcI18n?.speechLang()||"").slice(0,2), lang=/^(pa|bn|ur)$/.test(l)?l:"";   /* languages it mixes up when it has to guess */
+    const l=(window.kcI18n?.speechLang()||"").slice(0,2), lang=spoken||(/^(pa|bn|ur)$/.test(l)?l:"");   /* languages it mixes up when it has to guess */
     const r=await fetch(PROVIDERS.kc.base+"/hear",{method:"POST",body:JSON.stringify({audio,session:kcSession(),lang}),signal:ctl.signal});
     const j=await r.json().catch(()=>({})); if(j.ok) return String(j.text||"").trim(); why=j.error||"";
     const n=/^That's today's (\d+) free/.exec(why);
@@ -2928,7 +2928,7 @@ if(window.speechSynthesis){ speechSynthesis.onvoiceschanged=fillVoices; } else $
 const uttKeep=new Set();
 /* Apple's joke voices, never picked by KC itself */
 const JOKE=/^(?:Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/;
-/* opt.other: a second person speaks (another voice of the same language, or a deeper one); opt.rate: speed */
+/* opt.lang: the language, where it is known; opt.other: a second person speaks (another voice of the same language, or a deeper one); opt.rate: speed */
 function say(text, onDone, opt){
   const ss=window.speechSynthesis; say.n=(say.n||0)+1;
   if(!ss){ toast("Read aloud isn't available here"); return false; }
@@ -2936,7 +2936,7 @@ function say(text, onDone, opt){
   ss.resume();
   const u=new SpeechSynthesisUtterance(text);
   /* The chosen voice, unless the text is in another language: then a voice for that language. */
-  const want=window.kcI18n?.textLang(text)||"", two=l=>l.replace("_","-").split("-")[0].toLowerCase(), base=two(want), quiet=S.ownOnly||voicePrivate(), vs=ss.getVoices().filter(v=>!quiet||v.localService!==false); /* some voices are an online service: not when words must stay here */
+  const want=opt&&opt.lang||window.kcI18n?.textLang(text)||"", two=l=>l.replace("_","-").split("-")[0].toLowerCase(), base=two(want), quiet=S.ownOnly||voicePrivate(), vs=ss.getVoices().filter(v=>!quiet||v.localService!==false); /* some voices are an online service: not when words must stay here */
   if(quiet&&!vs.length&&ss.getVoices().length){ toast("Read aloud isn't available here"); return false; }
   let v=vs.find(v=>v.name===S.voice);
   if(base&&(!v||two(v.lang)!==base)){ const m=vs.find(x=>x.lang.replace("_","-").toLowerCase()===want.toLowerCase())||vs.find(x=>two(x.lang)===base); if(m) v=m; u.lang=want; }

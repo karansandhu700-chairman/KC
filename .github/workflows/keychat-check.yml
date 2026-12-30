@@ -118,6 +118,8 @@ jobs:
         run: node .github/papers-check.cjs
       - name: "My invoices (sums, tax, numbers, PDFs in other scripts)"
         run: node .github/invoice-check.cjs
+      - name: "Translator for two (turns, repairs, faults, Free and Pro)"
+        run: node .github/talk2-check.cjs
       - name: "Files KC reads (tables stay tables), and the CV check"
         run: node .github/read-check.cjs
       - name: "My ways: KC does a job the way the person liked"

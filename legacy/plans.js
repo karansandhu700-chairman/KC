@@ -447,6 +447,7 @@
     ["Ask KC about all papers", false, true],
     ["My invoices, a month", () => FREE_LIMITS.invoices, "No KC limit"],
     ["Own logo, repeating invoices, payment reminders", false, true],
+    ["Translator for two: kept talks, turns that change by themselves", false, true],
     ["Next up: dates, bills and reminders", () => tr("{1} things, {2} card set", FREE_LIMITS.next, FREE_LIMITS.sets), "No KC limit"],
     ["My ways: jobs done how you like", () => FREE_LIMITS.ways, "No KC limit"],
     ["My money: type your spending", true, true],

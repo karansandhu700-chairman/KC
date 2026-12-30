@@ -8702,7 +8702,7 @@ async function kcPdfJs() {
   }
 }
 const kcPdfKit = () => window.PDFLib ? Promise.resolve() : loadScript("legacy/vendor/pdf-lib/pdf-lib.min.js"), kcPenKit = () => window.SignaturePad ? Promise.resolve() : loadScript("legacy/vendor/signature/signature_pad.min.js");
-const TOOL_JS = { pdf: () => window.kcPdf || loadScript("legacy/kc-pdf.js?v=1"), papers: () => window.kcPapers || loadScript("legacy/kc-papers.js?v=1"), invoice: () => window.kcInvoice || loadScript("legacy/kc-invoice.js?v=1") }, kcToolLoad = async (k) => {
+const TOOL_JS = { pdf: () => window.kcPdf || loadScript("legacy/kc-pdf.js?v=1"), papers: () => window.kcPapers || loadScript("legacy/kc-papers.js?v=1"), invoice: () => window.kcInvoice || loadScript("legacy/kc-invoice.js?v=1"), talk: () => window.kcTalk2 || loadScript("legacy/kc-talk2.js?v=1") }, kcToolLoad = async (k) => {
   await TOOL_JS[k]();
 };
 Object.assign(window, { kcPdfJs, kcPdfKit, kcPenKit, kcToolLoad });
@@ -8874,7 +8874,7 @@ const kcBack = () => {
   const n = /* @__PURE__ */ new Date();
   return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1)).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 };
-async function transcribe(blob, ext) {
+async function transcribe(blob, ext, spoken) {
   var _a2;
   if (voicePrivate()) throw Object.assign(new Error(T3("Private mode is on, so your voice never leaves this phone. Turn it off in Settings to use voice.")), { plain: true });
   if (!blob || blob.size < 800) return "";
@@ -8885,6 +8885,7 @@ async function transcribe(blob, ext) {
       const fd = new FormData();
       fd.append("file", blob, "voice." + ext);
       fd.append("model", r.m);
+      if (spoken) fd.append("language", spoken);
       const resp = await fetch(endpoint(r.p, "/audio/transcriptions"), { method: "POST", headers: authHeaders(r.p, false), body: fd });
       if (!resp.ok) throw new Error(resp.status);
       const j = await resp.json();
@@ -8900,7 +8901,7 @@ async function transcribe(blob, ext) {
       f.onerror = () => no(f.error);
       f.readAsDataURL(blob);
     });
-    const l = (((_a2 = window.kcI18n) == null ? void 0 : _a2.speechLang()) || "").slice(0, 2), lang = /^(pa|bn|ur)$/.test(l) ? l : "";
+    const l = (((_a2 = window.kcI18n) == null ? void 0 : _a2.speechLang()) || "").slice(0, 2), lang = spoken || (/^(pa|bn|ur)$/.test(l) ? l : "");
     const r = await fetch(PROVIDERS.kc.base + "/hear", { method: "POST", body: JSON.stringify({ audio, session: kcSession(), lang }), signal: ctl.signal });
     const j = await r.json().catch(() => ({}));
     if (j.ok) return String(j.text || "").trim();
@@ -9151,7 +9152,7 @@ function say(text, onDone, opt) {
   if (ss.speaking || ss.pending) ss.cancel();
   ss.resume();
   const u = new SpeechSynthesisUtterance(text);
-  const want = ((_a2 = window.kcI18n) == null ? void 0 : _a2.textLang(text)) || "", two = (l) => l.replace("_", "-").split("-")[0].toLowerCase(), base = two(want), quiet = S.ownOnly || voicePrivate(), vs = ss.getVoices().filter((v2) => !quiet || v2.localService !== false);
+  const want = opt && opt.lang || ((_a2 = window.kcI18n) == null ? void 0 : _a2.textLang(text)) || "", two = (l) => l.replace("_", "-").split("-")[0].toLowerCase(), base = two(want), quiet = S.ownOnly || voicePrivate(), vs = ss.getVoices().filter((v2) => !quiet || v2.localService !== false);
   if (quiet && !vs.length && ss.getVoices().length) {
     toast("Read aloud isn't available here");
     return false;
