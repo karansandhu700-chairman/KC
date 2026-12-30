@@ -39,7 +39,7 @@
   function read(data) {
     if (data && data.format === "key-chat-transfer") {
       if (data.version !== 1 || !Array.isArray(data.chats) || !data.chats.every((c) => c && typeof c.id === "string" && typeof c.title === "string" && Array.isArray(c.msgs))) throw new Error("Invalid chat data");
-      return { from: "KC", chats: data.chats, next: data.next };
+      return { from: "KC", chats: data.chats, next: data.next, money: data.money };
     }
     const list = Array.isArray(data) ? data : data && Array.isArray(data.conversations) ? data.conversations : null;
     if (!list) throw new Error("There are no chats in this file");

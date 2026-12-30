@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "6e3f38d413c7";
+const KC_VERSION = "e92187bbaee0";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -943,7 +943,7 @@ const ACTIONS = {
         for (const c of new Set([...Object.keys(clean), ...Object.keys(s[plan])])) if (clean[c] !== s[plan][c]) said.push((plan === "year" ? "Yearly" : "Monthly") + " " + c.toUpperCase() + ": " + (s[plan][c] ? inWords(s[plan][c], c) : "none") + " to " + (clean[c] ? inWords(clean[c], c) : "none")); next[plan] = clean; }
     }
     if (q.sale !== undefined) { const [plan, on] = String(q.sale).split(":"); if (!["month", "year"].includes(plan)) throw new Error("Bad request"); next.on[plan] = on === "on"; said.push((plan === "year" ? "Yearly" : "Monthly") + " plan " + (next.on[plan] ? "is for sale" : "is not for sale")); }
-    if (q.limits !== undefined) { let l; try { l = JSON.parse(String(q.limits)); } catch { throw new Error("Bad request"); } const most = { guest: 100, free: 300, pro: 2000, max: 200, trial: 30, chats: 300, files: 100, images: 50 }; for (const k of Object.keys(LIMITS)) if (l[k] !== undefined) { const n = Math.round(Number(l[k])); if (!(n >= (k === "trial" ? 0 : 1) && n <= most[k])) throw new Error("That number is out of range (at most " + most[k] + ")."); if (n !== next.limits[k]) said.push({ guest: "Answers a day without an account", free: "Answers a day, free account", pro: "Answers a day, Pro", max: "KC 1 Max a day, Pro", trial: "Free trial days", chats: "Free plan, messages a day", files: "Free plan, files a day", images: "Free plan, pictures a day" }[k] + ": " + next.limits[k] + " to " + n); next.limits[k] = n; } if (next.limits.pro < next.limits.free) throw new Error("Pro can't have fewer answers than a free account."); }
+    if (q.limits !== undefined) { let l; try { l = JSON.parse(String(q.limits)); } catch { throw new Error("Bad request"); } const most = { guest: 100, free: 300, pro: 2000, max: 200, trial: 30, chats: 300, files: 100, images: 50, deep: 50, next: 100, sets: 40, slips: 300 }; for (const k of Object.keys(LIMITS)) if (l[k] !== undefined) { const n = Math.round(Number(l[k])); if (!(n >= (k === "trial" ? 0 : 1) && n <= most[k])) throw new Error("That number is out of range (at most " + most[k] + ")."); if (n !== next.limits[k]) said.push({ guest: "Answers a day without an account", free: "Answers a day, free account", pro: "Answers a day, Pro", max: "KC 1 Max a day, Pro", trial: "Free trial days", chats: "Free plan, messages a day", files: "Free plan, files a day", images: "Free plan, pictures a day", deep: "Free plan, deep answers a day", next: "Free plan, things in Next up", sets: "Free plan, card sets", slips: "Free plan, receipt photos a month" }[k] + ": " + next.limits[k] + " to " + n); next.limits[k] = n; } if (next.limits.pro < next.limits.free) throw new Error("Pro can't have fewer answers than a free account."); }
     if (q.code !== undefined) { const code = String(q.code).trim().toUpperCase(), n = Math.round(Number(q.offer)), until = /^\d{4}-\d\d-\d\d$/.test(q.until || "") ? q.until : ""; if (!/^[A-Z0-9]{3,20}$/.test(code)) throw new Error("A code has 3 to 20 letters and numbers, without spaces."); if (!(n >= 5 && n <= 90)) throw new Error("The discount goes from 5 to 90 percent."); if (next.codes.length >= 30) throw new Error("There are already 30 codes. Delete one first."); if (next.codes.some(c => c.code === code)) throw new Error("This code already exists."); next.codes.push({ code, off: n, until, plan: ["month", "year"].includes(q.plan) ? q.plan : "", at: Date.now() }); said.push("Code " + code + ": " + n + "% off the first payment" + (until ? " until " + until : "")); }
     if (q.dropCode !== undefined) { next.codes = next.codes.filter(c => c.code !== q.dropCode); said.push("Code " + String(q.dropCode).slice(0, 20) + " deleted"); }
     if (said.length) { await statePut(env, "shop", next); shopMem = null; for (let i = 0; i < said.length; i += 5) await logOwner(env, "price", "prices and plans", said.slice(i, i + 5).join(". ") + "."); await tellOwner(env, "KC: prices or plans changed", said[0] + (said.length > 1 ? " and " + (said.length - 1) + " more." : ".")); }
@@ -1388,8 +1388,9 @@ async function passkeyOk(env, q) {
    Amounts are in hundredths of the currency. A new price is for new customers: whoever pays every month keeps the price they agreed to. */
 const NO_CENTS = new Set(["jpy", "huf", "twd", "krw", "vnd", "clp"]); /* KC only asks whole amounts in these */
 const SELL_CURS = ["usd", "eur", "gbp", "inr", "aed", "aud", "cad", "chf", "czk", "dkk", "hkd", "huf", "ils", "jpy", "mxn", "nok", "nzd", "php", "pln", "sek", "sgd", "thb", "twd"];
-/* chats, files, images: what the app counts for people without Pro; the others are answers from KC's own AI, counted here */
-const LIMITS = { guest: 30, free: 100, pro: 300, max: 30, trial: 3, chats: 25, files: 3, images: 3 };
+/* chats, files, images, next (things in Next up), sets (card sets), slips (receipt photos a month): what the app counts for people without Pro.
+   The others are answers from KC's own AI, counted here; deep = answers without Pro where KC 1 thinks first. */
+const LIMITS = { guest: 30, free: 100, pro: 300, max: 30, trial: 3, chats: 25, files: 3, images: 3, deep: 3, next: 3, sets: 1, slips: 5 };
 let shopMem = null;
 async function shop(env, now) {
   if (shopMem && !now && Date.now() - shopMem.at < 60e3 && shopMem.db === env.DB) return shopMem.v;
@@ -2980,7 +2981,7 @@ const KC_COUNT = "INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tok
 const potState = (env, day) => env.DB.prepare("SELECT COALESCE((SELECT requests FROM ai_usage WHERE email='*pot' AND day=?1 AND provider='units'),0) AS gone, EXISTS(SELECT 1 FROM users WHERE plan LIKE 'Pro%' AND pro_until>=?1) AS members, (SELECT plan LIKE 'Pro%' AND COALESCE(NULLIF(pro_until,''),'9')>=?1 FROM users WHERE email=?2) AS pro, COALESCE((SELECT requests FROM ai_usage WHERE email=?3 AND day=?1 AND provider='own'),0) AS own");
 async function kcCount(env, who, day, p) {
   const count = env.DB.prepare(KC_COUNT).bind(who, day), pot = potState(env).bind(day, p ? p.email : "", who);
-  const say = (n, r, kind = !p ? "guest" : r?.pro ? "pro" : "free") => ({ used: n || 1, share: fairShare(env, Number(r?.gone) || 0, kind, !!r?.members), heavy: (Number(r?.own) || 0) >= KC_PERSON[kind], tight: (Number(r?.gone) || 0) / potOf(env) >= 0.5 });
+  const say = (n, r, kind = !p ? "guest" : r?.pro ? "pro" : "free") => ({ kind, used: n || 1, share: fairShare(env, Number(r?.gone) || 0, kind, !!r?.members), heavy: (Number(r?.own) || 0) >= KC_PERSON[kind], tight: (Number(r?.gone) || 0) / potOf(env) >= 0.5 });
   if (!p) { const [a, b] = await env.DB.batch([count, pot]); return say(a.results?.[0]?.requests, b.results?.[0]); }
   const make = secTableReady ? [] : [env.DB.prepare(SEC_TABLE)];
   const res = await env.DB.batch([...make, env.DB.prepare("SELECT sessions_from FROM account_sec WHERE user_id=?").bind(p.id), count, pot]); secTableReady = true;
@@ -2990,6 +2991,14 @@ async function kcCount(env, who, day, p) {
 }
 /* an answer that never came is not counted */
 const kcUncount = (env, who, day, ctx) => { const p = env.DB.prepare("UPDATE ai_usage SET requests=MAX(0,requests-1) WHERE email=? AND day=? AND provider='kc'").bind(who, day).run(); if (ctx?.waitUntil) ctx.waitUntil(p); return p; };
+/* Thinking first costs more, so without Pro it is a few answers a day; after that KC answers the usual way and says so (X-KC-Deep: 0).
+   Counted here: an app that was changed can't get more. It goes back when no answer came. */
+async function deepFor(q, env, who, day, used) {
+  const no = { on: false, back: () => 0, head: {} }; if (!wantsThink(q, env, used.tight) || !canThink((await kcTeam(env)).main)) return no;
+  if (used.kind === "pro" || isOwner(env, who)) return { ...no, on: true };
+  let t; try { t = await take(env, day, "deep", [[who, limitsNow(env).deep]]); } catch (_) { return no; } /* counting never stops an answer */
+  return t.full < 0 ? { on: true, back: () => giveBack(env, day, "deep", [who]).catch(() => 0), head: {} } : { ...no, head: { "X-KC-Deep": "0", "Access-Control-Expose-Headers": "X-KC-Deep" } };
+}
 async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
   const ip = ipOf(req);
@@ -2998,10 +3007,10 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
   const n = await kcCount(env, ipKey, day);
   if (n.used > n.share || n.heavy) { await kcUncount(env, ipKey, day, ctx); return n.used <= n.share ? limitOut(corsHeaders, KC_HEAVY) : n.tight ? limitOut(corsHeaders, KC_SHARED, { shared: true }) : limitOut(corsHeaders, "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds."); }
-  let res;
-    try { res = await runKC(asWho(env, ipKey), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 800, code ? 8000 : 3000), code, false, wantsThink(q, env, n.tight)); }
-  catch (e) { await kcUncount(env, ipKey, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
-  return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
+  const deep = await deepFor(q, env, ipKey, day, n); let res;
+  try { res = await runKC(asWho(env, ipKey), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 800, code ? 8000 : 3000), code, false, deep.on); }
+  catch (e) { await deep.back(); await kcUncount(env, ipKey, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
+  return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache", ...deep.head } });
 }
 
 async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
@@ -3010,10 +3019,10 @@ async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
   /* photos on the latest message only, and a set amount of room: keeps the shared free allowance going further */
   const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_USER);
   if (!msgs.length) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "Nothing to answer." }, 400); }
-  let res;
-  try { res = await runKC(asWho(env, email), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 1200, code ? 8000 : 4000), code, false, wantsThink(q, env, used.tight)); }
-  catch (e) { await kcUncount(env, email, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
-  return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
+  const deep = await deepFor(q, env, email, day, used); let res;
+  try { res = await runKC(asWho(env, email), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 1200, code ? 8000 : 4000), code, false, deep.on); }
+  catch (e) { await deep.back(); await kcUncount(env, email, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
+  return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache", ...deep.head } });
 }
 
 async function aiProxy(req, env, corsHeaders, ctx) {

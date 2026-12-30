@@ -1,5 +1,5 @@
 {
-  "updated": "29 December 2026",
+  "updated": "30 December 2026",
   "operator": "Karandeep Singh Sandhu",
   "contact": "karansandhu700@gmail.com",
   "privacy": {
@@ -12,11 +12,11 @@
       ],
       [
         "Your chats",
-        "Chats are stored on your phone or computer. They are uploaded to KC's server only if you use Sync, so the same account can see them on another device. What you keep in Next up (dates, cards to review, job follow-ups) is stored and synced in the same way. If you never sync, KC's server has no copy of your chat history. A chat file you import from ChatGPT or Claude is read on your device and is not uploaded."
+        "Chats are stored on your phone or computer. They are uploaded to KC's server only if you use Sync, so the same account can see them on another device. What you keep in Next up (dates, cards to review, job follow-ups) and in My money (spending, bills, limits) is stored and synced in the same way. If you never sync, KC's server has no copy of your chat history. A chat file you import from ChatGPT or Claude is read on your device and is not uploaded."
       ],
       [
         "How answers are made",
-        "To answer you, the text of your message, and any photo or file you attach, is sent to the AI model that writes the answer. That is KC's own server (which uses Cloudflare Workers AI) or one of the AI providers KC uses, such as Groq, OpenRouter, Google Gemini, OVHcloud, Mistral, Pollinations and LLM7, or a provider you add with your own key. Puter is used only if you choose to sign in to Puter. Each provider handles that data under its own privacy policy. In the Private profile and local-only mode your messages stay on your device. With \"Only KC's own AI\" switched on (Settings, Security), they go only to KC's server and to providers you added with your own key. The phone app asks for your permission before the first message is sent. You can take it back any time in Settings, Security and login, under AI permission."
+        "To answer you, the text of your message, and any photo or file you attach, is sent to the AI model that writes the answer. A receipt you photograph for My money is sent to be read in the same way, and KC does not keep the photo; when you ask about your spending, only the sums of each month by type go along with the question, not the single entries. That is KC's own server (which uses Cloudflare Workers AI) or one of the AI providers KC uses, such as Groq, OpenRouter, Google Gemini, OVHcloud, Mistral, Pollinations and LLM7, or a provider you add with your own key. Puter is used only if you choose to sign in to Puter. Each provider handles that data under its own privacy policy. In the Private profile and local-only mode your messages stay on your device. With \"Only KC's own AI\" switched on (Settings, Security), they go only to KC's server and to providers you added with your own key. The phone app asks for your permission before the first message is sent. You can take it back any time in Settings, Security and login, under AI permission."
       ],
       [
         "Your voice",
@@ -142,7 +142,7 @@
         "If something does not work",
         "You have the rights that consumer law gives you when a digital service is faulty or not as described: KC has to put it right, and if it can't, you can ask for a lower price or end the contract. Nothing in these terms takes away rights that the law of your country gives you."
       ],
-      ["Changes and availability", "KC may change features or limits, and the free AI models it uses may be busy or unavailable at times."],
+      ["Changes and availability", "KC may change features or limits, and the free AI models it uses may be busy or unavailable at times. If your Pro ends, what you saved in KC stays yours: you can still see it, take it along and delete it."],
       [
         "Liability",
         "KC is provided as is. KC does not limit its liability for harm done on purpose or by gross negligence, or for injury. For everything else, to the extent the law allows, KC is not liable for indirect losses or for losses caused by relying on AI answers."

@@ -46,6 +46,7 @@ Before 192 nothing measured this, so there is no older number to compare with. G
 | Your work | `kc-work.js` |
 | Ticks, end of a job, next steps, day count | `index.html` (`tickable`, `finHtml`, `NEXT_RULE`, `kcDay`) |
 | Next up: dates, cards to review, job follow-ups | `kc-next.js` ([how it works](KC-ENGINE.md#next-up)) |
+| My money: spending, receipts, bills | `kc-money.js` ([how it works](KC-ENGINE.md#my-money)) |
 | My morning | `tasks.js` (`PARTS`, `card`, `morning`) |
 | Owner's number | `kc-owner.js` (`earn/report`), `server/cloudflare/worker.js` (`STEPS`) |
 | Check | `.github/come-back-check.cjs` |

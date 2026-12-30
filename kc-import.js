@@ -17,7 +17,7 @@
   const fromClaude = c => c.chat_messages.map(m => ({ role: m.sender === "human" ? "user" : "assistant", content: text(m.text || parts((m.content || []).filter(x => x && x.type === "text"))), t: time(m.created_at) })).filter(m => m.content);
   const join = l => l.reduce((o, m) => { const p = o[o.length - 1]; if (p && p.role === m.role) p.content = (p.content + "\n\n" + m.content).slice(0, MAX_TEXT); else o.push(m); return o; }, []);
   function read(data) {
-    if (data && data.format === "key-chat-transfer") { if (data.version !== 1 || !Array.isArray(data.chats) || !data.chats.every(c => c && typeof c.id === "string" && typeof c.title === "string" && Array.isArray(c.msgs))) throw new Error("Invalid chat data"); return { from: "KC", chats: data.chats, next: data.next }; }
+    if (data && data.format === "key-chat-transfer") { if (data.version !== 1 || !Array.isArray(data.chats) || !data.chats.every(c => c && typeof c.id === "string" && typeof c.title === "string" && Array.isArray(c.msgs))) throw new Error("Invalid chat data"); return { from: "KC", chats: data.chats, next: data.next, money: data.money }; }
     const list = Array.isArray(data) ? data : data && Array.isArray(data.conversations) ? data.conversations : null; if (!list) throw new Error("There are no chats in this file");
     let from = ""; const chats = [];
     for (const c of list.slice(0, MAX_CHATS)) { if (!c || typeof c !== "object") continue; const gpt = c.mapping && typeof c.mapping === "object", cl = Array.isArray(c.chat_messages); if (!gpt && !cl) continue; from = from || (gpt ? "ChatGPT" : "Claude");

@@ -13,7 +13,7 @@
 <script src="legacy/phone-model.js?v=3"></script>
 <script src="legacy/i18n.js?v=54"></script>
 <script src="legacy/kc-config.js?v=4"></script>
-<script src="legacy/kc-errors.js?v=2" data-build="193"></script>
+<script src="legacy/kc-errors.js?v=2" data-build="194"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -828,6 +828,30 @@ header {
 }
 .did .how {
   opacity: .75;
+}
+.tomoney {
+  margin: 10px 0 0;
+  min-height: 44px;
+}
+.offer {
+  flex-basis: 100%;
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.offer button {
+  display: block;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 .didread {
   margin-top: 6px;
@@ -5344,7 +5368,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="keychat-v28.css?v=3">
 <link rel="stylesheet" href="native.css?v=41">
 <link rel="stylesheet" href="kc-glass.css?v=32">
-<link rel="stylesheet" href="kc-design.css?v=14">
+<link rel="stylesheet" href="kc-design.css?v=15">
 <style>#platinumBtn,
 #platinumNav,
 #agentNav {
@@ -5735,7 +5759,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="legacy/account.js?v=35"></script>
+<script src="legacy/account.js?v=36"></script>
 <script src="legacy/vendor/marked.min.js"></script>
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/kc-tools.js?v=17"></script>
@@ -6871,6 +6895,7 @@ function engineAnswer(api, o, paint, signal) {
   const closed = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private" || !!((_b = window.KeyChatLocalOnly) == null ? void 0 : _b.enabled), SAY = { calc: "Working it out\u2026", search: "Searching the web\u2026", read: "Reading the page\u2026", check: "Checking the sums\u2026" };
   return kcEngine.run({
     q: o.q,
+    once: !(window.kcPlan && kcPlan.pro()),
     messages: api,
     kind: BRAIN_KIND,
     signal,
@@ -6999,7 +7024,7 @@ async function carryOn(messages, opts, got, onToken, signal, e, long) {
     if (long && nl > 0 && got.length - nl < 400) got = got.slice(0, nl + 1);
     const open = [...got.matchAll(/<(write|append) path="[^"]*">/g)].pop(), tail = got.length > 7e3 ? (open && open.index < got.length - 7e3 ? open[0] + "\n\u2026\n" : "\u2026") + got.slice(-7e3) : got, end = got.trimEnd().split("\n").slice(-3).join("\n").slice(-400), had = got;
     try {
-      r = await routeChat([...sys, ...rest, { role: "assistant", content: tail }, { role: "user", content: RESUME.replace("{end}", () => end) }], { ...opts, resumed: true, noWait: true, noAuto: true }, (t) => {
+      r = await routeChat([...sys, ...rest, { role: "assistant", content: tail }, { role: "user", content: RESUME.replace("{end}", () => end) }], { ...opts, think: false, resumed: true, noWait: true, noAuto: true }, (t) => {
         if (t && !/^_.*_$/.test(t)) onToken(joinCut(had, t));
       }, signal);
     } catch (_) {
@@ -7029,7 +7054,7 @@ function dated(msgs) {
   return at < 0 ? [{ role: "system", content: line }, ...msgs] : msgs.map((m, i) => i === at ? { ...m, content: had + "\n\n" + line } : m);
 }
 async function routeChat(messages, opts, onToken, signal) {
-  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s;
+  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t;
   messages = dated(messages);
   const cl = candidates(opts), privateMode = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private", pinAllowed = opts.pin && configured(opts.pin.p) && (!privateMode || ((_b = PROVIDERS[opts.pin.p]) == null ? void 0 : _b.tier) === "local"), list = pinAllowed ? [opts.pin, ...cl.filter((e) => !(e.p === opts.pin.p && e.m === opts.pin.m))] : cl, trail = [], t0 = performance.now();
   if (!list.length) throw Object.assign(new Error(((_c = S.platinum) == null ? void 0 : _c.profile) === "private" ? "Private profile needs an active local provider. Open Settings, Advanced, AI models." : opts.search ? "Web search did not answer just now. Try again in a minute." : opts.vision ? "None of your active models can read photos. Switch on OVH's Qwen2.5-VL model, or add a free Google Gemini key." : ((_d = window.KeyChatLocalOnly) == null ? void 0 : _d.enabled) ? "Local-only mode is on, so only KC's own model can answer, and it isn't downloaded yet. Open Settings, Advanced, AI on this phone to download it." : "No model is free to take this right now. The no-key models are shared by everyone, so they run out."), { trail, fix: ((_e = window.KeyChatLocalOnly) == null ? void 0 : _e.enabled) ? void 0 : "key" });
@@ -7195,7 +7220,7 @@ async function routeChat(messages, opts, onToken, signal) {
           if (r) return { ...r, text: toolText(r.text) };
         }
         const fallback = S.mode === "fixed" && S.fixed && !(e.p === S.fixed.p && e.m === S.fixed.m) && !pinAllowed ? S.fixed.m : null;
-        return { text: got, meta: { p: e.p, provider: PROVIDERS[e.p].name, model, ms: Math.round(performance.now() - t0), failovers: trail.length - 1, trail, fallback, ...base ? { base } : {}, ...cut ? { cut: true } : {} } };
+        return { text: got, meta: { p: e.p, provider: PROVIDERS[e.p].name, model, ms: Math.round(performance.now() - t0), failovers: trail.length - 1, trail, fallback, ...base ? { base } : {}, ...opts.think && ((_s = resp.headers) == null ? void 0 : _s.get("X-KC-Deep")) === "0" ? { nodeep: true } : {}, ...cut ? { cut: true } : {} } };
       } catch (err) {
         clearTimeout(to);
         signal.removeEventListener("abort", onAbort);
@@ -7258,7 +7283,7 @@ async function routeChat(messages, opts, onToken, signal) {
     if (wasBusy) parts.push("some models were busy");
     const kcLimit = bad.find((t) => t.p === "kc" && code(t) === 429 && /today/i.test(t.why || "")) || (S.kcLimit && S.kcLimit.until > Date.now() && (/for everyone/i.test(S.kcLimit.why) || kcSession() ? !/account/i.test(S.kcLimit.why) : /account/i.test(S.kcLimit.why)) ? S.kcLimit : null);
     if (kcLimit && /not back yet/i.test(kcLimit.why)) {
-      const again = Math.max(((_s = S.kcLimit) == null ? void 0 : _s.until) || 0, Date.now() + 6e4);
+      const again = Math.max(((_t = S.kcLimit) == null ? void 0 : _t.until) || 0, Date.now() + 6e4);
       throw Object.assign(new Error(T3("KC's free AI of today is not back yet, for everyone. KC tries again at {1}. With your own free key KC keeps answering until then.", new Date(again).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))), { trail, fix: "key", limit: true, busy: true, again });
     }
     if (kcLimit && /for everyone/i.test(kcLimit.why)) {
@@ -7620,7 +7645,7 @@ function didHtml(x) {
 }
 function metaHtml(m) {
   if (!m.meta) return "";
-  return didHtml(m.meta) + metaLine(m);
+  return didHtml(m.meta) + moneyHtml(m) + offerHtml(m) + metaLine(m);
 }
 function metaLine(m) {
   const x = m.meta, t = x.trail || [], shown = t.slice(-10), more = t.length - shown.length;
@@ -8232,7 +8257,7 @@ Write the whole ${WHAT} again with that change made. Keep everything the change 
   return { file: { name, mime, size: bytes.length, kind, text, topic: subject, day }, bytes, meta: r.meta, swapped };
 }
 async function answer(c, want) {
-  var _a2, _b, _c, _d, _e, _f, _g, _h;
+  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j;
   if (c.ex) c.exN = -1;
   const W = want && typeof want === "object" ? want : want ? { tool: "image", prompt: want } : { tool: "chat" };
   const imagePrompt2 = W.tool === "image" ? W.prompt || "" : "";
@@ -8490,8 +8515,13 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
         if (acts.length > 1) ai.acts = acts;
       }
       if (lastSkills.length) ai.skills = lastSkills.slice();
+      if (((_h = r.meta) == null ? void 0 : _h.nodeep) && ((_i = window.kcPlan) == null ? void 0 : _i.mayOffer())) ai.offer = "deep";
+      {
+        const um = c.msgs[c.msgs.length - 2], k = window.kcMoney && (um == null ? void 0 : um.role) === "user" ? kcMoney.spot(um.content, um.att) : "";
+        if (k) ai.money = k;
+      }
       if (mailTo) ai.email = { to: mailTo.to };
-      if (!String(ai.content || "").trim() && !acts.length && !ai.image) throw Object.assign(new Error("No model answered. Open What was tried below to see what each one said."), { trail: (_h = r.meta) == null ? void 0 : _h.trail });
+      if (!String(ai.content || "").trim() && !acts.length && !ai.image) throw Object.assign(new Error("No model answered. Open What was tried below to see what each one said."), { trail: (_j = r.meta) == null ? void 0 : _j.trail });
     }
   } catch (err) {
     cancelAnimationFrame(raf);
@@ -8629,6 +8659,7 @@ async function pdfText(file) {
 --- page ${p} ---
 ` + tc.items.map((i) => i.str).join(" ");
   }
+  pdfText.part = pdf.numPages ? Math.min(1, (out.match(/\n--- page \d+ ---\n/g) || []).length / pdf.numPages) : 1;
   return out;
 }
 async function pdfPages(file) {
@@ -8655,9 +8686,9 @@ async function addFiles(files) {
       else {
         toast("Reading {1}\u2026", f.name);
         let t = /\.pdf$/i.test(f.name) ? await pdfText(f) : /\.docx$/i.test(f.name) ? await docxText(f) : await f.text();
-        const cut = t.length > LIMIT;
-        t = t.slice(0, LIMIT) + (cut ? `
-[\u2026file truncated: only the first ${LIMIT.toLocaleString()} characters were sent]` : "");
+        const free = window.kcPlan && !kcPlan.pro(), max = free ? kcPlan.FREE_TEXT : LIMIT, all = t.length / (/\.pdf$/i.test(f.name) && pdfText.part || 1), cut = all > max, some = cut ? T3("This file is long. Free reads about the first {1}% of it.", Math.max(1, Math.floor(max / all * 100))) : "";
+        t = t.slice(0, max) + (cut ? `
+[\u2026file truncated: only the first ${max.toLocaleString()} characters were sent]` : "");
         if (/\.pdf$/i.test(f.name) && t.replace(/--- page \d+ ---|\s/g, "").length < 40) {
           const s = await pdfPages(f);
           s.pages.forEach((d, i) => pendingAtt.push({ kind: "img", name: f.name + " " + (i + 1), data: d }));
@@ -8665,7 +8696,7 @@ async function addFiles(files) {
           continue;
         }
         if (!t.trim()) throw new Error("no readable text");
-        pendingAtt.push({ kind: "doc", name: f.name, text: t });
+        pendingAtt.push({ kind: "doc", name: f.name, text: t, ...cut && free ? { part: some } : {} });
       }
     } catch (e) {
       toast("Couldn't read {1}", f.name + ": " + e.message);
@@ -8677,8 +8708,21 @@ async function addFiles(files) {
 function renderPending() {
   const el = $("#pending");
   el.classList.toggle("hidden", !pendingAtt.length);
-  el.innerHTML = pendingAtt.map((a, i) => `<div class="pa">${a.kind === "img" ? `<img src="${picSrc(a.data)}" alt="">` : `<span class="filepill">${I.file}${esc(a.name)}</span>`}<button class="x" data-rm="${i}" aria-label="Remove">\xD7</button></div>`).join("");
+  el.innerHTML = pendingAtt.map((a, i) => `<div class="pa">${a.kind === "img" ? `<img src="${picSrc(a.data)}" alt="">` : `<span class="filepill">${I.file}${esc(a.name)}</span>`}<button class="x" data-rm="${i}" aria-label="Remove">\xD7</button></div>`).join("") + pendingAtt.filter((a) => a.part).slice(0, 1).map((a) => {
+    var _a2;
+    return `<p class="offer">${esc(a.part)}${((_a2 = window.kcPlan) == null ? void 0 : _a2.canBuy()) ? ` ${esc(T3("Pro reads up to about {1} pages.", 400))} <button type="button" data-offer>${esc(T3("See Pro"))}</button>` : ""}</p>`;
+  }).join("");
 }
+const offerHtml = (m) => m.offer === "deep" && window.kcPlan && !kcPlan.pro() && kcPlan.canBuy() ? `<p class="offer">${esc(T3("KC answered this one quickly. Today's {1} deep answers are used. Pro thinks first on every hard question.", kcPlan.FREE_LIMITS.deep))} <button type="button" data-offer>${esc(T3("See Pro"))}</button></p>` : "";
+const moneyHtml = (m) => m.money && window.kcMoney ? `<button type="button" class="btn ghost tomoney" data-tomoney="${m.money === "add" ? "add" : "see"}">${esc(T3(m.money === "add" ? "Keep in My money" : "Open My money"))}</button>` : "";
+document.addEventListener("click", (e) => {
+  var _a2;
+  if (e.target.closest("[data-offer]")) return kcPlan.open();
+  const b = e.target.closest("[data-tomoney]");
+  if (!b) return;
+  const i = [...document.querySelectorAll("#thread .msg")].indexOf(b.closest(".msg")), u = (_a2 = curChat()) == null ? void 0 : _a2.msgs[i - 1];
+  kcMoney.open(b.dataset.tomoney === "add" && (u == null ? void 0 : u.role) === "user" ? { text: u.content, att: u.att } : {});
+});
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const canRecord = !!(((_a = navigator.mediaDevices) == null ? void 0 : _a.getUserMedia) && window.MediaRecorder);
 let srBad = false, vCtx = null, dict = null;
@@ -9468,6 +9512,7 @@ $("#attachBtn").onclick = () => popMenu([
     } else kcAgentOpen();
   } },
   { label: "Agents", sub: "Make your own AI agent", fn: () => window.KCAgents && KCAgents.open() },
+  { label: "My money", sub: "Add what you spent, see your month", fn: () => window.kcMoney && kcMoney.open() },
   { label: "Web search", sub: searchOn ? "On, tap to turn off" : "Answer with live web results", on: searchOn, fn: () => setToggle("search", !searchOn) },
   { label: "Create image", sub: imageOn ? "On, tap to turn off" : "Describe a picture to make", on: imageOn, fn: () => setToggle("image", !imageOn) },
   ...plugItems(),
@@ -9824,7 +9869,7 @@ $("#provList").onclick = (e) => {
   }
 };
 $("#copyExport").onclick = async () => {
-  const data = JSON.stringify({ chats: S.chats, chain: S.chain, system: S.system, mode: S.mode, next: window.kcNext ? kcNext.out() : void 0 });
+  const data = JSON.stringify({ chats: S.chats, chain: S.chain, system: S.system, mode: S.mode, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0 });
   try {
     await navigator.clipboard.writeText(data);
     toast("Backup copied (keys not included). Paste it into Notes to keep it.");
@@ -9847,6 +9892,7 @@ $("#importBtn").onclick = () => {
     if (Array.isArray(j.chain)) S.chain = j.chain.filter((x) => isObj(x) && PROVIDERS[x.p] && typeof x.m === "string" && /^[\w.:@/-]{1,160}$/.test(x.m) && !noRules(x)).map((x) => ({ p: x.p, m: x.m, on: x.on !== false }));
     if (typeof j.system === "string") S.system = j.system.slice(0, 2e4);
     if (window.kcNext) kcNext.take(j.next);
+    if (window.kcMoney) kcMoney.take(j.money);
     save();
     box.value = "";
     box.classList.add("hidden");
@@ -12772,6 +12818,10 @@ function chiefSystem(msgs) {
     }
   }
   if ((S.memory || []).length) parts.push("WHAT YOU KNOW ABOUT THE USER (from earlier chats):\n- " + S.memory.join("\n- "));
+  if (window.kcMoney) {
+    const m = [...msgs].reverse().find((x) => x.role === "user"), t = kcMoney.context(m == null ? void 0 : m.content);
+    if (t) parts.push(t);
+  }
   parts.push(SHARPEN);
   const lr = lengthRule();
   if (lr) parts.push(lr);
@@ -13644,7 +13694,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script>(() => {
   const file = document.getElementById("transferFile");
   document.getElementById("transferExport").addEventListener("click", () => {
-    const payload = { format: "key-chat-transfer", version: 1, chats: S.chats, next: window.kcNext ? kcNext.out() : void 0 };
+    const payload = { format: "key-chat-transfer", version: 1, chats: S.chats, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0 };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -13658,7 +13708,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
     file.value = "";
     if (!f) return;
     try {
-      if (!window.kcImport) await loadScript("legacy/kc-import.js?v=2");
+      if (!window.kcImport) await loadScript("legacy/kc-import.js?v=3");
       toast("Reading your chats\u2026");
       const data = await kcImport.file(f);
       const known = new Set(S.chats.map((c) => c.id));
@@ -13668,6 +13718,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
         return true;
       });
       if (window.kcNext) kcNext.take(data.next);
+      if (window.kcMoney) kcMoney.take(data.money);
       S.chats.push(...incoming);
       S.chats.sort((a, b) => (b.updated || 0) - (a.updated || 0));
       save();
@@ -13689,7 +13740,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 }
 </script>
 <script src="legacy/resume.js?v=7"></script>
-<script src="legacy/plans.js?v=29"></script>
+<script src="legacy/plans.js?v=30"></script>
 <script src="legacy/two-sections.js?v=14"></script>
 <script src="legacy/phone-build.js?v=7"></script>
 <script src="legacy/kc-site-starter.js?v=7"></script>
@@ -13701,6 +13752,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/deep-research.js?v=8"></script>
 <script src="legacy/charts.js?v=5"></script>
 <script src="legacy/study.js?v=2"></script>
+<script src="legacy/kc-money.js?v=1"></script>
 <script src="legacy/kc-next.js?v=1"></script>
 <script src="legacy/kc-cards.js?v=4"></script>
 <script src="legacy/kc-links.js?v=2"></script>

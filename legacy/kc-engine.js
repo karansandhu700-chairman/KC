@@ -219,7 +219,7 @@ PAGE ${u}: it could not be opened${r2 && r2.error ? " (" + r2.error + ")" : ""}.
     let r = null;
     for (let round = 0; ; round++) {
       const last = round >= ROUNDS - 1;
-      r = await ask(messages, round ? { ...opts, noAuto: true } : opts, (t2) => onToken(shown(t2)), signal);
+      r = await ask(messages, round ? { ...opts, noAuto: true, ...o.once ? { think: false } : {} } : opts, (t2) => onToken(shown(t2)), signal);
       const t = String(r && r.text || ""), c = CALC.exec(t), d = c || !hands.search || opts.search ? null : ASK.exec(t);
       stop();
       if (last || r.meta && (r.meta.stopped || r.meta.partial)) break;

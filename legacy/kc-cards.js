@@ -630,8 +630,7 @@
         kcNext.addCards(st.title, st.qs.filter((q, i) => !st.got[i]).map((q) => ({ f: q.q, b: q.right })));
         step = "again";
       } else if (a === "review") {
-        kcNext.addCards(st.title, st.cs);
-        window.toast && toast(T("KC brings each card back just before you may forget it."));
+        if (kcNext.addCards(st.title, st.cs)) window.toast && toast(T("KC brings each card back just before you may forget it."));
         step = "again";
       } else if (a === "next" && k === "deadline") {
         kcNext.addDate(st.day, st.what);

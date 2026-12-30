@@ -138,7 +138,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const tr = (k, ...a) => window.kcI18n ? window.kcI18n.t(k, ...a) : a.reduce((s, v, i) => s.replace("{" + (i + 1) + "}", v), k);
   const q = (s, r) => (r || document).querySelector(s);
-  const FREE_LIMITS = { chat: 25, file: 3, image: 3 };
+  const FREE_LIMITS = { chat: 25, file: 3, image: 3, deep: 3, next: 3, sets: 1, slips: 5 }, FREE_TEXT = 6e4;
   let PRODAY = 300;
   const GATED = { studio: "Studio", earn: "Earn desk", sync: "Sync", resume: "This CV design" };
   function has(feature) {
@@ -206,11 +206,31 @@
     showUpgradeWall(kind, cap);
     return false;
   }
+  const canBuy = () => !N || STORE;
+  const room = (kind, have) => pro() || have < FREE_LIMITS[kind];
+  function wall(text, text2) {
+    say(canBuy() ? text : text2 || text);
+    if (canBuy()) open();
+    return false;
+  }
+  function mayOffer() {
+    if (pro() || !canBuy()) return false;
+    const d = today();
+    if (D.offered === d) return false;
+    D.offered = d;
+    save();
+    return true;
+  }
+  const slipsUsed = () => D.slips && D.slips.m === today().slice(0, 7) ? D.slips.n : 0;
+  function slip(n) {
+    D.slips = { m: today().slice(0, 7), n: Math.max(0, slipsUsed() + n) };
+    save();
+  }
   function showUpgradeWall(kind, cap) {
-    const canBuy = !N || STORE;
-    const msg = canBuy ? { chat: "You've used today's {1} free messages. Pro has 300 a day.", file: "You've made today's {1} free files. Pro has no daily limit.", image: "You've made today's {1} free images. Pro has no daily limit." } : { chat: "You've used today's {1} free messages. They start again tomorrow.", file: "You've made today's {1} free files. They start again tomorrow.", image: "You've made today's {1} free images. They start again tomorrow." };
+    const canBuy2 = !N || STORE;
+    const msg = canBuy2 ? { chat: "You've used today's {1} free messages. Pro has 300 a day.", file: "You've made today's {1} free files. Pro has no daily limit.", image: "You've made today's {1} free images. Pro has no daily limit." } : { chat: "You've used today's {1} free messages. They start again tomorrow.", file: "You've made today's {1} free files. They start again tomorrow.", image: "You've made today's {1} free images. They start again tomorrow." };
     say(tr(msg[kind] || msg.chat, cap).replace("300", String(PRODAY)));
-    if (canBuy) open();
+    if (canBuy2) open();
   }
   const css = document.createElement("style");
   css.textContent = `
@@ -366,6 +386,7 @@
     if (l.chats) FREE_LIMITS.chat = l.chats;
     if (l.files) FREE_LIMITS.file = l.files;
     if (l.images) FREE_LIMITS.image = l.images;
+    for (const k of ["deep", "next", "sets", "slips"]) if (l[k]) FREE_LIMITS[k] = l[k];
     if (l.pro) PRODAY = l.pro;
     if (l.trial !== void 0) trialSet(l.trial);
   }
@@ -410,6 +431,12 @@
     ["AI chat", () => FREE_LIMITS.chat, () => PRODAY],
     ["File exports (PDF, Word, Excel)", () => FREE_LIMITS.file, "No KC limit"],
     ["AI image generation", () => FREE_LIMITS.image, () => 12],
+    ["Deep thinking on hard questions", () => FREE_LIMITS.deep, () => PRODAY],
+    ["Long files", () => tr("About {1} pages", 20), () => tr("About {1} pages", 400)],
+    ["Next up: dates, bills and reminders", () => tr("{1} things, {2} card set", FREE_LIMITS.next, FREE_LIMITS.sets), "No KC limit"],
+    ["My money: type your spending", true, true],
+    ["My money: receipt photos", () => tr("{1} a month", FREE_LIMITS.slips), "No monthly limit"],
+    ["My money: bills, limits, Excel", false, true],
     ["Websites and apps in Code", true, true],
     ["AI agents", true, true],
     ["KC agent while KC is closed", "1 job", "5 jobs"],
@@ -419,7 +446,12 @@
     ["Studio: plan, build and spec", false, true]
   ];
   const TICK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>';
-  let PICK = "pro", PAYING = false, AGREE = false, ONCE = false, CODE = null, DONE = null, NOTE = "", STOP = false;
+  let PICK = "proyear";
+  try {
+    if (sessionStorage.getItem("kc-pick") === "pro") PICK = "pro";
+  } catch (_) {
+  }
+  let PAYING = false, AGREE = false, ONCE = false, CODE = null, DONE = null, NOTE = "", STOP = false;
   const AGREED = "Start Pro now. If I withdraw within 14 days, I get my money back minus the days already used.";
   function withdrawOpen() {
     (window.kcWithdraw ? Promise.resolve() : loadScript("legacy/kc-withdraw.js?v=1")).then(() => kcWithdraw.open({ sheet: window.kcAccount.sheet, signed: () => {
@@ -435,7 +467,7 @@
     const u = usedToday, L = FREE_LIMITS;
     return `<div class="pl-use"><div><b>${u("chat")}/${L.chat}</b><span>${tr("Messages")}</span></div><div><b>${u("file")}/${L.file}</b><span>${tr("Files")}</span></div><div><b>${u("image")}/${L.image}</b><span>${tr("Images")}</span></div></div>`;
   };
-  const cell = (v) => v === true ? TICK : v === false ? "\u2013" : "<small>" + esc(typeof v === "function" ? tr("{1}/day", String(v())) : tr(v)) + "</small>";
+  const cell = (v) => v === true ? TICK : v === false ? "\u2013" : "<small>" + esc(typeof v === "function" ? ((x) => typeof x === "number" ? tr("{1}/day", String(x)) : x)(v()) : tr(v)) + "</small>";
   const tableHtml = () => {
     const rows = PROAI ? [ROWS[0], ["KC 1 Max", () => 1, () => PROAI]].concat(ROWS.slice(1)) : ROWS;
     return `<div class="pw-table"><div class="pw-row pw-head"><span>${tr("Features")}</span><span>${tr("Free")}</span><span class="pro">Pro</span></div>
@@ -449,14 +481,14 @@
     let h = `<div class="pw-hero kd-scene kd-w-blue"><div><h2>${own ? "KC is yours" : lic ? tr("You have KC Pro") : STORE ? tr("Get KC Pro") : tr("Your plan")}</h2></div>${window.kcDesign ? kcDesign.pic("logo") : ""}</div>`;
     if (own) h += OWNER_BOX;
     else if (lic) h += `<div class="pw-status"><b>${tr("You have Pro")}</b><span>${tr("Licensed to {1}. Thank you.", esc(D.licFor || ""))}${D.licUntil ? " " + tr("Pro until {1}.", esc(D.licUntil)) : ""}</span></div>`;
-    else if (inTrial()) h += `<div class="pw-status"><b>${tr("Free Pro trial, days left: {1}", trialDaysLeft())}</b><span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI ? " KC 1 Max: " + tr("1 free try a day.") : ""}</span></div>`;
+    else if (inTrial()) h += `<div class="pw-status"><b>${tr("Free Pro trial, days left: {1}", trialDaysLeft())}</b><span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI ? " KC 1 Max: " + tr("1 free try a day.") : ""} ${tr("Deep thinking: {1} a day.", FREE_LIMITS.deep)}</span></div>`;
     if (!pro()) h += `<p class="pl-note" style="margin:0 0 8px">${tr("Used today")}</p>` + useHtml();
     if (STORE) {
       h += tableHtml();
       if (!lic) {
         if (store) h += `<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
-        ${OFFERS.month ? `<button data-pick="pro" role="radio" aria-checked="${PICK === "pro"}" class="${PICK === "pro" ? "on" : ""}"><span>${tr("Monthly")}</span><b>${esc(OFFERS.month)}</b><small>/ ${tr("month")}</small></button>` : ""}
-        ${OFFERS.year ? `<button data-pick="proyear" role="radio" aria-checked="${PICK === "proyear"}" class="${PICK === "proyear" ? "on" : ""}"><span>${tr("Yearly")}</span><b>${esc(OFFERS.year)}</b><small>/ ${tr("year")}</small></button>` : ""}</div>
+        ${OFFERS.year ? `<button data-pick="proyear" role="radio" aria-checked="${PICK === "proyear"}" class="${PICK === "proyear" ? "on" : ""}"><span>${tr("Yearly")}</span><b>${esc(OFFERS.year)}</b><small>/ ${tr("year")}</small></button>` : ""}
+        ${OFFERS.month ? `<button data-pick="pro" role="radio" aria-checked="${PICK === "pro"}" class="${PICK === "pro" ? "on" : ""}"><span>${tr("Monthly")}</span><b>${esc(OFFERS.month)}</b><small>/ ${tr("month")}</small></button>` : ""}</div>
         <button class="pw-cta" data-act="storebuy">${tr("Get KC Pro")}</button>
         <p class="pw-fine">${tr("Renews by itself until you cancel in your phone's subscription settings.")}</p>`;
         else h += `<p class="pw-fine">${OFFERR ? esc(OFFERR) : tr("Loading prices\u2026")}</p>`;
@@ -587,7 +619,7 @@
     else if (inTrial()) {
       const tl = trialDaysLeft();
       h += `<div class="pw-status${tl <= 1 ? " warn" : ""}"><b>${tr("Free Pro trial, days left: {1}", tl)}</b>
-      <span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI ? " KC 1 Max: " + tr("1 free try a day.") : ""}</span></div>`;
+      <span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI ? " KC 1 Max: " + tr("1 free try a day.") : ""} ${tr("Deep thinking: {1} a day.", FREE_LIMITS.deep)}</span></div>`;
     } else if (D.pro && D.lic) {
       const ends = left <= 5 && !renews();
       h += `<div class="pw-status${ends ? " warn" : ""}"><b>${ends ? tr("Pro ends on {1}.", dayOf(D.licUntil)) : D.licUntil ? tr("Pro until {1}.", dayOf(D.licUntil)) : tr("You have Pro")}</b>
@@ -603,8 +635,8 @@
     if (buy && sold) {
       const save2 = saves();
       h += `<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
-      ${ON.month ? `<button data-pick="pro" role="radio" aria-checked="${PICK === "pro"}" class="${PICK === "pro" ? "on" : ""}"><span>${tr("Monthly")}</span><b>${money(TIERS[1])}</b><small>/ ${tr("month")}</small></button>` : ""}
-      ${ON.year ? `<button data-pick="proyear" role="radio" aria-checked="${PICK === "proyear"}" class="lift ${PICK === "proyear" ? "on" : ""}">${ON.month && save2 > 0 ? `<i>${tr("Save {1}", show(save2, D.cur))}</i>` : ""}<span>${tr("Yearly")}</span><b>${money(TIERS[2])}</b><small>/ ${tr("year")}</small></button>` : ""}</div>
+      ${ON.year ? `<button data-pick="proyear" role="radio" aria-checked="${PICK === "proyear"}" class="lift ${PICK === "proyear" ? "on" : ""}">${ON.month && save2 > 0 ? `<i>${tr("Save {1}", show(save2, D.cur))}</i>` : ""}<span>${tr("Yearly")}</span><b>${money(TIERS[2])}</b><small>/ ${tr("year")}</small></button>` : ""}
+      ${ON.month ? `<button data-pick="pro" role="radio" aria-checked="${PICK === "pro"}" class="${PICK === "pro" ? "on" : ""}"><span>${tr("Monthly")}</span><b>${money(TIERS[1])}</b><small>/ ${tr("month")}</small></button>` : ""}</div>
       <button class="pw-cta" data-act="pay">${tr("Upgrade for {1}", money(x) + (x.kind === "year" ? " / " + tr("year") : " / " + tr("month")))}</button>
       <p class="pw-fine">${ways().some((w) => w !== "link") ? tr("Pay once, or let it renew and stop any time.") : tr("Renews only when you pay again. Nothing is charged automatically.")}</p>`;
     }
@@ -681,6 +713,10 @@
     }
     if (t.dataset.pick) {
       PICK = t.dataset.pick;
+      try {
+        sessionStorage.setItem("kc-pick", PICK);
+      } catch (_) {
+      }
       CODE = null;
       render();
       return;
@@ -1101,5 +1137,5 @@
     if (sheet.classList.contains("show")) return;
     cardCheck();
     render();
-  }, pro, sync: () => D.pro && D.sync, has, need, use: bump, usedToday, open, testMode: () => false, verify, useOrWall, giveBack, limitLeft, FREE_LIMITS, inTrial: () => !boss() && inTrial(), trialDaysLeft, trialExpired: () => !boss() && trialExpired() };
+  }, pro, sync: () => D.pro && D.sync, has, need, use: bump, room, wall, mayOffer, canBuy, cur: () => D.cur, FREE_TEXT, slipsUsed, slip, usedToday, open, testMode: () => false, verify, useOrWall, giveBack, limitLeft, FREE_LIMITS, inTrial: () => !boss() && inTrial(), trialDaysLeft, trialExpired: () => !boss() && trialExpired() };
 })();

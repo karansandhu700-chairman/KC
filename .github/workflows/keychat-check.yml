@@ -110,6 +110,8 @@ jobs:
         run: node .github/own-only-check.cjs
       - name: The KC engine on the screen, and Next up
         run: node .github/next-check.cjs
+      - name: "My money, and what Free and Pro get"
+        run: node .github/money-check.cjs
       - name: KC 1, the model family
         run: node .github/kc-models-check.cjs
       - name: Every language, and the list to choose one

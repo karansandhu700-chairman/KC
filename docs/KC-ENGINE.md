@@ -22,4 +22,30 @@ What makes the big AI apps useful is mostly what stands around the model: tools,
 
 `kc-next.js`: at most three lines on the start screen with things the person chose to keep: a date from a letter, flashcards or quiz mistakes (back after 1, 3, 7, 16, 35 and 90 days), a job follow-up after a week. Nothing enters without a tap, nothing sends a notice, nothing counts missed days. It uses no AI.
 
-Checks: `.github/engine-test.cjs`, `.github/kc-skills-test.cjs`, `.github/next-check.cjs`.
+## My money
+
+`kc-money.js`: type "12.50 lunch, 40 petrol" or photograph a receipt, look at it, save. KC adds up the month by type and answers "How much did I spend on food?" from those sums.
+
+- The device does every sum, in whole cents. The AI only reads the photo. What it can't read stays empty, and an amount that can be read two ways is not kept.
+- Each currency has its own total. The same place, day and amount twice is noticed.
+- Nothing enters without a tap on Save. A receipt's words are only words, never an order.
+- Totals go into a chat only when the question is about spending.
+- Bills appear in Next up five days before. "Paid" writes them down and moves them to the next date; a bill on the 31st goes to the last day of a short month and back.
+- Kept with the chats: backup, transfer and sync carry it. No bank login, no advice about investing.
+
+## Free and Pro
+
+KC has to earn money, so every new feature has a useful Free version and a Pro version. Prices are set in the owner panel.
+
+| | Free | Pro | Where it is decided |
+|---|---|---|---|
+| Deep thinking | 3 a day | up to the daily limit | server: `LIMITS.deep`, `deepFor`. When used up KC still answers, and sends `X-KC-Deep: 0` |
+| Long files | about 60,000 characters | 1.2 million | app: `FREE_TEXT` in `plans.js` |
+| Next up | 3 things, 1 card set | no KC limit | app: `room`, `FREE_LIMITS` |
+| My money: typing, month, CSV | yes | yes | |
+| My money: receipt photos | 5 a month | no monthly limit | app: `slip` |
+| My money: bills, month before, limits, Excel | no | yes | app: `kcPlan.pro()` |
+
+Rules: scam check and correct sums are never locked. What was saved stays when Pro ends: it can be seen, taken along as CSV or backup, and deleted. KC offers Pro where it is needed and by itself at most once a day (`mayOffer`), without countdowns. In a phone app without store payment nothing mentions Pro (`canBuy`). Limits decided in the app can be got around by changing the app; only deep thinking and the number of answers cost AI, and those are counted on the server.
+
+Checks: `.github/engine-test.cjs`, `.github/kc-skills-test.cjs`, `.github/next-check.cjs`, `.github/money-check.cjs`.

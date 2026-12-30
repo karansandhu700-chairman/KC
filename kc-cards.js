@@ -241,7 +241,7 @@ function upgrade(code){ const pre=code.closest("pre"), k=(/language-(quiz|cards|
     else if(a==="explain") return ask(T("Explain simply what I got wrong:")+"\n"+st.qs.filter((q,i)=>!st.got[i]).map(q=>"- "+q.q+" ("+q.right+")").join("\n"));
     else if(a==="flip"){ st.back=!st.back; step="flip"; }
     else if(a==="missed"){ kcNext.addCards(st.title,st.qs.filter((q,i)=>!st.got[i]).map(q=>({f:q.q,b:q.right}))); step="again"; }
-    else if(a==="review"){ kcNext.addCards(st.title,st.cs); window.toast&&toast(T("KC brings each card back just before you may forget it.")); step="again"; }
+    else if(a==="review"){ if(kcNext.addCards(st.title,st.cs)) window.toast&&toast(T("KC brings each card back just before you may forget it.")); step="again"; }
     else if(a==="next"&&k==="deadline"){ kcNext.addDate(st.day,st.what); step="cal"; }
     else if(a==="know"){ const i=st.todo[0]; if(window.kcNext&&!(st.miss||{})[i]) kcNext.learned(st.title,st.cs[i].f,true); st.todo.shift(); st.know++; st.back=false; step="flip"; }
     else if(a==="dont"){ const i=st.todo[0]; (st.miss=st.miss||{})[i]=1; if(window.kcNext) kcNext.learned(st.title,st.cs[i].f,false); st.todo.push(st.todo.shift()); st.back=false; step="flip"; }
