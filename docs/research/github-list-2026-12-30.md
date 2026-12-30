@@ -31,4 +31,16 @@ KC is a web app without a build step plus a Cloudflare Worker. Anything that nee
 | Remotion | Own licence, to be read before any paid use |
 | PDF.js, WebLLM, on-device text reading, Whisper, Stripe, RevenueCat, passkeys | KC already has these |
 
+## Built from the lists, 30 December 2026
+
+| Part | What it took |
+|---|---|
+| PDF tools | The idea of Stirling-PDF and pdfcpu. Inside KC: @cantoo/pdf-lib and signature_pad (MIT) |
+| My papers | The idea of paperless-ngx; no code |
+| My invoices | The idea of Invoice Ninja; no code |
+| Translator for two | Whisper and Silero, already in KC |
+| Flashcards | ts-fsrs 6.0.1 (MIT); found while searching, not on the lists |
+
+`docs/KC-ENGINE.md` describes each part, `docs/knowledge/LICENSE_INVENTORY.md` holds the licences.
+
 Sources: the project pages on github.com, registry.npmjs.org, pypi.org and Cloudflare's Workers AI pricing and model pages, read on 30 December 2026.

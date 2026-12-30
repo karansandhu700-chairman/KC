@@ -48,9 +48,10 @@
     return n;
   }
   const INV = "invoices?|rechnung(?:en)?|facturas?|factures?|faturas?|fatura|faktur|tagihan|bill|\u0441\u0447[\u0435\u0451]\u0442(?:-\u0444\u0430\u043A\u0442\u0443\u0440\\p{L}*)?|\u091A\u093E\u0932\u093E\u0928|\u0907\u0928\u0935\u0949\u0907\u0938|\u092C\u093F\u0932|\u0A07\u0A28\u0A35\u0A4C\u0A07\u0A38|\u0A2C\u0A3F\u0A71\u0A32|\u0641\u0627\u062A\u0648\u0631\u0629|\u0627\u0646\u0648\u0627\u0626\u0633|\u0628\u0644|\u0987\u09A8\u09AD\u09AF\u09BC\u09C7\u09B8|\u09AC\u09BF\u09B2|\u53D1\u7968|\u767C\u7968|\u8D26\u5355|\u5E33\u55AE|\u8ACB\u6C42\u66F8";
-  const LEAD = new RegExp("(?<![\\p{L}\\p{M}])(?:please|bitte|por favor|s'il te pla\xEEt|can you|could you|make|create|write|prepare|draft|send|new|me|erstelle?|schreibe?|mach|mir|neue|crea|haz|hazme|nueva|env\xEDa|cr[\xE9e]e[rz]?|fais|faire|nouvelle|crie|fa\xE7a|criar|nova|buat(?:kan)?|yaz|olu\u015Ftur|kes|\u0441\u043E\u0437\u0434\u0430\u0439|\u0441\u0434\u0435\u043B\u0430\u0439|\u0432\u044B\u0441\u0442\u0430\u0432\u044C|\u043D\u0430\u043F\u0438\u0448\u0438|\u092C\u0928\u093E\u0913|\u092C\u0928\u093E\u090F\u0901|\u092C\u0928\u093E\u090F\u0902|\u092C\u0928\u093E \u0926\u094B|\u0A2C\u0A23\u0A3E\u0A13|\u0A2C\u0A23\u0A3E \u0A26\u0A3F\u0A13|\u0623\u0646\u0634\u0626|\u0627\u0643\u062A\u0628|\u0628\u0646\u0627\u0626\u06CC\u06BA|\u0628\u0646\u0627 \u062F\u06CC\u06BA|\u09AC\u09BE\u09A8\u09BE\u0993|\u09A4\u09C8\u09B0\u09BF \u0995\u09B0\u09CB|\u4F5C\u6210|\u4F5C\u3063\u3066|\u521B\u5EFA|\u5EFA\u7ACB|\u5F00|\u958B|an?|the|eine?|una?|une|uma?|" + INV + ")(?![\\p{L}\\p{M}])", "giu");
+  const LEAD = new RegExp("(?<![\\p{L}\\p{M}])(?:please|bitte|por favor|s'il te pla\xEEt|can you|could you|make|create|write|prepare|draft|send|new|me|erstelle?|schreibe?|mach|mir|neue|crea|haz|hazme|nueva|env\xEDa|cr[\xE9e]e[rz]?|fais|faire|nouvelle|crie|fa\xE7a|criar|nova|buat(?:kan)?|yaz|olu\u015Ftur|kes|\u0441\u043E\u0437\u0434\u0430\u0439|\u0441\u0434\u0435\u043B\u0430\u0439|\u0432\u044B\u0441\u0442\u0430\u0432\u044C|\u043D\u0430\u043F\u0438\u0448\u0438|\u092C\u0928\u093E\u0913|\u092C\u0928\u093E\u090F\u0901|\u092C\u0928\u093E\u090F\u0902|\u092C\u0928\u093E \u0926\u094B|\u0A2C\u0A23\u0A3E\u0A13|\u0A2C\u0A23\u0A3E \u0A26\u0A3F\u0A13|\u0623\u0646\u0634\u0626|\u0627\u0643\u062A\u0628|\u0628\u0646\u0627\u0626\u06CC\u06BA|\u0628\u0646\u0627 \u062F\u06CC\u06BA|\u09AC\u09BE\u09A8\u09BE\u0993|\u09A4\u09C8\u09B0\u09BF \u0995\u09B0\u09CB|\u4F5C\u6210|\u4F5C\u3063\u3066|\u521B\u5EFA|\u5EFA\u7ACB|\u5F00|\u958B|an?|the|eine?|una?|une|uma?|pdf|" + INV + ")(?![\\p{L}\\p{M}])", "giu");
   const FOR = "for|to|an|f\xFCr|para|a|pour|\xE0|untuk|kepada|i\xE7in|\u0434\u043B\u044F|\u0915\u094B|\u0915\u0947 \u0932\u093F\u090F|\u0A28\u0A42\u0A70|\u0A32\u0A08|\u0644\u0640|\u06A9\u0648|\u06A9\u06D2 \u0644\u06CC\u06D2|\u0995\u09C7|\u099C\u09A8\u09CD\u09AF|\u7ED9|\u7D66|\u69D8|\u3055\u3093", EDGE = new RegExp("^(?:(?:" + FOR + "|of|over|\xFCber|de|di|do|da|von|worth|:|-|=)(?![\\p{L}\\p{M}])\\s*)+|\\s*(?:(?<![\\p{L}\\p{M}])(?:at|\xE0|zu|je|a|por|per|for|f\xFCr|para|pour|x|of|\u0915\u0947 \u0939\u093F\u0938\u093E\u092C \u0938\u0947|\u0915\u093E|\u0A26\u0A3E|\u06A9\u0627|\u0915\u0940|\u0A26\u0A40|\u043F\u043E|\u0915\u094B|\u0915\u0947 \u0932\u093F\u090F|\u0A28\u0A42\u0A70|\u0A32\u0A08|\u06A9\u0648|\u06A9\u06D2 \u0644\u06CC\u06D2|\u0995\u09C7|\u099C\u09A8\u09CD\u09AF)|[@\xD7:=-])\\s*$", "giu");
   const SIGNS = /[€£₹₽₺৳₩₫₦₱₪₴$¥]|\br\$|(?<![\p{L}\p{M}])(?:euros?|pounds?|dollars?|rupees?|rs\.?|dólares|livres|reais|real|руб\p{L}*\.?|евро|доллар\p{L}*|रुपये|रुपए|यूरो|ਰੁਪਏ|ਯੂਰੋ|روپے|یورو|يورو|دولار|টাকা|ইউরো|欧元|歐元|元|円|ユーロ|liras?|rupiah)(?![\p{L}\p{M}])/giu, EACH = /\s*(?:per|an?|each|pro|je|die|por|la|cada|par|l'|por|per|başına|за|प्रति|ਪ੍ਰਤੀ|فی|প্রতি|\/)\s*(?:hour|hr|h|day|piece|unit|item|stunde|tag|stück|hora|día|dia|unidad|heure|jour|jam|hari|saat|gün|час|день|घंटा|दिन|ਘੰਟਾ|گھنٹہ|ঘণ্টা)\s*$/iu;
+  const WORK = /(?<![\p{L}\p{M}])(?:design|work|repairs?|cleaning|lessons?|consulting|development|photography|translations?|website|painting|gardening|tutoring|services?|training|delivery|diseño|limpieza|clases|trabajos?|reparaci[oó]n|traducci[oó]n|nettoyage|travaux|cours|réparation|traduction|limpeza|aulas|trabalho|tradução|уборк\p{L}*|ремонт\p{L}*|дизайн\p{L}*|урок\p{L}*|перевод\p{L}*|डिज़ाइन|डिजाइन|सफाई|मरम्मत)(?![\p{L}\p{M}])/iu;
   function parse(raw, day2) {
     let s = M().latin(raw).replace(/\s+/g, " ").trim();
     const x = { to: "", l: [], c: "", t: null, w: null };
@@ -107,6 +108,14 @@
       x.first = "";
       x.l.push({ w: what && what[0].toUpperCase() + what.slice(1), q: unpart(q), p: M().plain(a, cur) });
     });
+    if (x.to && WORK.test(x.to) && x.to === x.to.toLowerCase()) {
+      const w = x.to;
+      x.to = "";
+      if (x.l.length) {
+        const l = x.l[0];
+        l.w = str(w[0].toUpperCase() + w.slice(1) + (l.w ? ", " + l.w[0].toLowerCase() + l.w.slice(1) : ""));
+      } else x.first = w;
+    }
     if (!x.l.length && x.first) x.l.push({ w: x.first, q: "1", p: "" });
     delete x.first;
     x.to = str(x.to, 90);

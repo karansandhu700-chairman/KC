@@ -28,9 +28,11 @@
 
   /* ---------- "Invoice Maria 3 hours at 40 euros, travel 25 plus 19% VAT" ---------- */
   const INV = "invoices?|rechnung(?:en)?|facturas?|factures?|faturas?|fatura|faktur|tagihan|bill|сч[её]т(?:-фактур\\p{L}*)?|चालान|इनवॉइस|बिल|ਇਨਵੌਇਸ|ਬਿੱਲ|فاتورة|انوائس|بل|ইনভয়েস|বিল|发票|發票|账单|帳單|請求書";
-  const LEAD = new RegExp("(?<![\\p{L}\\p{M}])(?:please|bitte|por favor|s'il te plaît|can you|could you|make|create|write|prepare|draft|send|new|me|erstelle?|schreibe?|mach|mir|neue|crea|haz|hazme|nueva|envía|cr[ée]e[rz]?|fais|faire|nouvelle|crie|faça|criar|nova|buat(?:kan)?|yaz|oluştur|kes|создай|сделай|выставь|напиши|बनाओ|बनाएँ|बनाएं|बना दो|ਬਣਾਓ|ਬਣਾ ਦਿਓ|أنشئ|اكتب|بنائیں|بنا دیں|বানাও|তৈরি করো|作成|作って|创建|建立|开|開|an?|the|eine?|una?|une|uma?|" + INV + ")(?![\\p{L}\\p{M}])", "giu");
+  const LEAD = new RegExp("(?<![\\p{L}\\p{M}])(?:please|bitte|por favor|s'il te plaît|can you|could you|make|create|write|prepare|draft|send|new|me|erstelle?|schreibe?|mach|mir|neue|crea|haz|hazme|nueva|envía|cr[ée]e[rz]?|fais|faire|nouvelle|crie|faça|criar|nova|buat(?:kan)?|yaz|oluştur|kes|создай|сделай|выставь|напиши|बनाओ|बनाएँ|बनाएं|बना दो|ਬਣਾਓ|ਬਣਾ ਦਿਓ|أنشئ|اكتب|بنائیں|بنا دیں|বানাও|তৈরি করো|作成|作って|创建|建立|开|開|an?|the|eine?|una?|une|uma?|pdf|" + INV + ")(?![\\p{L}\\p{M}])", "giu");
   const FOR = "for|to|an|für|para|a|pour|à|untuk|kepada|için|для|को|के लिए|ਨੂੰ|ਲਈ|لـ|کو|کے لیے|কে|জন্য|给|給|様|さん", EDGE = new RegExp("^(?:(?:" + FOR + "|of|over|über|de|di|do|da|von|worth|:|-|=)(?![\\p{L}\\p{M}])\\s*)+|\\s*(?:(?<![\\p{L}\\p{M}])(?:at|à|zu|je|a|por|per|for|für|para|pour|x|of|के हिसाब से|का|ਦਾ|کا|की|ਦੀ|по|को|के लिए|ਨੂੰ|ਲਈ|کو|کے لیے|কে|জন্য)|[@×:=-])\\s*$", "giu");
   const SIGNS = /[€£₹₽₺৳₩₫₦₱₪₴$¥]|\br\$|(?<![\p{L}\p{M}])(?:euros?|pounds?|dollars?|rupees?|rs\.?|dólares|livres|reais|real|руб\p{L}*\.?|евро|доллар\p{L}*|रुपये|रुपए|यूरो|ਰੁਪਏ|ਯੂਰੋ|روپے|یورو|يورو|دولار|টাকা|ইউরো|欧元|歐元|元|円|ユーロ|liras?|rupiah)(?![\p{L}\p{M}])/giu, EACH = /\s*(?:per|an?|each|pro|je|die|por|la|cada|par|l'|por|per|başına|за|प्रति|ਪ੍ਰਤੀ|فی|প্রতি|\/)\s*(?:hour|hr|h|day|piece|unit|item|stunde|tag|stück|hora|día|dia|unidad|heure|jour|jam|hari|saat|gün|час|день|घंटा|दिन|ਘੰਟਾ|گھنٹہ|ঘণ্টা)\s*$/iu;
+  /* "for web design" is the work, not the customer. Only in small letters: "Web Design Ltd" may be a name */
+  const WORK = /(?<![\p{L}\p{M}])(?:design|work|repairs?|cleaning|lessons?|consulting|development|photography|translations?|website|painting|gardening|tutoring|services?|training|delivery|diseño|limpieza|clases|trabajos?|reparaci[oó]n|traducci[oó]n|nettoyage|travaux|cours|réparation|traduction|limpeza|aulas|trabalho|tradução|уборк\p{L}*|ремонт\p{L}*|дизайн\p{L}*|урок\p{L}*|перевод\p{L}*|डिज़ाइन|डिजाइन|सफाई|मरम्मत)(?![\p{L}\p{M}])/iu;
   function parse(raw, day) {
     let s = M().latin(raw).replace(/\s+/g, " ").trim(); const x = { to: "", l: [], c: "", t: null, w: null };
     s = s.replace(/[,.]?\s*(?:due|payable|zahlbar|fällig|vence|pagar|à payer|vencimento)\D{0,12}(\d{1,3})\s*(?:days?|tagen?|días|dias|jours|hari|gün|дн\p{L}*|दिन|ਦਿਨ|يوم\p{L}*|دن|দিন|天|日)/iu, (m, n) => { x.w = +n; return ""; });
@@ -42,6 +44,7 @@
       const A = F[0], Z = F[F.length - 1]; let q = 1000, unit = ""; if (F.length > 1) { const v = part(A[0]); if (v) { q = v; unit = clean(p.slice(A.index + A[0].length, Z.index)); } } const tail = clean(p.slice(Z.index + Z[0].length).replace(EACH, "")), a = price(Z[0], cur); if (a == null) return;
       what = str([what || x.first || "", unit, tail].filter(Boolean).join(what || x.first ? ", " : " ")); x.first = ""; x.l.push({ w: what && what[0].toUpperCase() + what.slice(1), q: unpart(q), p: M().plain(a, cur) });
     });
+    if (x.to && WORK.test(x.to) && x.to === x.to.toLowerCase()) { const w = x.to; x.to = ""; if (x.l.length) { const l = x.l[0]; l.w = str(w[0].toUpperCase() + w.slice(1) + (l.w ? ", " + l.w[0].toLowerCase() + l.w.slice(1) : "")); } else x.first = w; }
     if (!x.l.length && x.first) x.l.push({ w: x.first, q: "1", p: "" }); delete x.first; x.to = str(x.to, 90); return x;
   }
 
