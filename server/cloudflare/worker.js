@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "cb964ac0025c";
+const KC_VERSION = "ae19cf2c7958";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -2547,12 +2547,14 @@ async function agentTell(env, j) {
   await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE user_id=?").bind(j.user_id).all()).results.map(x => x.token);
   if (to.length) await pushTo(env, to, "KC", "Your job is ready. Open KC to read it.", {});
 }
-/* one whole answer as text */
-async function agentAsk(env, sys, user, max, code) {
-  const { res, model } = await runKC(env, [{ role: "system", content: sys }, { role: "user", content: user }], max, code), rd = toOpenAIStream(res, model).getReader(), dec = new TextDecoder(); let buf = "", text = "";
-  for (;;) { const r = await rd.read(); if (r.done) break; buf += dec.decode(r.value, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
-    for (const l of ls) { const d = l.replace(/^data:/, "").trim(); if (d[0] === "{") try { text += JSON.parse(d).choices?.[0]?.delta?.content || ""; } catch (_) { /* half a line */ } } }
-  text = text.replace(/<think>[\s\S]*?<\/think>/g, "").trim(); if (!text) throw new Error("empty answer"); return text;
+/* One whole answer as text. A text that is too long for one answer, or whose line breaks, goes on where it stopped, at most three times. */
+const agentJoin = (a, b) => { for (let k = Math.min(600, a.length, b.length); k >= 6; k--) if (a.endsWith(b.slice(0, k))) return a + b.slice(k); return a + (/[\p{L}\p{N},;.]$/u.test(a) && /^[\p{L}\p{N}]/u.test(b) ? " " : "") + b; };
+async function agentAsk(env, sys, user, max, code, had = "", n = 0) {
+  const { res, model } = await runKC(env, [{ role: "system", content: sys }, { role: "user", content: had ? user + "\n\nSAVED SO FAR (the line broke here)\n" + had.slice(-6000) + "\n\nGo on with exactly what comes next. Do not repeat anything that is already there, do not start again and do not mention this." : user }], max, code), rd = toOpenAIStream(res, model).getReader(), dec = new TextDecoder(); let buf = "", text = "", cut = false;
+  try { for (;;) { const r = await rd.read(); if (r.done) break; buf += dec.decode(r.value, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
+    for (const l of ls) { const d = l.replace(/^data:/, "").trim(); if (d[0] === "{") try { const c = JSON.parse(d).choices?.[0]; text += c?.delta?.content || ""; if (c?.finish_reason === "length") cut = true; } catch (_) { /* half a line */ } } } } catch (e) { if (code || !text.trim()) throw e; cut = true; }
+  text = text.replace(/<think>[\s\S]*?<\/think>/g, "").trim(); if (!text) throw new Error("empty answer"); if (had) text = agentJoin(had, text);
+  if (cut && !code) { if (n >= 3) throw new Error("The answer was cut off."); return agentAsk(env, sys, user, max, code, text, n + 1); } return text;
 }
 function agentJson(t) { const a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a < 0 || b < a) return null; try { return JSON.parse(t.slice(a, b + 1).replace(/,\s*([}\]])/g, "$1")); } catch (_) { return null; } }
 const AGENT_LINK = /https?:\/\/[^\s<>"'`)\]|]+/gi, agentLink = u => u.replace(/[.,;:!?…]+$/, "").replace(/#.*$/, "").replace(/\/+$/, "").replace(/^https?:\/\/(www\.)?/i, "").toLowerCase();
@@ -2560,7 +2562,7 @@ async function agentWork(env, job, tz, now) {
   let notes = ""; const known = new Set((job.goal.match(AGENT_LINK) || []).map(agentLink));
   for (const a of [...new Set((job.goal.match(AGENT_LINK) || []).map(u => u.replace(/[.,;:!?…]+$/, "")))].slice(0, 2)) {
     let u = null; try { u = new URL(a); } catch (_) { continue; } const got = readTargetOk(u) ? { error: "it is not a public page." } : await openPage(u);
-    const html = got.res && /text\/(html|plain)|xhtml/i.test(got.res.headers.get("content-type") || "") ? new TextDecoder().decode(await readUpTo(got.res, READ_MAX_BYTES)) : "", p = html ? pageToText(html) : null;
+    const html = got.res && /text\/(html|plain)|xhtml/i.test(got.res.headers.get("content-type") || "") ? new TextDecoder().decode(await readUpTo(got.res, READ_MAX_BYTES).catch(() => new Uint8Array())) : "", p = html ? pageToText(html) : null;
     if (p && p.text.trim()) { notes += "\n\n[page: " + p.title + " " + a + "]\n" + p.text.slice(0, 7000); for (const l of (p.text.match(AGENT_LINK) || [])) known.add(agentLink(l)); } else notes += "\n\n[page: " + a + "]\nThis page could not be opened.";
   }
   let date; try { date = new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: tz || "UTC" }); } catch (_) { date = new Date(now).toUTCString(); }
@@ -2570,7 +2572,7 @@ async function agentWork(env, job, tz, now) {
   const look = async text => { const o = agentJson(await agentAsk(env, "You reply with exactly what is asked for and nothing else.", "You are a strict checker. Someone else did this job. Judge only what is written below.\n\n" + goal.slice(0, 9000) + "\n\nRESULT\n" + text.slice(0, 12000) + "\n\nReply with JSON only: {\"checks\":[{\"what\":\"a condition from the goal\",\"ok\":true}],\"fix\":[\"exactly what to change\"]}\n- 2 to 5 checks" + (job.done ? ": the lines under IT IS FINISHED WHEN" : " taken from the goal: how many, which facts, which language") + ". ok is false when it is only half met. A placeholder for a fact nobody gave is fine.\n- fix: empty when every check is met.\n- In the language of the goal.", 900, true));
     if (!o || !Array.isArray(o.checks) || !o.checks.length) return null; const checks = o.checks.slice(0, 6).map(c => ({ what: String(c && c.what || "").slice(0, 160), ok: !!c && c.ok === true })).filter(c => c.what);
     return checks.length ? { checks, open: checks.filter(c => !c.ok).length, fix: (Array.isArray(o.fix) ? o.fix : []).map(x => String(x).slice(0, 300)).slice(0, 5) } : null; };
-  let text = await agentAsk(env, sys, goal, 2000), v = null, round = 0; try { v = await look(text); } catch (_) { /* no second look: the result says so */ }
+  let text = await agentAsk(env, sys, goal, 2000).catch(e => { if (e.message !== "empty answer") throw e; return agentAsk(env, sys, goal + "\n\nWrite it now, as simply as you can.", 2000); }), v = null, round = 0; try { v = await look(text); } catch (_) { /* no second look: the result says so */ }
   if (v && v.open) try {
     const better = await agentAsk(env, sys, goal + "\n\nYOUR LAST VERSION\n" + text.slice(0, 9000) + "\n\nWHAT MUST CHANGE\n- " + (v.fix.length ? v.fix : v.checks.filter(c => !c.ok).map(c => "Not met yet: " + c.what)).join("\n- ") + "\nReply with the whole corrected version. Change nothing else.", 2000), w = await look(better); round = 1;
     if (w && w.open < v.open) { text = better; v = w; }

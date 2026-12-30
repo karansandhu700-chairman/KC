@@ -84,3 +84,23 @@ KC has to earn money, so every new feature has a useful Free version and a Pro v
 Rules: scam check and correct sums are never locked. What was saved stays when Pro ends: it can be seen, taken along as CSV or backup, and deleted. KC names Pro only when the person taps something that needs it or adds a file that is too long; never by itself under an answer, and without countdowns. "Think longer" stands under a hard question that was answered at once; the first deep answers of the day are free. In a phone app without store payment nothing mentions Pro (`canBuy`). Limits decided in the app can be got around by changing the app; only deep thinking and the number of answers cost AI, and those are counted on the server.
 
 Checks: `.github/engine-test.cjs`, `.github/kc-skills-test.cjs`, `.github/next-check.cjs`, `.github/money-check.cjs`, `.github/kc-ways-test.cjs`, `.github/ways-check.cjs`.
+
+## KC agent: when something goes wrong
+
+The AI, the internet and the picture maker can all fail in the middle of a job. The agent finishes what it can and says what is missing.
+
+| What goes wrong | What KC does |
+|---|---|
+| A step gets an empty answer or an error | Tries again at once, then asks for a simpler version, does the other steps, and comes back to it once at the end |
+| An answer is cut off | Goes on from where it stopped, up to three times |
+| The picture fails | Keeps the text and files and shows **Try the picture again** |
+| A step gets no answer in time | Stops waiting for it (6 minutes for text, 45 seconds for a look-up, 150 seconds for a picture) and goes on |
+| The AI is busy | Waits 12 and 30 seconds, then 1, 3, 10 and 30 minutes; after six tries without progress it hands over what is finished |
+| No internet | Waits, and goes on by itself when the line is back |
+| The daily limit is reached | Shows what is finished and goes on the next day, while KC is open |
+| Something is still missing | Lists it, with **Finish the rest**. It is never called done |
+| Nothing could be made | Says so in plain words and does not count the try |
+
+A job is counted once, however often it is continued. The number of AI calls in a job has a fixed maximum. Jobs that run while KC is closed (`agentWork` in `server/cloudflare/worker.js`) also go on after a cut-off and keep the draft when only the check fails.
+
+Tests with a made-up AI that is broken on purpose: `.github/agent-break-test.cjs` (single faults and a thousand jobs with random faults), `.github/agent-screen-check.cjs` (the screens, and a server that answers wrongly) and `server/cloudflare/agent-test.mjs`. They show that the agent recovers, not how good the real AI's work is. For that, `scripts/real-answers.mjs --agent` runs 12 whole jobs with the real AI.

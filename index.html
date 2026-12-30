@@ -1653,6 +1653,8 @@ function authHeaders(p, json=true){
   if(PROVIDERS[p].relay && S.relay.token) h["X-Relay-Token"]=S.relay.token;
   return h;
 }
+/* a weak line often drops one file: two more tries before anyone hears of it */
+async function loadAgain(src){ for(let k=0;;k++) try{ return await loadScript(src); }catch(e){ if(k>=2) throw e; await new Promise(z=>setTimeout(z,600*(k+1))); } }
 function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=()=>rej(new Error("Couldn't load a helper (are you offline?)")); document.head.appendChild(s); }); }
 function loadCss(href){ const l=document.createElement("link"); l.rel="stylesheet"; l.href=href; document.head.appendChild(l); }
 
@@ -1683,9 +1685,9 @@ function kcWorkOpen(){ kcWorkLoad().then(W=>W.page()).catch(e=>toast(e.message))
 /* KC agent (kc-agent.js): gets a goal, plans, does the work, checks it, fixes it. Loaded the first time someone uses it. */
 let agentReady=null;
 let modelsReady=null; function kcModelsLoad(){ return modelsReady||(modelsReady=loadScript("kc-models.js?v=2").then(()=>window.kcModels).catch(e=>{ modelsReady=null; throw e; })); }
-function kcAgentLoad(){ return agentReady||(agentReady=loadScript("kc-agent-core.js?v=2").then(()=>loadScript("kc-agent.js?v=7")).then(()=>window.kcAgent).catch(e=>{ agentReady=null; throw e; })); }
+function kcAgentLoad(){ return agentReady||(agentReady=loadAgain("kc-agent-core.js?v=3").then(()=>loadAgain("kc-agent.js?v=8")).then(()=>window.kcAgent).catch(e=>{ agentReady=null; throw e; })); }
 function kcAgentOpen(){ kcAgentLoad().then(A=>A.open()).catch(e=>toast(e.message)); }
-function kcAgentStart(goal,o){ return kcAgentLoad().then(A=>A.start(goal,o)).catch(e=>toast(e.message)); }
+function kcAgentStart(goal,o){ return kcAgentLoad().then(A=>A.start(goal,o)).catch(e=>{ const b=$("#input"); if(b&&!b.value&&goal){ b.value=goal; autosize(); } toast(e.message); }); }
 /* A list with boxes in an answer (a plan, a shopping list) can be ticked, and stays ticked: the x is written into the answer's own words.
    kcBoxes gives the place of every box in a text; the start screen counts them for "Your list for today". */
 function kcBoxes(text){ const out=[]; let code=false, at=0; for(const line of String(text||"").split("\n")){ if(/^\s*(```|~~~)/.test(line)) code=!code; else if(!code){ const m=/^([ \t>]*(?:[-*+]|\d+[.)])[ \t]+\[)[ xX]\][ \t]/.exec(line); if(m) out.push(at+m[1].length); } at+=line.length+1; } return out; }

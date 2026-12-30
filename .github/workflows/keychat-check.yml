@@ -25,7 +25,7 @@ jobs:
       - name: Router and file-builder tests
         run: node .github/kc-tools-test.cjs
       - name: KC agent (plan, work, check, repair, lessons)
-        run: node .github/agent-test.cjs
+        run: node .github/agent-test.cjs && node .github/agent-break-test.cjs
       - name: Everyday questions get no wrong instruction and no wrong links
         run: node .github/skills-pick-test.cjs
       - name: KC's own web search (when, in which language, which sources)

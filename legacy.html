@@ -6483,6 +6483,14 @@ function authHeaders(p, json = true) {
   if (PROVIDERS[p].relay && S.relay.token) h["X-Relay-Token"] = S.relay.token;
   return h;
 }
+async function loadAgain(src) {
+  for (let k = 0; ; k++) try {
+    return await loadScript(src);
+  } catch (e) {
+    if (k >= 2) throw e;
+    await new Promise((z) => setTimeout(z, 600 * (k + 1)));
+  }
+}
 function loadScript(src) {
   return new Promise((res, rej) => {
     const s = document.createElement("script");
@@ -6612,7 +6620,7 @@ function kcModelsLoad() {
   }));
 }
 function kcAgentLoad() {
-  return agentReady || (agentReady = loadScript("legacy/kc-agent-core.js?v=2").then(() => loadScript("legacy/kc-agent.js?v=7")).then(() => window.kcAgent).catch((e) => {
+  return agentReady || (agentReady = loadAgain("legacy/kc-agent-core.js?v=3").then(() => loadAgain("legacy/kc-agent.js?v=8")).then(() => window.kcAgent).catch((e) => {
     agentReady = null;
     throw e;
   }));
@@ -6621,7 +6629,14 @@ function kcAgentOpen() {
   kcAgentLoad().then((A) => A.open()).catch((e) => toast(e.message));
 }
 function kcAgentStart(goal, o) {
-  return kcAgentLoad().then((A) => A.start(goal, o)).catch((e) => toast(e.message));
+  return kcAgentLoad().then((A) => A.start(goal, o)).catch((e) => {
+    const b = $("#input");
+    if (b && !b.value && goal) {
+      b.value = goal;
+      autosize();
+    }
+    toast(e.message);
+  });
 }
 function kcBoxes(text) {
   const out = [];

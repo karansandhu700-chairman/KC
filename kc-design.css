@@ -631,6 +631,7 @@ html:root body .kagslot .btn{min-height:44px}
 .kag-how > :is(ol,ul,h4){margin-inline:14px}.kag-how > :last-child{margin-bottom:12px}
 .kag-how h4{margin:10px 14px 0;font-size:12px;font-weight:600;color:var(--kd-soft)}
 .kag-how ul.plain li{padding:4px 0;font-size:14px;line-height:1.45;color:var(--kd-soft)}
+.kagslot[data-part="end"]:not(:empty){margin-top:14px}.kag-end.bad{margin-bottom:14px}.kag-miss{margin:14px 0;padding:14px;border:1px solid var(--kd-line);border-radius:12px;background:var(--kd-plate)}.kag-miss .kag-open{margin:8px 0!important}.kag-miss .kag-in{margin:8px 0 0}
 .kag-open{margin:-4px 0 14px!important;border-inline-start:3px solid #f0b942;padding-inline-start:12px!important;font-size:14px;line-height:1.5}
 .kag-in{margin:8px 0 12px;border:1px solid var(--kd-line);border-radius:12px}
 .kag-in summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;font-size:14px;cursor:pointer;list-style:none}.kag-in summary::-webkit-details-marker{display:none}
