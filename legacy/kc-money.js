@@ -540,5 +540,5 @@
     const m = today().slice(0, 7), R = sums(inMonth(m));
     return R.length ? named(m) + ": " + R.slice(0, 2).map(([c, r]) => money(r.all, c)).join(" + ") : "";
   };
-  window.kcMoney = { line, open, spot, context, out, take, due, paid, has, _: { parse, cents, plain, fromAI, move, sums, data, kindOf, signOf, isCur, digits, latin, curs, cur, dayStr, isDay } };
+  window.kcMoney = { line, open, spot, context, out, take, due, paid, has, _: { parse, cents, plain, fromAI, move, sums, data, kindOf, signOf, isCur, money, digits, latin, curs, cur, dayStr, isDay } };
 })();

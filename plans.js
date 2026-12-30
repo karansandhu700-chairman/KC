@@ -119,6 +119,9 @@ function deepOut(){ if(pro()) return; D.deepOut=today(); save(); }
 /* receipt photos, counted by the month */
 const slipsUsed=()=>D.slips&&D.slips.m===today().slice(0,7)?D.slips.n:0;
 function slip(n){ D.slips={m:today().slice(0,7),n:Math.max(0,slipsUsed()+n)}; save(); }
+/* other things counted by the month: finished invoices */
+const monthUsed=k=>D.months&&D.months.m===today().slice(0,7)?D.months[k]||0:0;
+function monthUse(k){ const m=today().slice(0,7); if(!D.months||D.months.m!==m) D.months={m}; D.months[k]=(D.months[k]||0)+1; save(); }
 function showUpgradeWall(kind,cap){
   const canBuy=!N||STORE;
   const msg=canBuy?{chat:"You've used today's {1} free messages. Pro has 300 a day.",file:"You've made today's {1} free files. Pro has no daily limit.",image:"You've made today's {1} free images. Pro has no daily limit."}
@@ -253,6 +256,8 @@ const ROWS=[   /* what most people come for stands first; the rest opens with a 
  ["PDF tools: scan, sign, fill in, join",()=>FREE_LIMITS.pdf,"No KC limit"],
  ["My papers: kept, found, reminded",()=>FREE_LIMITS.papers,"No KC limit"],
  ["Ask KC about all papers",false,true],
+ ["My invoices, a month",()=>FREE_LIMITS.invoices,"No KC limit"],
+ ["Own logo, repeating invoices, payment reminders",false,true],
  ["Next up: dates, bills and reminders",()=>tr("{1} things, {2} card set",FREE_LIMITS.next,FREE_LIMITS.sets),"No KC limit"],
  ["My ways: jobs done how you like",()=>FREE_LIMITS.ways,"No KC limit"],
  ["My money: type your spending",true,true],
@@ -519,5 +524,5 @@ window.addEventListener("hashchange",function(){ if(location.hash==="#plans") op
 function drop(){ if(!D.lic) return; D.lic=""; D.licFor=""; D.licUntil=""; D.licYear=false; D.licExpired=false; D.sync=false; D.pro=inTrial(); save(); if(sheet.classList.contains("show")) render(); }
 
 if(N) setTimeout(storeOpen,1200); /* know early whether this app can sell Pro, so Settings and the daily limit say the right thing */
-window.kcPlan={ drop:drop, warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, room:room, wall:wall, deepLeft:deepLeft, deepOut:deepOut, canBuy:canBuy, cur:()=>D.cur, FREE_TEXT:FREE_TEXT, slipsUsed:slipsUsed, slip:slip, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, giveBack:giveBack, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:()=>!boss()&&inTrial(), trialDaysLeft:trialDaysLeft, trialExpired:()=>!boss()&&trialExpired() };
+window.kcPlan={ drop:drop, warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, room:room, wall:wall, deepLeft:deepLeft, deepOut:deepOut, canBuy:canBuy, cur:()=>D.cur, FREE_TEXT:FREE_TEXT, slipsUsed:slipsUsed, slip:slip, monthUsed:monthUsed, monthUse:monthUse, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, giveBack:giveBack, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:()=>!boss()&&inTrial(), trialDaysLeft:trialDaysLeft, trialExpired:()=>!boss()&&trialExpired() };
 })();

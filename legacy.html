@@ -7893,7 +7893,7 @@ async function send(override) {
     }
   }
   if (!compareMode && !imageOn && !old && window.kcBox) {
-    const k = kcBox.wants(text);
+    const k = kcBox.wants(text, att);
     if (k && (k !== "pdf" || !att.some((a) => isImg(a) && !pdfsIn([a]).length))) {
       const L = k !== "pdf" ? { text, files: pdfsIn(att), att } : pdfsIn(att).length ? pdfsIn(att) : cur ? pdfsIn(cur.msgs.flatMap((m) => m.att || [])).slice(-1) : [];
       pendingAtt = [];
@@ -8702,7 +8702,7 @@ async function kcPdfJs() {
   }
 }
 const kcPdfKit = () => window.PDFLib ? Promise.resolve() : loadScript("legacy/vendor/pdf-lib/pdf-lib.min.js"), kcPenKit = () => window.SignaturePad ? Promise.resolve() : loadScript("legacy/vendor/signature/signature_pad.min.js");
-const TOOL_JS = { pdf: () => window.kcPdf || loadScript("legacy/kc-pdf.js?v=1"), papers: () => window.kcPapers || loadScript("legacy/kc-papers.js?v=1") }, kcToolLoad = async (k) => {
+const TOOL_JS = { pdf: () => window.kcPdf || loadScript("legacy/kc-pdf.js?v=1"), papers: () => window.kcPapers || loadScript("legacy/kc-papers.js?v=1"), invoice: () => window.kcInvoice || loadScript("legacy/kc-invoice.js?v=1") }, kcToolLoad = async (k) => {
   await TOOL_JS[k]();
 };
 Object.assign(window, { kcPdfJs, kcPdfKit, kcPenKit, kcToolLoad });
@@ -10040,7 +10040,7 @@ $("#provList").onclick = (e) => {
 };
 $("#copyExport").onclick = async () => {
   var _a2;
-  const data = JSON.stringify({ chats: S.chats, chain: S.chain, system: S.system, mode: S.mode, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0 });
+  const data = JSON.stringify({ chats: S.chats, chain: S.chain, system: S.system, mode: S.mode, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, invoices: S.invoices });
   try {
     await navigator.clipboard.writeText(data);
     toast((((_a2 = S.papers) == null ? void 0 : _a2.list) || []).length ? "Backup copied, without keys and My papers." : "Backup copied (keys not included). Paste it into Notes to keep it.");
@@ -10063,6 +10063,8 @@ $("#importBtn").onclick = () => {
     if (Array.isArray(j.chain)) S.chain = j.chain.filter((x) => isObj(x) && PROVIDERS[x.p] && typeof x.m === "string" && /^[\w.:@/-]{1,160}$/.test(x.m) && !noRules(x)).map((x) => ({ p: x.p, m: x.m, on: x.on !== false }));
     if (typeof j.system === "string") S.system = j.system.slice(0, 2e4);
     if (window.kcNext) kcNext.take(j.next);
+    if (j.invoices) kcToolLoad("invoice").then(() => kcInvoice.take(j.invoices)).catch(() => {
+    });
     if (window.kcMoney) kcMoney.take(j.money);
     if (window.kcWays) kcWays.take(j.ways);
     save();
@@ -13940,7 +13942,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
     } catch (_) {
       papers = { list: S.papers.list };
     }
-    const payload = { format: "key-chat-transfer", version: 1, chats: S.chats, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, papers };
+    const payload = { format: "key-chat-transfer", version: 1, chats: S.chats, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, papers, invoices: S.invoices };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -13969,6 +13971,10 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       if (data.papers) {
         await kcToolLoad("papers");
         await kcPapers.take(data.papers);
+      }
+      if (data.invoices) {
+        await kcToolLoad("invoice");
+        kcInvoice.take(data.invoices);
       }
       S.chats.push(...incoming);
       S.chats.sort((a, b) => (b.updated || 0) - (a.updated || 0));

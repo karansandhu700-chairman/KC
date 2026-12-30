@@ -100,6 +100,15 @@
     const p = st().papers;
     return p && Array.isArray(p.list) ? p.list : [];
   }, papers = () => kept().filter((p) => p && p.id && p.w && !p.q && Number.isFinite(dayOf(p.e)) && Date.now() - dayOf(p.e) < 30 * DAY).map((p) => ({ id: p.id, k: "paper", w: str(p.w), due: dayOf(p.e), r: Number(p.r) || 30 }));
+  const bills = () => {
+    const p = st().invoices, now = Date.now(), L = [];
+    for (const x of p && Array.isArray(p.list) ? p.list : []) {
+      if (!x || !x.id || !x.to || !x.to.n) continue;
+      if (x.m && !x.paid && Number.isFinite(dayOf(x.e))) L.push({ id: x.id, k: "owed", w: str(x.to.n), due: dayOf(x.e), sum: window.kcMoney ? kcMoney._.money(x.s, x.c) : "", show: dayOf(x.e) - now < 3 * DAY });
+      if (x.r && Number.isFinite(dayOf(x.nx))) L.push({ id: x.id + ":r", k: "again", w: str(x.to.n), due: dayOf(x.nx), show: dayOf(x.nx) <= now });
+    }
+    return L;
+  };
   function list(all) {
     const now = Date.now(), L = items().filter((x) => all || (x.off || 0) <= now && (x.k !== "date" || x.due - now < 60 * DAY && now - x.due < 14 * DAY) && (x.k !== "job" || x.due <= now)).map((x) => ({ id: x.id, k: x.k, w: x.w, role: x.role, due: x.due }));
     for (const d of decks()) {
@@ -114,16 +123,20 @@
       const o = (st().nextOff || {})[p.id] || 0;
       if (all || p.due - now < p.r * DAY && o <= now) L.push(p);
     }
+    for (const b of bills()) {
+      const o = (st().nextOff || {})[b.id] || 0;
+      if (all || b.show && o <= now) L.push(b);
+    }
     return L.sort((a, b) => a.due - b.due);
   }
   const left = (due) => {
     const n = Math.round((start(due) - start(Date.now())) / DAY);
     return n > 0 ? T("{1} days left", n) : n ? T("The day has passed") : T("Today");
   };
-  const line = (x) => x.k === "bill" ? x.sum + " \xB7 " + (start(x.due) < start(Date.now()) ? T("Was due on {1}", new Date(x.due).toLocaleDateString(document.documentElement.lang || "en", { day: "numeric", month: "short" })) : left(x.due)) : x.k === "cards" ? x.n ? T("{1} cards to review", x.n) : left(x.due) : x.k === "paper" ? T("Ends on {1}", new Date(x.due).toLocaleDateString(document.documentElement.lang || "en", { day: "numeric", month: "short", year: "numeric" })) + " \xB7 " + left(x.due) : x.k === "job" ? T("Write my follow-up message") + (x.due > Date.now() ? " \xB7 " + left(x.due) : "") : left(x.due);
-  const PIC = { paper: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>', bill: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.500h18M7 15h3"/>', date: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', cards: '<rect x="3" y="7" width="14" height="14" rx="2.500"/><path d="M8 3h10.500A2.500 2.500 0 0 1 21 5.500V16"/>', job: '<rect x="3" y="7" width="18" height="13" rx="2.500"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' };
+  const line = (x) => x.k === "again" ? T("Time for the next invoice") + (x.due > Date.now() ? " \xB7 " + left(x.due) : "") : x.k === "bill" || x.k === "owed" ? x.sum + " \xB7 " + (start(x.due) < start(Date.now()) ? T("Was due on {1}", new Date(x.due).toLocaleDateString(document.documentElement.lang || "en", { day: "numeric", month: "short" })) : left(x.due)) : x.k === "cards" ? x.n ? T("{1} cards to review", x.n) : left(x.due) : x.k === "paper" ? T("Ends on {1}", new Date(x.due).toLocaleDateString(document.documentElement.lang || "en", { day: "numeric", month: "short", year: "numeric" })) + " \xB7 " + left(x.due) : x.k === "job" ? T("Write my follow-up message") + (x.due > Date.now() ? " \xB7 " + left(x.due) : "") : left(x.due);
+  const PIC = { owed: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>', again: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>', paper: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>', bill: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.500h18M7 15h3"/>', date: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', cards: '<rect x="3" y="7" width="14" height="14" rx="2.500"/><path d="M8 3h10.500A2.500 2.500 0 0 1 21 5.500V16"/>', job: '<rect x="3" y="7" width="18" height="13" rx="2.500"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' };
   const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  const row = (x) => `<div class="kn-row" data-kn="${E(x.id)}"><button type="button" class="kn-go" data-kn-do="go">${svg(PIC[x.k])}<span><b dir="auto" data-noi18n>${E(x.w)}</b><small>${E(line(x))}</small></span></button>${x.k === "cards" ? "" : `<button type="button" class="kn-b" data-kn-do="done" aria-label="${E(T(x.k === "bill" ? "Paid" : "Done"))}: ${E(x.w)}">${svg('<path d="m5 13 4 4L19 7"/>')}</button>`}<button type="button" class="kn-b" data-kn-do="more" aria-expanded="false" aria-label="${E(T("More"))}: ${E(x.w)}">${svg('<path d="M5 12h.01M12 12h.01M19 12h.01"/>')}</button><div class="kn-act" hidden><button type="button" data-kn-do="later">${E(T("Tomorrow"))}</button><button type="button" data-kn-do="off">${E(T("Remove"))}</button></div></div>`;
+  const row = (x) => `<div class="kn-row" data-kn="${E(x.id)}"><button type="button" class="kn-go" data-kn-do="go">${svg(PIC[x.k])}<span><b dir="auto" data-noi18n>${E(x.w)}</b><small>${E(line(x))}</small></span></button>${x.k === "cards" ? "" : `<button type="button" class="kn-b" data-kn-do="done" aria-label="${E(T(x.k === "bill" || x.k === "owed" ? "Paid" : "Done"))}: ${E(x.w)}">${svg('<path d="m5 13 4 4L19 7"/>')}</button>`}<button type="button" class="kn-b" data-kn-do="more" aria-expanded="false" aria-label="${E(T("More"))}: ${E(x.w)}">${svg('<path d="M5 12h.01M12 12h.01M19 12h.01"/>')}</button><div class="kn-act" hidden><button type="button" data-kn-do="later">${E(T("Tomorrow"))}</button><button type="button" data-kn-do="off">${E(T("Remove"))}</button></div></div>`;
   function html() {
     const L = list(), all = list(true).length, sum = L.length < 3 && window.kcMoney ? kcMoney.line() : "";
     if (!L.length && !sum) return "";
@@ -168,6 +181,7 @@
     const x = items().find((i) => i.id === key), d = decks().find((i) => i.id === key), sh = document.getElementById("kcNextSheet");
     if (sh) sh.classList.remove("show");
     if (d) return review(d);
+    if (!x && bills().some((b) => b.id === key)) return kcBox.go("invoice", /:r$/.test(key) ? { again: key.slice(0, -2) } : { id: key });
     if (!x && kept().some((p) => p.id === key)) return kcBox.go("papers", { id: key });
     if (!x) return window.kcMoney && kcMoney.due().some((b) => b.id === key) ? kcMoney.open({ bill: true }) : void 0;
     if (x.k === "date") {
@@ -212,7 +226,7 @@
       if (x) x.off = plus(1);
       else {
         const was = st().nextOff || {}, now = Date.now();
-        st().nextOff = { ...Object.fromEntries(Object.entries(was).filter(([, v]) => v > now)), [key]: plus(1) };
+        st().nextOff = { ...Object.fromEntries(Object.entries(was).filter(([, v2]) => v2 > now)), [key]: plus(1) };
       }
       keep();
       draw();
@@ -224,6 +238,24 @@
       draw();
       if (window.kcUndoToast && back) kcUndoToast(T("Paid, and added to My money"), () => {
         back();
+        draw();
+      });
+      return;
+    }
+    const v = bills().some((b2) => b2.id === key) && st().invoices.list.find((x) => x.id === key.replace(/:r$/, ""));
+    if (v) {
+      const was = { paid: v.paid, r: v.r, nx: v.nx }, on = { u: Date.now() };
+      if (/:r$/.test(key)) {
+        on.r = "";
+        on.nx = "";
+      } else if (what === "done") on.paid = (/* @__PURE__ */ new Date()).toLocaleDateString("sv-SE");
+      else return kcBox.go("invoice", { id: key });
+      Object.assign(v, on);
+      keep();
+      draw();
+      if (window.kcUndoToast) kcUndoToast(T(on.paid ? "Paid" : "Done"), () => {
+        Object.assign(v, was, { u: Date.now() });
+        keep();
         draw();
       });
       return;

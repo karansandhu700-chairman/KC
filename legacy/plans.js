@@ -224,6 +224,13 @@
     D.slips = { m: today().slice(0, 7), n: Math.max(0, slipsUsed() + n) };
     save();
   }
+  const monthUsed = (k) => D.months && D.months.m === today().slice(0, 7) ? D.months[k] || 0 : 0;
+  function monthUse(k) {
+    const m = today().slice(0, 7);
+    if (!D.months || D.months.m !== m) D.months = { m };
+    D.months[k] = (D.months[k] || 0) + 1;
+    save();
+  }
   function showUpgradeWall(kind, cap) {
     const canBuy2 = !N || STORE;
     const msg = canBuy2 ? { chat: "You've used today's {1} free messages. Pro has 300 a day.", file: "You've made today's {1} free files. Pro has no daily limit.", image: "You've made today's {1} free images. Pro has no daily limit." } : { chat: "You've used today's {1} free messages. They start again tomorrow.", file: "You've made today's {1} free files. They start again tomorrow.", image: "You've made today's {1} free images. They start again tomorrow." };
@@ -438,6 +445,8 @@
     ["PDF tools: scan, sign, fill in, join", () => FREE_LIMITS.pdf, "No KC limit"],
     ["My papers: kept, found, reminded", () => FREE_LIMITS.papers, "No KC limit"],
     ["Ask KC about all papers", false, true],
+    ["My invoices, a month", () => FREE_LIMITS.invoices, "No KC limit"],
+    ["Own logo, repeating invoices, payment reminders", false, true],
     ["Next up: dates, bills and reminders", () => tr("{1} things, {2} card set", FREE_LIMITS.next, FREE_LIMITS.sets), "No KC limit"],
     ["My ways: jobs done how you like", () => FREE_LIMITS.ways, "No KC limit"],
     ["My money: type your spending", true, true],
@@ -1144,5 +1153,5 @@
     if (sheet.classList.contains("show")) return;
     cardCheck();
     render();
-  }, pro, sync: () => D.pro && D.sync, has, need, use: bump, room, wall, deepLeft, deepOut, canBuy, cur: () => D.cur, FREE_TEXT, slipsUsed, slip, usedToday, open, testMode: () => false, verify, useOrWall, giveBack, limitLeft, FREE_LIMITS, inTrial: () => !boss() && inTrial(), trialDaysLeft, trialExpired: () => !boss() && trialExpired() };
+  }, pro, sync: () => D.pro && D.sync, has, need, use: bump, room, wall, deepLeft, deepOut, canBuy, cur: () => D.cur, FREE_TEXT, slipsUsed, slip, monthUsed, monthUse, usedToday, open, testMode: () => false, verify, useOrWall, giveBack, limitLeft, FREE_LIMITS, inTrial: () => !boss() && inTrial(), trialDaysLeft, trialExpired: () => !boss() && trialExpired() };
 })();

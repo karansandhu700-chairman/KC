@@ -9,6 +9,7 @@
   const TOOLS = {
     pdf: ["PDF tools", "Scan, sign, fill in or join", "pink", "file", x => kcToolLoad("pdf").then(() => kcPdf.open(x))],
     papers: ["My papers", "Find them, know when they end", "blue", "binder", x => kcToolLoad("papers").then(() => kcPapers.open(x))],
+    invoice: ["My invoices", "Make one, see who still owes you", "coral", "postcards", x => kcToolLoad("invoice").then(() => kcInvoice.open(x))],
     money: ["My money", "Add what you spent, see your month", "green", "register", () => kcMoney.open()],
     ways: ["My ways", "Jobs KC does the way you like", "sun", "clipboard", () => kcWays.open()]
   };
@@ -19,7 +20,12 @@
   /* "When does my passport expire?": a paper with that word in its name is opened, with its day on it. The question does not leave the device */
   const RUNOUT = /\b(?:when|until when|how long|wann|bis wann|cuándo|quand|quando|kapan|ne zaman)\b|कब|ਕਦੋਂ|کب|متى|কবে|когда|什么时候|何時|いつ/iu, OWN = /\b(?:my|mine?|meine?r?|mi|mon|ma|meu|minha|saya)\b|ım\b|im\b|मेर|ਮੇਰ|میر|ي\b|আমার|мо[йяёи]|我的|私の/iu;
   const paper = t => { const L = ((window.__keychat || {}).S || {}).papers; if (!L || !Array.isArray(L.list) || !RUNOUT.test(t) || !OWN.test(t)) return null; const w = t.toLowerCase(), F = L.list.filter(p => p && p.e && (String(p.w).toLowerCase().match(/[\p{L}\p{M}]{4,}/gu) || []).some(x => w.includes(x))); return F.length === 1 ? F[0] : null; };
-  function wants(text) { const t = String(text || "").trim(); if (!t || t.length > 140) return ""; if (PDF.test(t) && !NEW.test(t)) return "pdf"; if (PAPERS.test(t) && !NEW.test(t) || paper(t)) return "papers"; return ""; }
+  /* "Invoice Maria 3 hours at 40 euros": a new invoice. A question about one, a template or somebody else's invoice stays with the AI */
+  const INV = "invoice|rechnung|factura|facture|fatura|faktur|tagihan|сч[её]т(?:-фактур\\p{L}*)?|चालान|इनवॉइस|बिल|ਇਨਵੌਇਸ|ਬਿੱਲ|فاتورة|انوائس|ইনভয়েস|বিল|发票|發票|账单|帳單|請求書", MADE = "(?:make|create|write|prepare|new|erstelle?|schreibe?|neue|crea|haz(?:me)?|nueva|cr[ée]e[rz]?|fais|nouvelle|crie|faça|criar|nova|buat(?:kan)?|oluştur|kes|yaz|создай|сделай|выставь|बना|ਬਣਾ|أنشئ|بنا|বানা|তৈরি|作成|作って|创建|建立|开|開)";
+  const BILL = new RegExp("^(?:please |can you |bitte |por favor )?(?:an? |ein[e]? |una? |une |uma )?(?:" + INV + ")(?![\\p{L}\\p{M}])(?=.{0,120}\\d)|" + MADE + ".{0,24}(?<!\\p{L})(?:" + INV + ")(?![\\p{L}\\p{M}])|(?<!\\p{L})(?:" + INV + ").{0,12}" + MADE, "iu"), NOBILL = /[?？؟]|template|vorlage|plantilla|modèle|modelo|excel|xlsx|\bword\b|docx|\bhtml\b|\bcode\b|explain|check|review|received|overdue|erklär|prüf|erhalten|explica|vérifi|python|website|\bapp\b/iu, OWED = /\bmy invoices\b|\bwho (?:still )?owes me\b|meine rechnungen|wer schuldet mir|mis facturas|quién me debe|mes factures|qui me doit|minhas faturas|faturalarım|мои счета|मेरे (?:बिल|चालान)|ਮੇਰੇ ਬਿੱਲ|فواتيري|میرے بل|আমার বিল|我的发票|我的發票|自分の請求書/iu;
+  /* "Bill Tom 30 euros": only with a customer and an amount of money, because Bill is also a name */
+  const CHARGE = /^(?:please )?bill (?!is|was|for|of|has|no\b)\S+.{0,100}(?:[€£$₹]\s?\d|\d\s?(?:€|£|\$|₹|euros?|pounds?|dollars?|rupees?)(?![\p{L}]))/iu;
+  function wants(text, att) { const t = String(text || "").trim(); if (!t || t.length > 240) return ""; if (!(att || []).length && (OWED.test(t) || (BILL.test(t) || CHARGE.test(t)) && !NOBILL.test(t))) return "invoice"; if (t.length > 140) return ""; if (PDF.test(t) && !NEW.test(t)) return "pdf"; if (PAPERS.test(t) && !NEW.test(t) || paper(t)) return "papers"; return ""; }
   const go = (k, x) => Promise.resolve().then(() => TOOLS[k][4](x)).catch(() => { if (window.toast) toast(T("This tool needs the internet the first time.")); });
 
   let sheet = null;

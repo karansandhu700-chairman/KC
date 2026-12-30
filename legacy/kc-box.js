@@ -6,6 +6,7 @@
   const TOOLS = {
     pdf: ["PDF tools", "Scan, sign, fill in or join", "pink", "file", (x) => kcToolLoad("pdf").then(() => kcPdf.open(x))],
     papers: ["My papers", "Find them, know when they end", "blue", "binder", (x) => kcToolLoad("papers").then(() => kcPapers.open(x))],
+    invoice: ["My invoices", "Make one, see who still owes you", "coral", "postcards", (x) => kcToolLoad("invoice").then(() => kcInvoice.open(x))],
     money: ["My money", "Add what you spent, see your month", "green", "register", () => kcMoney.open()],
     ways: ["My ways", "Jobs KC does the way you like", "sun", "clipboard", () => kcWays.open()]
   };
@@ -19,9 +20,14 @@
     const w = t.toLowerCase(), F = L.list.filter((p) => p && p.e && (String(p.w).toLowerCase().match(/[\p{L}\p{M}]{4,}/gu) || []).some((x) => w.includes(x)));
     return F.length === 1 ? F[0] : null;
   };
-  function wants(text) {
+  const INV = "invoice|rechnung|factura|facture|fatura|faktur|tagihan|\u0441\u0447[\u0435\u0451]\u0442(?:-\u0444\u0430\u043A\u0442\u0443\u0440\\p{L}*)?|\u091A\u093E\u0932\u093E\u0928|\u0907\u0928\u0935\u0949\u0907\u0938|\u092C\u093F\u0932|\u0A07\u0A28\u0A35\u0A4C\u0A07\u0A38|\u0A2C\u0A3F\u0A71\u0A32|\u0641\u0627\u062A\u0648\u0631\u0629|\u0627\u0646\u0648\u0627\u0626\u0633|\u0987\u09A8\u09AD\u09AF\u09BC\u09C7\u09B8|\u09AC\u09BF\u09B2|\u53D1\u7968|\u767C\u7968|\u8D26\u5355|\u5E33\u55AE|\u8ACB\u6C42\u66F8", MADE = "(?:make|create|write|prepare|new|erstelle?|schreibe?|neue|crea|haz(?:me)?|nueva|cr[\xE9e]e[rz]?|fais|nouvelle|crie|fa\xE7a|criar|nova|buat(?:kan)?|olu\u015Ftur|kes|yaz|\u0441\u043E\u0437\u0434\u0430\u0439|\u0441\u0434\u0435\u043B\u0430\u0439|\u0432\u044B\u0441\u0442\u0430\u0432\u044C|\u092C\u0928\u093E|\u0A2C\u0A23\u0A3E|\u0623\u0646\u0634\u0626|\u0628\u0646\u0627|\u09AC\u09BE\u09A8\u09BE|\u09A4\u09C8\u09B0\u09BF|\u4F5C\u6210|\u4F5C\u3063\u3066|\u521B\u5EFA|\u5EFA\u7ACB|\u5F00|\u958B)";
+  const BILL = new RegExp("^(?:please |can you |bitte |por favor )?(?:an? |ein[e]? |una? |une |uma )?(?:" + INV + ")(?![\\p{L}\\p{M}])(?=.{0,120}\\d)|" + MADE + ".{0,24}(?<!\\p{L})(?:" + INV + ")(?![\\p{L}\\p{M}])|(?<!\\p{L})(?:" + INV + ").{0,12}" + MADE, "iu"), NOBILL = /[?？؟]|template|vorlage|plantilla|modèle|modelo|excel|xlsx|\bword\b|docx|\bhtml\b|\bcode\b|explain|check|review|received|overdue|erklär|prüf|erhalten|explica|vérifi|python|website|\bapp\b/iu, OWED = /\bmy invoices\b|\bwho (?:still )?owes me\b|meine rechnungen|wer schuldet mir|mis facturas|quién me debe|mes factures|qui me doit|minhas faturas|faturalarım|мои счета|मेरे (?:बिल|चालान)|ਮੇਰੇ ਬਿੱਲ|فواتيري|میرے بل|আমার বিল|我的发票|我的發票|自分の請求書/iu;
+  const CHARGE = /^(?:please )?bill (?!is|was|for|of|has|no\b)\S+.{0,100}(?:[€£$₹]\s?\d|\d\s?(?:€|£|\$|₹|euros?|pounds?|dollars?|rupees?)(?![\p{L}]))/iu;
+  function wants(text, att) {
     const t = String(text || "").trim();
-    if (!t || t.length > 140) return "";
+    if (!t || t.length > 240) return "";
+    if (!(att || []).length && (OWED.test(t) || (BILL.test(t) || CHARGE.test(t)) && !NOBILL.test(t))) return "invoice";
+    if (t.length > 140) return "";
     if (PDF.test(t) && !NEW.test(t)) return "pdf";
     if (PAPERS.test(t) && !NEW.test(t) || paper(t)) return "papers";
     return "";

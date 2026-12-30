@@ -2366,7 +2366,7 @@ async function send(override){
     if(lg){ start(); ai.content=lg.say; if(lg.logo) ai.logo=lg.logo; if(lg.wait) ai.logoWait=lg.wait; c.updated=Date.now(); save(); renderAll(); return; }
     if(c){ c.msgs=c.msgs.filter(m=>m!==u&&m!==ai); } }
   /* "sign this PDF": the tool itself opens, with the file from this message or the last one of this visit */
-  if(!compareMode&&!imageOn&&!old&&window.kcBox){ const k=kcBox.wants(text); if(k&&(k!=="pdf"||!att.some(a=>isImg(a)&&!pdfsIn([a]).length))){ const L=k!=="pdf"?{text,files:pdfsIn(att),att}:(pdfsIn(att).length?pdfsIn(att):cur?pdfsIn(cur.msgs.flatMap(m=>m.att||[])).slice(-1):[]); pendingAtt=[]; renderPending(); $("#input").value=""; autosize(); updateSend(); return kcBox.go(k,L); } }
+  if(!compareMode&&!imageOn&&!old&&window.kcBox){ const k=kcBox.wants(text,att); if(k&&(k!=="pdf"||!att.some(a=>isImg(a)&&!pdfsIn([a]).length))){ const L=k!=="pdf"?{text,files:pdfsIn(att),att}:(pdfsIn(att).length?pdfsIn(att):cur?pdfsIn(cur.msgs.flatMap(m=>m.att||[])).slice(-1):[]); pendingAtt=[]; renderPending(); $("#input").value=""; autosize(); updateSend(); return kcBox.go(k,L); } }
   /* words after a made file: "change the price to 50" changes the file, "make it a Word file" turns it into one */
   const past=cur?cur.msgs.slice(0,old?editIdx:cur.msgs.length):[], lastA=past[past.length-1], fm=changing&&past.includes(changing)?changing:!compareMode&&!imageOn&&!searchOn&&!att.length&&lastA&&lastA.file&&lastA.file.text?lastA:null;
   const ff=fm&&text&&window.KCTools&&KCTools.fileFollow?KCTools.fileFollow(text,fm.file.kind)||(fm===changing?{change:true}:null):null;
@@ -2779,7 +2779,7 @@ const pageText=items=>{ try{ if(window.kcRead) return kcRead.page(items); }catch
 async function kcPdfJs(){ if(!window.pdfjsLib){ await loadScript("vendor/pdf.min.js"); pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.js"; } }
 /* the everyday tools (kc-box.js) and the libraries they use: loaded when one is opened */
 const kcPdfKit=()=>window.PDFLib?Promise.resolve():loadScript("vendor/pdf-lib/pdf-lib.min.js"), kcPenKit=()=>window.SignaturePad?Promise.resolve():loadScript("vendor/signature/signature_pad.min.js");
-const TOOL_JS={pdf:()=>window.kcPdf||loadScript("kc-pdf.js?v=1"),papers:()=>window.kcPapers||loadScript("kc-papers.js?v=1")}, kcToolLoad=async k=>{ await TOOL_JS[k](); };
+const TOOL_JS={pdf:()=>window.kcPdf||loadScript("kc-pdf.js?v=1"),papers:()=>window.kcPapers||loadScript("kc-papers.js?v=1"),invoice:()=>window.kcInvoice||loadScript("kc-invoice.js?v=1")}, kcToolLoad=async k=>{ await TOOL_JS[k](); };
 Object.assign(window,{kcPdfJs,kcPdfKit,kcPenKit,kcToolLoad});
 let pdfHeld=[];   /* the PDFs of this visit as files, for the PDF tools: a chat keeps only their words */
 async function pdfText(file){ await reader();
@@ -3267,11 +3267,11 @@ $("#chain").onclick=e=>{ const t=e.target.closest("[data-tog],[data-up],[data-dn
 $("#provList").onclick=e=>{ const card=e.target.closest(".prov"); if(!card) return; const p=card.dataset.p;
   if(e.target.closest("[data-test]")){ e.preventDefault(); testProvider(p,card); }
   if(e.target.closest("[data-remove]")){ e.preventDefault(); delete S.keys[p]; if(PROVIDERS[p]?.tier==="mine"){ S.mine=(S.mine||[]).filter(m=>m.id!==p); S.chain=S.chain.filter(x=>x.p!==p); delete PROVIDERS[p]; save(); renderSettings(); return; } if(PROVIDERS[p].tier!=="nokey") S.chain=S.chain.filter(x=>x.p!==p); save(); renderSettings(); } };
-$("#copyExport").onclick=async()=>{ const data=JSON.stringify({chats:S.chats,chain:S.chain,system:S.system,mode:S.mode,next:window.kcNext?kcNext.out():undefined,money:window.kcMoney?kcMoney.out():undefined,ways:window.kcWays?kcWays.out():undefined});
+$("#copyExport").onclick=async()=>{ const data=JSON.stringify({chats:S.chats,chain:S.chain,system:S.system,mode:S.mode,next:window.kcNext?kcNext.out():undefined,money:window.kcMoney?kcMoney.out():undefined,ways:window.kcWays?kcWays.out():undefined,invoices:S.invoices});
   try{ await navigator.clipboard.writeText(data); toast((S.papers?.list||[]).length?"Backup copied, without keys and My papers.":"Backup copied (keys not included). Paste it into Notes to keep it."); }catch{ toast("Couldn't copy"); } };
 $("#importBtn").onclick=()=>{ const box=$("#importBox"); if(box.classList.contains("hidden")){ box.classList.remove("hidden"); box.focus(); return; }
   try{ const j=JSON.parse(box.value); if(!Array.isArray(j.chats)) throw 0; const have=new Set(S.chats.map(c=>c.id));
-    S.chats=[...S.chats,...cleanChats(j.chats).filter(c=>!have.has(c.id)&&have.add(c.id))]; if(Array.isArray(j.chain)) S.chain=j.chain.filter(x=>isObj(x)&&PROVIDERS[x.p]&&typeof x.m==="string"&&/^[\w.:@/-]{1,160}$/.test(x.m)&&!noRules(x)).map(x=>({p:x.p,m:x.m,on:x.on!==false})); if(typeof j.system==="string") S.system=j.system.slice(0,2e4); if(window.kcNext) kcNext.take(j.next); if(window.kcMoney) kcMoney.take(j.money); if(window.kcWays) kcWays.take(j.ways); save(); box.value=""; box.classList.add("hidden"); renderAll(); renderSettings(); toast("Chats restored"); }
+    S.chats=[...S.chats,...cleanChats(j.chats).filter(c=>!have.has(c.id)&&have.add(c.id))]; if(Array.isArray(j.chain)) S.chain=j.chain.filter(x=>isObj(x)&&PROVIDERS[x.p]&&typeof x.m==="string"&&/^[\w.:@/-]{1,160}$/.test(x.m)&&!noRules(x)).map(x=>({p:x.p,m:x.m,on:x.on!==false})); if(typeof j.system==="string") S.system=j.system.slice(0,2e4); if(window.kcNext) kcNext.take(j.next); if(j.invoices) kcToolLoad("invoice").then(()=>kcInvoice.take(j.invoices)).catch(()=>{}); if(window.kcMoney) kcMoney.take(j.money); if(window.kcWays) kcWays.take(j.ways); save(); box.value=""; box.classList.add("hidden"); renderAll(); renderSettings(); toast("Chats restored"); }
   catch{ toast("That doesn't look like a KC backup"); } };
 let wipeArmed=0; $("#wipe").onclick=()=>{ if(Date.now()-wipeArmed>4000){ wipeArmed=Date.now(); $("#wipe").textContent="Tap again to delete everything"; setTimeout(()=>$("#wipe").textContent="Delete everything",4000); return; }
   if((S.papers?.list||[]).length) kcToolLoad("papers").then(()=>kcPapers.wipe()).catch(()=>{ try{ indexedDB.deleteDatabase("kc-papers"); }catch(_){} });
@@ -4547,7 +4547,7 @@ var homeGoal=false;
  const file=document.getElementById("transferFile");
  document.getElementById("transferExport").addEventListener("click",async()=>{
    let papers; if((S.papers?.list||[]).length) try{ await kcToolLoad("papers"); papers=await kcPapers.pack(); if(papers.left.length) toast("Too big for this file: {1}. Save those papers one by one.",papers.left.slice(0,4).join(", ")); delete papers.left; }catch(_){ papers={list:S.papers.list}; }
-   const payload={format:"key-chat-transfer",version:1,chats:S.chats,next:window.kcNext?kcNext.out():undefined,money:window.kcMoney?kcMoney.out():undefined,ways:window.kcWays?kcWays.out():undefined,papers};
+   const payload={format:"key-chat-transfer",version:1,chats:S.chats,next:window.kcNext?kcNext.out():undefined,money:window.kcMoney?kcMoney.out():undefined,ways:window.kcWays?kcWays.out():undefined,papers,invoices:S.invoices};
    const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:"application/json"}));
    const a=document.createElement("a");a.href=url;a.download="kc-chats.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
  });
@@ -4557,7 +4557,7 @@ var homeGoal=false;
    try{
      if(!window.kcImport) await loadScript("kc-import.js?v=4"); toast("Reading your chats…"); const data=await kcImport.file(f);
      const known=new Set(S.chats.map(c=>c.id));const incoming=cleanChats(data.chats).filter(c=>{if(known.has(c.id))return false;known.add(c.id);return true;});
-     if(window.kcNext)kcNext.take(data.next);if(window.kcMoney)kcMoney.take(data.money);if(window.kcWays)kcWays.take(data.ways);if(data.papers){ await kcToolLoad("papers"); await kcPapers.take(data.papers); }S.chats.push(...incoming);S.chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderAll();toast("Added {1} chats. The ones you had are still here.",incoming.length);
+     if(window.kcNext)kcNext.take(data.next);if(window.kcMoney)kcMoney.take(data.money);if(window.kcWays)kcWays.take(data.ways);if(data.papers){ await kcToolLoad("papers"); await kcPapers.take(data.papers); }if(data.invoices){ await kcToolLoad("invoice"); kcInvoice.take(data.invoices); }S.chats.push(...incoming);S.chats.sort((a,b)=>(b.updated||0)-(a.updated||0));save();renderAll();toast("Added {1} chats. The ones you had are still here.",incoming.length);
    }catch(e){toast("Couldn't move the chats: {1}",T3(e.message));}
  });
 })();

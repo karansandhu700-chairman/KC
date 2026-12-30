@@ -42,6 +42,18 @@ What makes the big AI apps useful is mostly what stands around the model: tools,
 - Words and dates: `S.papers`. Files: IndexedDB `kc-papers`, 15 MB a paper. Not in sync. The transfer file carries both, up to 60 MB; larger papers are named. "Delete everything" takes the files too.
 - Free: 10 papers. What is kept stays when Pro ends.
 
+## My invoices
+
+`kc-invoice.js`: "Invoice Maria 3 hours at 40 euros plus 19% VAT" fills an invoice on the device. The person checks it, sees the finished PDF, then saves or shares it.
+
+- All sums are whole cents on the device, never the AI. Tax is worked out once for each rate. Prices may already include tax. Currencies are never added together.
+- Numbers follow on (2026-007 after 2026-006, 2027-001 in a new year). The same number twice is refused. A finished invoice can't turn into another customer's.
+- The invoice can be in any of KC's 16 languages. Scripts the built-in PDF fonts lack are placed as sharp pictures, so those words can't be selected in the PDF.
+- Next up shows who is due within 3 days or late. The tick means paid.
+- KC sends nothing. It says that sent invoices often may not simply be changed, and that this is not the electronic invoice some countries require. It gives no tax advice.
+- Free: 3 finished invoices a month (`FREE_LIMITS.invoices`); drafts don't count. Pro: no KC limit, own logo, repeating invoices, reminder text, Excel.
+- Kept in `S.invoices`; backup, transfer and sync carry it. The owner's Earn desk (`earn.js`) is separate.
+
 ## My money
 
 `kc-money.js`: type "12.50 lunch, 40 petrol" or photograph a receipt, look at it, save. KC adds up the month by type and answers "How much did I spend on food?" from those sums.
