@@ -20,6 +20,18 @@ What makes the big AI apps useful is mostly what stands around the model: tools,
 
 `scripts/real-answers.mjs` puts 40 everyday questions (English, Hindi, Punjabi, Arabic, German, Spanish; a receipt photo and a long file too) to the real app with the real server code and the real AI, and keeps every answer with a phone picture. A person judges them as a customer: answered at the start, right, about this person, a next step, easy to read, better than a web search. Goal: 36 of 40, and no wrong fact about money, health, law or scams. **Not run against the live AI yet.** Pictures with a stand-in answer show the layout only, never how good KC is.
 
+## Hard questions
+
+The free models are small. What they get wrong most is counting, long sums, facts about people and places, and giving up half way. So KC does that part itself:
+
+1. **A small program first.** Puzzles, counting and questions with sums: the AI writes a short program, KC runs it on the device, and the answer is written from the result. Ready parts (`range`, `perms`, `combos`, `product`, `cheapest`) keep the program short. Lines the AI wrote as finished text ("1. Send A across, 2 min") are dropped: only computed values count.
+2. **Numbers are checked.** A number in a worked-out answer that comes neither from the question nor from the program is put right once, or its step is left out (`stray`).
+3. **No thinking aloud.** An answer with "wait, let me re-calculate" or the same steps twice is written once more, clean (`messy`).
+4. **Facts are looked up.** A question about a person, a place or an event gets the Wikipedia article and its link. Not in private chats and not with "Only KC's own AI".
+5. **Pasted code** comes back as the whole corrected code, with the cause and what it prints now.
+
+`scripts/hard-questions.mjs` holds 17 questions with their right answers. Run on 31 December 2026 with the same open chat model on a normal computer: 16 of 17 results were right, one named a wrong fact. Five answers were still weak and led to the points above. This is no measurement of the live app, and the Wikipedia look-up has not been seen working with the real site yet.
+
 ## When a card comes back
 
 A kept set asks for the answer first, then shows four buttons, Again, Hard, Good and Easy, each with the day the card would come back. `kc-next.js` works this out for every card with FSRS-6 (`vendor/fsrs`, ts-fsrs, MIT), aiming at a 90% chance that the person still knows it, at most a year away. The standard numbers of the model are used; KC does not fit them to one person.
