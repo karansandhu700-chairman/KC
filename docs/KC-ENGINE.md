@@ -215,4 +215,4 @@ Tests with a made-up AI that is broken on purpose: `.github/agent-break-test.cjs
 
 The compiler is about 1 MB on the way and is loaded only when it is used. No packages and no internet inside: a program that needs them is checked, not run, and KC says so.
 
-The Code model often calls `run` or `read` in its own function language, or writes `_test.ts` as a file. KC's server turns such calls into KC's tags, and the app runs the test and keeps it out of the project. When the person asks for no `any`, KC looks for it itself, because the compiler allows it.
+The Code model often calls `run` or `read` in its own function language, or writes `_test.ts` as a file. KC's server turns such calls into KC's tags, and the app runs the test and keeps it out of the project. When the person asks for no `any`, KC looks for it itself, because the compiler allows it. In a test the AI says what must come out with `check(name, result, expected)`, and KC compares, because the AI once called a wrong result right.

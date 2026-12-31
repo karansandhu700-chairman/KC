@@ -11242,7 +11242,7 @@ async function runPython(a, entry, answers, signal) {
 }
 let tsReady = null;
 function tsKit() {
-  return tsReady || (tsReady = loadScript("legacy/kc-types.js?v=3").then(() => window.kcTypes).catch(() => {
+  return tsReady || (tsReady = loadScript("legacy/kc-types.js?v=4").then(() => window.kcTypes).catch(() => {
     tsReady = null;
     return null;
   }));
