@@ -861,5 +861,8 @@
  "Gas, a burning smell or open wires: don't wait for an app. Go outside and call for help.": "If you notice gas, a burning smell or bare electric wires, do not lose time with an app. Go outside and call for help.",
  "Not for you: {1}": "You should not eat this: {1}",
  "Call the gas emergency number or the emergency services from outside.": "Go outside the house. From there, call the gas emergency number or the emergency services.",
- "Free keeps {1} home jobs. Pro has no KC limit.": "The Free plan keeps {1} household tasks. The Pro plan has no limit from KC."
+ "Free keeps {1} home jobs. Pro has no KC limit.": "The Free plan keeps {1} household tasks. The Pro plan has no limit from KC.",
+ "tsp": null,
+ "This could be asbestos. Leave it alone.": "This material could be asbestos, which is dangerous. Do not touch it.",
+ "The program printed without end, so KC stopped it.": "The program wrote more and more text and never ended, so KC stopped it."
 }
