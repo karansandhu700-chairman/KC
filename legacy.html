@@ -11823,8 +11823,11 @@ function mendJs(code) {
   }
   return best && best.n <= 1 ? best.out : "";
 }
+function ownMarks(t) {
+  return String(t).replace(/<\|constrain\|>\s*(?=\/?(?:write|edit|append|delete|read|run)\b)/g, "<").replace(/(?:<\|start\|>\w*)?<\|channel\|>\s*(?:analysis|commentary|final)?[^\S\n]*/g, "").replace(/<\|(?:start|message|end|return|call|constrain)\|>/g, "").replace(/^([ \t]*)(?=(?:write|edit|append) path="[^"\n]+">)/gm, "$1<");
+}
 function mendTags(text) {
-  return String(text).replace(/(<(write|append) path="([^"]*)">)([\s\S]*?)(<\/\2>|(?=\n<(?:write|append) path=")|$)/g, (all, open, tag, path, body, end) => {
+  return ownMarks(text).replace(/(<(write|append) path="([^"]*)">)([\s\S]*?)(<\/\2>|(?=\n<(?:write|append) path=")|$)/g, (all, open, tag, path, body, end) => {
     const shut = "</" + tag + ">", js = /\.m?js$/i.test(path), css = /\.css$/i.test(path);
     if (js || css) {
       const x = body.search(js ? /^[ \t]*<\/script>[ \t]*$/m : /^[ \t]*<\/style>[ \t]*$/m);

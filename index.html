@@ -3877,7 +3877,9 @@ function mendJs(code){ code=String(code); if(code.length>90000||jsOk(code)) retu
   let best=null; for(const [,i,c,line] of cand){ if(performance.now()-t0>900) break; const N=L.slice(); if(c){ let p=i-1; while(p>0&&!full(N[p])) p--; N.splice(p+1,0," ".repeat(Math.max(0,ind(N[p])-2))+c); } else if(line!=null) N[i]=line; else N.splice(i,1); const out=N.join("\n"); if(!jsOk(out)) continue; const n=odd(out); if(!best||n<best.n) best={n,out}; if(!n) break; }
   return best&&best.n<=1?best.out:""; }
 /* Models sometimes close a file with the end tag of a script or style, or not at all, although the file itself is whole. Put the missing </write> where the file ends. */
-function mendTags(text){ return String(text).replace(/(<(write|append) path="([^"]*)">)([\s\S]*?)(<\/\2>|(?=\n<(?:write|append) path=")|$)/g,(all,open,tag,path,body,end)=>{
+/* The model's own marks sometimes land where a file should start: <|constrain|>write path="index.html"> means <write path="index.html"> */
+function ownMarks(t){ return String(t).replace(/<\|constrain\|>\s*(?=\/?(?:write|edit|append|delete|read|run)\b)/g,"<").replace(/(?:<\|start\|>\w*)?<\|channel\|>\s*(?:analysis|commentary|final)?[^\S\n]*/g,"").replace(/<\|(?:start|message|end|return|call|constrain)\|>/g,"").replace(/^([ \t]*)(?=(?:write|edit|append) path="[^"\n]+">)/gm,"$1<"); }
+function mendTags(text){ return ownMarks(text).replace(/(<(write|append) path="([^"]*)">)([\s\S]*?)(<\/\2>|(?=\n<(?:write|append) path=")|$)/g,(all,open,tag,path,body,end)=>{
   const shut="</"+tag+">", js=/\.m?js$/i.test(path), css=/\.css$/i.test(path);
   if(js||css){ const x=body.search(js?/^[ \t]*<\/script>[ \t]*$/m:/^[ \t]*<\/style>[ \t]*$/m); if(x>0&&(css||jsOk(clean(body.slice(0,x),path)))) return open+body.slice(0,x)+shut+body.slice(x).replace(/^[ \t]*<\/(?:script|style)>/,""); }
   if(end||tag!=="write") return all;
