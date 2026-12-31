@@ -35,6 +35,8 @@ const sse=(t,fin)=>`data: ${JSON.stringify({choices:[{delta:{content:t}}]})}\n\n
  /* seen with KC's real AI: "10 to 7" came back as "10:00 - 19:00", and the hours were thrown away as made up */
  { const C=(hours,said)=>global.window.kcSiteStarter.clean({brand:'Fade House',hours},said).hours, S='Fade House barber. Open Tuesday to Sunday 10 to 7.';
    ok(C('Tuesday to Sunday 10:00 - 19:00',S)&&C('Tue-Sun, 10am-7pm',S)&&C('Mo-Fr 9:30-18:00','geöffnet Montag bis Freitag 9.30 bis 18 Uhr'),'opening hours written in another way stay on the page');
+   const E = global.window.kcSiteStarter.clean({brand:'La Espiga',hours:'lunes a sábado de 7:30 a 14:00',reasons:['Abrimos de lunes a sábado','Horario de 7:30 a 14:00','Barra de pan a 1,20 €']},'Panadería La Espiga. Barra de pan 1,20 €. Abrimos de lunes a sábado de 7:30 a 14:00.');
+   ok(E.hours==='Lunes a sábado de 7:30 a 14:00'&&E.reasons.length===2&&!/7:30/.test(E.reasons.join()),'a reason that only repeats the hours is left out');
    ok(!C('Tuesday to Sunday 9:00 - 19:00',S)&&!C('10:30 - 19:00',S)&&!C('Open 24 hours','a barber shop'),'and hours nobody said do not'); }
  const b=await chromium.launch();
  /* one phone (or computer) with KC open in Code */
