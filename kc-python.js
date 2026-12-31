@@ -17,6 +17,7 @@ import sys, os, io, builtins, runpy, traceback, random, json, shutil
 HOME = "/home/pyodide/project"
 class _Ask(BaseException): pass
 class _Full(BaseException): pass
+class _Lines(BaseException): pass
 class _Out(io.TextIOBase):
     def __init__(self, room): self.room = room; self.parts = []; self.n = 0
     def writable(self): return True
@@ -32,7 +33,7 @@ def _kc_run(job):
         d = os.path.dirname(p)
         if d: os.makedirs(d, exist_ok=True)
         with open(p, "w", encoding="utf-8", newline="") as f: f.write(t)
-    old = set(sys.modules); out = _Out([job["room"]]); err = ""; kind = ""; ask = ""; line = 0; answers = list(job["answers"])
+    old = set(sys.modules); out = _Out([job["room"]]); err = ""; kind = ""; ask = ""; line = 0; answers = list(job["answers"]); none = not answers
     def ask_for(prompt=""):
         nonlocal ask
         out.write(str(prompt))
@@ -43,12 +44,17 @@ def _kc_run(job):
         def readable(self): return True
         def readline(self, n=-1): return ask_for() + "\n"
         def read(self, n=-1):
+            if none: raise _Lines()
             t = "\n".join(answers); answers.clear(); return t
-        def __iter__(self): return iter([a + "\n" for a in answers])
+        def readlines(self, n=-1): return [a + "\n" for a in self.read().split("\n")]
+        def __iter__(self):
+            if none: raise _Lines()
+            t = [a + "\n" for a in answers]; answers.clear(); return iter(t)
     keep = (sys.stdout, sys.stderr, sys.stdin, builtins.input, list(sys.path), list(sys.argv))
     sys.stdout = sys.stderr = out; sys.stdin = In(); builtins.input = ask_for; sys.path.insert(0, HOME); sys.argv = [job["entry"]] + job["args"]; random.seed(job["seed"])
     try: runpy.run_path(job["entry"], run_name="__main__")
     except _Ask: kind = "ask"
+    except _Lines: kind = "lines"   # it reads whole lines of data, and there are none
     except _Full: kind = "full"
     except SystemExit as e:
         if e.code not in (None, 0): out.parts.append(str(e.code) + "\n" if isinstance(e.code, str) else ""); 
@@ -134,8 +140,8 @@ def _kc_run(job):
     const text = r.out.replace(/\n(?=\n)/g, "\n "), out = text.length > 3500 ? text.slice(0, 2200) + "\n[…]\n" + text.slice(-1200) : text, head = "KC ran " + r.entry + (answers && answers.length ? " with the typed answers " + JSON.stringify(answers) : "") + ".";
     if (r.kind === "off" || r.kind === "stopped") return "";
     return head + (out.trim() ? "\nIt printed:\n" + out : "\nIt printed nothing.") + (Object.keys(r.made).length ? "\nIt wrote these files: " + Object.keys(r.made).join(", ") : "")
-      + (r.kind === "error" ? "\nIt stopped with an ERROR:\n" + r.err : r.kind === "module" ? `\nERROR: the package "${r.err}" does not exist in KC. Only Python's own standard library is here (csv, json, sqlite3, statistics, datetime, re, decimal, itertools and so on): no pandas, numpy, requests, tkinter or pygame, and no internet.` : r.kind === "slow" ? "\nERROR: it did not finish in 15 seconds, so KC stopped it. Look for a loop that never ends." : r.kind === "full" ? "\nERROR: it printed without end, so KC stopped it." : r.kind === "ask" ? `\nThen it asked the person: ${JSON.stringify(r.ask)}. KC stopped there, because nobody was there to answer. To try it with answers, send <run path="${r.entry}"> with one answer on each line </run>.` : "\nIt ended without an error.")
-      + (bad(r) ? "\nFind the cause and repair it with <edit>. KC runs it again." : "\nCompare what it printed with the request, point by point, and check one of the numbers. If something is missing or wrong, repair it now with <edit>. If all is right, write to the person who asked, in the language of their request: two to four short sentences on what the program does for them and how to put in their own data. They already see what it printed, with a button \"Run\" under your words: do not repeat the output, and do not speak of Preview, Deploy, scripts being executed or this message.");
+      + (r.kind === "error" ? "\nIt stopped with an ERROR:\n" + r.err : r.kind === "module" ? `\nERROR: the package "${r.err}" does not exist in KC. Only Python's own standard library is here (csv, json, sqlite3, statistics, datetime, re, decimal, itertools and so on): no pandas, numpy, requests, tkinter or pygame, and no internet.` : r.kind === "slow" ? "\nERROR: it did not finish in 15 seconds, so KC stopped it. Look for a loop that never ends." : r.kind === "full" ? "\nERROR: it printed without end, so KC stopped it." : r.kind === "ask" ? `\nThen it asked the person: ${JSON.stringify(r.ask)}. KC stopped there, because nobody was there to answer. To try it with answers, send <run path="${r.entry}"> with one answer on each line </run>.` : r.kind === "lines" ? "\nIt reads its data from standard input, and nobody gave it any. So nothing is proven yet." : "\nIt ended without an error.")
+      + (r.kind === "lines" ? `\nTry it now: send <run path="${r.entry}"> with six to ten lines of example data, one below the other, the usual ones and the awkward ones: an empty line, a missing part, letters in place of a number, a date or month that does not exist </run>. Then compare each line of the result.` : bad(r) ? "\nFind the cause and repair it with <edit>. KC runs it again." : "\nCompare what it printed with the request, point by point, and check one of the numbers. If something is missing or wrong, repair it now with <edit>. If all is right, write to the person who asked, in the language of their request: two to four short sentences on what the program does for them and how to put in their own data. They already see what it printed, with a button \"Run\" under your words: do not repeat the output, and do not speak of Preview, Deploy, scripts being executed or this message.");
   }
 
   /* ---------- the window a program runs in ---------- */
@@ -160,16 +166,17 @@ html:root body #kcPy .back{display:inline-flex;align-items:center;justify-conten
 #kcPy pre em{font-style:normal;color:#ff9a9d;white-space:pre-wrap;overflow-wrap:anywhere}
 #kcPy form,#kcPy .foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:none;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--kd-line,var(--line))}
 #kcPy form label{flex:1;min-width:0;display:flex}
-html:root body #kcPy input{flex:1;min-width:0;height:48px;padding:0 16px;border-radius:14px;border:1px solid var(--kd-rule,var(--line));background:var(--kd-card,var(--panel));color:inherit;font:inherit;font-size:16px}
+html:root body #kcPy input,html:root body #kcPy textarea{flex:1;min-width:0;height:48px;padding:0 16px;border-radius:14px;border:1px solid var(--kd-rule,var(--line));background:var(--kd-card,var(--panel));color:inherit;font:inherit;font-size:16px}
+html:root body #kcPy textarea{height:auto;padding:12px 16px;resize:none;line-height:1.45}
 #kcPy .foot p{flex:1 1 160px;margin:0;font-size:15px;line-height:1.45}
-#kcPy button:focus-visible,.kpy button:focus-visible,#kcPy input:focus-visible{outline:2px solid var(--kd-gold,#cda650);outline-offset:2px}`;
+#kcPy button:focus-visible,.kpy button:focus-visible,#kcPy input:focus-visible,#kcPy textarea:focus-visible{outline:2px solid var(--kd-gold,#cda650);outline-offset:2px}`;
   document.head.append(css);
   let el = null, from = null, now = null;
   function shell() {
     if (el) return el; el = document.createElement("div"); el.id = "kcPy"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
-    el.innerHTML = `<header><button type="button" class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><b dir="ltr" data-noi18n></b></header><pre tabindex="0" role="log" aria-live="polite" data-noi18n></pre><form hidden><label><input autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"></label><button class="go on"></button></form><div class="foot" hidden></div>`;
+    el.innerHTML = `<header><button type="button" class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><b dir="ltr" data-noi18n></b></header><pre tabindex="0" role="log" aria-live="polite" data-noi18n></pre><form hidden><label><input autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><textarea rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" hidden></textarea></label><button class="go on"></button></form><div class="foot" hidden></div>`;
     el.querySelector(".back").onclick = close; el.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); close(); } });
-    el.querySelector("form").onsubmit = e => { e.preventDefault(); const i = el.querySelector("input"), v = i.value; i.value = ""; if (now) { now.answers.push(v); step(); } };
+    el.querySelector("form").onsubmit = e => { e.preventDefault(); const many = now && now.last && now.last.kind === "lines", i = el.querySelector(many ? "form textarea" : "form input"), v = i.value; if (!many) i.value = ""; if (now) { now.answers.push(...(many ? v.replace(/\n+$/, "").split("\n") : [v])); step(); } };
     el.querySelector(".foot").onclick = e => { const b = e.target.closest("button"); if (!b || !now) return; const o = now;
       if (b.dataset.do === "again") { o.answers = []; o.seed = 1 + Math.floor(Math.random() * 1e6); step(); } else if (b.dataset.do === "fix") { close(); o.fix(o.last); } else if (b.dataset.file) give(b.dataset.file, o.made[b.dataset.file]); };
     document.body.append(el); return el;
@@ -182,7 +189,7 @@ html:root body #kcPy input{flex:1;min-width:0;height:48px;padding:0 16px;border-
     if (!o.answers.length) pre.innerHTML = "<i>" + esc(T(box ? "Running…" : "Starting Python…")) + "</i>";
     const r = await run({ files: { ...o.files, ...o.kept }, entry: o.entry, answers: o.answers, seed: o.seed }); if (now !== o) return; o.busy = false; o.last = r;
     pre.innerHTML = esc(r.out) + (r.kind === "error" ? "\n<em>" + esc(r.err) + "</em>" : ""); pre.scrollTop = pre.scrollHeight;
-    if (r.kind === "ask") { form.hidden = false; const i = form.querySelector("input"); i.setAttribute("aria-label", r.ask === "?" ? T("Your answer") : r.ask); i.placeholder = T("Your answer"); form.querySelector("button").textContent = T("Send"); i.focus(); return; }
+    if (r.kind === "ask" || r.kind === "lines") { const many = r.kind === "lines"; form.hidden = false; form.querySelector("input").hidden = many; form.querySelector("textarea").hidden = !many; const i = form.querySelector(many ? "textarea" : "input"); if (many) { pre.textContent = r.out; r.ask = "?"; } i.setAttribute("aria-label", r.ask === "?" ? T("Your answer") : r.ask); i.placeholder = T("Your answer"); form.querySelector("button").textContent = T("Send"); i.focus(); return; }
     if (!bad(r) && r.kind !== "off") { o.made = { ...o.made, ...r.made }; if (o.keep && Object.keys(r.made).length) o.keep(r.made); o.kept = { ...o.kept, ...r.made }; }
     const names = Object.keys(o.made).slice(0, 6), fix = bad(r) && o.fix;
     foot.hidden = false; foot.innerHTML = `<p>${esc(say(r))}</p>` + names.map(n => `<button type="button" class="go" data-file="${esc(n)}">${esc(T("Save {1}", n))}</button>`).join("") + (fix ? `<button type="button" class="go on" data-do="fix">${esc(T("Let KC repair it"))}</button>` : "") + `<button type="button" class="go${fix ? "" : " on"}" data-do="again">${esc(T("Run again"))}</button>`;
@@ -196,7 +203,7 @@ html:root body #kcPy input{flex:1;min-width:0;height:48px;padding:0 16px;border-
     fix: r => { const i = document.getElementById("aIn"); i.value = T("The program stopped: {1}", bad(r) && r.kind !== "error" ? say(r) : r.err.split("\n").slice(-1)[0]); if (typeof agentSend === "function") { a.pyFault = report(r); agentSend(); } } }); }
   function card(a) {
     const d = document.createElement("div"), r = a.py || {}, out = String(r.out || "").trimEnd(); d.className = "kpy";
-    d.innerHTML = (out ? `<pre tabindex="0" data-noi18n>${esc(out.length > 2500 ? out.slice(0, 2500) + "\n…" : out)}</pre>` : "") + `<div class="row"><span>${esc(r.kind === "ask" ? T("It asks you something. Run it and answer.") : r.kind === "" ? T("KC ran it, no mistakes found.") : bad(r) ? T("It does not run without a mistake yet.") : T("Runs on this device."))}</span><button type="button" class="on">${esc(T("Run"))}</button></div>`;
+    d.innerHTML = (out ? `<pre tabindex="0" data-noi18n>${esc(out.length > 2500 ? out.slice(0, 2500) + "\n…" : out)}</pre>` : "") + `<div class="row"><span>${esc(r.kind === "ask" || r.kind === "lines" ? T("It asks you something. Run it and answer.") : r.kind === "" ? T("KC ran it, no mistakes found.") : bad(r) ? T("It does not run without a mistake yet.") : T("Runs on this device."))}</span><button type="button" class="on">${esc(T("Run"))}</button></div>`;
     d.querySelector("button").onclick = () => open_(a); return d;
   }
   window.kcPython = { run, entry, report, shut, load, bad, show, open: open_, card, has: py };

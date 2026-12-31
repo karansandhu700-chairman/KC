@@ -1,0 +1,146 @@
+(function() {
+  "use strict";
+  if (window.kcTypes) return;
+  const HERE = "vendor/typescript/", MINE = /\.(?:[mc]?ts|tsx|[mc]?js|jsx)$/i, TYPED = /\.(?:[mc]?ts|tsx)$/i, TRY = "_test.ts";
+  const COMPILER = `let C,libs; onmessage=async e=>{ const m=e.data; try{
+    if(m.boot){ importScripts(m.boot+"typescript.js"); C=self.ts; const r=await fetch(m.boot+"libs.json"); if(!r.ok) throw new Error("libs "+r.status); libs=await r.json(); postMessage({ready:1}); return; }
+    const F=m.files, names=Object.keys(F), O={strict:true,target:C.ScriptTarget.ES2022,module:C.ModuleKind.CommonJS,moduleResolution:C.ModuleResolutionKind.Bundler,lib:["lib.es2023.d.ts","lib.dom.d.ts","lib.dom.iterable.d.ts"],jsx:C.JsxEmit.ReactJSX,allowJs:true,checkJs:false,esModuleInterop:true,skipLibCheck:true,types:[],noEmitOnError:false,allowImportingTsExtensions:false,rootDir:"/p",outDir:"/o"};
+    const T={...libs,"kc.d.ts":"declare const process:any,require:any,module:any,exports:any,Buffer:any,global:any,__dirname:string,__filename:string;"}; for(const n of names) T["/p/"+n]=F[n];
+    const js={}, seen={}, get=n=>T[n]!==undefined?T[n]:T[n.split("/").pop()]!==undefined&&!n.startsWith("/p/")?T[n.split("/").pop()]:undefined;
+    const host={getSourceFile:(n,v)=>{ const t=get(n); return t===undefined?undefined:seen[n]||(seen[n]=C.createSourceFile(n,t,v,true)); },getDefaultLibFileName:()=>"lib.es2023.d.ts",getDefaultLibLocation:()=>"",writeFile:(n,t)=>{ js[n.replace(/^\\/o\\//,"")]=t; },getCurrentDirectory:()=>"/p",getCanonicalFileName:n=>n,useCaseSensitiveFileNames:()=>true,getNewLine:()=>"\\n",fileExists:n=>get(n)!==undefined,readFile:get,directoryExists:d=>d==="/p"||names.some(n=>("/p/"+n).startsWith(d+"/")),getDirectories:()=>[]};
+    const P=C.createProgram(names.map(n=>"/p/"+n).concat("kc.d.ts"),O,host), all=[...P.getSyntacticDiagnostics(),...P.getSemanticDiagnostics()], away=all.some(d=>d.code===2307||d.code===2875);
+    const list=all.filter(d=>d.file&&d.file.fileName.startsWith("/p/")&&![2307,2875,7016,7026,2580,2591,2584].includes(d.code)&&!(d.code>=8000&&d.code<8040&&all.some(x=>x.file===d.file&&(x.code<8000||x.code>=8040)))&&!(away&&(d.code>=7000&&d.code<8000||d.code===2339||d.code===2347))).map(d=>{ const p=d.file.getLineAndCharacterOfPosition(d.start||0), n=d.file.fileName.slice(3); return {file:n,line:p.line+1,code:d.code,text:C.flattenDiagnosticMessageText(d.messageText,"\\n").split("\\n").slice(0,3).join(" "),at:F[n].split("\\n")[p.line].trim().slice(0,140)}; });
+    P.emit(); postMessage({id:m.id,list,js}); }catch(x){ postMessage({id:m.id,fail:String(x&&x.message||x).slice(0,300)}); } };`;
+  let box = null;
+  function shut() {
+    if (box) {
+      box.w.terminate();
+      URL.revokeObjectURL(box.url);
+      box = null;
+    }
+  }
+  function open() {
+    if (box) return box.ready;
+    const url = URL.createObjectURL(new Blob([COMPILER], { type: "text/javascript" })), w = new Worker(url), b = box = { w, url, wait: /* @__PURE__ */ new Map(), n: 0 };
+    b.ready = new Promise((ok, no) => {
+      const late = setTimeout(() => no(new Error("too slow")), 6e4);
+      w.onmessage = (e) => {
+        const d = e.data;
+        if (d.ready) {
+          clearTimeout(late);
+          ok(b);
+        } else if (d.id) {
+          const f = b.wait.get(d.id);
+          b.wait.delete(d.id);
+          if (f) f(d);
+        } else if (d.fail) no(new Error(d.fail));
+      };
+      w.onerror = (e) => {
+        no(new Error(e.message || "worker"));
+        for (const f of b.wait.values()) f({ fail: "worker" });
+      };
+      w.postMessage({ boot: new URL(HERE, document.baseURI).href });
+    });
+    b.ready.catch(() => {
+      if (box === b) shut();
+    });
+    return b.ready;
+  }
+  const own = (files) => {
+    const o = {};
+    for (const f in files) if (MINE.test(f) && typeof files[f] === "string") o[f] = files[f];
+    return o;
+  };
+  async function check(files) {
+    let b;
+    try {
+      b = await open();
+    } catch (_) {
+      return null;
+    }
+    const id = ++b.n;
+    return new Promise((ok) => {
+      const late = setTimeout(() => {
+        shut();
+        ok(null);
+      }, 3e4);
+      b.wait.set(id, (d) => {
+        clearTimeout(late);
+        ok(d.fail ? null : d);
+      });
+      b.w.postMessage({ id, files: own(files) });
+    });
+  }
+  const RUNNER = `onmessage=async e=>{ const {js,start}=e.data, L=[]; let size=0, open=0;
+    const say=x=>{ if(typeof x==="string") return x; if(x instanceof Error) return x.name+": "+x.message; try{ const s=JSON.stringify(x,(k,v)=>v instanceof Map?{Map:[...v]}:v instanceof Set?{Set:[...v]}:typeof v==="bigint"?v+"n":typeof v==="function"?"[function]":v===undefined?"undefined":v); return s===undefined?String(x):s; }catch(_){ return String(x); } };
+    const log=(...a)=>{ const t=a.map(say).join(" "); size+=t.length; if(size>20000) throw new Error("it printed without end"); L.push(t); }; let bad="";
+    for(const k of ["log","info","warn","error","debug","table"]) console[k]=log; console.assert=(c,...a)=>{ if(!c) log("ASSERTION FAILED",...a); };
+    const st=setTimeout, ct=clearTimeout, live=new Set(); self.setTimeout=(f,ms,...a)=>{ const i=st(()=>{ live.delete(i); try{ f(...a); }catch(x){ bad=bad||say(x); } },ms); live.add(i); return i; }; self.clearTimeout=i=>{ live.delete(i); ct(i); };
+    self.addEventListener("unhandledrejection",x=>{ x.preventDefault(); bad=bad||"Nobody caught this: "+say(x.reason); });
+    const same=(a,b)=>say(a)===say(b), no=(m,a,b)=>{ throw new Error((m||"not as expected")+": got "+say(a)+", expected "+say(b)); };
+    const A=(c,m)=>{ if(!c) no(m,c,true); }; Object.assign(A,{ok:A,equal:(a,b,m)=>{ if(a!=b) no(m,a,b); },strictEqual:(a,b,m)=>{ if(!Object.is(a,b)) no(m,a,b); },deepEqual:(a,b,m)=>{ if(!same(a,b)) no(m,a,b); },throws:(f,m)=>{ try{ f(); }catch(_){ return; } no("no error came",0,"an error"); },rejects:async f=>{ try{ await (typeof f==="function"?f():f); }catch(_){ return; } no("no error came",0,"an error"); }}); A.deepStrictEqual=A.deepEqual; A.strict=A; A.match=(a,b,m)=>{ if(!b.test(a)) no(m,a,b); }; A.notStrictEqual=(a,b,m)=>{ if(Object.is(a,b)) no(m,a,"another value"); };
+    self.process={env:{},argv:["node",start],platform:"kc",exitCode:0,exit(){ throw {kcExit:1}; },on(){},nextTick:(f,...a)=>queueMicrotask(()=>f(...a)),stdout:{write:t=>{ log(String(t).replace(/\\n$/,"")); return true; }}}; self.global=self;
+    const got={}, find=(from,p)=>{ if(!/^\\.{1,2}\\//.test(p)) return ""; const at=from.split("/").slice(0,-1); for(const s of p.split("/")){ if(s==="..") at.pop(); else if(s!==".") at.push(s); } const n=at.join("/"), b=n.replace(/\\.(?:[mc]?[tj]s|[tj]sx)$/,""); return [n,b+".js",b+".mjs",b+".cjs",n+".js",n+"/index.js"].find(x=>js[x]!=null)||""; };
+    const load=n=>{ if(got[n]) return got[n].exports; const m=got[n]={exports:{}}; new Function("require","module","exports","__filename","__dirname",js[n]+"\\n//# sourceURL="+n)(p=>{ if(/^(node:)?assert(\\/strict)?$/.test(p)) return Object.assign(A,{default:A,__esModule:true}); const f=find(n,p); if(!f){ const x=new Error('the package or file "'+p+'" is not here'); x.name="NotHere"; throw x; } return load(f); },m,m.exports,n,""); if(n===start) main=m; return m.exports; }; let main=null, away="";
+    try{ const x=load(start); if(x&&x.kcDone) await x.kcDone; const until=Date.now()+4000; while(live.size&&!bad&&Date.now()<until) await new Promise(r=>st(r,20)); await new Promise(r=>st(r,20)); }catch(x){ if(x&&x.kcExit){} else if(x&&x.name==="NotHere") away=x.message; else bad=bad||say(x); }
+    postMessage({out:L.join("\\n"),err:bad,away}); };`;
+  function start_(js, start, signal) {
+    return new Promise((done) => {
+      const f = document.createElement("iframe"), id = Math.random().toString(36).slice(2);
+      f.sandbox = "allow-scripts";
+      f.style.display = "none";
+      f.title = "Code";
+      f.setAttribute("aria-hidden", "true");
+      const end = (r) => {
+        clearTimeout(late);
+        removeEventListener("message", hear);
+        if (signal) signal.removeEventListener("abort", halt);
+        f.remove();
+        done({ out: "", err: "", away: "", ...r });
+      }, halt = () => end({ err: "stopped" });
+      const hear = (e) => {
+        if (e.source === f.contentWindow && e.data && e.data.id === id) end(e.data.r);
+      }, late = setTimeout(() => end({ err: "it did not finish in 8 seconds, so KC stopped it. Look for a loop or a promise that never ends" }), 8e3);
+      addEventListener("message", hear);
+      if (signal) signal.addEventListener("abort", halt);
+      const J = (x) => JSON.stringify(x).replace(/</g, "\\u003c");
+      f.srcdoc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'unsafe-eval' blob:;worker-src blob:"><script>const say=r=>parent.postMessage({id:${J(id)},r},"*");try{const w=new Worker(URL.createObjectURL(new Blob([${J(RUNNER)}],{type:"text/javascript"})));w.onmessage=e=>say(e.data);w.onerror=e=>say({err:e.message||"error"});w.postMessage({js:${J(js)},start:${J(start)}})}catch(e){say({err:String(e)})}<\/script>`;
+      document.body.appendChild(f);
+    });
+  }
+  function testOf(t) {
+    const top = [];
+    t = String(t || "").replace(/^[ \t]*import\b(?!\s*\()[^;'"]*?(?:from\s*)?["'][^"']+["'];?/gm, (m) => {
+      top.push(m.trim().replace(/;?$/, ";").replace(/\.[mc]?tsx?(["'];)$/, "$1"));
+      return "";
+    });
+    return top.join("\n") + "\nexport const kcDone: any = (async () => {\n" + t + "\n})();";
+  }
+  const entry = (files) => {
+    const all = Object.keys(own(files)).filter((f) => !/\.d\.ts$|(?:^|[._-])(?:test|spec)\./i.test(f));
+    return all.find((f) => /(?:^|\/)(?:main|index|app|run)\.\w+$/i.test(f)) || (all.length === 1 ? all[0] : "");
+  };
+  const jsName = (f) => f.replace(/\.([mc]?)tsx?$/i, ".$1js").replace(/\.jsx$/i, ".js");
+  async function look(o) {
+    const files = own(o.files), test = String(o.test || "").trim(), at = test ? TRY : o.path && files[o.path] != null ? o.path : entry(files);
+    if (!Object.keys(files).length) return null;
+    const c = await check(test ? { ...files, [TRY]: testOf(test) } : files);
+    if (!c || o.signal && o.signal.aborted) return null;
+    const mine = c.list.filter((d) => d.file !== TRY), typed = Object.keys(files).some((f) => TYPED.test(f)), names = Object.keys(files).join(", ");
+    if (mine.length) return { ok: false, kind: "types", err: mine[0].text, text: `KC checked ${names} with the real ${typed ? "TypeScript compiler (strict)" : "compiler"}. ${mine.length} mistake${mine.length > 1 ? "s" : ""}:
+` + mine.slice(0, 8).map((d) => `${d.file}, line ${d.line}: ${d.text}
+    ${d.at}`).join("\n") + "\nFind the cause and repair it with <edit>, or write the file again if the plan was wrong. KC checks it again." };
+    let r = { out: "", err: "", away: "" };
+    if (at) r = await start_(c.js, jsName(at), o.signal);
+    if (r.err === "stopped") return null;
+    const out = r.out.length > 3e3 ? r.out.slice(0, 2e3) + "\n[\u2026]\n" + r.out.slice(-900) : r.out, head = `KC checked ${names}${typed ? " with the TypeScript compiler (strict)" : ""}: no mistakes in the ${typed ? "types" : "grammar"}.` + (at ? `
+KC ran ${test ? "your test" : at}.` : "") + (out ? "\nIt printed:\n" + out : at ? "\nIt printed nothing." : "");
+    if (r.away) return { ok: true, kind: "", err: "", away: 1, text: head + `
+It could not go on: ${r.away}. KC has no packages and no internet, so this part was not run. Say that to the person, and how to run it.` };
+    if (r.err || /ASSERTION FAILED/.test(out)) return { ok: false, kind: "error", err: r.err || "a test failed", text: head + (r.err ? "\nIt stopped with an ERROR:\n" + r.err : "\nA check in it FAILED.") + `
+Find out whether the ${test ? "program or the test" : "program"} is wrong, repair it with <edit>, and test it again.` };
+    return { ok: true, kind: "", err: "", text: head + (test ? "\nCompare every line with what must come out. If one is wrong, repair the program with <edit> and test again. If all is right, tell the person in two to four short sentences, in the language of their request, what it does, how to use it and what you tested. Do not repeat the code." : `
+That does not show yet that it does what was asked. Prove it now: send <run path="${TRY}"> with a short test that imports from the files here (import { x } from "./${(at || Object.keys(files)[0]).replace(/\.\w+$/, "")}") and prints each result next to what must come out. Test the usual case, an empty or wrong value, an error, and two calls at once if it is asynchronous. </run>`) };
+  }
+  window.kcTypes = { check, look, entry, has: (a) => a.files["index.html"] == null && Object.keys(own(a.files)).length > 0, shut, TRY };
+})();

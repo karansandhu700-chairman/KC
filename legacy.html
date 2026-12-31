@@ -10879,7 +10879,7 @@ Web tools \u2014 use [[do: tool | args]] on its own line to search the web, rese
   [[do: youtube-search | query]]  [[do: youtube-channel | name]]  [[do: youtube-video | URL]]
   [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
 Use web tools to get REAL data before writing content. Research first, then create files with real facts.
-Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. ${a.kit || kitOn(a) ? "Write index.html first, then script.js using exactly the ids that are in index.html." : `For a new page write index.html FIRST with <link rel="stylesheet" href="style.css"> and <script src="script.js"><\/script> at the end if needed, then style.css (compact: under 150 lines) with a rule for every class you used in index.html, then script.js using exactly the ids that are in index.html.`} Every button, key or gesture you mention must really exist and work on a phone. In an app, the person must be able to set and change their own values (a budget, a goal, a name), see everything they typed in, delete a wrong entry, and find it all again after closing it (localStorage). Say in the page what to do while it is still empty. Draw charts yourself with SVG or CSS, not with a library, so the app works without internet. Name an app after what it does. Colours: text must be easy to read in light and in dark mode; use CSS variables. No emoji as icons: use words or small inline SVG. If the user pasted code to fix or asks for a snippet or an explanation, answer with the full corrected code in one code block and one line for each thing that was wrong; make files only for a project. Python really runs here (Python 3.14 with its standard library only: no pandas, numpy, requests, tkinter or pygame, no internet): when you write a .py file, KC runs it at once and gives you what it printed. Without a file to read, let it make its own example data. When it asks questions with input(), try it with <run path="main.py"> and one answer on each line </run>. For any other language write the file, show how to run it, and say it was not run here. Do exactly what was asked and nothing else: no extra files, no invented products, prices or facts. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When the user asks for a change, make it in this reply with the tags above: never answer with a plan, a wireframe, a list of styles to choose from, marketing text, or advice to use Shopify, Wix, Squarespace or any other builder. When done, say in two to four short sentences what the person can do with it now, without file names or code words; for a page or an app, that they can tap Preview. Never invent file contents you have not read. Do not put secrets in files.
+Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. ${a.kit || kitOn(a) ? "Write index.html first, then script.js using exactly the ids that are in index.html." : `For a new page write index.html FIRST with <link rel="stylesheet" href="style.css"> and <script src="script.js"><\/script> at the end if needed, then style.css (compact: under 150 lines) with a rule for every class you used in index.html, then script.js using exactly the ids that are in index.html.`} Every button, key or gesture you mention must really exist and work on a phone. In an app, the person must be able to set and change their own values (a budget, a goal, a name), see everything they typed in, delete a wrong entry, and find it all again after closing it (localStorage). Say in the page what to do while it is still empty. Draw charts yourself with SVG or CSS, not with a library, so the app works without internet. Name an app after what it does. Colours: text must be easy to read in light and in dark mode; use CSS variables. No emoji as icons: use words or small inline SVG. If the user pasted code to fix or asks for a snippet or an explanation, answer with the full corrected code in one code block and one line for each thing that was wrong; make files only for a project. Python really runs here (Python 3.14 with its standard library only: no pandas, numpy, requests, tkinter or pygame, no internet): when you write a .py file, KC runs it at once and gives you what it printed. Without a file to read, let it make its own example data. When it asks questions with input(), try it with <run path="main.py"> and one answer on each line </run>. TypeScript and JavaScript without a page are checked by the real TypeScript compiler (strict) and run too, without packages: test them with <run path="_test.ts">import { x } from "./file"; console.log(...)</run>. For any other language write the file, show how to run it, and say it was not run here. Do exactly what was asked and nothing else: no extra files, no invented products, prices or facts. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When the user asks for a change, make it in this reply with the tags above: never answer with a plan, a wireframe, a list of styles to choose from, marketing text, or advice to use Shopify, Wix, Squarespace or any other builder. When done, say in two to four short sentences what the person can do with it now, without file names or code words; for a page or an app, that they can tap Preview. Never invent file contents you have not read. Do not put secrets in files.
 Files now: ${Object.keys(F).join(", ") || "(none yet: a new project, so start writing at once)"}${rules}${window.kcSiteStarter && !(a.site && a.site.look !== "cinema") && /^\/\* KC Motion/.test(F["style.css"] || "") ? "\n\n" + window.kcSiteStarter.brief + "\nIMPORTANT: style.css and app.js already contain the KC Motion design. NEVER overwrite them. Only edit index.html using the existing CSS classes. Use <edit> to change specific text in index.html, not <write> to rewrite it." : ""}${a.site && window.kcSiteWork ? "\n\n" + window.kcSiteWork.codeBrief(a) : ""}${kitOn(a) ? "\n\n" + kcAppKit.LATER : a.kit && window.kcAppKit ? "\n\n" + kcAppKit.BRIEF : ""}${window.kcStyles ? kcStyles.brief((a.msgs.filter((m) => m.role === "user" && !m.tool).pop() || {}).content) : ""}${filesNow(a)}`;
 }
 function clean(c, path) {
@@ -11227,7 +11227,7 @@ ${file.slice(from, from + 1600)}`;
 }
 let pyReady = null;
 function pyKit() {
-  return pyReady || (pyReady = loadScript("legacy/kc-python.js?v=1").then(() => window.kcPython).catch(() => {
+  return pyReady || (pyReady = loadScript("legacy/kc-python.js?v=2").then(() => window.kcPython).catch(() => {
     pyReady = null;
     return null;
   }));
@@ -11240,10 +11240,26 @@ async function runPython(a, entry, answers, signal) {
   if (entry !== "_try.py") a.py = { entry: r.entry, kind: r.kind, out: r.out.slice(0, 6e3), err: r.err };
   return K.report(r, answers);
 }
+let tsReady = null;
+function tsKit() {
+  return tsReady || (tsReady = loadScript("legacy/kc-types.js?v=1").then(() => window.kcTypes).catch(() => {
+    tsReady = null;
+    return null;
+  }));
+}
+const tsWork = (a) => a.files["index.html"] == null && Object.keys(a.files).some((f) => /\.([mc]?tsx?|[mc]?js|jsx)$/i.test(f));
+async function runTypes(a, o, signal) {
+  const K = await tsKit();
+  if (!K) return "";
+  const r = await K.look({ files: a.files, signal, ...o });
+  if (!r) return "";
+  a.ts = { ok: r.ok, err: r.err, kind: r.kind };
+  return r.text;
+}
 async function execTools(text, a = A(), signal) {
   var _a, _b, _c;
   const F = a.files, out = [];
-  let ran = false;
+  let ran = false, tsRan = false;
   const re = /<(write|append|edit|read|delete|ls|search|run|todo|preview)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g;
   let m, n = 0;
   const ro = a.mode === "plan";
@@ -11296,7 +11312,7 @@ ${part}${to < L.length ? `
       }
       F[p] = clean(body || "", p);
       a.sel = p;
-      out.push(`wrote ${p} (${F[p].length} chars)` + (/\.(html?|css|m?js|json|md|txt|svg|csv|xml|ya?ml|py)$/i.test(p) ? "" : ". It was NOT run or tested: KC can only run JavaScript and Python. Say that to the user, and how to run it."));
+      out.push(`wrote ${p} (${F[p].length} chars)` + (/\.(html?|css|m?jsx?|[mc]js|[mc]?tsx?|json|md|txt|svg|csv|xml|ya?ml|py)$/i.test(p) ? "" : ". It was NOT run or tested: KC can only run JavaScript, TypeScript and Python. Say that to the user, and how to run it."));
     } else if (t === "append") {
       if (F[p] == null || isPhoto(F[p])) out.push(`append ${p}: not found. Use <write> first.`);
       else {
@@ -11329,6 +11345,10 @@ ${part}${to < L.length ? `
       const own = /\.py$/i.test(p) && F[p] != null, L = own ? String(body || "").replace(/^\n|\n$/g, "") : "";
       ran = true;
       out.push(await runPython(own ? a : { files: { ...F, "_try.py": body || "" } }, own ? p : "_try.py", L ? L.split("\n") : [], signal) || "run: Python could not start here just now.");
+    } else if (t === "run" && tsWork(a) && (/_test|\.(?:[mc]?tsx?|[mc]?js|jsx)$/i.test(p) || /\bimport\b|\brequire\(/.test(body || ""))) {
+      tsRan = true;
+      const x = await runTypes(a, { test: body, path: p }, signal);
+      out.push(x || "run: not possible here just now.");
     } else if (t === "run") {
       const r = await runJS(body || "");
       out.push("run result:\n" + (r.out || "") + (r.err ? "\nERROR " + r.err : "") + (r.ret ? "\n=> " + r.ret : ""));
@@ -11345,6 +11365,9 @@ ${part}${to < L.length ? `
         ran = true;
         out.push(r);
       }
+    } else if (!tsRan && tsWork(a) && /<(?:write|append|edit) path="[^"]+\.(?:[mc]?tsx?|[mc]?js|jsx)"/i.test(text)) {
+      const x = await runTypes(a, {}, signal);
+      if (x) out.push(x);
     }
   }
   const doRe = /\[\[do:\s*([a-z][\w-]*)\s*\|\s*((?:[^\]]|\](?!\]))*)\]\]/gi;
@@ -12196,6 +12219,7 @@ async function agentSend(txt, proj) {
       const res = await execTools(r.text, a, ctl.signal);
       useKit(a, text, before);
       if (res.ran) pyBad = kcPython.bad(a.py || {}) ? pyBad + 1 : 0;
+      else if (a.ts && changed) pyBad = a.ts.ok ? 0 : pyBad + 1;
       const cut = a.mode === "plan" ? [] : cutWrites(r.text), fen = a.mode === "plan" ? null : fenceFiles(r.text, a);
       if (fen) {
         res.out = (res.out ? res.out + "\n\n" : "") + saveFences(fen, a);
@@ -12312,6 +12336,18 @@ Add the rest now with <append path="${kept.p}">\u2026</append>. Start with the l
             continue;
           }
           ai.content = ai.content.trimEnd() + "\n\n" + T("Still not right: {1}", a.py.err.split("\n").slice(-1)[0] || a.py.kind);
+        }
+        if (changed && a.ts && !a.ts.ok && tsWork(a) && !ctl.signal.aborted) {
+          if (checks < 2 && step < maxSteps - 1) {
+            checks++;
+            const x = await runTypes(a, {}, ctl.signal);
+            if (x && !a.ts.ok) {
+              a.msgs.push({ role: "user", tool: true, content: "Tool results:\nThis is not finished yet.\n" + x });
+              renderAgent();
+              continue;
+            }
+          }
+          if (a.ts && !a.ts.ok) ai.content = ai.content.trimEnd() + "\n\n" + T("Still not right: {1}", a.ts.err);
         }
         break;
       }
