@@ -20,7 +20,7 @@ var get = function (k, start) { return kit.load(APP.key + "-" + k, start); }, pu
 var money = function (n) { return kit.money(n, APP.cur || undefined); };
 var day = function (iso) { return new Date(iso + "T12:00"); }, iso = function (d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }, plus = function (s, n) { var d = day(s); d.setDate(d.getDate() + n); return iso(d); };
 /* dates and money as people write them: the language of the app, and the country of the phone when it speaks that language */
-var LANG = document.documentElement.lang || undefined, NAV = navigator.language || ""; if (LANG && NAV.slice(0, 2).toLowerCase() === LANG.slice(0, 2)) LANG = NAV;
+var LANG = document.documentElement.lang || undefined, NAV = navigator.language || ""; try { Intl.getCanonicalLocales(NAV); } catch (e) { NAV = NAV.replace(/[^A-Za-z0-9-].*$/, ""); /* some Linux devices say "en-US@posix" */ } if (LANG && NAV.slice(0, 2).toLowerCase() === LANG.slice(0, 2)) LANG = NAV;
 var words = function (s, o) { try { return day(s).toLocaleDateString(LANG, o); } catch (e) { return day(s).toLocaleDateString(undefined, o); } };
 /* opens WhatsApp with the message written: in the chat with this number, or for a chat the person picks */
 var send = function (text, phone) { window.open("https://wa.me/" + (phone || "") + "?text=" + encodeURIComponent(text), "_blank", "noopener"); };
