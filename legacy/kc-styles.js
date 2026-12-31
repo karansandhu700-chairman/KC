@@ -375,7 +375,7 @@
   }
   const waiting = (a) => seen(a) ? feed.styles.filter((s) => s.since > seen(a) && (!a.site || SW().allowed(a, s.look))).length : 0;
   function row(a) {
-    if (!kindOf(a)) return null;
+    if (!kindOf(a) || a.tool && a.msgs.some((m) => m.app)) return null;
     if (!a.stylesSeen) {
       a.stylesSeen = knows();
     }

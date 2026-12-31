@@ -24,7 +24,7 @@ function startQuick(k){
   if(k==="site"){ const b=document.getElementById("agentBtn"); if(b) b.click(); return; }
   if(k==="image"&&window.kcLooks){ kcLooks.open(); return; }
   if(k==="cv"&&window.kcResume){ kcResume.open(); return; }
-  if(k==="logo"){ const a=document.getElementById("agentBtn"); if(a) a.click(); (window.kcStart?Promise.resolve():loadScript("kc-start.js?v=1")).then(()=>kcStart.open("Logo")).catch(()=>{}); return; }
+  if(k==="logo"){ const a=document.getElementById("agentBtn"); if(a) a.click(); (window.kcStart?Promise.resolve():loadScript("kc-start.js?v=2")).then(()=>kcStart.open("Logo")).catch(()=>{}); return; }
   if(k==="voice"){ const b=document.getElementById("voiceBtn"); if(b) b.click(); return; }
   const film=k==="video"?tr("Make an explainer video about {1}").split("{1}"):null; // some languages put the topic first: the cursor waits where it belongs
   const pre=film?film.join(""):{file:tr("Make a PDF: "),image:tr("Create an image of "),research:"/research ",study:"/study ",check:tr("Is this a scam?")+" ",letter:tr("Explain this letter and tell me what to do:")+" ",form:tr("Help me fill in this form")+": ",plan:tr("Plan my day. This is on:")+" ",tomorrow:tr("Plan tomorrow for me. This is on:")+" ",cook:tr("What can I cook with this:")+" ",post:tr("Write a social media post about:")+" ",talk:tr("Practise a language with me and correct my mistakes. The language:")+" "}[k]||"";

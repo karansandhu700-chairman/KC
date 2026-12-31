@@ -409,13 +409,15 @@
     ["ice cream", /\b(ice ?creams?|gelato|kulfi|popsicles?|frozen)\b/i, "ice-cream popsicle snowflake cherries", "berry sky mint coral plum", "friendly script bold modern warm"],
     ["pottery", /\b(potter\w*|ceramic\w*|stoneware|porcelain|clay|kilns?|töpfer\w*|keramik\w*|cer[aá]mica\w*|poterie\w*)\b/i, "vase clay-bowl flower-lotus fire drop hand-heart coffee sun-horizon", "coffee brick ink forest slate rose", "warm elegant heritage modern classic script"],
     ["food", /\b(restaurants?|resto|food\w*|kitchens?|dhaba|diner|eatery|cater\w*|bistro|chefs?|cook\w*|tiffin|biryani|curry|sushi|ramen|noodles?|tacos?|restaurante|comida)\b|ढाबा|रेस्टोरेंट|ਢਾਬਾ|ਰੈਸਟੋਰੈਂਟ|مطعم|ресторан|食堂|餐厅|レストラン/i, "chef-hat fork-knife bowl-steam cooking-pot fire bowl-food pepper", "wine saffron forest ink coral emerald", "classic warm tall script modern heritage"],
-    ["grocery", /\b(grocer\w*|supermarket|mart|kirana|vegetables?|fruits?|organic|greens?)\b/i, "basket carrot leaf orange avocado cherries shopping-cart-simple", "forest saffron mint coral emerald", "friendly modern bold warm tech"],
+    ["flowers", /\b(florists?|flowers?|floral|bouquets?|blumen\w*|fleur\w*|flor(?:es|er[ií]a|ist[ea]s?)?|fiori|bloemen)\b|फूल|ਫੁੱਲ|پھول|زهور|ورود|цвет\w*|花/iu, "flower-tulip flower flower-lotus leaf butterfly plant heart sun", "rose forest emerald plum mint wine", "elegant script warm modern classic heritage"],
+    ["personal", /\b(personal (?:brand\w*|website|page|logo|use|name)|freelanc\w*|influencer|content creator|creator|blogg?(?:er)?|vlogg?(?:er)?|speaker|life coach|myself|my (?:own )?name|personnel(?:le)? marque|marque personnelle|marca personal|pers[öo]nliche marke)\b|व्यक्तिगत|ਨਿੱਜੀ|شخصية|شخصي|ذاتی|личный бренд|個人|个人/i, "star-four sparkle crown-simple feather pen-nib sun-horizon diamonds-four", "ink night wine emerald plum charcoal", "elegant modern script heritage classic bold"],
+    ["grocery", /\b(grocer\w*|supermarket|mart|kirana|vegetables?|fruits?|organic|green ?grocer\w*)\b/i, "basket carrot leaf orange avocado cherries shopping-cart-simple", "forest saffron mint coral emerald", "friendly modern bold warm tech"],
     ["farm", /\b(farms?|dairy|milk|agro|agricultur\w*|poultry|eggs?|harvest|kisan|honey)\b/i, "wheat barn cow leaf tractor sun-horizon plant windmill egg", "forest brick saffron emerald coffee", "warm bold tall classic friendly"],
     ["fish", /\b(fish\w*|sea ?food|prawns?|shrimps?|marine)\b/i, "fish shrimp anchor-simple waves boat", "ocean royal slate coral night", "bold tall warm modern classic"],
     ["bar", /\b(bars?|pubs?|beers?|brew\w*|wines?|winery|vineyards?|liquor|cocktails?|spirits?|distiller\w*)\b/i, "beer-stein wine martini cheers grains champagne", "ink wine forest charcoal plum", "heritage tall elegant bold classic"],
     ["barber", /\b(barbers?|beard\w*|gents|men'?s (salon|parlou?r|grooming))\b/i, "scissors crown-simple needle star-four", "ink wine slate brick royal", "heritage tall bold classic tech"],
     ["hair and beauty", /\b(salons?|hair\w*|beauty|parlou?rs?|spas?|nails?|make ?up|cosmetics?|skin ?care|lash\w*|brows?|massage|wellness)\b|सैलून|ਪਾਰਲਰ/i, "flower-lotus scissors sparkle flower drop butterfly hair-dryer leaf", "rose plum ink mint berry coffee", "elegant script warm modern classic heritage"],
-    ["fashion", /\b(fashions?|boutiques?|cloth\w*|garments?|apparel|tailor\w*|dress\w*|sarees?|suits?|textiles?|fabrics?|embroider\w*|designer wear|collections?)\b/i, "dress coat-hanger needle scissors butterfly handbag yarn", "ink rose plum wine emerald", "elegant heritage script modern classic warm"],
+    ["fashion", /\b(fashions?|boutiques?|cloth\w*|garments?|(?:hand)?bags?|purses?|leather\w*|apparel|tailor\w*|dress\w*|sarees?|suits?|textiles?|fabrics?|embroider\w*|designer wear|collections?)\b/i, "dress coat-hanger needle scissors butterfly handbag yarn", "ink rose plum wine emerald", "elegant heritage script modern classic warm"],
     ["jewellery", /\b(jewel\w*|diamonds?|gold(smith)?|gems?|rings?|watches)\b/i, "gem crown crown-simple diamonds-four watch sparkle", "ink wine emerald royal plum", "elegant heritage classic script warm"],
     ["shoes", /\b(shoes?|sneakers?|footwear|boots?|sandals?)\b/i, "sneaker boot high-heel lightning", "charcoal coral ink royal slate", "bold tall tech modern friendly"],
     ["gym", /\b(gyms?|fitness|cross ?fit|workouts?|body ?build\w*|boxing|martial|karate|mma)\b/i, "barbell lightning boxing-glove fire mountains shield-star", "charcoal coral ink royal forest", "tall bold tech modern heritage"],
@@ -429,7 +431,7 @@
     ["electric", /\b(electric\w*|power|volt\w*|wiring|solar|energy|batter(y|ies))\b/i, "lightning plug solar-panel sun lightbulb lightning-a", "charcoal royal coral forest slate", "tech bold tall modern friendly"],
     ["building", /\b(construct\w*|build\w*|contract\w*|civil|cement|bricks?|roof\w*|renovat\w*|carpent\w*|wood\w*|steel|hardware|tools?|handyman|repairs?|welding|paint\w*|tiles?|flooring)\b/i, "hammer hard-hat house-line crane-tower wrench wall paint-roller toolbox", "slate charcoal brick coral royal forest", "bold tall tech modern heritage"],
     ["homes", /\b(real ?estate|propert\w*|realt\w*|homes?|houses?|apartments?|developers?|architect\w*|interiors?|decor|furniture|housing|estates?)\b/i, "house-simple buildings key door armchair compass-tool lamp mountains", "ink slate emerald brick royal coffee", "elegant modern classic tall heritage warm"],
-    ["garden", /\b(gardens?|landscap\w*|plants?|nurser(y|ies)|florists?|flowers?|lawn|trees?|botanic\w*)\b/i, "plant flower-tulip leaf tree flower potted-plant sun", "forest rose emerald mint plum", "warm script elegant friendly classic"],
+    ["garden", /\b(gardens?|landscap\w*|plants?|nurser(y|ies)|lawn|trees?|botanic\w*)\b/i, "plant flower-tulip leaf tree flower potted-plant sun", "forest rose emerald mint plum", "warm script elegant friendly classic"],
     ["taxi and transport", /\b(tax\w*i|cabs?|transport\w*|logistics?|couriers?|deliver\w*|cargo|truck\w*|moving|movers|packers|shipping|freight|limo\w*|chauffeur)\b/i, "truck taxi package paper-plane-tilt road-horizon steering-wheel lightning", "charcoal royal coral slate night", "bold tech tall modern friendly"],
     ["cars", /\b(cars?|auto\w*|motors?|garage|mechanics?|tyres?|tires?|bikes?|motorcycles?|detailing|vehicles?)\b/i, "car-profile steering-wheel gear-six wrench motorcycle tire shield-star", "charcoal coral slate royal ink", "tall bold tech modern heritage"],
     ["travel", /\b(travel\w*|tours?|tourism|trips?|holidays?|visas?|flights?|airlines?|adventures?|immigration|hotels?|resorts?|hostels?|stays?|villas?)\b/i, "airplane-tilt compass tree-palm mountains globe-hemisphere-west sun-horizon map-pin bed", "ocean saffron royal night coral emerald", "modern warm classic tall script elegant"],
@@ -495,6 +497,8 @@
   };
   const TAIL = /\s*(?:[.!?;\n]|,|\s[-–—]\s|\b(?:with|using|that|which|who|where|it|please|pls|plz|in (?:a |the )?(?:\w+ )?(?:colou?rs?|style|font|red|blue|green|gold|black|white|pink|purple|orange|yellow|brown)|and (?:the |its )?(?:colou?r|slogan|tagline|use|make|add|include)|i want|i need|we (?:are|sell|make|do)|thanks?|thank you|make it|should|but|because|only|just|not? an?|since|est\.?|established)\b).*$/is;
   function nameIn(text) {
+    const row = /(?:^|\n)[^\n:：]{0,40}\bname\b[^\n:：]{0,30}[:：]\s*([^\n]{2,80})/i.exec(String(text));
+    if (row) return { name: row[1].trim().replace(/^["“']+|["”'.,;]+$/g, ""), sure: true };
     const s = String(text).replace(/\s+/g, " ").trim(), tidy = (x) => {
       x = x.replace(TAIL, "").replace(/^(?:(?:my|our|the|an?|new|small|local|personal|family|business|company|shop|store|brand|website|web ?site|page|app|youtube|instagram|tiktok|channel|account|startup|called|named|name is|name|is)(?=[\s:–—-])|[:\s–—-])+/, "").replace(/\b(logos?|design|business logo)\b\s*$/i, "").replace(/^[\s"'“”«»:–—-]+|[\s"'“”«»:,–—-]+$/g, "").trim();
       return x;
@@ -537,11 +541,20 @@
     const m = MOODS.find((m2) => m2[0].test(s));
     return m ? words(m[1]) : null;
   };
+  const plain = (s) => {
+    let t = " " + s + " ";
+    Object.keys(COLOURS).sort((a, b) => b.length - a.length).forEach((c) => {
+      t = t.replace(new RegExp("(^|[^\\p{L}])" + c + "(?=$|[^\\p{L}])", "giu"), "$1 ");
+    });
+    return t;
+  };
   function brief(text, ai) {
-    const n = ai && ai.name ? { name: ai.name } : nameIn(text), name = n.generic ? "" : title(n.name || ""), all = text + " " + (ai && ai.kind || ""), told = (name ? all.split(n.name).join(" ") : all).replace(/\b(design(ed|ing)?|creat(e|ed|ive|ing)|make|draw|generate|brand(ing)?|business|company|professional|work|online)\b/gi, " "), k = kindOf(told) || kindOf(name + " ") || kindOf(all) || anyKind(), known = !!k.kind;
+    const form = ai && ai.form;
+    if (form) text = [form.kind, form.wish].filter(Boolean).join(". ");
+    const n = form ? { name: form.biz } : ai && ai.name ? { name: ai.name } : nameIn(text), name = n.generic ? "" : title(n.name || ""), all = plain(text + " " + (ai && ai.kind || "")), told = (name ? all.split(n.name).join(" ") : all).replace(/\b(design(ed|ing)?|creat(e|ed|ive|ing)|make|draw|generate|business|company|professional|work|online)\b/gi, " "), k = (form && form.kind ? kindOf(plain(form.kind)) : null) || kindOf(told.replace(/(personal )?\bbrand(ing)?\b/gi, (m, p) => p ? m : " ")) || kindOf(name + " ") || kindOf(all) || anyKind(), known = !!k.kind;
     let syms = k.syms.slice();
     const wish = /\bwith (?:an? |the )?([^.,!?\n]{3,60})/i.exec(text);
-    const asked = [].concat(ai && ai.symbols || []).concat(wish ? [wish[1]] : []).flatMap((w) => findSym(w).slice(0, 2));
+    const asked = [].concat(ai && ai.symbols || []).concat(wish ? [wish[1]] : form && form.wish ? [form.wish] : []).map(plain).flatMap((w) => findSym(w).slice(0, 2));
     if (asked.length) syms = asked.concat(syms).filter((x, i, a) => a.indexOf(x) === i);
     const cs = coloursIn(text.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), " ") + " " + (ai && ai.colours || []).join(" ")), mood = moodIn(text.replace(name, " ") + " " + (ai && ai.style || ""));
     const L = { v: 1, name, line: lineIn(text) || ai && ai.line || "", kind: k.kind, known, syms: syms.slice(0, 14), pals: k.pals, types: mood ? mood.concat(k.types).filter((x, i, a) => a.indexOf(x) === i).slice(0, 5) : k.types, page: 0, seed: hash(name.toLowerCase()) };
@@ -584,7 +597,7 @@
       }
       return a;
     };
-    const lay = L.page % 2 ? ["sign", "side", "word", "seal", "tile", "stack"] : ORDER, turn = L.page, pals = L.pals.slice(turn % L.pals.length).concat(L.pals.slice(0, turn % L.pals.length)), used = [], tones = L.page % 2 ? ["light", "dark", "white", "dark", "light", "white"] : ["light", "dark", "white", "light", "dark", "white"];
+    const own = L.kind === "personal", lay = own ? L.page % 2 ? ["word", "sign", "mono", "side", "tile", "seal"] : ["mono", "word", "side", "stack", "sign", "seal"] : L.page % 2 ? ["sign", "side", "word", "seal", "tile", "stack"] : ORDER, turn = L.page, pals = L.pals.slice(turn % L.pals.length).concat(L.pals.slice(0, turn % L.pals.length)), used = [], tones = L.page % 2 ? ["light", "dark", "white", "dark", "light", "white"] : ["light", "dark", "white", "light", "dark", "white"];
     const cands = turn ? shuffle(L.types.concat(TYPES.filter((t) => !L.types.includes(t)).slice(0, turn > 2 ? 6 : 2))) : L.types;
     return lay.map((l, i) => {
       const fit = FITS[l] ? words(FITS[l]) : TYPES;
@@ -1139,6 +1152,10 @@
     const get = async (k) => {
       const file = (L.name || "logo").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "logo";
       changed = true;
+      if (typeof kcBizLogo === "function") try {
+        kcBizLogo(L.name, svg(L, o, { tone: "light", title: true, w: 600 }));
+      } catch (_) {
+      }
       if (k === "svg") return host.file(new TextEncoder().encode(svg(L, o, { tone, title: true, w: 1200 })), file + "-logo.svg", "image/svg+xml");
       if (k === "use") {
         const png = await raster(svg(L, o, { tone, w: 900 }), 900);
@@ -1267,6 +1284,19 @@
       const r = revise(last.logo, text) || { logo: Object.assign(JSON.parse(JSON.stringify(last.logo)), { page: last.logo.page + 1 }) };
       delete r.logo.mine;
       return { logo: r.logo, say: T("Six more for {1}. Tap one to change it or save it.", "**" + r.logo.name + "**") };
+    }
+    if (opt.form && opt.form.biz && want) {
+      const f = opt.form;
+      let L2 = brief("", { form: f });
+      if (opt.ask && (f.kind || f.wish) && (!L2.known || f.wish)) {
+        try {
+          const a = await opt.ask('A person wants a logo. Answer with only JSON: {"kind":"what they do, 1 to 3 English words","symbols":["up to 5 English nouns for a simple symbol that fits what they do and what they wish"],"colours":["English colour names, only if they ask for colours"],"style":"one of modern, classic, elegant, bold, friendly, handwritten, technical, only if they ask for it","line":"slogan, only if they give one, exactly as written"}\nWhat they do: ' + String(f.kind || "").slice(0, 300) + "\nTheir wishes: " + String(f.wish || "").slice(0, 400));
+          const j = JSON.parse((/\{[\s\S]*\}/.exec(a) || ["{}"])[0]), arr = (v) => Array.isArray(v) ? v.map(String).slice(0, 5) : [], line2 = String(j.line || "").trim();
+          L2 = brief("", { form: f, kind: L2.known ? "" : String(j.kind || ""), symbols: arr(j.symbols), colours: arr(j.colours), style: String(j.style || ""), line: line2 && String(f.wish || "").toLowerCase().includes(line2.toLowerCase()) ? line2.slice(0, 60) : "" });
+        } catch (e) {
+        }
+      }
+      return { logo: L2, say: T("Six logos for {1}. Tap one to change the words, letters, symbol or colours, and to save it.", "**" + L2.name + "**") };
     }
     let full = want ? text : waiting + ' "' + String(text).trim().replace(/^(it'?s|its|the name is|name is|called|my business is|we are)\s+/i, "").replace(/["“”]/g, "") + '"', L = brief(full);
     if (!L.name) for (const m of before.filter((m2) => m2.role === "user").slice(-6).reverse()) {

@@ -400,8 +400,12 @@
       sheet.querySelector("[data-tax]").textContent = S.tax.map((t) => T(D.g ? "Includes {1} tax ({2}%)" : "With {1} tax ({2}%)", show$(t.t, D.c), unpart(t.r))).join(" \xB7 ");
     }
   }
+  const fromMe = () => {
+    const m = data().me, b = st().biz || {}, f = (k, ...x) => m[k] || x.filter((v) => typeof v === "string" && v.trim()).join("\n").trim();
+    return { ...m, n: f("n", b.biz || b.me), a: m.n ? m.a : f("a", b.place, b.phone, b.mail), v: m.n ? m.v : f("v", b.taxno), p: m.n ? m.p : f("p", b.bank) };
+  };
   const blank = (o) => {
-    const m = data().me, d = today(), t = m.t ? unpart(m.t) : "", c = M().cur();
+    const m = fromMe(), d = today(), t = m.t ? unpart(m.t) : "", c = !data().list.length && M().isCur((st().biz || {}).cur) ? st().biz.cur : M().cur();
     return { id: "", tn: "", ta: "", tv: "", l: [{ w: "", q: "1", p: "", t }], mn: m.n, ma: m.a, mv: m.v, mp: m.p, no: next(data().list, d), d, e: plus(d, m.w), c, z: lang() in LANGS ? lang() : "en", g: m.g, r: "", n: "", open: "", ...o };
   };
   const draftOf = (x) => ({ id: x.id, tn: x.to.n, ta: x.to.a, tv: x.to.v, l: x.l.map((l) => ({ w: l.w, q: unpart(l.q), p: M().plain(l.p, x.c), t: l.t ? unpart(l.t) : "" })), mn: x.me.n, ma: x.me.a, mv: x.me.v, mp: x.me.p, no: x.no, d: x.d, e: x.e, c: x.c, z: x.z, g: x.g, r: x.r, n: x.n, open: "", m: x.m });

@@ -41,7 +41,7 @@ html:root body #kcWork .kw-f button{flex:none;min-height:44px;padding:0 16px;bor
     try {
       if (n > -7 && window.Intl && Intl.RelativeTimeFormat) {
         const s = new Intl.RelativeTimeFormat(l, { numeric: "auto" }).format(n, "day");
-        return s.charAt(0).toLocaleUpperCase(l) + s.slice(1);
+        if (s) return s.charAt(0).toLocaleUpperCase(l) + s.slice(1);
       }
     } catch (_) {
     }
@@ -165,6 +165,9 @@ html:root body #kcWork .kw-f button{flex:none;min-height:44px;padding:0 16px;bor
     if (w.a) {
       document.getElementById("agentBtn").click();
       if (window.__codex && __codex.switchTo(w.a.id)) __codex.showChat();
+      if (w.a.tool) Promise.all([appKit(), toolView()]).then(() => {
+        if (A() === w.a && window.kcTool) kcTool.open(w.a);
+      });
       return;
     }
     kcDesign.goTo(w.c, w.i);

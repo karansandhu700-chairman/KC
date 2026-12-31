@@ -66,7 +66,12 @@
         const save = t.closest("[data-test]");
         if (save) {
           const card = save.closest(".su-step"), p = card.dataset.p;
-          if (!card.querySelector("[data-key]").value.trim()) return;
+          const k = card.querySelector("[data-key]");
+          if (!k.value.trim()) {
+            k.focus();
+            toast("Paste a key first");
+            return;
+          }
           save.textContent = "Checking\u2026";
           save.disabled = true;
           try {

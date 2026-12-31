@@ -1,4 +1,5 @@
 /* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
+(function helper(c){var D=Date.prototype,old=D.toLocaleDateString,all=D.toLocaleString,I=window.Intl||{},R=I["RelativeTimeFormat"],mine=function(l){l=Array.isArray(l)?l[0]:l;return typeof l==="string"&&l.slice(0,2).toLowerCase()===c.l&&!/^[a-z]{3}/i.test(l);};try{if(old.call(new Date(2026,11,28),c.l,{weekday:"long"}).toLowerCase()===c.w[0][1].toLowerCase())return;}catch(e){}D.toLocaleDateString=function(l,o){var t=this,m=o&&o.month,w=o&&o.weekday,W=w==="long"?0:w==="short"?1:2,p;if(!mine(l)||!o||isNaN(t)||(m?m==="numeric"||m==="2-digit":!w||o.day))return old.apply(t,arguments);if(!m)return c.w[W][t.getDay()];p=c.p[(w?(W?"s":"l"):"")+(o.day?"d":"")+(m==="long"?"L":"S")+(o.year?"y":"")];if(!p)return old.apply(t,arguments);return p.replace(/[{](\w+)[}]/g,function(x,k){return k==="d"?t.getDate():k==="y"?t.getFullYear():k==="l"?c.w[0][t.getDay()]:k==="s"?c.w[1][t.getDay()]:c.m[k][t.getMonth()];});};D.toLocaleString=function(l,o){return o&&o.dateStyle&&mine(l)&&!isNaN(this)?this.toLocaleDateString(l,{day:"numeric",month:o.dateStyle==="long"||o.dateStyle==="full"?"long":"short",year:"numeric"})+(o.timeStyle?",\u0020"+this.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""):all.apply(this,arguments);};if(R){var N=function(l,o){var r=new R(l,o);if(!mine(l))return r;return{format:function(n,u){return /^days?$/.test(u)&&n<=0&&n>-8?c.r[-n]||"":r.format(n,u);}};};N.supportedLocalesOf=R.supportedLocalesOf;I["RelativeTimeFormat"]=N;}})({"l":"az","m":[["yanvar","fevral","mart","aprel","may","iyun","iyul","avqust","sentyabr","oktyabr","noyabr","dekabr"],["yan","fev","mar","apr","may","iyn","iyl","avq","sen","okt","noy","dek"]],"w":[["bazar","bazar ertəsi","çərşənbə axşamı","çərşənbə","cümə axşamı","cümə","şənbə"],["B.","B.E.","Ç.A.","Ç.","C.A.","C.","Ş."],["7","1","2","3","4","5","6"]],"p":{"dL":"{d} {0}","dLy":"{d} {0} {y}","dS":"{d} {1}","dSy":"{d} {1} {y}","L":"{0}","Ly":"{0} {y}","S":"{1}","Sy":"{1} {y}","ldL":"{d} {0}, {l}","ldLy":"{d} {0} {y}, {l}","ldS":"{d} {1}, {l}","ldSy":"{d} {1} {y}, {l}","sdL":"{d} {0}, {s}","sdLy":"{d} {0} {y}, {s}","sdS":"{d} {1}, {s}","sdSy":"{d} {1} {y}, {s}"},"r":["bu gün","dünən","2 gün öncə","3 gün öncə","4 gün öncə","5 gün öncə","6 gün öncə","7 gün öncə"]});
 window.kcLang=window.kcLang||{};kcLang.az={
 "New chat":"Yeni söhbət",
 "Search chats":"Söhbətlərdə axtar",
@@ -231,6 +232,7 @@ window.kcLang=window.kcLang||{};kcLang.az={
 "Photo as a knitted doll":"Toxunma gəlincik kimi foto",
 " at ":", ",
 "Confirm withdrawal":"Alışdan imtinanı təsdiqlə",
-"Withdrawal from":"İmtina edilən alış"
+"Withdrawal from":"İmtina edilən alış",
+"Match your CV to a job":"CV-ni işə uyğunlaşdır"
 };
 if(window.kcI18n)kcI18n.ready("az");

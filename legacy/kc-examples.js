@@ -19,7 +19,7 @@
     $("#agentBtn").click();
     loadStart().then(() => window.kcStart && kcStart.open(idea));
   };
-  const loadStart = () => window.kcStart ? Promise.resolve() : loadScript("kc-start.js?v=1").catch(() => {
+  const loadStart = () => window.kcStart ? Promise.resolve() : loadScript("kc-start.js?v=2").catch(() => {
   });
   const LIST = [
     ["website", "make", "Website for a small shop", () => build("Shop website")],

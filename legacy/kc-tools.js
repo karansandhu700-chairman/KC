@@ -63,7 +63,7 @@
         continue;
       }
       let line = "";
-      for (const word of para.split(/\s+/)) {
+      for (const word of para.split(/[^\S\u00a0]+/)) {
         const next = line ? line + " " + word : word;
         if (widthOf(next, size, bold) <= maxW) {
           line = next;
@@ -94,7 +94,7 @@
       tbl = [];
       const isSep = (r) => r.every((c) => /^:?-+:?$/.test(c));
       const sep = cells.findIndex(isSep), align = sep >= 0 ? cells[sep].map((c) => /^:-+:$/.test(c) ? "center" : /-:$/.test(c) ? "right" : "") : [];
-      const rows = cells.filter((r) => !isSep(r)).map((r) => r.map((c) => strip(c.replace(/\u0001/g, "|").replace(/<br\s*\/?>/gi, " "))));
+      const rows = cells.filter((r) => !isSep(r)).map((r) => r.map((c) => strip(c.replace(/\u0001/g, "|").replace(/<br\s*\/?>/gi, "\n"))));
       if (!rows.length) return;
       const n = Math.max(...rows.map((r) => r.length));
       rows.forEach((r) => {
@@ -105,7 +105,7 @@
         for (const l of s.split("\n")) if (l) out.push({ t: "p", s: l });
         return;
       }
-      const strong = cells.filter((r) => !isSep(r)).map((r) => /^\*\*[^*]+\*\*$/.test(r[0] || ""));
+      const strong = cells.filter((r) => !isSep(r)).map((r) => /^\*\*[^*]+\*\*$/.test(r.find((c) => c) || ""));
       out.push({ t: "table", s, rows, head: sep === 1, align, strong });
     };
     for (const raw of String(md).replace(/\r/g, "").split("\n")) {
@@ -162,8 +162,8 @@
     for (let c = 0; c < n; c++) {
       min[c] = nat[c] = 12;
       rows.forEach((r, i) => {
-        nat[c] = Math.max(nat[c], measure(r[c], i === 0));
-        for (const w of r[c].split(/\s+/)) min[c] = Math.max(min[c], measure(w, i === 0));
+        for (const l of r[c].split("\n")) nat[c] = Math.max(nat[c], measure(l, i === 0));
+        for (const w of r[c].split(/[^\S\u00a0]+/)) min[c] = Math.max(min[c], measure(w, i === 0));
       });
       min[c] += pad * 2;
       nat[c] += pad * 2;
@@ -713,7 +713,11 @@ ${xref}
     }
     if (typeof window !== "undefined" && window.kcI18n) for (const [k, tool] of [["Make a PDF: ", "pdf"], ["Create an image of ", "image"], ["Make a PDF quote for: ", "pdf"], ["Make a PowerPoint about: ", "pptx"], ["Make an Excel budget: ", "xlsx"], ["Turn my notes into a modern one-page CV as a Word file: ", "docx"]].concat((window.kcLooks ? window.kcLooks.IDEAS : []).map((i) => [i[1], "image"]))) {
       const w = window.kcI18n.t(k).trim();
-      if (w !== k.trim() && t.length > w.length && t.startsWith(w)) return { tool, prompt: t };
+      if ((w !== k.trim() || /quote/.test(k)) && t.length > w.length && t.startsWith(w)) return /quote/.test(k) ? { tool, prompt: t, paper: "quote" } : { tool, prompt: t };
+    }
+    {
+      const p = !o.hasImage && !o.imageNow && paper(t);
+      if (p) return { tool: /\b(?:word|docx)\b/i.test(t) ? "docx" : "pdf", prompt: t, paper: p };
     }
     const hiLow = t.toLowerCase(), chart = chartButton(t) || CHART.test(t) && !A_PICTURE.test(t);
     if (HI_MAKE.test(hiLow)) {
@@ -757,6 +761,33 @@ ${xref}
       return { tool: "image", prompt: t };
     return { tool: "chat" };
   }
+  const wd = (s) => `(?:^|[^\\p{L}\\p{M}])(?:${s})(?![\\p{L}\\p{M}])`, PAPERS = [
+    ["quote", new RegExp(wd("quotation|price quote|quote|estimate|cost estimate|angebot|kostenvoranschlag|presupuesto|cotizaci[o\xF3]n|or[\xE7c]amento|devis|preventivo|penawaran(?: harga)?|surat penawaran|(?:fiyat )?teklif\\p{L}*|offerte|wycen\\p{L}*|ofert\\p{L}*|\u0441\u043C\u0435\u0442\\p{L}*|\u043A\u043E\u043C\u043C\u0435\u0440\u0447\u0435\u0441\u043A\u043E\u0435 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435|\u0639\u0631\u0636 \u0633\u0639\u0631|\u0639\u0631\u0636 \u0623\u0633\u0639\u0627\u0631|\u06A9\u0648\u0679\u06CC\u0634\u0646|\u0915\u094B\u091F\u0947\u0936\u0928|\u0A15\u0A4B\u0A1F\u0A47\u0A38\u0A3C\u0A28|\u0995\u09CB\u099F\u09C7\u09B6\u09A8") + "|\u62A5\u4EF7\u5355|\u5831\u50F9\u55AE|\u898B\u7A4D\u66F8|\u898B\u7A4D\u3082\u308A|\uACAC\uC801\uC11C", "iu")],
+    ["invoice", new RegExp(wd("invoice|bill|rechnung|factura|fatura|facture|fattura|faktur\\p{L}*|factuur|\u0441\u0447\u0435\u0442|\u0441\u0447\u0451\u0442|\u043D\u0430\u043A\u043B\u0430\u0434\u043D\\p{L}*|\u0440\u0430\u0445\u0443\u043D\u043E\u043A|\u0641\u0627\u062A\u0648\u0631\u0629|\u0627\u0646\u0648\u0627\u0626\u0633|\u0628\u0644|\u0907\u0928\u0935\u0949\u0907\u0938|\u092C\u093F\u0932|\u0A07\u0A28\u0A35\u0A4C\u0A07\u0A38|\u0A2C\u0A3F\u0A71\u0A32|\u0A2C\u0A3F\u0A32|\u0987\u09A8\u09AD\u09AF\u09BC\u09C7\u09B8|\u09AC\u09BF\u09B2") + "|\u53D1\u7968|\u767C\u7968|\u8D26\u5355|\u8ACB\u6C42\u66F8|\uCCAD\uAD6C\uC11C", "iu")],
+    ["receipt", new RegExp(wd("receipt|quittung|recibo|re[\xE7c]u|ricevuta|kwitansi|makbuz|kwit\\p{L}*|bon de paiement|\u043A\u0432\u0438\u0442\u0430\u043D\u0446\u0438\\p{L}*|\u0447\u0435\u043A|\u0625\u064A\u0635\u0627\u0644|\u0648\u0635\u0644|\u0631\u0633\u06CC\u062F|\u0930\u0938\u0940\u0926|\u0A30\u0A38\u0A40\u0A26|\u09B0\u09B8\u09BF\u09A6") + "|\u6536\u636E|\u6536\u64DA|\u9818\u53CE\u66F8|\uC601\uC218\uC99D", "iu")]
+  ];
+  const NO_PAPER = /\b(?:app|apps|tool|maker|generator|website|web ?site|template|plantilla|vorlage|modelo|mod[èe]le|spread ?sheet|excel|xlsx|csv|e-?mails?|messages?|whatsapp|reminders?|letters?|explain|understand|translate|summari[sz]e|check|read|pay|dispute|refund|electricity|phone bill|parliament|law|gates|quotes?\s+(?:about|by|from|on)|inspir\w*|motivat\w*|famous|instagram|caption|post|poster|flyer|publicaci[oó]n|publica[çc][ãa]o|publication|gönderi|ofertas? (?:especial|de empleo|de trabajo|de emprego|pracy|specjaln\p{L}*|special[ăa]|de munc[ăa])|özel teklif\p{L}*|code|script|python|javascript|mensual|mensal|mensuel|familiar|hogar|gastos|personal|monthly|bulanan|ayl[ıi]k)\b|приложени|письм|тайн|تطبيق|بريد|رسالة|ایپ|ای میل|ऐप|ईमेल|संदेश|ਐਪ|অ্যাপ/iu;
+  function paper(text) {
+    const t = String(text || "").trim(), low = t.toLowerCase();
+    if (!t || t.length > 1500 || /[?？؟]\s*$/.test(t) || NO_PAPER.test(low.slice(0, 400)) || /^\s*(?:how|what|why|when|where|which|who|is|are|does|do i|did|my|the)\b/i.test(t)) return "";
+    const make = new RegExp(`(?:^|\\b)(?:${MAKE}|prepare|draft|issue|i'd like|do me)\\b`, "i").test(low) || HI_MAKE.test(low) || ML_MAKE.test(low) || /(?:schreib|stelle?\b.*\baus|выстави|выпиши|составь|оформи|escribe|rédige|scrivi|fammi|crea|yaz|hazırla|buatkan|tulis|اكتب|لکھ|लिख|ਲਿਖ|লিখ|写|寫|書いて|开一|開一)/iu.test(low), n = (low.match(/\p{Nd}+/gu) || []).length;
+    for (const [k, re] of PAPERS) {
+      const m = re.exec(low);
+      if (!m || m.index > 90) continue;
+      if (!make && !(m.index < 3 && n > 1)) continue;
+      if (n || !/^\W*(?:quote|estimate|bill|presupuesto|or[çc]amento|счет|счёт|чек|وصل|بل)$/iu.test(m[0])) return k;
+    }
+    return "";
+  }
+  function gaps(text) {
+    const out = [];
+    String(text || "").replace(/```[\s\S]*?```/g, "").replace(/(^|[^\]\[!])\[([^\]\[\n|]{2,48})\](?![(\[:])/g, (m, a, g) => {
+      const k = g.trim();
+      if (/\p{L}{2}/u.test(k) && !/[=;{}<>]/.test(k) && out.indexOf(g) < 0) out.push(g);
+      return m;
+    });
+    return out.slice(0, 14);
+  }
   function topicOf(text) {
     const orig = String(text || "").trim();
     let t = orig;
@@ -767,7 +798,8 @@ ${xref}
       /^\s*(?:new|simple|quick|short|small|basic)\b\s*/i,
       /^\s*(?:pdf|zip|archive|xlsx|excel|spread ?sheet|sheet|csv|docx|word|document|doc|file|report|table|list)\b\s*/i,
       /^\s*(?:of|on|about|for|with|containing|listing|showing)\b\s*/i,
-      /^\s*(?:my|our|their|its|his|her)\b\s*/i
+      /^\s*(?:my|our|their|its|his|her)\b\s*/i,
+      /^\s*(?:to|that|which|where i can)\s+(?:help\s+(?:me|us)\s+)?(?:keep track of|track|manage|record|follow|note|plan|log|calculate|count|show|list)s?\b\s*/i
     ];
     for (let pass = 0; pass < 8; pass++) {
       const before = t;
@@ -1003,7 +1035,7 @@ ${xref}
       const edge = ["bottom", "insideH"].map((k) => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="D5D9E0"/>`).join("");
       const cell = (t, k, head) => {
         const rt = isRtl(t), a = b.align[k], jc = a === "center" ? "center" : a === "right" && !r ? "right" : "";
-        return `<w:tc><w:tcPr><w:tcW w:w="${w[k]}" w:type="dxa"/>${head === true ? `<w:tcBorders><w:bottom w:val="single" w:sz="12" w:space="0" w:color="${acc}"/></w:tcBorders>` : head ? `<w:shd w:val="clear" w:color="auto" w:fill="F2F4F7"/>` : ""}</w:tcPr><w:p><w:pPr>${rt || r && !/[A-Za-z]/.test(t) ? "<w:bidi/>" : ""}<w:spacing w:before="70" w:after="70"/>${jc ? `<w:jc w:val="${jc}"/>` : ""}</w:pPr>${t ? run(t, 21, !!head) : ""}</w:p></w:tc>`;
+        return `<w:tc><w:tcPr><w:tcW w:w="${w[k]}" w:type="dxa"/>${head === true ? `<w:tcBorders><w:bottom w:val="single" w:sz="12" w:space="0" w:color="${acc}"/></w:tcBorders>` : head ? `<w:shd w:val="clear" w:color="auto" w:fill="F2F4F7"/>` : ""}</w:tcPr><w:p><w:pPr>${rt || r && !/[A-Za-z]/.test(t) ? "<w:bidi/>" : ""}<w:spacing w:before="70" w:after="70"/>${jc ? `<w:jc w:val="${jc}"/>` : ""}</w:pPr>${t ? t.split("\n").map((x) => run(x, 21, !!head)).join("<w:r><w:br/></w:r>") : ""}</w:p></w:tc>`;
       };
       return `<w:tbl><w:tblPr>${r ? "<w:bidiVisual/>" : ""}<w:tblW w:w="${W2}" w:type="dxa"/><w:tblBorders>${edge}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${w.map((x) => `<w:gridCol w:w="${x}"/>`).join("")}</w:tblGrid>` + b.rows.map((row, i) => {
         const head = i === 0 && b.head;
@@ -1373,7 +1405,7 @@ ${xref}
       return url;
     }
   }
-  const api = { noPic, aiMark, wantsChart, fileFollow, tone, sums, mendSums, isFormula, bigNumber, sheetLook, fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, inflateJS, inflateRaw, blocks, bodyBlocks, colWidths, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
+  const api = { paper, gaps, noPic, aiMark, wantsChart, fileFollow, tone, sums, mendSums, isFormula, bigNumber, sheetLook, fileName, pdf, pdfImages, zip, csv, xlsx, docx, pptx, slidesFrom, rowsFrom, intent, inflateJS, inflateRaw, blocks, bodyBlocks, colWidths, wrap, widthOf, crc32, topicOf, pdfWouldLose, isRtl, emailOf, emailParts, mailtoLink, gmailLink, imagePlan, IMAGE_SKILL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.KCTools = api;
 })(typeof window !== "undefined" ? window : globalThis);

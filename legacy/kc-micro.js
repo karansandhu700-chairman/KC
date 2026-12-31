@@ -342,6 +342,15 @@ h1,h2,h3,.card .hd h3,#kcGate h1{text-wrap:balance}
     }
   }
   function closeTop() {
+    const tool = $("#kcTool"), br = $("#kcB");
+    if (tool && !tool.hidden) {
+      window.kcTool.close();
+      return;
+    }
+    if (br && !br.hidden) {
+      window.kcBrowser.close();
+      return;
+    }
     const s = openSheets().pop();
     if (s) {
       if (s.id === "agent" && $("#aBackBtn") && getComputedStyle($("#aBackBtn")).display !== "none" && $("#aBackBtn").offsetParent) {

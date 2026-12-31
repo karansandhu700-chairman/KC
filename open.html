@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Made with KC</title>
+<meta name="description" content="Someone made this with KC and sent it to you. Tap to open it.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Open it: made for you with KC">
+<meta property="og:description" content="Someone made this with KC and sent it to you. Tap to open it.">
+<meta property="og:image" content="https://kc-app.pages.dev/share-open.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1115">
+<link rel="icon" href="icon-192.png">
+<style>
+/* This page opens an app that someone made with KC and sent as a link. All of it stands in the link behind the #, which is never sent
+   to a server. The app runs in a frame of its own that cannot reach anything KC keeps on this device. */
+:root{color-scheme:dark light;--ground:#0f1115;--text:#f1ebdd;--soft:#a9a392}
+@media (prefers-color-scheme:light){:root{--ground:#f6f5f2;--text:#17161a;--soft:#65625a}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--ground);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:transparent}
+main{display:none;max-width:420px;margin:0 auto;padding:22vh 24px 40px;text-align:center}
+.off main{display:block}.off iframe{display:none}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin-bottom:10px}p{color:var(--soft)}
+a{display:inline-flex;align-items:center;min-height:48px;margin-top:22px;padding:0 24px;border-radius:999px;background:#cda650;color:#14110a;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<iframe id="app" title="Made with KC" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads" allow="web-share; clipboard-write"></iframe>
+<main><h1>This link is not complete</h1><p>Ask for it to be sent again. Some apps cut off the end of a long link.</p><a href="https://kc-app.pages.dev/?from=made">Make something with KC</a></main>
+<script src="kc-app-kit.js?v=2"></script>
+<script src="kc-ready.js?v=1"></script>
+<script>
+(function(){
+  /* the few words of this page itself; the app in the link brings its own */
+  var SAY={"es":["Este enlace no está completo", "Pide que te lo envíen otra vez. Algunas aplicaciones cortan el final de un enlace largo.", "Crea algo con KC"],"fr":["Ce lien n'est pas complet", "Demandez qu'on vous le renvoie. Certaines applications coupent la fin d'un long lien.", "Créer quelque chose avec KC"],"de":["Dieser Link ist nicht vollständig", "Bitte lass ihn dir noch einmal schicken. Manche Apps schneiden das Ende eines langen Links ab.", "Selbst etwas mit KC machen"],"pt":["Este link não está completo", "Peça para enviarem de novo. Alguns aplicativos cortam o final de um link longo.", "Crie algo com o KC"],"it":["Questo link non è completo", "Chiedi di inviartelo di nuovo. Alcune app tagliano la fine di un link lungo.", "Crea qualcosa con KC"],"ar":["هذا الرابط غير مكتمل", "اطلب إرساله مرة أخرى. بعض التطبيقات تقطع نهاية الرابط الطويل.", "أنشئ شيئًا باستخدام KC"],"hi":["यह लिंक अधूरा है", "इसे दोबारा भेजने को कहें। कुछ ऐप लंबे लिंक का आख़िरी हिस्सा काट देते हैं।", "KC से कुछ बनाएँ"],"pa":["ਇਹ ਲਿੰਕ ਅਧੂਰਾ ਹੈ", "ਇਸਨੂੰ ਦੁਬਾਰਾ ਭੇਜਣ ਲਈ ਕਹੋ। ਕੁਝ ਐਪਾਂ ਲੰਮੇ ਲਿੰਕ ਦਾ ਅਖੀਰ ਕੱਟ ਦਿੰਦੀਆਂ ਹਨ।", "KC ਨਾਲ ਕੁਝ ਬਣਾਓ"],"ur":["یہ لنک ادھورا ہے", "اسے دوبارہ بھیجنے کو کہیں۔ کچھ ایپس لمبے لنک کا آخری حصہ کاٹ دیتی ہیں۔", "KC سے کچھ بنائیں"],"bn":["এই লিংকটি অসম্পূর্ণ", "আবার পাঠাতে বলুন। কিছু অ্যাপ লম্বা লিংকের শেষ অংশ কেটে দেয়।", "KC দিয়ে কিছু বানান"],"id":["Tautan ini tidak lengkap", "Minta dikirim lagi. Beberapa aplikasi memotong akhir tautan yang panjang.", "Buat sesuatu dengan KC"],"tr":["Bu bağlantı eksik", "Tekrar gönderilmesini iste. Bazı uygulamalar uzun bağlantıların sonunu keser.", "KC ile bir şey yap"],"ru":["Эта ссылка неполная", "Попроси прислать её ещё раз. Некоторые приложения обрезают конец длинной ссылки.", "Создать что-нибудь в KC"],"zh":["这个链接不完整", "请对方再发一次。有些应用会截断长链接的末尾。", "用 KC 做点什么"],"ja":["このリンクは途中で切れています", "もう一度送ってもらってください。長いリンクの終わりを切るアプリがあります。", "KCで何か作る"],"ko":["링크가 완전하지 않아요", "다시 보내 달라고 하세요. 긴 링크의 끝을 자르는 앱이 있어요.", "KC로 직접 만들어 보기"],"vi":["Liên kết này chưa đầy đủ", "Hãy nhờ gửi lại. Một số ứng dụng cắt mất phần cuối của liên kết dài.", "Tạo gì đó với KC"],"nl":["Deze link is niet volledig", "Vraag of iemand hem opnieuw stuurt. Sommige apps knippen het einde van een lange link af.", "Maak zelf iets met KC"],"pl":["Ten link jest niepełny", "Poproś o ponowne wysłanie. Niektóre aplikacje ucinają koniec długiego linku.", "Zrób coś w KC"]};
+  var off=function(){ var l=String(navigator.language||"").slice(0,2).toLowerCase(), w=SAY[l], m=document.querySelector("main"); if(w){ m.children[0].textContent=w[0]; m.children[1].textContent=w[1]; m.children[2].textContent=w[2]; document.documentElement.lang=l; m.dir=/^(ar|ur)$/.test(l)?"rtl":"ltr"; } document.body.className="off"; };
+  function draw(){ document.body.className=""; if(!window.kcReady||location.hash.length<9) return off();
+    kcReady.unlink(location.hash).then(function(d){ return kcReady.make(d.idea,{},{lang:d.lang,config:d.config,look:d.look,words:d.words,made:d.made,url:location.href,id:"link"}); }).then(function(r){ if(!r) return off(); document.title=r.name; document.documentElement.lang=r.lang; document.getElementById("app").title=r.name; document.getElementById("app").srcdoc=kcReady.one(r.files); }).catch(off); }
+  addEventListener("hashchange",draw); draw();
+})();
+</script>
+</body>
+</html>

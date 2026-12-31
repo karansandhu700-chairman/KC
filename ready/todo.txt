@@ -1,0 +1,44 @@
+<main class="app">
+<header class="bar"><h1>[[name]]</h1><button class="icon" data-theme-toggle></button></header>
+<section class="today"><div class="ring" id="ring" aria-hidden="true"></div><div><h2 id="left"></h2><p class="muted" id="sub"></p></div></section>
+<form class="card add" id="form"><div class="line1"><input id="text" maxlength="160" autocomplete="off" placeholder="{{What do you need to do?}}" aria-label="{{What do you need to do?}}"><button class="btn" aria-label="{{Add}}">+</button></div><div class="chips" id="when"></div></form>
+<div class="chips lists" id="lists"></div>
+<ul class="tasks" id="list"></ul>
+<button class="btn ghost wide" id="old" hidden></button>
+</main>
+<dialog class="sheet" id="new"><form class="form" id="mk"><h2>{{New list}}</h2><label>{{Name of the list}}<input id="ln" maxlength="28" required></label><button class="btn wide">{{Save}}</button></form></dialog>
+<dialog class="sheet" id="edit"><form class="form" id="ch"><h2>{{Change the task}}</h2><label>{{Task}}<input id="et" maxlength="160" required></label><div class="two"><label>{{List}}<select id="el"></select></label><label>{{Day}}<input type="date" id="ed" data-empty></label></div><div class="actions"><button type="button" class="btn danger" id="del">{{Delete}}</button><button class="btn">{{Save}}</button></div></form></dialog>
+===css===
+.today{display:flex;align-items:center;gap:18px;padding:4px 2px 6px}.today h2{font-size:clamp(22px,6.5vw,28px);letter-spacing:-.025em;line-height:1.15}.ring{width:76px;height:76px;flex:none}.ring svg{display:block;width:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke:var(--line);stroke-width:9}.ring circle+circle{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .5s cubic-bezier(.3,0,.2,1)}
+.line1{display:grid;grid-template-columns:1fr 52px;gap:10px}.line1 .btn{padding:0;font-size:28px;line-height:1;min-height:52px}.line1 input{min-height:52px;font-size:17px}.add .chip{min-height:44px}
+.lists{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}.lists .chip{flex:none}.lists .chip b{font-weight:650;opacity:.75;margin-inline-start:6px;font-variant-numeric:tabular-nums}
+.tasks{list-style:none;display:grid;gap:8px}.tasks h3{padding:12px 2px 2px;color:var(--mut);font-size:15px}.tk{display:grid;grid-template-columns:52px 1fr;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--r)*.7);min-height:62px}.tk .tap{padding:12px 16px 12px 0;min-height:60px;display:grid;align-content:center}[dir=rtl] .tk .tap{padding:12px 0 12px 16px}.tk b{font-weight:600;line-height:1.3;overflow-wrap:anywhere}.tk small.late{color:var(--bad)}
+.ok{appearance:none;border:0;background:transparent;width:52px;height:60px;display:grid;place-items:center;cursor:pointer;padding:0}.ok i{width:27px;height:27px;border-radius:50%;border:2.5px solid var(--mut);display:grid;place-items:center;transition:background .15s,border-color .15s,transform .15s}.ok svg{width:16px;height:16px;fill:none;stroke:var(--on);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}.tk.done .ok i{background:var(--accent);border-color:var(--accent);transform:scale(1.06)}.tk.done svg{opacity:1}.tk.done b{color:var(--mut);text-decoration:line-through}
+.tk.out{transition:opacity .3s,transform .3s;opacity:0;transform:translateX(24px)}
+===js===
+var lists = get("lists", APP.lists), list = get("tasks", []), at = "", day0 = "today", now = null, old = false, CIRC = 2 * Math.PI * 40;
+var days = function () { return [["today", say("Today")], ["tomorrow", say("Tomorrow")], ["", say("Later")]]; }, iso0 = function (k) { return k === "today" ? kit.today() : k === "tomorrow" ? plus(kit.today(), 1) : ""; };
+var keep = function () { put("tasks", list); put("lists", lists); draw(); };
+function draw() {
+  var td = kit.today(), mine = list.filter(function (t) { return !at || t.l === at; }), open = mine.filter(function (t) { return !t.done; }), due = list.filter(function (t) { return (t.done ? t.done === td : t.d && t.d <= td); }), ok = due.filter(function (t) { return t.done; }).length;
+  $("#ring").innerHTML = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="40" stroke-dasharray="' + CIRC + '" stroke-dashoffset="' + CIRC * (1 - (due.length ? ok / due.length : 0)) + '"' + (ok ? "" : ' stroke="none" style="stroke:none"') + "/></svg>";
+  $("#left").textContent = !due.length ? say("What is on today?") : ok === due.length ? say("All done for today!") : say("{1} of {2} done today", ok, due.length); $("#sub").textContent = words(td, { weekday: "long", day: "numeric", month: "long" });
+  $("#when").innerHTML = days().map(function (d) { return '<button type="button" class="chip' + (d[0] === day0 ? " on" : "") + '" aria-pressed="' + (d[0] === day0) + '" data-w="' + d[0] + '">' + E(d[1]) + "</button>"; }).join("");
+  var n = function (l) { return list.filter(function (t) { return !t.done && (!l || t.l === l); }).length || ""; };
+  $("#lists").innerHTML = [""].concat(lists).map(function (l) { return '<button class="chip' + (l === at ? " on" : "") + '" aria-pressed="' + (l === at) + '" data-l="' + E(l) + '">' + E(l || say("Everything")) + "<b>" + n(l) + "</b></button>"; }).join("") + '<button class="chip" data-new>+ ' + E(say("New list")) + "</button>";
+  var one = function (t) { return '<li class="tk' + (t.done ? " done" : "") + '" data-i="' + t.id + '"><button class="ok" aria-label="' + E(say("Done") + ": " + t.t) + '" aria-pressed="' + !!t.done + '"><i>' + svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>') + '</i></button><button class="tap"><b>' + E(t.t) + "</b>" + (t.d && !t.done && t.d < td ? '<small class="late">' + E(kit.date(t.d)) + "</small>" : !at && t.l ? "<small>" + E(t.l) + "</small>" : "") + "</button></li>"; };
+  var tm = plus(td, 1), g = [[say("Today"), function (t) { return t.d && t.d <= td; }], [say("Tomorrow"), function (t) { return t.d === tm; }], [say("Later"), function (t) { return !t.d || t.d > tm; }]], h = "";
+  g.forEach(function (x) { var l = open.filter(x[1]).sort(function (a, b) { return (a.d || "9") < (b.d || "9") ? -1 : (a.d || "9") > (b.d || "9") ? 1 : 0; }); if (l.length) h += "<li><h3>" + E(x[0]) + "</h3></li>" + l.map(one).join(""); });
+  var fin = mine.filter(function (t) { return t.done; }); if (old && fin.length) h += "<li><h3>" + E(say("Finished")) + "</h3></li>" + fin.map(one).join("");
+  $("#list").innerHTML = h || '<li class="empty">' + E(list.length ? say("Nothing open here. Enjoy it!") : say("Write your first task above. One is enough to start.")) + "</li>"; $("#old").hidden = !fin.length; $("#old").textContent = old ? say("Hide finished tasks") : say("Show finished tasks") + " (" + fin.length + ")";
+}
+$("#form").onsubmit = function (e) { e.preventDefault(); var v = $("#text").value.trim(); if (!v) { $("#text").focus(); return; } list.push({ id: kit.id(), t: v, l: at || "", d: iso0(day0), done: "" }); $("#text").value = ""; keep(); };
+$("#when").onclick = function (e) { var b = e.target.closest("[data-w]"); if (b) { day0 = b.dataset.w; draw(); } };
+$("#lists").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-new")) { $("#ln").value = ""; kit.open("new"); return; } at = b.dataset.l; draw(); };
+$("#mk").onsubmit = function (e) { e.preventDefault(); var v = $("#ln").value.trim(); if (v && lists.indexOf(v) < 0) lists.push(v); at = v; kit.close("new"); keep(); };
+$("#list").onclick = function (e) { var li = e.target.closest("[data-i]"); if (!li) return; var t = list.filter(function (x) { return x.id === li.dataset.i; })[0], td = kit.today();
+  if (e.target.closest(".ok")) { t.done = t.done ? "" : td; li.className = "tk" + (t.done ? " done" : ""); put("tasks", list); if (!t.done) { draw(); return; } kit.sound("good"); setTimeout(function () { li.className += old ? "" : " out"; }, 260); setTimeout(function () { draw(); var due = list.filter(function (x) { return x.done ? x.done === td : x.d && x.d <= td; }); if (due.length > 1 && due.every(function (x) { return x.done; })) confetti(); }, 560); return; }
+  now = t; $("#et").value = t.t; $("#ed").value = t.d; $("#el").innerHTML = [""].concat(lists).map(function (l) { return '<option value="' + E(l) + '"' + (l === t.l ? " selected" : "") + ">" + E(l || say("No list")) + "</option>"; }).join(""); kit.open("edit"); };
+$("#ch").onsubmit = function (e) { e.preventDefault(); now.t = $("#et").value.trim() || now.t; now.l = $("#el").value; now.d = $("#ed").value; kit.close("edit"); keep(); };
+$("#del").onclick = function () { var t = now, i = list.indexOf(t); list.splice(i, 1); kit.close("edit"); keep(); kit.toast(say("Task deleted"), function () { list.splice(i, 0, t); keep(); }); };
+$("#old").onclick = function () { old = !old; draw(); }; draw();

@@ -273,6 +273,7 @@ window.kcLang=window.kcLang||{};kcLang.am={
 "We sent a code to {1}.":"ኮድ ወደ {1} ልከናል።",
 "Checking…":"በማጣራት ላይ…",
 "Send it as a text message instead":"በምትኩ በጽሑፍ መልእክት ላክ",
-"Fingerprint or face":"የጣት አሻራ ወይም ፊት"
+"Fingerprint or face":"የጣት አሻራ ወይም ፊት",
+"Match your CV to a job":"CVዎን ከሥራ ጋር ያዛምዱ"
 };
 if(window.kcI18n)kcI18n.ready("am");
