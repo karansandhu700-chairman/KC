@@ -3694,13 +3694,16 @@ function nearText(file,want){ const lines=want.split("\n").map(l=>l.trim()).filt
 let pyReady=null; function pyKit(){ return pyReady||(pyReady=loadScript("kc-python.js?v=2").then(()=>window.kcPython).catch(()=>{ pyReady=null; return null; })); }
 async function runPython(a,entry,answers,signal){ const K=await pyKit(); if(!K) return ""; const r=await K.run({files:a.files,entry,answers,signal}); if(r.kind==="off"||r.kind==="stopped") return ""; if(entry!=="_try.py") a.py={entry:r.entry,kind:r.kind,out:r.out.slice(0,6000),err:r.err}; return K.report(r,answers); }
 /* The same for TypeScript and JavaScript without a page (kc-types.js): checked by the real compiler, then run. */
-let tsReady=null; function tsKit(){ return tsReady||(tsReady=loadScript("kc-types.js?v=1").then(()=>window.kcTypes).catch(()=>{ tsReady=null; return null; })); }
+let tsReady=null; function tsKit(){ return tsReady||(tsReady=loadScript("kc-types.js?v=2").then(()=>window.kcTypes).catch(()=>{ tsReady=null; return null; })); }
 const tsWork=a=>a.files["index.html"]==null&&Object.keys(a.files).some(f=>/\.([mc]?tsx?|[mc]?js|jsx)$/i.test(f));
-async function runTypes(a,o,signal){ const K=await tsKit(); if(!K) return ""; const r=await K.look({files:a.files,signal,...o}); if(!r) return ""; a.ts={ok:r.ok,err:r.err,kind:r.kind}; return r.text; }
+async function runTypes(a,o,signal){ const K=await tsKit(); if(!K) return ""; const r=await K.look({files:a.files,signal,noAny:a.msgs.some(m=>m.role==="user"&&!m.tool&&/\b(?:no|avoid|never use|not use|without using)\s+["'`]?any["'`]?(?=\s*(?:[.,;!)]|$|types?\b|and\b))/i.test(m.content)),...o}); if(!r) return ""; a.ts={ok:r.ok,err:r.err,kind:r.kind}; return r.text; }
 async function execTools(text,a=A(),signal){
   const F=a.files, out=[]; let ran=false, tsRan=false; const re=/<(write|append|edit|read|delete|ls|search|run|todo|preview)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g; let m, n=0;
   const ro=a.mode==="plan";
   while((m=re.exec(text))&&n<12){ n++; const [,t,at,body]=m, p=((at.match(/path="([^"]*)"/)||[])[1]||"").replace(/^(\.\/|\/)+/,"");
+    /* the AI's own test, written as a file: KC runs it, and it does not stay in the person's project */
+    if(!ro&&/^_test\.[mc]?[jt]sx?$/i.test(p)&&/^(?:write|run|edit)$/.test(t)&&tsWork(a)){ const fd=t==="edit"&&/<find>([\s\S]*?)<\/find>\s*<replace>([\s\S]*?)<\/replace>/.exec(body||""), b=t==="edit"?(fd&&a.tsTest&&a.tsTest.includes(fd[1])?a.tsTest.replace(fd[1],()=>fd[2]):""):clean(body||"",p).trim()||(t==="run"?a.tsTest||"":"");
+      if(b){ a.tsTest=b.slice(0,20000); tsRan=true; out.push(await runTypes(a,{test:a.tsTest},signal)||"run: not possible here just now."); continue; } }
     if(["write","append","edit","delete"].includes(t)){
       if(ro){ out.push(`${t} ${p}: refused, Plan mode is read-only (ask the user to switch to Build)`); continue; }
       if(!p||/\.\./.test(p)){ out.push(`${t}: bad path`); continue; } }
@@ -4055,7 +4058,7 @@ async function agentSend(txt,proj){
               a.msgs.splice(a.msgs.indexOf(ai),0,m); changed=false; ai.content=T("I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words."); break; } }
           if(bad) ai.content=ai.content.trimEnd()+"\n\n"+T("Still not right: {1}",pc.errors.slice(0,3).join(" ")); }
         if(changed&&a.py&&window.kcPython&&kcPython.bad(a.py)&&!ctl.signal.aborted){ if(checks<2&&step<maxSteps-1){ checks++; a.msgs.push({role:"user",tool:true,content:"Tool results:\n"+a.py.entry+" still stops with an error, so it is not finished:\n"+(a.py.err||a.py.kind)+"\nRepair it now with <edit> or <write>. KC runs it again."}); renderAgent(); continue; } ai.content=ai.content.trimEnd()+"\n\n"+T("Still not right: {1}",a.py.err.split("\n").slice(-1)[0]||a.py.kind); }
-        if(changed&&a.ts&&!a.ts.ok&&tsWork(a)&&!ctl.signal.aborted){ if(checks<2&&step<maxSteps-1){ checks++; const x=await runTypes(a,{},ctl.signal); if(x&&!a.ts.ok){ a.msgs.push({role:"user",tool:true,content:"Tool results:\nThis is not finished yet.\n"+x}); renderAgent(); continue; } } if(a.ts&&!a.ts.ok) ai.content=ai.content.trimEnd()+"\n\n"+T("Still not right: {1}",a.ts.err); }
+        if(changed&&a.ts&&!a.ts.ok&&tsWork(a)&&!ctl.signal.aborted){ if(checks<2&&step<maxSteps-1){ checks++; const x=await runTypes(a,{test:a.tsTest||""},ctl.signal); if(x&&!a.ts.ok){ a.msgs.push({role:"user",tool:true,content:"Tool results:\nThis is not finished yet.\n"+x}); renderAgent(); continue; } } if(a.ts&&!a.ts.ok) ai.content=ai.content.trimEnd()+"\n\n"+T("Still not right: {1}",a.ts.err); }
         break; }
       let rev=null, found=false;
       if(fresh&&!reviewed&&!a.site&&a.mode==="build"&&S.aCheck!==false&&!cut.length&&/\.js$|<script/i.test(Object.keys(a.files).join(" ")+(a.files["index.html"]||""))&&a.files["index.html"]&&!linkedMissing(a).length&&!ctl.signal.aborted){ const fp=finishPage(a); if(fp) finished(a,fp);

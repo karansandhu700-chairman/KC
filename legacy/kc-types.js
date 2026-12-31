@@ -127,6 +127,12 @@
     const c = await check(test ? { ...files, [TRY]: testOf(test) } : files);
     if (!c || o.signal && o.signal.aborted) return null;
     const mine = c.list.filter((d) => d.file !== TRY), typed = Object.keys(files).some((f) => TYPED.test(f)), names = Object.keys(files).join(", ");
+    if (o.noAny && !mine.length) {
+      for (const f in files) if (TYPED.test(f)) files[f].split("\n").forEach((l, i) => {
+        const t = l.replace(/\/\/.*$|\/\*.*?\*\/|^\s*\*.*$|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, "");
+        if (/(?::|<|,|\||&|=>|\bas|\bextends|=)\s*any\b(?!\s*[(:.=])/.test(t)) mine.push({ file: f, line: i + 1, text: 'the person asked for no "any". Use unknown, a type parameter, or the exact type', at: l.trim().slice(0, 140) });
+      });
+    }
     if (mine.length) return { ok: false, kind: "types", err: mine[0].text, text: `KC checked ${names} with the real ${typed ? "TypeScript compiler (strict)" : "compiler"}. ${mine.length} mistake${mine.length > 1 ? "s" : ""}:
 ` + mine.slice(0, 8).map((d) => `${d.file}, line ${d.line}: ${d.text}
     ${d.at}`).join("\n") + "\nFind the cause and repair it with <edit>, or write the file again if the plan was wrong. KC checks it again." };

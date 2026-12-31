@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "0c3e76e8e3b6";
+const KC_VERSION = "d5941cf1006f";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -2401,6 +2401,7 @@ function kcCallText(name, args) {
 }
 function kcCalls(calls, thought) {
   const out = calls.filter(Boolean).map(c => kcCallText(c.name, c.args)).filter(Boolean); if (out.length) return out.join("\n");
+  const own = /to=[\w.-]+[^{<]{0,60}((?:<(write|append|edit|run|read)\b[^>]*?(?:\/>|>[\s\S]*?<\/\2>)\s*)+)(?:<\/?\w+>\s*|assistant\s*)*$/.exec(thought); if (own) return own[1].trim();   /* or KC's own tag, sent to a function */
   const m = /(?:to=([\w.-]+)[^{]{0,60})?(\{\s*"(?:path|file|filename|code|input)"\s*:[\s\S]*\})\s*$/.exec(thought); if (!m) return "";
   const t = kcCallText(m[1] || "", m[2]); return t.startsWith("<tool_call>") ? "" : t;
 }
