@@ -18,12 +18,12 @@
   const COUNTS = /\bhow (?:many|much|long|far|fast|old|soon|often)\b|\b(?:fastest|shortest|fewest|cheapest)\b|wie (?:viele?|lange|weit|schnell|alt)|combien|cuánt|quant[oa]s?\b|berapa|\bkaç\b|сколько|कितन|ਕਿੰਨ|کتن|كم |কত|多少|几个|幾|いくつ|何/i;
   const SPELLED = /\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|hundred|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|deux|trois|quatre|cinq|sept|huit|neuf|dix|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|dois|três|quatro|sete|oito|nove|dez)\b/i;
   const puzzle = q => PUZZLE.test(q) || COUNTS.test(q) && (numbers(q) > 0 || SPELLED.test(q));
-  /* o: {kind, hard, speed} : the kind of question (kc-brain.js), whether deep thinking wants it, and the speed the person chose */
+  /* o: {kind, hard, speed, card} : the kind of question (kc-brain.js), a letter or form that KC answers with a card, whether deep thinking wants it, and the speed the person chose */
   function plan(q, o) {
     q = String(q || ""); o = o || {}; const n = numbers(q.replace(LINK, "")), code = o.kind === "code";
     const sums = !code && q.length < 6000 && (n >= 2 || o.kind === "maths");
     const think = !code && o.speed !== "instant" && (!!o.hard || o.speed === "deep" || (sums && (n >= 3 || o.kind === "maths"))), pages = q.length < 1500 ? links(q).slice(0, 2) : [];
-    return { sums, think, deep: o.speed === "deep", solve: !code && o.speed !== "instant" && q.length < 2500 && !pages.length && (sums && think || puzzle(q)), pages };
+    return { sums, think, deep: o.speed === "deep", solve: !code && o.speed !== "instant" && q.length < 2500 && !pages.length && !o.card && (puzzle(q) || sums && think && /[?？؟]/.test(q)), pages };   /* a letter with an amount and a reference number is no sum */
   }
 
   /* ---------- the sums in an answer, worked out again ---------- */

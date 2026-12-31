@@ -15,7 +15,7 @@
     const n = numbers(q.replace(LINK, "")), code = o.kind === "code";
     const sums = !code && q.length < 6e3 && (n >= 2 || o.kind === "maths");
     const think = !code && o.speed !== "instant" && (!!o.hard || o.speed === "deep" || sums && (n >= 3 || o.kind === "maths")), pages = q.length < 1500 ? links(q).slice(0, 2) : [];
-    return { sums, think, deep: o.speed === "deep", solve: !code && o.speed !== "instant" && q.length < 2500 && !pages.length && (sums && think || puzzle(q)), pages };
+    return { sums, think, deep: o.speed === "deep", solve: !code && o.speed !== "instant" && q.length < 2500 && !pages.length && !o.card && (puzzle(q) || sums && think && /[?？؟]/.test(q)), pages };
   }
   function readings(s) {
     const t = String(s).replace(/[\s\u00a0\u202f'’]/g, ""), out = /* @__PURE__ */ new Set(), add = (x) => {

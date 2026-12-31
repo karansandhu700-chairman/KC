@@ -6943,7 +6943,7 @@ function engineAnswer(api, o, paint, signal) {
     signal,
     onToken: paint,
     ask: routeChat,
-    plan: kcEngine.plan(o.q, { kind: BRAIN_KIND, hard: o.hard, speed: o.longer ? "deep" : S.speed }),
+    plan: kcEngine.plan(o.q, { kind: BRAIN_KIND, hard: o.hard, card: !!(window.kcCards && kcCards.wants(o.q)), speed: o.longer ? "deep" : S.speed }),
     opts: { vision: o.vision, search: searchOn, main: true, ask: askOf(o.q) },
     say: (k) => {
       const e = thread.querySelector(".msg.ai:last-child .b"), s = e && e.querySelector(".kd-say"), t = T3(SAY[k]);

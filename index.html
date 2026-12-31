@@ -1835,7 +1835,7 @@ async function deepAnswer(apiMsgs, opts, onToken, signal){
 function ownFirst(vision){ const e=candidates({vision,search:false})[0]; return !!e&&e.p==="kc"&&!((S.pcool||{}).kc>Date.now()); }
 function engineAnswer(api,o,paint,signal){
   const closed=S.platinum?.profile==="private"||!!window.KeyChatLocalOnly?.enabled, SAY={calc:"Working it out…",search:"Searching the web…",read:"Reading the page…",check:"Checking the sums…"};
-  return kcEngine.run({q:o.q, once:!(window.kcPlan&&kcPlan.pro()), messages:api, kind:BRAIN_KIND, signal, onToken:paint, ask:routeChat, plan:kcEngine.plan(o.q,{kind:BRAIN_KIND,hard:o.hard,speed:o.longer?"deep":S.speed}),
+  return kcEngine.run({q:o.q, once:!(window.kcPlan&&kcPlan.pro()), messages:api, kind:BRAIN_KIND, signal, onToken:paint, ask:routeChat, plan:kcEngine.plan(o.q,{kind:BRAIN_KIND,hard:o.hard,card:!!(window.kcCards&&kcCards.wants(o.q)),speed:o.longer?"deep":S.speed}),
     opts:{vision:o.vision,search:searchOn,main:true,ask:askOf(o.q)}, say:k=>{ const e=thread.querySelector(".msg.ai:last-child .b"), s=e&&e.querySelector(".kd-say"), t=T3(SAY[k]); if(s&&window.kcDesign) kcDesign.say(s,t); else if(k!=="check") paint("_"+t+"_"); },
     /* "Only KC's own AI" and the private profile: no words go to a search service, no page is opened */
     hands:{calc:kcEngine.calc, search:!closed&&!S.ownOnly&&window.kcFreeSearch?(q,s)=>kcFreeSearch.search(q,s):null, read:!closed&&window.KC_CONFIG?.accountsUrl?(u,s)=>kcEngine.read(u,s,window.kcAccount&&kcAccount.pass?kcAccount.pass():undefined):null}});
