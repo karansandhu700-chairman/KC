@@ -10887,7 +10887,7 @@ function clean(c, path) {
   const m = c.match(/^\s*```[\w-]*\n([\s\S]*?)\n```\s*$/);
   c = m ? m[1] : c.replace(/\n$/, "");
   c = c.replace(/^\s*<!\[CDATA\[[ \t]*\n?/, "").replace(/\s*\]\]>\s*$/, "");
-  if (/\.m?js$/i.test(path || "")) c = c.replace(/\s*<\/script>\s*$/i, "\n");
+  if (/\.m?js$/i.test(path || "")) c = c.replace(/\s*<\/script>\s*$/i, "\n").replace(/\bkit\.money\((\s*\+?[\w.$]*(?:scores?|points|minutes|quantity|qty|goals)(?:home|away|for|against|us|them)?\s*)\)/gi, "kit.number($1)");
   if (/\.m?js$/i.test(path || "")) c = c.replace(/^\s*<script[^>]*>[ \t]*\n?/i, "").replace(/(?:\s*<\/(?:script|body|html)>)+\s*$/i, "");
   else if (/\.css$/i.test(path || "")) c = c.replace(/^\s*<style[^>]*>[ \t]*\n?/i, "").replace(/(?:\s*<\/(?:style|head)>)+\s*$/i, "");
   return c;
@@ -11066,7 +11066,7 @@ async function addPhotos(files, a = A()) {
 let siteReady = null;
 let kitReady = null;
 function appKit() {
-  return kitReady || (kitReady = loadScript("legacy/kc-app-kit.js?v=5").then(() => window.kcAppKit).catch(() => {
+  return kitReady || (kitReady = loadScript("legacy/kc-app-kit.js?v=6").then(() => window.kcAppKit).catch(() => {
     kitReady = null;
     return null;
   }));
@@ -11621,7 +11621,7 @@ let appTestReady = null;
 async function pageCheck(a) {
   let h = buildPage(a);
   if (h == null) return { errors: [], skipped: true };
-  const K = await (appTestReady || (appTestReady = loadScript("legacy/kc-app-test.js?v=3").then(() => window.kcAppTest).catch(() => {
+  const K = await (appTestReady || (appTestReady = loadScript("legacy/kc-app-test.js?v=4").then(() => window.kcAppTest).catch(() => {
     appTestReady = null;
     return null;
   })));
@@ -11642,7 +11642,7 @@ async function pageCheck(a) {
       clearTimeout(tm);
       f.remove();
       const by = (w) => w ? " " + T("(after tapping {1})", "\u201C" + w + "\u201D") : "";
-      r.errors = [...pageFaults(a), ...r.wide ? [wideText(r.wide)] : [], ...(r.reload || []).map((n) => T("Sending the form with {1} reloads the page, so what was typed is lost.", "\u201C" + n + "\u201D")), ...(r.nochoice || []).map((x) => T("The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.", "\u201C" + x[0] + "\u201D", "\u201C" + x[1] + "\u201D")), ...(r.dead || []).map((n) => T("Tapping {1} does nothing.", "\u201C" + n + "\u201D")), ...(r.blank || []).map((n) => T("The button {1} is empty: people see no word and no sign on it.", "\u201C" + n + "\u201D")), ...(r.low || []).map((x) => T("The words {1} can hardly be read on their background.", "\u201C" + x[0] + "\u201D") + by(x[1])), ...r.errors.map((x) => x.replace(/ @@(\d+)$/, (m, n) => errPlace(page, +n, a)))];
+      r.errors = [...pageFaults(a), ...r.wide ? [wideText(r.wide)] : [], ...(r.reload || []).map((n) => T("Sending the form with {1} reloads the page, so what was typed is lost.", "\u201C" + n + "\u201D")), ...(r.nochoice || []).map((x) => T("The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.", "\u201C" + x[0] + "\u201D", "\u201C" + x[1] + "\u201D")), ...(r.nopage || []).map((n) => T("Tapping {1} shows an empty page.", "\u201C" + n + "\u201D")), ...(r.stale || []).map((n) => T("The page says {1}, but old entries still stand next to it.", "\u201C" + n + "\u201D")), ...(r.dead || []).map((n) => T("Tapping {1} does nothing.", "\u201C" + n + "\u201D")), ...(r.blank || []).map((n) => T("The button {1} is empty: people see no word and no sign on it.", "\u201C" + n + "\u201D")), ...(r.low || []).map((x) => T("The words {1} can hardly be read on their background.", "\u201C" + x[0] + "\u201D") + by(x[1])), ...r.errors.map((x) => x.replace(/ @@(\d+)$/, (m, n) => errPlace(page, +n, a)))];
       res(r);
     };
     const hm = (e) => {

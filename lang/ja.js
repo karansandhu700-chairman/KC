@@ -2702,6 +2702,8 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "It does not run without a mistake yet.":"まだ間違いなしでは動きません。",
 "Runs on this device.":"この端末で動きます。",
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"アプリを壊さずにこの変更をすることができなかったので、アプリは元のままです。一度に一つずつ頼むか、別の言い方で伝えてください。",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"フォーム{2}のリスト{1}が空のままなので、何も選べず、フォームを保存できません。"
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"フォーム{2}のリスト{1}が空のままなので、何も選べず、フォームを保存できません。",
+"Tapping {1} shows an empty page.":"{1}をタップすると空のページが表示されます。",
+"The page says {1}, but old entries still stand next to it.":"ページには{1}と書かれていますが、古い項目がまだ横に残っています。"
 };
 if(window.kcI18n)kcI18n.ready("ja");

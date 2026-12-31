@@ -2703,6 +2703,8 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "It does not run without a mistake yet.":"ਇਹ ਅਜੇ ਬਿਨਾਂ ਗਲਤੀ ਦੇ ਨਹੀਂ ਚੱਲਦਾ।",
 "Runs on this device.":"ਇਸੇ ਡਿਵਾਈਸ 'ਤੇ ਚੱਲਦਾ ਹੈ।",
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"ਤੁਹਾਡੀ ਐਪ ਵਿਗਾੜੇ ਬਿਨਾਂ ਇਹ ਬਦਲਾਅ ਨਹੀਂ ਹੋ ਸਕਿਆ, ਇਸ ਲਈ ਤੁਹਾਡੀ ਐਪ ਪਹਿਲਾਂ ਵਾਂਗ ਹੀ ਹੈ। ਇੱਕ ਵਾਰ ਵਿੱਚ ਇੱਕ ਹਿੱਸਾ ਮੰਗੋ, ਜਾਂ ਹੋਰ ਸ਼ਬਦਾਂ ਵਿੱਚ ਕਹੋ।",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"ਫਾਰਮ {2} ਦੀ ਸੂਚੀ {1} ਖਾਲੀ ਰਹਿੰਦੀ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਚੁਣਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ ਅਤੇ ਫਾਰਮ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕਦਾ।"
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"ਫਾਰਮ {2} ਦੀ ਸੂਚੀ {1} ਖਾਲੀ ਰਹਿੰਦੀ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਚੁਣਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ ਅਤੇ ਫਾਰਮ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕਦਾ।",
+"Tapping {1} shows an empty page.":"{1} 'ਤੇ ਟੈਪ ਕਰਨ ਨਾਲ ਖਾਲੀ ਪੇਜ ਦਿਸਦਾ ਹੈ।",
+"The page says {1}, but old entries still stand next to it.":"ਪੇਜ 'ਤੇ {1} ਲਿਖਿਆ ਹੈ, ਪਰ ਕੋਲ ਪੁਰਾਣੀਆਂ ਐਂਟਰੀਆਂ ਅਜੇ ਵੀ ਹਨ।"
 };
 if(window.kcI18n)kcI18n.ready("pa");

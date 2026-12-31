@@ -2702,6 +2702,8 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "It does not run without a mistake yet.":"它還不能無錯誤地執行。",
 "Runs on this device.":"在這台裝置上執行。",
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"這個改動會弄壞你的應用程式，所以應用程式保持原樣。請一次只要求改一部分，或換個說法。",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"表單{2}裡的清單{1}一直是空的，所以無法選擇，表單也無法儲存。"
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"表單{2}裡的清單{1}一直是空的，所以無法選擇，表單也無法儲存。",
+"Tapping {1} shows an empty page.":"點按{1}後顯示空白頁面。",
+"The page says {1}, but old entries still stand next to it.":"頁面上寫著{1}，但旁邊還有舊的項目。"
 };
 if(window.kcI18n)kcI18n.ready("zht");

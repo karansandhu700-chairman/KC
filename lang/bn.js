@@ -2702,6 +2702,8 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "It does not run without a mistake yet.":"এটি এখনও ভুল ছাড়া চলে না।",
 "Runs on this device.":"এই ডিভাইসেই চলে।",
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"আপনার অ্যাপ নষ্ট না করে এই পরিবর্তন করা যায়নি, তাই অ্যাপটি আগের মতোই আছে। একবারে একটি অংশ চান, অথবা অন্যভাবে বলুন।",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"ফর্ম {2}-এর তালিকা {1} খালি থাকে, তাই কিছু বাছা যায় না এবং ফর্মটি সেভ করা যায় না।"
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"ফর্ম {2}-এর তালিকা {1} খালি থাকে, তাই কিছু বাছা যায় না এবং ফর্মটি সেভ করা যায় না।",
+"Tapping {1} shows an empty page.":"{1}-এ ট্যাপ করলে খালি পাতা দেখায়।",
+"The page says {1}, but old entries still stand next to it.":"পাতায় লেখা {1}, কিন্তু পাশে পুরনো এন্ট্রি এখনও আছে।"
 };
 if(window.kcI18n)kcI18n.ready("bn");

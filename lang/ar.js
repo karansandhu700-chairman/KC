@@ -2751,6 +2751,8 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "It does not run without a mistake yet.":"لا يعمل بعد من دون خطأ.",
 "Runs on this device.":"يعمل على هذا الجهاز.",
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"لم أستطع إجراء هذا التغيير دون إفساد تطبيقك، لذلك بقي تطبيقك كما كان. اطلب جزءًا واحدًا في كل مرة، أو قلها بكلمات أخرى.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"القائمة {1} في النموذج {2} تبقى فارغة، لذلك لا يمكن اختيار أي شيء ولا حفظ النموذج."
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"القائمة {1} في النموذج {2} تبقى فارغة، لذلك لا يمكن اختيار أي شيء ولا حفظ النموذج.",
+"Tapping {1} shows an empty page.":"النقر على {1} يعرض صفحة فارغة.",
+"The page says {1}, but old entries still stand next to it.":"تقول الصفحة {1}، لكن الإدخالات القديمة ما زالت بجانبها."
 };
 if(window.kcI18n)kcI18n.ready("ar");

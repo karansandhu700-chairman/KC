@@ -217,9 +217,13 @@
         w = F();
       } catch (_) {
       }
+      if (full) try {
+        sweep();
+      } catch (_) {
+      }
       parent.postMessage({ id, errors: E.slice(0, 8), text: first || t.slice(0, 300), wide: w, dead: Object.keys(dead).filter(function(k) {
         return dead[k] > 1;
-      }).slice(0, 4), low: low.slice(0, 2), reload: reload.slice(0, 2), tapped: tapped.slice(0, 18), blank: blank.slice(0, 2), unseen: full ? unseen() : [], fixed, hollow, self, nochoice: full ? Object.keys(none).filter(function(k) {
+      }).slice(0, 4), low: low.slice(0, 2), reload: reload.slice(0, 2), tapped: tapped.slice(0, 18), blank: blank.slice(0, 2), unseen: full ? unseen() : [], fixed, hollow, self, nopage: nopage.slice(0, 3), stale: stale.slice(0, 2), nochoice: full ? Object.keys(none).filter(function(k) {
         return none[k];
       }).map(function(k) {
         return none[k];
@@ -237,9 +241,57 @@
         else if (none[k] !== null && D.querySelectorAll("main li,main tbody tr,.row").length > 1) none[k] = [(box && box.firstChild && box.firstChild.nodeType === 3 && box.firstChild.nodeValue.trim() || s.name || s.id).slice(0, 30), ((f.querySelector("h1,h2,h3,legend") || {}).textContent || name(f.querySelector("button") || f)).trim().slice(0, 30)];
       });
     }
+    var nopage = [], stale = [];
+    function page(n) {
+      if ([].some.call(D.querySelectorAll("dialog[open]"), seen) || nopage.indexOf(n) >= 0) return;
+      var any = [].some.call(D.body.querySelectorAll("*"), function(x) {
+        return !x.closest("header,nav,.tabs,.dock,.tab-bar,[role=tablist],script,style,template") && seen(x) && (/^(canvas|svg|img|video|iframe|input|select|textarea|button)$/i.test(x.tagName) || [].some.call(x.childNodes, function(t) {
+          return t.nodeType === 3 && t.nodeValue.trim();
+        }));
+      });
+      if (!any && ![].some.call(D.querySelectorAll("ul,ol,tbody"), function(x) {
+        return x.getClientRects().length;
+      })) nopage.push(n);
+    }
+    function old() {
+      [].forEach.call(D.querySelectorAll(".empty"), function(e) {
+        var l = e.previousElementSibling;
+        if (!l || !seen(e) || !/^(ul|ol|table)$/i.test(l.tagName)) return;
+        var t = e.textContent.replace(/\s+/g, " ").trim().slice(0, 50);
+        if ([].some.call(l.querySelectorAll("tbody tr,li"), seen) && stale.indexOf(t) < 0) stale.push(t);
+      });
+    }
+    function sweep() {
+      var tabs = [].filter.call(D.querySelectorAll("[data-tab],[role=tab]"), seen), all = function() {
+        for (var i = 0; i < 8; i++) {
+          var b = [].filter.call(D.querySelectorAll("li button,tr button,.row button"), function(q) {
+            return !q.closest("dialog") && seen(q) && (DEL.test(name(q)) || q.classList.contains("x"));
+          })[0];
+          if (!b) return;
+          b.click();
+          var d = [].filter.call(D.querySelectorAll("dialog[open]"), seen).pop(), y = d && [].slice.call(d.querySelectorAll("button")).pop();
+          if (y) y.click();
+          if (d && d.open) d.close();
+        }
+      };
+      if (!tabs.length) {
+        all();
+        old();
+        return;
+      }
+      tabs.forEach(function(t) {
+        t.click();
+        all();
+      });
+      tabs.forEach(function(t) {
+        t.click();
+        old();
+      });
+    }
     var full = false;
     function look() {
       lists();
+      old();
       [].forEach.call(D.querySelectorAll("form,dialog"), function(f) {
         if (shown.indexOf(f.id || f) < 0 && seen(f)) shown.push(f.id || f);
       });
@@ -325,7 +377,7 @@
     function buttons() {
       var by = {}, out = [], top = [].filter.call(D.querySelectorAll("dialog[open]"), seen).pop();
       [].forEach.call((top || D).querySelectorAll("button,[role=button],input[type=submit],input[type=button],[onclick]"), function(b) {
-        if (b.disabled || !seen(b) || b.closest("a[href]")) return;
+        if (b.disabled || !seen(b) || b.closest("a[href]") || b.getAttribute("data-by") === "-1") return;
         var n = name(b) || "button " + (out.length + 1);
         if (top) n += "" + (top.id || "x");
         if (by[n]) return;
@@ -435,7 +487,15 @@
           }).filter(function(q) {
             return list.indexOf(q) < 0;
           }).slice(0, 8);
-          if (more.length && list.length < 40) list.splice.apply(list, [i, 0].concat(more));
+          if (more.length && list.length < 40) {
+            var gone = [].some.call(D.querySelectorAll("dialog[open]"), seen) ? [] : more.filter(function(q) {
+              return DEL.test(word(q));
+            });
+            list.splice.apply(list, [i, 0].concat(more.filter(function(q) {
+              return gone.indexOf(q) < 0;
+            })));
+            list = list.concat(gone);
+          }
           buttons().forEach(function(x) {
             if (!home[x[0]] && !isTab(x[1])) home[x[0]] = at;
           });
@@ -455,7 +515,10 @@
           }
           tap = "";
           try {
-            if (isTab(b)) empty();
+            if (isTab(b)) {
+              page(word(n));
+              empty();
+            }
             if (!D.contains(b) || !seen(b) || form) rows();
             else if (!rowDone) rows();
           } catch (_) {

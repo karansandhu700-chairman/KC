@@ -611,6 +611,7 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
     K.show = function(id) {
       var v = D.getElementById(id);
       if (!v) return;
+      v.hidden = false;
       [].forEach.call(D.querySelectorAll(".view"), function(x) {
         x.classList.toggle("on", x === v);
       });
@@ -660,14 +661,14 @@ Build the page only from these parts (no style attributes, no other class names,
 <ul class="list"><li class="row"><span class="lead">F</span><div class="grow"><b>Title</b><small>details</small></div><span class="end">12.00</span><button class="x" aria-label="Delete"></button></li></ul>, .row.done
 .chips > button.chip (.on when chosen), .tag, .note (.good .warn .bad), .empty (what to do while there is nothing yet), .table, .muted
 The thing people do most (add an entry, start the game) is on the first screen: its form, or a big .btn with words such as "Add expense". Use .icon only for the light/dark button and small extras.
-Screens: <nav class="tabs"> or a bottom bar <nav class="dock"> with <button data-tab="history">History</button>, and <section class="view" id="history">. kit.js switches them.
+Screens: <nav class="tabs"> or a bottom bar <nav class="dock"> with <button data-tab="history">History</button>, and <section class="view" id="history">. kit.js switches them, so no view gets the hidden attribute.
 Pop-ups: <dialog class="sheet" id="itemForm"><form class="form"><h2>Item</h2>\u2026 <div class="actions"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save</button></div></form></dialog>. Every field has a name. kit.edit opens it (see below); data-open="info" on a button only for a pop-up without a form.
-Under every list stands <p class="empty" id="noItems">one sentence: what this is for and what to tap first</p>, shown while the list is empty.
+Under every list stands <p class="empty" id="noItems">one sentence: what this is for and what to tap first</p>, shown while the list is empty. Clear the old list or table first, then look whether it is empty: after the last entry is deleted nothing of it may stay.
 Quiz: .answers > button.answer (.right .wrong), never .board. Board games: .board (set its columns in script.js with style.gridTemplateColumns), button.cell (.on). Other games: a <canvas> in a .card.
 In script.js use these helpers. What each gives back is after the arrow; all dates and money are TEXT, never a Date or a number:
 kit.load("key", startValue) \u2192 the saved value; kit.save("key", value) for everything that must be remembered
 kit.today() \u2192 "2026-01-31"; kit.month() \u2192 "2026-01"; kit.date("2026-01-31") \u2192 "31 Jan", only to show it
-kit.money(12.5) \u2192 "$12.50"; kit.number(1234.5) \u2192 "1,234.5", both only to show it; kit.id() \u2192 a new id; kit.esc(text) \u2192 safe text, for everything a person typed
+kit.money(12.5) \u2192 "$12.50"; kit.number(1234.5) \u2192 "1,234.5", both only to show it. kit.money is for money and nothing else: goals, points, minutes and pieces are plain numbers; kit.id() \u2192 a new id; kit.esc(text) \u2192 safe text, for everything a person typed
 kit.edit("itemForm", null, v => {\u2026}) opens the pop-up empty; kit.edit("itemForm", item, v => {\u2026}) opens it filled in with that item. v has every field by its name ({name:"Ana", number:7}); numbers are numbers; several checkboxes with the same name and a value each give a list of values. The pop-up closes by itself, so no submit listener.
 Fill the lists of a form each time before you open it: const open = it => { kit.options(\u2026); kit.edit("itemForm", it, \u2026); }; and open no pop-up when the app starts.
 kit.options("playerId", [[p.id, p.name], \u2026], "Choose a player") fills <select name="playerId">. To pick several: <select name="playerIds" multiple>, and v.playerIds is a list of ids. When one choice can count more than once (a player who scored two goals, three of the same dish): <select name="scorers" multiple data-count> gives \u2212 and + for each, and the id stands in the list as often as it was counted
