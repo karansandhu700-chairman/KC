@@ -89,7 +89,7 @@
     delete S.keys;
     if (S.relay) S.relay = { url: S.relay.url || "", token: "" };
     if ((_a = S.agent) == null ? void 0 : _a.gh) S.agent.gh = { ...S.agent.gh, token: "" };
-    return { schema: "keychat-sync-v1", updated: (/* @__PURE__ */ new Date()).toISOString(), chats: S.chats || [], current: S.cur || null, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, day: window.kcMyDay ? kcMyDay.out() : void 0, invoices: S.invoices };
+    return { schema: "keychat-sync-v1", updated: (/* @__PURE__ */ new Date()).toISOString(), chats: S.chats || [], current: S.cur || null, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, day: window.kcMyDay ? { lists: kcMyDay.out().lists } : void 0, invoices: S.invoices };
   }
   function mergeRemote(data) {
     var _a;

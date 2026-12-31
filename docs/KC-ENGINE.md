@@ -138,6 +138,19 @@ Rules: scam check and correct sums are never locked. What was saved stays when P
 
 Checks: `.github/engine-test.cjs`, `.github/kc-skills-test.cjs`, `.github/next-check.cjs`, `.github/money-check.cjs`, `.github/kc-ways-test.cjs`, `.github/ways-check.cjs`.
 
+## My day
+
+`kc-do.js` reads one sentence on the device and finds the jobs in it: a reminder, things for a list, money spent. 15 languages, no AI, no message used. All or nothing: if one part is not clear, the whole sentence goes to the AI, whose proposal (```` ```do ````) counts only after a tap. A time is never guessed; KC asks. `kc-day.js` keeps reminders and lists, shows the card with **Undo**, rings while KC is open, and takes in voice notes. It never sends, pays or deletes anything by itself.
+
+- **KC closed, browser:** needs an account and the person's yes. The server (`remindPut`, `remindTick`, every minute) keeps only the time, the repeat and the time zone. The notice is empty; `sw.js` adds the words, which wait on the device. Phone app: the phone keeps the time (`mobile/src/remind.ts`).
+- **Medicine** never counts towards the limit, and KC says that one must not rely on it alone.
+- **Shared lists**, `kc-lists.js`: AES-GCM, the key only in the link after `#`. The server (`listShare`, `listGet`, `listPut`, `listStop`) holds a locked text and a version. Who writes on an old version gets the newer one, joins both and tries again. Only the owner's account can stop the sharing; joining needs no account.
+- **Calendar files**, `kc-ics.js`, loaded when needed: what is still to come, with time zones and repeats. Repeats KC does not know give only the next date, and KC says so.
+- **Sync:** lists go with the account, without their key. Reminders do not, because KC promises that their words stay on the device. The transfer file carries both.
+- Free: 10 reminders waiting, 1 shared list (`FREE_LIMITS.reminders`, `lists`). Pro: no KC limit. What is kept stays when Pro ends.
+- **Going live** needs migrations 0011 and 0012 and the new cron line in `wrangler.toml`; app and server go live together.
+- Tests: `.github/do-test.cjs`, `.github/ics-test.cjs`, `.github/day-check.cjs`, `.github/lists-check.cjs`, `server/cloudflare/remind-test.mjs`, `server/cloudflare/lists-test.mjs`.
+
 ## KC agent: when something goes wrong
 
 The AI, the internet and the picture maker can all fail in the middle of a job. The agent finishes what it can and says what is missing.

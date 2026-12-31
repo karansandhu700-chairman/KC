@@ -251,7 +251,7 @@
       h24: 1,
       cut: "bana|l\xFCtfen|ve",
       tail: "bana|l\xFCtfen|ve|i\xE7in|diye",
-      list: ["(?<x>.+?)\\s+(?:(?<n>\\p{L}{2,24})\\s+)?(?:listesine|listeme|listeye|listemize)\\s+(?:ekle|yaz|koy|ekler misin)"],
+      list: ["(?<x>.+?)\\s+(?:(?<n>\\p{L}{2,24})\\s+)?(?:listesine|listeme|listeye|listemize)\\s+(?:ekle|yaz|koy|ekler misin)", "(?:(?<n>\\p{L}{2,24})\\s+)?(?:listesine|listeme|listeye|listemize)\\s+(?<x>.+?)\\s+(?:ekle|yaz|koy|ekler misin)"],
       art: ""
     },
     ru: {
@@ -317,7 +317,7 @@
       aft: "\u0915\u094B|\u092E\u0947\u0902|\u092A\u0930",
       cut: "\u092E\u0941\u091D\u0947|\u0915\u0943\u092A\u092F\u093E|\u0914\u0930|\u0915\u094B|\u0915\u093F",
       tail: "\u092E\u0941\u091D\u0947|\u0915\u0940|\u0915\u093E|\u0915\u0947 \u0932\u093F\u090F|\u0915\u0947 \u0932\u093F\u092F\u0947|\u0915\u093F|\u0915\u094B|\u0914\u0930|\u092C\u093E\u0930\u0947 \u092E\u0947\u0902|\u0915\u0943\u092A\u092F\u093E",
-      list: ["(?<x>.+?)\\s+(?:\u0915\u094B\\s+)?(?:(?:\u092E\u0947\u0930\u0940|\u0939\u092E\u093E\u0930\u0940)\\s+)?(?:(?<n>[\\p{L}\\p{M}]{2,24})(?: \u0915\u0940| \u0935\u093E\u0932\u0940)?\\s+)?(?:\u0938\u0942\u091A\u0940|\u0932\u093F\u0938\u094D\u091F|\u0932\u093F\u0938\u094D\u200D\u091F)\\s+(?:\u092E\u0947\u0902|\u092A\u0930)\\s+(?:\u0921\u093E\u0932|\u091C\u094B\u0921\u093C|\u091C\u094B\u0921\u093C|\u0932\u093F\u0916|\u0930\u0916|\u0910\u0921 \u0915\u0930|\u090F\u0921 \u0915\u0930|\u0936\u093E\u092E\u093F\u0932 \u0915\u0930)[\\p{L}\\p{M}]*(?:\\s+(?:\u0926\u094B|\u0926\u0947\u0928\u093E|\u0926\u0940\u091C\u093F\u090F|\u0932\u094B))?"],
+      list: ["(?<x>.+?)\\s+(?:\u0915\u094B\\s+)?(?:(?:\u092E\u0947\u0930\u0940|\u0939\u092E\u093E\u0930\u0940)\\s+)?(?:(?<n>[\\p{L}\\p{M}]{2,24})(?: \u0915\u0940| \u0935\u093E\u0932\u0940)?\\s+)?(?:\u0938\u0942\u091A\u0940|\u0932\u093F\u0938\u094D\u091F|\u0932\u093F\u0938\u094D\u200D\u091F)\\s+(?:\u092E\u0947\u0902|\u092A\u0930)\\s+(?:\u0921\u093E\u0932|\u091C\u094B\u0921\u093C|\u091C\u094B\u0921\u093C|\u0932\u093F\u0916|\u0930\u0916|\u0910\u0921 \u0915\u0930|\u090F\u0921 \u0915\u0930|\u0936\u093E\u092E\u093F\u0932 \u0915\u0930)[\\p{L}\\p{M}]*(?:\\s+(?:\u0926\u094B|\u0926\u0947\u0928\u093E|\u0926\u0940\u091C\u093F\u090F|\u0932\u094B))?", "(?:(?:\u092E\u0947\u0930\u0940|\u0939\u092E\u093E\u0930\u0940)\\s+)?(?:(?<n>[\\p{L}\\p{M}]{2,24})(?: \u0915\u0940| \u0935\u093E\u0932\u0940)?\\s+)?(?:\u0938\u0942\u091A\u0940|\u0932\u093F\u0938\u094D\u091F)\\s+(?:\u092E\u0947\u0902|\u092A\u0930)\\s+(?<x>.+?)\\s+(?:\u0921\u093E\u0932|\u091C\u094B\u0921\u093C|\u091C\u094B\u0921\u093C|\u0932\u093F\u0916|\u0930\u0916|\u0910\u0921 \u0915\u0930|\u090F\u0921 \u0915\u0930|\u0936\u093E\u092E\u093F\u0932 \u0915\u0930)[\\p{L}\\p{M}]*(?:\\s+(?:\u0926\u094B|\u0926\u0947\u0928\u093E|\u0926\u0940\u091C\u093F\u090F|\u0932\u094B))?"],
       art: ""
     },
     pa: {
@@ -350,7 +350,7 @@
       aft: "\u0A28\u0A42\u0A70|\u0A24\u0A47",
       cut: "\u0A2E\u0A48\u0A28\u0A42\u0A70|\u0A15\u0A3F\u0A30\u0A2A\u0A3E \u0A15\u0A30\u0A15\u0A47|\u0A05\u0A24\u0A47|\u0A24\u0A47|\u0A28\u0A42\u0A70",
       tail: "\u0A2E\u0A48\u0A28\u0A42\u0A70|\u0A26\u0A40|\u0A26\u0A3E|\u0A32\u0A08|\u0A28\u0A42\u0A70|\u0A05\u0A24\u0A47|\u0A2C\u0A3E\u0A30\u0A47",
-      list: ["(?<x>.+?)\\s+(?:\u0A28\u0A42\u0A70\\s+)?(?:(?:\u0A2E\u0A47\u0A30\u0A40|\u0A38\u0A3E\u0A21\u0A40)\\s+)?(?:(?<n>[\\p{L}\\p{M}]{2,24})(?: \u0A26\u0A40| \u0A35\u0A3E\u0A32\u0A40)?\\s+)?(?:\u0A38\u0A42\u0A1A\u0A40|\u0A32\u0A3F\u0A38\u0A1F)\\s+(?:\u0A35\u0A3F\u0A71\u0A1A|\u0A35\u0A3F\u0A1A|'\u0A1A|\u0A24\u0A47|\u0A09\u0A71\u0A24\u0A47)\\s+(?:\u0A2A\u0A3E|\u0A1C\u0A4B\u0A5C|\u0A32\u0A3F\u0A16|\u0A30\u0A71\u0A16)[\\p{L}\\p{M}]*(?:\\s+(?:\u0A26\u0A3F\u0A13|\u0A26\u0A3F\u0A09|\u0A26\u0A47|\u0A26\u0A47\u0A23\u0A3E|\u0A32\u0A13))?"],
+      list: ["(?<x>.+?)\\s+(?:\u0A28\u0A42\u0A70\\s+)?(?:(?:\u0A2E\u0A47\u0A30\u0A40|\u0A38\u0A3E\u0A21\u0A40)\\s+)?(?:(?<n>[\\p{L}\\p{M}]{2,24})(?: \u0A26\u0A40| \u0A35\u0A3E\u0A32\u0A40)?\\s+)?(?:\u0A38\u0A42\u0A1A\u0A40|\u0A32\u0A3F\u0A38\u0A1F)\\s+(?:\u0A35\u0A3F\u0A71\u0A1A|\u0A35\u0A3F\u0A1A|'\u0A1A|\u0A24\u0A47|\u0A09\u0A71\u0A24\u0A47)\\s+(?:\u0A2A\u0A3E|\u0A1C\u0A4B\u0A5C|\u0A32\u0A3F\u0A16|\u0A30\u0A71\u0A16)[\\p{L}\\p{M}]*(?:\\s+(?:\u0A26\u0A3F\u0A13|\u0A26\u0A3F\u0A09|\u0A26\u0A47|\u0A26\u0A47\u0A23\u0A3E|\u0A32\u0A13))?", "(?:(?:\u0A2E\u0A47\u0A30\u0A40|\u0A38\u0A3E\u0A21\u0A40)\\s+)?(?:(?<n>[\\p{L}\\p{M}]{2,24})(?: \u0A26\u0A40| \u0A35\u0A3E\u0A32\u0A40)?\\s+)?(?:\u0A38\u0A42\u0A1A\u0A40|\u0A32\u0A3F\u0A38\u0A1F)\\s+(?:\u0A35\u0A3F\u0A71\u0A1A|\u0A35\u0A3F\u0A1A|'\u0A1A|\u0A24\u0A47|\u0A09\u0A71\u0A24\u0A47)\\s+(?<x>.+?)\\s+(?:\u0A2A\u0A3E|\u0A1C\u0A4B\u0A5C|\u0A32\u0A3F\u0A16|\u0A30\u0A71\u0A16)[\\p{L}\\p{M}]*(?:\\s+(?:\u0A26\u0A3F\u0A13|\u0A26\u0A3F\u0A09|\u0A26\u0A47|\u0A26\u0A47\u0A23\u0A3E|\u0A32\u0A13))?"],
       art: ""
     },
     ur: {
@@ -383,7 +383,7 @@
       aft: "\u06A9\u0648|\u067E\u0631",
       cut: "\u0645\u062C\u06BE\u06D2|\u0628\u0631\u0627\u06C1 \u06A9\u0631\u0645|\u0627\u0648\u0631|\u06A9\u0648|\u06A9\u06C1",
       tail: "\u0645\u062C\u06BE\u06D2|\u06A9\u06CC|\u06A9\u0627|\u06A9\u06D2 \u0644\u06CC\u06D2|\u06A9\u06D2 \u0644\u0626\u06D2|\u06A9\u06C1|\u06A9\u0648|\u0627\u0648\u0631|\u0628\u0627\u0631\u06D2 \u0645\u06CC\u06BA",
-      list: ["(?<x>.+?)\\s+(?:\u06A9\u0648\\s+)?(?:(?:\u0645\u06CC\u0631\u06CC|\u06C1\u0645\u0627\u0631\u06CC)\\s+)?(?:(?<n>\\p{L}{2,24})(?: \u06A9\u06CC| \u0648\u0627\u0644\u06CC)?\\s+)?(?:\u0641\u06C1\u0631\u0633\u062A|\u0644\u0633\u0679)\\s+(?:\u0645\u06CC\u06BA|\u067E\u0631)\\s+(?:\u0688\u0627\u0644|\u0634\u0627\u0645\u0644|\u0644\u06A9\u06BE|\u0631\u06A9\u06BE|\u062C\u0648\u0691)\\p{L}*(?:\\s+(?:\u06A9\u0631\u0648|\u062F\u0648|\u06A9\u0631\u06CC\u06BA|\u062F\u06CC\u06BA|\u06A9\u0631 \u062F\u0648|\u06A9\u0631 \u062F\u06CC\u06BA))?"],
+      list: ["(?<x>.+?)\\s+(?:\u06A9\u0648\\s+)?(?:(?:\u0645\u06CC\u0631\u06CC|\u06C1\u0645\u0627\u0631\u06CC)\\s+)?(?:(?<n>\\p{L}{2,24})(?: \u06A9\u06CC| \u0648\u0627\u0644\u06CC)?\\s+)?(?:\u0641\u06C1\u0631\u0633\u062A|\u0644\u0633\u0679)\\s+(?:\u0645\u06CC\u06BA|\u067E\u0631)\\s+(?:\u0688\u0627\u0644|\u0634\u0627\u0645\u0644|\u0644\u06A9\u06BE|\u0631\u06A9\u06BE|\u062C\u0648\u0691)\\p{L}*(?:\\s+(?:\u06A9\u0631\u0648|\u062F\u0648|\u06A9\u0631\u06CC\u06BA|\u062F\u06CC\u06BA|\u06A9\u0631 \u062F\u0648|\u06A9\u0631 \u062F\u06CC\u06BA))?", "(?:(?:\u0645\u06CC\u0631\u06CC|\u06C1\u0645\u0627\u0631\u06CC)\\s+)?(?:(?<n>[\\p{L}\\p{M}]{2,24})(?: \u06A9\u06CC| \u0648\u0627\u0644\u06CC)?\\s+)?(?:\u0641\u06C1\u0631\u0633\u062A|\u0644\u0633\u0679)\\s+(?:\u0645\u06CC\u06BA|\u067E\u0631)\\s+(?<x>.+?)\\s+(?:\u0688\u0627\u0644|\u0634\u0627\u0645\u0644|\u0644\u06A9\u06BE|\u0631\u06A9\u06BE|\u062C\u0648\u0691)\\p{L}*(?:\\s+(?:\u06A9\u0631\u0648|\u062F\u0648|\u06A9\u0631\u06CC\u06BA|\u062F\u06CC\u06BA|\u06A9\u0631 \u062F\u0648|\u06A9\u0631 \u062F\u06CC\u06BA))?"],
       art: ""
     },
     ar: {
@@ -446,7 +446,7 @@
       glue: 1,
       cut: "\u0986\u09AE\u09BE\u0995\u09C7|\u09A6\u09AF\u09BC\u09BE \u0995\u09B0\u09C7|\u098F\u09AC\u0982|\u0986\u09B0|\u09AF\u09C7",
       tail: "\u0986\u09AE\u09BE\u0995\u09C7|\u0995\u09A5\u09BE|\u09B0 \u0995\u09A5\u09BE|\u099C\u09A8\u09CD\u09AF|\u098F\u09AC\u0982|\u0986\u09B0|\u09AF\u09C7",
-      list: ["(?<x>.+?)\\s+(?:(?:\u0986\u09AE\u09BE\u09B0|\u0986\u09AE\u09BE\u09A6\u09C7\u09B0)\\s+)?(?:(?<n>[\\p{L}\\p{M}]{2,24})\\s+)?(?:\u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09AF\u09BC|\u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09AF\u09BC|\u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09A4\u09C7|\u09B2\u09BF\u09B8\u09CD\u099F\u09C7)\\s+(?:\u09AF\u09CB\u0997|\u09B2\u09C7\u0996|\u09B2\u09BF\u0996|\u09B0\u09BE\u0996|\u09A6\u09BE\u0993|\u09A6\u09BF\u09AF\u09BC\u09C7)[\\p{L}\\p{M}]*(?:\\s+(?:\u0995\u09B0\u09CB|\u0995\u09B0|\u0995\u09B0\u09C1\u09A8|\u09A6\u09BE\u0993|\u09B0\u09BE\u0996\u09CB|\u09A6\u09BF\u09A8))?"],
+      list: ["(?<x>.+?)\\s+(?:(?:\u0986\u09AE\u09BE\u09B0|\u0986\u09AE\u09BE\u09A6\u09C7\u09B0)\\s+)?(?:(?<n>[\\p{L}\\p{M}]{2,24})\\s+)?(?:\u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09AF\u09BC|\u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09AF\u09BC|\u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09A4\u09C7|\u09B2\u09BF\u09B8\u09CD\u099F\u09C7)\\s+(?:\u09AF\u09CB\u0997|\u09B2\u09C7\u0996|\u09B2\u09BF\u0996|\u09B0\u09BE\u0996|\u09A6\u09BE\u0993|\u09A6\u09BF\u09AF\u09BC\u09C7)[\\p{L}\\p{M}]*(?:\\s+(?:\u0995\u09B0\u09CB|\u0995\u09B0|\u0995\u09B0\u09C1\u09A8|\u09A6\u09BE\u0993|\u09B0\u09BE\u0996\u09CB|\u09A6\u09BF\u09A8))?", "(?:(?:\u0986\u09AE\u09BE\u09B0|\u0986\u09AE\u09BE\u09A6\u09C7\u09B0)\\s+)?(?:(?<n>[\\p{L}\\p{M}]{2,24})\\s+)?(?:\u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09AF\u09BC|\u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09AF\u09BC|\u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09A4\u09C7|\u09B2\u09BF\u09B8\u09CD\u099F\u09C7)\\s+(?<x>.+?)\\s+(?:\u09AF\u09CB\u0997|\u09B2\u09C7\u0996|\u09B2\u09BF\u0996|\u09B0\u09BE\u0996|\u09A6\u09BE\u0993|\u09A6\u09BF\u09AF\u09BC\u09C7)[\\p{L}\\p{M}]*(?:\\s+(?:\u0995\u09B0\u09CB|\u0995\u09B0|\u0995\u09B0\u09C1\u09A8|\u09A6\u09BE\u0993|\u09B0\u09BE\u0996\u09CB|\u09A6\u09BF\u09A8))?"],
       art: ""
     },
     zh: {
@@ -478,11 +478,11 @@
       af2: "\u70B9\u949F|\u9EDE\u9418|\u70B9|\u9EDE|\u65F6|\u6642",
       cut: "\u6211|\u8981|\u53BB|\u5728|\u548C|\u8BF7|\u8ACB|\u8BB0\u5F97|\u8A18\u5F97",
       tail: "\u5728|\u548C|\u7684\u65F6\u5019|\u7684\u6642\u5019|\u8BF7|\u8ACB|\uFF0C|\u65F6|\u6642",
-      list: ["(?:\u8BF7|\u8ACB|\u5E2E\u6211|\u5E6B\u6211)?(?:\u628A|\u5C06|\u5C07)?(?<x>.+?)(?:\u52A0\u5230|\u52A0\u5165|\u52A0\u8FDB|\u52A0\u9032|\u6DFB\u52A0\u5230|\u653E\u5230|\u653E\u8FDB|\u653E\u9032|\u5199\u5230|\u5BEB\u5230|\u5199\u8FDB|\u5BEB\u9032|\u8BB0\u5230|\u8A18\u5230|\u52A0\u5728|\u5199\u5728|\u5BEB\u5728)(?:\u6211\u7684|\u6211\u4EEC\u7684|\u6211\u5011\u7684)?(?<n>[\\p{Script=Han}]{1,6}?)?(?:\u6E05\u5355|\u6E05\u55AE|\u5217\u8868|\u5355\u5B50|\u55AE\u5B50)(?:\u91CC|\u88E1|\u88CF|\u4E0A|\u4E2D|\u91CC\u9762|\u88E1\u9762)?"],
+      list: ["(?:\u8BF7|\u8ACB|\u5E2E\u6211|\u5E6B\u6211)?(?:\u628A|\u5C06|\u5C07)?(?<x>.+?)(?:\u52A0\u5230|\u52A0\u5165|\u52A0\u8FDB|\u52A0\u9032|\u6DFB\u52A0\u5230|\u653E\u5230|\u653E\u8FDB|\u653E\u9032|\u5199\u5230|\u5BEB\u5230|\u5199\u8FDB|\u5BEB\u9032|\u8BB0\u5230|\u8A18\u5230|\u52A0\u5728|\u5199\u5728|\u5BEB\u5728)(?:\u6211\u7684|\u6211\u4EEC\u7684|\u6211\u5011\u7684)?(?<n>[\\p{Script=Han}]{1,6}?)?(?:\u6E05\u5355|\u6E05\u55AE|\u5217\u8868|\u5355\u5B50|\u55AE\u5B50)(?:\u91CC|\u88E1|\u88CF|\u4E0A|\u4E2D|\u91CC\u9762|\u88E1\u9762)?", "(?:\u8BF7|\u8ACB|\u5E2E\u6211|\u5E6B\u6211)?(?:\u5728|\u5F80)?(?:\u6211\u7684|\u6211\u4EEC\u7684|\u6211\u5011\u7684)?(?<n>[\\p{Script=Han}]{1,6}?)?(?:\u6E05\u5355|\u6E05\u55AE|\u5217\u8868|\u5355\u5B50|\u55AE\u5B50)(?:\u91CC\u9762|\u88E1\u9762|\u91CC|\u88E1|\u88CF|\u4E0A|\u4E2D)(?:\u52A0\u4E0A|\u52A0\u5165|\u6DFB\u52A0|\u5199\u4E0A|\u5BEB\u4E0A|\u8BB0\u4E0A|\u8A18\u4E0A|\u52A0|\u5199|\u5BEB)(?<x>.+)"],
       art: ""
     },
     ja: {
-      go: "(?:\u3092|\u3063\u3066|\u3068|\u306E(?:\u3053\u3068)?\u3092?|\u3053\u3068\u3092|\u3088\u3046\u306B|\u306E\u3092)?(?:\u30EA\u30DE\u30A4\u30F3\u30C9(?:\u3057\u3066)?|\u601D\u3044\u51FA\u3055\u305B\u3066|\u77E5\u3089\u305B\u3066|\u901A\u77E5\u3057\u3066|\u30EA\u30DE\u30A4\u30F3\u30C0\u30FC\u3092(?:\u8A2D\u5B9A|\u30BB\u30C3\u30C8)\u3057\u3066)(?:\u304F\u3060\u3055\u3044|\u304F\u308C|\u306D|\u307B\u3057\u3044|\u4E0B\u3055\u3044)?",
+      go: "(?:\u3092|\u3063\u3066|\u3068|\u306E(?:\u3053\u3068)?\u3092?|\u3053\u3068\u3092|\u3088\u3046\u306B?|\u306E\u3092)?(?:\u30EA\u30DE\u30A4\u30F3\u30C9(?:\u3057\u3066)?|\u601D\u3044\u51FA\u3055\u305B\u3066|\u77E5\u3089\u305B\u3066|\u901A\u77E5\u3057\u3066|\u30EA\u30DE\u30A4\u30F3\u30C0\u30FC\u3092(?:\u8A2D\u5B9A|\u30BB\u30C3\u30C8)\u3057\u3066)(?:\u304F\u3060\u3055\u3044|\u304F\u308C|\u306D|\u307B\u3057\u3044|\u4E0B\u3055\u3044)?",
       end: 1,
       cjk: 1,
       no: "",
@@ -737,6 +737,8 @@
     GO[c] = rx(l.cjk ? "(?:" + l.go + ")" : B + "(?:" + l.go + ")" + (l.end ? "" : Z));
     FROM[c] = l.list.map((s) => rx("^" + s + "[.!\u3002\uFF01\\s]*$"));
   }
+  GO.zht = GO.zh;
+  FROM.zht = FROM.zh;
   const SHOP = "shopping|grocery|groceries|to[- ]?do|packing|einkaufs|einkauf|to-?do-?|pack|compras?|compra|courses|spesa|belanja|al\u0131\u015Fveri\u015F|\u043F\u043E\u043A\u0443\u043F\u043E\u043A|\u043F\u043E\u043A\u0443\u043F\u043A\u0438|\u0916\u0930\u0940\u0926\u093E\u0930\u0940|\u0916\u093C\u0930\u0940\u0926\u093E\u0930\u0940|\u0915\u093F\u0930\u093E\u0928\u0947|\u0A16\u0A30\u0A40\u0A26\u0A26\u0A3E\u0A30\u0A40|\u062E\u0631\u06CC\u062F\u0627\u0631\u06CC|\u0633\u0648\u062F\u06D2|\u0627\u0644\u062A\u0633\u0648\u0642|\u0627\u0644\u0645\u0634\u062A\u0631\u064A\u0627\u062A|\u0995\u09C7\u09A8\u09BE\u0995\u09BE\u099F\u09BE|\u09AC\u09BE\u099C\u09BE\u09B0\u09C7\u09B0|\u8D2D\u7269|\u8CFC\u7269|\u4E70\u83DC|\u8CB7\u83DC|\u8CB7\u3044\u7269";
   const HEAD = rx("^(?:(?:my |meine |mi |ma |minha |la mia )?(?<n>(?:" + SHOP + "))[ -]?(?:list|liste)|(?:lista|liste|daftar|\u0441\u043F\u0438\u0441\u043E\u043A) (?:de la |de las |della |des |de |das |da )?(?<m>" + SHOP + ")|(?<k>(?:" + SHOP + "))(?: \u0915\u0940| \u0A26\u0A40| \u06A9\u06CC|\u306E)?\\s?(?:\u0938\u0942\u091A\u0940|\u0932\u093F\u0938\u094D\u091F|\u0A38\u0A42\u0A1A\u0A40|\u0A32\u0A3F\u0A38\u0A1F|\u0641\u06C1\u0631\u0633\u062A|\u0644\u0633\u0679|\u09A4\u09BE\u09B2\u09BF\u0995\u09BE|\u6E05\u5355|\u6E05\u55AE|\u30EA\u30B9\u30C8|listesi)|\u0642\u0627\u0626\u0645\u0629 (?<a>" + SHOP + "))\\s*[:\uFF1A]\\s*(?<x>[^?\uFF1F\u061F]+)$");
   const JOIN = /\s*(?:[,;،؛、，；\n]+|\s(?:and|und|y|e|et|ed|dan|ve|и|और|ਅਤੇ|ਤੇ|اور|এবং|আর|&|\+)\s|(?<=[\u3040-\u9fff])(?:和|跟|と)(?=[\u3040-\u9fff])|\sو(?=\S{2}))\s*/iu;
@@ -755,6 +757,14 @@
   };
   const cap = (s, c) => s ? s[0].toLocaleUpperCase(c === "tr" ? "tr" : "en") + s.slice(1) : s;
   const STORY = /(?<!\p{L})(?:(?:the )?(?:day|night|week|month|hours?|minutes?) (?:before|after|earlier|later)|on the (?:\d|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last)\S*|(?:every )?other (?:day|week)|unless|except|but not|(?:am )?(?:tag|abend|woche|stunde)n? (?:davor|vorher|bevor|danach)|außer|el día (?:antes|anterior|después)|la víspera|excepto|la veille|le (?:jour|lendemain)(?: \S+)? (?:avant|après)|sauf|(?:o |no )?dia (?:antes|anterior|seguinte)|na véspera|exceto|накануне|кроме|bir gün önce|sehari sebelum|kecuali)(?!\p{L})|एक दिन पहले|اليوم السابق|قبل يوم|前一天|前の日|前日/iu;
+  const TITLE = {
+    hi: (s, g) => /की याद/.test(g) ? s.replace(/ने$/, "\u0928\u093E") : s,
+    ur: (s, g) => /کی یاد/.test(g) ? s.replace(/نے$/, "\u0646\u0627") : s,
+    pa: (s, g) => /ਦੀ ਯਾਦ/.test(g) && !/ਸਾਬਣ$/.test(s) ? s.replace(/ਣ$/, "\u0A23\u0A3E").replace(/([ਰੜਲ])ਨ$/, "$1\u0A28\u0A3E") : s,
+    bn: (s, g) => /কথা/.test(g) ? s.replace(/ার$/, "\u09BE") : s.replace(/করতে$/, "\u0995\u09B0\u09BE"),
+    tr: (s) => /(?:^|\s)(?:elma|dolma|sarma|dondurma|kıyma)yı$/iu.test(s) ? s : s.replace(/ma(?:yı|mı)$/, "mak").replace(/me(?:yi|mi)$/, "mek"),
+    ar: (s) => s.replace(/^ب(?=ال(?!ون|طو)|إ|أخذ|موعد|دفع|شحن|فحص|تناول|شراء|غسل|زيارة|حجز|تنظيف|سقي|قراءة|كتابة|رمي)/, "")
+  };
   function remind(seg, code, now) {
     var _a;
     const l = L[code], m = GO[code].exec(seg);
@@ -766,7 +776,7 @@
     if (!t) return { bad: 1 };
     let left = tidy(t.rest, l);
     if (code === "de") left = left.replace(/(?<=\p{L})zu(?=\p{Ll}+(?:en|ern|eln)$)/u, (z, i, s) => /(?:^|\s)(?:ab|an|auf|aus|bei|ein|her|hin|los|mit|nach|vor|weg|zurück|zusammen|raus|rein|runter|hoch|rüber|frei|fertig|fest|heim|um|unter|durch|statt|teil|bereit|sauber|kennen|spazieren|einkaufen|vorbei|weiter|auseinander|zu)$/iu.test(s.slice(0, i)) ? "" : z).replace(/(^|\s)zu (?=\p{Ll}+(?:en|ern|eln|un)$)/u, "$1");
-    const what = cap(left, code);
+    const what = cap(TITLE[code] ? TITLE[code](left, m[0]) : left, code);
     if (t.at && (STORY.test(what) || what.split(/\s+/).length > 16 || l.cjk && what.length > 40)) return { bad: 1 };
     if (!what || what.length > 140 || /\p{L}|\p{N}/u.test(what) === false) return null;
     return { k: "remind", w: what, at: t.at, r: t.r };
@@ -776,7 +786,7 @@
       const m = r.exec(seg);
       if (!m) continue;
       const l = L[code], x = m.groups.x.split(JOIN).map((s) => tidy(s, { ...l, cut: "", tail: "" })).map((s) => l.art ? s.replace(rx("^(?:" + l.art + ")(?:\\s+|(?<=['\u2019]))"), "") : s).filter(Boolean);
-      if (!x.length || x.length > 30 || x.some((s) => s.length > 60 || s.split(/\s+/).length > 7)) return null;
+      if (!x.length || x.length > 30 || x.some((s) => /^(?:क्या|कौन|ਕੀ|ਕਿਹੜਾ|کیا|কী|কি|ne|什么|什麼|啥|何|なに)(?![\p{L}\p{M}])|^(?:什么|什麼)/iu.test(s)) || x.some((s) => s.length > 60 || s.split(/\s+/).length > 7)) return null;
       return { k: "list", n: String(m.groups.n || "").replace(/[-\s]+$/, "").trim(), items: x.map((i) => cap(i, code)) };
     }
     return null;
@@ -798,7 +808,7 @@
       if (x.length > 30 || x.some((s) => s.length > 60 || s.split(/\s+/).length > 7)) return null;
       return { acts: [{ k: "list", n: (h.groups.n || h.groups.m || h.groups.k || h.groups.a).trim(), items: x.map((i) => cap(i, o.lang)) }] };
     }
-    const S = t.split(SEP), order = [o.lang].concat(CODES).filter((c, i, a) => L[c] && a.indexOf(c) === i), opener = /^(?:put|add|write|stick|setze?|schreibe?|packe?|tu|füge?|pon|añade|agrega|apunta|anota|mete|mets|ajoute|note|mettez|ajoutez|põe|ponha|coloca|coloque|adiciona|adicione|bota|metti|aggiungi|scrivi|segna|tambahkan|masukkan|tulis|taruh|tambah|добавь|добавьте|запиши|внеси|впиши|أضف|اضف|ضع|اكتب|سجل|حط|ضيف|把|将|將)(?![\p{L}\p{M}])|^[把将將]/iu;
+    const S = t.split(SEP), order = [o.lang].concat(CODES).filter((c, i, a) => L[c] && a.indexOf(c) === i), opener = /^(?:put|add|write|stick|setze?|schreibe?|packe?|tu|füge?|pon|añade|agrega|apunta|anota|mete|mets|ajoute|note|mettez|ajoutez|põe|ponha|coloca|coloque|adiciona|adicione|bota|metti|aggiungi|scrivi|segna|tambahkan|masukkan|tulis|taruh|tambah|добавь|добавьте|запиши|внеси|впиши|أضف|اضف|ضع|اكتب|سجل|حط|ضيف|把|将|將)(?![\p{L}\p{M}])|^[把将將]|^(?:在|往)[^，,]{0,8}(?:清单|清單|列表|单子|單子)/iu;
     const kind = (s) => {
       for (const c of order) if (GO[c].test(s)) return L[c].end && GO[c].exec(s).index + GO[c].exec(s)[0].length >= s.length - 1 ? "end" : "go";
       if (opener.test(s)) return "go";
@@ -809,7 +819,7 @@
     const G = [];
     let wait = "";
     for (let i = 0; i < S.length; i += 2) {
-      const s = S[i], j = S[i - 1] || "", k = kind(s);
+      const s = S[i], j = S[i - 1] || "", k = kind(s) || (wait && kind(wait + j + s) === "end" ? "end" : "");
       if (!s.trim()) continue;
       if (k === "end") {
         G.push(wait + (wait ? j : "") + s);

@@ -6,6 +6,7 @@
    The address lives in kc-config.js. Off until it is filled in, so the app keeps working. */
 (function(){
 "use strict";
+const LIST_VISIT=/^#list=/.test(location.hash);
 if(window.__kcAccount) return; window.__kcAccount=true;
 
 const C=window.KC_CONFIG||{};
@@ -252,6 +253,7 @@ const telOf=box=>{ if(!window.kcCode) return ""; const t=kcCode.tel(q("select",b
 /* explicit: the person tapped Sign in, so show it even if they chose "Try without an account" before */
 function gate(explicit){
   if(A&&A.session){ dropGate(); return; }
+  if(!explicit&&LIST_VISIT) return; /* somebody was sent a shared list (kc-lists.js): they see the list, and the welcome the next time */
   try{if(!explicit&&localStorage.getItem("kc-gate-skipped")==="1") return;}catch(_){}
   if(gateEl){ if(explicit) gateEl.toLogin(); return; }
   const G=gateEl=document.createElement("div"), el=s=>q(s,G); G.id="kcGate"; G.setAttribute("role","dialog"); G.setAttribute("aria-modal","true"); G.tabIndex=-1;

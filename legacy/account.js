@@ -1,5 +1,6 @@
 (function() {
   "use strict";
+  const LIST_VISIT = /^#list=/.test(location.hash);
   if (window.__kcAccount) return;
   window.__kcAccount = true;
   const C = window.KC_CONFIG || {};
@@ -404,6 +405,7 @@ html[data-light] #kcGate .g-lang .kc-langbtn{background:rgba(255,255,255,.72);co
       dropGate();
       return;
     }
+    if (!explicit && LIST_VISIT) return;
     try {
       if (!explicit && localStorage.getItem("kc-gate-skipped") === "1") return;
     } catch (_) {

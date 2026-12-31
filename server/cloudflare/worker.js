@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "6201c0de7a33";
+const KC_VERSION = "ce4c8306b2a0";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -183,7 +183,7 @@ async function answer(req, env, ctx, note) {
    The same key from the same person gets the first answer back and the action never runs twice, so a double tap,
    a retry after a dropped connection or a second tab never charges or claims twice. Keys live for a day. */
 const IDEM_ACTIONS = new Set(["claimPayment", "approvePayment", "rejectPayment", "checkout", "billingPortal", "deleteAccount",
-  "syncPut", "sendPush", "signup", "changePassword", "resetPassword", "pushRegister", "pushUnregister", "errorFixed", "agentSave", "agentDrop", "remindPut", "withdraw", "payPal", "endSub", "payConnect", "payDrop", "personDo", "cost"]);
+  "syncPut", "sendPush", "signup", "changePassword", "resetPassword", "pushRegister", "pushUnregister", "errorFixed", "agentSave", "agentDrop", "remindPut", "listShare", "listPut", "withdraw", "payPal", "endSub", "payConnect", "payDrop", "personDo", "cost"]);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function idempotent(env, action, q, run) {
   const key = String(q.idem || "");
@@ -585,6 +585,26 @@ const ACTIONS = {
     for (let i = 0; i < good.length; i += 50) await env.DB.batch(good.slice(i, i + 50).map(x => env.DB.prepare("INSERT INTO reminders(user_id,id,at,r,dom,tz) VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(user_id,id) DO UPDATE SET at=?3, r=?4, dom=?5, tz=?6").bind(u.id, x.id, x.at, x.r, x.dom, tz)));
     return { ok: true, n: have.size };
   },
+  /* A list shared with family: this server keeps it locked and has no key. The key and the proof of it are made on the person's device and travel in the link,
+     so whoever has the link reads and changes the list, with or without an account. v counts the changes: who saves on an old one gets the newer one back and joins the two. */
+  async listShare(q, env) {
+    const u = await session(env, q.session), id = listId(q.id), proof = listProof(q.proof), body = listBody(q.body), now = Date.now(); await listTable(env);
+    const had = await env.DB.prepare("SELECT user_id, proof FROM shared_lists WHERE id=?").bind(id).first(); if (had && (had.user_id !== u.id || had.proof !== await sha("list:" + proof))) throw new Error("Bad request");
+    if (!had && (await env.DB.prepare("SELECT COUNT(*) AS n FROM shared_lists WHERE user_id=?").bind(u.id).first()).n >= LIST_MAX) throw new Error("You share too many lists. Stop sharing one first.");
+    if (!had) await env.DB.prepare("INSERT INTO shared_lists(id,user_id,proof,body,v,at) VALUES(?1,?2,?3,?4,1,?5) ON CONFLICT(id) DO NOTHING").bind(id, u.id, await sha("list:" + proof), body, now).run();
+    return { ok: true, v: 1 };
+  },
+  async listGet(q, env, o, ip) {
+    const id = listId(q.id), proof = await sha("list:" + listProof(q.proof)); if (listFlood(ip)) throw new Error("Too many tries. Wait a little."); await listTable(env);
+    const x = await env.DB.prepare("SELECT body, v FROM shared_lists WHERE id=?1 AND proof=?2").bind(id, proof).first(); if (!x) return { ok: true, gone: true }; return x.v === Number(q.v) ? { ok: true, v: x.v } : { ok: true, v: x.v, body: x.body };
+  },
+  async listPut(q, env, o, ip) {
+    const id = listId(q.id), proof = await sha("list:" + listProof(q.proof)), body = listBody(q.body); if (listFlood(ip)) throw new Error("Too many tries. Wait a little."); await listTable(env);
+    const x = await env.DB.prepare("UPDATE shared_lists SET body=?1, v=v+1, at=?2 WHERE id=?3 AND proof=?4 AND v=?5 RETURNING v").bind(body, Date.now(), id, proof, Math.round(Number(q.v)) || 0).first(); if (x) return { ok: true, v: x.v };
+    const now = await env.DB.prepare("SELECT body, v FROM shared_lists WHERE id=?1 AND proof=?2").bind(id, proof).first(); return now ? { ok: true, late: true, v: now.v, body: now.body } : { ok: true, gone: true };
+  },
+  /* only the person who shared it: the link stops working for everybody at once */
+  async listStop(q, env) { const u = await session(env, q.session); await listTable(env); await env.DB.prepare("DELETE FROM shared_lists WHERE id=? AND user_id=?").bind(listId(q.id), u.id).run(); return { ok: true }; },
   /* What KC learned, was corrected on or was told to forget since the job was saved: only the lessons and the facts change, never the job or its time */
   async agentNotes(q, env) {
     const u = await session(env, q.session), id = String(q.id || ""), text = v => String(v || "").slice(0, 1500); await agentTables(env);
@@ -1764,7 +1784,7 @@ async function wipe(env, u) {
   await dropPasskeys(env, u.email); await dropTwoStep(env, u.email);
   await endSessions(env, u.id, true);
   try { await pushTable(env); await env.DB.prepare("DELETE FROM push_tokens WHERE user_id=?").bind(u.id).run(); } catch (_) {}
-  await agentTables(env); await remindTable(env); await env.DB.batch(["agent_jobs", "agent_results", "reminders", "remind_told"].map(t => env.DB.prepare("DELETE FROM " + t + " WHERE user_id=?").bind(u.id)));
+  await agentTables(env); await remindTable(env); await listTable(env); await env.DB.batch(["agent_jobs", "agent_results", "reminders", "remind_told", "shared_lists"].map(t => env.DB.prepare("DELETE FROM " + t + " WHERE user_id=?").bind(u.id)));
   if (env.PHOTOS) { let cur; do { const l = await env.PHOTOS.list({ prefix: "u/" + u.id + "/", cursor: cur }); if (l.objects.length) await env.PHOTOS.delete(l.objects.map(o => o.key)); cur = l.truncated ? l.cursor : null; } while (cur); }
 }
 /* Send money back through the company that took it. part: hundredths, else all of it. The books change when the company confirms it. */
@@ -2471,7 +2491,7 @@ async function sweep(env, now = Date.now()) {
 }
 async function ppTidy(env) { const all = await ppAll(env, true), keep = []; for (const a of all) if (a.now || await ppNeeded(env, a)) keep.push(a); else await ppForget(a); if (keep.length < all.length) await ppSave(env, keep); }
 async function tidy(env, now = Date.now()) {
-  const day = n => new Date(now - n * 864e5).toISOString().slice(0, 10), gone = [["DELETE FROM ai_usage WHERE email LIKE 'anon:%' AND day<?", day(2)], ["DELETE FROM ai_usage WHERE day<?", day(35)], ["DELETE FROM app_errors WHERE last_at<?", now - 180 * 864e5], ["UPDATE app_errors SET status='quiet' WHERE status='open' AND last_at<? AND message NOT LIKE 'Reported answer%'", now - 14 * 864e5], ["DELETE FROM codes WHERE expires<?", now - 864e5], ["DELETE FROM once WHERE at<?", now - 36e5], ["DELETE FROM push_tokens WHERE user_id NOT IN (SELECT id FROM users)", null], ["DELETE FROM devices WHERE last<?", now - 100 * 864e5], ["DELETE FROM paypal_subs WHERE status='APPROVAL_PENDING' AND created_at<?", now - 7 * 864e5]];
+  const day = n => new Date(now - n * 864e5).toISOString().slice(0, 10), gone = [["DELETE FROM ai_usage WHERE email LIKE 'anon:%' AND day<?", day(2)], ["DELETE FROM ai_usage WHERE day<?", day(35)], ["DELETE FROM app_errors WHERE last_at<?", now - 180 * 864e5], ["DELETE FROM shared_lists WHERE at<?", now - LIST_OLD], ["UPDATE app_errors SET status='quiet' WHERE status='open' AND last_at<? AND message NOT LIKE 'Reported answer%'", now - 14 * 864e5], ["DELETE FROM codes WHERE expires<?", now - 864e5], ["DELETE FROM once WHERE at<?", now - 36e5], ["DELETE FROM push_tokens WHERE user_id NOT IN (SELECT id FROM users)", null], ["DELETE FROM devices WHERE last<?", now - 100 * 864e5], ["DELETE FROM paypal_subs WHERE status='APPROVAL_PENDING' AND created_at<?", now - 7 * 864e5]];
   for (const [sql, v] of gone) try { const q = env.DB.prepare(sql); await (v === null ? q : q.bind(v)).run(); } catch (_) { /* a table that is not there yet */ }
 }
 async function upkeep(env, now = Date.now()) {
@@ -2570,6 +2590,12 @@ async function agentTell(env, j) {
   await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE user_id=?").bind(j.user_id).all()).results.map(x => x.token);
   if (to.length) await pushTo(env, to, "KC", "Your job is ready. Open KC to read it.", {});
 }
+/* ---------- shared lists (listShare, listGet, listPut, listStop) ---------- */
+const LIST_MAX = 50, LIST_OLD = 400 * 864e5, listId = v => { if (!/^[a-z0-9]{20,40}$/.test(String(v || ""))) throw new Error("Bad request"); return String(v); }, listProof = v => { if (!/^[A-Za-z0-9_-]{43}$/.test(String(v || ""))) throw new Error("Bad request"); return String(v); }, listBody = v => { v = String(v || ""); if (!/^[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]{20,90000}$/.test(v)) throw new Error(v.length > 90000 ? "This list is too long to share." : "Bad request"); return v; };
+let listReady = null, listHour = 0; const listSeen = new Map();
+async function listTable(env) { if (listReady === env.DB) return; await env.DB.prepare("CREATE TABLE IF NOT EXISTS shared_lists (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, proof TEXT NOT NULL, body TEXT NOT NULL, v INTEGER NOT NULL DEFAULT 1, at INTEGER NOT NULL)").run(); listReady = env.DB; }
+/* an open list asks every ten seconds: that is 360 an hour, and a family behind one address has several phones */
+function listFlood(ip) { const h = Math.floor(Date.now() / 36e5); if (h !== listHour || listSeen.size > 5000) { listSeen.clear(); listHour = h; } const n = (listSeen.get(ip) || 0) + 1; listSeen.set(ip, n); return n > 4000; }
 /* ---------- reminders while KC is closed ----------
    Every minute: whose time has come? The next time is written down before the notice goes out, so nobody is told twice, also when two runners start together.
    The notice is empty (see Web Push below). KC in the phone app plans its notices on the phone itself and needs none of this. */

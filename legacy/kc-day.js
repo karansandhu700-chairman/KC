@@ -8,6 +8,7 @@
       save();
     } catch (_) {
     }
+    if (window.kcLists) kcLists.later();
   }, say = (t) => {
     if (window.toast) toast(t);
   };
@@ -24,7 +25,8 @@
   const key = (v) => /^[a-z0-9]{4,40}$/.test(String(v || "")) ? String(v) : "", arr = (v) => Array.isArray(v) ? v : [];
   const remOf = (x) => x && typeof x === "object" && key(x.id) && str(x.w) ? { id: x.id, w: str(x.w), at: num(x.at) > 0 && x.at < 4e12 ? Math.round(x.at) : 0, r: /^(?:day|wd|week|month)$/.test(x.r) ? x.r : "", dom: Math.min(31, Math.max(0, Math.floor(num(x.dom)))), med: x.med ? 1 : 0, t: num(x.t), u: num(x.u) } : null;
   const itemOf = (x) => x && typeof x === "object" && key(x.id) && str(x.t, 90) ? { id: x.id, t: str(x.t, 90), x: num(x.x), u: num(x.u) } : null;
-  const listOf = (x) => x && typeof x === "object" && key(x.id) ? { id: x.id, n: str(x.n, 40), k: x.k === "shop" ? "shop" : "", items: arr(x.items).slice(0, 400).map(itemOf).filter(Boolean), u: num(x.u), gone: arr(x.gone).map(key).filter(Boolean).slice(-300) } : null;
+  const shOf = (s) => s && typeof s === "object" && /^[a-z0-9]{20,40}$/.test(s.id) && /^[A-Za-z0-9_-]{43}$/.test(s.key) ? { sh: { id: s.id, key: s.key, v: num(s.v), h: str(s.h, 30), mine: s.mine ? 1 : 0 } } : {};
+  const listOf = (x) => x && typeof x === "object" && key(x.id) ? { ...shOf(x.sh), id: x.id, n: str(x.n, 40), nu: num(x.nu), k: x.k === "shop" ? "shop" : "", items: arr(x.items).slice(0, 800).map(itemOf).filter(Boolean), u: num(x.u), gone: arr(x.gone).map(key).filter(Boolean).slice(-300) } : null;
   let seenR = null, seenL = null;
   const R = () => {
     const s = st();
@@ -34,7 +36,7 @@
     const s = st();
     return s.lists && s.lists === seenL ? s.lists : s.lists = seenL = { list: arr((s.lists || {}).list).map(listOf).filter(Boolean), gone: arr((s.lists || {}).gone).map(key).filter(Boolean).slice(-200) };
   };
-  const out = () => ({ rem: R(), lists: L() });
+  const out = () => ({ rem: R(), lists: { list: L().list.map(({ sh, ...l }) => l), gone: L().gone } });
   function take(d) {
     if (!d || typeof d !== "object") return;
     const r = R(), l = L(), gr = new Set(r.gone), gl = new Set(l.gone);
@@ -52,6 +54,7 @@
     for (const y of arr((d.lists || {}).list).slice(0, 100)) {
       const x = listOf(y);
       if (!x || gl.has(x.id)) continue;
+      delete x.sh;
       const have = l.list.find((z) => z.id === x.id);
       if (!have) {
         l.list.push(x);
@@ -62,19 +65,21 @@
     keep();
     sync();
   }
+  const newer = (x, y) => x.u > y.u || x.u === y.u && JSON.stringify([x.t, x.x]) > JSON.stringify([y.t, y.x]);
   function merge(a, b) {
     const gone = new Set(a.gone.concat(b.gone));
     for (const x of b.items) {
       const i = a.items.findIndex((z) => z.id === x.id);
       if (i < 0) a.items.push(x);
-      else if (x.u > a.items[i].u) a.items[i] = x;
+      else if (newer(x, a.items[i])) a.items[i] = x;
     }
     a.items = a.items.filter((x) => !gone.has(x.id));
     a.gone = [...gone].slice(-300);
-    if (b.u > a.u) {
+    if (b.nu > a.nu || b.nu === a.nu && b.n > a.n) {
       a.n = b.n;
-      a.u = b.u;
+      a.nu = b.nu;
     }
+    if (b.u > a.u) a.u = b.u;
   }
   const rem = (k) => R().list.find((x) => x.id === k) || null, counted = () => R().list.filter((x) => !x.med && (x.r || !x.at || x.at > Date.now() - DAY)).length;
   const room = (more) => {
@@ -435,7 +440,7 @@
     return l || null;
   }
   function addItems(l, items) {
-    const now = Date.now(), ids = [];
+    const now = Date.now(), ids = [], after = (x) => Math.max(now, x.u + 1);
     for (const t0 of items) {
       const t = cap(str(t0, 90));
       if (!t || l.items.length >= 400) continue;
@@ -443,7 +448,7 @@
       if (had) {
         if (had.x) {
           had.x = 0;
-          had.u = now;
+          had.u = after(had);
           ids.push(had.id);
         }
         continue;
@@ -463,8 +468,11 @@
     l.u = Date.now();
     keep();
     return () => {
-      l.items = was;
-      l.gone = g;
+      if (l.sh) l.items = l.items.concat(was.filter((x) => ids.includes(x.id)).map((x) => ({ ...x, id: id(), u: Date.now() })));
+      else {
+        l.items = was;
+        l.gone = g;
+      }
       keep();
     };
   }
@@ -475,6 +483,7 @@
     A.list = A.list.filter((x) => x !== l);
     A.gone.push(k);
     keep();
+    if (window.kcLists) kcLists.dropped(l);
     return () => {
       A.gone = A.gone.filter((x) => x !== k);
       A.list.push(l);
@@ -533,10 +542,12 @@
       } else if (d.k === "s") kcMoney.drop(d.ids);
     }
   }
+  let note = "";
   function near(text) {
-    if (!window.kcDo || !kcDo.hint(String(text || ""), code())) return "";
+    const spoken = !!note && String(text || "").trim() === note;
+    if (!window.kcDo || !spoken && !kcDo.hint(String(text || ""), code())) return "";
     const d = /* @__PURE__ */ new Date();
-    return "(KC: the user wants KC to remember something. It is now " + local(d.getTime()) + ", " + d.toLocaleDateString("en", { weekday: "long" }) + '. KC has reminders and lists. Write one short sentence, then exactly one fenced code block. Its first line is three backticks and the word do, never json: ```do. The block holds only JSON: {"remind":[{"what":"2 to 8 words","at":"YYYY-MM-DDTHH:MM, or empty if the user gave no time","repeat":"empty, day, weekdays, week or month"}],"list":[{"name":"","items":[""]}]}. Never guess a time: leave it empty and KC asks. KC shows the block as a card with a button that saves it, so say that the user can save it with the button, never that it is already saved. If this is not about a reminder or a list, answer normally without the block.)';
+    return "(KC: " + (spoken ? "this is a voice note, turned into text by a machine. Find every task, appointment and thing to buy in it, in the order they were said, each only once, and leave out what is only a thought. " : "") + "the user wants KC to remember something. It is now " + local(d.getTime()) + ", " + d.toLocaleDateString("en", { weekday: "long" }) + '. KC has reminders and lists. Write one short sentence, then exactly one fenced code block. Its first line is three backticks and the word do, never json: ```do. The block holds only JSON: {"remind":[{"what":"2 to 8 words","at":"YYYY-MM-DDTHH:MM, or empty if the user gave no time","repeat":"empty, day, weekdays, week or month"}],"list":[{"name":"","items":[""]}]}. Never guess a time: leave it empty and KC asks. KC shows the block as a card with a button that saves it, so say that the user can save it with the button, never that it is already saved. If this is not about a reminder or a list, answer normally without the block.)';
   }
   function plan(d) {
     const A = [];
@@ -580,7 +591,7 @@
     return `<section class="kdy" aria-label="${E(T("KC did this"))}"><h4>${svg(OK)}${E(T(live.some((d) => d.k === "r" && !rem(d.id).at) ? "Saved" : "Done"))}</h4>${H.join("")}${med ? `<p>${E(T("Don't rely on KC alone for medicine: a notice can come late or not at all."))}</p>` : ""}${live.length || closed ? `<div class="kdy-foot">${live.length && Date.now() - (m.t || 0) < DAY ? `<button type="button" data-kdy="undo" data-i="${i}">${E(T("Undo"))}</button>` : ""}${closed && !isOn() ? `<button type="button" data-kdy="on">${E(T("Tell me when KC is closed too"))}</button>` : ""}</div>` : ""}</section>`;
   }
   let sheet = null, view = "rem", open1 = "";
-  const shown = () => sheet && sheet.classList.contains("show");
+  const shown = () => sheet && sheet.classList.contains("show"), showsShared = () => !!shown() && (view === "lists" || view.startsWith("l:") && !!(listBy(view.slice(2)) || {}).sh);
   function remRow(x) {
     const late = x.at && x.at <= Date.now(), on = open1 === x.id;
     return `<div class="kdy-item${late ? " due" : ""}" data-row="${x.id}"><button type="button" class="kdy-tick" data-kdy="done" data-id="${x.id}" aria-label="${E(T("Done"))}: ${E(x.w)}">${svg(OK)}</button><button type="button" class="kdy-main" data-kdy="edit" data-id="${x.id}" aria-expanded="${on}"><b dir="auto" data-noi18n>${E(x.w)}</b><small data-noi18n>${E(whenText(x))}</small></button>${!x.at && !on ? SOON(x.id) : ""}${on ? `<form class="kdy-edit" data-form="${x.id}"><label>${E(T("What"))}<input name="w" maxlength="140" value="${E(x.w)}" dir="auto" autocomplete="off"></label><label>${E(T("When"))}<input name="at" type="datetime-local" value="${local(x.at || morning())}"></label><label>${E(T("Repeat"))}<select name="r"><option value="">${E(T("Once"))}</option>${Object.entries(EVERY).map(([k, t]) => `<option value="${k}"${x.r === k ? " selected" : ""}>${E(T(t))}</option>`).join("")}</select></label><div class="kdy-foot"><button type="submit" class="btn">${E(T("Save"))}</button><button type="button" data-kdy="cal" data-id="${x.id}">${E(T("Put it in my calendar"))}</button><button type="button" data-kdy="del" data-id="${x.id}">${E(T("Delete"))}</button></div></form>` : ""}</div>`;
@@ -588,31 +599,143 @@
   function remHtml() {
     const now = Date.now(), A = R().list.slice().sort((a, b) => (a.at || 1) - (b.at || 1)), P = [["", A.filter((x) => !x.at)], ["Now", A.filter((x) => x.at && x.at <= now)], ["Today", A.filter((x) => x.at > now && day0(x.at) === day0(now))], ["Later", A.filter((x) => x.at > now && day0(x.at) !== day0(now))]];
     const on = isOn(), med = A.some((x) => x.med);
-    return `<form class="kmo-add" data-form="new"><input id="kdyNew" maxlength="200" autocomplete="off" dir="auto" enterkeyhint="done" aria-label="${E(T("New reminder"))}" placeholder="${E(T("Tomorrow at 9 dentist"))}"><button type="submit" class="btn">${E(T("Add"))}</button></form>` + (A.length ? P.map(([t, l]) => l.length ? (t ? `<h3>${E(T(t))}</h3>` : "") + l.map(remRow).join("") : "").join("") : `<p class="kmo-soft">${E(T("Nothing to remember right now. You can also just tell KC in the chat: remind me at 6 to call mum."))}</p>`) + `<div class="kdy-set"><button type="button" role="switch" aria-checked="${on}" data-kdy="${on ? "off" : "on"}"><span><b>${E(T("Tell me when KC is closed too"))}</b><small>${E(T(N() ? "Your phone keeps the time. Nothing leaves it." : "KC's server gets only the time. What it is about stays on this device."))}</small></span><i></i></button>${med ? `<p>${E(T("Don't rely on KC alone for medicine: a notice can come late or not at all."))}</p>` : ""}${A.some((x) => x.at > now) ? `<button type="button" class="kmo-link" data-kdy="calall">${E(T("Put all of them in my calendar"))}</button>` : ""}</div>`;
+    return `<form class="kmo-add" data-form="new"><input id="kdyNew" maxlength="200" autocomplete="off" dir="auto" enterkeyhint="done" aria-label="${E(T("New reminder"))}" placeholder="${E(T("Tomorrow at 9 dentist"))}"><button type="submit" class="btn">${E(T("Add"))}</button></form><div class="kdy-foot"><button type="button" data-kdy="speak"${hearing === "on" ? ' class="on"' : ""}${hearing === "wait" ? " disabled" : ""}>${svg(micPic)}${E(T(hearing === "on" ? "Listening\u2026 tap to finish" : hearing ? "Turning speech into text\u2026" : "Voice note"))}</button><button type="button" data-kdy="calfile">${E(T("Open a calendar file"))}</button></div>` + (A.length ? P.map(([t, l]) => l.length ? (t ? `<h3>${E(T(t))}</h3>` : "") + l.map(remRow).join("") : "").join("") : `<p class="kmo-soft">${E(T("Nothing to remember right now. You can also just tell KC in the chat: remind me at 6 to call mum."))}</p>`) + `<div class="kdy-set"><button type="button" role="switch" aria-checked="${on}" data-kdy="${on ? "off" : "on"}"><span><b>${E(T("Tell me when KC is closed too"))}</b><small>${E(T(N() ? "Your phone keeps the time. Nothing leaves it." : "KC's server gets only the time. What it is about stays on this device."))}</small></span><i></i></button>${med ? `<p>${E(T("Don't rely on KC alone for medicine: a notice can come late or not at all."))}</p>` : ""}${A.some((x) => x.at > now) ? `<button type="button" class="kmo-link" data-kdy="calall">${E(T("Put all of them in my calendar"))}</button>` : ""}</div>`;
+  }
+  const micPic = '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
+  let rec = null, hearing = "";
+  const quiet = () => {
+    rec = null;
+    hearing = "";
+    fill();
+  };
+  async function speak() {
+    if (rec) return rec.stop && rec.stop();
+    if (hearing) return;
+    if (voicePrivate()) return say(T("Private mode is on, so your voice never leaves this phone. Turn it off in Settings to use voice."));
+    if (!canRecord) return say(T("This browser can't record sound. Use the microphone on your keyboard instead."));
+    hearing = "on";
+    rec = {};
+    fill();
+    try {
+      rec = await recordVoice({ max: 12e4, done: async (blob, ext) => {
+        rec = null;
+        if (!blob) {
+          quiet();
+          return say(T("KC didn't hear anything. Try again."));
+        }
+        hearing = "wait";
+        fill();
+        let t = "";
+        try {
+          t = str(await transcribe(blob, ext), 4e3);
+        } catch (e) {
+          quiet();
+          return say(e.message);
+        }
+        quiet();
+        if (!t) return say(T("KC didn't hear anything. Try again."));
+        spokenNote(t);
+      } });
+      if (!shown()) {
+        rec.cancel();
+        quiet();
+      }
+    } catch (e) {
+      quiet();
+      say(T(/NotAllowed|Security/.test(e.name) ? "Allow the microphone for KC in your browser's settings." : "KC can't find a microphone on this device."));
+    }
+  }
+  function spokenNote(t) {
+    if (!hears(t) && t.split(" ").length < 13) {
+      const q = kcDo.quick(t, code());
+      if (q && q.at) {
+        const x = addRem(q);
+        if (x) {
+          fill();
+          again();
+          say(T("Saved") + ": " + x.w + " \xB7 " + whenText(x));
+        }
+        return;
+      }
+    }
+    note = t;
+    if (sheet) sheet.classList.remove("show");
+    try {
+      newChat();
+    } catch (_) {
+    }
+    window.send(t);
+  }
+  let cal = null, picker = null;
+  async function calIn(file) {
+    let L2 = [];
+    try {
+      if (!window.kcIcs) await loadScript("legacy/kc-ics.js?v=1");
+      if (file.size > 4e6) throw 0;
+      L2 = kcIcs(await file.text());
+    } catch (_) {
+      return say(T("KC can't read this file. A calendar file ends in .ics."));
+    }
+    const new2 = L2.filter((x) => !R().list.some((y) => y.w === x.w && (y.at === x.at || y.r && y.r === x.r)));
+    if (!new2.length) return say(T(L2.length ? "All of these are already in KC." : "There is nothing in this file that is still to come."));
+    const free = !window.kcPlan || kcPlan.pro() ? 30 : Math.max(0, kcPlan.FREE_LIMITS.reminders - counted());
+    let n = 0;
+    cal = { all: L2.length, list: new2.slice(0, 200).map((x) => ({ ...x, on: MED.test(x.w) || n++ < free })) };
+    open("cal");
+  }
+  function calFile() {
+    if (!picker) {
+      picker = document.createElement("input");
+      picker.type = "file";
+      picker.id = "kdyFile";
+      picker.accept = ".ics,text/calendar";
+      picker.hidden = true;
+      document.body.appendChild(picker);
+      picker.onchange = () => {
+        const f = picker.files[0];
+        picker.value = "";
+        if (f) calIn(f);
+      };
+    }
+    picker.click();
+  }
+  function calHtml() {
+    const n = cal.list.filter((x) => x.on).length;
+    return `<p class="kmo-soft">${E(T("Choose what KC should remind you of. The file was read on this device only."))}</p>${cal.list.map((x, i) => `<div class="kdy-item"><button type="button" class="kdy-tick" role="checkbox" aria-checked="${x.on}" data-kdy="calpick" data-id="${i}" aria-label="${E(x.w)}">${svg(OK)}</button><button type="button" class="kdy-main" data-kdy="calpick" data-id="${i}" tabindex="-1" aria-hidden="true"><b dir="auto" data-noi18n>${E(x.w)}</b><small><span data-noi18n>${E(whenText(x))}</span>${x.once ? " \xB7 " + E(T("only the next date")) : ""}${x.zone ? " \xB7 " + E(T("check the time")) : ""}</small></button></div>`).join("")}<div class="kdy-stick"><button type="button" class="btn" data-kdy="calsave"${n ? "" : " disabled"}>${E(T("Remind me of these: {1}", n))}</button></div>`;
+  }
+  function calSave() {
+    const A = cal.list.filter((x) => x.on), need = A.filter((x) => !MED.test(x.w)).length;
+    if (need && !room(need)) return;
+    const ids = A.map((x) => addRem({ w: x.w, at: x.at, r: x.r })).filter(Boolean).map((x) => x.id);
+    cal = null;
+    view = "rem";
+    undo(T("{1} reminders saved", ids.length), () => ids.forEach(dropRem));
   }
   const listsHtml = () => {
     const A = L().list.slice().sort((a, b) => b.u - a.u);
     return `<form class="kmo-add" data-form="newlist"><input id="kdyNew" maxlength="40" autocomplete="off" dir="auto" enterkeyhint="done" aria-label="${E(T("New list"))}" placeholder="${E(T("Shopping, holiday, things to do"))}"><button type="submit" class="btn">${E(T("Add"))}</button></form>` + (A.length ? A.map((l) => {
       const n = l.items.filter((x) => !x.x).length;
-      return `<button type="button" class="kdy-list" data-kdy="list" data-id="${l.id}"><span><b dir="auto" data-noi18n>${E(title(l))}</b><small dir="auto" data-noi18n>${E(l.items.filter((x) => !x.x).slice(0, 4).map((x) => x.t).join(", ") || T("Nothing on it"))}</small></span><em data-noi18n>${n || ""}</em>${svg(NEXT)}</button>`;
+      return `<button type="button" class="kdy-list" data-kdy="list" data-id="${l.id}"><span><b dir="auto" data-noi18n>${E(title(l))}</b><small dir="auto" data-noi18n>${E(l.items.filter((x) => !x.x).slice(0, 4).map((x) => x.t).join(", ") || T("Nothing on it"))}${l.sh ? " \xB7 " + E(T("Shared")) : ""}</small></span><em data-noi18n>${n || ""}</em>${svg(NEXT)}</button>`;
     }).join("") : `<p class="kmo-soft">${E(T("No lists yet. You can also just tell KC in the chat: put milk and bread on the list."))}</p>`);
   };
   function listHtml(l) {
     const row = (x) => `<div class="kdy-item${x.x ? " off" : ""}"><button type="button" class="kdy-tick" role="checkbox" aria-checked="${!!x.x}" data-kdy="tick" data-id="${x.id}" aria-label="${E(x.t)}">${svg(OK)}</button><button type="button" class="kdy-main" data-kdy="tick" data-id="${x.id}" tabindex="-1" aria-hidden="true"><b dir="auto" data-noi18n>${E(x.t)}</b></button><button type="button" class="kn-b" data-kdy="rm" data-id="${x.id}" aria-label="${E(T("Remove"))}: ${E(x.t)}">${svg(X)}</button></div>`, open2 = l.items.filter((x) => !x.x), off = l.items.filter((x) => x.x).sort((a, b) => b.x - a.x);
-    return `<form class="kmo-add" data-form="item"><input id="kdyNew" maxlength="300" autocomplete="off" dir="auto" enterkeyhint="done" aria-label="${E(T("Add to the list"))}" placeholder="${E(T("Milk, bread, eggs"))}"><button type="submit" class="btn">${E(T("Add"))}</button></form>${open2.map(row).join("")}${!open2.length ? `<p class="kmo-soft">${E(T(off.length ? "All done." : "Nothing on it"))}</p>` : ""}${off.length ? `<h3>${E(T("Ticked"))}<button type="button" data-kdy="clear">${E(T("Remove ticked"))}</button></h3>${off.map(row).join("")}` : ""}<div class="kdy-foot"><button type="button" data-kdy="send">${E(T("Send the list"))}</button><button type="button" data-kdy="name">${E(T("Rename"))}</button><button type="button" data-kdy="dellist">${E(T("Delete list"))}</button></div>`;
+    return `<form class="kmo-add" data-form="item"><input id="kdyNew" maxlength="300" autocomplete="off" dir="auto" enterkeyhint="done" aria-label="${E(T("Add to the list"))}" placeholder="${E(T("Milk, bread, eggs"))}"><button type="submit" class="btn">${E(T("Add"))}</button></form>${open2.map(row).join("")}${!open2.length ? `<p class="kmo-soft">${E(T(off.length ? "All done." : "Nothing on it"))}</p>` : ""}${off.length ? `<h3>${E(T("Ticked"))}<button type="button" data-kdy="clear">${E(T("Remove ticked"))}</button></h3>${off.map(row).join("")}` : ""}${window.kcLists ? l.sh ? `<div class="kdy-share"><p><b>${E(T("Shared"))}</b> ${E(T(l.sh.mine ? "Everyone with the link sees this list and can change it. KC's server can't read it." : "Somebody shared this list with you. What you change, the others see too."))}</p><div class="kdy-foot"><button type="button" data-kdy="share">${E(T("Send the link"))}</button><button type="button" data-kdy="unshare">${E(T(l.sh.mine ? "Stop sharing" : "Leave the shared list"))}</button></div></div>` : `<div class="kdy-share"><p>${E(T("Use this list together: everyone sees at once what is ticked. The others need no account."))}</p><div class="kdy-foot"><button type="button" data-kdy="share">${E(T("Share with family"))}</button></div></div>` : ""}<div class="kdy-foot"><button type="button" data-kdy="send">${E(T("Send as text"))}</button><button type="button" data-kdy="name">${E(T("Rename"))}</button><button type="button" data-kdy="dellist">${E(T("Delete list"))}</button></div>`;
   }
   function fill() {
     if (!shown()) return;
     const l = view.startsWith("l:") ? listBy(view.slice(2)) : null;
     if (view.startsWith("l:") && !l) view = "lists";
+    if (view === "cal" && !cal) view = "rem";
+    const sub = !!l || view === "cal";
     const had = document.activeElement && document.activeElement.id === "kdyNew", was = had ? document.activeElement.value : "", bd = sheet.querySelector(".kdy-page"), top = bd.parentNode.scrollTop;
-    sheet.querySelector(".hd b").textContent = l ? title(l) : T("Reminders and lists");
+    sheet.querySelector(".hd b").textContent = l ? title(l) : T(view === "cal" ? "From your calendar" : "Reminders and lists");
     sheet.querySelector(".hd b").toggleAttribute("data-noi18n", !!l);
     const back = sheet.querySelector("[data-kdy=back]");
-    back.hidden = !l;
+    back.hidden = !sub;
     back.setAttribute("aria-label", T("Back"));
     sheet.querySelector("[data-close]").setAttribute("aria-label", T("Close"));
-    bd.innerHTML = l ? listHtml(l) : `<div class="kdy-tabs" role="tablist">${[["rem", "Reminders"], ["lists", "Lists"]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${view === k}" data-kdy="tab" data-id="${k}">${E(T(t))}</button>`).join("")}</div>` + (view === "lists" ? listsHtml() : remHtml());
+    bd.innerHTML = l ? listHtml(l) : view === "cal" ? calHtml() : `<div class="kdy-tabs" role="tablist">${[["rem", "Reminders"], ["lists", "Lists"]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${view === k}" data-kdy="tab" data-id="${k}">${E(T(t))}</button>`).join("")}</div>` + (view === "lists" ? listsHtml() : remHtml());
     if (had) {
       const i = sheet.querySelector("#kdyNew");
       if (i) {
@@ -627,11 +750,17 @@
       sheet = document.createElement("div");
       sheet.className = "sheet";
       sheet.id = "kcDaySheet";
+      sheet.setAttribute("data-noi18n", "");
       sheet.innerHTML = `<div class="card"><div class="hd"><button class="iconbtn" type="button" data-kdy="back" hidden>${svg('<path d="m15 6-6 6 6 6"/>')}</button><b></b><button class="iconbtn" data-close type="button">${svg(X)}</button></div><div class="bd"><div class="kdy-page kmo"></div></div></div>`;
       document.body.appendChild(sheet);
       sheet.addEventListener("click", (e) => {
         if (e.target === sheet || e.target.closest("[data-close]")) {
           sheet.classList.remove("show");
+          if (rec && rec.cancel) {
+            rec.cancel();
+            rec = null;
+            hearing = "";
+          }
           again();
         }
       });
@@ -645,6 +774,7 @@
     open1 = "";
     sheet.classList.add("show");
     fill();
+    if (window.kcLists && showsShared()) kcLists.sync();
   }
   function submit(e) {
     e.preventDefault();
@@ -725,8 +855,22 @@
       return fill();
     }
     if (a === "back") {
-      view = "lists";
+      view = view === "cal" ? "rem" : "lists";
+      cal = null;
       return fill();
+    }
+    if (a === "speak") return void speak();
+    if (a === "calfile") return calFile();
+    if (a === "calsave") return cal && calSave();
+    if (a === "calpick") {
+      const x = cal && cal.list[+k];
+      if (x) {
+        x.on = !x.on;
+        fill();
+        const c = sheet.querySelector(`.kdy-tick[data-id="${k}"]`);
+        if (c) c.focus({ preventScroll: true });
+      }
+      return;
     }
     if (a === "money") return kcMoney.open();
     if (a === "list") return open("l:" + k);
@@ -749,7 +893,7 @@
       const x = l.items.find((y) => y.id === k);
       if (x) {
         x.x = x.x ? 0 : Date.now();
-        x.u = Date.now();
+        x.u = Math.max(Date.now(), x.u + 1);
         l.u = Date.now();
         keep();
         fill();
@@ -764,6 +908,8 @@
       view = "lists";
       return undo(T("Deleted"), dropList(l.id));
     }
+    if (a === "share") return void kcLists.share(l);
+    if (a === "unshare") return void kcLists.stop(l);
     if (a === "name") {
       const h = sheet.querySelector(".hd b");
       h.innerHTML = `<input id="kdyName" maxlength="40" dir="auto" value="${E(title(l))}" aria-label="${E(T("Rename"))}">`;
@@ -771,7 +917,7 @@
         const n = str(i.value, 40);
         if (n && n !== title(l)) {
           l.n = n;
-          l.u = Date.now();
+          l.nu = l.u = Date.now();
           keep();
         }
         fill();
@@ -828,5 +974,5 @@
     sync();
   };
   begin();
-  window.kcMyDay = { hears, act, near, plan, hasAll, planHtml, cardHtml, open, due, done, subscribe, out, take, rem, isOn, _: { R, L, addRem, setRem, dropRem, findList, addItems, soon, ics, send, look, whenText, turnOn, merge } };
+  window.kcMyDay = { hears, act, near, plan, hasAll, planHtml, cardHtml, open, due, done, subscribe, out, take, rem, isOn, calIn, _: { R, L, addRem, setRem, dropRem, findList, addItems, soon, ics, send, look, whenText, turnOn, merge, keep, fill, again, tell, session, server, listOf, title, open, id, showsShared, dropItems, dropList, spokenNote } };
 })();

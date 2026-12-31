@@ -134,3 +134,5 @@ CREATE TABLE IF NOT EXISTS phones (phone TEXT PRIMARY KEY, email TEXT NOT NULL U
 CREATE TABLE IF NOT EXISTS reminders (user_id TEXT NOT NULL, id TEXT NOT NULL, at INTEGER NOT NULL, r TEXT NOT NULL DEFAULT '', dom INTEGER NOT NULL DEFAULT 0, tz TEXT NOT NULL DEFAULT 'UTC', PRIMARY KEY (user_id, id));
 CREATE INDEX IF NOT EXISTS reminders_at ON reminders(at);
 CREATE TABLE IF NOT EXISTS remind_told (user_id TEXT PRIMARY KEY, at INTEGER NOT NULL);
+-- Lists shared by link: locked on the person's device, the key is only in the link (functions listShare, listGet, listPut). Gone after 400 days without a change.
+CREATE TABLE IF NOT EXISTS shared_lists (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, proof TEXT NOT NULL, body TEXT NOT NULL, v INTEGER NOT NULL DEFAULT 1, at INTEGER NOT NULL);

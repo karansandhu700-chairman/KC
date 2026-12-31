@@ -5518,7 +5518,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
       </div>
       <div class="fine"><span id="usageHint"></span>You are chatting with AI. It can make mistakes, so check important answers. <button class="helplink" id="helpBtn">What can KC do?</button></div>
     </div>
-    <input type="file" id="file" class="hidden" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.xml,.log,.docx,.js,.ts,.py">
+    <input type="file" id="file" class="hidden" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.xml,.log,.docx,.ics,.js,.ts,.py">
   </main>
 </div>
 
@@ -8794,7 +8794,7 @@ async function suggestFollowUps(text, c) {
     if (kind === "check") suggestions.push("What do I do if I already paid?", "How do I report it?");
     else if (kind === "letter") suggestions.push(.../```deadline/.test(text) ? [] : ["Write my reply to this letter"], "Help me fill in this form", "Explain it more simply");
     else if ((_a2 = c.msgs[c.msgs.length - 1]) == null ? void 0 : _a2.email) suggestions.push("Make it shorter", "Make it friendlier", "Make it more formal");
-    else if (/```/.test(text)) suggestions.push("Can you explain this code step by step?");
+    else if (/```/.test(window.kcCards ? kcCards.text(text) : text)) suggestions.push("Can you explain this code step by step?");
     else if (c.study) suggestions.push("Quiz me on this");
     if (!suggestions.length) return;
     const picks = suggestions.slice(0, 3);
@@ -8903,6 +8903,10 @@ const LIMIT = 12e5;
 async function addFiles(files) {
   for (const f of files) {
     try {
+      if (/\.ics$/i.test(f.name) && window.kcMyDay) {
+        await kcMyDay.calIn(f);
+        continue;
+      }
       if (/\.pdf$/i.test(f.name)) pdfHeld = [...pdfHeld.filter((x) => x.name !== f.name), f].slice(-5);
       if (f.type.startsWith("image/")) pendingAtt.push({ kind: "img", name: f.name, data: await shrink(f) });
       else {
@@ -10782,12 +10786,19 @@ $("#canvas").addEventListener("click", (e) => {
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) kcDay();
   });
+  const whenQuiet = (t, n = 0) => {
+    if ($("#toast").classList.contains("show") || document.querySelector(".sheet.show,#kcDue.show") || busy || document.hidden) {
+      if (n < 200) setTimeout(() => whenQuiet(t, n + 1), 3e3);
+      return;
+    }
+    toast(t);
+  };
   setTimeout(() => {
     const chatCount = Object.keys(S.chats || {}).length;
     if (chatCount >= 10 && !S.ratingAsked) {
       S.ratingAsked = true;
       save();
-      toast("Enjoying KC? Share it with someone who needs free AI");
+      whenQuiet("Enjoying KC? Share it with someone who needs free AI");
     }
   }, 8e3);
   setTimeout(() => {
@@ -10797,7 +10808,7 @@ $("#canvas").addEventListener("click", (e) => {
       if (S.trialSaid === k) return;
       S.trialSaid = k;
       save();
-      toast(t);
+      whenQuiet(t);
     };
     if (p.inTrial() && p.trialDaysLeft() === 1) once("1 " + day, "Last day of your free Pro trial.");
     else if (p.inTrial() && p.trialDaysLeft() === 2) once("2 " + day, "2 days left in your free Pro trial.");
@@ -13009,9 +13020,9 @@ $("#tidyBtn").onclick = () => {
     seen = "1";
   }
   if (!seen) {
-    const w = $("#welcome");
+    const w = $("#welcome"), LIST = /^#list=/.test(location.hash);
     document.addEventListener("DOMContentLoaded", () => {
-      if (!$("#kcGate") && !localStorage.getItem("kc-welcomed")) w.classList.add("show");
+      if (!$("#kcGate") && !localStorage.getItem("kc-welcomed") && !LIST) w.classList.add("show");
     });
     const close = () => {
       try {
@@ -14301,6 +14312,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-money.js?v=1"></script>
 <script src="legacy/kc-do.js?v=1"></script>
 <script src="legacy/kc-day.js?v=1"></script>
+<script src="legacy/kc-lists.js?v=1"></script>
 <script src="legacy/kc-box.js?v=1"></script>
 <script src="legacy/kc-ways.js?v=1"></script>
 <script src="legacy/kc-hear.js?v=1"></script>

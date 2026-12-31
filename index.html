@@ -1044,7 +1044,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
       </div>
       <div class="fine"><span id="usageHint"></span>You are chatting with AI. It can make mistakes, so check important answers. <button class="helplink" id="helpBtn">What can KC do?</button></div>
     </div>
-    <input type="file" id="file" class="hidden" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.xml,.log,.docx,.js,.ts,.py">
+    <input type="file" id="file" class="hidden" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.xml,.log,.docx,.ics,.js,.ts,.py">
   </main>
 </div>
 
@@ -2822,7 +2822,7 @@ async function suggestFollowUps(text, c){
     else if(kind==="letter") suggestions.push(...(/```deadline/.test(text)?[]:["Write my reply to this letter"]),"Help me fill in this form","Explain it more simply");
     else if(c.msgs[c.msgs.length-1]?.email) suggestions.push("Make it shorter","Make it friendlier","Make it more formal");
     /* a next step is about this very answer or it is not there: the AI writes those itself (NEXT_RULE) */
-    else if(/```/.test(text)) suggestions.push("Can you explain this code step by step?");
+    else if(/```/.test(window.kcCards?kcCards.text(text):text)) suggestions.push("Can you explain this code step by step?");
     else if(c.study) suggestions.push("Quiz me on this");
     if(!suggestions.length) return;
     const picks=suggestions.slice(0,3);
@@ -2869,6 +2869,7 @@ const LIMIT=1_200_000;   /* about 400 pages stay with the chat; toApi sends the 
 async function addFiles(files){
   for(const f of files){
     try{
+      if(/\.ics$/i.test(f.name)&&window.kcMyDay){ await kcMyDay.calIn(f); continue; }   /* a calendar file becomes reminders (kc-day.js) */
       if(/\.pdf$/i.test(f.name)) pdfHeld=[...pdfHeld.filter(x=>x.name!==f.name),f].slice(-5);
       if(f.type.startsWith("image/")) pendingAtt.push({kind:"img",name:f.name,data:await shrink(f)});
       else{ toast("Reading {1}…",f.name);
@@ -3492,17 +3493,19 @@ $("#canvas").addEventListener("click",e=>{
   setTimeout(()=>brainUpgrade(false),6000); setInterval(()=>brainUpgrade(false),3*3600*1000);
   /* KC asks for notices only when there is something to tell: a repeated job (kc-agent.js) */
   kcStep("open"); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) kcDay(); });
+  /* what KC says by itself waits: never over the answer to a tap, an open page or a running answer */
+  const whenQuiet=(t,n=0)=>{ if($("#toast").classList.contains("show")||document.querySelector(".sheet.show,#kcDue.show")||busy||document.hidden){ if(n<200) setTimeout(()=>whenQuiet(t,n+1),3000); return; } toast(t); };
   /* Rating prompt after 10 chats */
   setTimeout(()=>{
     const chatCount=Object.keys(S.chats||{}).length;
     if(chatCount>=10&&!S.ratingAsked){
       S.ratingAsked=true; save();
-      toast("Enjoying KC? Share it with someone who needs free AI");
+      whenQuiet("Enjoying KC? Share it with someone who needs free AI");
     }
   },8000);
   /* Trial reminders: once a day during the last two days, and once when it ends */
   setTimeout(()=>{
-    const p=window.kcPlan; if(!p) return; const day=new Date().toDateString(), once=(k,t)=>{ if(S.trialSaid===k) return; S.trialSaid=k; save(); toast(t); };
+    const p=window.kcPlan; if(!p) return; const day=new Date().toDateString(), once=(k,t)=>{ if(S.trialSaid===k) return; S.trialSaid=k; save(); whenQuiet(t); };
     if(p.inTrial()&&p.trialDaysLeft()===1) once("1 "+day,"Last day of your free Pro trial.");
     else if(p.inTrial()&&p.trialDaysLeft()===2) once("2 "+day,"2 days left in your free Pro trial.");
     else if(p.trialExpired()) once("over","Your Pro trial has ended. KC stays free, with daily limits.");
@@ -4236,7 +4239,7 @@ $("#tidyBtn").onclick=()=>{ const bad=e=>{ const s=st(e.p,e.m), n=s.ok+s.fail; r
   window.__lock={show,renderLock}; renderLock(); /* no lock on open */
   /* ---- Welcome card, shown once ---- */
   let seen; try{ seen=localStorage.getItem("kc-welcomed"); }catch(e){ seen="1"; }
-  if(!seen){ const w=$("#welcome"); document.addEventListener("DOMContentLoaded",()=>{ if(!$("#kcGate")&&!localStorage.getItem("kc-welcomed")) w.classList.add("show"); }); /* the sign-in screen (account.js) greets new people; this card only when that one is missing */
+  if(!seen){ const w=$("#welcome"), LIST=/^#list=/.test(location.hash); document.addEventListener("DOMContentLoaded",()=>{ if(!$("#kcGate")&&!localStorage.getItem("kc-welcomed")&&!LIST) w.classList.add("show"); }); /* the sign-in screen (account.js) greets new people; this card only when that one is missing */
     const close=()=>{ try{ localStorage.setItem("kc-welcomed","1"); }catch(e){} w.classList.remove("show"); };
     $("#wGo").onclick=close; $("#wPin").onclick=()=>{ close(); show("set"); };
     /* Both open Settings straight on AI providers; the Groq one also filters the list to Groq. */
@@ -4700,6 +4703,7 @@ var homeGoal=false;
 <script src="kc-money.js?v=1"></script>
 <script src="kc-do.js?v=1"></script>
 <script src="kc-day.js?v=1"></script>
+<script src="kc-lists.js?v=1"></script>
 <script src="kc-box.js?v=1"></script>
 <script src="kc-ways.js?v=1"></script>
 <script src="kc-hear.js?v=1"></script>
