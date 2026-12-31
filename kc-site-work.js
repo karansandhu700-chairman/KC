@@ -132,7 +132,7 @@ function render(a){
   if(!allowed(a,s.look,c.pics.all.length)) s.look=order(a).find(l=>allowed(a,l,c.pics.all.length));
   let out;
   if(s.look==="cinema"){ const h=s.hue||s.brandHue, cold=Array.isArray(h)?h[0]>165&&h[0]<255:/blue|teal/.test(h||""); c.theme=s.mode==="light"?"ivory":s.mode==="dark"?(cold?"ocean":"noir"):cold&&c.theme==="noir"?"ocean":c.theme;
-    out=SST.build(c); out["index.html"]=cinemaPhotos(out["index.html"],c); if(h){ const t=LK.tokens(h,c.theme==="ivory"?"light":"dark"); out["style.css"]+=`\n/* the colour chosen for this site */\nhtml[data-theme="${c.theme}"]{--accent:${t.accent};--accent2:${t.accent};--a1:${t.solid};--a3:${t.accent}}\n`; } }
+    out=SST.build(c); out["index.html"]=cinemaPhotos(out["index.html"],c); if(h){ const t=LK.tokens(h,c.theme==="ivory"?"light":"dark"); out["style.css"]+=`\n/* the colour chosen for this site */\nhtml[data-theme="${c.theme}"]{--accent:${t.accent};--accent2:${t.accent};--a1:${t.solid};--a2:${t.solid};--a3:${t.accent}}\n`; } }
   else out=LK.page(c,s.look,s.hue||s.brandHue||hues(a)[0],s.mode,s.style);
   s.h=hash(out["index.html"]); s.hc=hash(out["style.css"]);
   if(s.extras.length) out["index.html"]=out["index.html"].replace('<section id="contact"',()=>s.extras.map(e=>dress(e,s.look,c)).join("\n")+'\n<section id="contact"');

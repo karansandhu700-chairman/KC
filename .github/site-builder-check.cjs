@@ -32,6 +32,10 @@ const sse=(t,fin)=>`data: ${JSON.stringify({choices:[{delta:{content:t}}]})}\n\n
    for(const [v,said] of [['Wedding photographer, Lisbon',W1],['Based in Lisbon, working across Portugal',W1],['Currently booking 2027 weddings',W1],['Now booking for spring',W1],['Ten years of experience',W1],['Over 200 weddings photographed',W1],['A family-run studio',W1],['Award-winning pictures',W1],['Fotógrafo premiado de bodas','fotógrafo de bodas'],['Desde 1998','panadería en Sevilla'],['Seit Generationen gebacken','Bäckerei in Köln'],['منذ ١٩٩٠',W2],['Photos from Tuscany',W1]]) if(H1(v,said)) wrong.push('let through: '+v);
    for(const [v,said] of [['Outdoor weddings and portraits',W1],['Photographs of your day, told quietly',W1],['Bread baked in Leeds since 1990','a bakery in Leeds since 1990'],['Specialty coffee, Leeds','coffee shop in leeds'],['Quiet Portraits In Soft Light',W1],['Brot und Kuchen aus dem Ofen','Bäckerei'],['خبز وكيك في دبي',W2],['Fresh pastries, made by hand','bakery'],['Warm, honest pictures',W1],['Rooms from £45 a night','rooms at £45']]) if(!H1(v,said)) wrong.push('taken away: '+v);
    ok(!wrong.length,'nothing invented: towns, years, numbers and claims must have been said',wrong); }
+ /* seen with KC's real AI: "10 to 7" came back as "10:00 - 19:00", and the hours were thrown away as made up */
+ { const C=(hours,said)=>global.window.kcSiteStarter.clean({brand:'Fade House',hours},said).hours, S='Fade House barber. Open Tuesday to Sunday 10 to 7.';
+   ok(C('Tuesday to Sunday 10:00 - 19:00',S)&&C('Tue-Sun, 10am-7pm',S)&&C('Mo-Fr 9:30-18:00','geöffnet Montag bis Freitag 9.30 bis 18 Uhr'),'opening hours written in another way stay on the page');
+   ok(!C('Tuesday to Sunday 9:00 - 19:00',S)&&!C('10:30 - 19:00',S)&&!C('Open 24 hours','a barber shop'),'and hours nobody said do not'); }
  const b=await chromium.launch();
  /* one phone (or computer) with KC open in Code */
  async function phone(o){ o=o||{}; const c=await b.newContext(o.wide?{viewport:{width:1366,height:800},serviceWorkers:'block'}:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});

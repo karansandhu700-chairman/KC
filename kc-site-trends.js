@@ -54,7 +54,7 @@ const BAYER=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,
 function dither(c){ let d=""; for(let y=0;y<16;y++) for(let x=0;x<8;x++) if(BAYER[(y%8)*8+x]<(16-y)*4) d+=`M${x} ${y}h1v1h-1z`; return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 16" shape-rendering="crispEdges"><path fill="${c}" d="${d}"/></svg>`); }
 LK.LATIN.pixel=["Pixelify Sans","500;600","Chivo","400;500;600"]; LK.WIDE.pixel=.6;
 LOOKS.pixel={name:"Pixel",since:"2026-12-25",mode:"light",br:"0",r:"0",
- colours:(t,hue)=>{ const [h,s]=hueOf(hue), dark=contrast(t.bg,"#ffffff")>8, v=Math.max(s,72), solid=readable(h,v,46,-1.5,"#ffffff",5.2);
+ colours:(t,hue)=>{ const [h,s]=hueOf(hue), dark=contrast(t.bg,"#ffffff")>8, v=Math.max(s,72), solid=s<12?hsl(h,8,dark?20:12):readable(h,v,46,-1.5,"#ffffff",5.2);
    pal(t,dark?{bg:hsl(h,40,7),bg2:hsl(h,36,13),ink:"#f4f5f2",mute:hsl(h,14,74),solid,on:"#ffffff"}:{bg:"#ffffff",bg2:hsl(h,60,94),ink:hsl(h,40,8),mute:hsl(h,14,34),solid,on:"#ffffff"});
    t.accent=readable(h,v,dark?66:44,dark?2:-1.5,t.bg2,5); t.pop=h>=30&&h<=95?hsl(326,92,72):hsl(66,96,58); t.popink="#141410"; t.btn=t.pop; t.btnink=t.popink; },
  tint:t=>t.solid,

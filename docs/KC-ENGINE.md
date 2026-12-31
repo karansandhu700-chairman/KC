@@ -203,3 +203,14 @@ The AI, the internet and the picture maker can all fail in the middle of a job. 
 A job is counted once, however often it is continued. The number of AI calls in a job has a fixed maximum. Jobs that run while KC is closed (`agentWork` in `server/cloudflare/worker.js`) also go on after a cut-off and keep the draft when only the check fails.
 
 Tests with a made-up AI that is broken on purpose: `.github/agent-break-test.cjs` (single faults and a thousand jobs with random faults), `.github/agent-screen-check.cjs` (the screens, and a server that answers wrongly) and `server/cloudflare/agent-test.mjs`. They show that the agent recovers, not how good the real AI's work is. For that, `scripts/real-answers.mjs --agent` runs 12 whole jobs with the real AI.
+
+## Code: programs are run before they are called finished
+
+| Language | What KC does, on the device |
+|---|---|
+| Web page | Opens it, taps the buttons, repairs what does not work |
+| Python | Runs it (`kc-python.js`). A program that reads lines of data must be tried with example lines, also wrong ones |
+| TypeScript, JavaScript without a page | The real TypeScript compiler looks for mistakes (strict), KC runs the program, and the AI has to send a test that shows the results (`kc-types.js`, `vendor/typescript`) |
+| Any other language | Written, not run. KC says so |
+
+The compiler is about 1 MB on the way and is loaded only when it is used. No packages and no internet inside: a program that needs them is checked, not run, and KC says so.

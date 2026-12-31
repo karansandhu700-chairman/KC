@@ -224,7 +224,7 @@
         const t = LK.tokens(h, c.theme === "ivory" ? "light" : "dark");
         out["style.css"] += `
 /* the colour chosen for this site */
-html[data-theme="${c.theme}"]{--accent:${t.accent};--accent2:${t.accent};--a1:${t.solid};--a3:${t.accent}}
+html[data-theme="${c.theme}"]{--accent:${t.accent};--accent2:${t.accent};--a1:${t.solid};--a2:${t.solid};--a3:${t.accent}}
 `;
       }
     } else out = LK.page(c, s.look, s.hue || s.brandHue || hues(a)[0], s.mode, s.style);

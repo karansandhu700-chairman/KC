@@ -315,7 +315,7 @@ document.querySelectorAll(".glow").forEach(function(c){
 - It must work on a phone first: test the menu, nothing wider than the screen, buttons at least 44px tall.`;
   const ASK = `You write the content for a small business website. Reply with ONLY one JSON object, no other text:
 {"lang":"two-letter code of the user's language","kind":"kind of business, 1 to 4 words","theme":"noir|ivory|ocean","brand":"the business name exactly as written, or empty","eyebrow":"the trade in 2 to 4 words, then a comma and the town only if a town is written","headline":"4 to 9 words, specific and vivid, never 'Welcome to'","lead":"one or two sentences: what, who for, why different","cta":"main button text, 1 to 3 words","offerTitle":"section title","offers":[{"title":"a product or service that is named, in their words","text":"one honest line","price":"only a price that is written, otherwise empty"}],"storyTitle":"","story":"two or three sentences","reasons":["","",""],"marquee":["4 to 6 short words or phrases"],"photos":{"hero":"precise photo description","story":"","gallery":["",""]},"contactTitle":"","contactText":"","whatsapp":"digits with country code or empty","phone":"","email":"","address":"main address or empty","hours":"opening hours or empty","since":"founding year if written, or empty","places":[{"name":"branch name","address":"","hours":""}],"seoDescription":"under 155 characters","ui":{"price":"'Price on request' in the user's language","whatsapp":"'Message on WhatsApp' in the user's language","call":"'Call' in the user's language","email":"'Send an email' in the user's language","story":"'Our story' in the user's language","contact":"'Contact' in the user's language","places":"'Where to find us' in the user's language","map":"'Open in Maps' in the user's language"}}
-Rules: if a page was read, this website is for THAT business: take its name, products, history, branches and hours from the page text, never from imagination. offers are products or services that are named, one per item ("weddings and portraits" means two offers; up to 8); on a shop's page pick its best-known products, not menu categories; if none are named, return []. places only when branches are written, otherwise []. Always write a story and three short reasons from what is said. Never make up products, sales, prices or a business name, and never claim anything that is not written (a town, a year, delivery, online booking, free places, years in business, family-run, awards, who it is for). Leave unknown fields empty. Never invent reviews, ratings, awards or numbers. Plain, warm, concrete words; no "elevate", "curated", "experience the", "journey". Theme: noir for food, luxury, salons, events; ivory for clinics, studios, portfolios, shops; ocean for tech, travel, fitness. Photo descriptions: subject, setting, light, mood, "editorial photograph". Write in the user's language.`;
+Rules: if a page was read, this website is for THAT business: take its name, products, history, branches and hours from the page text, never from imagination. offers are products or services that are named, one per item ("weddings and portraits" means two offers; up to 8); on a shop's page pick its best-known products, not menu categories; if none are named, return []. places only when branches are written, otherwise []. Always write a story and three short reasons from what is said. Every line must tell a customer something they can use: the first price, the days and hours, the town, what is included. Each of the three reasons says something different, and no adjective comes twice on the page. Good: "Open on Sundays too", "Beard trims from \xA310". Weak: "Expert service", "Precision and style". A price goes with its currency sign as written, hours as they were said. Never make up products, sales, prices or a business name, and never claim anything that is not written (a town, a year, delivery, online booking, free places, years in business, family-run, awards, who it is for). Leave unknown fields empty. Never invent reviews, ratings, awards or numbers. Plain, warm, concrete words; no "elevate", "curated", "experience the", "journey". Theme: noir for food, luxury, salons, events; ivory for clinics, studios, portfolios, shops; ocean for tech, travel, fitness. Photo descriptions: subject, setting, light, mood, "editorial photograph". Write in the user's language.`;
   const CHECK = `Read a request for a website. Reply with ONLY one JSON object, no other text:
 {"kind":"the kind of business or website the user said (e.g. barber shop, cafe, wedding photographer), or empty","brand":"the name exactly as the user wrote it, or empty","offers":["each product or service the user named, in their words"],"contact":"phone, WhatsApp or email the user gave, or empty","city":"town or area the user gave, or empty","intro":"one short friendly line in the user's language saying you have a few questions before you design it","outro":"one short line in the user's language: answer in one message, or tell you to build it now with what they gave","questions":["short friendly questions, in the user's language, ONLY for what is missing: what kind of business it is, its name, what it sells or offers (with prices if they want prices shown), how customers should contact them, and where it is"]}
 Never guess or fill in anything the user did not write.`;
@@ -475,6 +475,11 @@ Never guess or fill in anything the user did not write.`;
   }
   const honest = (v, said) => CLAIMS.every((re) => !re.test(v) || re.test(said)) && counted(v, said) && placed(v, said);
   const lines = (v) => String(v || "").replace(/([.!?।])\s+/g, "$1\n").split("\n");
+  const CLOCK = /(\d{1,2})(?:[:.h](\d{2}))?(?:\s*([ap])\.?m\b)?/gi, clocks = (t) => [...String(t || "").matchAll(CLOCK)].map((m) => [+m[1] % 12, +(m[2] || 0), +m[1]]).filter((x) => x[2] <= 24 && x[1] < 60);
+  function sameHours(v, said) {
+    const A = clocks(v), B = clocks(said);
+    return A.length > 0 && A.length <= 14 && A.every((a) => B.some((b) => a[0] === b[0] && a[1] === b[1]));
+  }
   function spots(t, n) {
     const out = [];
     let i = -1;
@@ -536,7 +541,7 @@ Never guess or fill in anything the user did not write.`;
     const W = real(wa) ? wa : "", P = real(tel) ? tel : "", M = mail && low.includes(mail.toLowerCase()) ? mail : "", order = /^https:\/\/[^\s"'<>]+$/.test(c.order || "") ? c.order : "";
     const links = [order && { href: order, text: str(c.orderText, 30) || U.order }, W && { href: "https://wa.me/" + W, text: U.whatsapp }, P && { href: "tel:" + P, text: U.call + " " + phone }, M && { href: "mailto:" + M, text: U.email }].filter(Boolean);
     const cta = str(c.cta, 28), title = str(c.offerTitle, 60), word = { menu: U.menu, services: U.services, shop: U.products, portfolio: U.work }[layout] || title || "What we do";
-    const places = (Array.isArray(c.places) ? c.places : []).filter((p) => p && (grounded(p.name || p.address, said) || c.forceLang)).slice(0, 9).map((p) => ({ name: str(p.name, 60) || brand, address: grounded(p.address, said) ? str(p.address, 140) : "", hours: grounded(p.hours, said) || /\d/.test(p.hours || "") && (String(p.hours).match(/\d+/g) || []).every((n) => said.includes(n)) ? str(p.hours, 60) : "" }));
+    const places = (Array.isArray(c.places) ? c.places : []).filter((p) => p && (grounded(p.name || p.address, said) || c.forceLang)).slice(0, 9).map((p) => ({ name: str(p.name, 60) || brand, address: grounded(p.address, said) ? str(p.address, 140) : "", hours: grounded(p.hours, said) || /\d/.test(p.hours || "") && (String(p.hours).match(/\d+/g) || []).every((n) => said.includes(n)) || sameHours(p.hours, said) ? str(p.hours, 60) : "" }));
     const sure = (v) => {
       v = str(v, 120);
       return v && (v.match(/\d+/g) || []).every((n) => said.includes(n)) && (/\d/.test(v) || grounded(v, said)) ? v : "";
@@ -549,7 +554,7 @@ Never guess or fill in anything the user did not write.`;
       brand,
       kind: str(c.kind, 40),
       headline,
-      eyebrow: honest(str(c.eyebrow), said) ? str(c.eyebrow, 60) : "",
+      eyebrow: honest(str(c.eyebrow), said) ? str(c.eyebrow, 60).replace(/^\p{Ll}/u, (x) => x.toUpperCase()) : "",
       lead: true_(c.lead, 320),
       offers,
       offerTitle: title || word,
@@ -569,7 +574,7 @@ Never guess or fill in anything the user did not write.`;
       priced: offers.some((o) => o.price),
       main: { href: links.length ? links[0].href : "#contact", text: cta || (order || W ? U.order : U.contact) },
       address: sure(c.address),
-      hours: sure(c.hours),
+      hours: sure(c.hours) || (sameHours(c.hours, said) ? str(c.hours, 120) : ""),
       since: /^(1[6-9]|20)\d\d$/.test(str(c.since)) && said.includes(str(c.since)) ? str(c.since) : "",
       places,
       seo: true_(c.seoDescription, 155) || true_(c.lead, 155) || brand,
@@ -623,7 +628,8 @@ ${offers.map((o, i) => {
       <p>${esc(c.story)}</p>` : ""}`).replace(/<ul class="ticks">[\s\S]*?<\/ul>/, () => reasons.length ? `<ul class="ticks">${reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : "");
     h = h.replace(/\s*<section id="gallery"[\s\S]*?<\/section>/, "").replace(/\s*<a href="#gallery">Gallery<\/a>/, "");
     h = h.replace('<h2 class="display sm">Ready when you are</h2>\n    <p class="lead">Message us and we usually reply the same day.</p>', () => `<h2 class="display sm">${esc(c.contactTitle || U.contact)}</h2>
-    <p class="lead">${esc(c.contactText || [c.hours, c.address].filter(Boolean).join(" \xB7 "))}</p>`).replace(/<div class="cta">\s*<a class="btn btn-solid" href="https:\/\/wa\.me\/"[\s\S]*?<\/div>/, () => links.length ? `<div class="cta">
+    <p class="lead">${esc(c.contactText || [c.hours, c.address].filter(Boolean).join(" \xB7 "))}</p>${c.contactText && (c.hours || c.address) ? `
+    <p class="lead">${esc([c.hours, c.address].filter(Boolean).join(" \xB7 "))}</p>` : ""}`).replace(/<div class="cta">\s*<a class="btn btn-solid" href="https:\/\/wa\.me\/"[\s\S]*?<\/div>/, () => links.length ? `<div class="cta">
       ${links.join("\n      ")}
     </div>` : "").replace("<span>Your address \xB7 Opening hours</span>", () => `<span>${[c.address, c.hours].filter(Boolean).map(esc).join(" \xB7 ")}</span>`).replace("<span data-year></span> Your Brand</span>", () => `<span data-year></span> ${esc(c.brand)}</span>`);
     if (c.places.length) {

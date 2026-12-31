@@ -3647,7 +3647,7 @@ const kitOn=a=>!!(window.kcAppKit&&kcAppKit.isKit(a));
 function useKit(a,text,before){ if(!window.kcAppKit||a.site) return; const was=before&&String(before["style.css"]||"").startsWith("/* App kit:");
   if(was){ if(!kitOn(a)) kcAppKit.restore(a,a.files["style.css"]); if(before["kit.js"]&&a.files["kit.js"]!==before["kit.js"]) a.files["kit.js"]=before["kit.js"]; if(a.files["index.html"]!==before["index.html"]) kcAppKit.relink(a); return; }
   if(a.kit&&a.files["index.html"]&&!kitOn(a)&&kcAppKit.adopt(a,text,a.files["style.css"])) delete a.kit; }
-function siteWork(){ return siteReady||(siteReady=loadScript("kc-site-looks.js?v=3").then(()=>loadScript("kc-site-trends.js?v=1")).then(()=>loadScript("kc-site-work.js?v=5")).then(()=>loadScript("kc-styles.js?v=3").catch(()=>{})).then(()=>window.kcSiteWork).catch(()=>{ siteReady=null; return null; })); }
+function siteWork(){ return siteReady||(siteReady=loadScript("kc-site-looks.js?v=4").then(()=>loadScript("kc-site-trends.js?v=2")).then(()=>loadScript("kc-site-work.js?v=6")).then(()=>loadScript("kc-styles.js?v=3").catch(()=>{})).then(()=>window.kcSiteWork).catch(()=>{ siteReady=null; return null; })); }
 /* AI photos from KC's own server (Workers AI). Each description becomes one photo; it stops quietly at
    the first failure (daily limit, busy) so the website is never left waiting. */
 async function aiPhotos(a,ideas,onStep){
@@ -4729,7 +4729,7 @@ var homeGoal=false;
 <script src="plans.js?v=32"></script>
 <script src="two-sections.js?v=15"></script>
 <script src="phone-build.js?v=8"></script>
-<script src="kc-site-starter.js?v=8"></script>
+<script src="kc-site-starter.js?v=9"></script>
 <script src="agents.js?v=8"></script>
 <script src="live-preview.js?v=7"></script>
 <script src="kc-browser.js?v=12"></script>

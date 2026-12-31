@@ -11122,7 +11122,7 @@ function useKit(a, text, before) {
   if (a.kit && a.files["index.html"] && !kitOn(a) && kcAppKit.adopt(a, text, a.files["style.css"])) delete a.kit;
 }
 function siteWork() {
-  return siteReady || (siteReady = loadScript("legacy/kc-site-looks.js?v=3").then(() => loadScript("legacy/kc-site-trends.js?v=1")).then(() => loadScript("legacy/kc-site-work.js?v=5")).then(() => loadScript("legacy/kc-styles.js?v=3").catch(() => {
+  return siteReady || (siteReady = loadScript("legacy/kc-site-looks.js?v=4").then(() => loadScript("legacy/kc-site-trends.js?v=2")).then(() => loadScript("legacy/kc-site-work.js?v=6")).then(() => loadScript("legacy/kc-styles.js?v=3").catch(() => {
   })).then(() => window.kcSiteWork).catch(() => {
     siteReady = null;
     return null;
@@ -14477,7 +14477,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/plans.js?v=32"></script>
 <script src="legacy/two-sections.js?v=15"></script>
 <script src="legacy/phone-build.js?v=8"></script>
-<script src="legacy/kc-site-starter.js?v=8"></script>
+<script src="legacy/kc-site-starter.js?v=9"></script>
 <script src="legacy/agents.js?v=8"></script>
 <script src="legacy/live-preview.js?v=7"></script>
 <script src="legacy/kc-browser.js?v=12"></script>
