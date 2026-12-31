@@ -141,7 +141,17 @@ input[type=color]{width:64px;height:44px;padding:4px;border:1px solid var(--line
 .row b{font-weight:600}
 .row .end{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
 .row.done b{text-decoration:line-through;color:var(--mut)}
-.lead{width:40px;height:40px;flex:none;border-radius:min(var(--rb),14px);background:var(--tint);color:var(--deep);display:grid;place-items:center;font-weight:700;font-size:15px}
+.lead{width:min-content;min-width:40px;min-height:40px;padding:2px 5px;text-align:center;line-height:1.15;flex:none;border-radius:min(var(--rb),14px);background:var(--tint);color:var(--deep);display:grid;place-items:center;font-weight:700;font-size:15px}
+.kpick{display:grid;gap:6px}
+.kpick>div,.kpick>button{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 6px 4px 14px;border:1px solid var(--line);border-radius:min(var(--rb),16px);background:var(--sunk);color:var(--ink);font-size:16px;font-weight:500;text-align:start}
+.kpick>button{appearance:none;cursor:pointer;width:100%}
+.kpick .on,.kpick>.on{background:var(--tint);border-color:var(--accent)}
+.kpick span{flex:1;min-width:0;overflow-wrap:anywhere}
+.kpick b{min-width:22px;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpick i{width:26px;text-align:center;font-style:normal;font-weight:700;color:var(--deep)}
+.kpick div button{appearance:none;width:44px;height:44px;border:0;border-radius:min(var(--rb),14px);background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.kpick div button:disabled{opacity:.35}
+select[data-kpick]{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:8px 16px;border-radius:var(--rb);font-weight:550;cursor:pointer}
 .chip.on{background:var(--accent);color:var(--on);border-color:transparent}
@@ -301,6 +311,60 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
       d = typeof d === "string" ? D.getElementById(d.replace(/^#/, "")) : d;
       if (d && d.open) d.close ? d.close() : d.removeAttribute("open");
     };
+    var often = function(s, o) {
+      return !o.selected ? 0 : s.hasAttribute("data-count") ? Math.max(1, o.kn || 1) : 1;
+    };
+    var chosen = function(s) {
+      var l = [];
+      [].forEach.call(s.options, function(o) {
+        for (var i = often(s, o); i > 0; i--) l.push(o.value);
+      });
+      return l;
+    };
+    var choose = function(s, list) {
+      list = [].concat(list == null ? [] : list).map(String);
+      [].forEach.call(s.options, function(o) {
+        o.kn = list.filter(function(x) {
+          return x === o.value;
+        }).length;
+        o.selected = o.kn > 0;
+      });
+    };
+    var pick2 = function(s) {
+      var p = s.nextElementSibling, many = s.hasAttribute("data-count");
+      if (!p || p.className !== "kpick") {
+        p = D.createElement("div");
+        p.className = "kpick";
+        s.parentNode.insertBefore(p, s.nextSibling);
+        s.setAttribute("data-kpick", "");
+        s.tabIndex = -1;
+        s.addEventListener("change", function() {
+          pick2(s);
+        });
+        if (window.MutationObserver) new MutationObserver(function() {
+          pick2(s);
+        }).observe(s, { childList: true });
+        p.addEventListener("click", function(e) {
+          e.preventDefault();
+          var b = e.target.closest("button"), o = b && s.options[+b.getAttribute("data-i")];
+          if (!o) return;
+          var n = often(s, o);
+          n = s.hasAttribute("data-count") ? Math.max(0, n + +b.getAttribute("data-by")) : n ? 0 : 1;
+          o.kn = n;
+          o.selected = n > 0;
+          s.dispatchEvent(new Event("change", { bubbles: true }));
+          var again = p.querySelector('[data-i="' + b.getAttribute("data-i") + '"][data-by="' + b.getAttribute("data-by") + '"]');
+          if (again) (again.disabled ? again.parentNode.lastChild : again).focus();
+        });
+      }
+      p.innerHTML = [].map.call(s.options, function(o, i) {
+        var n = often(s, o), t = K.esc(o.text), at = ' data-i="' + i + '" type="button"';
+        return !o.value || o.disabled ? "" : many ? '<div class="' + (n ? "on" : "") + '"><span>' + t + "</span><button" + at + ' data-by="-1" aria-label="' + t + ' \u22121"' + (n ? "" : " disabled") + '>\u2212</button><b aria-live="polite">' + n + "</b><button" + at + ' data-by="1" aria-label="' + t + ' +1">+</button></div>' : "<button" + at + ' data-by="0" class="' + (n ? "on" : "") + '" aria-pressed="' + !!n + '"><span>' + t + "</span><i>" + (n ? "\u2713" : "") + "</i></button>";
+      }).join("");
+    };
+    var picks = function(f) {
+      [].forEach.call(f.querySelectorAll("select[multiple]"), pick2);
+    };
     K.read = function(f) {
       var v = {};
       f = typeof f === "string" ? D.getElementById(f.replace(/^#/, "")) : f;
@@ -316,11 +380,7 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
         } else if (x.type === "radio") {
           if (x.checked) v[k] = x.value;
           else if (!(k in v)) v[k] = "";
-        } else if (x.multiple && x.options) v[k] = [].filter.call(x.options, function(o) {
-          return o.selected;
-        }).map(function(o) {
-          return o.value;
-        });
+        } else if (x.multiple && x.options) v[k] = chosen(x);
         else v[k] = /^(number|range)$/.test(x.type) ? x.value === "" ? "" : +x.value : x.value;
       });
       return v;
@@ -336,11 +396,10 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
         if (!k || e == null || /^(button|submit|reset|file)$/.test(x.type)) return;
         if (x.type === "checkbox") x.checked = x.hasAttribute("value") ? [].concat(e).map(String).indexOf(x.value) >= 0 : !!e;
         else if (x.type === "radio") x.checked = String(e) === x.value;
-        else if (x.multiple && x.options) [].forEach.call(x.options, function(o) {
-          o.selected = [].concat(e).map(String).indexOf(o.value) >= 0;
-        });
+        else if (x.multiple && x.options) choose(x, e);
         else x.value = e;
       });
+      picks(f);
       f.onsubmit = function(e) {
         e.preventDefault();
         var v = K.read(f);
@@ -354,11 +413,16 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
     K.options = function(s, list, first) {
       s = typeof s === "string" ? D.getElementById(s.replace(/^#/, "")) || D.querySelector('select[name="' + s.replace(/[^\w-]/g, "") + '"]') : s;
       if (!s) return;
-      var was = s.value;
+      var was = s.multiple ? chosen(s) : s.value;
       s.innerHTML = (first ? '<option value="">' + K.esc(first) + "</option>" : "") + (list || []).map(function(x) {
         var v = typeof x !== "object" ? x : Array.isArray(x) ? x[0] : x.value != null ? x.value : x.id, l = typeof x !== "object" ? x : Array.isArray(x) ? x[1] : x.label != null ? x.label : x.name;
         return '<option value="' + K.esc(v) + '">' + K.esc(l) + "</option>";
       }).join("");
+      if (s.multiple) {
+        choose(s, was);
+        pick2(s);
+        return;
+      }
       s.value = was;
       if (s.selectedIndex < 0) s.selectedIndex = 0;
     };
@@ -570,6 +634,7 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
       [].forEach.call(D.querySelectorAll("input[type=date]"), function(i) {
         if (!i.value && !i.hasAttribute("data-empty")) i.value = K.today();
       });
+      picks(D);
     };
     D.readyState === "loading" ? D.addEventListener("DOMContentLoaded", ready) : ready();
     D.addEventListener("reset", function(e) {
@@ -598,7 +663,7 @@ kit.load("key", startValue) \u2192 the saved value; kit.save("key", value) for e
 kit.today() \u2192 "2026-01-31"; kit.month() \u2192 "2026-01"; kit.date("2026-01-31") \u2192 "31 Jan", only to show it
 kit.money(12.5) \u2192 "$12.50"; kit.number(1234.5) \u2192 "1,234.5", both only to show it; kit.id() \u2192 a new id; kit.esc(text) \u2192 safe text, for everything a person typed
 kit.edit("itemForm", null, v => {\u2026}) opens the pop-up empty; kit.edit("itemForm", item, v => {\u2026}) opens it filled in with that item. v has every field by its name ({name:"Ana", number:7}); numbers are numbers; several checkboxes with the same name and a value each give a list of values. The pop-up closes by itself, so no submit listener.
-kit.options("playerId", [[p.id, p.name], \u2026], "Choose a player") fills <select name="playerId">
+kit.options("playerId", [[p.id, p.name], \u2026], "Choose a player") fills <select name="playerId">. To pick several: <select name="playerIds" multiple>, and v.playerIds is a list of ids. When one choice can count more than once (a player who scored two goals, three of the same dish): <select name="scorers" multiple data-count> gives \u2212 and + for each, and the id stands in the list as often as it was counted
 kit.toast("Saved"); kit.toast("Deleted", undoFunction); kit.ask("Delete all entries?", "Delete", () => {\u2026}) asks first and runs the function after a yes (do not use await)
 kit.bars("chartId", [{label:"Food", value:12}], kit.money); kit.donut(\u2026) and kit.line(\u2026) work the same way; they draw into <div id="chartId"></div> and show their own text while empty
 kit.meter("meterId", spent, budget) \u2192 percent (0 to 100 and more), draws into <div id="meterId"></div>
@@ -614,6 +679,7 @@ document.getElementById("list").addEventListener("click", e => {
   else kit.edit("itemForm", it, v => { Object.assign(it, v); keep(); });
 });
 When an entry belongs to something the person has already typed in (who scored, which customer, which category), they pick it from that list with a <select> or checkboxes and never type it again: save its id, so a changed name is right everywhere. Results the app can work out itself (totals, who leads, won or lost) are worked out, not typed in.
+An entry says which one it is, so that it is clear among twenty others: a match has the opponent and our goals and theirs as two numbers, a visit has the customer, a payment has what it was for.
 For a rule the kit does not have, add it with <append path="style.css">, using var(--accent), var(--card), var(--ink), var(--mut), var(--line), var(--tint).`;
   const LATER = `This project uses KC's app kit: style.css (the design) and kit.js (helpers) are finished. Never rewrite them; add rules at the end with <append path="style.css">. To change the colour of the whole app append :root{--accent:#\u2026;--tint:#\u2026;--deep:#\u2026} and the same for [data-theme=dark].
 ` + BRIEF.slice(BRIEF.indexOf("Build the page only"));
