@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "a7ef545e76e7";
+const KC_VERSION = "a00499710e64";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -2327,6 +2327,7 @@ const kcManner = (model, think, build) => think && canThink(model) ? { chat_temp
 /* Start one model. settled comes true once its pace is known (out) or it failed (err); text says whether words have come. */
 function launch(env, model, msgs, max_tokens, think = false, calm = false, build = false) {
   const thinks = kcThinks(model) || (think && canThink(model)), patient = thinks || calm;
+  if (kcThinks(model) && msgs[0]?.role === "system" && /<write path/.test(msgs[0].content)) msgs = [{ ...msgs[0], content: msgs[0].content + KC_NO_CALLS }, ...msgs.slice(1)];
   const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens: think && canThink(model) ? max_tokens + KC_THINK_ROOM : max_tokens, ...kcManner(model, think, build) })).getReader())();
   src.catch(() => {});
   const run = { model, thinks, text: false, out: null, err: null, cancel: () => { src.then(r => r.cancel()).catch(() => {}); } };
@@ -2372,13 +2373,34 @@ async function runKC(env, msgs, max_tokens, code, top, think, build) {
 const KC_RESUME = "A fault cut your last message off. Continue it from the exact point where it stopped. Do not repeat any of it, do not start again and do not mention this.";
 const KC_DO_IT = "That was your plan; the person has not seen it and nothing has been written yet. Do it now: give the whole answer, with the files in <write> tags where files are needed.";
 const KC_BEAT = "data: {\"choices\":[{\"index\":0,\"delta\":{}}]}\n\n";
+const KC_NO_CALLS = "\n\nThere are no functions here and nothing can be called. Tags such as <write path=\"...\"> are plain text: write them, with the whole file inside, in your final message.";
+const KC_GO_ON = "This part is saved. Go on with what is still missing, in the same way, with <write> tags as plain text in your answer (there are no functions to call here). Don't repeat what is saved. If nothing is missing, say in one or two sentences what the person can do now.";
+/* gpt-oss sometimes sends its files as a function call although it was given no functions: as tool_calls, or as JSON at the end of its
+   thoughts. That is finished work: it becomes KC's own tags. Anything that can't be read completely is left out. */
+function kcCallText(name, args) {
+  let a = args; if (typeof a === "string") try { a = JSON.parse(a); } catch (_) { return ""; }
+  if (!a || typeof a !== "object" || Array.isArray(a)) return "";
+  const s = (...k) => { for (const x of k) if (typeof a[x] === "string") return a[x]; return ""; }, path = s("path", "file", "filename", "file_path").replace(/["<>\n]/g, "").trim(), n = String(name || "").toLowerCase().replace(/^.*[.:]/, "").replace(/_/g, "-");
+  const body = s("content", "contents", "text", "code"), find = s("find", "old_str", "old_string", "old");
+  if (path && /^append/.test(n) && body) return `<append path="${path}">${body}</append>`;
+  if (path && find) return `<edit path="${path}"><find>${find}</find><replace>${s("replace", "new_str", "new_string", "new")}</replace></edit>`;
+  if (path && body && /^(?:|write|write-file|create|create-file|save-file|assistant)$/.test(n)) return `<write path="${path}">${body}</write>`;
+  return n && Object.keys(a).length ? "<tool_call>" + JSON.stringify({ name: n, arguments: a }) + "</tool_call>" : "";
+}
+function kcCalls(calls, thought) {
+  const out = calls.filter(Boolean).map(c => kcCallText(c.name, c.args)).filter(Boolean); if (out.length) return out.join("\n");
+  const m = /(?:to=([\w.-]+)[^{]{0,60})?(\{\s*"(?:path|file|filename)"\s*:[\s\S]*\})\s*$/.exec(thought); if (!m) return "";
+  const t = kcCallText(m[1] || "", m[2]); return t.startsWith("<tool_call>") ? "" : t;
+}
 function steady(env, msgs, max_tokens, run, M, asked) {
-  let rd = run.out.res.getReader(), dec = new TextDecoder(), buf = "", text = "", thought = "", whole = false, rescued = false;
+  const calls = []; let went = 0, from = 0; /* from: where this round's own text begins */
+  const dec2 = new TextDecoder(); let rd = run.out.res.getReader(), dec = new TextDecoder(), buf = "", text = "", thought = "", whole = false, rescued = false;
   let told = false; const paid = () => { if (told) return null; told = true; return potAdd(env, asked + unitsFor(run.model, 0, tokensIn(text) + tokensIn(thought))); };
-  const thinks = () => run.thinks && !rescued && !text.trim(); /* nothing written yet, only thoughts */
+  const thinks = () => run.thinks && !rescued && !text.slice(from).trim(); /* nothing written yet, only thoughts */
   const see = chunk => { buf += dec.decode(chunk, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
     for (const l of ls) { const d = l.replace(/^data:/, "").trim(); if (d === "[DONE]") whole = true; if (d[0] !== "{") continue;
-      try { const j = JSON.parse(d), c = j.choices?.[0]; text += c?.delta?.content || (typeof j.response === "string" ? j.response : "") || ""; thought += c?.delta?.reasoning_content || c?.delta?.reasoning || ""; if (c?.finish_reason) whole = true; } catch (_) {} } };
+      try { const j = JSON.parse(d), c = j.choices?.[0]; text += c?.delta?.content || (typeof j.response === "string" ? j.response : "") || ""; thought += c?.delta?.reasoning_content || c?.delta?.reasoning || "";
+        for (const t of c?.delta?.tool_calls || j.tool_calls || []) { const i = t.index ?? calls.length, f = t.function || t; (calls[i] ||= { name: "", args: "" }).name ||= f.name || ""; if (f.arguments != null) calls[i].args = typeof f.arguments === "string" ? calls[i].args + f.arguments : f.arguments; } if (c?.finish_reason) whole = true; } catch (_) {} } };
   return new ReadableStream({
     async pull(c) {
       for (;;) {
@@ -2387,10 +2409,18 @@ function steady(env, msgs, max_tokens, run, M, asked) {
         if (r && !r.done) {
           const held = buf, quiet = thinks(); see(r.value);
           if (quiet && thinks()) { c.enqueue(enc.encode(KC_BEAT)); return; }   /* the thoughts stay here; the app only hears that work goes on */
-          if (quiet) c.enqueue(enc.encode(held)); return c.enqueue(r.value);
+          if (quiet) c.enqueue(enc.encode(held));
+          return c.enqueue(calls.length && whole ? enc.encode(dec2.decode(r.value).replace(/^data:\s*\[DONE\]\s*$/gm, "")) : r.value);   /* the end mark waits until the rest is there */
         }
         rd.cancel().catch(() => {});
-        if (whole && !thinks()) { await paid(); return c.close(); }
+        const made = whole && (calls.length || !text.slice(from).trim()) ? kcCalls(calls, thought) : "";
+        if (made && went < 4) {   /* the work came as a function call: keep it, and ask only for the rest */
+          went++; calls.length = 0; text += made + "\n"; from = text.length; whole = false; c.enqueue(enc.encode("\ndata: " + JSON.stringify({ choices: [{ index: 0, delta: { content: made + "\n" } }] }) + "\n\n"));
+          const go = launch(env, run.model, [...msgs, { role: "assistant", content: text }, { role: "user", content: KC_GO_ON }], max_tokens); await go.settled;
+          if (go.out) { thought = ""; rescued = false; rd = go.out.res.getReader(); dec = new TextDecoder(); buf = ""; return; }
+          whole = true;
+        }
+        if (whole && (went || !thinks())) { await paid(); return c.close(); }
         if (whole && thought) {   /* it made a plan and stopped: hand the plan back and let it do the work */
           rescued = true; whole = false;
           const go = launch(env, run.model, [...msgs, { role: "assistant", content: thought.slice(-9000) }, { role: "user", content: KC_DO_IT }], max_tokens); await go.settled;
