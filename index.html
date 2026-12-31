@@ -1838,7 +1838,7 @@ function engineAnswer(api,o,paint,signal){
   return kcEngine.run({q:o.q, once:!(window.kcPlan&&kcPlan.pro()), messages:api, kind:BRAIN_KIND, signal, onToken:paint, ask:routeChat, plan:kcEngine.plan(o.q,{kind:BRAIN_KIND,hard:o.hard,card:!!(window.kcCards&&kcCards.wants(o.q)),speed:o.longer?"deep":S.speed}),
     opts:{vision:o.vision,search:searchOn,main:true,ask:askOf(o.q)}, say:k=>{ const e=thread.querySelector(".msg.ai:last-child .b"), s=e&&e.querySelector(".kd-say"), t=T3(SAY[k]); if(s&&window.kcDesign) kcDesign.say(s,t); else if(k!=="check") paint("_"+t+"_"); },
     /* "Only KC's own AI" and the private profile: no words go to a search service, no page is opened */
-    hands:{calc:kcEngine.calc, search:!closed&&!S.ownOnly&&window.kcFreeSearch?(q,s)=>kcFreeSearch.search(q,s):null, read:!closed&&window.KC_CONFIG?.accountsUrl?(u,s)=>kcEngine.read(u,s,window.kcAccount&&kcAccount.pass?kcAccount.pass():undefined):null}});
+    hands:{calc:kcEngine.calc, search:!closed&&!S.ownOnly&&window.kcFreeSearch?(q,s)=>kcFreeSearch.search(q,s):null, look:!closed&&!S.ownOnly&&window.kcFreeSearch&&!kcFreeSearch.needs(o.q)?(q,s)=>kcFreeSearch.lookUp(q,s):null, read:!closed&&window.KC_CONFIG?.accountsUrl?(u,s)=>kcEngine.read(u,s,window.kcAccount&&kcAccount.pass?kcAccount.pass():undefined):null}});
 }
 /* KC Brain: which chain model wrote an answer, so a thumb or "Try again" teaches the right one */
 function brainWho(m){ const t=(m?.meta?.trail||[]).find(x=>x.ok); return t ? {p:t.p,m:t.m} : null; }
@@ -4732,7 +4732,7 @@ var homeGoal=false;
 <script src="kc-light.js?v=2"></script>
 <script src="kc-glass.js?v=25"></script>
 <script src="kc-files.js?v=4"></script>
-<script src="kc-search.js?v=11"></script>
+<script src="kc-search.js?v=12"></script>
 <script src="kc-native.js?v=7"></script>
 <script src="kc-cloud.js?v=5"></script>
 <script src="kc-puter.js?v=6"></script>

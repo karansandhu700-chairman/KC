@@ -314,6 +314,29 @@
       return { title: title.slice(0, 220), url: "https://doi.org/" + x.DOI, site: plain((x["container-title"] || [])[0]) || "Crossref", date: String(y), kind: "paper", text: `Study, cited ${x["is-referenced-by-count"] || 0} times. From its summary: ${text.slice(0, 700)}` };
     });
   }
+  async function lookUp(q, signal) {
+    const all = keywords(q), names = (String(q).match(/\s\p{Lu}[\p{L}\p{M}'’-]+/gu) || []).map((w) => w.trim().replace(/['’]s$/, "")), tries = [all.slice(0, 7).join(" "), names.slice(0, 4).join(" "), all.slice(0, 3).join(" ")].filter((t, i, a) => t && a.indexOf(t) === i);
+    const find = async (l2) => {
+      for (const t of tries) {
+        const j = await getJSON(api(l2, "action=query&list=search&srlimit=3&srprop=&srsearch=" + encodeURIComponent(t)), signal, 3e3).catch(() => null), hits2 = (j && j.query && j.query.search || []).map((x) => x.title).filter((t2) => !/\((?:disambiguation|Begriffsklärung|homonymie|desambiguación|desambiguação)\)/i.test(t2));
+        if (hits2.length) return hits2.slice(0, 2);
+        if ((signal == null ? void 0 : signal.aborted) || !j) break;
+      }
+      return [];
+    };
+    const open = async (l2, t, room) => {
+      const j = await getJSON(api(l2, "action=query&prop=extracts|info&explaintext=1&exlimit=1&inprop=url&redirects=1&titles=" + encodeURIComponent(t)), signal, 4e3).catch(() => null), p = Object.values(j && j.query && j.query.pages || {})[0];
+      if (!p || !p.extract) return null;
+      const x = String(p.extract).replace(/\n+==+ (?:See also|References|Notes|External links|Further reading|Einzelnachweise|Weblinks|Literatur) ==+[\s\S]*$/, ""), E = window.kcEngine;
+      return { title: p.title + " (Wikipedia)", url: p.fullurl || "https://" + l2 + ".wikipedia.org/wiki/" + encodeURIComponent(p.title), site: l2 + ".wikipedia.org", kind: "wiki", text: (E ? E.pick(x, q, room, 600) : x.slice(0, room)).replace(/^\[This file is long[^\]]*\]\n/, "").replace(/\s*\n\s*/g, "\n").trim() };
+    };
+    let l = langOf(q), hits = await find(l);
+    if (!hits.length && l !== "en" && !(signal == null ? void 0 : signal.aborted)) {
+      l = "en";
+      hits = await find(l);
+    }
+    return (await Promise.all(hits.map((t, i) => open(l, t, i ? 1500 : 2800)))).filter(Boolean);
+  }
   async function search(q, signal) {
     const none = () => [], [w, m, p, d] = await Promise.all([weather(q, signal).catch(none), rates(q, signal).catch(none), papers(q, signal).catch(none), world(q, signal).catch(none)]);
     if ((w.length || m.length) && !isNews.test(q) && !newsCJK.test(q) && !/\b(why|because|warum|pourquoi)\b/i.test(q)) return [...w, ...m, ...p];
@@ -382,5 +405,5 @@ ${it.url}${it.text ? "\n" + it.text : ""}`).join("\n\n") : `[Note for the assist
     }
     return r;
   };
-  window.kcFreeSearch = { search, towns, forecast, langOf, news, wiki, weather, rates, papers, world, keywords, monies, placeIn, needs, NEEDS };
+  window.kcFreeSearch = { search, lookUp, towns, forecast, langOf, news, wiki, weather, rates, papers, world, keywords, monies, placeIn, needs, NEEDS };
 })();

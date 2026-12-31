@@ -6951,7 +6951,7 @@ function engineAnswer(api, o, paint, signal) {
       else if (k !== "check") paint("_" + t + "_");
     },
     /* "Only KC's own AI" and the private profile: no words go to a search service, no page is opened */
-    hands: { calc: kcEngine.calc, search: !closed && !S.ownOnly && window.kcFreeSearch ? (q, s) => kcFreeSearch.search(q, s) : null, read: !closed && ((_c = window.KC_CONFIG) == null ? void 0 : _c.accountsUrl) ? (u, s) => kcEngine.read(u, s, window.kcAccount && kcAccount.pass ? kcAccount.pass() : void 0) : null }
+    hands: { calc: kcEngine.calc, search: !closed && !S.ownOnly && window.kcFreeSearch ? (q, s) => kcFreeSearch.search(q, s) : null, look: !closed && !S.ownOnly && window.kcFreeSearch && !kcFreeSearch.needs(o.q) ? (q, s) => kcFreeSearch.lookUp(q, s) : null, read: !closed && ((_c = window.KC_CONFIG) == null ? void 0 : _c.accountsUrl) ? (u, s) => kcEngine.read(u, s, window.kcAccount && kcAccount.pass ? kcAccount.pass() : void 0) : null }
   });
 }
 function brainWho(m) {
@@ -14417,7 +14417,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-light.js?v=2"></script>
 <script src="legacy/kc-glass.js?v=25"></script>
 <script src="legacy/kc-files.js?v=4"></script>
-<script src="legacy/kc-search.js?v=11"></script>
+<script src="legacy/kc-search.js?v=12"></script>
 <script src="legacy/kc-native.js?v=7"></script>
 <script src="legacy/kc-cloud.js?v=5"></script>
 <script src="legacy/kc-puter.js?v=6"></script>

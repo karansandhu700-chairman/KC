@@ -160,6 +160,16 @@ async function papers(q, signal){
     .map(({x,title,text})=>{ const y=((x.published||{})["date-parts"]||[[]])[0][0]||""; return {title:title.slice(0,220),url:"https://doi.org/"+x.DOI,site:plain((x["container-title"]||[])[0])||"Crossref",date:String(y),kind:"paper",text:`Study, cited ${x["is-referenced-by-count"]||0} times. From its summary: ${text.slice(0,700)}`}; });
 }
 
+/* Facts about a person, a place or an event: the best articles, and from the whole text of each only the places that speak about the question.
+   The start of an article alone (wiki above) often lacks the answer. 6 seconds at most */
+async function lookUp(q, signal){
+  const all=keywords(q), names=(String(q).match(/\s\p{Lu}[\p{L}\p{M}'’-]+/gu)||[]).map(w=>w.trim().replace(/['’]s$/,"")), tries=[all.slice(0,7).join(" "), names.slice(0,4).join(" "), all.slice(0,3).join(" ")].filter((t,i,a)=>t&&a.indexOf(t)===i);
+  const find=async l=>{ for(const t of tries){ const j=await getJSON(api(l,"action=query&list=search&srlimit=3&srprop=&srsearch="+encodeURIComponent(t)),signal,3000).catch(()=>null), hits=((j&&j.query&&j.query.search)||[]).map(x=>x.title).filter(t=>!/\((?:disambiguation|Begriffsklärung|homonymie|desambiguación|desambiguação)\)/i.test(t)); if(hits.length) return hits.slice(0,2); if(signal?.aborted||!j) break; } return []; };
+  const open=async(l,t,room)=>{ const j=await getJSON(api(l,"action=query&prop=extracts|info&explaintext=1&exlimit=1&inprop=url&redirects=1&titles="+encodeURIComponent(t)),signal,4000).catch(()=>null), p=Object.values((j&&j.query&&j.query.pages)||{})[0]; if(!p||!p.extract) return null;
+    const x=String(p.extract).replace(/\n+==+ (?:See also|References|Notes|External links|Further reading|Einzelnachweise|Weblinks|Literatur) ==+[\s\S]*$/,""), E=window.kcEngine; return {title:p.title+" (Wikipedia)",url:p.fullurl||("https://"+l+".wikipedia.org/wiki/"+encodeURIComponent(p.title)),site:l+".wikipedia.org",kind:"wiki",text:(E?E.pick(x,q,room,600):x.slice(0,room)).replace(/^\[This file is long[^\]]*\]\n/,"").replace(/\s*\n\s*/g,"\n").trim()}; };
+  let l=langOf(q), hits=await find(l); if(!hits.length&&l!=="en"&&!signal?.aborted){ l="en"; hits=await find(l); }
+  return (await Promise.all(hits.map((t,i)=>open(l,t,i?1500:2800)))).filter(Boolean);
+}
 async function search(q, signal){
   const none=()=>[], [w,m,p,d]=await Promise.all([weather(q,signal).catch(none), rates(q,signal).catch(none), papers(q,signal).catch(none), world(q,signal).catch(none)]);
   /* a rate or a forecast is the answer by itself: no headlines that merely contain the word */
@@ -210,5 +220,5 @@ window.routeChat=async function(messages, opts, onToken, signal){
   }
   return r;
 };
-window.kcFreeSearch={search,towns,forecast,langOf,news,wiki,weather,rates,papers,world,keywords,monies,placeIn,needs,NEEDS};
+window.kcFreeSearch={search,lookUp,towns,forecast,langOf,news,wiki,weather,rates,papers,world,keywords,monies,placeIn,needs,NEEDS};
 })();
