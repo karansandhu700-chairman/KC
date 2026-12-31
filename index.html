@@ -3694,7 +3694,7 @@ function nearText(file,want){ const lines=want.split("\n").map(l=>l.trim()).filt
 let pyReady=null; function pyKit(){ return pyReady||(pyReady=loadScript("kc-python.js?v=2").then(()=>window.kcPython).catch(()=>{ pyReady=null; return null; })); }
 async function runPython(a,entry,answers,signal){ const K=await pyKit(); if(!K) return ""; const r=await K.run({files:a.files,entry,answers,signal}); if(r.kind==="off"||r.kind==="stopped") return ""; if(entry!=="_try.py") a.py={entry:r.entry,kind:r.kind,out:r.out.slice(0,6000),err:r.err}; return K.report(r,answers); }
 /* The same for TypeScript and JavaScript without a page (kc-types.js): checked by the real compiler, then run. */
-let tsReady=null; function tsKit(){ return tsReady||(tsReady=loadScript("kc-types.js?v=2").then(()=>window.kcTypes).catch(()=>{ tsReady=null; return null; })); }
+let tsReady=null; function tsKit(){ return tsReady||(tsReady=loadScript("kc-types.js?v=3").then(()=>window.kcTypes).catch(()=>{ tsReady=null; return null; })); }
 const tsWork=a=>a.files["index.html"]==null&&Object.keys(a.files).some(f=>/\.([mc]?tsx?|[mc]?js|jsx)$/i.test(f));
 async function runTypes(a,o,signal){ const K=await tsKit(); if(!K) return ""; const r=await K.look({files:a.files,signal,noAny:a.msgs.some(m=>m.role==="user"&&!m.tool&&/\b(?:no|avoid|never use|not use|without using)\s+["'`]?any["'`]?(?=\s*(?:[.,;!)]|$|types?\b|and\b))/i.test(m.content)),...o}); if(!r) return ""; a.ts={ok:r.ok,err:r.err,kind:r.kind}; return r.text; }
 async function execTools(text,a=A(),signal){

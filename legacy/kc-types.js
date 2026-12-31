@@ -75,14 +75,15 @@
     const say=x=>{ if(typeof x==="string") return x; if(x instanceof Error) return x.name+": "+x.message; try{ const s=JSON.stringify(x,(k,v)=>v instanceof Map?{Map:[...v]}:v instanceof Set?{Set:[...v]}:typeof v==="bigint"?v+"n":typeof v==="function"?"[function]":v===undefined?"undefined":v); return s===undefined?String(x):s; }catch(_){ return String(x); } };
     const log=(...a)=>{ const t=a.map(say).join(" "); size+=t.length; if(size>20000) throw new Error("it printed without end"); L.push(t); }; let bad="";
     for(const k of ["log","info","warn","error","debug","table"]) console[k]=log; console.assert=(c,...a)=>{ if(!c) log("ASSERTION FAILED",...a); };
-    const st=setTimeout, ct=clearTimeout, live=new Set(); self.setTimeout=(f,ms,...a)=>{ const i=st(()=>{ live.delete(i); try{ f(...a); }catch(x){ bad=bad||say(x); } },ms); live.add(i); return i; }; self.clearTimeout=i=>{ live.delete(i); ct(i); };
+    const st=setTimeout, ct=clearTimeout, live=new Set(), si=setInterval, ci=clearInterval; self.setInterval=(f,ms,...a)=>{ const i=si(()=>{ try{ f(...a); }catch(x){ bad=bad||say(x); } },ms); live.add(i); return i; }; self.setTimeout=(f,ms,...a)=>{ const i=st(()=>{ live.delete(i); try{ f(...a); }catch(x){ bad=bad||say(x); } },ms); live.add(i); return i; }; self.clearTimeout=self.clearInterval=i=>{ live.delete(i); ct(i); ci(i); };
     self.addEventListener("unhandledrejection",x=>{ x.preventDefault(); bad=bad||"Nobody caught this: "+say(x.reason); });
     const same=(a,b)=>say(a)===say(b), no=(m,a,b)=>{ throw new Error((m||"not as expected")+": got "+say(a)+", expected "+say(b)); };
     const A=(c,m)=>{ if(!c) no(m,c,true); }; Object.assign(A,{ok:A,equal:(a,b,m)=>{ if(a!=b) no(m,a,b); },strictEqual:(a,b,m)=>{ if(!Object.is(a,b)) no(m,a,b); },deepEqual:(a,b,m)=>{ if(!same(a,b)) no(m,a,b); },throws:(f,m)=>{ try{ f(); }catch(_){ return; } no("no error came",0,"an error"); },rejects:async f=>{ try{ await (typeof f==="function"?f():f); }catch(_){ return; } no("no error came",0,"an error"); }}); A.deepStrictEqual=A.deepEqual; A.strict=A; A.match=(a,b,m)=>{ if(!b.test(a)) no(m,a,b); }; A.notStrictEqual=(a,b,m)=>{ if(Object.is(a,b)) no(m,a,"another value"); };
     self.process={env:{},argv:["node",start],platform:"kc",exitCode:0,exit(){ throw {kcExit:1}; },on(){},nextTick:(f,...a)=>queueMicrotask(()=>f(...a)),stdout:{write:t=>{ log(String(t).replace(/\\n$/,"")); return true; }}}; self.global=self;
     const got={}, find=(from,p)=>{ if(!/^\\.{1,2}\\//.test(p)) return ""; const at=from.split("/").slice(0,-1); for(const s of p.split("/")){ if(s==="..") at.pop(); else if(s!==".") at.push(s); } const n=at.join("/"), b=n.replace(/\\.(?:[mc]?[tj]s|[tj]sx)$/,""); return [n,b+".js",b+".mjs",b+".cjs",n+".js",n+"/index.js"].find(x=>js[x]!=null)||""; };
     const load=n=>{ if(got[n]) return got[n].exports; const m=got[n]={exports:{}}; new Function("require","module","exports","__filename","__dirname",js[n]+"\\n//# sourceURL="+n)(p=>{ if(/^(node:)?assert(\\/strict)?$/.test(p)) return Object.assign(A,{default:A,__esModule:true}); const f=find(n,p); if(!f){ const x=new Error('the package or file "'+p+'" is not here'); x.name="NotHere"; throw x; } return load(f); },m,m.exports,n,""); if(n===start) main=m; return m.exports; }; let main=null, away="";
-    try{ const x=load(start); if(x&&x.kcDone) await x.kcDone; const until=Date.now()+4000; while(live.size&&!bad&&Date.now()<until) await new Promise(r=>st(r,20)); await new Promise(r=>st(r,20)); }catch(x){ if(x&&x.kcExit){} else if(x&&x.name==="NotHere") away=x.message; else bad=bad||say(x); }
+    try{ const x=load(start); if(x&&x.kcDone){ let fin=0, idle=0; x.kcDone.then(()=>{ fin=1; },e=>{ fin=1; if(e&&e.kcExit) return; bad=bad||say(e); }); const till=Date.now()+6500;
+        while(!fin&&!bad){ idle=live.size?0:idle+1; if(idle>25||Date.now()>till){ bad="the test waits for a promise that never ends"+(L.length?'. The last thing it printed: "'+L[L.length-1].slice(0,120)+'"':", and nothing was printed before that")+". So a resolve or reject is never called, or the work that should call it never starts"; break; } await new Promise(r=>st(r,20)); } } const until=Date.now()+4000; while(live.size&&!bad&&Date.now()<until) await new Promise(r=>st(r,20)); await new Promise(r=>st(r,20)); }catch(x){ if(x&&x.kcExit){} else if(x&&x.name==="NotHere") away=x.message; else bad=bad||say(x); }
     postMessage({out:L.join("\\n"),err:bad,away}); };`;
   function start_(js, start, signal) {
     return new Promise((done) => {
@@ -110,7 +111,7 @@
   }
   function testOf(t) {
     const top = [];
-    t = String(t || "").replace(/^[ \t]*import\b(?!\s*\()[^;'"]*?(?:from\s*)?["'][^"']+["'];?/gm, (m) => {
+    t = String(t || "").replace(/^(?!(?:if|for|while|switch|function|return|catch|await)\b)(\w+\([^()\n]*\)(?:\.\w+\(.*\))*;?)[ \t]*$/gm, "await $1").replace(/^(?:void )?\(async\b/gm, "await (async").replace(/^[ \t]*import\b(?!\s*\()[^;'"]*?(?:from\s*)?["'][^"']+["'];?/gm, (m) => {
       top.push(m.trim().replace(/;?$/, ";").replace(/\.[mc]?tsx?(["'];)$/, "$1"));
       return "";
     });
@@ -121,6 +122,10 @@
     return all.find((f) => /(?:^|\/)(?:main|index|app|run)\.\w+$/i.test(f)) || (all.length === 1 ? all[0] : "");
   };
   const jsName = (f) => f.replace(/\.([mc]?)tsx?$/i, ".$1js").replace(/\.jsx$/i, ".js");
+  const again = (files, names) => {
+    const short = names.filter((f) => files[f] && files[f].length < 5e3);
+    return short.length === 1 ? `write ${short[0]} again from the first to the last line, corrected, with <write path="${short[0]}"> (no <edit>)` : "repair it with <edit>, or write the file again if the plan was wrong";
+  };
   async function look(o) {
     const files = own(o.files), test = String(o.test || "").trim(), at = test ? TRY : o.path && files[o.path] != null ? o.path : entry(files);
     if (!Object.keys(files).length) return null;
@@ -135,7 +140,8 @@
     }
     if (mine.length) return { ok: false, kind: "types", err: mine[0].text, text: `KC checked ${names} with the real ${typed ? "TypeScript compiler (strict)" : "compiler"}. ${mine.length} mistake${mine.length > 1 ? "s" : ""}:
 ` + mine.slice(0, 8).map((d) => `${d.file}, line ${d.line}: ${d.text}
-    ${d.at}`).join("\n") + "\nFind the cause and repair it with <edit>, or write the file again if the plan was wrong. KC checks it again." };
+    ${d.at}`).join("\n") + `
+Find the cause and ${again(files, [...new Set(mine.map((d) => d.file))])}. KC checks it again.` };
     let r = { out: "", err: "", away: "" };
     if (at) r = await start_(c.js, jsName(at), o.signal);
     if (r.err === "stopped") return null;
@@ -144,8 +150,8 @@ KC ran ${test ? "your test" : at}.` : "") + (out ? "\nIt printed:\n" + out : at 
     if (r.away) return { ok: true, kind: "", err: "", away: 1, text: head + `
 It could not go on: ${r.away}. KC has no packages and no internet, so this part was not run. Say that to the person, and how to run it.` };
     if (r.err || /ASSERTION FAILED/.test(out)) return { ok: false, kind: "error", err: r.err || "a test failed", text: head + (r.err ? "\nIt stopped with an ERROR:\n" + r.err : "\nA check in it FAILED.") + `
-Find out whether the ${test ? "program or the test" : "program"} is wrong, repair it with <edit>, and test it again.` };
-    return { ok: true, kind: "", err: "", text: head + (test ? "\nCompare every line with what must come out. If one is wrong, repair the program with <edit> and test again. If all is right, tell the person in two to four short sentences, in the language of their request, what it does, how to use it and what you tested. Do not repeat the code." : `
+Find out whether the ${test ? "program or the test" : "program"} is wrong. Think through step by step in which order the lines run. Then ${again(files, Object.keys(files))}${test ? ', and send <run path="_test.ts"/> to run the same test again' : ""}.` };
+    return { ok: true, kind: "", err: "", text: head + (test ? "\nCompare every line with what must come out. If one is wrong, " + again(files, Object.keys(files)) + ', and send <run path="_test.ts"/>. If all is right, tell the person in two to four short sentences, in the language of their request, what it does, how to use it and what you tested. Do not repeat the code.' : `
 That does not show yet that it does what was asked. Prove it now: send <run path="${TRY}"> with a short test that imports from the files here (import { x } from "./${(at || Object.keys(files)[0]).replace(/\.\w+$/, "")}") and prints each result next to what must come out. Test the usual case, an empty or wrong value, an error, and two calls at once if it is asynchronous. </run>`) };
   }
   window.kcTypes = { check, look, entry, has: (a) => a.files["index.html"] == null && Object.keys(own(a.files)).length > 0, shut, TRY };
