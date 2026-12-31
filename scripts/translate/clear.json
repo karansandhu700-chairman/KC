@@ -849,5 +849,17 @@
  "Again": "I did not know it, show it again",
  "Add a line": "Add one more row",
  "Without tax": "Amount before tax",
- "Free joins up to {1} files at once. Pro takes {2}.": "The free plan joins up to {1} files at a time. The Pro plan joins up to {2} files."
+ "Free joins up to {1} files at once. Pro takes {2}.": "The free plan joins up to {1} files at a time. The Pro plan joins up to {2} files.",
+ "Take the tick off what you already have. KC remembers it for next time.": "Remove the check mark from every item that you already have at home. The app KC remembers this for next time.",
+ "Don't rely on KC alone for medicine: a notice can come late or not at all.": "Do not trust only the app KC to remind you to take your medicine: a reminder can come late or not at all.",
+ "Undone.": "The last change was taken back.",
+ "Put what is missing on my list": "Add the missing ingredients to my shopping list",
+ "Water and electricity: keep away from it.": "There is water near electricity. Stay away from it.",
+ "Cooling fluid is a job for a professional.": "The cooling fluid of a refrigerator or air conditioner is a job for a professional.",
+ "Open the windows, and keep flames and children away.": "Open the windows. No fire and no flames near it. Keep children away.",
+ "A qualified electrician, then a plumber": "Call a qualified electrician first, and a plumber after that",
+ "Gas, a burning smell or open wires: don't wait for an app. Go outside and call for help.": "If you notice gas, a burning smell or bare electric wires, do not lose time with an app. Go outside and call for help.",
+ "Not for you: {1}": "You should not eat this: {1}",
+ "Call the gas emergency number or the emergency services from outside.": "Go outside the house. From there, call the gas emergency number or the emergency services.",
+ "Free keeps {1} home jobs. Pro has no KC limit.": "The Free plan keeps {1} household tasks. The Pro plan has no limit from KC."
 }
