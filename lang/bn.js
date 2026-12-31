@@ -2686,6 +2686,20 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "What do you have?":"আপনার কাছে কী আছে?",
 "Eggs, rice, two tomatoes":"ডিম, চাল, দুটি টমেটো",
 "The kitchen tap drips":"রান্নাঘরের কল থেকে পানি পড়ে",
-"Your photo":"আপনার ছবি"
+"Your photo":"আপনার ছবি",
+"This program needs {1}, and KC does not have it.":"এই প্রোগ্রামের {1} দরকার, আর সেটা KC-তে নেই।",
+"The program did not finish, so KC stopped it.":"প্রোগ্রামটি শেষ হয়নি, তাই KC এটি থামিয়ে দিয়েছে।",
+"The program printed without end, so KC stopped it.":"প্রোগ্রামটি অবিরাম লিখছিল, তাই KC এটি থামিয়ে দিয়েছে।",
+"Python could not start. Check the internet and try again.":"Python শুরু হতে পারেনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+"The program stopped because of a mistake in it.":"প্রোগ্রামটি নিজের একটি ভুলের কারণে থেমে গেছে।",
+"Starting Python…":"Python শুরু হচ্ছে…",
+"Your answer":"আপনার উত্তর",
+"Let KC repair it":"KC-কে ঠিক করতে দিন",
+"Run again":"আবার চালান",
+"The program stopped: {1}":"প্রোগ্রামটি থেমে গেছে: {1}",
+"It asks you something. Run it and answer.":"এটি আপনাকে কিছু জিজ্ঞাসা করে। চালান এবং উত্তর দিন।",
+"KC ran it, no mistakes found.":"KC এটি চালিয়েছে, কোনো ভুল পাওয়া যায়নি।",
+"It does not run without a mistake yet.":"এটি এখনও ভুল ছাড়া চলে না।",
+"Runs on this device.":"এই ডিভাইসেই চলে।"
 };
 if(window.kcI18n)kcI18n.ready("bn");

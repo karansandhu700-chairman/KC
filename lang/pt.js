@@ -2686,6 +2686,20 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "What do you have?":"O que você tem?",
 "Eggs, rice, two tomatoes":"Ovos, arroz, dois tomates",
 "The kitchen tap drips":"A torneira da cozinha pinga",
-"Your photo":"Sua foto"
+"Your photo":"Sua foto",
+"This program needs {1}, and KC does not have it.":"Este programa precisa de {1}, e o KC não tem isso.",
+"The program did not finish, so KC stopped it.":"O programa não terminou, por isso o KC o parou.",
+"The program printed without end, so KC stopped it.":"O programa escrevia sem fim, por isso o KC o parou.",
+"Python could not start. Check the internet and try again.":"O Python não conseguiu iniciar. Verifique a internet e tente de novo.",
+"The program stopped because of a mistake in it.":"O programa parou por causa de um erro nele.",
+"Starting Python…":"Iniciando o Python…",
+"Your answer":"Sua resposta",
+"Let KC repair it":"Deixar o KC consertar",
+"Run again":"Executar de novo",
+"The program stopped: {1}":"O programa parou: {1}",
+"It asks you something. Run it and answer.":"Ele pergunta algo a você. Execute e responda.",
+"KC ran it, no mistakes found.":"O KC executou e não encontrou erros.",
+"It does not run without a mistake yet.":"Ainda não funciona sem erros.",
+"Runs on this device.":"Funciona neste aparelho."
 };
 if(window.kcI18n)kcI18n.ready("pt");

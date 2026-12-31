@@ -4,6 +4,7 @@
      python3 -m http.server 8765 --bind 127.0.0.1 &
      CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... NODE_PATH=$(npm root -g) node scripts/real-answers.mjs --out=folder
    --units=3000 stops at that much of the daily AI (default 3000)   --only=rent,scam   --again asks what was already answered again
+   --hard   17 hard questions (hard-questions.mjs): the computer looks if the right result is in the answer
    --agent  12 whole jobs for KC agent instead of the 40 questions; it says which steps were finished and what is missing
    --stand-in  a made-up AI, only to see that this script works. The key may be a network secret: then any word will do as the token. */
 import { createRequire } from "node:module"; import { DatabaseSync } from "node:sqlite"; import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
@@ -82,8 +83,8 @@ async function server() {
     ask: async (p, body) => { const r = await W.fetch(new Request("https://w" + p, { method: "POST", headers: { Origin: new URL(BASE).origin, "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.7" }, body }), env, { waitUntil: x => later.push(x) }), t = await r.text(); await Promise.allSettled(later.splice(0)); return { status: r.status, headers: Object.fromEntries(r.headers), body: t }; } };
 }
 const S = await server(), only = val("only").split(",").filter(Boolean), b = await chromium.launch(), log = []; fs.mkdirSync(OUT, { recursive: true }); let n = 0;
-const AGENT = has("agent"), LIST = AGENT ? JOBS : Q;
-for (const [name, lang, q, must] of LIST) {
+const AGENT = has("agent"), HARDQ = has("hard"), LIST = AGENT ? JOBS : HARDQ ? (await import("./hard-questions.mjs")).HARD : Q;
+for (const [name, lang, q, must, right] of LIST) {
   const file = path.join(OUT, name + ".json"); if (only.length && !only.includes(name) || !has("again") && fs.existsSync(file)) continue; if (S.units() >= MAX) { console.log(`Stopped at ${S.units()} units. Run it again tomorrow for the rest.`); break; }
   S.fresh(); const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, serviceWorkers: "block" }), p = await c.newPage(), sent = [], u0 = S.units();
   await c.addInitScript(() => { if (window !== top) return; for (const [k, v] of Object.entries({ kc_cookies: "1", "kc-welcomed": "1", "kc-lifted": "1", "kc-gate-skipped": "1", "kc-bg": "platinum", "kc-plan-v1": JSON.stringify({ cur: "EUR", curSet: true, used: {}, trialStart: 1 }) })) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); });
@@ -99,7 +100,7 @@ for (const [name, lang, q, must] of LIST) {
     /* the whole answer, as tall as it is */
     const h = await p.evaluate(() => document.querySelector("#thread").scrollHeight); await p.setViewportSize({ width: 390, height: Math.min(6000, Math.max(844, h + 260)) }); await p.evaluate(() => { document.querySelector("#thread").scrollTop = 0; }); await p.waitForTimeout(300); await p.screenshot({ path: path.join(OUT, name + ".png") });
   } catch (e) { r = { text: "", next: [], error: e.message.split("\n")[0] }; }
-  await c.close(); n++; const x = { name, lang, q, must, ...r, seconds: Math.round((Date.now() - t0) / 100) / 10, units: S.units() - u0, sent, see: AGENT ? [r.job && r.job.end !== "done" && "ended as " + r.job.end, ...((r.job || {}).missing || []).map(k => "missing: " + k)].filter(Boolean) : see(lang, r.text || "", r.next || []), ...(FAKE ? { standIn: true } : {}) }; log.push(x); if (!r.error) fs.writeFileSync(file, JSON.stringify(x, null, 1));
+  await c.close(); n++; const x = { name, lang, q, must, ...r, seconds: Math.round((Date.now() - t0) / 100) / 10, units: S.units() - u0, sent, see: AGENT ? [r.job && r.job.end !== "done" && "ended as " + r.job.end, ...((r.job || {}).missing || []).map(k => "missing: " + k)].filter(Boolean) : [...(right && !right.test(r.text || "") ? ["RESULT NOT FOUND"] : []), ...see(lang, r.text || "", r.next || [])], ...(FAKE ? { standIn: true } : {}) }; log.push(x); if (!r.error) fs.writeFileSync(file, JSON.stringify(x, null, 1));
   console.log(`${name.padEnd(16)} ${String(x.seconds).padStart(5)} s ${String(Math.round(x.units)).padStart(4)} units ${String((r.text || "").length).padStart(5)} letters ${r.think ? "thought " : ""}${r.error ? "ERROR " + r.error : x.see.join(", ")}`);
 }
 await b.close(); const all = LIST.map(([k]) => path.join(OUT, k + ".json")).filter(f => fs.existsSync(f)).map(f => JSON.parse(fs.readFileSync(f, "utf8")));

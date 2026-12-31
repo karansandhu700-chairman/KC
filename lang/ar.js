@@ -2735,6 +2735,20 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "What do you have?":"ماذا لديك؟",
 "Eggs, rice, two tomatoes":"بيض، أرز، حبتا طماطم",
 "The kitchen tap drips":"صنبور المطبخ يقطر",
-"Your photo":"صورتك"
+"Your photo":"صورتك",
+"This program needs {1}, and KC does not have it.":"يحتاج هذا البرنامج إلى {1}، وهو غير موجود في KC.",
+"The program did not finish, so KC stopped it.":"لم ينتهِ البرنامج، لذلك أوقفه KC.",
+"The program printed without end, so KC stopped it.":"ظل البرنامج يكتب بلا نهاية، لذلك أوقفه KC.",
+"Python could not start. Check the internet and try again.":"تعذّر تشغيل Python. تحقق من الإنترنت وحاول مرة أخرى.",
+"The program stopped because of a mistake in it.":"توقف البرنامج بسبب خطأ فيه.",
+"Starting Python…":"جارٍ بدء Python…",
+"Your answer":"إجابتك",
+"Let KC repair it":"دع KC يصلحه",
+"Run again":"تشغيل مرة أخرى",
+"The program stopped: {1}":"توقف البرنامج: {1}",
+"It asks you something. Run it and answer.":"يسألك عن شيء. شغّله وأجب.",
+"KC ran it, no mistakes found.":"شغّله KC ولم يجد أخطاء.",
+"It does not run without a mistake yet.":"لا يعمل بعد من دون خطأ.",
+"Runs on this device.":"يعمل على هذا الجهاز."
 };
 if(window.kcI18n)kcI18n.ready("ar");

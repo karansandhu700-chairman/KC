@@ -1,5 +1,5 @@
 {
-  "updated": "30 December 2026",
+  "updated": "31 December 2026",
   "operator": "Karandeep Singh Sandhu",
   "contact": "karansandhu700@gmail.com",
   "privacy": {
@@ -12,11 +12,11 @@
       ],
       [
         "Your chats",
-        "Chats are stored on your phone or computer. They are uploaded to KC's server only if you use Sync, so the same account can see them on another device. What you keep in Next up (dates, cards to review, job follow-ups), in My money (spending, bills, limits) and in My ways (how you like a job done, with an answer you chose as the example) is stored and synced in the same way. If you never sync, KC's server has no copy of your chat history. A chat file you import from ChatGPT or Claude is read on your device and is not uploaded."
+        "Chats are stored on your phone or computer. They are uploaded to KC's server only if you use Sync, so the same account can see them on another device. What you keep in Next up (dates, cards to review, job follow-ups), in My money (spending, bills, limits), in My ways (how you like a job done, with an answer you chose as the example), in My invoices and in your lists is stored and synced in the same way. My papers, your meals and what a reminder says are not synced: they stay on your device. If you never sync, KC's server has no copy of your chat history. A chat file you import from ChatGPT or Claude is read on your device and is not uploaded."
       ],
       [
         "How answers are made",
-        "To answer you, the text of your message, and any photo or file you attach, is sent to the AI model that writes the answer. A receipt you photograph for My money is sent to be read in the same way, and KC does not keep the photo; when you ask about your spending, only the sums of each month by type go along with the question, not the single entries. When a question fits something you saved in My ways, that one entry goes along with it. That is KC's own server (which uses Cloudflare Workers AI) or one of the AI providers KC uses, such as Groq, OpenRouter, Google Gemini, OVHcloud, Mistral, Pollinations and LLM7, or a provider you add with your own key. Puter is used only if you choose to sign in to Puter. Each provider handles that data under its own privacy policy. In the Private profile and local-only mode your messages stay on your device. With \"Only KC's own AI\" switched on (Settings, Security), they go only to KC's server and to providers you added with your own key. The phone app asks for your permission before the first message is sent. You can take it back any time in Settings, Security and login, under AI permission."
+        "To answer you, the text of your message, and any photo or file you attach, is sent to the AI model that writes the answer. A receipt you photograph for My money is sent to be read in the same way, and KC does not keep the photo; a photo of your fridge or of something broken is handled in the same way. The allergies you choose for your meals stay on your device: they are not part of Sync or of a backup, and they go to the AI only together with a question about food. When you ask about your spending, only the sums of each month by type go along with the question, not the single entries. When a question fits something you saved in My ways, that one entry goes along with it. That is KC's own server (which uses Cloudflare Workers AI) or one of the AI providers KC uses, such as Groq, OpenRouter, Google Gemini, OVHcloud, Mistral, Pollinations and LLM7, or a provider you add with your own key. Puter is used only if you choose to sign in to Puter. Each provider handles that data under its own privacy policy. In the Private profile and local-only mode your messages stay on your device. With \"Only KC's own AI\" switched on (Settings, Security), they go only to KC's server and to providers you added with your own key. The phone app asks for your permission before the first message is sent. You can take it back any time in Settings, Security and login, under AI permission."
       ],
       [
         "Your voice",
@@ -28,7 +28,11 @@
       ],
       [
         "Web search",
-        "When KC searches the web for you, the search words go to free sources: GDELT (news) and Wikipedia, and for studies Crossref. For weather, MET Norway gets the place of the town you asked about, never where you are. For exchange rates and gold, Frankfurter gets only the names of the currencies. KC does this when you tap Search, and by itself when a question needs facts of today. When you write a web address in a chat, KC's server opens that page for you and gives its text to the AI; in the Private profile and local-only mode it doesn't. If you added your own Groq key, Groq does the search and gets the chat, as with any other AI provider. With \"Only KC's own AI\" switched on, KC searches only when you tap Search; in the Private profile and local-only mode it never does."
+        "When KC searches the web for you, the search words go to free sources: GDELT (news) and Wikipedia, and for studies Crossref. For weather, MET Norway gets the place of the town you asked about, never where you are. If you choose a town for the weather on your start screen, Wikipedia gets the name you type and MET Norway the town's place; your choice stays on this device. For exchange rates and gold, Frankfurter gets only the names of the currencies. KC does this when you tap Search, and by itself when a question needs facts of today. When you write a web address in a chat, KC's server opens that page for you and gives its text to the AI; in the Private profile and local-only mode it doesn't. If you added your own Groq key, Groq does the search and gets the chat, as with any other AI provider. With \"Only KC's own AI\" switched on, KC searches only when you tap Search; in the Private profile and local-only mode it never does."
+      ],
+      [
+        "Reminders and shared lists",
+        "KC understands simple sentences such as \"remind me at 6 to call mum\" on your device; only when a sentence is difficult does the AI read it, like any other message. If you switch on \"Tell me when KC is closed too\", KC's server keeps the time of each reminder, how often it repeats and your time zone, never what it is about. It deletes a reminder when it has rung for the last time or when you delete it. In the phone app your phone keeps the time and KC's server gets nothing. A calendar file you open is read on your device. A list you share is locked on your device before it is sent. The key is only inside the link, so KC's server can't read the list, but everybody who has the link can read and change it. The locked copy is deleted when you stop sharing, when you delete your account, or after 400 days without a change."
       ],
       [
         "KC agent",
@@ -78,7 +82,10 @@
         "Payments",
         "Payments are handled by the payment provider you use (PayPal, Stripe or Revolut on the website, or Apple or Google in the phone app). You pay on that company's own page, and KC never sees your card number. The company gets the plan, the price and a number that stands for your account; what you type on its page stays there under its own privacy policy. For purchases in the phone app, a service called RevenueCat tells KC that a purchase was made; it gets an account number, not your email. KC keeps a record of the plan, amount, currency and status of each payment, and the words you agreed to before paying. If you withdraw from a purchase, KC keeps your name, email, the purchase and the time."
       ],
-      ["Where data is kept", "KC's server and storage run on Cloudflare. Data may be processed in other countries by KC and the providers named above."],
+      [
+        "Where data is kept",
+        "KC's server and storage run on Cloudflare. Data may be processed in other countries by KC and the providers named above."
+      ],
       [
         "Data that leaves your country",
         "Cloudflare, Stripe, PayPal, RevenueCat, Expo, Google, Apple, GitHub, Telegram and most of the AI providers named above are companies in the United States or work worldwide. Where the law asks for it, data goes to them under the EU-US Data Privacy Framework or the European Commission's standard contract terms, as each of them describes in its own privacy policy."
@@ -93,7 +100,7 @@
       ],
       [
         "Keeping and deleting",
-        "Your account data is kept while you have an account. Delete it any time: open the menu, then Account, then Delete my account. This removes your account, synced data, jobs, licences and notification addresses from KC's server, and stops an automatic payment by card or PayPal. The locked answers and counts described above disappear by themselves within two days. Records of payments you made are kept as long as tax and accounting rules require. A subscription bought through Apple or Google must be cancelled in your phone's subscription settings. Chats on your device are removed when you delete the app or clear its data. If you can't open the app, see the page \"Delete your KC account\" or write to the contact below."
+        "Your account data is kept while you have an account. Delete it any time: open the menu, then Account, then Delete my account. This removes your account, synced data, jobs, reminder times, lists you share, licences and notification addresses from KC's server, and stops an automatic payment by card or PayPal. The locked answers and counts described above disappear by themselves within two days. Records of payments you made are kept as long as tax and accounting rules require. A subscription bought through Apple or Google must be cancelled in your phone's subscription settings. Chats on your device are removed when you delete the app or clear its data. If you can't open the app, see the page \"Delete your KC account\" or write to the contact below."
       ],
       [
         "Children",
@@ -103,7 +110,10 @@
         "Your rights",
         "You can ask to see, correct or delete your data. Use the contact below. You can also ask for a copy you can take elsewhere, ask KC to use less of it, object, and take back a consent. KC answers within one month and it costs nothing. KC makes no decisions about you by computer alone that have legal effects. Where the law gives you more rights (for example in the EU, UK or California), KC follows them. If you think KC did something wrong with your data, you can complain to the data protection authority where you live; in Hungary that is NAIH (naih.hu)."
       ],
-      ["Changes", "If this policy changes, the new version is shown here with a new date."]
+      [
+        "Changes",
+        "If this policy changes, the new version is shown here with a new date."
+      ]
     ]
   },
   "terms": {
@@ -142,12 +152,18 @@
         "If something does not work",
         "You have the rights that consumer law gives you when a digital service is faulty or not as described: KC has to put it right, and if it can't, you can ask for a lower price or end the contract. Nothing in these terms takes away rights that the law of your country gives you."
       ],
-      ["Changes and availability", "KC may change features or limits, and the free AI models it uses may be busy or unavailable at times. If your Pro ends, what you saved in KC stays yours: you can still see it, take it along and delete it."],
+      [
+        "Changes and availability",
+        "KC may change features or limits, and the free AI models it uses may be busy or unavailable at times. If your Pro ends, what you saved in KC stays yours: you can still see it, take it along and delete it."
+      ],
       [
         "Liability",
         "KC is provided as is. KC does not limit its liability for harm done on purpose or by gross negligence, or for injury. For everything else, to the extent the law allows, KC is not liable for indirect losses or for losses caused by relying on AI answers."
       ],
-      ["Ending", "You can stop using KC and delete your account at any time. KC may suspend accounts that break these terms."],
+      [
+        "Ending",
+        "You can stop using KC and delete your account at any time. KC may suspend accounts that break these terms."
+      ],
       [
         "Changes to these terms",
         "If these terms change, the new version is shown here with a new date. If a change matters to you as a paying customer, KC tells you in the app at least 30 days before; if you don't agree, you can cancel and get the unused days back."
@@ -156,7 +172,10 @@
         "Complaints",
         "Write to the contact below first; KC answers within 30 days. If you are a consumer in the EU and we can't agree, you can go to a consumer body or court where you live. In Hungary that is the conciliation board (békéltető testület) of your county."
       ],
-      ["Hosting", "KC runs on Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA (cloudflare.com)."]
+      [
+        "Hosting",
+        "KC runs on Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA (cloudflare.com)."
+      ]
     ]
   }
 }

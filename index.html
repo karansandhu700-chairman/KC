@@ -5,7 +5,7 @@
 <script src="phone-model.js?v=3"></script>
 <script src="i18n.js?v=55"></script>
 <script src="kc-config.js?v=4"></script>
-<script src="kc-errors.js?v=2" data-build="199"></script>
+<script src="kc-errors.js?v=2" data-build="200"></script>
 <script src="kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -1713,7 +1713,7 @@ function md(text){
   if (window.marked && window.DOMPurify) {
     const html = farPics(DOMPurify.sanitize(marked.parse(text, {breaks:true, gfm:true}))).replace(/(<input\b[^>]*type="checkbox"[^>]*>)\s*([\s\S]*?)(?=<\/p>|<\/li>|<ul>|<ol>|<pre|<\/td>|$)/g,(_,k,t)=>`<label class="ktk"><input type="checkbox" class="tog" disabled${/\schecked/.test(k)?" checked":""}><span>${t}</span></label>`);
     return html.replace(/<pre><code( class="language-([\w+-]+)")?>/g, (_,__,lang)=>{
-      const l=(lang||"code").toLowerCase(); const prev=/^(html|svg|xml)$/.test(l) ? `<button class="pv">Preview</button>` : "";
+      const l=(lang||"code").toLowerCase(); const prev=/^(html|svg|xml)$/.test(l) ? `<button class="pv">Preview</button>` : /^(python|py|python3)$/.test(l) ? `<button class="pyr">Run</button>` : "";
       return `<pre><div class="ph"><span>${esc(l)}</span>${prev}<button class="cp">Copy</button></div><code tabindex="0"${lang?` class="language-${esc(lang)}"`:""}>`; });
   }
   return "<p>"+esc(text).replace(/\n/g,"<br>")+"</p>";
@@ -1955,7 +1955,7 @@ async function routeAsk(messages, opts, onToken, signal){
       let fetchUrl, fetchBody;
       if(e.p==="kc"||e.p==="kcpro"){
         fetchUrl=PROVIDERS.kc.base+"/ai";
-        fetchBody=JSON.stringify({provider:e.p==="kcpro"?"pro":"kc",session:kcSession()||"",body:{messages,stream:true,max_tokens:e.p==="kcpro"?Math.max(4000,opts.maxTokens||0):(opts.maxTokens||1200),...(opts.whole?{task:"code"}:{}),...(opts.think?{think:true}:{})}});
+        fetchBody=JSON.stringify({provider:e.p==="kcpro"?"pro":"kc",session:kcSession()||"",body:{messages,stream:true,max_tokens:e.p==="kcpro"?Math.max(4000,opts.maxTokens||0):(opts.maxTokens||1200),...(opts.whole?{task:"code"}:{}),...(opts.stuck?{stuck:true}:{}),...(opts.build?{build:true}:{}),...(opts.think?{think:true}:{})}});
       } else {
         fetchUrl=endpoint(e.p,"/chat/completions");
         fetchBody=JSON.stringify(e.tools?{model:e.m,messages,tools:e.tools,stream:false}:{model:e.m,messages,stream:true});
@@ -3382,6 +3382,7 @@ document.addEventListener("click",async e=>{
     const branch={id:crypto.randomUUID(),title:(c.title||"Chat")+" (branch)",msgs:c.msgs.slice(0,i),updated:Date.now(),project:c.project||""};
     S.chats.unshift(branch); S.cur=branch.id; save(); renderAll(); input.focus(); toast("Chat copied. The first one is kept."); return; }
   const cb=t.closest(".cp"); if(cb){ try{ await navigator.clipboard.writeText(cb.closest("pre").querySelector("code").innerText); cb.textContent="Copied"; setTimeout(()=>cb.textContent="Copy",1500);}catch{ toast("Couldn't copy"); } return; }
+  const pyr=t.closest(".pyr"); if(pyr){ const code=pyr.closest("pre").querySelector("code").innerText; pyKit().then(K=>K?K.show({files:{"main.py":code},title:"Python"}):toast("Python could not start. Check the internet and try again.")); return; }
   const pv=t.closest(".pv"); if(pv){ $("#previewFrame").srcdoc=noFree(pv.closest("pre").querySelector("code").innerText); openSheet("#preview"); return; }
   const idl=t.closest("[data-imgdl]"); if(idl){ const m=curChat()?.msgs[+idl.dataset.imgdl]; if(m?.image){ fetch(m.image).then(r=>r.blob()).then(async b=>saveBlob(new Uint8Array(await b.arrayBuffer()),"kc-image-"+Date.now()+(/png/.test(b.type)?".png":".jpg"),b.type||"image/jpeg")).catch(e=>toast("Couldn't save: {1}",e.message)); } return; }
   const dlBtn=t.closest("[data-dl]");
@@ -3531,14 +3532,14 @@ ${Object.keys(F).length?`<ls/>   <read path="x"/>   <read path="x" lines="200-40
 `:""}<write path="x">full file content</write>
 <edit path="x"><find>exact unique text</find><replace>new text</replace></edit>
 <append path="x">more lines for the end of a file that exists</append>
-<delete path="x"/>   <run>javascript to test logic; use console.log</run>   <preview/>   <todo>short list</todo>
+<delete path="x"/>   <run>javascript to test logic; use console.log</run>   <run path="main.py"></run>   <preview/>   <todo>short list</todo>
 Web tools — use [[do: tool | args]] on its own line to search the web, research competitors, or gather real data:
   [[do: web-search | search query]]  [[do: web-read | URL]]  [[do: web-scrape | URL | what to extract]]
   [[do: instagram-search | keyword]]  [[do: instagram-profile | username]]
   [[do: youtube-search | query]]  [[do: youtube-channel | name]]  [[do: youtube-video | URL]]
   [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
 Use web tools to get REAL data before writing content. Research first, then create files with real facts.
-Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. ${a.kit||kitOn(a)?"Write index.html first, then script.js using exactly the ids that are in index.html.":`For a new page write index.html FIRST with <link rel="stylesheet" href="style.css"> and <script src="script.js"><\/script> at the end if needed, then style.css (compact: under 150 lines) with a rule for every class you used in index.html, then script.js using exactly the ids that are in index.html.`} Every button, key or gesture you mention must really exist and work on a phone. In an app, the person must be able to set and change their own values (a budget, a goal, a name), see everything they typed in, delete a wrong entry, and find it all again after closing it (localStorage). Say in the page what to do while it is still empty. Draw charts yourself with SVG or CSS, not with a library, so the app works without internet. Name an app after what it does. Colours: text must be easy to read in light and in dark mode; use CSS variables. No emoji as icons: use words or small inline SVG. If the user pasted code to fix or asks for a snippet or an explanation, answer with the full corrected code in one code block and one line for each thing that was wrong; make files only for a project. <run> only runs JavaScript: for Python or any other language write the file, show how to run it, and say it was not run here. Do exactly what was asked and nothing else: no extra files, no invented products, prices or facts. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When the user asks for a change, make it in this reply with the tags above: never answer with a plan, a wireframe, a list of styles to choose from, marketing text, or advice to use Shopify, Wix, Squarespace or any other builder. When done, say what you built and that the user can tap Preview or Deploy. Never invent file contents you have not read. Do not put secrets in files.
+Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. ${a.kit||kitOn(a)?"Write index.html first, then script.js using exactly the ids that are in index.html.":`For a new page write index.html FIRST with <link rel="stylesheet" href="style.css"> and <script src="script.js"><\/script> at the end if needed, then style.css (compact: under 150 lines) with a rule for every class you used in index.html, then script.js using exactly the ids that are in index.html.`} Every button, key or gesture you mention must really exist and work on a phone. In an app, the person must be able to set and change their own values (a budget, a goal, a name), see everything they typed in, delete a wrong entry, and find it all again after closing it (localStorage). Say in the page what to do while it is still empty. Draw charts yourself with SVG or CSS, not with a library, so the app works without internet. Name an app after what it does. Colours: text must be easy to read in light and in dark mode; use CSS variables. No emoji as icons: use words or small inline SVG. If the user pasted code to fix or asks for a snippet or an explanation, answer with the full corrected code in one code block and one line for each thing that was wrong; make files only for a project. Python really runs here (Python 3.14 with its standard library only: no pandas, numpy, requests, tkinter or pygame, no internet): when you write a .py file, KC runs it at once and gives you what it printed. Without a file to read, let it make its own example data. When it asks questions with input(), try it with <run path="main.py"> and one answer on each line </run>. For any other language write the file, show how to run it, and say it was not run here. Do exactly what was asked and nothing else: no extra files, no invented products, prices or facts. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When the user asks for a change, make it in this reply with the tags above: never answer with a plan, a wireframe, a list of styles to choose from, marketing text, or advice to use Shopify, Wix, Squarespace or any other builder. When done, say in two to four short sentences what the person can do with it now, without file names or code words; for a page or an app, that they can tap Preview. Never invent file contents you have not read. Do not put secrets in files.
 Files now: ${Object.keys(F).join(", ")||"(none yet: a new project, so start writing at once)"}${rules}${window.kcSiteStarter&&!(a.site&&a.site.look!=="cinema")&&/^\/\* KC Motion/.test(F["style.css"]||"")?"\n\n"+window.kcSiteStarter.brief+"\nIMPORTANT: style.css and app.js already contain the KC Motion design. NEVER overwrite them. Only edit index.html using the existing CSS classes. Use <edit> to change specific text in index.html, not <write> to rewrite it.":""}${a.site&&window.kcSiteWork?"\n\n"+window.kcSiteWork.codeBrief(a):""}${kitOn(a)?"\n\n"+kcAppKit.LATER:a.kit&&window.kcAppKit?"\n\n"+kcAppKit.BRIEF:""}${window.kcStyles?kcStyles.brief((a.msgs.filter(m=>m.role==="user"&&!m.tool).pop()||{}).content):""}`;
 }
 /* A file as the model meant it: without the code fence, a second opening tag, leftover thinking marks, or the <script> / <style> wrapper that breaks a .js or .css file. */
@@ -3617,7 +3618,7 @@ async function addPhotos(files,a=A()){
 let siteReady=null;
 let kitReady=null;
 /* the design and helpers a new app starts with (kc-app-kit.js), loaded the first time Code is used */
-function appKit(){ return kitReady||(kitReady=loadScript("kc-app-kit.js?v=2").then(()=>window.kcAppKit).catch(()=>{ kitReady=null; return null; })); }
+function appKit(){ return kitReady||(kitReady=loadScript("kc-app-kit.js?v=3").then(()=>window.kcAppKit).catch(()=>{ kitReady=null; return null; })); }
 /* What a form says, answer by answer (kc-start.js), and the finished tools behind the forms (kc-ready.js). */
 let startReady=null, toolReady=null;
 function startKit(){ return startReady||(startReady=(window.kcStart?Promise.resolve():loadScript("kc-start.js?v=2")).then(()=>window.kcStart).catch(()=>{ startReady=null; return null; })); }
@@ -3634,7 +3635,7 @@ async function readyTool(a,form,signal){ await Promise.all([appKit(),toolKit(),t
 const kitOn=a=>!!(window.kcAppKit&&kcAppKit.isKit(a));
 /* The two kit files are KC's: what the AI wrote over them is put back, its own extra rules stay at the end. */
 function useKit(a,text,before){ if(!window.kcAppKit||a.site) return; const was=before&&String(before["style.css"]||"").startsWith("/* App kit:");
-  if(was){ if(!kitOn(a)) kcAppKit.restore(a,a.files["style.css"]); if(before["kit.js"]&&a.files["kit.js"]!==before["kit.js"]) a.files["kit.js"]=before["kit.js"]; return; }
+  if(was){ if(!kitOn(a)) kcAppKit.restore(a,a.files["style.css"]); if(before["kit.js"]&&a.files["kit.js"]!==before["kit.js"]) a.files["kit.js"]=before["kit.js"]; if(a.files["index.html"]!==before["index.html"]) kcAppKit.relink(a); return; }
   if(a.kit&&a.files["index.html"]&&!kitOn(a)&&kcAppKit.adopt(a,text,a.files["style.css"])) delete a.kit; }
 function siteWork(){ return siteReady||(siteReady=loadScript("kc-site-looks.js?v=3").then(()=>loadScript("kc-site-trends.js?v=1")).then(()=>loadScript("kc-site-work.js?v=5")).then(()=>loadScript("kc-styles.js?v=3").catch(()=>{})).then(()=>window.kcSiteWork).catch(()=>{ siteReady=null; return null; })); }
 /* AI photos from KC's own server (Workers AI). Each description becomes one photo; it stops quietly at
@@ -3679,8 +3680,11 @@ function toolText(t,live){
 /* The part of the file an edit was aiming at, so the next try copies real text instead of guessing again. */
 function nearText(file,want){ const lines=want.split("\n").map(l=>l.trim()).filter(l=>l.length>5), words=want.replace(/<[^>]*>/g,"\n").split("\n").map(l=>l.trim()).filter(l=>l.length>3); let at=-1; for(const l of lines.concat(words)){ at=file.indexOf(l); if(at>=0) break; }
   const from=at<0?Math.max(0,file.search(/<body|^/i)):Math.max(0,file.lastIndexOf("\n",Math.max(0,at-500))+1); return `This is what the file really has there; copy <find> from it exactly:\n${file.slice(from,from+1600)}`; }
+/* Python is run for real (kc-python.js). What it said last stays with the project: the customer sees it, and an unfinished repair is not called done. */
+let pyReady=null; function pyKit(){ return pyReady||(pyReady=loadScript("kc-python.js?v=1").then(()=>window.kcPython).catch(()=>{ pyReady=null; return null; })); }
+async function runPython(a,entry,answers,signal){ const K=await pyKit(); if(!K) return ""; const r=await K.run({files:a.files,entry,answers,signal}); if(r.kind==="off"||r.kind==="stopped") return ""; if(entry!=="_try.py") a.py={entry:r.entry,kind:r.kind,out:r.out.slice(0,6000),err:r.err}; return K.report(r,answers); }
 async function execTools(text,a=A(),signal){
-  const F=a.files, out=[], re=/<(write|append|edit|read|delete|ls|search|run|todo|preview)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g; let m, n=0;
+  const F=a.files, out=[]; let ran=false; const re=/<(write|append|edit|read|delete|ls|search|run|todo|preview)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g; let m, n=0;
   const ro=a.mode==="plan";
   while((m=re.exec(text))&&n<12){ n++; const [,t,at,body]=m, p=((at.match(/path="([^"]*)"/)||[])[1]||"").replace(/^(\.\/|\/)+/,"");
     if(["write","append","edit","delete"].includes(t)){
@@ -3692,7 +3696,7 @@ async function execTools(text,a=A(),signal){
       const part=L.slice(from-1,to).join("\n").slice(0,8600); out.push(`--- ${p}${from>1||to<L.length?` (lines ${from}-${to} of ${L.length})`:""} ---\n${part}${to<L.length?`\n[more: <read path="${p}" lines="${to+1}-${Math.min(L.length,to+200)}"/>]`:""}`); }
     else if(t==="search"){ const q=((at.match(/q="([^"]*)"/)||[])[1]||"").toLowerCase(), hits=[];
       for(const k in F) if(!isPhoto(F[k])) F[k].split("\n").forEach((l,i)=>{ if(q&&l.toLowerCase().includes(q)&&hits.length<30) hits.push(`${k}:${i+1}: ${l.trim().slice(0,120)}`); }); out.push(hits.join("\n")||"no matches"); }
-    else if(t==="write"){ if(/^(style\.css|app\.js)$/.test(p)&&F[p]&&/\/\* KC Motion/.test(F[p])){ out.push(`write ${p}: refused — this file contains the KC Motion design system. Use <edit> to change specific parts instead of rewriting it.`); continue; } if(a.site&&p==="index.html"&&F[p]!=null){ out.push("write index.html: refused, KC designed this page. Use <edit path=\"index.html\"> to add or change one part of it."); continue; } F[p]=clean(body||"",p); a.sel=p; out.push(`wrote ${p} (${F[p].length} chars)`+(/\.(html?|css|m?js|json|md|txt|svg|csv|xml|ya?ml)$/i.test(p)?"":". It was NOT run or tested: KC can only run JavaScript. Say that to the user, and how to run it.")); }
+    else if(t==="write"){ if(/^(style\.css|app\.js)$/.test(p)&&F[p]&&/\/\* KC Motion/.test(F[p])){ out.push(`write ${p}: refused — this file contains the KC Motion design system. Use <edit> to change specific parts instead of rewriting it.`); continue; } if(a.site&&p==="index.html"&&F[p]!=null){ out.push("write index.html: refused, KC designed this page. Use <edit path=\"index.html\"> to add or change one part of it."); continue; } F[p]=clean(body||"",p); a.sel=p; out.push(`wrote ${p} (${F[p].length} chars)`+(/\.(html?|css|m?js|json|md|txt|svg|csv|xml|ya?ml|py)$/i.test(p)?"":". It was NOT run or tested: KC can only run JavaScript and Python. Say that to the user, and how to run it.")); }
     else if(t==="append"){ if(F[p]==null||isPhoto(F[p])) out.push(`append ${p}: not found. Use <write> first.`); else { F[p]=joinCut(F[p].replace(/\n*$/,"\n"),clean(body||"",p)+"\n"); out.push(`added to ${p}, now ${F[p].split("\n").length} lines`); } }
     else if(t==="edit"){ const fd=((body||"").match(/<find>([\s\S]*?)<\/find>/)||[])[1], rp=((body||"").match(/<replace>([\s\S]*?)<\/replace>/)||[])[1];
       if(F[p]==null) out.push(`edit ${p}: not found`); else if(fd==null||rp==null) out.push(`edit ${p}: need <find> and <replace>`);
@@ -3701,10 +3705,12 @@ async function execTools(text,a=A(),signal){
         else if(c!==1) out.push(`edit ${p}: find text matched ${c} times, must be exactly 1${c?"; use a longer piece of text":""}. ${nearText(F[p],fd)}`);
         else{ F[p]=F[p].replace(fd,()=>rp); out.push(`edited ${p}`); } } }
     else if(t==="delete"){ if(/^(style\.css|app\.js)$/.test(p)&&F[p]&&/\/\* KC Motion/.test(F[p])){ out.push(`delete ${p}: refused — KC Motion design file cannot be deleted`); } else if(F[p]!=null){ delete F[p]; out.push(`deleted ${p}`); } else out.push(`delete ${p}: not found`); }
+    else if(t==="run"&&(/\.py$/i.test(p)||/lang="?py/i.test(at)||/^\s*(?:import \w+|from \w+ import|def \w+\(|print\()/m.test(body||"")&&!/console\.|[;{]\s*$/m.test(body||""))){ const own=/\.py$/i.test(p)&&F[p]!=null, L=own?String(body||"").replace(/^\n|\n$/g,""):""; ran=true; out.push(await runPython(own?a:{files:{...F,"_try.py":body||""}},own?p:"_try.py",L?L.split("\n"):[],signal)||"run: Python could not start here just now."); }
     else if(t==="run"){ const r=await runJS(body||""); out.push("run result:\n"+(r.out||"")+(r.err?"\nERROR "+r.err:"")+(r.ret?"\n=> "+r.ret:"")); }
     else if(t==="todo") out.push("todo noted");
     else if(t==="preview"){ out.push(buildPage(a)==null?"preview: no index.html yet":"preview ready (user can tap Preview)"); }
   }
+  if(!ro&&!ran&&!(signal&&signal.aborted)&&!cutWrites(text).length){ const w=[...text.matchAll(/<(?:write|append|edit) path="([^"]+\.py)"/gi)].map(x=>x[1].replace(/^(\.\/|\/)+/,"")).filter(x=>F[x]!=null); if(w.length){ const r=await runPython(a,"",[],signal); if(r){ ran=true; out.push(r); } } }
   /* Handle [[do: tool | args]] web action tags from agents */
   const doRe=/\[\[do:\s*([a-z][\w-]*)\s*\|\s*((?:[^\]]|\](?!\]))*)\]\]/gi; let dm;
   const WEB_TOOLS=new Set(["web-search","web-read","web-scrape","instagram-search","instagram-profile","youtube-search","youtube-channel","youtube-video","compare","analyse","analyze"]);
@@ -3738,7 +3744,7 @@ async function execTools(text,a=A(),signal){
       out.push(`[${realTool}] ${args}:\n${(r.text||"").slice(0,8000)}`);
     }catch(e){ out.push(`[${realTool}] ${args}: error — ${e.message}`); }
   }
-  save(); return {out:out.join("\n\n"), n};
+  save(); return {out:out.join("\n\n"), n, ran:ran&&!!a.py};
 }
 let aBusy=null;
 /* "Use it": into the website of this project, or into its files. */
@@ -3756,7 +3762,7 @@ function renderAgent(){
     else { d.className="am"; d.innerHTML=md(m.content.replace(/\[\[do:\s*([a-z][\w-]*)\s*\|\s*([^\]]*)\]\]/gi,(x,t,g)=>"Using "+t.replace(/-/g," ")+": "+g.split("|")[0].trim().slice(0,90)).replace(/<write path="([^"]*)">[\s\S]*?<\/write>/g,"Wrote `$1`").replace(/<append path="([^"]*)">[\s\S]*?(?:<\/append>|$)/g,"Added more to `$1`").replace(/<write path="([^"]*)">(?![\s\S]*?<\/write>)[\s\S]*$/,(x,p)=>BUSY[a.id]?"Writing `"+p+"`…":"Started `"+p+"` but the answer was cut off").replace(/<edit path="([^"]*)">[\s\S]*?<\/edit>/g,"Edited `$1`").replace(/<(ls|read|search|run|delete|todo|preview)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g,"")); }
     if(m.logo) d.insertAdjacentHTML("beforeend",`<div class="klgslot" data-i="${a.msgs.indexOf(m)}"></div>`);
     if(m.app&&a.tool&&window.kcTool) d.appendChild(kcTool.row(a));
-    log.appendChild(d); }
+    log.appendChild(d); if(m===a.msgs[a.msgs.length-1]&&m.role==="assistant"&&!BUSY[a.id]&&a.mode!=="plan"&&a.files["index.html"]==null&&Object.keys(a.files).some(f=>/\.py$/i.test(f))){ if(window.kcPython) d.appendChild(kcPython.card(a)); else pyKit().then(K=>{ if(K&&A()===a&&!BUSY[a.id]) renderAgent(); }); } }
   if(a.tool&&!window.kcTool) toolView().then(v=>{ if(v&&A()===a) renderAgent(); });
   fillLogos(log,a.msgs,codeLogoHost(a));
   log.scrollTop=log.scrollHeight; renderStats(); renderFiles(); 
@@ -3805,7 +3811,7 @@ const wideText=w=>{ const [px,el]=String(w).split("|"), T=(window.kcI18n&&window
 /* Opens the page in a hidden frame and looks for faults. An app (not a business website) is also used like a customer would: see kc-app-test.js. */
 let appTestReady=null;
 async function pageCheck(a){ let h=buildPage(a); if(h==null) return {errors:[],skipped:true};
-  const K=await (appTestReady||(appTestReady=loadScript("kc-app-test.js?v=1").then(()=>window.kcAppTest).catch(()=>{ appTestReady=null; return null; }))); if(!K) return {errors:pageFaults(a),skipped:true};
+  const K=await (appTestReady||(appTestReady=loadScript("kc-app-test.js?v=2").then(()=>window.kcAppTest).catch(()=>{ appTestReady=null; return null; }))); if(!K) return {errors:pageFaults(a),skipped:true};
   const use=!a.site, T=(window.kcI18n&&window.kcI18n.t)||(x=>x), id="check"+Math.random().toString(36).slice(2); if(use&&window.kcAppRun&&window.buildPageClean) h=kcAppRun.inject(buildPageClean(a),{id,appStore:a.appStore});   /* a copy of the saved data: the test never changes the real one */
   return new Promise(res=>{ const f=document.createElement("iframe"); f.sandbox="allow-scripts allow-forms"; f.style.cssText="position:fixed;left:-9999px;width:390px;height:700px"; f.title="KC page check"; f.tabIndex=-1; f.setAttribute("aria-hidden","true");
     h=h.replace(/<script\b(?![^>]*crossorigin)([^>]*\ssrc=["']https:\/\/(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)\/)/gi,'<script crossorigin="anonymous"$1');   /* so an error inside a library says what it is */
@@ -3814,9 +3820,11 @@ async function pageCheck(a){ let h=buildPage(a); if(h==null) return {errors:[],s
       r.errors=[...pageFaults(a),...(r.wide?[wideText(r.wide)]:[]),...(r.reload||[]).map(n=>T("Sending the form with {1} reloads the page, so what was typed is lost.","\u201c"+n+"\u201d")),...(r.dead||[]).map(n=>T("Tapping {1} does nothing.","\u201c"+n+"\u201d")),...(r.blank||[]).map(n=>T("The button {1} is empty: people see no word and no sign on it.","\u201c"+n+"\u201d")),...(r.low||[]).map(x=>T("The words {1} can hardly be read on their background.","\u201c"+x[0]+"\u201d")+by(x[1])),...r.errors.map(x=>x.replace(/ @@(\d+)$/,(m,n)=>errPlace(page,+n,a)))]; res(r); };
     const hm=e=>{ if(e.source===f.contentWindow&&e.data&&e.data.id===id) done(Object.assign({},e.data,{errors:e.data.errors||[],text:e.data.text||""})); }; addEventListener("message",hm);
     const tm=setTimeout(()=>done({errors:[],timedOut:true}),12000); f.srcdoc=page; document.body.appendChild(f); }); }
+/* what a customer would miss, found by the test itself and not by an AI that praises its own work */
+function gapsOf(pc){ const g=[...(pc.fixed?["An entry under \""+pc.fixed+"\" can be deleted but not changed: tapping it does nothing. Let the person change every kind of entry by tapping it, with the same pop-up that adds one, filled in."]:[]),...(pc.hollow||[]).map(h=>"\""+h+"\" is empty at first and says nothing. Put one sentence there: what it is for and what to tap first; hide it when there is an entry.")]; return g.length?"A customer would miss this. Repair it now:\n- "+g.join("\n- ")+"\n\n":""; }
 /* The first version of an app is compared with the request once, by the same AI, with what KC saw when it tapped through it. */
-function appReview(pc,text,a){ return (pc.errors.length?"KC opened the page and used it like a customer. It found:\n"+pc.errors.join("\n")+errLines(pc.errors,a)+"\n\n":"KC opened the page and used it like a customer"+(pc.tapped&&pc.tapped.length?" (tapped "+pc.tapped.map(x=>"\""+x+"\"").join(", ")+")":"")+": no errors.\n\n")+(pc.unseen&&pc.unseen.length?"KC never got to see the form \""+pc.unseen.join("\", \"")+"\": no button brings it up. Make sure a person can open it.\n\n":"")
-  +"Before you finish, compare your work with the request, point by point:\n\""+text.slice(0,900)+"\"\nFor each thing that was asked: can a person do it in the page by tapping, change it later (a budget, a goal, a name) and delete a wrong entry? Is everything they type in shown again (date, note, amount)? Does it still work with ten entries and after closing the app? "+(pc.errors.length?"Fix every fault above and add":"If anything is missing or wrong, add")+" it now with <edit> or <append>. "+(pc.errors.length?"":"If nothing is missing, ")+"write to the person who asked, in the same language as their request in quotes above (English if it is in English): two to four short sentences on what they can do with it now. No list of checks, no file names, no code words, and not a word about this message."; }
+function appReview(pc,text,a){ return (pc.errors.length?"KC opened the page and used it like a customer. It found:\n"+pc.errors.join("\n")+errLines(pc.errors,a)+"\n\n":"KC opened the page and used it like a customer"+(pc.tapped&&pc.tapped.length?" (tapped "+pc.tapped.map(x=>"\""+x+"\"").join(", ")+")":"")+": no errors.\n\n")+(pc.unseen&&pc.unseen.length?"KC never got to see the form \""+pc.unseen.join("\", \"")+"\": no button brings it up. Make sure a person can open it.\n\n":"")+gapsOf(pc)
+  +"Before you finish, compare your work with the request, point by point:\n\""+text.slice(0,900)+"\"\nFor each thing that was asked: can a person do it in the page by tapping, change it later (a budget, a goal, a name) and delete a wrong entry? Is everything they type in shown again (date, note, amount)? Does it still work with ten entries and after closing the app? "+(pc.errors.length?"Fix every fault above and add":"If anything is missing or wrong, add")+" it now with <edit> or <append>. "+(pc.errors.length?"":"If nothing is missing, ")+"write to the person who asked, in the same language as their request in quotes above (English if it is in English): two to four short sentences on what they can do with it now. Say only what really works in the page now; never claim that something can be changed, shared or picked if you did not build it. No quotation marks around it, no list of checks, no file names, no code words, and not a word about this message."; }
 /* The test found faults: a second AI, one that is better at repairing than at writing, gets only the files, the request and
    the faults. Its work is kept when the test then finds fewer faults, and thrown away when it does not. */
 const FIX_RULES="You are a senior developer who repairs small web apps. You get the files, what the person asked for, and the faults found when the app was opened on a phone and every button was tapped. Find the real cause, not the symptom. If the way the code is built causes the fault (for example reading data back out of the page instead of keeping one list and drawing the page from it), rewrite that part properly. Keep every feature, id, class and colour that works. Text must be easy to read in light and dark mode. ";
@@ -3825,7 +3833,7 @@ async function repairApp(a,text,pc,signal,show){ let best=pc, did=false;
   for(let n=0;n<2&&best.errors.length&&!signal.aborted;n++){ show(n);
     const own=Object.keys(a.files).filter(f=>!isPhoto(a.files[f])&&/\.(html?|css|m?js|json|svg)$/i.test(f)&&!(kitOn(a)&&/^(style\.css|kit\.js)$/.test(f))), before=snapFiles(a.files); let size=0;
     const files=own.sort((x,y)=>/\.css$/.test(x)-/\.css$/.test(y)).map(f=>{ const c=a.files[f]; if((size+=c.length)>30000) return `--- ${f} --- (${c.length} letters, left out)`; return `--- ${f} ---\n${c}`; }).join("\n\n");
-    let r=null; try{ r=await routeChat([{role:"system",content:FIX_RULES+(n?FIX_WHOLE:FIX_SMALL)+(kitOn(a)?"\n\n"+kcAppKit.LATER:"")},{role:"user",content:"THE REQUEST:\n"+text.slice(0,1200)+"\n\nTHE FILES:\n"+files+"\n\nFAULTS:\n"+best.errors.join("\n")}],{vision:false,search:false,noAuto:true,maxTokens:8000,whole:true,timeout:60000},()=>{},signal); }catch(e){ break; }
+    let r=null; try{ r=await routeChat([{role:"system",content:FIX_RULES+(n?FIX_WHOLE:FIX_SMALL)+(kitOn(a)?"\n\n"+kcAppKit.LATER:"")},{role:"user",content:"THE REQUEST:\n"+text.slice(0,1200)+"\n\nTHE FILES:\n"+files+"\n\nFAULTS:\n"+best.errors.join("\n")}],{vision:false,search:false,noAuto:true,maxTokens:8000,whole:true,stuck:n>0,timeout:n?90000:60000},()=>{},signal); }catch(e){ break; }
     if(!r||!r.text||signal.aborted) break; const t=mendTags(r.text); let wrote=0;
     for(const m of t.matchAll(/<write path="([^"]+)">([\s\S]*?)<\/write>/g)) if(a.files[m[1]]!=null||/^[\w./-]+\.(js|css|html)$/.test(m[1])){ const c=clean(m[2],m[1]); if(c.trim().length>20){ a.files[m[1]]=c; wrote++; } }
     for(const m of t.matchAll(/<edit path="([^"]+)">\s*<find>\n?([\s\S]*?)\n?<\/find>\s*<replace>\n?([\s\S]*?)\n?<\/replace>/g)){ const c=a.files[m[1]]; if(c==null||!m[2].trim()) continue; let f=m[2]; if(c.split(f).length!==2){ f=f.trim(); if(c.split(f).length!==2) continue; } a.files[m[1]]=c.replace(f,()=>f===m[2]?m[3]:m[3].trim()); wrote++; }
@@ -3944,6 +3952,7 @@ async function agentSend(txt,proj){
   if(!text){ if(!given&&inp.offsetParent) inp.focus(); return; }
   if(Object.keys(BUSY).length>=3){ toast("3 Code tasks are already running. Wait for one to finish."); return; }
   if(!given) inp.value="";
+  if(a.pyFault){ a.msgs.push({role:"user",tool:true,content:"Tool results:\n"+a.pyFault}); delete a.pyFault; }   /* "Let KC repair it": the whole error, for the AI */
   a.msgs.push({role:"user",content:text}); { const c=BUSY[a.id]=new AbortController(); renderAgent(); await Promise.all([siteWork(),appKit(),startKit()]); delete BUSY[a.id]; if(c.signal.aborted){ a.msgs.push({role:"assistant",content:T3("Stopped."),t:Date.now()}); save(); renderAgent(); return; } }
   const goal=!!a.goalNext; a.goalNext=false;
   const first=!a.msgs.some((m,i)=>i<a.msgs.length-1&&m.role==="user")&&!Object.keys(a.files).length, form=first&&!goal&&window.kcStart?kcStart.read(text)||(a.mode==="build"?kcStart.guess(text)||kcStart.mine(text):null):null; if(form) a.title=a.kcTitle=form.title;
@@ -3963,7 +3972,7 @@ async function agentSend(txt,proj){
   const task={id:uid(),title:text.slice(0,80),status:"running",at:Date.now(),goal}; (a.tasks||=[]).push(task); if(a.tasks.length>30) a.tasks.splice(0,a.tasks.length-30);
   const fresh=!Object.keys(a.files).some(f=>!isPhoto(a.files[f]));   /* a new project: nothing was there before */
   if(fresh&&!a.site&&!job&&window.kcAppKit&&kcAppKit.wants(text)) a.kit=1; else if(!fresh) delete a.kit;
-  const ctl=new AbortController(); BUSY[a.id]=ctl; renderAgent(); let reviewed=false, rejected=false, changed=false, checks=0, pushed=false, wrongTags=0, live=null;
+  const ctl=new AbortController(); BUSY[a.id]=ctl; renderAgent(); let reviewed=false, rejected=false, changed=false, checks=0, pushed=false, wrongTags=0, live=null, pyBad=0, gapAsked=false;
   let maxSteps=goal?(S.goalSteps||30):12;
   try{
     /* Code also draws on KC's own library: the best-matching coding skill or rule rides along for this task */
@@ -3985,7 +3994,7 @@ async function agentSend(txt,proj){
       while(a.queue&&a.queue.length) a.msgs.push({role:"user",content:"(Sent while you were working) "+a.queue.shift()});
       const ai={role:"assistant",content:"",t:Date.now()}; a.msgs.push(ai); renderAgent();
       const api=[{role:"system",content:agentSystem(a)+(goal?GOAL_RULES:"")+"\n"+(S.system||"")+(bizFacts()?"\n\n"+bizFacts():"")+(codeLib?"\n\nSKILL FROM KC'S LIBRARY ("+codeLib.name+"). Follow it where it fits:\n"+codeLib.text:"")}, ...agentHistory(a.msgs.slice(0,-1))];
-      const opts={vision:false,search:false,noAuto:true,maxTokens:8000,whole:true,main:true}; if(a.model) opts.pin=a.model;
+      const opts={vision:false,search:false,noAuto:true,maxTokens:8000,whole:true,main:true,stuck:pyBad>1,...(fresh&&!goal&&!a.site&&a.mode==="build"&&step<2?{build:true,maxTokens:10000}:{})}; if(a.model) opts.pin=a.model;
       let raf=0, r=null; live=ai;
       /* The shared free models get busy in waves: one more try after a short wait before giving up. */
       for(let att=0;!r;att++){
@@ -3995,10 +4004,10 @@ async function agentSend(txt,proj){
           if(ctl.signal.aborted) throw Object.assign(new Error("Stopped."),{stopped:true}); delete ai.waiting; ai.content=""; } }
       if(r.text==="[[format]]"){ cancelAnimationFrame(raf); live=null; a.msgs.splice(a.msgs.indexOf(ai),1); if(++wrongTags>2) throw new Error(T("The model could not make this change. Your files are as they were. Say it in other words, or choose another model."));
         a.msgs.push({role:"user",tool:true,content:"Tool results:\nNothing was done: that tool format does not exist here. Write the change as plain text tags: <edit path=\"index.html\"><find>exact text from the file</find><replace>new text</replace></edit>"}); renderAgent(); continue; }
-      cancelAnimationFrame(raf); live=null; r.text=r.text.replace(/^\s*(?:<\/(?:ls|preview|read|write|edit|append|run|todo|search)\s*\/?>\s*)+/,""); if(a.mode!=="plan") r.text=mendTags(r.text); ai.content=r.text; ai.model=r.meta&&r.meta.model; addUse(api.reduce((n,m)=>n+m.content.length,0)+r.text.length); renderAgent();
+      cancelAnimationFrame(raf); live=null; r.text=r.text.replace(/^\s*(?:<\/(?:ls|preview|read|write|edit|append|run|todo|search)\s*\/?>\s*)+/,""); if(a.mode!=="plan") r.text=mendTags(r.text); if(/^\s*"[^"]*"\s*$/.test(r.text)) r.text=r.text.trim().slice(1,-1); ai.content=r.text; ai.model=r.meta&&r.meta.model; addUse(api.reduce((n,m)=>n+m.content.length,0)+r.text.length); renderAgent();
       const dels=[...r.text.matchAll(/<delete path="([^"]*)"/g)].map(m=>m[1]);
       if(dels.length && S.agentApprove!=="me" && !await approve({tag:"Deletes files",who:"Code",title:`Code wants to delete ${dels.length} file${dels.length>1?"s":""}`,rows:dels.slice(0,5).map(d=>["File",d,""])})){ rejected=true; a.msgs.push({role:"user",tool:true,content:"Tool results:\nThe user rejected the delete. Do not delete files; ask what they want instead."}); break; }
-      const before=snapFiles(a.files); const res=await execTools(r.text,a,ctl.signal); useKit(a,text,before);
+      const before=snapFiles(a.files); const res=await execTools(r.text,a,ctl.signal); useKit(a,text,before); if(res.ran) pyBad=kcPython.bad(a.py||{})?pyBad+1:0;   /* the second time it still stops, KC's bigger model looks at it */
       const cut=a.mode==="plan"?[]:cutWrites(r.text), fen=a.mode==="plan"?null:fenceFiles(r.text,a);
       if(fen){ res.out=(res.out?res.out+"\n\n":"")+saveFences(fen,a); res.n++; useKit(a,text,before); save();
         ai.content=ai.content.replace(/```(html|css|javascript|js)[^\n]*\n[\s\S]*?```/gi,(x,l)=>{ l=l.toLowerCase(); const q=l==="html"?"index.html":l==="css"?"style.css":"script.js"; return fen.some(f=>f.p===q)?"Wrote `"+q+"`":x; }); }
@@ -4013,11 +4022,13 @@ async function agentSend(txt,proj){
         ai.content=ai.content.slice(0,240).replace(/\s+\S*$/,"")+"…"; a.msgs.push({role:"user",tool:true,content:"Tool results:\nNo file was changed: the answer only described the change. Make it now with <edit> or <write>, then say in one sentence what changed."}); renderAgent(); continue; }
       if(!res.n){
         /* Files the page forgot to link are joined first: otherwise the check blames the styles and the AI rewrites a file that was fine. */
-        if(changed&&!ctl.signal.aborted){ const fp=finishPage(a); if(fp) finished(a,fp); }
+        if(changed&&!ctl.signal.aborted){ const fp=finishPage(a); if(fp){ finished(a,fp); a.msgs.push(a.msgs.splice(a.msgs.indexOf(ai),1)[0]); } }   /* the words to the person stay the last ones */
         if(changed && a.mode!=="plan" && S.aCheck!==false && buildPage(a)!=null){ let pc=await pageCheck(a); if(!a.site&&pc.errors.length&&!pc.skipped&&!pc.timedOut&&!ctl.signal.aborted){ const was=snapFiles(a.files), w={role:"assistant",content:"",t:Date.now()}; a.msgs.push(w); const fx=await repairApp(a,text,pc,ctl.signal,()=>{ w.content=T("I tried it out and found something to fix. Fixing it…"); renderAgent(); }); a.msgs.splice(a.msgs.indexOf(w),1); pc=fx.pc; checks=9; if(fx.did){ const fc=fileChanges(was,a.files); a.msgs.splice(a.msgs.indexOf(ai),0,{role:"user",tool:true,content:"Tool results:\nKC tried the app and repaired what did not work.",changes:fc.length?fc:undefined}); } }
           const bad=pc.errors&&pc.errors.length&&!ctl.signal.aborted;
           if(bad&&checks<2&&step<maxSteps-1){ checks++; a.msgs.push({role:"user",tool:true,check:true,content:"Tool results:\nAutomatic page check found problems:\n"+pc.errors.join("\n")+"\nFix them, then give a short summary."+errLines(pc.errors,a)}); renderAgent(); continue; }
+          if(!bad&&fresh&&!a.site&&!gapAsked&&step<maxSteps-1&&!ctl.signal.aborted&&gapsOf(pc)){ gapAsked=true; a.msgs.splice(a.msgs.indexOf(ai),1); a.msgs.push({role:"user",tool:true,content:"Tool results:\nKC opened the page again.\n"+gapsOf(pc)+"Then tell the person in two to four short sentences what they can do with it now."}); renderAgent(); continue; }
           if(bad) ai.content=ai.content.trimEnd()+"\n\n"+T("Still not right: {1}",pc.errors.slice(0,3).join(" ")); }
+        if(changed&&a.py&&window.kcPython&&kcPython.bad(a.py)&&!ctl.signal.aborted){ if(checks<2&&step<maxSteps-1){ checks++; a.msgs.push({role:"user",tool:true,content:"Tool results:\n"+a.py.entry+" still stops with an error, so it is not finished:\n"+(a.py.err||a.py.kind)+"\nRepair it now with <edit> or <write>. KC runs it again."}); renderAgent(); continue; } ai.content=ai.content.trimEnd()+"\n\n"+T("Still not right: {1}",a.py.err.split("\n").slice(-1)[0]||a.py.kind); }
         break; }
       let rev=null, found=false;
       if(fresh&&!reviewed&&!a.site&&a.mode==="build"&&S.aCheck!==false&&!cut.length&&/\.js$|<script/i.test(Object.keys(a.files).join(" ")+(a.files["index.html"]||""))&&a.files["index.html"]&&!linkedMissing(a).length&&!ctl.signal.aborted){ const fp=finishPage(a); if(fp) finished(a,fp);
@@ -4069,7 +4080,7 @@ async function deployGH(){
 function aTab(t){ $("#aChatPane").style.display=t==="chat"?"flex":"none"; $("#aFiles").classList.toggle("show",t==="files"); if(t==="files") renderFiles(); }
 $("#aMode").onclick=e=>{ const b=e.target.closest("button"); if(b){ A().mode=b.dataset.m; save(); renderAgent(); } };
 $("#aGo").onclick=agentSend; $("#aIn").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!/iPhone|iPad|Android/.test(navigator.userAgent)){ e.preventDefault(); agentSend(); } });
-$("#aTabChat").onclick=()=>aTab("chat"); $("#aTabFiles").onclick=()=>aTab("files"); $("#aPrev").onclick=openPreview;
+$("#aTabChat").onclick=()=>aTab("chat"); $("#aTabFiles").onclick=()=>aTab("files"); $("#aPrev").onclick=()=>{ const a=A(); if(a.files["index.html"]==null&&Object.keys(a.files).some(f=>/\.py$/i.test(f))) pyKit().then(K=>K?K.open(a):toast("Python could not start. Check the internet and try again.")); else openPreview(); };
 $("#aEd").addEventListener("input",e=>{ const a=A(); if(a.sel){ a.files[a.sel]=e.target.value; save(); } });
 $("#aExport").onclick=async()=>{ const F=A().files, t=Object.keys(F).map(k=>`===== ${k} =====\n${isPhoto(F[k])?"(photo)":F[k]}`).join("\n\n"); try{ await navigator.clipboard.writeText(t); toast("Copied all files"); }catch{ toast("Couldn't copy"); } };
 $("#aReset").onclick=async()=>{ const a=A(); if(await approve({tag:"Can't be undone",who:"Agent",title:"Start a new project",rows:[["Clears",Object.keys(a.files||{}).length+" files","and the agent chat"]]})){ S.agent=null; A(); save(); renderAgent(); } };

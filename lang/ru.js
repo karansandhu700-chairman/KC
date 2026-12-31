@@ -2686,6 +2686,20 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "What do you have?":"Что у вас есть?",
 "Eggs, rice, two tomatoes":"Яйца, рис, два помидора",
 "The kitchen tap drips":"Капает кран на кухне",
-"Your photo":"Ваше фото"
+"Your photo":"Ваше фото",
+"This program needs {1}, and KC does not have it.":"Этой программе нужен {1}, а в KC его нет.",
+"The program did not finish, so KC stopped it.":"Программа не завершилась, поэтому KC её остановил.",
+"The program printed without end, so KC stopped it.":"Программа выводила текст без конца, поэтому KC её остановил.",
+"Python could not start. Check the internet and try again.":"Python не запустился. Проверьте интернет и попробуйте ещё раз.",
+"The program stopped because of a mistake in it.":"Программа остановилась из-за ошибки в ней.",
+"Starting Python…":"Запуск Python…",
+"Your answer":"Ваш ответ",
+"Let KC repair it":"Пусть KC исправит",
+"Run again":"Запустить снова",
+"The program stopped: {1}":"Программа остановилась: {1}",
+"It asks you something. Run it and answer.":"Она о чём-то спрашивает. Запустите её и ответьте.",
+"KC ran it, no mistakes found.":"KC запустил её, ошибок не найдено.",
+"It does not run without a mistake yet.":"Она пока не работает без ошибок.",
+"Runs on this device.":"Работает на этом устройстве."
 };
 if(window.kcI18n)kcI18n.ready("ru");

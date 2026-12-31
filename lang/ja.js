@@ -2686,6 +2686,20 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "What do you have?":"何がありますか？",
 "Eggs, rice, two tomatoes":"卵、米、トマト2個",
 "The kitchen tap drips":"台所の蛇口から水が垂れる",
-"Your photo":"あなたの写真"
+"Your photo":"あなたの写真",
+"This program needs {1}, and KC does not have it.":"このプログラムには {1} が必要ですが、KC にはありません。",
+"The program did not finish, so KC stopped it.":"プログラムが終わらないため、KC が止めました。",
+"The program printed without end, so KC stopped it.":"プログラムが出力し続けたため、KC が止めました。",
+"Python could not start. Check the internet and try again.":"Python を開始できませんでした。インターネットを確認して、もう一度お試しください。",
+"The program stopped because of a mistake in it.":"プログラムの中の間違いのため、止まりました。",
+"Starting Python…":"Python を開始しています…",
+"Your answer":"あなたの答え",
+"Let KC repair it":"KC に直してもらう",
+"Run again":"もう一度実行",
+"The program stopped: {1}":"プログラムが止まりました：{1}",
+"It asks you something. Run it and answer.":"プログラムから質問があります。実行して答えてください。",
+"KC ran it, no mistakes found.":"KC が実行し、間違いは見つかりませんでした。",
+"It does not run without a mistake yet.":"まだ間違いなしでは動きません。",
+"Runs on this device.":"この端末で動きます。"
 };
 if(window.kcI18n)kcI18n.ready("ja");

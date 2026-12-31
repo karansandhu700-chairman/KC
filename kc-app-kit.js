@@ -199,6 +199,16 @@ function runtime(){
   K.toast=function(text,undo){ var t=D.querySelector(".ktoast"); if(t) t.remove(); t=D.createElement("div"); t.className="ktoast"; t.setAttribute("role","status"); t.textContent=text; if(typeof undo==="function"){ var b=D.createElement("button"); b.type="button"; b.textContent=word("undo","Undo"); b.onclick=function(){ t.remove(); undo(); }; t.appendChild(b); } D.body.appendChild(t); clearTimeout(tm); tm=setTimeout(function(){ t.remove(); },undo?5000:2600); };
   K.open=function(d){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; if(d&&!d.open) d.showModal?d.showModal():d.setAttribute("open",""); return d; };
   K.close=function(d){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; if(d&&d.open) d.close?d.close():d.removeAttribute("open"); };
+  /* what stands in a form, by the names of its fields: numbers as numbers, ticks as true or false, several ticks of one name as a list */
+  K.read=function(f){ var v={}; f=typeof f==="string"?D.getElementById(f.replace(/^#/,"")):f; if(f&&f.tagName!=="FORM") f=f.querySelector("form"); [].forEach.call(f?f.elements:[],function(x){ var k=x.name||x.id; if(!k||/^(button|submit|reset|file)$/.test(x.type)) return;
+    if(x.type==="checkbox"){ if(x.hasAttribute("value")){ v[k]=v[k]||[]; if(x.checked) v[k].push(x.value); } else v[k]=x.checked; } else if(x.type==="radio"){ if(x.checked) v[k]=x.value; else if(!(k in v)) v[k]=""; } else if(x.multiple&&x.options) v[k]=[].filter.call(x.options,function(o){ return o.selected; }).map(function(o){ return o.value; });
+    else v[k]=/^(number|range)$/.test(x.type)?(x.value===""?"":+x.value):x.value; }); return v; };
+  /* one pop-up for adding and changing: with an entry its values stand in the fields */
+  K.edit=function(d,entry,save){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; var f=d&&(d.tagName==="FORM"?d:d.querySelector("form")); if(!f) return; if(d.tagName!=="DIALOG"&&f.closest("dialog")) d=f.closest("dialog"); f.reset();
+    if(entry) [].forEach.call(f.elements,function(x){ var k=x.name||x.id, e=entry[k]; if(!k||e==null||/^(button|submit|reset|file)$/.test(x.type)) return; if(x.type==="checkbox") x.checked=x.hasAttribute("value")?[].concat(e).map(String).indexOf(x.value)>=0:!!e; else if(x.type==="radio") x.checked=String(e)===x.value; else if(x.multiple&&x.options) [].forEach.call(x.options,function(o){ o.selected=[].concat(e).map(String).indexOf(o.value)>=0; }); else x.value=e; });
+    f.onsubmit=function(e){ e.preventDefault(); var v=K.read(f); if(d.tagName==="DIALOG") K.close(d); else f.reset(); if(typeof save==="function") save(v); }; if(d.tagName==="DIALOG") K.open(d); return d; };
+  /* the choices of a <select>, from a list of the app: what was chosen stays chosen */
+  K.options=function(s,list,first){ s=typeof s==="string"?D.getElementById(s.replace(/^#/,""))||D.querySelector('select[name="'+s.replace(/[^\w-]/g,"")+'"]'):s; if(!s) return; var was=s.value; s.innerHTML=(first?'<option value="">'+K.esc(first)+"</option>":"")+(list||[]).map(function(x){ var v=typeof x!=="object"?x:Array.isArray(x)?x[0]:x.value!=null?x.value:x.id, l=typeof x!=="object"?x:Array.isArray(x)?x[1]:x.label!=null?x.label:x.name; return '<option value="'+K.esc(v)+'">'+K.esc(l)+"</option>"; }).join(""); s.value=was; if(s.selectedIndex<0) s.selectedIndex=0; };
   K.ask=function(text,yes,then,no){ if(typeof then==="string"){ no=then; then=null; } return new Promise(function(done){ var d=D.createElement("dialog"); d.className="sheet"; d.innerHTML='<div><h2></h2><div class="actions"><button type="button" class="btn ghost"></button><button type="button" class="btn"></button></div></div>'; d.querySelector("h2").textContent=text; var b=d.querySelectorAll("button"); b[0].textContent=no||word("cancel","Cancel"); b[1].textContent=yes||word("yes","Yes"); var end=function(v){ K.close(d); d.remove(); if(v&&typeof then==="function") then(); done(v); }; b[0].onclick=function(){ end(false); }; b[1].onclick=function(){ end(true); }; d.addEventListener("cancel",function(){ end(false); }); D.body.appendChild(d); K.open(d); }); };
   /* charts: el is an element or its id. list is [{label:"Food",value:12}] */
   var box=function(el){ el=typeof el==="string"?D.getElementById(el.replace(/^#/,"")):el; if(el) el.classList.add("chart"); return el; }, clean=function(l){ return (l||[]).map(function(x){ return Array.isArray(x)?{label:x[0],value:+x[1]||0}:{label:x.label,value:+x.value||0,color:x.color}; }); }, tint=function(x,i){ return x.color||"var(--c"+(i%6+1)+")"; }, none=function(el,t){ el.innerHTML='<p class="empty">'+K.esc(t||word("empty","Nothing to show yet."))+"</p>"; };
@@ -240,18 +250,30 @@ Build the page only from these parts (no style attributes, no other class names,
 .chips > button.chip (.on when chosen), .tag, .note (.good .warn .bad), .empty (what to do while there is nothing yet), .table, .muted
 The thing people do most (add an entry, start the game) is on the first screen: its form, or a big .btn with words such as "Add expense". Use .icon only for the light/dark button and small extras.
 Screens: <nav class="tabs"> or a bottom bar <nav class="dock"> with <button data-tab="history">History</button>, and <section class="view" id="history">. kit.js switches them.
-Pop-ups: <dialog class="sheet" id="edit"><form class="form">…</form></dialog>, opened with data-open="edit" on a button or kit.open("edit"), closed with data-close or kit.close("edit").
+Pop-ups: <dialog class="sheet" id="itemForm"><form class="form"><h2>Item</h2>… <div class="actions"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save</button></div></form></dialog>. Every field has a name. kit.edit opens it (see below); data-open="info" on a button only for a pop-up without a form.
+Under every list stands <p class="empty" id="noItems">one sentence: what this is for and what to tap first</p>, shown while the list is empty.
 Quiz: .answers > button.answer (.right .wrong), never .board. Board games: .board (set its columns in script.js with style.gridTemplateColumns), button.cell (.on). Other games: a <canvas> in a .card.
 In script.js use these helpers. What each gives back is after the arrow; all dates and money are TEXT, never a Date or a number:
 kit.load("key", startValue) → the saved value; kit.save("key", value) for everything that must be remembered
 kit.today() → "2026-01-31"; kit.month() → "2026-01"; kit.date("2026-01-31") → "31 Jan", only to show it
 kit.money(12.5) → "$12.50"; kit.number(1234.5) → "1,234.5", both only to show it; kit.id() → a new id; kit.esc(text) → safe text, for everything a person typed
+kit.edit("itemForm", null, v => {…}) opens the pop-up empty; kit.edit("itemForm", item, v => {…}) opens it filled in with that item. v has every field by its name ({name:"Ana", number:7}); numbers are numbers; several checkboxes with the same name and a value each give a list of values. The pop-up closes by itself, so no submit listener.
+kit.options("playerId", [[p.id, p.name], …], "Choose a player") fills <select name="playerId">
 kit.toast("Saved"); kit.toast("Deleted", undoFunction); kit.ask("Delete all entries?", "Delete", () => {…}) asks first and runs the function after a yes (do not use await)
 kit.bars("chartId", [{label:"Food", value:12}], kit.money); kit.donut(…) and kit.line(…) work the same way; they draw into <div id="chartId"></div> and show their own text while empty
 kit.meter("meterId", spent, budget) → percent (0 to 100 and more), draws into <div id="meterId"></div>
 kit.csv("name.csv", [["Date","Amount"],["2026-01-31",12]]); kit.sound("good"); kit.sound("bad")
 Save a date as the text of its input ("2026-01-31") and an amount as a number (+input.value). This month: list.filter(e => e.date.startsWith(kit.month())). Sort by date: a.date < b.date ? 1 : -1. For counting days make a real date: new Date(e.date + "T12:00"). Style elements with classes; show and hide with the hidden attribute.
-Keep the data in ONE list in script.js, change the list, save it, and draw the page again from the list with one render() function. Never read data back out of the page. Handle taps with one listener on the list (event.target.closest), not with onclick text.
+Keep the data in ONE list in script.js, change the list, save it, and draw the page again from the list with one render() function. Never read data back out of the page. Handle taps with one listener on the list (event.target.closest), not with onclick text. Every entry can be changed by tapping it, with the same pop-up that adds one. Work like this for every list:
+let items = kit.load("items", []);
+const keep = () => { kit.save("items", items); render(); };
+document.getElementById("add").onclick = () => kit.edit("itemForm", null, v => { items.push({ id: kit.id(), ...v }); keep(); });
+document.getElementById("list").addEventListener("click", e => {
+  const row = e.target.closest("[data-id]"); if (!row) return; const it = items.find(x => x.id === row.dataset.id);
+  if (e.target.closest(".x")) kit.ask("Delete " + it.name + "?", "Delete", () => { items = items.filter(x => x !== it); keep(); });
+  else kit.edit("itemForm", it, v => { Object.assign(it, v); keep(); });
+});
+When an entry belongs to something the person has already typed in (who scored, which customer, which category), they pick it from that list with a <select> or checkboxes and never type it again: save its id, so a changed name is right everywhere. Results the app can work out itself (totals, who leads, won or lost) are worked out, not typed in.
 For a rule the kit does not have, add it with <append path="style.css">, using var(--accent), var(--card), var(--ink), var(--mut), var(--line), var(--tint).`;
 const LATER=`This project uses KC's app kit: style.css (the design) and kit.js (helpers) are finished. Never rewrite them; add rules at the end with <append path="style.css">. To change the colour of the whole app append :root{--accent:#…;--tint:#…;--deep:#…} and the same for [data-theme=dark].\n`+BRIEF.slice(BRIEF.indexOf("Build the page only"));
 /* Is this message about a browser app (and not about a script, a snippet or another language)? */
@@ -259,15 +281,18 @@ const NOT=/\b(python|django|flask|java\b|kotlin|swift|c\+\+|c#|rust|golang|php|l
 const wants=text=>!NOT.test(text);
 /* After the AI wrote the page: put the two files in, keep any rules of its own. */
 const LOOSE=/^\s*(:root|body|html|\*|h1|h2|h3|button|input|select|textarea)[^{]*\{[^}]*\}\s*/gm, CUT="/* ---------- this app's own rules ---------- */\n";
+/* The page always loads the two finished files, also after the AI has written it again and forgotten them. */
+function link(h,L){ let x=h.replace(/(<header class="bar">[\s\S]{0,600}?<\/header>)\s*(<main class="app[^"]*">)/,"$2\n$1"); if(!/<link[^>]+href=["']style\.css/i.test(x)) x=x.replace(/<\/head>/i,'<link rel="stylesheet" href="style.css">\n</head>'); if(!/<script[^>]+src=["']kit\.js/i.test(x)) x=/<script[^>]+src=["']script\.js/i.test(x)?x.replace(/<script[^>]+src=["']script\.js/i,m=>'<script src="kit.js"><\/script>\n'+m):x.replace(/<\/body>/i,'<script src="kit.js"><\/script>\n</body>');
+  const F=faceOf(L); if(F[0]&&!/fonts\.googleapis/.test(x)) x=x.replace(/<link[^>]+href=["']style\.css/i,m=>fontLink(F)+m);
+  if(!/name=["']viewport/i.test(x)) x=x.replace(/<head[^>]*>/i,m=>m+'\n<meta name="viewport" content="width=device-width,initial-scale=1">');
+  return x; }
+function relink(a){ const h=a.files["index.html"]; if(typeof h!=="string"||!isKit(a)) return false; const x=link(h,a.look||(a.look=look("",a.id))); if(x===h) return false; a.files["index.html"]=x; return true; }
 function adopt(a,text,own){ const h=a.files["index.html"], mine=typeof own==="string"&&own.trim()&&!own.startsWith(MARK); if(typeof h!=="string"||mine&&!/class=["'][^"']*\b(app|card|btn|bar)\b/.test(h)) return false;
   const L=a.look||(a.look=look(text+" "+(/<title>([^<]*)/i.exec(h)||["",""])[1],a.id||text)), extra=mine?own.replace(LOOSE,"").trim():"";
   a.files["style.css"]=css(L)+(extra?extra+"\n":""); a.files["kit.js"]=js();
-  let x=h.replace(/(<header class="bar">[\s\S]{0,600}?<\/header>)\s*(<main class="app[^"]*">)/,"$2\n$1"); if(!/<link[^>]+href=["']style\.css/i.test(x)) x=x.replace(/<\/head>/i,'<link rel="stylesheet" href="style.css">\n</head>'); if(!/<script[^>]+src=["']kit\.js/i.test(x)) x=/<script[^>]+src=["']script\.js/i.test(x)?x.replace(/<script[^>]+src=["']script\.js/i,m=>'<script src="kit.js"><\/script>\n'+m):x.replace(/<\/body>/i,'<script src="kit.js"><\/script>\n</body>');
-  const F=faceOf(L); if(F[0]&&!/fonts\.googleapis/.test(x)) x=x.replace(/<link[^>]+href=["']style\.css/i,m=>fontLink(F)+m);
-  if(!/name=["']viewport/i.test(x)) x=x.replace(/<head[^>]*>/i,m=>m+'\n<meta name="viewport" content="width=device-width,initial-scale=1">');
-  a.files["index.html"]=x; return true; }
+  a.files["index.html"]=link(h,L); return true; }
 /* the same app in another look: only the first lines of style.css change, the app's own rules stay */
 const restore=(a,own)=>{ a.files["style.css"]=css(a.look||(a.look=look("",a.id)))+String(own||"").replace(LOOSE,"").trim()+"\n"; };
 function relook(a,L){ const s=String(a.files["style.css"]||""), cut=CUT, i=s.indexOf(cut); if(!isKit(a)) return false; a.look=Object.assign({},a.look,L); a.files["style.css"]=css(a.look)+(i>=0?s.slice(i+cut.length):""); const F=faceOf(a.look); a.files["index.html"]=String(a.files["index.html"]).replace(/<link[^>]+fonts\.googleapis[^>]*>\n?/i,"").replace(/<link[^>]+href=["']style\.css/i,m=>(F[0]?fontLink(F):"")+m); return true; }
-window.kcAppKit={HUES,SHAPES,FACES,look,tokens,css,js,BRIEF,LATER,wants,adopt,restore,relook,isKit,con};
+window.kcAppKit={HUES,SHAPES,FACES,look,tokens,css,js,BRIEF,LATER,wants,adopt,relink,restore,relook,isKit,con};
 })();

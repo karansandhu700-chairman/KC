@@ -2686,6 +2686,20 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "What do you have?":"Kamu punya apa?",
 "Eggs, rice, two tomatoes":"Telur, nasi, dua tomat",
 "The kitchen tap drips":"Keran dapur menetes",
-"Your photo":"Fotomu"
+"Your photo":"Fotomu",
+"This program needs {1}, and KC does not have it.":"Program ini membutuhkan {1}, dan KC tidak memilikinya.",
+"The program did not finish, so KC stopped it.":"Program tidak selesai, jadi KC menghentikannya.",
+"The program printed without end, so KC stopped it.":"Program menulis tanpa henti, jadi KC menghentikannya.",
+"Python could not start. Check the internet and try again.":"Python tidak bisa dimulai. Periksa internet dan coba lagi.",
+"The program stopped because of a mistake in it.":"Program berhenti karena ada kesalahan di dalamnya.",
+"Starting Python…":"Memulai Python…",
+"Your answer":"Jawaban Anda",
+"Let KC repair it":"Biarkan KC memperbaikinya",
+"Run again":"Jalankan lagi",
+"The program stopped: {1}":"Program berhenti: {1}",
+"It asks you something. Run it and answer.":"Program ini menanyakan sesuatu. Jalankan dan jawab.",
+"KC ran it, no mistakes found.":"KC sudah menjalankannya, tidak ada kesalahan.",
+"It does not run without a mistake yet.":"Program belum berjalan tanpa kesalahan.",
+"Runs on this device.":"Berjalan di perangkat ini."
 };
 if(window.kcI18n)kcI18n.ready("id");

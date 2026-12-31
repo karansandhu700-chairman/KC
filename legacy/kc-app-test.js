@@ -219,7 +219,7 @@
       }
       parent.postMessage({ id, errors: E.slice(0, 8), text: first || t.slice(0, 300), wide: w, dead: Object.keys(dead).filter(function(k) {
         return dead[k] > 1;
-      }).slice(0, 4), low: low.slice(0, 2), reload: reload.slice(0, 2), tapped: tapped.slice(0, 18), blank: blank.slice(0, 2), unseen: full ? unseen() : [] }, "*");
+      }).slice(0, 4), low: low.slice(0, 2), reload: reload.slice(0, 2), tapped: tapped.slice(0, 18), blank: blank.slice(0, 2), unseen: full ? unseen() : [], fixed, hollow }, "*");
     }
     var full = false;
     function look() {
@@ -234,6 +234,62 @@
         o.push(((f.querySelector("h1,h2,h3,legend,label,button") || f).textContent || f.id).replace(/\s+/g, " ").trim().slice(0, 30));
       });
       return o.slice(0, 2);
+    }
+    var fixed = "", rowDone = false, hollow = [], DEL = /delete|remove|erase|trash|🗑|^\s*[×✕✖x]\s*$/i;
+    function head(x) {
+      var s = x.closest("section,.card,main") || D.body, h = s.querySelector("h1,h2,h3");
+      return (h && h.innerText || at || "list").replace(/\s+/g, " ").trim().slice(0, 30);
+    }
+    function rows() {
+      if (rowDone || [].some.call(D.querySelectorAll("dialog[open]"), seen)) return;
+      var del = [].filter.call(D.querySelectorAll("li button,tr button,.row button,article button"), function(b2) {
+        return seen(b2) && (DEL.test(name(b2)) || b2.classList.contains("x"));
+      })[0];
+      if (!del) return;
+      rowDone = true;
+      var row = del.closest("li,tr,.row,article");
+      if ([].some.call(row.querySelectorAll("button,input,select,textarea,a[href],[contenteditable]"), function(b2) {
+        return b2 !== del && seen(b2);
+      })) return;
+      var was = state(), a0 = acts, h = head(row);
+      tap = "the entry in " + h;
+      try {
+        (row.querySelector(".grow,b,td") || row).click();
+      } catch (x) {
+        say("Error: " + x.message);
+      }
+      if (state() === was && acts === a0) {
+        fixed = h;
+        return;
+      }
+      var d = [].filter.call(D.querySelectorAll("dialog[open]"), seen).pop(), f = d && d.querySelector("form"), b = f && f.querySelector("button[type=submit],button:not([type]),input[type=submit]");
+      if (b) {
+        look();
+        fill(f);
+        try {
+          b.click();
+        } catch (x) {
+          say("Error: " + x.message);
+        }
+      }
+      if (d && d.open) try {
+        d.close();
+      } catch (_) {
+      }
+    }
+    function empty() {
+      if (hollow.length > 2 || [].some.call(D.querySelectorAll("dialog[open],canvas,.board"), seen)) return;
+      var L = [].filter.call(D.querySelectorAll("ul,ol,tbody"), function(x) {
+        return !x.children.length && x.parentElement && !x.closest("dialog,nav,header") && seen(x.closest("table") && x.closest("table").parentElement || x.parentElement);
+      });
+      if (!L.length) return;
+      if ([].some.call(D.querySelectorAll("p,small,div,span,td,li"), function(x) {
+        return seen(x) && !x.closest("header,nav,button,label,dialog,h1,h2,h3") && [].some.call(x.childNodes, function(n) {
+          return n.nodeType === 3 && n.nodeValue.trim().length > 11;
+        });
+      })) return;
+      var h = head(L[0]);
+      if (hollow.indexOf(h) < 0) hollow.push(h);
     }
     function bare(b) {
       if (/\S/.test(b.innerText || b.value || "") || b.querySelector("svg *,img,canvas,i,span[class]")) return;
@@ -273,6 +329,10 @@
       first = t.slice(0, 300);
       if (!t && !D.querySelector("canvas,img,svg,video")) E.push("The page shows nothing: no text or images");
       if (!use || E.length > 4) return finish();
+      try {
+        empty();
+      } catch (_) {
+      }
       try {
         faint();
         var ls = W.localStorage;
@@ -368,6 +428,13 @@
               step();
             }, 350);
             return;
+          }
+          tap = "";
+          try {
+            if (isTab(b)) empty();
+            if (!D.contains(b) || !seen(b) || form) rows();
+            else if (!rowDone) rows();
+          } catch (_) {
           }
           tap = "";
           step();

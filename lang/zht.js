@@ -2686,6 +2686,20 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "What do you have?":"你有什麼？",
 "Eggs, rice, two tomatoes":"雞蛋、米、兩顆番茄",
 "The kitchen tap drips":"廚房水龍頭滴水",
-"Your photo":"你的照片"
+"Your photo":"你的照片",
+"This program needs {1}, and KC does not have it.":"這個程式需要 {1}，而 KC 沒有它。",
+"The program did not finish, so KC stopped it.":"程式一直沒有結束，所以 KC 把它停了。",
+"The program printed without end, so KC stopped it.":"程式不停地輸出，所以 KC 把它停了。",
+"Python could not start. Check the internet and try again.":"Python 無法啟動。請檢查網路後再試。",
+"The program stopped because of a mistake in it.":"程式因為裡面的一個錯誤停下了。",
+"Starting Python…":"正在啟動 Python…",
+"Your answer":"你的回答",
+"Let KC repair it":"讓 KC 修復",
+"Run again":"再執行一次",
+"The program stopped: {1}":"程式停下了：{1}",
+"It asks you something. Run it and answer.":"它會問你問題。執行它並回答。",
+"KC ran it, no mistakes found.":"KC 執行過了，沒有發現錯誤。",
+"It does not run without a mistake yet.":"它還不能無錯誤地執行。",
+"Runs on this device.":"在這台裝置上執行。"
 };
 if(window.kcI18n)kcI18n.ready("zht");

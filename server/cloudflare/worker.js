@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "6688a4314bfb";
+const KC_VERSION = "a7ef545e76e7";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -2284,6 +2284,12 @@ const kcHasImages = msgs => msgs.some(m => Array.isArray(m.content));
 const kcTextOnly = msgs => msgs.map(m => Array.isArray(m.content) ? { role: m.role, content: m.content.filter(x => x.type === "text").map(x => x.text).join("\n") + "\n\n[The user attached photos, but this answer could not read them. Say so briefly and ask them to try again.]" } : m);
 /* A job of Code: a whole file must fit in one answer, because one long answer costs less than two halves. */
 const kcCode = q => q.body?.task === "code";
+/* The first repair of a program did not work: the bigger model does the second one. It costs about twice the units, so not on a day
+   when they run low, and the units of one person keep their usual limit. KC_STUCK = "off" switches it off. */
+/* The first version of an app or a program: worth more thinking than a small change. With Pro the bigger model writes it. */
+const kcBuild = q => kcCode(q) && q.body?.build === true;
+const kcBig = (q, env, used) => kcStuck(q, env, used.tight) || kcBuild(q) && used.kind === "pro" && !used.tight;
+const kcStuck = (q, env, tight) => kcCode(q) && q.body?.stuck === true && !tight && env.KC_STUCK !== "off";
 /* Read the start of an answer to see how fast it is written. slow = under 30 pieces (about 15 words a
    second) in the first 2 seconds, or nothing at all after 3.5 seconds. Whatever was read is kept and comes out again first.
    A model that is clearly quick (5 pieces at 25 a second or more) is let through at once, so its first words don't wait for the full check. */
@@ -2317,11 +2323,11 @@ const kcThinks = model => /\/gpt-oss/.test(model);
    Off switch: KC_THINK = "off". When half of the day's free units are gone, nobody gets the longer way. */
 const KC_THINK_ROOM = 2500, canThink = model => /\/(gemma-([4-9]|\d\d))/.test(model);
 const wantsThink = (q, env, tight) => q.body?.think === true && !tight && env.KC_THINK !== "off" && !kcCode(q);
-const kcManner = (model, think) => think && canThink(model) ? { chat_template_kwargs: { enable_thinking: true } } : kcThinks(model) ? { reasoning: { effort: /-120b/.test(model) ? "medium" : "low" } } : /\/(gemma-([4-9]|\d\d)|glm-|qwen-?([3-9]|\d\d))/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {};
+const kcManner = (model, think, build) => think && canThink(model) ? { chat_template_kwargs: { enable_thinking: true } } : kcThinks(model) ? { reasoning: { effort: build || /-120b/.test(model) ? "medium" : "low" } } : /\/(gemma-([4-9]|\d\d)|glm-|qwen-?([3-9]|\d\d))/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {};
 /* Start one model. settled comes true once its pace is known (out) or it failed (err); text says whether words have come. */
-function launch(env, model, msgs, max_tokens, think = false, calm = false) {
+function launch(env, model, msgs, max_tokens, think = false, calm = false, build = false) {
   const thinks = kcThinks(model) || (think && canThink(model)), patient = thinks || calm;
-  const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens: think && canThink(model) ? max_tokens + KC_THINK_ROOM : max_tokens, ...kcManner(model, think) })).getReader())();
+  const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens: think && canThink(model) ? max_tokens + KC_THINK_ROOM : max_tokens, ...kcManner(model, think, build) })).getReader())();
   src.catch(() => {});
   const run = { model, thinks, text: false, out: null, err: null, cancel: () => { src.then(r => r.cancel()).catch(() => {}); } };
   /* patient: a model that thinks before it writes is not called slow */
@@ -2342,10 +2348,10 @@ const KC_LATE = "KC's free AI of today is not back yet, for everyone. KC tries a
 const spentOut = async (env, cors) => { const late = await renewsLate(env); return new Response(JSON.stringify({ ok: false, limit: true, shared: true, error: late ? KC_LATE : KC_SPENT }), { status: 429, headers: { ...cors, "Content-Type": "application/json", "Retry-After": String(late ? 1800 : untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } }); };
 const KC_HEDGE_MS = 2000, KC_CODE_HEDGE_MS = 8000 /* a working app is worth a few seconds */, KC_STALL_MS = 12000;
 const kcSlow = {};   /* model -> do not start with it until then */
-async function runKC(env, msgs, max_tokens, code, top, think) {
+async function runKC(env, msgs, max_tokens, code, top, think, build) {
   const M = await kcTeam(env), forCode = code && !kcHasImages(msgs), forMax = top && !kcHasImages(msgs), pair = forMax ? [M.max, forCode ? M.code : M.main] : forCode ? [M.code, M.codeSpare] : [M.main, M.backup];
   const good = r => r.out && !r.out.slow, [one, two] = Date.now() < (kcSlow[pair[0]] || 0) ? pair.reverse() : pair;
-  const runs = [launch(env, one, msgs, max_tokens, think)];
+  const runs = [launch(env, one, msgs, max_tokens, think, false, build)];
   await Promise.race([runs[0].settled, wait(forCode || forMax ? KC_CODE_HEDGE_MS : KC_HEDGE_MS)]);
   if (runs[0].err && spentToday(runs[0].err)) throw runs[0].err;
   if (runs[0].text) await runs[0].settled;
@@ -3093,7 +3099,7 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   const n = await kcCount(env, ipKey, day);
   if (n.used > n.share || n.heavy) { await kcUncount(env, ipKey, day, ctx); return n.used <= n.share ? limitOut(corsHeaders, KC_HEAVY) : n.tight ? limitOut(corsHeaders, KC_SHARED, { shared: true }) : limitOut(corsHeaders, "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds."); }
   const deep = await deepFor(q, env, ipKey, day, n); let res;
-  try { res = await runKC(asWho(env, ipKey), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 800, code ? 8000 : 3000), code, false, deep.on); }
+  try { res = await runKC(asWho(env, ipKey), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 800, kcBuild(q) ? 10000 : code ? 8000 : 3000), code, kcBig(q, env, n), deep.on, kcBuild(q)); }
   catch (e) { await deep.back(); await kcUncount(env, ipKey, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache", ...deep.head } });
 }
@@ -3105,7 +3111,7 @@ async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
   const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_USER);
   if (!msgs.length) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "Nothing to answer." }, 400); }
   const deep = await deepFor(q, env, email, day, used); let res;
-  try { res = await runKC(asWho(env, email), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 1200, code ? 8000 : 4000), code, false, deep.on); }
+  try { res = await runKC(asWho(env, email), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 1200, kcBuild(q) ? 10000 : code ? 8000 : 4000), code, kcBig(q, env, used), deep.on, kcBuild(q)); }
   catch (e) { await deep.back(); await kcUncount(env, email, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
   return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache", ...deep.head } });
 }

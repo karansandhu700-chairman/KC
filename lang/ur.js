@@ -2686,6 +2686,20 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "What do you have?":"آپ کے پاس کیا ہے؟",
 "Eggs, rice, two tomatoes":"انڈے، چاول، دو ٹماٹر",
 "The kitchen tap drips":"کچن کا نل ٹپکتا ہے",
-"Your photo":"آپ کی تصویر"
+"Your photo":"آپ کی تصویر",
+"This program needs {1}, and KC does not have it.":"اس پروگرام کو {1} چاہیے، اور وہ KC کے پاس نہیں ہے۔",
+"The program did not finish, so KC stopped it.":"پروگرام ختم نہیں ہوا، اس لیے KC نے اسے روک دیا۔",
+"The program printed without end, so KC stopped it.":"پروگرام بغیر رکے لکھتا رہا، اس لیے KC نے اسے روک دیا۔",
+"Python could not start. Check the internet and try again.":"Python شروع نہیں ہو سکا۔ انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔",
+"The program stopped because of a mistake in it.":"پروگرام اپنی ایک غلطی کی وجہ سے رک گیا۔",
+"Starting Python…":"Python شروع ہو رہا ہے…",
+"Your answer":"آپ کا جواب",
+"Let KC repair it":"KC سے ٹھیک کروائیں",
+"Run again":"دوبارہ چلائیں",
+"The program stopped: {1}":"پروگرام رک گیا: {1}",
+"It asks you something. Run it and answer.":"یہ آپ سے کچھ پوچھتا ہے۔ اسے چلائیں اور جواب دیں۔",
+"KC ran it, no mistakes found.":"KC نے اسے چلایا، کوئی غلطی نہیں ملی۔",
+"It does not run without a mistake yet.":"یہ ابھی غلطی کے بغیر نہیں چلتا۔",
+"Runs on this device.":"اسی ڈیوائس پر چلتا ہے۔"
 };
 if(window.kcI18n)kcI18n.ready("ur");

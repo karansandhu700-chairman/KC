@@ -2686,6 +2686,20 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "What do you have?":"Evde ne var?",
 "Eggs, rice, two tomatoes":"Yumurta, pirinç, iki domates",
 "The kitchen tap drips":"Mutfak musluğu damlatıyor",
-"Your photo":"Fotoğrafın"
+"Your photo":"Fotoğrafın",
+"This program needs {1}, and KC does not have it.":"Bu programın {1} paketine ihtiyacı var ve KC'de yok.",
+"The program did not finish, so KC stopped it.":"Program bitmedi, bu yüzden KC onu durdurdu.",
+"The program printed without end, so KC stopped it.":"Program durmadan yazdı, bu yüzden KC onu durdurdu.",
+"Python could not start. Check the internet and try again.":"Python başlatılamadı. İnterneti kontrol edip tekrar deneyin.",
+"The program stopped because of a mistake in it.":"Program içindeki bir hata yüzünden durdu.",
+"Starting Python…":"Python başlatılıyor…",
+"Your answer":"Yanıtınız",
+"Let KC repair it":"KC onarsın",
+"Run again":"Tekrar çalıştır",
+"The program stopped: {1}":"Program durdu: {1}",
+"It asks you something. Run it and answer.":"Size bir şey soruyor. Çalıştırın ve yanıtlayın.",
+"KC ran it, no mistakes found.":"KC çalıştırdı, hata bulunmadı.",
+"It does not run without a mistake yet.":"Henüz hatasız çalışmıyor.",
+"Runs on this device.":"Bu cihazda çalışır."
 };
 if(window.kcI18n)kcI18n.ready("tr");
