@@ -27,8 +27,8 @@ function tokens(hue,mode){
   if(mode==="dark"){ t.bg=hsl(d,s*.72,9.5); t.bg2=hsl(d,s*.62,14.5); t.ink=hsl(warm?40:h,grey?8:30,95); t.mute=mix(t.ink,t.bg,.3); t.line=mix(t.bg,t.ink,.2); t.accent=readable(h,Math.min(s+10,80),64,2,t.bg2,5.2); }
   else { t.bg=hsl(h,grey?6:32,98); t.bg2=hsl(h,grey?6:38,93.5); t.ink=hsl(h,grey?6:34,10); t.mute=mix(t.ink,t.bg,.3); t.line=mix(t.bg,t.ink,.16); t.accent=grey?hsl(h,s,16):readable(h,s,46,-1.5,t.bg2,4.7); }
   t.solid=grey?hsl(h,s,mode==="dark"?19:11):readable(h,s,40,-1.5,"#ffffff",5.2);   /* black is black, not a washed-out grey */ t.on="#ffffff";
-  /* the second colour: marigold sits well beside most hues; next to yellow and orange it turns to a deep red */
-  t.pop=h>=12&&h<=62&&!grey?hsl(352,70,42):h>=195&&h<=250?hsl(14,88,66):hsl(43,94,62); t.popink=inkOn(t.pop);
+  /* the second colour: marigold sits well beside most hues; next to yellow and orange it turns to butter, because red on orange hurts the eyes */
+  t.pop=h>=12&&h<=62&&!grey?hsl(42,96,79):h>=195&&h<=250?hsl(14,88,66):hsl(43,94,62); t.popink=inkOn(t.pop);
   t.gold=h>=30&&h<=62&&!grey?hsl(40,40,90):hsl(41,58,64);
   t.btn=t.accent; t.btnink=inkOn(t.accent); return t;
 }

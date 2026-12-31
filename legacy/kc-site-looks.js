@@ -64,7 +64,7 @@
     }
     t.solid = grey ? hsl(h, s, mode === "dark" ? 19 : 11) : readable(h, s, 40, -1.5, "#ffffff", 5.2);
     t.on = "#ffffff";
-    t.pop = h >= 12 && h <= 62 && !grey ? hsl(352, 70, 42) : h >= 195 && h <= 250 ? hsl(14, 88, 66) : hsl(43, 94, 62);
+    t.pop = h >= 12 && h <= 62 && !grey ? hsl(42, 96, 79) : h >= 195 && h <= 250 ? hsl(14, 88, 66) : hsl(43, 94, 62);
     t.popink = inkOn(t.pop);
     t.gold = h >= 30 && h <= 62 && !grey ? hsl(40, 40, 90) : hsl(41, 58, 64);
     t.btn = t.accent;
