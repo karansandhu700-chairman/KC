@@ -1,5 +1,4 @@
 /* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
-(function helper(c){var D=Date.prototype,old=D.toLocaleDateString,all=D.toLocaleString,I=window.Intl||{},R=I["RelativeTimeFormat"],mine=function(l){l=Array.isArray(l)?l[0]:l;return typeof l==="string"&&l.slice(0,2).toLowerCase()===c.l&&!/^[a-z]{3}/i.test(l);};try{if(old.call(new Date(2026,11,28),c.l,{weekday:"long"}).toLowerCase()===c.w[0][1].toLowerCase())return;}catch(e){}D.toLocaleDateString=function(l,o){var t=this,m=o&&o.month,w=o&&o.weekday,W=w==="long"?0:w==="short"?1:2,p;if(!mine(l)||!o||isNaN(t)||(m?m==="numeric"||m==="2-digit":!w||o.day))return old.apply(t,arguments);if(!m)return c.w[W][t.getDay()];p=c.p[(w?(W?"s":"l"):"")+(o.day?"d":"")+(m==="long"?"L":"S")+(o.year?"y":"")];if(!p)return old.apply(t,arguments);return p.replace(/[{](\w+)[}]/g,function(x,k){return k==="d"?t.getDate():k==="y"?t.getFullYear():k==="l"?c.w[0][t.getDay()]:k==="s"?c.w[1][t.getDay()]:c.m[k][t.getMonth()];});};D.toLocaleString=function(l,o){return o&&o.dateStyle&&mine(l)&&!isNaN(this)?this.toLocaleDateString(l,{day:"numeric",month:o.dateStyle==="long"||o.dateStyle==="full"?"long":"short",year:"numeric"})+(o.timeStyle?",\u0020"+this.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""):all.apply(this,arguments);};if(R){var N=function(l,o){var r=new R(l,o);if(!mine(l))return r;return{format:function(n,u){return /^days?$/.test(u)&&n<=0&&n>-8?c.r[-n]||"":r.format(n,u);}};};N.supportedLocalesOf=R.supportedLocalesOf;I["RelativeTimeFormat"]=N;}})({"l":"uz","m":[["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"],["yan","fev","mar","apr","may","iyn","iyl","avg","sen","okt","noy","dek"],["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],["Yan","Fev","Mar","Apr","May","Iyn","Iyl","Avg","Sen","Okt","Noy","Dek"]],"w":[["yakshanba","dushanba","seshanba","chorshanba","payshanba","juma","shanba"],["Yak","Dush","Sesh","Chor","Pay","Jum","Shan"],["Y","D","S","C","P","J","S"]],"p":{"dL":"{d}-{0}","dLy":"{d}-{0}, {y}","dS":"{d}-{1}","dSy":"{d}-{1}, {y}","L":"{2}","Ly":"{0}, {y}","S":"{3}","Sy":"{1}, {y}","ldL":"{l}, {d}-{0}","ldLy":"{l}, {d}-{0}, {y}","ldS":"{l}, {d}-{1}","ldSy":"{l}, {d}-{1}, {y}","sdL":"{s}, {d}-{0}","sdLy":"{s}, {d}-{0}, {y}","sdS":"{s}, {d}-{1}","sdSy":"{s}, {d}-{1}, {y}"},"r":["bugun","kecha","2 kun oldin","3 kun oldin","4 kun oldin","5 kun oldin","6 kun oldin","7 kun oldin"]});
 window.kcLang=window.kcLang||{};kcLang.uz={
 "New chat":"Yangi suhbat",
 "Search chats":"Suhbatlarni qidirish",
@@ -135,6 +134,7 @@ window.kcLang=window.kcLang||{};kcLang.uz={
 "Your own API keys, no markup":"O‘z API kalitlaringiz, ustamasiz",
 "1 design":"1 dizayn",
 "All designs":"Barcha dizaynlar",
+"Match your CV to a job":"CV ni ishga moslash",
 "Studio: plan, build and spec":"Studiya: reja, yaratish va tavsif",
 "Who pays for the AI?":"AI uchun kim to‘laydi?",
 "Free models":"Bepul modellar",
@@ -231,7 +231,6 @@ window.kcLang=window.kcLang||{};kcLang.uz={
 "Your current password is wrong.":"Joriy parolingiz noto'g'ri.",
 " at ":", ",
 "Confirm withdrawal":"Xariddan voz kechishni tasdiqlash",
-"Withdrawal from":"Voz kechilayotgan xarid",
-"Match your CV to a job":"CV ni ishga moslash"
+"Withdrawal from":"Voz kechilayotgan xarid"
 };
 if(window.kcI18n)kcI18n.ready("uz");

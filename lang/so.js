@@ -1,5 +1,4 @@
 /* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
-(function helper(c){var D=Date.prototype,old=D.toLocaleDateString,all=D.toLocaleString,I=window.Intl||{},R=I["RelativeTimeFormat"],mine=function(l){l=Array.isArray(l)?l[0]:l;return typeof l==="string"&&l.slice(0,2).toLowerCase()===c.l&&!/^[a-z]{3}/i.test(l);};try{if(old.call(new Date(2026,11,28),c.l,{weekday:"long"}).toLowerCase()===c.w[0][1].toLowerCase())return;}catch(e){}D.toLocaleDateString=function(l,o){var t=this,m=o&&o.month,w=o&&o.weekday,W=w==="long"?0:w==="short"?1:2,p;if(!mine(l)||!o||isNaN(t)||(m?m==="numeric"||m==="2-digit":!w||o.day))return old.apply(t,arguments);if(!m)return c.w[W][t.getDay()];p=c.p[(w?(W?"s":"l"):"")+(o.day?"d":"")+(m==="long"?"L":"S")+(o.year?"y":"")];if(!p)return old.apply(t,arguments);return p.replace(/[{](\w+)[}]/g,function(x,k){return k==="d"?t.getDate():k==="y"?t.getFullYear():k==="l"?c.w[0][t.getDay()]:k==="s"?c.w[1][t.getDay()]:c.m[k][t.getMonth()];});};D.toLocaleString=function(l,o){return o&&o.dateStyle&&mine(l)&&!isNaN(this)?this.toLocaleDateString(l,{day:"numeric",month:o.dateStyle==="long"||o.dateStyle==="full"?"long":"short",year:"numeric"})+(o.timeStyle?",\u0020"+this.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""):all.apply(this,arguments);};if(R){var N=function(l,o){var r=new R(l,o);if(!mine(l))return r;return{format:function(n,u){return /^days?$/.test(u)&&n<=0&&n>-8?c.r[-n]||"":r.format(n,u);}};};N.supportedLocalesOf=R.supportedLocalesOf;I["RelativeTimeFormat"]=N;}})({"l":"so","m":[["Janaayo","Febraayo","Maarso","Abriil","Maayo","Juun","Luulyo","Agosto","Sebtembar","Oktoobar","Noofeembar","Diseembar"],["Jan","Feb","Mar","Abr","May","Jun","Lul","Ogs","Seb","Okt","Nof","Dis"],["Jannaayo","Febraayo","Maarso","Abriil","Maayo","Juun","Luulyo","Ogosto","Sebteembar","Oktoobar","Noofeembar","Diseembar"]],"w":[["Axad","Isniin","Talaado","Arbaco","Khamiis","Jimco","Sabti"],["Axd","Isn","Tldo","Arbc","Khms","Jmc","Sbti"],["A","I","T","A","Kh","J","S"]],"p":{"dL":"{0} {d}","dLy":"{0} {d}, {y}","dS":"{1} {d}","dSy":"{1} {d}, {y}","L":"{2}","Ly":"{0} {y}","S":"{1}","Sy":"{1} {y}","ldL":"{l}, {0} {d}","ldLy":"{l}, {0} {d}, {y}","ldS":"{l}, {1} {d}","ldSy":"{l}, {1} {d}, {y}","sdL":"{s}, {0} {d}","sdLy":"{s}, {0} {d}, {y}","sdS":"{s}, {1} {d}","sdSy":"{s}, {1} {d}, {y}"},"r":["Maanta","Shalay","2 maalmood kahor","3 maalmood kahor","4 maalmood kahor","5 maalmood kahor","6 maalmood kahor","7 maalmood kahor"]});
 window.kcLang=window.kcLang||{};kcLang.so={
 "New chat":"Sheeko cusub",
 "Search chats":"Raadi sheekooyinka",
@@ -135,6 +134,7 @@ window.kcLang=window.kcLang||{};kcLang.so={
 "Your own API keys, no markup":"Furayaashaada API, wax dheeraad ah la'aan",
 "1 design":"1 naqshad",
 "All designs":"Dhammaan naqshadaha",
+"Match your CV to a job":"CV-gaaga ku habee shaqo",
 "Studio: plan, build and spec":"Istuudiyo: qorshee, dhis oo sharax",
 "Who pays for the AI?":"Yaa bixiya lacagta AI?",
 "Free models":"Moodello bilaash ah",
@@ -212,6 +212,7 @@ window.kcLang=window.kcLang||{};kcLang.so={
 "Already have an account? Sign in":"Hore ma u lahayd akoon? Gal",
 "Your messages go to an AI company so it can write the answer.":"Fariimahaagu waxay tagaan shirkad AI ah si ay jawaabta u qorto.",
 "Using KC without an account. Sign in any time in the menu.":"Waxaad KC u isticmaalaysaa akoon la'aan. Mar kasta waxaad ka geli kartaa menu-ga.",
+"Build, code and run AI agents on your phone":"Dhis, koodh qor oo ku shaqee wakiillada AI taleefankaaga",
 "Free Pro trial, days left: {1}":"Tijaabada Pro ee bilaashka ah, maalmaha haray: {1}",
 "Everything in Pro is on. After the trial KC stays free, with daily limits.":"Wax kasta oo Pro ku jira waa furan yihiin. Tijaabada ka dib KC waa bilaash, xad maalinle ah ayaase jira.",
 "Save {1}":"Badbaadi {1}",
@@ -273,7 +274,6 @@ window.kcLang=window.kcLang||{};kcLang.so={
 "We sent a code to {1}.":"Koodh waxaan u dirnay {1}.",
 "Checking…":"Waa la hubinayaa…",
 "Send it as a text message instead":"Taas beddelkeeda ku soo dir fariin qoraal ah",
-"Fingerprint or face":"Faraha ama wejiga",
-"Match your CV to a job":"CV-gaaga ku habee shaqo"
+"Fingerprint or face":"Faraha ama wejiga"
 };
 if(window.kcI18n)kcI18n.ready("so");

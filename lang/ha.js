@@ -1,5 +1,4 @@
 /* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
-(function helper(c){var D=Date.prototype,old=D.toLocaleDateString,all=D.toLocaleString,I=window.Intl||{},R=I["RelativeTimeFormat"],mine=function(l){l=Array.isArray(l)?l[0]:l;return typeof l==="string"&&l.slice(0,2).toLowerCase()===c.l&&!/^[a-z]{3}/i.test(l);};try{if(old.call(new Date(2026,11,28),c.l,{weekday:"long"}).toLowerCase()===c.w[0][1].toLowerCase())return;}catch(e){}D.toLocaleDateString=function(l,o){var t=this,m=o&&o.month,w=o&&o.weekday,W=w==="long"?0:w==="short"?1:2,p;if(!mine(l)||!o||isNaN(t)||(m?m==="numeric"||m==="2-digit":!w||o.day))return old.apply(t,arguments);if(!m)return c.w[W][t.getDay()];p=c.p[(w?(W?"s":"l"):"")+(o.day?"d":"")+(m==="long"?"L":"S")+(o.year?"y":"")];if(!p)return old.apply(t,arguments);return p.replace(/[{](\w+)[}]/g,function(x,k){return k==="d"?t.getDate():k==="y"?t.getFullYear():k==="l"?c.w[0][t.getDay()]:k==="s"?c.w[1][t.getDay()]:c.m[k][t.getMonth()];});};D.toLocaleString=function(l,o){return o&&o.dateStyle&&mine(l)&&!isNaN(this)?this.toLocaleDateString(l,{day:"numeric",month:o.dateStyle==="long"||o.dateStyle==="full"?"long":"short",year:"numeric"})+(o.timeStyle?",\u0020"+this.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""):all.apply(this,arguments);};if(R){var N=function(l,o){var r=new R(l,o);if(!mine(l))return r;return{format:function(n,u){return /^days?$/.test(u)&&n<=0&&n>-8?c.r[-n]||"":r.format(n,u);}};};N.supportedLocalesOf=R.supportedLocalesOf;I["RelativeTimeFormat"]=N;}})({"l":"ha","m":[["Janairu","Faburairu","Maris","Afirilu","Mayu","Yuni","Yuli","Agusta","Satumba","Oktoba","Nuwamba","Disamba"],["Jan","Fab","Mar","Afi","May","Yun","Yul","Agu","Sat","Okt","Nuw","Dis"]],"w":[["Lahadi","Litinin","Talata","Laraba","Alhamis","Jummaʼa","Asabar"],["Lah","Lit","Tal","Lar","Alh","Jum","Asa"],["L","L","T","L","A","J","A"]],"p":{"dL":"{0} {d}","dLy":"{d} {0}, {y}","dS":"{1} {d}","dSy":"{d} {1}, {y}","L":"{0}","Ly":"{0} {y}","S":"{1}","Sy":"{1} {y}","ldL":"{l}, {0} {d}","ldLy":"{l} {d} {0}, {y}","ldS":"{l}, {1} {d}","ldSy":"{l} {d} {1}, {y}","sdL":"{s}, {0} {d}","sdLy":"{s} {d} {0}, {y}","sdS":"{s}, {1} {d}","sdSy":"{y} {1} {d}, {s}"},"r":["yau","jiya","kwanaki 2 da suka gabata","kwanaki 3 da suka gabata","kwanaki 4 da suka gabata","kwanaki 5 da suka gabata","kwanaki 6 da suka gabata","kwanaki 7 da suka gabata"]});
 window.kcLang=window.kcLang||{};kcLang.ha={
 "New chat":"Sabuwar hira",
 "Search chats":"Nemo hirarraki",
@@ -135,6 +134,7 @@ window.kcLang=window.kcLang||{};kcLang.ha={
 "Your own API keys, no markup":"Maɓallan API naka, babu ƙarin kuɗi",
 "1 design":"Zane 1",
 "All designs":"Duk zane-zane",
+"Match your CV to a job":"Daidaita CV ɗinka da aiki",
 "Studio: plan, build and spec":"Studio: tsara, gina ka bayyana",
 "Who pays for the AI?":"Wa ke biyan AI?",
 "Free models":"Samfura kyauta",
@@ -268,7 +268,6 @@ window.kcLang=window.kcLang||{};kcLang.ha={
 "We sent a code to {1}.":"Mun tura lamba zuwa {1}.",
 "Checking…":"Ana dubawa…",
 "Send it as a text message instead":"Tura ta saƙon waya a maimakon haka",
-"Fingerprint or face":"Yatsa ko fuska",
-"Match your CV to a job":"Daidaita CV ɗinka da aiki"
+"Fingerprint or face":"Yatsa ko fuska"
 };
 if(window.kcI18n)kcI18n.ready("ha");

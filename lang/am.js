@@ -134,6 +134,7 @@ window.kcLang=window.kcLang||{};kcLang.am={
 "Your own API keys, no markup":"የራስዎ API ቁልፎች፣ ያለ ተጨማሪ ክፍያ",
 "1 design":"1 ንድፍ",
 "All designs":"ሁሉም ንድፎች",
+"Match your CV to a job":"CVዎን ከሥራ ጋር ያዛምዱ",
 "Studio: plan, build and spec":"ስቱዲዮ፦ አቅድ፣ ሥራ እና ግለጽ",
 "Who pays for the AI?":"ለAI ማን ይከፍላል?",
 "Free models":"ነጻ ሞዴሎች",
@@ -213,6 +214,7 @@ window.kcLang=window.kcLang||{};kcLang.am={
 "Already have an account? Sign in":"መለያ አለዎት? ይግቡ",
 "Your messages go to an AI company so it can write the answer.":"መልሱን እንዲጽፍ መልእክቶችዎ ወደ AI ኩባንያ ይላካሉ።",
 "Using KC without an account. Sign in any time in the menu.":"KCን ያለ መለያ እየተጠቀሙ ነው። በማንኛውም ጊዜ ከምናሌው መግባት ይችላሉ።",
+"Build, code and run AI agents on your phone":"በስልክዎ ላይ የAI ረዳቶችን ይገንቡ እና ያስኪዱ",
 "Free Pro trial, days left: {1}":"ነጻ የPro ሙከራ፣ የቀሩ ቀናት፦ {1}",
 "Everything in Pro is on. After the trial KC stays free, with daily limits.":"የPro ሁሉም ነገር ክፍት ነው። ከሙከራው በኋላ KC በዕለታዊ ገደብ ነጻ ሆኖ ይቀጥላል።",
 "year":"ዓመት",
@@ -273,7 +275,6 @@ window.kcLang=window.kcLang||{};kcLang.am={
 "We sent a code to {1}.":"ኮድ ወደ {1} ልከናል።",
 "Checking…":"በማጣራት ላይ…",
 "Send it as a text message instead":"በምትኩ በጽሑፍ መልእክት ላክ",
-"Fingerprint or face":"የጣት አሻራ ወይም ፊት",
-"Match your CV to a job":"CVዎን ከሥራ ጋር ያዛምዱ"
+"Fingerprint or face":"የጣት አሻራ ወይም ፊት"
 };
 if(window.kcI18n)kcI18n.ready("am");

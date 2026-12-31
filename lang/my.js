@@ -1,5 +1,4 @@
 /* KC in one more language. The 204 words people see most were written one by one by an AI; the others come from scripts/translate and passed its checks. */
-(function helper(c){var D=Date.prototype,old=D.toLocaleDateString,all=D.toLocaleString,I=window.Intl||{},R=I["RelativeTimeFormat"],mine=function(l){l=Array.isArray(l)?l[0]:l;return typeof l==="string"&&l.slice(0,2).toLowerCase()===c.l&&!/^[a-z]{3}/i.test(l);};try{if(old.call(new Date(2026,11,28),c.l,{weekday:"long"}).toLowerCase()===c.w[0][1].toLowerCase())return;}catch(e){}D.toLocaleDateString=function(l,o){var t=this,m=o&&o.month,w=o&&o.weekday,W=w==="long"?0:w==="short"?1:2,p;if(!mine(l)||!o||isNaN(t)||(m?m==="numeric"||m==="2-digit":!w||o.day))return old.apply(t,arguments);if(!m)return c.w[W][t.getDay()];p=c.p[(w?(W?"s":"l"):"")+(o.day?"d":"")+(m==="long"?"L":"S")+(o.year?"y":"")];if(!p)return old.apply(t,arguments);return p.replace(/[{](\w+)[}]/g,function(x,k){return k==="d"?t.getDate():k==="y"?t.getFullYear():k==="l"?c.w[0][t.getDay()]:k==="s"?c.w[1][t.getDay()]:c.m[k][t.getMonth()];});};D.toLocaleString=function(l,o){return o&&o.dateStyle&&mine(l)&&!isNaN(this)?this.toLocaleDateString(l,{day:"numeric",month:o.dateStyle==="long"||o.dateStyle==="full"?"long":"short",year:"numeric"})+(o.timeStyle?",\u0020"+this.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""):all.apply(this,arguments);};if(R){var N=function(l,o){var r=new R(l,o);if(!mine(l))return r;return{format:function(n,u){return /^days?$/.test(u)&&n<=0&&n>-8?c.r[-n]||"":r.format(n,u);}};};N.supportedLocalesOf=R.supportedLocalesOf;I["RelativeTimeFormat"]=N;}})({"l":"my","m":[["ဇန်နဝါရီ","ဖေဖော်ဝါရီ","မတ်","ဧပြီ","မေ","ဇွန်","ဇူလိုင်","ဩဂုတ်","စက်တင်ဘာ","အောက်တိုဘာ","နိုဝင်ဘာ","ဒီဇင်ဘာ"],["ဇန်","ဖေ","မတ်","ဧ","မေ","ဇွန်","ဇူ","ဩ","စက်","အောက်","နို","ဒီ"]],"w":[["တနင်္ဂနွေ","တနင်္လာ","အင်္ဂါ","ဗုဒ္ဓဟူး","ကြာသပတေး","သောကြာ","စနေ"],["တနင်္ဂနွေ","တနင်္လာ","အင်္ဂါ","ဗုဒ္ဓဟူး","ကြာသပတေး","သောကြာ","စနေ"],["တ","တ","အ","ဗ","က","သ","စ"]],"p":{"dL":"{0} {d}","dLy":"{y} {0} {d}","dS":"{1} {d}","dSy":"{y} {1} {d}","L":"{0}","Ly":"{y} {0}","S":"{1}","Sy":"{y} {1}","ldL":"{0} {d} {l}","ldLy":"{y} {0} {d} {l}","ldS":"{1} {d} {l}","ldSy":"{y} {1} {d} {l}","sdL":"{0} {d} {s}","sdLy":"{y} {0} {d} {s}","sdS":"{1} {d} {s}","sdSy":"{y} {1} {d} {s}"},"r":["ယနေ့","မနေ့က","တစ်နေ့က","ပြီးခဲ့သည့် ၃ ရက်","ပြီးခဲ့သည့် ၄ ရက်","ပြီးခဲ့သည့် ၅ ရက်","ပြီးခဲ့သည့် ၆ ရက်","ပြီးခဲ့သည့် ၇ ရက်"]});
 window.kcLang=window.kcLang||{};kcLang.my={
 "New chat":"စကားဝိုင်းအသစ်",
 "Search chats":"စကားဝိုင်းများ ရှာရန်",
@@ -135,6 +134,7 @@ window.kcLang=window.kcLang||{};kcLang.my={
 "Your own API keys, no markup":"သင့်ကိုယ်ပိုင် API ကီးများ၊ အပိုကြေးမရှိ",
 "1 design":"ဒီဇိုင်း 1 ခု",
 "All designs":"ဒီဇိုင်းအားလုံး",
+"Match your CV to a job":"CV ကို အလုပ်နှင့် ကိုက်ညီစေရန်",
 "Studio: plan, build and spec":"စတူဒီယို- စီစဉ်၊ တည်ဆောက်၊ ဖော်ပြ",
 "Who pays for the AI?":"AI အတွက် ဘယ်သူ ပေးချေသလဲ?",
 "Free models":"အခမဲ့ မော်ဒယ်များ",
@@ -268,7 +268,6 @@ window.kcLang=window.kcLang||{};kcLang.my={
 "We sent a code to {1}.":"{1} သို့ ကုဒ် ပို့ပြီးပါပြီ။",
 "Checking…":"စစ်ဆေးနေသည်…",
 "Send it as a text message instead":"မက်ဆေ့ချ်ဖြင့် ပို့ရန်",
-"Fingerprint or face":"လက်ဗွေ သို့မဟုတ် မျက်နှာ",
-"Match your CV to a job":"CV ကို အလုပ်နှင့် ကိုက်ညီစေရန်"
+"Fingerprint or face":"လက်ဗွေ သို့မဟုတ် မျက်နှာ"
 };
 if(window.kcI18n)kcI18n.ready("my");
