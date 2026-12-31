@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "0b156052175e";
+const KC_VERSION = "0c3e76e8e3b6";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -2395,11 +2395,13 @@ function kcCallText(name, args) {
   if (path && /^append/.test(n) && body) return `<append path="${path}">${body}</append>`;
   if (path && find) return `<edit path="${path}"><find>${find}</find><replace>${s("replace", "new_str", "new_string", "new")}</replace></edit>`;
   if (path && body && /^(?:|write|write-file|create|create-file|save-file|assistant)$/.test(n)) return `<write path="${path}">${body}</write>`;
+  if (/^(?:run|run-file|run-code|execute|exec|python|test)$/.test(n) && (path || body)) { const data = path ? s("input", "stdin", "data", "lines") || body : body; return `<run${path ? ` path="${path}"` : ""}>${data}</run>`; }
+  if (path && /^(?:read|read-file|open|open-file|view|cat)$/.test(n)) return `<read path="${path}"/>`;
   return n && Object.keys(a).length ? "<tool_call>" + JSON.stringify({ name: n, arguments: a }) + "</tool_call>" : "";
 }
 function kcCalls(calls, thought) {
   const out = calls.filter(Boolean).map(c => kcCallText(c.name, c.args)).filter(Boolean); if (out.length) return out.join("\n");
-  const m = /(?:to=([\w.-]+)[^{]{0,60})?(\{\s*"(?:path|file|filename)"\s*:[\s\S]*\})\s*$/.exec(thought); if (!m) return "";
+  const m = /(?:to=([\w.-]+)[^{]{0,60})?(\{\s*"(?:path|file|filename|code|input)"\s*:[\s\S]*\})\s*$/.exec(thought); if (!m) return "";
   const t = kcCallText(m[1] || "", m[2]); return t.startsWith("<tool_call>") ? "" : t;
 }
 function steady(env, msgs, max_tokens, run, M, asked) {
@@ -2426,6 +2428,7 @@ function steady(env, msgs, max_tokens, run, M, asked) {
         const made = whole && (calls.length || !text.slice(from).trim()) ? kcCalls(calls, thought) : "";
         if (made && went < 4) {   /* the work came as a function call: keep it, and ask only for the rest */
           went++; calls.length = 0; text += made + "\n"; from = text.length; whole = false; c.enqueue(enc.encode("\ndata: " + JSON.stringify({ choices: [{ index: 0, delta: { content: made + "\n" } }] }) + "\n\n"));
+          if (/<(?:run|read)\b[^>]*>(?![\s\S]*<(?:write|edit|append)\b)/.test(made)) { await paid(); return c.close(); }   /* now it is KC's turn: the AI needs the result before it can go on */
           const go = launch(env, run.model, [...msgs, { role: "assistant", content: text }, { role: "user", content: KC_GO_ON }], max_tokens); await go.settled;
           if (go.out) { thought = ""; rescued = false; rd = go.out.res.getReader(); dec = new TextDecoder(); buf = ""; return; }
           whole = true;
