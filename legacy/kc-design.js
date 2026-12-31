@@ -74,7 +74,6 @@
     p.classList.add("none");
     p.innerHTML = ART[p.dataset.art] || "";
   }, true);
-  const HELP = [["sun", "clipboard"], ["coral", "image"], ["green", "site"], ["blue", "research"], ["pink", "file"], ["sun", "study"], ["coral", "boombox"], ["blue", "postcards"], ["pink", "payphone"], ["green", "chest"]];
   const TOPS = { "#kcResourceCentre .bd": ["sun", "chess"] };
   function dress() {
     for (const s in TOPS) {
@@ -86,13 +85,6 @@
         p.firstElementChild.prepend(f);
       }
     }
-    document.querySelectorAll("#helpSheet .lx-tile").forEach((t, i) => {
-      const h = HELP[i], c = $("i", t);
-      if (!h || !c) return;
-      t.className = "kd-card kd-w-" + h[0];
-      c.remove();
-      t.insertAdjacentHTML("beforeend", pic(h[1]));
-    });
     titles(document);
   }
   document.addEventListener("DOMContentLoaded", dress);
@@ -150,6 +142,10 @@
       titles(sg);
     };
     sg.insertAdjacentHTML("beforebegin", `<div class="kd-tabs" role="group" aria-label="${E(tr("What can KC do for you?"))}">${SIDES.map(([k, t]) => `<button type="button" data-side="${k}" aria-pressed="${k === side}">${E(tr(t))}</button>`).join("")}</div>`);
+    const go = (ev) => {
+      const b = ev.target.closest("[data-go]");
+      if (b) goTo(b.dataset.go, b.dataset.at);
+    };
     const tabs = sg.previousElementSibling;
     tabs.onclick = (ev) => {
       const b = ev.target.closest("[data-side]");
@@ -165,21 +161,28 @@
     cards();
     sg.insertAdjacentHTML("afterend", '<div class="kd-next"></div>');
     const next = sg.nextElementSibling, c = last(), made = works();
-    let n = "";
+    let n = "", day = "";
     e.classList.toggle("kd-known", !!c);
-    if (window.kcTasks && kcTasks.card) n += kcTasks.card();
-    const up = window.kcNext ? kcNext.html() : "";
-    n += up;
+    {
+      const am = window.kcTasks && kcTasks.card ? kcTasks.card() : "";
+      if (/kd-am/.test(am)) day += am;
+      else n += am;
+    }
     {
       const d = todo();
-      if (d && !n.includes(`data-go="${E(d.c.id)}"`)) n += `<button type="button" class="kd-back kd-day" data-go="${E(d.c.id)}" data-at="${d.i}">${ring(d.done, d.all)}<span><small>${E(tr("Your list for today"))}</small><b dir="auto" data-noi18n>${E(d.c.title)}</b><small>${E(tr("{1} of {2} done", num(d.done), num(d.all)))}</small></span>${ARROW}</button>`;
+      if (d && !day.includes(`data-go="${E(d.c.id)}"`)) day += `<button type="button" class="kd-back kd-day" data-go="${E(d.c.id)}" data-at="${d.i}">${ring(d.done, d.all)}<span><small>${E(tr("Your list for today"))}</small><b dir="auto" data-noi18n>${E(d.c.title)}</b><small>${E(tr("{1} of {2} done", num(d.done), num(d.all)))}</small></span>${ARROW}</button>`;
     }
-    if (c && !(made[0] && made[0].c === c.id) && !n.includes(`data-go="${E(c.id)}"`) && n.split("kd-back").length + n.split("kn-row").length < 4) n += `<button type="button" class="kd-back" data-go="${E(c.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4v4.500H8M12 7.500V12l3 2"/></svg><span><small>${E(tr("Pick up where you left off"))}</small><b dir="auto" data-noi18n>${E(c.title)}</b></span>${ARROW}</button>`;
+    day = window.kcNext ? kcNext.html(day) : day;
+    if (day) {
+      tabs.insertAdjacentHTML("beforebegin", `<div class="kd-next kd-today">${day}</div>`);
+      tabs.previousElementSibling.onclick = go;
+      if (window.kcToday) later(e, () => kcToday.refresh());
+    }
+    sg.insertAdjacentHTML("afterend", `<div class="kd-next kd-all"><button type="button" class="kd-back"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><circle cx="16.700" cy="16.700" r="3.300"/></svg><span><b>${E(tr("Everything KC can do"))}</b></span>${ARROW}</button></div>`);
+    sg.nextElementSibling.onclick = () => window.kcBox && kcBox.open();
+    if (c && !(made[0] && made[0].c === c.id) && !(n + day).includes(`data-go="${E(c.id)}"`) && n.split("kd-back").length + day.split("kn-row").length < 4) n += `<button type="button" class="kd-back" data-go="${E(c.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4v4.500H8M12 7.500V12l3 2"/></svg><span><small>${E(tr("Pick up where you left off"))}</small><b dir="auto" data-noi18n>${E(c.title)}</b></span>${ARROW}</button>`;
     next.innerHTML = n;
-    next.onclick = (ev) => {
-      const b = ev.target.closest("[data-go]");
-      if (b) goTo(b.dataset.go, b.dataset.at);
-    };
+    next.onclick = go;
     if (made.length) later(e, () => kcWorkLoad().then((W) => {
       if (e.isConnected) W.strip(e);
     }), window.kcWork && (() => kcWork.strip(e)));

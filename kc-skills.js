@@ -68,7 +68,9 @@
   ];
   const all = L.map(([id, name, test, how]) => ({ id, name, test, how }));
   /* the skill whose words the question names; for a long pasted text only its start and end are looked at */
-  function pick(q) { q = String(q || "").trim(); if (q.length < (/[\u3040-\u9fff\uac00-\ud7af]/.test(q) ? 4 : 8)) return null; if (q.length > 900) q = q.slice(0, 450) + "\n" + q.slice(-450); return all.find(s => s.test.test(q)) || null; }
+  /* a tap on "Everything KC can do" (kc-box.js) names the job itself, in every language: a question that begins with those words gets it */
+  let named = null; const name = (id, start) => { named = { id, start: String(start).trim() }; };
+  function pick(q) { q = String(q || "").trim(); if (named && q.length > named.start.length && q.startsWith(named.start)) return all.find(s => s.id === named.id) || null; if (q.length < (/[\u3040-\u9fff\uac00-\ud7af]/.test(q) ? 4 : 8)) return null; if (q.length > 900) q = q.slice(0, 450) + "\n" + q.slice(-450); return all.find(s => s.test.test(q)) || null; }
   const text = s => "HOW KC WORKS ON THIS (" + s.name + "). Follow it where it fits what the person asked; their own wishes come first:\n" + s.how;
-  const api = { all, pick, text }; if (typeof module !== "undefined" && module.exports) module.exports = api; else root.kcSkills = api;
+  const api = { all, pick, name, text }; if (typeof module !== "undefined" && module.exports) module.exports = api; else root.kcSkills = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -152,6 +152,8 @@ jobs:
         run: node .github/kc-ways-test.cjs && node .github/ways-check.cjs
       - name: Reminders and lists, said in the chat
         run: node .github/day-check.cjs
+      - name: Today on the start screen and the page with everything KC can do
+        run: node .github/today-check.cjs
       - name: One list on two phones
         run: node .github/lists-check.cjs
   buttons:

@@ -93,21 +93,27 @@ function placeIn(q){
   const rest=q.replace(new RegExp(SKY_CJK+"|天気","g")," ").replace(CJK_FILL," ").replace(W(SKY,"giu")," ").replace(/\d+/g," ").split(/[^\p{L}\p{M}'’-]+/u).map(w=>w.replace(/['’]\p{L}{1,4}$/u,"").replace(/^[ld]['’]/i,"")).filter(w=>w.length>1&&!STOP.has(w.toLowerCase())&&!FILL.has(w.toLowerCase())&&!PLACE_FILL.test(w));
   return rest.slice(0,4).join(" ");
 }
-async function where(place, l, signal){
+async function towns(place, l, signal){
   const ask=async l=>{ const j=await getJSON(api(l,"action=query&generator=search&gsrlimit=5&prop=coordinates|description&gsrsearch="+encodeURIComponent(place)),signal).catch(()=>null);
-    return Object.values((j&&j.query&&j.query.pages)||{}).sort((a,b)=>(a.index||0)-(b.index||0)).find(p=>p.coordinates&&p.coordinates[0]&&(p.coordinates[0].globe||"earth")==="earth"); };
-  const p=await ask(l)||(l==="en"?null:await ask("en")); return p?{name:p.title+(p.description?" ("+p.description+")":""),lat:+p.coordinates[0].lat.toFixed(2),lon:+p.coordinates[0].lon.toFixed(2)}:null;
+    return Object.values((j&&j.query&&j.query.pages)||{}).sort((a,b)=>(a.index||0)-(b.index||0)).filter(p=>p.coordinates&&p.coordinates[0]&&(p.coordinates[0].globe||"earth")==="earth"); };
+  let L=await ask(l); if(!L.length&&l!=="en") L=await ask("en"); return L.map(p=>({town:p.title,about:p.description||"",lat:+p.coordinates[0].lat.toFixed(2),lon:+p.coordinates[0].lon.toFixed(2)}));
+}
+const where=async(place,l,signal)=>{ const p=(await towns(place,l,signal))[0]; return p?{name:p.town+(p.about?" ("+p.about+")":""),lat:p.lat,lon:p.lon}:null; };
+/* the forecast of MET Norway as numbers: now, and day by day. kc-today.js shows it, a weather question puts it into words */
+async function forecast(at, signal){
+  const w=await getJSON("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat="+at.lat+"&lon="+at.lon,signal).catch(()=>null), list=w&&w.properties&&w.properties.timeseries||[]; if(!list.length) return null;
+  /* the service speaks UTC: the sun's own time is near enough to say which day an hour belongs to */
+  const shift=Math.round(at.lon/15)*36e5, days={}, now=list.filter(x=>Date.parse(x.time)<=Date.now()).pop()||list[0], d=now.data.instant.details, soon=now.data.next_1_hours||now.data.next_6_hours||{};
+  for(const x of list){ const t=new Date(Date.parse(x.time)+shift), key=t.toISOString().slice(0,10), day=days[key]=days[key]||{min:99,max:-99,rain:0,code:"",near:99}, c=x.data.instant.details.air_temperature, next=x.data.next_1_hours||x.data.next_6_hours, six=x.data.next_6_hours||x.data.next_12_hours; day.min=Math.min(day.min,c); day.max=Math.max(day.max,c); if(next) day.rain+=next.details&&next.details.precipitation_amount||0; if(six&&Math.abs(t.getUTCHours()-11)<day.near){ day.near=Math.abs(t.getUTCHours()-11); day.code=six.summary.symbol_code; } }
+  return {d,soon,days,updated:w.properties.meta.updated_at.slice(0,10)};
 }
 async function weather(q, signal){
   if(!isSky.test(q)&&!skyCJK.test(q)&&!/\b(temperature|rain(ing)?|snow(ing)?|hot|cold) (?:is it )?(in|at|today|tomorrow)\b/i.test(q)) return [];
   const place=placeIn(q); if(!place) return [];
   const at=await where(place,langOf(q),signal); if(!at) return [];
-  const w=await getJSON("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat="+at.lat+"&lon="+at.lon,signal).catch(()=>null), list=w&&w.properties&&w.properties.timeseries||[]; if(!list.length) return [];
-  /* the service speaks UTC: the sun's own time is near enough to say which day an hour belongs to */
-  const shift=Math.round(at.lon/15)*36e5, days={}, now=list.filter(x=>Date.parse(x.time)<=Date.now()).pop()||list[0], d=now.data.instant.details, soon=now.data.next_1_hours||now.data.next_6_hours||{};
-  for(const x of list){ const t=new Date(Date.parse(x.time)+shift), key=t.toISOString().slice(0,10), day=days[key]=days[key]||{min:99,max:-99,rain:0,code:"",near:99}, c=x.data.instant.details.air_temperature, next=x.data.next_1_hours||x.data.next_6_hours, six=x.data.next_6_hours||x.data.next_12_hours; day.min=Math.min(day.min,c); day.max=Math.max(day.max,c); if(next) day.rain+=next.details&&next.details.precipitation_amount||0; if(six&&Math.abs(t.getUTCHours()-11)<day.near){ day.near=Math.abs(t.getUTCHours()-11); day.code=six.summary.symbol_code; } }
+  const f=await forecast(at,signal); if(!f) return []; const {d,soon,days,updated}=f;
   const say=Object.entries(days).slice(0,6).map(([k,v])=>`${k}: ${sayCode(v.code)}, ${sayTemp(v.min)} to ${sayTemp(v.max)}, rain or snow ${v.rain.toFixed(1)} mm`).join("; ");
-  return [{title:"Weather for "+at.name+", data from MET Norway",url:"https://www.yr.no/en/forecast/daily-table/"+at.lat+","+at.lon,site:"yr.no",kind:"weather",date:w.properties.meta.updated_at.slice(0,10),
+  return [{title:"Weather for "+at.name+", data from MET Norway",url:"https://www.yr.no/en/forecast/daily-table/"+at.lat+","+at.lon,site:"yr.no",kind:"weather",date:updated,
     text:`Now: ${sayTemp(d.air_temperature)}, ${sayCode(soon.summary&&soon.summary.symbol_code)}, humidity ${Math.round(d.relative_humidity)}%, wind ${Math.round(d.wind_speed*3.6)} km/h. Forecast by day (the first day only counts the hours still to come): ${say}.`}];
 }
 /* Money: what one is worth in the other, from central banks. Names in many languages; three capital letters are always understood. */
@@ -204,5 +210,5 @@ window.routeChat=async function(messages, opts, onToken, signal){
   }
   return r;
 };
-window.kcFreeSearch={search,news,wiki,weather,rates,papers,world,keywords,monies,placeIn,langOf,needs,NEEDS};
+window.kcFreeSearch={search,towns,forecast,langOf,news,wiki,weather,rates,papers,world,keywords,monies,placeIn,needs,NEEDS};
 })();

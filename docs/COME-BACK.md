@@ -45,6 +45,8 @@ Before 192 nothing measured this, so there is no older number to compare with. G
 | Start screen, tabs, sky of the hour, today's list | `kc-design.js` (`home`, `sky`, `SIDES`, `todo`), `kc-design.css` |
 | Your work | `kc-work.js` |
 | Ticks, end of a job, next steps, day count | `index.html` (`tickable`, `finHtml`, `NEXT_RULE`, `kcDay`) |
+| Today: weather, what is due | `kc-today.js`, `kc-next.js` ([how it works](KC-ENGINE.md#today)) |
+| Everything KC can do, with search | `kc-box.js` ([how it works](KC-ENGINE.md#everything-kc-can-do)) |
 | Next up: dates, cards to review, job follow-ups | `kc-next.js` ([how it works](KC-ENGINE.md#next-up)) |
 | My money: spending, receipts, bills | `kc-money.js` ([how it works](KC-ENGINE.md#my-money)) |
 | Reminders, lists, what KC did in the chat | `kc-do.js`, `kc-day.js`, `kc-lists.js` ([how it works](KC-ENGINE.md#my-day)) |

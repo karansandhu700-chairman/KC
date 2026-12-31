@@ -39,27 +39,107 @@
   const go = (k, x) => Promise.resolve().then(() => TOOLS[k][4](x)).catch(() => {
     if (window.toast) toast(T("This tool needs the internet the first time."));
   });
-  let sheet = null;
-  function open() {
-    if (!sheet) {
-      sheet = document.createElement("div");
-      sheet.className = "sheet";
-      sheet.id = "kcBoxSheet";
-      sheet.innerHTML = '<div class="card"><div class="hd"><b></b><button class="iconbtn" data-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="bd"><div class="kbx"></div></div></div>';
-      document.body.appendChild(sheet);
-      sheet.addEventListener("click", (e) => {
-        if (e.target === sheet || e.target.closest("[data-close]")) return sheet.classList.remove("show");
-        const b = e.target.closest("[data-box]");
-        if (b) {
-          sheet.classList.remove("show");
-          go(b.dataset.box);
-        }
-      });
-    }
-    sheet.querySelector(".hd b").textContent = T("Everyday tools");
-    sheet.querySelector("[data-close]").setAttribute("aria-label", T("Close"));
-    sheet.querySelector(".kbx").innerHTML = Object.entries(TOOLS).map(([k, [n, s, w, art]]) => `<button type="button" class="kd-card kd-w-${w}" data-box="${k}"><b>${E(T(n))}</b><span>${E(T(s))}</span>${window.kcDesign ? kcDesign.pic(art) : ""}</button>`).join("");
-    sheet.classList.add("show");
+  const box = (k) => {
+    const [n, s, , art] = TOOLS[k];
+    return [art, n, s, "box", k];
+  };
+  const AREAS = [
+    ["My day", "sun", [box("day"), ["binder", "Calendar", "Take in or give out a calendar file", () => kcMyDay.open("rem")], ["morning", "Plan my day", "Say what is on. KC puts it in order.", "q", "plan"], ["clock", "Plan tomorrow", "Write it down now, sleep better", "q", "tomorrow"], ["morning", "My morning", "Ready when you open KC", () => kcTasks.morning()], ["compass", "Weather", "For your town, on the start screen", () => kcToday.open()], ["clipboard", "Next up", "What you keep, with its day", () => kcNext.open()]]],
+    ["Home and food", "green", [["cook", "What can I cook?", "With what you have at home", "q", "cook"], ["register", "Meals for the week", "With one shopping list", "s", "meals"], ["chest", "Fix something at home", "A tap, a stain, mould, a machine", "s", "cleaning"], ["cabinet", "Landlord and rent", "Deposit, repairs, a rent rise", "s", "dispute"]]],
+    ["Health", "coral", [["clipboard", "Before the doctor", "A short note and good questions", "s", "health"], ["football", "Training plan", "Starts easy, three days a week", "s", "fitness"]]],
+    ["Money", "green", [box("money"), ["register", "Budget", "What comes in and what goes out", "s", "budget"], ["payphone", "Is this a scam?", "Paste a message or a link", "q", "check"], ["lens", "Contract check", "What it costs and how to get out", "s", "contract"], ["postcards", "Complaint", "Ask for your money back", "s", "complaint"], ["chess", "Help me decide", "Two choices, side by side", "s", "decide"]]],
+    ["Papers and offices", "blue", [box("papers"), box("pdf"), ["clipboard", "Explain a letter", "What it says, what to do", "q", "letter"], ["file", "Fill in a form", "One simple question at a time", "q", "form"], ["postcards", "Letter to an office", "Bank, school, insurance, city hall", "s", "official"]]],
+    ["People and travel", "pink", [box("talk"), ["suitcase", "Travel plan", "Day by day, not too full", "s", "travel"], ["payphone", "Difficult conversation", "The first words, and a calm reply", "s", "hardtalk"], ["megaphone", "Speech", "Wedding, birthday, goodbye", "s", "speech"], ["cake", "Help with children", "Sleep, school, screens, moods", "s", "parent"]]],
+    ["Work and business", "coral", [box("invoice"), ["file", "Make a document", "Quotation, invoice, CV or letter", "q", "file"], ["clipboard", "CV builder", "Match your CV to a job", "q", "cv"], ["postcards", "Job application", "A letter that fits the advert", "s", "cover"], ["payphone", "Interview practice", "KC asks, you answer", "s", "interview"], ["binder", "Meeting notes", "Decisions and tasks from your notes", "s", "meeting"], ["megaphone", "Write a post", "With a caption and hashtags", "q", "post"], ["compass", "Find more customers", "Three things to do this week", "s", "shop"], ["chess", "Business idea", "Would it work? An honest check", "s", "ideas"]]],
+    ["Learn", "sun", [["study", "Learn something", "Step by step, with quizzes", "q", "study"], ["research", "Research a topic", "A report with sources", "q", "research"], ["postcards", "Practise a language", "KC corrects your mistakes", "q", "talk"], ["clipboard", "Homework help", "Hints first, then the way", "s", "homework"], ["clock", "Exam preparation", "A plan back from the day", "s", "exam"], ["lens", "Explain it simply", "Any topic, in easy words", "s", "simplify"]]],
+    ["Create", "blue", [["image", "Create an image", "Posters, logos, photos", "q", "image"], ["logo", "Design a logo", "Six to choose from", "q", "logo"], ["camcorder", "Explainer video", "Your topic, with a voice", "q", "video"], ["site", "Build a website", "See it live as it's made", "q", "site"], ["boombox", "Voice", "Talk and listen, hands-free", "q", "voice"], ["compass", "KC agent", "Give it a goal, it does the whole job", () => kcAgentOpen()], box("ways"), ["chest", "Agents", "Make your own AI agent", () => KCAgents.open()]]]
+  ];
+  const ALL = AREAS.flatMap(([a, w, L], i) => L.map(([art, n, s, how, k], j) => ({ id: i + "." + j, a, w, art, n, s, how, k })));
+  const flat = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss");
+  function find(q) {
+    const t = q.trim();
+    if (!t) return ALL;
+    const W = flat(t).split(/\s+/), tool = wants(t, []), sk = window.kcSkills && kcSkills.pick(t), named = ALL.filter((x) => x.how === "box" && x.k === tool || x.how === "s" && sk && x.k === sk.id);
+    const hit = ALL.map((x) => {
+      const n = flat(T(x.n) + " " + x.n), all = n + " " + flat(T(x.s) + " " + x.s + " " + T(x.a) + " " + x.a);
+      return W.every((w) => all.includes(w)) ? [x, W.every((w) => n.includes(w)) ? 0 : 1] : null;
+    }).filter(Boolean).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+    return [...new Set(named.concat(hit))];
   }
-  window.kcBox = { open, go, wants, paper, TOOLS };
+  let area = "";
+  const pic = (x) => window.kcDesign ? kcDesign.pic(x.art) : "", line = (x) => `<button type="button" class="kal-row kd-w-${x.w}" ${x.how === "q" ? `data-kcq="${x.k}"` : x.how === "box" ? `data-box="${x.k}"` : `data-all="${x.id}"`}>${pic(x)}<span><b>${E(T(x.n))}</b><small>${E(T(x.s))}</small></span></button>`;
+  const sheet = () => document.getElementById("helpSheet");
+  function fill() {
+    const p = sheet(), q = p.querySelector("#kalQ").value.trim(), out = p.querySelector(".kal-out");
+    p.querySelector(".kd-tabs").hidden = !!q;
+    if (q) {
+      const L = find(q);
+      out.innerHTML = (L.length ? `<div class="kal-rows">${L.map(line).join("")}</div>` : `<p class="kal-none">${E(T("No tool with these words. Ask KC, it can often still help."))}</p>`) + `<button type="button" class="kd-seeall" data-kal="ask">${E(T("Ask KC"))}: <bdi>${E(q.length > 60 ? q.slice(0, 59) + "\u2026" : q)}</bdi></button>`;
+    } else out.innerHTML = AREAS.filter((x) => !area || x[0] === area).map(([a]) => `<section><h3>${E(T(a))}</h3><div class="kal-rows">${ALL.filter((x) => x.a === a).map(line).join("")}</div></section>`).join("") + `<button type="button" class="kd-back" data-kal="examples"><span><b>${E(T("See finished examples"))}</b></span></button><p class="kal-none"><b>${E(T("Private by default"))}.</b> ${E(T("Your chats stay on this phone"))}.</p>`;
+    p.querySelectorAll("[data-area]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.area === area)));
+  }
+  function open() {
+    const p = sheet(), bd = p.querySelector(".bd");
+    p.setAttribute("data-noi18n", "");
+    area = "";
+    p.querySelector(".hd b").textContent = T("Everything KC can do");
+    p.querySelector("[data-close]").setAttribute("aria-label", T("Close"));
+    bd.innerHTML = `<div class="kal-top"><input type="search" id="kalQ" maxlength="300" autocomplete="off" enterkeyhint="search" dir="auto" placeholder="${E(T("What do you need?"))}" aria-label="${E(T("What do you need?"))}"><div class="kd-tabs" role="group" aria-label="${E(T("Everything KC can do"))}">${["", ...AREAS.map((x) => x[0])].map((a) => `<button type="button" data-area="${E(a)}" aria-pressed="false">${E(T(a || "All"))}</button>`).join("")}</div></div><div class="kal-out"></div>`;
+    fill();
+    window.openSheet ? openSheet("#helpSheet") : p.classList.add("show");
+    bd.scrollTop = 0;
+    const i = p.querySelector("#kalQ");
+    i.oninput = () => {
+      fill();
+      bd.scrollTop = 0;
+    };
+    i.onkeydown = (e) => {
+      if (e.key === "Enter" && !e.isComposing && i.value.trim()) {
+        e.preventDefault();
+        ask(i.value.trim());
+      }
+    };
+    if (matchMedia("(hover:hover) and (pointer:fine)").matches) setTimeout(() => i.focus(), 60);
+  }
+  function type(t, send) {
+    const i = document.getElementById("input");
+    if (!i) return;
+    i.value = t;
+    i.dispatchEvent(new Event("input", { bubbles: true }));
+    i.focus();
+    if (send) document.getElementById("sendBtn").click();
+    else {
+      try {
+        i.setSelectionRange(t.length, t.length);
+      } catch (_) {
+      }
+    }
+  }
+  const ask = (q) => {
+    sheet().classList.remove("show");
+    type(q, true);
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("#helpSheet :is([data-area],[data-kal],[data-box],[data-all])");
+    if (!b) return;
+    const D = b.dataset, bd = sheet().querySelector(".bd");
+    if (D.area != null) {
+      area = D.area;
+      fill();
+      bd.scrollTop = 0;
+      b.scrollIntoView({ block: "nearest", inline: "center" });
+      return;
+    }
+    if (D.kal === "ask") return ask(sheet().querySelector("#kalQ").value.trim());
+    sheet().classList.remove("show");
+    if (D.kal) return kcExamplesOpen();
+    if (D.box) return go(D.box);
+    const x = ALL.find((x2) => x2.id === D.all);
+    if (!x) return;
+    if (typeof x.how === "function") return x.how();
+    const start = T(x.n) + ":";
+    if (window.kcSkills) kcSkills.name(x.k, start);
+    type(start + " ");
+  });
+  window.kcBox = { open, go, wants, paper, find, TOOLS, AREAS, ALL };
 })();

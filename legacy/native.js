@@ -153,7 +153,7 @@
       var _a2;
       return (_a2 = q("[data-open-create]")) == null ? void 0 : _a2.click();
     } },
-    { art: ["green", "register"], label: "Everyday tools", sub: "PDFs, money and more", fn: () => window.kcBox && kcBox.open() },
+    { art: ["green", "register"], label: "Everything KC can do", sub: "PDFs, money and more", fn: () => window.kcBox && kcBox.open() },
     { art: ["sun", "megaphone"], label: "Agents", sub: "AI helpers that do a job for you, start to finish", fn: () => window.KCAgents && KCAgents.open() }
   ]);
   const camera = mk("input");

@@ -29,7 +29,7 @@ const deep=()=>{ const K=window.__keychat; if(!K?.S) return; const order=["auto"
   (K.toast||window.toast||alert)(say); window.kcSettingsSums?.(); };
 const sheet=f=>()=>{ document.querySelectorAll(".sheet.show").forEach(s=>s.classList.remove("show")); setTimeout(f,60); };
 const OPEN={deep, apps:()=>window.kcApps?.open(), activity:()=>window.kcDesign?.open(),
-  help:sheet(()=>openSheet("#helpSheet")), library:sheet(()=>$("#kcSkillsNav")?.click()), speed:sheet(()=>openPlatinum()),
+  help:sheet(()=>window.kcBox&&kcBox.open()), library:sheet(()=>$("#kcSkillsNav")?.click()), speed:sheet(()=>openPlatinum()),
   models:sheet(()=>{ renderRouting(); openSheet("#routing"); }), phone:sheet(()=>window.KeyChatLocalAI?.open?.()),
   studio:()=>{ if(!window.kcPlan||kcPlan.need("studio")) location.assign("kc29-studio.html"); },
   kc1:sheet(()=>kcModelsLoad().then(k=>k.open()).catch(()=>toast("You're offline. Connect to the internet and try again.")))};

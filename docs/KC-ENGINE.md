@@ -32,11 +32,17 @@ A kept set asks for the answer first, then shows four buttons, Again, Hard, Good
 
 ## Next up
 
-`kc-next.js`: at most three lines on the start screen with things the person chose to keep: a date from a letter, flashcards or quiz mistakes (see "When a card comes back"), a job follow-up after a week. Nothing enters without a tap, nothing sends a notice, nothing counts missed days. It uses no AI.
+`kc-next.js`: lines on the start screen with things the person chose to keep: a date from a letter, flashcards or quiz mistakes (see "When a card comes back"), a job follow-up after a week. Nothing enters without a tap, nothing sends a notice, nothing counts missed days. It uses no AI.
 
-## Everyday tools
+## Today
 
-`kc-box.js` is the page behind "+", "Everyday tools": one card for each tool. It also reads a chat message such as "Sign this PDF" and opens the tool at once, without the AI. A tool's own file loads when it is first opened (`kcToolLoad` in `index.html`).
+The start screen begins with **Today** as soon as there is something to say (`html` in `kc-next.js`): the weather, up to four things that are due, and one or two that come later. Somebody new sees the starter cards and no empty section. "See all" puts everything under Today, Next 7 days and Later.
+
+The weather (`kc-today.js`) is for one town the person types. KC never uses the location of the device. Wikipedia finds the town, MET Norway gives the weather and gets only the town's place, rounded to about a kilometre. It is asked at most once an hour; after six hours without an answer the numbers go away, so old weather is never shown as today's. In the Private profile and in local-only mode nothing is asked. The town is kept on the device (`kc-town-v1`).
+
+## Everything KC can do
+
+`kc-box.js` is the one page with everything KC can do, grouped by the parts of a life (`AREAS`), with a search. It opens from the start screen, "+", Settings and "What can KC do?". A new ability gets one line there, and only when it works. The search knows the names in the person's language and in English, and the words that ask for a tool or a skill; what is no tool goes to KC as a question. It also reads a chat message such as "Sign this PDF" and opens the tool at once, without the AI. A tool's own file loads when it is first opened (`kcToolLoad` in `index.html`).
 
 `kc-pdf.js`: scan with the camera, sign, write on it, fill in forms, join, split, turn and reorder. Nothing leaves the device. It writes with `vendor/pdf-lib`, shows pages with `vendor/pdf.min.js` and reads the pen with `vendor/signature`. The finished file is opened again and its pages counted before it is handed over; only then does it count. Free: 3 finished files a day (`FREE_LIMITS.pdf`), 5 joined at once. Pro: no KC limit, 50 at once, a signature kept on the device. Test: `.github/pdf-check.cjs`.
 

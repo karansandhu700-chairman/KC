@@ -47,7 +47,7 @@
       var _a;
       return (_a = window.kcDesign) == null ? void 0 : _a.open();
     },
-    help: sheet(() => openSheet("#helpSheet")),
+    help: sheet(() => window.kcBox && kcBox.open()),
     library: sheet(() => {
       var _a;
       return (_a = $("#kcSkillsNav")) == null ? void 0 : _a.click();

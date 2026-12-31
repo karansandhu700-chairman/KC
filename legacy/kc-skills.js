@@ -182,15 +182,20 @@
       "Say first what you would lean to and why, in two sentences, and what would change your mind. Then what matters most to this person (from what they said), and a small table of the choices against those points. Name what cannot be undone, what it really costs over time, and the cheapest way to try it first. Say what you do not know. For health, law or a lot of money: say which kind of professional to ask, and the question to ask them."
     ]
   ];
-  const all = L.map(([id, name, test, how]) => ({ id, name, test, how }));
+  const all = L.map(([id, name2, test, how]) => ({ id, name: name2, test, how }));
+  let named = null;
+  const name = (id, start) => {
+    named = { id, start: String(start).trim() };
+  };
   function pick(q) {
     q = String(q || "").trim();
+    if (named && q.length > named.start.length && q.startsWith(named.start)) return all.find((s) => s.id === named.id) || null;
     if (q.length < (/[\u3040-\u9fff\uac00-\ud7af]/.test(q) ? 4 : 8)) return null;
     if (q.length > 900) q = q.slice(0, 450) + "\n" + q.slice(-450);
     return all.find((s) => s.test.test(q)) || null;
   }
   const text = (s) => "HOW KC WORKS ON THIS (" + s.name + "). Follow it where it fits what the person asked; their own wishes come first:\n" + s.how;
-  const api = { all, pick, text };
+  const api = { all, pick, name, text };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.kcSkills = api;
 })(typeof window !== "undefined" ? window : globalThis);

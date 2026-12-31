@@ -41,13 +41,10 @@ ART.tomorrow=ART.cook=ART.plan;
 const pic=(n,art)=>`<i class="kd-pic" aria-hidden="true"${art?` data-art="${art}"`:""}><img src="art/${n}.webp?v=1" alt="" loading="lazy" decoding="async" draggable="false"></i>`;
 const scene=(n,w,words)=>`<div class="kd-scene kd-w-${w}">${words?`<p>${E(words)}</p>`:""}${pic(n)}</div>`;
 document.addEventListener("error",e=>{ const p=e.target.tagName==="IMG"&&e.target.closest(".kd-pic"); if(!p) return; p.classList.add("none"); p.innerHTML=ART[p.dataset.art]||""; },true);
-/* the "What can KC do?" page is written elsewhere; its cards get the same colours and pictures here */
-const HELP=[["sun","clipboard"],["coral","image"],["green","site"],["blue","research"],["pink","file"],["sun","study"],["coral","boombox"],["blue","postcards"],["pink","payphone"],["green","chest"]];
 /* pages with a first line of explanation: that line moves onto the picture. The others get the picture alone. */
 const TOPS={"#kcResourceCentre .bd":["sun","chess"]};
 function dress(){
   for(const s in TOPS){ const p=$(s), f=p&&p.firstElementChild; if(!f||f.classList.contains("kd-scene")) continue; f.insertAdjacentHTML("beforebegin",scene(TOPS[s][1],TOPS[s][0])); if(f.classList.contains("hint")){ f.removeAttribute("style"); p.firstElementChild.prepend(f); } }
-  document.querySelectorAll("#helpSheet .lx-tile").forEach((t,i)=>{ const h=HELP[i], c=$("i",t); if(!h||!c) return; t.className="kd-card kd-w-"+h[0]; c.remove(); t.insertAdjacentHTML("beforeend",pic(h[1])); });
   titles(document);
 }
 document.addEventListener("DOMContentLoaded",dress);
@@ -71,15 +68,18 @@ function home(e,hi){
   const tile=(k,i)=>{ const [t,s,w,art]=CARDS[k]; return `<button type="button" class="kd-tile kd-card kd-w-${w}${i?"":" kd-wide"}" data-kcq="${k}"><b>${E(tr(t))}</b><span>${E(tr(s))}</span>${pic(art||k,k)}</button>`; };
   const cards=()=>{ sg.innerHTML=SIDES.find(s=>s[0]===side)[2]().map(tile).join(""); titles(sg); };
   sg.insertAdjacentHTML("beforebegin",`<div class="kd-tabs" role="group" aria-label="${E(tr("What can KC do for you?"))}">${SIDES.map(([k,t])=>`<button type="button" data-side="${k}" aria-pressed="${k===side}">${E(tr(t))}</button>`).join("")}</div>`);
+  const go=ev=>{ const b=ev.target.closest("[data-go]"); if(b) goTo(b.dataset.go,b.dataset.at); };
   const tabs=sg.previousElementSibling; tabs.onclick=ev=>{ const b=ev.target.closest("[data-side]"); if(!b||b.dataset.side===side) return; side=b.dataset.side; try{ localStorage.setItem("kc-side",side); }catch(_){} tabs.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); cards(); };
   cards(); sg.insertAdjacentHTML("afterend",'<div class="kd-next"></div>');
-  const next=sg.nextElementSibling, c=last(), made=works(); let n=""; e.classList.toggle("kd-known",!!c);
-  if(window.kcTasks&&kcTasks.card) n+=kcTasks.card();
-  const up=window.kcNext?kcNext.html():""; n+=up; /* what the person chose to keep (kc-next.js) */
-  { const d=todo(); if(d&&!n.includes(`data-go="${E(d.c.id)}"`)) n+=`<button type="button" class="kd-back kd-day" data-go="${E(d.c.id)}" data-at="${d.i}">${ring(d.done,d.all)}<span><small>${E(tr("Your list for today"))}</small><b dir="auto" data-noi18n>${E(d.c.title)}</b><small>${E(tr("{1} of {2} done",num(d.done),num(d.all)))}</small></span>${ARROW}</button>`; }
+  const next=sg.nextElementSibling, c=last(), made=works(); let n="", day=""; e.classList.toggle("kd-known",!!c);
+  { const am=window.kcTasks&&kcTasks.card?kcTasks.card():""; if(/kd-am/.test(am)) day+=am; else n+=am; } /* the morning page belongs to today; the offer to make one does not */
+  { const d=todo(); if(d&&!day.includes(`data-go="${E(d.c.id)}"`)) day+=`<button type="button" class="kd-back kd-day" data-go="${E(d.c.id)}" data-at="${d.i}">${ring(d.done,d.all)}<span><small>${E(tr("Your list for today"))}</small><b dir="auto" data-noi18n>${E(d.c.title)}</b><small>${E(tr("{1} of {2} done",num(d.done),num(d.all)))}</small></span>${ARROW}</button>`; }
+  /* Today: what this person has to do now stands above our own cards (kc-next.js). An empty KC has none */
+  day=window.kcNext?kcNext.html(day):day; if(day){ tabs.insertAdjacentHTML("beforebegin",`<div class="kd-next kd-today">${day}</div>`); tabs.previousElementSibling.onclick=go; if(window.kcToday) later(e,()=>kcToday.refresh()); }
+  sg.insertAdjacentHTML("afterend",`<div class="kd-next kd-all"><button type="button" class="kd-back"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><circle cx="16.700" cy="16.700" r="3.300"/></svg><span><b>${E(tr("Everything KC can do"))}</b></span>${ARROW}</button></div>`); sg.nextElementSibling.onclick=()=>window.kcBox&&kcBox.open();
   /* the last chat as a line of words, unless its picture already stands first on the shelf below */
-  if(c&&!(made[0]&&made[0].c===c.id)&&!n.includes(`data-go="${E(c.id)}"`)&&n.split("kd-back").length+n.split("kn-row").length<4) n+=`<button type="button" class="kd-back" data-go="${E(c.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4v4.500H8M12 7.500V12l3 2"/></svg><span><small>${E(tr("Pick up where you left off"))}</small><b dir="auto" data-noi18n>${E(c.title)}</b></span>${ARROW}</button>`;
-  next.innerHTML=n; next.onclick=ev=>{ const b=ev.target.closest("[data-go]"); if(b) goTo(b.dataset.go,b.dataset.at); };
+  if(c&&!(made[0]&&made[0].c===c.id)&&!(n+day).includes(`data-go="${E(c.id)}"`)&&n.split("kd-back").length+day.split("kn-row").length<4) n+=`<button type="button" class="kd-back" data-go="${E(c.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100M3.500 4v4.500H8M12 7.500V12l3 2"/></svg><span><small>${E(tr("Pick up where you left off"))}</small><b dir="auto" data-noi18n>${E(c.title)}</b></span>${ARROW}</button>`;
+  next.innerHTML=n; next.onclick=go;
   /* somebody's own work comes before our examples */
   if(made.length) later(e,()=>kcWorkLoad().then(W=>{ if(e.isConnected) W.strip(e); }),window.kcWork&&(()=>kcWork.strip(e)));
   if(made.length<3) examples(e);
