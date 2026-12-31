@@ -49,11 +49,11 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "1a59110ee10a";
+const KC_VERSION = "6201c0de7a33";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
-  async scheduled(ev, env, ctx) { if (ev && ev.cron === AGENT_CRON) { ctx.waitUntil(agentTick(env)); ctx.waitUntil(siteWatch(env)); ctx.waitUntil(sweep(env)); ctx.waitUntil(ppCatchUp(env)); } else { ctx.waitUntil(upkeep(env)); ctx.waitUntil(payWatch(env)); ctx.waitUntil(settle(env, true).then(() => ppTidy(env)).catch(() => {})); ctx.waitUntil(tidy(env)); } },
+  async scheduled(ev, env, ctx) { if (ev && ev.cron === REMIND_CRON) ctx.waitUntil(remindTick(env)); else if (ev && ev.cron === AGENT_CRON) { ctx.waitUntil(agentTick(env)); ctx.waitUntil(siteWatch(env)); ctx.waitUntil(sweep(env)); ctx.waitUntil(ppCatchUp(env)); } else { ctx.waitUntil(upkeep(env)); ctx.waitUntil(payWatch(env)); ctx.waitUntil(settle(env, true).then(() => ppTidy(env)).catch(() => {})); ctx.waitUntil(tidy(env)); } },
   async fetch(req, env, ctx) {
     const t = Date.now(), note = { action: "" }, path = "/" + new URL(req.url).pathname.split("/")[1];
     let res;
@@ -183,7 +183,7 @@ async function answer(req, env, ctx, note) {
    The same key from the same person gets the first answer back and the action never runs twice, so a double tap,
    a retry after a dropped connection or a second tab never charges or claims twice. Keys live for a day. */
 const IDEM_ACTIONS = new Set(["claimPayment", "approvePayment", "rejectPayment", "checkout", "billingPortal", "deleteAccount",
-  "syncPut", "sendPush", "signup", "changePassword", "resetPassword", "pushRegister", "pushUnregister", "errorFixed", "agentSave", "agentDrop", "withdraw", "payPal", "endSub", "payConnect", "payDrop", "personDo", "cost"]);
+  "syncPut", "sendPush", "signup", "changePassword", "resetPassword", "pushRegister", "pushUnregister", "errorFixed", "agentSave", "agentDrop", "remindPut", "withdraw", "payPal", "endSub", "payConnect", "payDrop", "personDo", "cost"]);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function idempotent(env, action, q, run) {
   const key = String(q.idem || "");
@@ -446,8 +446,8 @@ const ACTIONS = {
   },
   /* A browser's notice arrives empty, so the companies that carry it learn nothing. The owner's phone asks here what it was about, with the secret address only it knows. */
   async pushWords(q, env) {
-    await pushTable(env); const row = await env.DB.prepare("SELECT email FROM push_tokens WHERE token=?").bind(String(q.token || "").slice(0, 600)).first(), w = row && row.email === ownMails(env)[0] ? await stateGet(env, "owner-words") : null;
-    return { ok: true, words: w && Date.now() - w.at < 20 * 60e3 ? { title: w.title, body: w.body } : null };
+    await pushTable(env); const row = await env.DB.prepare("SELECT email, user_id FROM push_tokens WHERE token=?").bind(String(q.token || "").slice(0, 600)).first(), w = row && row.email === ownMails(env)[0] ? await stateGet(env, "owner-words") : null;
+    return { ok: true, words: w && Date.now() - w.at < 20 * 60e3 ? { title: w.title, body: w.body } : null, what: row && await remindedNow(env, row.user_id) ? "remind" : "" };
   },
   /* Try it: the owner's own devices get one notice now */
   async tellMe(q, env) {
@@ -572,6 +572,18 @@ const ACTIONS = {
     const body = await lock(env, JSON.stringify({ goal, title: text(q.title, 60) || goal.slice(0, 60), done: text(q.done, 900), notes: text(q.notes, 1500), facts: text(q.facts, 1500) }));
     await env.DB.prepare("INSERT INTO agent_jobs(user_id,id,email,body,tz,every,next_at,wait_until,created_at,seen_at) VALUES(?1,?2,?3,?4,?5,?6,?7,0,?8,?8) ON CONFLICT(user_id,id) DO UPDATE SET body=?4, tz=?5, every=?6, next_at=?7, wait_until=0, tries=0, seen_at=?8").bind(u.id, id, u.email, body, tz, every, next, now).run();
     return { ok: true, next };
+  },
+  /* Reminders while KC is closed: only when, never what. The words stay on the person's device, which shows them when this server wakes it.
+     items: [{id, at, r, dom}] are added or changed, drop: [id] are taken out (both as JSON text). KC counts the free plan's limit on the device, because the server
+     is not told which ones are medicine (they are never limited); here is only a limit against abuse. */
+  async remindPut(q, env) {
+    const u = await session(env, q.session), now = Date.now(), read = v => { let x = []; try { x = JSON.parse(String(v || "[]").slice(0, 6e4)); } catch (_) { throw new Error("Bad request"); } return Array.isArray(x) ? x : []; }, list = read(q.items).slice(0, REMIND_MAX), drop = read(q.drop).slice(0, 300), id = v => /^[a-z0-9]{4,40}$/.test(String(v)) ? String(v) : "";
+    let tz = String(q.tz || "").slice(0, 60); try { new Intl.DateTimeFormat("en", { timeZone: tz }); } catch (_) { tz = "UTC"; } if (!tz) tz = "UTC";
+    const good = list.map(x => ({ id: id(x && x.id), at: Math.round(Number(x && x.at)), r: ["day", "wd", "week", "month"].includes(x && x.r) ? x.r : "", dom: Math.min(31, Math.max(0, Math.round(Number(x && x.dom)) || 0)) })).filter(x => x.id && x.at > now - 6e4 && x.at < now + 800 * 864e5);
+    await remindTable(env); const out = [...new Set(drop.map(id).filter(Boolean))]; for (let i = 0; i < out.length; i += 50) await env.DB.batch(out.slice(i, i + 50).map(x => env.DB.prepare("DELETE FROM reminders WHERE user_id=? AND id=?").bind(u.id, x)));
+    const have = new Set((await env.DB.prepare("SELECT id FROM reminders WHERE user_id=?").bind(u.id).all()).results.map(x => x.id)); for (const x of good) have.add(x.id); if (have.size > REMIND_MAX) throw new Error("That is too many reminders.");
+    for (let i = 0; i < good.length; i += 50) await env.DB.batch(good.slice(i, i + 50).map(x => env.DB.prepare("INSERT INTO reminders(user_id,id,at,r,dom,tz) VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(user_id,id) DO UPDATE SET at=?3, r=?4, dom=?5, tz=?6").bind(u.id, x.id, x.at, x.r, x.dom, tz)));
+    return { ok: true, n: have.size };
   },
   /* What KC learned, was corrected on or was told to forget since the job was saved: only the lessons and the facts change, never the job or its time */
   async agentNotes(q, env) {
@@ -943,7 +955,7 @@ const ACTIONS = {
         for (const c of new Set([...Object.keys(clean), ...Object.keys(s[plan])])) if (clean[c] !== s[plan][c]) said.push((plan === "year" ? "Yearly" : "Monthly") + " " + c.toUpperCase() + ": " + (s[plan][c] ? inWords(s[plan][c], c) : "none") + " to " + (clean[c] ? inWords(clean[c], c) : "none")); next[plan] = clean; }
     }
     if (q.sale !== undefined) { const [plan, on] = String(q.sale).split(":"); if (!["month", "year"].includes(plan)) throw new Error("Bad request"); next.on[plan] = on === "on"; said.push((plan === "year" ? "Yearly" : "Monthly") + " plan " + (next.on[plan] ? "is for sale" : "is not for sale")); }
-    if (q.limits !== undefined) { let l; try { l = JSON.parse(String(q.limits)); } catch { throw new Error("Bad request"); } const most = { guest: 100, free: 300, pro: 2000, max: 200, trial: 30, chats: 300, files: 100, images: 50, deep: 50, next: 100, sets: 40, slips: 300, ways: 100, pdf: 100, papers: 500, invoices: 100 }; for (const k of Object.keys(LIMITS)) if (l[k] !== undefined) { const n = Math.round(Number(l[k])); if (!(n >= (k === "trial" ? 0 : 1) && n <= most[k])) throw new Error("That number is out of range (at most " + most[k] + ")."); if (n !== next.limits[k]) said.push({ guest: "Answers a day without an account", free: "Answers a day, free account", pro: "Answers a day, Pro", max: "KC 1 Max a day, Pro", trial: "Free trial days", chats: "Free plan, messages a day", files: "Free plan, files a day", images: "Free plan, pictures a day", deep: "Free plan, deep answers a day", next: "Free plan, things in Next up", sets: "Free plan, card sets", slips: "Free plan, receipt photos a month", ways: "Free plan, saved ways", pdf: "Free plan, finished PDFs a day", papers: "Free plan, papers kept", invoices: "Free plan, invoices a month" }[k] + ": " + next.limits[k] + " to " + n); next.limits[k] = n; } if (next.limits.pro < next.limits.free) throw new Error("Pro can't have fewer answers than a free account."); }
+    if (q.limits !== undefined) { let l; try { l = JSON.parse(String(q.limits)); } catch { throw new Error("Bad request"); } const most = { guest: 100, free: 300, pro: 2000, max: 200, trial: 30, chats: 300, files: 100, images: 50, deep: 50, next: 100, sets: 40, slips: 300, ways: 100, pdf: 100, papers: 500, invoices: 100, reminders: 200, lists: 100 }; for (const k of Object.keys(LIMITS)) if (l[k] !== undefined) { const n = Math.round(Number(l[k])); if (!(n >= (k === "trial" ? 0 : 1) && n <= most[k])) throw new Error("That number is out of range (at most " + most[k] + ")."); if (n !== next.limits[k]) said.push({ guest: "Answers a day without an account", free: "Answers a day, free account", pro: "Answers a day, Pro", max: "KC 1 Max a day, Pro", trial: "Free trial days", chats: "Free plan, messages a day", files: "Free plan, files a day", images: "Free plan, pictures a day", deep: "Free plan, deep answers a day", next: "Free plan, things in Next up", sets: "Free plan, card sets", slips: "Free plan, receipt photos a month", ways: "Free plan, saved ways", pdf: "Free plan, finished PDFs a day", papers: "Free plan, papers kept", invoices: "Free plan, invoices a month", reminders: "Free plan, reminders waiting", lists: "Free plan, shared lists" }[k] + ": " + next.limits[k] + " to " + n); next.limits[k] = n; } if (next.limits.pro < next.limits.free) throw new Error("Pro can't have fewer answers than a free account."); }
     if (q.code !== undefined) { const code = String(q.code).trim().toUpperCase(), n = Math.round(Number(q.offer)), until = /^\d{4}-\d\d-\d\d$/.test(q.until || "") ? q.until : ""; if (!/^[A-Z0-9]{3,20}$/.test(code)) throw new Error("A code has 3 to 20 letters and numbers, without spaces."); if (!(n >= 5 && n <= 90)) throw new Error("The discount goes from 5 to 90 percent."); if (next.codes.length >= 30) throw new Error("There are already 30 codes. Delete one first."); if (next.codes.some(c => c.code === code)) throw new Error("This code already exists."); next.codes.push({ code, off: n, until, plan: ["month", "year"].includes(q.plan) ? q.plan : "", at: Date.now() }); said.push("Code " + code + ": " + n + "% off the first payment" + (until ? " until " + until : "")); }
     if (q.dropCode !== undefined) { next.codes = next.codes.filter(c => c.code !== q.dropCode); said.push("Code " + String(q.dropCode).slice(0, 20) + " deleted"); }
     if (said.length) { await statePut(env, "shop", next); shopMem = null; for (let i = 0; i < said.length; i += 5) await logOwner(env, "price", "prices and plans", said.slice(i, i + 5).join(". ") + "."); await tellOwner(env, "KC: prices or plans changed", said[0] + (said.length > 1 ? " and " + (said.length - 1) + " more." : ".")); }
@@ -1388,9 +1400,9 @@ async function passkeyOk(env, q) {
    Amounts are in hundredths of the currency. A new price is for new customers: whoever pays every month keeps the price they agreed to. */
 const NO_CENTS = new Set(["jpy", "huf", "twd", "krw", "vnd", "clp"]); /* KC only asks whole amounts in these */
 const SELL_CURS = ["usd", "eur", "gbp", "inr", "aed", "aud", "cad", "chf", "czk", "dkk", "hkd", "huf", "ils", "jpy", "mxn", "nok", "nzd", "php", "pln", "sek", "sgd", "thb", "twd"];
-/* chats, files, images, next (things in Next up), sets (card sets), slips (receipt photos a month), ways (kept in My ways), pdf (finished in the PDF tools), papers (kept in My papers), invoices (a month): what the app counts for people without Pro.
+/* chats, files, images, next (things in Next up), sets (card sets), slips (receipt photos a month), ways (kept in My ways), pdf (finished in the PDF tools), papers (kept in My papers), invoices (a month), reminders (waiting at the same time, medicine not counted), lists (shared ones): what the app counts for people without Pro.
    The others are answers from KC's own AI, counted here; deep = answers without Pro where KC 1 thinks first. */
-const LIMITS = { guest: 30, free: 100, pro: 300, max: 30, trial: 3, chats: 25, files: 3, images: 3, deep: 3, next: 3, sets: 1, slips: 5, ways: 3, pdf: 3, papers: 10, invoices: 3 };
+const LIMITS = { guest: 30, free: 100, pro: 300, max: 30, trial: 3, chats: 25, files: 3, images: 3, deep: 3, next: 3, sets: 1, slips: 5, ways: 3, pdf: 3, papers: 10, invoices: 3, reminders: 10, lists: 1 };
 let shopMem = null;
 async function shop(env, now) {
   if (shopMem && !now && Date.now() - shopMem.at < 60e3 && shopMem.db === env.DB) return shopMem.v;
@@ -1752,7 +1764,7 @@ async function wipe(env, u) {
   await dropPasskeys(env, u.email); await dropTwoStep(env, u.email);
   await endSessions(env, u.id, true);
   try { await pushTable(env); await env.DB.prepare("DELETE FROM push_tokens WHERE user_id=?").bind(u.id).run(); } catch (_) {}
-  await agentTables(env); await env.DB.batch(["agent_jobs", "agent_results"].map(t => env.DB.prepare("DELETE FROM " + t + " WHERE user_id=?").bind(u.id)));
+  await agentTables(env); await remindTable(env); await env.DB.batch(["agent_jobs", "agent_results", "reminders", "remind_told"].map(t => env.DB.prepare("DELETE FROM " + t + " WHERE user_id=?").bind(u.id)));
   if (env.PHOTOS) { let cur; do { const l = await env.PHOTOS.list({ prefix: "u/" + u.id + "/", cursor: cur }); if (l.objects.length) await env.PHOTOS.delete(l.objects.map(o => o.key)); cur = l.truncated ? l.cursor : null; } while (cur); }
 }
 /* Send money back through the company that took it. part: hundredths, else all of it. The books change when the company confirms it. */
@@ -2558,6 +2570,40 @@ async function agentTell(env, j) {
   await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE user_id=?").bind(j.user_id).all()).results.map(x => x.token);
   if (to.length) await pushTo(env, to, "KC", "Your job is ready. Open KC to read it.", {});
 }
+/* ---------- reminders while KC is closed ----------
+   Every minute: whose time has come? The next time is written down before the notice goes out, so nobody is told twice, also when two runners start together.
+   The notice is empty (see Web Push below). KC in the phone app plans its notices on the phone itself and needs none of this. */
+const REMIND_CRON = "* * * * *", REMIND_MAX = 200, REMIND_AT_ONCE = 40, REMIND_LATE = 36e5;
+let remindReady = null;
+async function remindTable(env) {
+  if (remindReady === env.DB) return;
+  await env.DB.batch([env.DB.prepare("CREATE TABLE IF NOT EXISTS reminders (user_id TEXT NOT NULL, id TEXT NOT NULL, at INTEGER NOT NULL, r TEXT NOT NULL DEFAULT '', dom INTEGER NOT NULL DEFAULT 0, tz TEXT NOT NULL DEFAULT 'UTC', PRIMARY KEY (user_id, id))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS reminders_at ON reminders(at)"), env.DB.prepare("CREATE TABLE IF NOT EXISTS remind_told (user_id TEXT PRIMARY KEY, at INTEGER NOT NULL)")]);
+  remindReady = env.DB;
+}
+const remindedNow = async (env, id) => { await remindTable(env); const x = await env.DB.prepare("SELECT at FROM remind_told WHERE user_id=?").bind(id).first(); return !!x && Date.now() - x.at < 12e5; };
+/* the next time by the clock on that person's wall: 8 stays 8 when summer time starts, the 31st is the last day in a short month, wd leaves out Saturday and Sunday */
+function remindNext(at, r, dom, tz, now) {
+  const F = new Intl.DateTimeFormat("en-GB", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }), wall = t => { const o = {}; for (const p of F.formatToParts(t)) o[p.type] = Number(p.value); return Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute); };
+  const real = w => { let t = w; for (let i = 0; i < 3; i++) t += w - wall(t); return t; }, w0 = wall(at), s = new Date(w0), time = w0 % 864e5; let i = 0, t = 0, w;
+  if (r !== "month") i = Math.max(0, Math.floor((now - at) / 864e5 / (r === "week" ? 7 : 1)) - 2);
+  do { i++; if (r === "month") { const y = s.getUTCFullYear(), m = s.getUTCMonth() + i; w = Date.UTC(y, m, Math.min(dom || s.getUTCDate(), new Date(Date.UTC(y, m + 1, 0)).getUTCDate())) + time; } else w = w0 + i * (r === "week" ? 7 : 1) * 864e5; t = real(w); } while ((t <= now || r === "wd" && /^[06]$/.test(String(new Date(w).getUTCDay()))) && i < 1e5);
+  return t;
+}
+async function remindTick(env, now = Date.now()) {
+  await remindTable(env); const due = (await env.DB.prepare("SELECT * FROM reminders WHERE at<=? ORDER BY at LIMIT " + REMIND_AT_ONCE).bind(now).all()).results, who = new Set();
+  for (const x of due) {
+    let next = 0; if (x.r) try { next = remindNext(x.at, x.r, x.dom, x.tz, now); } catch (_) { next = remindNext(x.at, x.r, x.dom, "UTC", now); }
+    const mine = next ? await env.DB.prepare("UPDATE reminders SET at=?1 WHERE user_id=?2 AND id=?3 AND at=?4 RETURNING id").bind(next, x.user_id, x.id, x.at).first() : await env.DB.prepare("DELETE FROM reminders WHERE user_id=?1 AND id=?2 AND at=?3 RETURNING id").bind(x.user_id, x.id, x.at).first();
+    if (mine && now - x.at < REMIND_LATE) who.add(x.user_id); /* after a long fault an old reminder is not rung in the middle of something else: it stands on the start screen */
+  }
+  if (!who.size) return 0; await pushTable(env); let n = 0;
+  for (const id of who) try { /* two at the same minute are one notice: the device shows both */
+    await env.DB.prepare("INSERT INTO remind_told(user_id,at) VALUES(?1,?2) ON CONFLICT(user_id) DO UPDATE SET at=?2").bind(id, now).run();
+    const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE user_id=? AND token LIKE 'https:%'").bind(id).all()).results.map(x => x.token); if (to.length) n += (await pushWeb(env, to, true)).sent;
+  } catch (e) { console.log(JSON.stringify({ at: new Date(now).toISOString(), remind: "failed", why: String(e && e.message || e).slice(0, 160) })); }
+  return n;
+}
 /* One whole answer as text. A text that is too long for one answer, or whose line breaks, goes on where it stopped, at most three times. */
 const agentJoin = (a, b) => { for (let k = Math.min(600, a.length, b.length); k >= 6; k--) if (a.endsWith(b.slice(0, k))) return a + b.slice(k); return a + (/[\p{L}\p{N},;.]$/u.test(a) && /^[\p{L}\p{N}]/u.test(b) ? " " : "") + b; };
 async function agentAsk(env, sys, user, max, code, had = "", n = 0) {
@@ -2935,11 +2981,11 @@ async function pushKeys(env) {
     await env.DB.prepare("INSERT OR IGNORE INTO kc_state(k,v,at) VALUES('push-keys',?,?)").bind(JSON.stringify({ pub: b64url(new Uint8Array(/** @type {ArrayBuffer} */ (await crypto.subtle.exportKey("raw", p.publicKey)))), key: await lock(env, JSON.stringify(await crypto.subtle.exportKey("jwk", p.privateKey))) }), Date.now()).run(); k = await stateGet(env, "push-keys"); }
   return pushMem = { db: env.DB, pub: k.pub, key: await crypto.subtle.importKey("jwk", JSON.parse(await unlock(env, k.key)), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]) };
 }
-async function pushWeb(env, tokens) {
+async function pushWeb(env, tokens, soon) {
   let sent = 0, gone = 0; const k = await pushKeys(env), part = o => b64url(enc.encode(JSON.stringify(o)));
   await Promise.all(tokens.slice(0, 20).map(async t => { const u = webPlace(t); if (!u) return;
     const head = part({ typ: "JWT", alg: "ES256" }) + "." + part({ aud: u.origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: allowedSites(env)[0] || "https://kc-app.pages.dev" }), sig = b64url(new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k.key, enc.encode(head))));
-    try { const r = await fetch(t, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000), headers: { TTL: "86400", Urgency: "normal", Authorization: "vapid t=" + head + "." + sig + ", k=" + k.pub, "Content-Length": "0" } });
+    try { const r = await fetch(t, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000), headers: { TTL: soon ? "3600" : "86400", Urgency: soon ? "high" : "normal", Authorization: "vapid t=" + head + "." + sig + ", k=" + k.pub, "Content-Length": "0" } });
       if (r.ok) sent++; else if (r.status === 404 || r.status === 410) { gone++; await env.DB.prepare("DELETE FROM push_tokens WHERE token=?").bind(t).run(); } } catch (_) { /* that company did not answer: the result waits in KC */ } }));
   return { sent, gone };
 }

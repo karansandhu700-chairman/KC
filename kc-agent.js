@@ -192,12 +192,7 @@
     $("#kagFreq", page).onchange = e => { $("#kagDayBox", page).hidden = e.target.value !== "weekly"; };
   }
   /* "Your job is ready" also when KC is closed. The browser asks once, and only now, when there is something to tell. */
-  async function ring() {
-    if (!("Notification" in window)) return false; if (Notification.permission === "default") await Notification.requestPermission(); if (Notification.permission !== "granted") return false;
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
-    const reg = await navigator.serviceWorker.ready, key = Uint8Array.from(atob((await tell("pushKey")).key.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)), sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    await (await caches.open("kc-words")).put(new URL("kc-push-words", location.href), new Response(JSON.stringify({ title: "KC", body: T("Your job is ready. Tap to read it."), ask: (window.kcAccount && kcAccount.user && (kcAccount.user() || {}).owner && window.KC_CONFIG.accountsUrl) || undefined }))); await tell("pushRegister", { token: sub.endpoint, platform: "web" }); try { localStorage.setItem("kc-rung", session().slice(-12)); } catch (_) { /* asked again next time */ } return true;
-  }
+  const ring = () => window.kcMyDay ? kcMyDay.subscribe() : Promise.resolve(false);   /* the browser asks once: kc-day.js */
   async function saveRepeat() {
     const goal = $("#kagGoal", page).value.trim(), err = $("#kagErr", page); if (!goal) { err.textContent = T("Write what KC should do."); return; }
     const j = rep && rep.job, same = j && j.goal === goal && j.status === "done", t = { id: "t" + Date.now().toString(36), title: (same ? j.title : goal).slice(0, 60), prompt: goal.slice(0, 2000), agent: true, freq: $("#kagFreq", page).value, day: +$("#kagDay", page).value, date: "", time: $("#kagTime", page).value || "08:00", on: true, away: $("#kagAway", page).checked, created: Date.now() };

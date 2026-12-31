@@ -80,8 +80,8 @@ const tr=(k,...a)=>window.kcI18n?window.kcI18n.t(k,...a):a.reduce((s,v,i)=>s.rep
 const q=(s,r)=>(r||document).querySelector(s);
 
 /* Free tier gets daily limits so there is a reason to pay. Pro is unlimited. */
-/* chat, file, image: a day. next, sets: things and card sets kept in Next up. ways: kept in My ways. slips: receipt photos a month. pdf: files finished in the PDF tools, a day. papers: kept in My papers. invoices: a month. deep: counted by the server */
-const FREE_LIMITS={chat:25,file:3,image:3,deep:3,next:3,sets:1,slips:5,ways:3,pdf:3,papers:10,invoices:3}, FREE_TEXT=60000; let PRODAY=300; /* the owner can change them, see take() */
+/* chat, file, image: a day. next, sets: things and card sets kept in Next up. ways: kept in My ways. slips: receipt photos a month. pdf: files finished in the PDF tools, a day. papers: kept in My papers. invoices: a month. reminders: waiting at one time, medicine never counts. lists: shared ones. deep: counted by the server */
+const FREE_LIMITS={chat:25,file:3,image:3,deep:3,next:3,sets:1,slips:5,ways:3,pdf:3,papers:10,invoices:3,reminders:10,lists:1}, FREE_TEXT=60000; let PRODAY=300; /* the owner can change them, see take() */
 const GATED={studio:"Studio",earn:"Earn desk",sync:"Sync",resume:"This CV design"};
 function has(feature){ if(boss()) return true; if(feature==="sync") return D.pro&&D.sync; return D.pro; }
 /* the owner, signed in: no daily limit, no trial, nothing to buy. Asked every time, so it ends with the sign-in. */
@@ -236,7 +236,7 @@ async function srv(action,extra){ const a=accounts(); if(!a.url) throw new Error
 function take(j){ if(!j) return; CARD=!!j.card; PROAI=j.proAI?Number(j.proLimit)||0:0;
   WAYS={paypal:!!j.paypal,card:!!j.card,link:j.link===undefined?{url:REVOLUT_LINK,name:"Revolut"}:j.link,order:j.order||["paypal","card","link"],codes:!!j.codes&&!!(j.paypal||j.card)}; ON=j.on||{month:true,year:true};
   if(j.month&&j.month.usd&&j.year&&j.year.usd){ CONF=j; curs(Object.keys(j.month)); if(!CURS[D.cur]||!D.curSet) D.cur=guessCur(); }
-  const l=j.limits||{}; if(l.chats) FREE_LIMITS.chat=l.chats; if(l.files) FREE_LIMITS.file=l.files; if(l.images) FREE_LIMITS.image=l.images; for(const k of ["deep","next","sets","slips","ways","pdf","papers","invoices"]) if(l[k]) FREE_LIMITS[k]=l[k]; if(l.pro) PRODAY=l.pro; if(l.trial!==undefined) trialSet(l.trial); }
+  const l=j.limits||{}; if(l.chats) FREE_LIMITS.chat=l.chats; if(l.files) FREE_LIMITS.file=l.files; if(l.images) FREE_LIMITS.image=l.images; for(const k of ["deep","next","sets","slips","ways","pdf","papers","invoices","reminders","lists"]) if(l[k]) FREE_LIMITS[k]=l[k]; if(l.pro) PRODAY=l.pro; if(l.trial!==undefined) trialSet(l.trial); }
 function cardCheck(){ if(CARD!==null) return; CARD=false; const pic=()=>JSON.stringify([WAYS,ON,CONF&&CONF.month,CONF&&CONF.year,FREE_LIMITS,PRODAY,PROAI,DAYS]); if(CONF) take(CONF);
   srv("payConfig").then(j=>{ if(!j||j.ok===false) return; const was=pic(); take(j);
     try{ localStorage.setItem("kc-pay-config",JSON.stringify(j)); }catch(_){}
@@ -256,6 +256,7 @@ const ROWS=[   /* what most people come for stands first; the rest opens with a 
  ["CV builder","1 design","All designs"],
  ["Tailor my resume to this job",false,true],
  ["PDF tools: scan, sign, fill in, join",()=>FREE_LIMITS.pdf,"No KC limit"],
+ ["Reminders and lists: waiting at one time",()=>FREE_LIMITS.reminders,"No KC limit"],
  ["My papers: kept, found, reminded",()=>FREE_LIMITS.papers,"No KC limit"],
  ["Ask KC about all papers",false,true],
  ["My invoices, a month",()=>FREE_LIMITS.invoices,"No KC limit"],

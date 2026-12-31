@@ -7,9 +7,10 @@
     pdf: ["PDF tools", "Scan, sign, fill in or join", "pink", "file", (x) => kcToolLoad("pdf").then(() => kcPdf.open(x))],
     papers: ["My papers", "Find them, know when they end", "blue", "binder", (x) => kcToolLoad("papers").then(() => kcPapers.open(x))],
     invoice: ["My invoices", "Make one, see who still owes you", "coral", "postcards", (x) => kcToolLoad("invoice").then(() => kcInvoice.open(x))],
+    day: ["Reminders and lists", "Say it, and KC remembers it", "sun", "clock", (x) => kcMyDay.open(x)],
     money: ["My money", "Add what you spent, see your month", "green", "register", () => kcMoney.open()],
-    talk: ["Translator for two", "One phone, two languages", "pink", "payphone", (x) => kcToolLoad("talk").then(() => kcTalk2.open(x))],
-    ways: ["My ways", "Jobs KC does the way you like", "sun", "clipboard", () => kcWays.open()]
+    talk: ["Translator for two", "One phone, two languages", "blue", "payphone", (x) => kcToolLoad("talk").then(() => kcTalk2.open(x))],
+    ways: ["My ways", "Jobs KC does the way you like", "pink", "clipboard", () => kcWays.open()]
   };
   const PDF = /\b(?:sign|merge|combine|join|split|rotate|reorder|fill (?:in|out)|scan)\b.{0,40}\bpdfs?\b|\bpdfs?\b.{0,40}\b(?:sign|merge|combine|join|split|rotate|fill (?:in|out))\b|\bpdf\b.{0,40}(?:unterschreib|zusammenf|teilen|ausf[üu]ll|firmar|unir|dividir|rellenar|signer|fusionner|diviser|remplir|assinar|juntar|preencher|imzala|birleştir|подписать|объединить|tanda ?tangan|gabung)|(?:unterschreib|zusammenf|firmar|unir|rellenar|signer|fusionner|remplir|assinar|juntar|preencher|подписать|объединить|gabung)\S*.{0,40}\bpdf\b|\bpdf\b.{0,30}(?:साइन|जोड़|भर|ਸਾਈਨ|ਜੋੜ|دستخط|جوڑ|توقيع|وقع|دمج|সই|জোড়া|签名|簽名|合并|合併|署名|結合)|(?:توقيع|وقّ?ع|دمج|签名|簽名|合并|合併).{0,20}pdf/i;
   const NEW = /\b(?:make|create|write|generate|design|draft|prepare|explain|what|why|erstell\w*|schreib\w*|crea\w*|escrib\w*|cr[ée]e\w*|[ée]cri\w*|cri[ea]\w*|escrev\w*)\b|बना|लिख|ਬਣਾ|ਲਿਖ|بنا|لکھ|أنشئ|اكتب|বানা|লিখ|созда|напиш|作成|制作|生成/i;

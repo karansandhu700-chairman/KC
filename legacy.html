@@ -13,7 +13,7 @@
 <script src="legacy/phone-model.js?v=3"></script>
 <script src="legacy/i18n.js?v=55"></script>
 <script src="legacy/kc-config.js?v=4"></script>
-<script src="legacy/kc-errors.js?v=2" data-build="196"></script>
+<script src="legacy/kc-errors.js?v=2" data-build="197"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -6416,6 +6416,10 @@ function cleanChats(list) {
       if (typeof f.b64 !== "string") delete f.b64;
       x.file = f;
     }
+    if (Array.isArray(m.did)) {
+      x.did = cleanDeep(m.did.filter(isObj).slice(0, 20), true);
+      if (m.undone) x.undone = 1;
+    }
     if (isObj(m.logo)) x.logo = cleanDeep(m.logo, true);
     for (const k of ["check", "email", "logoWait"]) if (m[k] && typeof m[k] !== "function") x[k] = cleanDeep(m[k], true);
     const a = m.agent;
@@ -7651,7 +7655,7 @@ ${text || "Describe this."}` });
   }
   if (last && last.role === "user" && window.kcSums && !(window.kcCards && kcCards.wants(lastU == null ? void 0 : lastU.content)) && (kcSums.wants(lastU == null ? void 0 : lastU.content) || ((lastU == null ? void 0 : lastU.att) || []).some((a) => a.kind === "doc") || kcSums.wants(conv.length > 1 && typeof conv[conv.length - 2].content === "string" && /[$€£₹%]/.test(conv[conv.length - 2].content) ? conv[conv.length - 2].content : ""))) addNear(last, "\n\n(KC: " + kcSums.RULE + ")");
   if (last && last.role === "user" && window.kcCards) {
-    const k = kcCards.near(lastU == null ? void 0 : lastU.content, !!((lastU == null ? void 0 : lastU.att) || []).length);
+    const k = kcCards.near(lastU == null ? void 0 : lastU.content, !!((lastU == null ? void 0 : lastU.att) || []).length) || window.kcMyDay && kcMyDay.near(lastU == null ? void 0 : lastU.content);
     if (k) addNear(last, "\n\n" + k);
   }
   return out.concat(trimContext(conv));
@@ -7735,6 +7739,7 @@ function msgHtml(m, i, last) {
     return `<div>\u2717 ${esc(((_a3 = PROVIDERS[t.p]) == null ? void 0 : _a3.name) || t.p)} \xB7 ${esc(t.m)} \xB7 ${esc(t.why || "")}</div>`;
   }).join("")}</details>` : ""}`;
   else if (m.agent) body = `<div class="kagslot" data-i="${i}" data-job="${esc(m.agent.id)}" data-part="top"></div>${m.content ? `<div class="b" dir="auto">${md(m.content)}</div>` : ""}<div class="kagslot" data-i="${i}" data-job="${esc(m.agent.id)}" data-part="end"></div>${m.content ? metaHtml(m) : ""}`;
+  else if (m.did && window.kcMyDay) body = kcMyDay.cardHtml(m, i);
   else if (m.video) body = `<video class="genvid" src="${picSrc(m.video)}" controls playsinline preload="metadata"></video><a class="btn filedl" href="${picSrc(m.video)}" target="_blank" rel="noopener" download="kc-video.mp4"><span>Save video</span></a>${fin()}${metaHtml(m)}`;
   else if (m.logo) body = `<div class="b" dir="auto">${md(m.content)}</div><div class="klgslot" data-i="${i}"></div>${fin()}`;
   else if (m.image) body = `<img class="genimg" loading="lazy" decoding="async" src="${picSrc(m.image)}" alt="${esc(m.prompt || "Generated image")}">${m.content ? `<div class="b" dir="auto">${md(m.content)}</div>` : ""}<button class="btn filedl" data-imgdl="${i}" type="button"><span>Download full size</span></button>${fin()}${metaHtml(m)}`;
@@ -7747,7 +7752,7 @@ function msgHtml(m, i, last) {
     }).join("")}</div>${metaHtml(m)}` : `<div class="b" dir="auto">${md(m.content)}</div>${metaHtml(m)}`;
   } else body = `<div class="b" dir="auto">${tickable(md(m.content), m, i)}</div>${(m.content || "").length > 160 && window.KCTools && KCTools.gaps && KCTools.gaps(m.content).length ? `<div class="kc-fin"><button type="button" class="gap" data-gap="${i}">${esc(T3("Fill in the gaps"))}</button></div>` : ""}${mailBtns(m)}${metaHtml(m)}`;
   const canvasBtn = m.content && m.content.length > 50 && !m.logo ? `<button data-canvas="${i}" class="x" aria-label="Edit in Canvas" title="Open in Canvas">${I.edit}</button>` : "";
-  const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}<i class="wv" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i></button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred ? "on" : "x"}">${I.star}</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : "x"}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : "x"}">${I.down}</button>` : ""}${m.content && !m.error ? `<button data-report="${i}" class="x" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>` : ""}${last && !m.agent ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}${m.content && !m.error && window.kcWays ? `<button data-keepway="${i}" class="x" aria-label="Do it this way next time"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg></button>` : ""}<button data-fork="${i + 1}" class="x" aria-label="Copy this chat from here">${I.fork}</button><button data-more aria-label="More"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div>`;
+  const acts = `<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button>${m.content ? `<button data-speak="${i}" aria-label="Read aloud">${I.speak}<i class="wv" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i></button>` : ""}<button data-share="${i}" aria-label="Share">${I.share}</button>${canvasBtn}<button data-star="${i}" aria-label="Bookmark" aria-pressed="${!!m.starred}" class="${m.starred ? "on" : "x"}">${I.star}</button>${brainRated(m) ? `<button data-rate="${i}" data-dir="1" aria-label="Good answer" aria-pressed="${m.rate > 0}" class="${m.rate > 0 ? "on" : "x"}">${I.up}</button><button data-rate="${i}" data-dir="-1" aria-label="Bad answer" aria-pressed="${m.rate < 0}" class="${m.rate < 0 ? "on" : "x"}">${I.down}</button>` : ""}${m.content && !m.error ? `<button data-report="${i}" class="x" aria-label="Report this answer"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/></svg></button>` : ""}${last && !m.agent && !m.did ? `<button data-regen aria-label="Try again">${I.regen}</button>` : ""}${m.content && !m.error && window.kcWays ? `<button data-keepway="${i}" class="x" aria-label="Do it this way next time"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg></button>` : ""}<button data-fork="${i + 1}" class="x" aria-label="Copy this chat from here">${I.fork}</button><button data-more aria-label="More"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div>`;
   return `<div class="msg ai" data-i="${i}">${m.check && window.kcCards ? kcCards.checkHtml(m.check) : ""}${body}${asChat}${m.error || m.agent && !m.content ? "" : artCards(m, i)}${last && !m.error && (m.next || moreHtml(m, last) || offerWay(i)) ? `<div class="suggest-row">${offerWay(i) ? `<button type="button" data-keepway="${i}">${esc(T3("Do it this way next time"))}</button>` : ""}${(m.next || []).map((x) => `<button type="button" data-next dir="auto">${esc(x)}</button>`).join("")}${moreHtml(m, last)}</div>` : ""}${m.agent && !m.content ? "" : acts}</div>`;
 }
 function mailBtns(m) {
@@ -7935,6 +7940,25 @@ async function send(override) {
       autosize();
       updateSend();
       return kcBox.go(k, L);
+    }
+  }
+  if (!compareMode && !imageOn && !searchOn && !changing && window.kcMyDay) {
+    const jobs = kcMyDay.hears(text, att);
+    if (jobs) {
+      const a = kcMyDay.act(jobs.acts);
+      if (!a) return;
+      const c2 = ensureChat(text);
+      if (old) c2.msgs.splice(editIdx);
+      cancelEdit();
+      const now = Date.now();
+      c2.msgs.push({ role: "user", content: text, att: [], t: now }, { role: "assistant", content: a.content, did: a.did, t: now });
+      c2.updated = now;
+      $("#input").value = "";
+      autosize();
+      updateSend();
+      save();
+      renderAll();
+      return;
     }
   }
   const past = cur ? cur.msgs.slice(0, old ? editIdx : cur.msgs.length) : [], lastA = past[past.length - 1], fm = changing && past.includes(changing) ? changing : !compareMode && !imageOn && !searchOn && !att.length && lastA && lastA.file && lastA.file.text ? lastA : null;
@@ -10170,7 +10194,7 @@ $("#provList").onclick = (e) => {
 };
 $("#copyExport").onclick = async () => {
   var _a2;
-  const data = JSON.stringify({ chats: S.chats, chain: S.chain, system: S.system, mode: S.mode, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, invoices: S.invoices });
+  const data = JSON.stringify({ chats: S.chats, chain: S.chain, system: S.system, mode: S.mode, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, day: window.kcMyDay ? kcMyDay.out() : void 0, invoices: S.invoices });
   try {
     await navigator.clipboard.writeText(data);
     toast((((_a2 = S.papers) == null ? void 0 : _a2.list) || []).length ? "Backup copied, without keys and My papers." : "Backup copied (keys not included). Paste it into Notes to keep it.");
@@ -10197,6 +10221,7 @@ $("#importBtn").onclick = () => {
     });
     if (window.kcMoney) kcMoney.take(j.money);
     if (window.kcWays) kcWays.take(j.ways);
+    if (window.kcMyDay) kcMyDay.take(j.day);
     save();
     box.value = "";
     box.classList.add("hidden");
@@ -14205,7 +14230,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
     } catch (_) {
       papers = { list: S.papers.list };
     }
-    const payload = { format: "key-chat-transfer", version: 1, chats: S.chats, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, papers, invoices: S.invoices };
+    const payload = { format: "key-chat-transfer", version: 1, chats: S.chats, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, day: window.kcMyDay ? kcMyDay.out() : void 0, papers, invoices: S.invoices };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -14231,6 +14256,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       if (window.kcNext) kcNext.take(data.next);
       if (window.kcMoney) kcMoney.take(data.money);
       if (window.kcWays) kcWays.take(data.ways);
+      if (window.kcMyDay) kcMyDay.take(data.day);
       if (data.papers) {
         await kcToolLoad("papers");
         await kcPapers.take(data.papers);
@@ -14273,6 +14299,8 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/charts.js?v=6"></script>
 <script src="legacy/study.js?v=2"></script>
 <script src="legacy/kc-money.js?v=1"></script>
+<script src="legacy/kc-do.js?v=1"></script>
+<script src="legacy/kc-day.js?v=1"></script>
 <script src="legacy/kc-box.js?v=1"></script>
 <script src="legacy/kc-ways.js?v=1"></script>
 <script src="legacy/kc-hear.js?v=1"></script>

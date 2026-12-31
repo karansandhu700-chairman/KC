@@ -540,5 +540,32 @@
     const m = today().slice(0, 7), R = sums(inMonth(m));
     return R.length ? named(m) + ": " + R.slice(0, 2).map(([c, r]) => money(r.all, c)).join(" + ") : "";
   };
-  window.kcMoney = { line, open, spot, context, out, take, due, paid, has, _: { parse, cents, plain, fromAI, move, sums, data, kindOf, signOf, isCur, money, digits, latin, curs, cur, dayStr, isDay } };
+  const NOMONEY = /\b(?:hours?|hrs?|minutes?|mins?|days?|weeks?|months?|years?|nights?|km|kilomet\w+|miles?|kg|stunden?|minuten?|tage?n?|wochen?|monate?n?|jahre?n?|horas?|minutos?|d[ií]as?|semanas?|meses|años|anos|heures?|jours?|semaines?|mois|ans|saat|dakika|gün|jam|menit|hari)\b|час|минут|дней|дня|घंट|मिनट|दिन|ਘੰਟ|ਮਿੰਟ|ਦਿਨ|گھنٹ|منٹ|دن|ساعة|ساعات|دقيقة|يوم|ঘণ্টা|মিনিট|দিন|小时|小時|分钟|分鐘|天|時間|日間/iu;
+  function said(t) {
+    if (!SPEND.test(t) || /[?？؟]/.test(t) || NOMONEY.test(t)) return null;
+    const L = parse(t);
+    return L.length === 1 && L[0].w && /\p{L}/u.test(L[0].w) && L[0].w.split(/\s+/).length < 6 ? L : null;
+  }
+  function add(L) {
+    const m = data(), ids = [];
+    for (const x of L) {
+      const a = cents(x.n, x.c);
+      if (a == null || !isDay(x.d)) continue;
+      const e = entry({ id: id(), d: x.d, w: x.w, a, c: x.c, k: x.k, u: Date.now() });
+      if (e) {
+        m.list.push(e);
+        ids.push(e.id);
+      }
+    }
+    keep();
+    return ids;
+  }
+  const find = (key2) => data().list.find((x) => x.id === key2) || null;
+  function drop(ids) {
+    const m = data();
+    m.list = m.list.filter((x) => !ids.includes(x.id));
+    m.gone = m.gone.concat(ids).slice(-500);
+    keep();
+  }
+  window.kcMoney = { said, add, find, drop, line, open, spot, context, out, take, due, paid, has, _: { parse, cents, plain, fromAI, move, sums, data, kindOf, signOf, isCur, money, digits, latin, curs, cur, dayStr, isDay } };
 })();

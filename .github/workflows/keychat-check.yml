@@ -36,6 +36,8 @@ jobs:
         run: node .github/kc-brain-test.cjs
       - name: KC engine (sums, web pages, long files, the check) and the everyday skills
         run: node .github/engine-test.cjs && node .github/kc-skills-test.cjs && node scripts/model-test.mjs --check
+      - name: Say it, and KC does it (354 sentences in 15 languages), and reminders while KC is closed
+        run: node .github/do-test.cjs && node server/cloudflare/remind-test.mjs
       - name: Every name the app uses is defined
         run: node .github/undef-check.cjs
       - name: Exercise app in desktop and mobile viewports
@@ -148,6 +150,8 @@ jobs:
         run: node .github/read-check.cjs
       - name: "My ways: KC does a job the way the person liked"
         run: node .github/kc-ways-test.cjs && node .github/ways-check.cjs
+      - name: Reminders and lists, said in the chat
+        run: node .github/day-check.cjs
   buttons:
     name: Press every button
     # a monthly tool update does not change the app: six machines for each would keep a real update waiting
