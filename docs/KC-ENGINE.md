@@ -12,6 +12,7 @@ What makes the big AI apps useful is mostly what stands around the model: tools,
 | Search | KC may search by itself. Off in the private profile and with "Only KC's own AI". | `kc-search.js` |
 | Long files | KC finds the parts that fit the question in up to 1.2 million characters, on the device, and names the page. | `pick` |
 | Thinking | A hard question lets KC 1 think first. The thoughts stay on the server. Off with `KC_THINK=off`, for code, and for everybody once half of the day's free AI is used. | `worker.js` (`wantsThink`) |
+| Strong AI (off) | With `KC_STRONG=on` GLM-5.3 Flash answers in the chat, in Code and as Max. Cloudflare gives it only to accounts on the Workers Paid plan. If it is refused, the everyday models answer. KC stops at 10,000 units a day (`KC_POT` raises it), because a paid account is not stopped by Cloudflare. Not yet tried with the real model. | `worker.js` (`KC_STRONG_MODEL`, `strongTeam`, `potEmpty`) |
 | Everyday skills | 30 short ways of working (contract, complaint, budget, interview, doctor visit …), written for KC. At most one per question, chosen on the device. | `kc-skills.js` |
 
 ## Is it better?

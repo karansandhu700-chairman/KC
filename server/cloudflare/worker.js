@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "a00499710e64";
+const KC_VERSION = "0b156052175e";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -2213,7 +2213,7 @@ const limitsNow = env => shopMem && shopMem.db === env.DB ? shopMem.v.limits : L
    two in scripts like Hindi, Arabic or Chinese. The more of the pot is gone, the smaller the share of one free person, so a few
    people can't use up the day for everyone. While somebody pays for Pro, the last part is kept for the members. */
 const KC_POT = 10000, KC_POT_KEPT = 0.85, KC_COST = { "@cf/google/gemma-4-26b-a4b-it": [9091, 27273], "@cf/openai/gpt-oss-20b": [18182, 27273], "@cf/openai/gpt-oss-120b": [31818, 68182],
-  "@cf/mistralai/mistral-small-3.1-24b-instruct": [31876, 50488], "@cf/ibm-granite/granite-4.0-h-micro": [1542, 10158], "@cf/zai-org/glm-4.7-flash": [5500, 36400] };
+  "@cf/mistralai/mistral-small-3.1-24b-instruct": [31876, 50488], "@cf/ibm-granite/granite-4.0-h-micro": [1542, 10158], "@cf/zai-org/glm-4.7-flash": [5500, 36400], "@cf/zai-org/glm-5.3-flash": [13636, 45455] };
 const potOf = env => Number(env.KC_POT) || KC_POT;
 const tokensIn = t => { let n = 0; for (let i = 0; i < t.length; i++) n += t.charCodeAt(i) > 0x24f ? 2 : 1; return n / 4; };
 const wordsIn = msgs => msgs.reduce((n, m) => n + (Array.isArray(m.content) ? m.content.reduce((k, x) => k + (x.type === "text" ? tokensIn(x.text || "") : 300), 0) : tokensIn(m.content || "")), 0);
@@ -2250,6 +2250,13 @@ const kcBarred = name => /\/llama-4/i.test(name);   /* never used, whoever or wh
 const KC_SPARE_MODEL = "@cf/ibm-granite/granite-4.0-h-micro";   /* answers when both of them fail. Apache 2.0, like the others: it replaced Llama 3.1, which Cloudflare no longer lists */
 /* KC 1 Max: thinks before it answers. Six times the size of the one for Code, Apache 2.0, cannot see photos. */
 const KC_MAX_MODEL = "@cf/openai/gpt-oss-120b";
+/* The strong AI: KC_STRONG = "on" lets GLM-5.3 Flash (MIT licence, reads photos, 320B parameters with 18B at a time) answer in the chat, in Code and
+   as Max. Cloudflare gives it only to accounts on its paid plan (changelog of 26 August 2026), so it is off until the owner has that plan. When it
+   fails or is refused (20 requests a minute at most), the models above answer as before. A paid account is not stopped by Cloudflare at 10,000
+   units a day, so KC stops there itself (potEmpty); KC_POT raises that. */
+const KC_STRONG_MODEL = "@cf/zai-org/glm-5.3-flash", strongOn = env => String(env.KC_STRONG || "").toLowerCase() === "on";
+const strongTeam = t => ({ ...t, main: KC_STRONG_MODEL, backup: t.main, code: KC_STRONG_MODEL, codeSpare: t.code, max: KC_STRONG_MODEL });
+const potEmpty = async env => { if (!strongOn(env) || !env.DB) return false; try { const r = await env.DB.prepare("SELECT requests AS n FROM ai_usage WHERE email='*pot' AND day=? AND provider='units'").bind(new Date().toISOString().slice(0, 10)).first(); return (Number(r?.n) || 0) >= potOf(env); } catch (_) { return true; } };   /* not counted is not free: then nothing is spent */
 const KC_MAX_TRY = 1, KC_MAX_TRY_ALL = 10;   /* answers a day: a Pro member, a free account, all free accounts together */
 /* Seconds until the daily limits reset (midnight UTC), sent as Retry-After so the app stops asking until then. */
 const untilMidnight = () => { const n = new Date(); return Math.max(60, Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000)); };
@@ -2318,17 +2325,19 @@ async function paced(rd, onText) {
 }
 /* How a family of models is asked: gpt-oss always thinks first, so it is told to think little; Gemma, GLM and Qwen answer at once
    when their thinking is switched off. A newer model of the same family is asked in the same way. */
-const kcThinks = model => /\/gpt-oss/.test(model);
+const kcGLM5 = model => /\/glm-([5-9]|\d\d)/.test(model);   /* always thinks: low, high or max, and max when nothing is said */
+const kcThinks = model => /\/gpt-oss/.test(model) || kcGLM5(model);
 /* A hard question (the app marks it: body.think) lets the everyday model think first as well. Its thoughts stay on the server, like those of gpt-oss.
    Off switch: KC_THINK = "off". When half of the day's free units are gone, nobody gets the longer way. */
-const KC_THINK_ROOM = 2500, canThink = model => /\/(gemma-([4-9]|\d\d))/.test(model);
+const KC_THINK_ROOM = 2500, canThink = model => /\/(gemma-([4-9]|\d\d))/.test(model) || kcGLM5(model);
+const roomFor = (model, think, build) => kcGLM5(model) ? (think || build ? 6000 : 1500) : think && canThink(model) ? KC_THINK_ROOM : 0;   /* its thoughts count as part of the answer */
 const wantsThink = (q, env, tight) => q.body?.think === true && !tight && env.KC_THINK !== "off" && !kcCode(q);
-const kcManner = (model, think, build) => think && canThink(model) ? { chat_template_kwargs: { enable_thinking: true } } : kcThinks(model) ? { reasoning: { effort: build || /-120b/.test(model) ? "medium" : "low" } } : /\/(gemma-([4-9]|\d\d)|glm-|qwen-?([3-9]|\d\d))/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {};
+const kcManner = (model, think, build) => kcGLM5(model) ? { reasoning_effort: think || build ? "high" : "low" } : think && canThink(model) ? { chat_template_kwargs: { enable_thinking: true } } : kcThinks(model) ? { reasoning: { effort: build || /-120b/.test(model) ? "medium" : "low" } } : /\/(gemma-([4-9]|\d\d)|glm-|qwen-?([3-9]|\d\d))/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {};
 /* Start one model. settled comes true once its pace is known (out) or it failed (err); text says whether words have come. */
 function launch(env, model, msgs, max_tokens, think = false, calm = false, build = false) {
   const thinks = kcThinks(model) || (think && canThink(model)), patient = thinks || calm;
   if (kcThinks(model) && msgs[0]?.role === "system" && /<write path/.test(msgs[0].content)) msgs = [{ ...msgs[0], content: msgs[0].content + KC_NO_CALLS }, ...msgs.slice(1)];
-  const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens: think && canThink(model) ? max_tokens + KC_THINK_ROOM : max_tokens, ...kcManner(model, think, build) })).getReader())();
+  const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens: max_tokens + roomFor(model, think, build), ...kcManner(model, think, build) })).getReader())();
   src.catch(() => {});
   const run = { model, thinks, text: false, out: null, err: null, cancel: () => { src.then(r => r.cancel()).catch(() => {}); } };
   /* patient: a model that thinks before it writes is not called slow */
@@ -2350,9 +2359,10 @@ const spentOut = async (env, cors) => { const late = await renewsLate(env); retu
 const KC_HEDGE_MS = 2000, KC_CODE_HEDGE_MS = 8000 /* a working app is worth a few seconds */, KC_STALL_MS = 12000;
 const kcSlow = {};   /* model -> do not start with it until then */
 async function runKC(env, msgs, max_tokens, code, top, think, build) {
-  const M = await kcTeam(env), forCode = code && !kcHasImages(msgs), forMax = top && !kcHasImages(msgs), pair = forMax ? [M.max, forCode ? M.code : M.main] : forCode ? [M.code, M.codeSpare] : [M.main, M.backup];
+  if (await potEmpty(env)) throw new Error("daily free allocation used (KC_POT)");
+  const M = await kcTeam(env), forCode = code && !kcHasImages(msgs), forMax = top && !kcHasImages(msgs), pair = forMax ? [M.max, strongOn(env) ? (forCode ? M.codeSpare : M.backup) : forCode ? M.code : M.main] : forCode ? [M.code, M.codeSpare] : [M.main, M.backup];
   const good = r => r.out && !r.out.slow, [one, two] = Date.now() < (kcSlow[pair[0]] || 0) ? pair.reverse() : pair;
-  const runs = [launch(env, one, msgs, max_tokens, think, false, build)];
+  const runs = [launch(env, one, msgs, max_tokens, think, false, build || forMax)];
   await Promise.race([runs[0].settled, wait(forCode || forMax ? KC_CODE_HEDGE_MS : KC_HEDGE_MS)]);
   if (runs[0].err && spentToday(runs[0].err)) throw runs[0].err;
   if (runs[0].text) await runs[0].settled;
@@ -2364,7 +2374,7 @@ async function runKC(env, msgs, max_tokens, code, top, think, build) {
   for (const r of runs) if (r !== win) r.cancel();
   const inn = wordsIn(msgs), asked = runs.reduce((n, r) => n + (r.err ? 0 : unitsFor(r.model, inn, 0)), 0); /* the question, for every model that read it */
   { const gone = !win && runs.find(r => r.err && spentToday(r.err)); if (gone) throw gone.err; }
-  if (!win && code) { win = launch(env, M.main, msgs, max_tokens); await win.settled; if (!win.out) win = null; }
+  if (!win && code) { win = launch(env, strongOn(env) ? M.backup : M.main, msgs, max_tokens); await win.settled; if (!win.out) win = null; }
   if (!win) { win = launch(env, M.spare, kcHasImages(msgs) ? kcTextOnly(msgs) : msgs, max_tokens); await win.settled; if (!win.out) throw win.err instanceof Error ? win.err : new Error("no answer"); }
   return { res: steady(env, msgs, max_tokens, win, M, asked), model: win.model };
 }
@@ -2428,7 +2438,7 @@ function steady(env, msgs, max_tokens, run, M, asked) {
         }
         if (rescued) { await paid(); return c.error(new Error("The answer was cut off.")); }
         rescued = true;
-        const model = run.model === M.max ? M.main : run.model === M.code ? M.codeSpare : !text.trim() || run.model === M.spare ? M.spare : run.model === M.main ? M.backup : M.main;
+        const model = run.model === KC_STRONG_MODEL ? M.backup : run.model === M.max ? M.main : run.model === M.code ? M.codeSpare : !text.trim() || run.model === M.spare ? M.spare : run.model === M.main ? M.backup : M.main;
         const past = model === M.spare && kcHasImages(msgs) ? kcTextOnly(msgs) : msgs;
         const more = launch(env, model, text.trim() ? [...past, { role: "assistant", content: text }, { role: "user", content: KC_RESUME }] : past, max_tokens); await more.settled;
         if (!more.out) return c.error(new Error("The answer was cut off."));
@@ -2477,7 +2487,8 @@ const statePut = async (env, k, v) => { await env.DB.prepare("CREATE TABLE IF NO
 const teamOf = v => { const t = { ...KC_TEAM, ...(v && v.team || {}) }; for (const k in t) if (kcBarred(String(t[k]))) t[k] = KC_TEAM[k]; return t; };
 const autoModels = env => String(env.KC_AUTO_MODELS || "").toLowerCase() !== "off";
 /* the models in use now; read once in ten minutes, and never a reason to wait: after 400 ms the last known ones answer */
-async function kcTeam(env) {
+async function kcTeam(env) { const t = await tested(env); return strongOn(env) ? strongTeam(t) : t; }
+async function tested(env) {
   if (!autoModels(env) || !env.DB) return KC_TEAM;
   if (teamKept && Date.now() - teamAt < 6e5) return teamKept;
   const read = stateGet(env, "models").then(v => { teamKept = teamOf(v); teamAt = Date.now(); return teamKept; }).catch(() => null);

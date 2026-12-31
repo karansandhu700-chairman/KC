@@ -6628,7 +6628,7 @@ function kcWorkOpen() {
 let agentReady = null;
 let modelsReady = null;
 function kcModelsLoad() {
-  return modelsReady || (modelsReady = loadScript("legacy/kc-models.js?v=2").then(() => window.kcModels).catch((e) => {
+  return modelsReady || (modelsReady = loadScript("legacy/kc-models.js?v=3").then(() => window.kcModels).catch((e) => {
     modelsReady = null;
     throw e;
   }));
