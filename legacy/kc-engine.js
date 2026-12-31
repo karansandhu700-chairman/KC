@@ -27,9 +27,10 @@
     o = o || {};
     const n = numbers(q.replace(LINK, "")), code = o.kind === "code";
     const sums = !code && q.length < 6e3 && (n >= 2 || o.kind === "maths");
+    const mend = code && /\n/.test(q.trim());
     const think = !code && o.speed !== "instant" && (!!o.hard || o.speed === "deep" || sums && (n >= 3 || o.kind === "maths")), pages = q.length < 1500 ? links(q).slice(0, 2) : [];
     const solve2 = !code && o.speed !== "instant" && q.length < 2500 && !pages.length && !o.card && (puzzle(q) || sums && think && /[?？؟]/.test(q));
-    return { sums, think, deep: o.speed === "deep", solve: solve2, look: !solve2 && !o.card && !pages.length && o.speed !== "instant" && facts(q, o.kind), pages };
+    return { mend, sums, think, deep: o.speed === "deep", solve: solve2, look: !solve2 && !o.card && !pages.length && o.speed !== "instant" && facts(q, o.kind), pages };
   }
   function readings(s) {
     const t = String(s).replace(/[\s\u00a0\u202f'’]/g, ""), out = /* @__PURE__ */ new Set(), add = (x) => {
@@ -233,7 +234,7 @@
     }
     return null;
   }
-  const SOLVED = (s) => "\n\n(KC worked this out with a program. The person can't see it, so don't mention it.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + "\nUse these numbers. If two results differ, or the program misread the question, find out which is right and give only that. When they ask what to do, the first line is the honest verdict: which choice is better and whether it is enough. A smaller loss is still a loss, never call it a profit; then say what would be enough.\nThis is a question where people want to understand: first line the result in bold with its unit, then why, in short numbered steps with the real numbers, so that they could check it by hand. Every number and date in the steps must stand in the result or in the question, or follow from them in one easy sum. A step that you can't prove this way stays out: a short true explanation is better than a full one with a mistake. Name a usual mistake only if many people really fall into it here; otherwise leave that line out. Use only what helps to answer what was asked.)";
+  const SOLVED = (s) => "\n\n(KC worked this out with a program. The person can't see it, so don't mention it.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + "\nUse these numbers. If two results differ, or the program misread the question, find out which is right and give only that. When they ask what to do, the first line is the honest verdict: which choice is better and whether it is enough. A smaller loss is still a loss, never call it a profit; then say what would be enough.\nThis is a question where people want to understand: first line the result in bold with its unit, then why, in short numbered steps with the real numbers, so that they could check it by hand. Every number and date in the steps must stand in the result or in the question, or follow from them in one easy sum. A step that you can't prove this way stays out: a short true explanation is better than a full one with a mistake. Name a usual mistake only if many people really fall into it here; otherwise leave that line out. Use only what helps to answer what was asked. The three suggestions in [[next: \u2026]] are in the language of the question as well.)";
   async function run(o) {
     const { q, ask, hands, onToken, signal } = o, say = o.say || (() => {
     }), did = [], found = [], opts = { ...o.opts };
@@ -241,6 +242,7 @@
       if (signal && signal.aborted) throw Object.assign(new Error("Stopped."), { stopped: true });
     };
     let messages = o.messages;
+    if (p.mend) messages = near(messages, "\n\n(KC: The person pasted code. If something in it is wrong or surprising: the cause in the first line, then the whole corrected code in one block, ready to copy, then in at most three sentences why it works and what it prints now. Change only what is needed. If nothing is wrong, answer the question and say so.)");
     const solved = p.solve && hands.calc && !opts.search && !opts.vision ? await solve({ q, messages, ask, hands, signal }, say, stop) : null, canSum = p.sums && !!hands.calc && !solved;
     if (solved) {
       did.push({ k: "calc", t: solved.code, out: solved.out, ok: true });

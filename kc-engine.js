@@ -35,9 +35,10 @@
   function plan(q, o) {
     q = String(q || ""); o = o || {}; const n = numbers(q.replace(LINK, "")), code = o.kind === "code";
     const sums = !code && q.length < 6000 && (n >= 2 || o.kind === "maths");
+    const mend = code && /\n/.test(q.trim());
     const think = !code && o.speed !== "instant" && (!!o.hard || o.speed === "deep" || (sums && (n >= 3 || o.kind === "maths"))), pages = q.length < 1500 ? links(q).slice(0, 2) : [];
     const solve = !code && o.speed !== "instant" && q.length < 2500 && !pages.length && !o.card && (puzzle(q) || sums && think && /[?？؟]/.test(q));   /* a letter with an amount and a reference number is no sum */
-    return { sums, think, deep: o.speed === "deep", solve, look: !solve && !o.card && !pages.length && o.speed !== "instant" && facts(q, o.kind), pages };
+    return { mend, sums, think, deep: o.speed === "deep", solve, look: !solve && !o.card && !pages.length && o.speed !== "instant" && facts(q, o.kind), pages };
   }
 
   /* ---------- the sums in an answer, worked out again ---------- */
@@ -144,7 +145,7 @@
     }
     return null;
   }
-  const SOLVED = s => "\n\n(KC worked this out with a program. The person can't see it, so don't mention it.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + "\nUse these numbers. If two results differ, or the program misread the question, find out which is right and give only that. When they ask what to do, the first line is the honest verdict: which choice is better and whether it is enough. A smaller loss is still a loss, never call it a profit; then say what would be enough.\nThis is a question where people want to understand: first line the result in bold with its unit, then why, in short numbered steps with the real numbers, so that they could check it by hand. Every number and date in the steps must stand in the result or in the question, or follow from them in one easy sum. A step that you can't prove this way stays out: a short true explanation is better than a full one with a mistake. Name a usual mistake only if many people really fall into it here; otherwise leave that line out. Use only what helps to answer what was asked.)";
+  const SOLVED = s => "\n\n(KC worked this out with a program. The person can't see it, so don't mention it.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + "\nUse these numbers. If two results differ, or the program misread the question, find out which is right and give only that. When they ask what to do, the first line is the honest verdict: which choice is better and whether it is enough. A smaller loss is still a loss, never call it a profit; then say what would be enough.\nThis is a question where people want to understand: first line the result in bold with its unit, then why, in short numbered steps with the real numbers, so that they could check it by hand. Every number and date in the steps must stand in the result or in the question, or follow from them in one easy sum. A step that you can't prove this way stays out: a short true explanation is better than a full one with a mistake. Name a usual mistake only if many people really fall into it here; otherwise leave that line out. Use only what helps to answer what was asked. The three suggestions in [[next: …]] are in the language of the question as well.)";
 
   /* once: without Pro only the first step of a question is thought through, so one question is one deep answer.
      q: the person's own words. ask(messages, opts, onToken, signal): KC's router. hands: {calc, search, read}, each may be missing.
@@ -153,6 +154,8 @@
     const { q, ask, hands, onToken, signal } = o, say = o.say || (() => {}), did = [], found = [], opts = { ...o.opts };
     const p = o.plan || plan(q, {}), named = new Set(links(q).map(clean)), stop = () => { if (signal && signal.aborted) throw Object.assign(new Error("Stopped."), { stopped: true }); };
     let messages = o.messages;
+    /* code that somebody pasted: an explanation alone leaves them with the work */
+    if (p.mend) messages = near(messages, "\n\n(KC: The person pasted code. If something in it is wrong or surprising: the cause in the first line, then the whole corrected code in one block, ready to copy, then in at most three sentences why it works and what it prints now. Change only what is needed. If nothing is wrong, answer the question and say so.)");
     const solved = p.solve && hands.calc && !opts.search && !opts.vision ? await solve({ q, messages, ask, hands, signal }, say, stop) : null, canSum = p.sums && !!hands.calc && !solved;
     if (solved) { did.push({ k: "calc", t: solved.code, out: solved.out, ok: true }); messages = near(messages.map(m => typeof m.content === "string" ? { ...m, content: m.content.replace(/\n\n\(KC: SUMS: [\s\S]*\)\s*$/, "") } : m), SOLVED(solved));   /* the formula rule is not needed: the numbers are there */ onToken(""); }
     if (canSum) messages = messages[0] && messages[0].role === "system" ? [{ ...messages[0], content: messages[0].content + "\n\n" + SUMS }, ...messages.slice(1)] : [{ role: "system", content: SUMS }, ...messages];
