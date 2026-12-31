@@ -2700,6 +2700,8 @@ window.kcLang=window.kcLang||{};kcLang.ja={
 "It asks you something. Run it and answer.":"プログラムから質問があります。実行して答えてください。",
 "KC ran it, no mistakes found.":"KC が実行し、間違いは見つかりませんでした。",
 "It does not run without a mistake yet.":"まだ間違いなしでは動きません。",
-"Runs on this device.":"この端末で動きます。"
+"Runs on this device.":"この端末で動きます。",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"アプリを壊さずにこの変更をすることができなかったので、アプリは元のままです。一度に一つずつ頼むか、別の言い方で伝えてください。",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"フォーム{2}のリスト{1}が空のままなので、何も選べず、フォームを保存できません。"
 };
 if(window.kcI18n)kcI18n.ready("ja");

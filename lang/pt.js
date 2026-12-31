@@ -2700,6 +2700,8 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "It asks you something. Run it and answer.":"Ele pergunta algo a você. Execute e responda.",
 "KC ran it, no mistakes found.":"O KC executou e não encontrou erros.",
 "It does not run without a mistake yet.":"Ainda não funciona sem erros.",
-"Runs on this device.":"Funciona neste aparelho."
+"Runs on this device.":"Funciona neste aparelho.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Não consegui fazer esta alteração sem estragar a sua app, por isso ela está como antes. Peça uma parte de cada vez ou diga de outra forma.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"A lista {1} do formulário {2} fica vazia, por isso não se pode escolher nada nem guardar o formulário."
 };
 if(window.kcI18n)kcI18n.ready("pt");

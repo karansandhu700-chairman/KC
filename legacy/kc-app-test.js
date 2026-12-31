@@ -219,10 +219,27 @@
       }
       parent.postMessage({ id, errors: E.slice(0, 8), text: first || t.slice(0, 300), wide: w, dead: Object.keys(dead).filter(function(k) {
         return dead[k] > 1;
-      }).slice(0, 4), low: low.slice(0, 2), reload: reload.slice(0, 2), tapped: tapped.slice(0, 18), blank: blank.slice(0, 2), unseen: full ? unseen() : [], fixed, hollow }, "*");
+      }).slice(0, 4), low: low.slice(0, 2), reload: reload.slice(0, 2), tapped: tapped.slice(0, 18), blank: blank.slice(0, 2), unseen: full ? unseen() : [], fixed, hollow, self, nochoice: full ? Object.keys(none).filter(function(k) {
+        return none[k];
+      }).map(function(k) {
+        return none[k];
+      }).slice(0, 2) : [] }, "*");
+    }
+    var none = {}, self = "";
+    function lists() {
+      [].forEach.call(D.querySelectorAll("form select"), function(s) {
+        var f = s.closest("form"), box = s.closest("label") || s.parentElement, k = (f.id || (f.closest("dialog") || {}).id || "") + "|" + (s.name || s.id);
+        if (!seen(f) || !s.required && !s.multiple) return;
+        var any = [].some.call(s.options, function(o) {
+          return o.value && !o.disabled;
+        });
+        if (any) none[k] = null;
+        else if (none[k] !== null && D.querySelectorAll("main li,main tbody tr,.row").length > 1) none[k] = [(box && box.firstChild && box.firstChild.nodeType === 3 && box.firstChild.nodeValue.trim() || s.name || s.id).slice(0, 30), ((f.querySelector("h1,h2,h3,legend") || {}).textContent || name(f.querySelector("button") || f)).trim().slice(0, 30)];
+      });
     }
     var full = false;
     function look() {
+      lists();
       [].forEach.call(D.querySelectorAll("form,dialog"), function(f) {
         if (shown.indexOf(f.id || f) < 0 && seen(f)) shown.push(f.id || f);
       });
@@ -310,6 +327,7 @@
       [].forEach.call((top || D).querySelectorAll("button,[role=button],input[type=submit],input[type=button],[onclick]"), function(b) {
         if (b.disabled || !seen(b) || b.closest("a[href]")) return;
         var n = name(b) || "button " + (out.length + 1);
+        if (top) n += "" + (top.id || "x");
         if (by[n]) return;
         by[n] = 1;
         bare(b);
@@ -328,6 +346,10 @@
       var t = (D.body && D.body.innerText || "").trim();
       first = t.slice(0, 300);
       if (!t && !D.querySelector("canvas,img,svg,video")) E.push("The page shows nothing: no text or images");
+      var up = [].filter.call(D.querySelectorAll("dialog[open]"), function(d) {
+        return seen(d) && d.querySelector("[data-close]") && d.querySelector("input,select");
+      })[0];
+      if (up) self = ((up.querySelector("h1,h2,h3") || {}).textContent || up.id).trim().slice(0, 30);
       if (!use || E.length > 4) return finish();
       try {
         empty();
@@ -349,9 +371,11 @@
       });
       var round = 0, list = buttons().map(function(x) {
         return x[0];
-      }), i = 0, t0 = Date.now();
+      }), i = 0, t0 = Date.now(), word = function(n) {
+        return n.split("")[0];
+      };
       (function step() {
-        if (Date.now() - t0 > 4200 || E.length > 5) return finish();
+        if (Date.now() - t0 > 6500 || E.length > 5) return finish();
         look();
         if (i >= list.length) {
           var d = [].filter.call(D.querySelectorAll("dialog[open]"), seen).pop();
@@ -396,8 +420,8 @@
         }
         was = state();
         a0 = acts;
-        tap = n;
-        if (tapped.indexOf(n) < 0) tapped.push(n);
+        tap = word(n);
+        if (tapped.indexOf(tap) < 0) tapped.push(tap);
         var e0 = E.length;
         try {
           b.click();
@@ -416,9 +440,9 @@
             if (!home[x[0]] && !isTab(x[1])) home[x[0]] = at;
           });
           var same = acts === a0 && E.length === e0 && state() === was;
-          if (same && !QUIET.test(n) && !/\b(active|selected|current|on)\b/.test(String(b.className)) && b.getAttribute("aria-pressed") !== "true" && b.getAttribute("aria-selected") !== "true" && !(form && !form.checkValidity())) dead[n] = (dead[n] || 0) + 1;
-          if (/dark|light|theme|mode|night|🌙|☀|🌓|🌗/i.test(n + " " + b.id + " " + b.className)) {
-            dark = n;
+          if (same && !QUIET.test(word(n)) && !/\b(active|selected|current|on)\b/.test(String(b.className)) && b.getAttribute("aria-pressed") !== "true" && b.getAttribute("aria-selected") !== "true" && !(form && !form.checkValidity())) dead[word(n)] = (dead[word(n)] || 0) + 1;
+          if (/dark|light|theme|mode|night|🌙|☀|🌓|🌗/i.test(word(n) + " " + b.id + " " + b.className)) {
+            dark = word(n);
             setTimeout(function() {
               try {
                 faint();

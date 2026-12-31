@@ -2749,6 +2749,8 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "It asks you something. Run it and answer.":"يسألك عن شيء. شغّله وأجب.",
 "KC ran it, no mistakes found.":"شغّله KC ولم يجد أخطاء.",
 "It does not run without a mistake yet.":"لا يعمل بعد من دون خطأ.",
-"Runs on this device.":"يعمل على هذا الجهاز."
+"Runs on this device.":"يعمل على هذا الجهاز.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"لم أستطع إجراء هذا التغيير دون إفساد تطبيقك، لذلك بقي تطبيقك كما كان. اطلب جزءًا واحدًا في كل مرة، أو قلها بكلمات أخرى.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"القائمة {1} في النموذج {2} تبقى فارغة، لذلك لا يمكن اختيار أي شيء ولا حفظ النموذج."
 };
 if(window.kcI18n)kcI18n.ready("ar");

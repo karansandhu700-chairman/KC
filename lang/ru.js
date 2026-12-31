@@ -2700,6 +2700,8 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "It asks you something. Run it and answer.":"Она о чём-то спрашивает. Запустите её и ответьте.",
 "KC ran it, no mistakes found.":"KC запустил её, ошибок не найдено.",
 "It does not run without a mistake yet.":"Она пока не работает без ошибок.",
-"Runs on this device.":"Работает на этом устройстве."
+"Runs on this device.":"Работает на этом устройстве.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Не получилось внести это изменение, не сломав приложение, поэтому оно осталось таким, как было. Попросите сделать одну часть за раз или скажите другими словами.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Список {1} в форме {2} остаётся пустым, поэтому ничего нельзя выбрать и форму нельзя сохранить."
 };
 if(window.kcI18n)kcI18n.ready("ru");

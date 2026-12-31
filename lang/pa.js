@@ -2701,6 +2701,8 @@ window.kcLang=window.kcLang||{};kcLang.pa={
 "It asks you something. Run it and answer.":"ਇਹ ਤੁਹਾਨੂੰ ਕੁਝ ਪੁੱਛਦਾ ਹੈ। ਇਸਨੂੰ ਚਲਾਓ ਅਤੇ ਜਵਾਬ ਦਿਓ।",
 "KC ran it, no mistakes found.":"KC ਨੇ ਇਸਨੂੰ ਚਲਾਇਆ, ਕੋਈ ਗਲਤੀ ਨਹੀਂ ਮਿਲੀ।",
 "It does not run without a mistake yet.":"ਇਹ ਅਜੇ ਬਿਨਾਂ ਗਲਤੀ ਦੇ ਨਹੀਂ ਚੱਲਦਾ।",
-"Runs on this device.":"ਇਸੇ ਡਿਵਾਈਸ 'ਤੇ ਚੱਲਦਾ ਹੈ।"
+"Runs on this device.":"ਇਸੇ ਡਿਵਾਈਸ 'ਤੇ ਚੱਲਦਾ ਹੈ।",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"ਤੁਹਾਡੀ ਐਪ ਵਿਗਾੜੇ ਬਿਨਾਂ ਇਹ ਬਦਲਾਅ ਨਹੀਂ ਹੋ ਸਕਿਆ, ਇਸ ਲਈ ਤੁਹਾਡੀ ਐਪ ਪਹਿਲਾਂ ਵਾਂਗ ਹੀ ਹੈ। ਇੱਕ ਵਾਰ ਵਿੱਚ ਇੱਕ ਹਿੱਸਾ ਮੰਗੋ, ਜਾਂ ਹੋਰ ਸ਼ਬਦਾਂ ਵਿੱਚ ਕਹੋ।",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"ਫਾਰਮ {2} ਦੀ ਸੂਚੀ {1} ਖਾਲੀ ਰਹਿੰਦੀ ਹੈ, ਇਸ ਲਈ ਕੁਝ ਚੁਣਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ ਅਤੇ ਫਾਰਮ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕਦਾ।"
 };
 if(window.kcI18n)kcI18n.ready("pa");

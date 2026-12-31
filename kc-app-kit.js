@@ -207,7 +207,8 @@ function runtime(){
   /* messages */
   var tm;
   K.toast=function(text,undo){ var t=D.querySelector(".ktoast"); if(t) t.remove(); t=D.createElement("div"); t.className="ktoast"; t.setAttribute("role","status"); t.textContent=text; if(typeof undo==="function"){ var b=D.createElement("button"); b.type="button"; b.textContent=word("undo","Undo"); b.onclick=function(){ t.remove(); undo(); }; t.appendChild(b); } D.body.appendChild(t); clearTimeout(tm); tm=setTimeout(function(){ t.remove(); },undo?5000:2600); };
-  K.open=function(d){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; if(d&&!d.open) d.showModal?d.showModal():d.setAttribute("open",""); return d; };
+  var lastEv=null, lastD=null;   /* one tap opens one pop-up: a button inside a row must not open the row's own pop-up as well */
+  K.open=function(d){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; var ev=window.event; if(ev&&ev===lastEv&&lastD!==d&&lastD.open) return d; lastEv=ev||null; lastD=d; if(d&&!d.open) d.showModal?d.showModal():d.setAttribute("open",""); return d; };
   K.close=function(d){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; if(d&&d.open) d.close?d.close():d.removeAttribute("open"); };
   /* <select multiple> is hard to use on a phone: KC shows its choices as lines to tap. With data-count each line has − and +, and the
      value stands in the list as often as it was counted (a player who scored twice). The select itself keeps what was chosen. */
@@ -223,7 +224,7 @@ function runtime(){
     if(x.type==="checkbox"){ if(x.hasAttribute("value")){ v[k]=v[k]||[]; if(x.checked) v[k].push(x.value); } else v[k]=x.checked; } else if(x.type==="radio"){ if(x.checked) v[k]=x.value; else if(!(k in v)) v[k]=""; } else if(x.multiple&&x.options) v[k]=chosen(x);
     else v[k]=/^(number|range)$/.test(x.type)?(x.value===""?"":+x.value):x.value; }); return v; };
   /* one pop-up for adding and changing: with an entry its values stand in the fields */
-  K.edit=function(d,entry,save){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; var f=d&&(d.tagName==="FORM"?d:d.querySelector("form")); if(!f) return; if(d.tagName!=="DIALOG"&&f.closest("dialog")) d=f.closest("dialog"); f.reset();
+  K.edit=function(d,entry,save){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; var f=d&&(d.tagName==="FORM"?d:d.querySelector("form")); if(!f) return; if(d.tagName!=="DIALOG"&&f.closest("dialog")) d=f.closest("dialog"); f.reset(); d.dispatchEvent(new CustomEvent("open",{detail:entry||null}));
     if(entry) [].forEach.call(f.elements,function(x){ var k=x.name||x.id, e=entry[k]; if(!k||e==null||/^(button|submit|reset|file)$/.test(x.type)) return; if(x.type==="checkbox") x.checked=x.hasAttribute("value")?[].concat(e).map(String).indexOf(x.value)>=0:!!e; else if(x.type==="radio") x.checked=String(e)===x.value; else if(x.multiple&&x.options) choose(x,e); else x.value=e; }); picks(f);
     f.onsubmit=function(e){ e.preventDefault(); var v=K.read(f); if(d.tagName==="DIALOG") K.close(d); else f.reset(); if(typeof save==="function") save(v); }; if(d.tagName==="DIALOG") K.open(d); return d; };
   /* the choices of a <select>, from a list of the app: what was chosen stays chosen */
@@ -277,6 +278,7 @@ kit.load("key", startValue) → the saved value; kit.save("key", value) for ever
 kit.today() → "2026-01-31"; kit.month() → "2026-01"; kit.date("2026-01-31") → "31 Jan", only to show it
 kit.money(12.5) → "$12.50"; kit.number(1234.5) → "1,234.5", both only to show it; kit.id() → a new id; kit.esc(text) → safe text, for everything a person typed
 kit.edit("itemForm", null, v => {…}) opens the pop-up empty; kit.edit("itemForm", item, v => {…}) opens it filled in with that item. v has every field by its name ({name:"Ana", number:7}); numbers are numbers; several checkboxes with the same name and a value each give a list of values. The pop-up closes by itself, so no submit listener.
+Fill the lists of a form each time before you open it: const open = it => { kit.options(…); kit.edit("itemForm", it, …); }; and open no pop-up when the app starts.
 kit.options("playerId", [[p.id, p.name], …], "Choose a player") fills <select name="playerId">. To pick several: <select name="playerIds" multiple>, and v.playerIds is a list of ids. When one choice can count more than once (a player who scored two goals, three of the same dish): <select name="scorers" multiple data-count> gives − and + for each, and the id stands in the list as often as it was counted
 kit.toast("Saved"); kit.toast("Deleted", undoFunction); kit.ask("Delete all entries?", "Delete", () => {…}) asks first and runs the function after a yes (do not use await)
 kit.bars("chartId", [{label:"Food", value:12}], kit.money); kit.donut(…) and kit.line(…) work the same way; they draw into <div id="chartId"></div> and show their own text while empty

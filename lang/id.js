@@ -2700,6 +2700,8 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "It asks you something. Run it and answer.":"Program ini menanyakan sesuatu. Jalankan dan jawab.",
 "KC ran it, no mistakes found.":"KC sudah menjalankannya, tidak ada kesalahan.",
 "It does not run without a mistake yet.":"Program belum berjalan tanpa kesalahan.",
-"Runs on this device.":"Berjalan di perangkat ini."
+"Runs on this device.":"Berjalan di perangkat ini.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Saya tidak bisa membuat perubahan ini tanpa merusak aplikasi Anda, jadi aplikasi Anda tetap seperti sebelumnya. Mintalah satu bagian saja dulu, atau katakan dengan kata lain.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Daftar {1} di formulir {2} tetap kosong, jadi tidak ada yang bisa dipilih dan formulir tidak bisa disimpan."
 };
 if(window.kcI18n)kcI18n.ready("id");

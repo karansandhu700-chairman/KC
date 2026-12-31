@@ -302,8 +302,13 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
         t.remove();
       }, undo ? 5e3 : 2600);
     };
+    var lastEv = null, lastD = null;
     K.open = function(d) {
       d = typeof d === "string" ? D.getElementById(d.replace(/^#/, "")) : d;
+      var ev = window.event;
+      if (ev && ev === lastEv && lastD !== d && lastD.open) return d;
+      lastEv = ev || null;
+      lastD = d;
       if (d && !d.open) d.showModal ? d.showModal() : d.setAttribute("open", "");
       return d;
     };
@@ -391,6 +396,7 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
       if (!f) return;
       if (d.tagName !== "DIALOG" && f.closest("dialog")) d = f.closest("dialog");
       f.reset();
+      d.dispatchEvent(new CustomEvent("open", { detail: entry || null }));
       if (entry) [].forEach.call(f.elements, function(x) {
         var k = x.name || x.id, e = entry[k];
         if (!k || e == null || /^(button|submit|reset|file)$/.test(x.type)) return;
@@ -663,6 +669,7 @@ kit.load("key", startValue) \u2192 the saved value; kit.save("key", value) for e
 kit.today() \u2192 "2026-01-31"; kit.month() \u2192 "2026-01"; kit.date("2026-01-31") \u2192 "31 Jan", only to show it
 kit.money(12.5) \u2192 "$12.50"; kit.number(1234.5) \u2192 "1,234.5", both only to show it; kit.id() \u2192 a new id; kit.esc(text) \u2192 safe text, for everything a person typed
 kit.edit("itemForm", null, v => {\u2026}) opens the pop-up empty; kit.edit("itemForm", item, v => {\u2026}) opens it filled in with that item. v has every field by its name ({name:"Ana", number:7}); numbers are numbers; several checkboxes with the same name and a value each give a list of values. The pop-up closes by itself, so no submit listener.
+Fill the lists of a form each time before you open it: const open = it => { kit.options(\u2026); kit.edit("itemForm", it, \u2026); }; and open no pop-up when the app starts.
 kit.options("playerId", [[p.id, p.name], \u2026], "Choose a player") fills <select name="playerId">. To pick several: <select name="playerIds" multiple>, and v.playerIds is a list of ids. When one choice can count more than once (a player who scored two goals, three of the same dish): <select name="scorers" multiple data-count> gives \u2212 and + for each, and the id stands in the list as often as it was counted
 kit.toast("Saved"); kit.toast("Deleted", undoFunction); kit.ask("Delete all entries?", "Delete", () => {\u2026}) asks first and runs the function after a yes (do not use await)
 kit.bars("chartId", [{label:"Food", value:12}], kit.money); kit.donut(\u2026) and kit.line(\u2026) work the same way; they draw into <div id="chartId"></div> and show their own text while empty

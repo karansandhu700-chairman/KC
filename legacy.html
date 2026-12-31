@@ -10839,6 +10839,28 @@ const AMODES = {
   build: "BUILD mode: you may create and change files with write/edit/delete, test logic with run, and show the result with preview.",
   spec: "SPEC mode: first write requirements.md (user stories + acceptance criteria), design.md, and tasks.md. Stop and ask the user to approve. Only after approval, implement task by task."
 };
+function filesNow(a) {
+  const F = a.files;
+  if (a.site) return "";
+  const near = (a.msgs || []).slice(-4).map((m) => String(m.content || "")).join("\n"), kit = kitOn(a);
+  const own = Object.keys(F).filter((f) => !isPhoto(F[f]) && F[f].trim() && /\.(html?|css|m?js|json|svg|py|md|txt|csv)$/i.test(f) && f !== "AGENTS.md" && !(kit && /^(style\.css|kit\.js)$/.test(f)) && !/\/\* KC Motion/.test(F[f]) && !near.includes(F[f].trim()));
+  let left = 26e3;
+  const out = [];
+  own.sort((x, y) => /\.css$/i.test(x) - /\.css$/i.test(y) || F[x].length - F[y].length).forEach((f) => {
+    if (F[f].length <= left) {
+      left -= F[f].length;
+      out.push(`--- ${f} ---
+${F[f]}`);
+    } else out.push(`--- ${f} --- (${F[f].length} letters: too long to show here, use <read path="${f}"/>)`);
+  });
+  return out.length ? "\n\nFILES AS THEY ARE NOW:\n" + out.join("\n\n") + "\n\nTo change something in them use <edit> with whole lines copied from here, and keep everything else as it is. Use <write> only for a new file, or when most of a file changes, and then with every line of it." : "";
+}
+function notAFile(c, was) {
+  const t = String(c || "").trim();
+  if (!t) return was != null && was.trim().length > 0;
+  if (t.length < 200 && /^\W*(?:saved\b|unchanged|same as (?:before|above)|(?:full|complete|entire|whole)\s+(?:file|content|code)|(?:the\s+)?(?:rest|existing|previous)\b[^\n]*(?:code|content|file)|\(?[\w./-]+ was written then|\.{3}|…)/i.test(t)) return true;
+  return was != null && was.length > 60 && t.length < was.length * 0.8 && /(?:\/\/|\/\*|<!-{2}|#)\s*(?:\.{3}|…)?\s*(?:the\s+)?(?:rest|remaining|existing|other|previous|all other)\b[^\n]{0,40}\b(?:code|functions?|content|unchanged|same|here|stays?|remains?|above|below)\b/i.test(t);
+}
 function agentSystem(a = A()) {
   const F = a.files, rules = F["AGENTS.md"] ? `
 Project rules (AGENTS.md):
@@ -10858,7 +10880,7 @@ Web tools \u2014 use [[do: tool | args]] on its own line to search the web, rese
   [[do: compare | A vs B]]  [[do: analyse | URL or topic]]
 Use web tools to get REAL data before writing content. Research first, then create files with real facts.
 Rules: put every file's content inside <write> tags, never as plain text or a markdown code block. ${a.kit || kitOn(a) ? "Write index.html first, then script.js using exactly the ids that are in index.html." : `For a new page write index.html FIRST with <link rel="stylesheet" href="style.css"> and <script src="script.js"><\/script> at the end if needed, then style.css (compact: under 150 lines) with a rule for every class you used in index.html, then script.js using exactly the ids that are in index.html.`} Every button, key or gesture you mention must really exist and work on a phone. In an app, the person must be able to set and change their own values (a budget, a goal, a name), see everything they typed in, delete a wrong entry, and find it all again after closing it (localStorage). Say in the page what to do while it is still empty. Draw charts yourself with SVG or CSS, not with a library, so the app works without internet. Name an app after what it does. Colours: text must be easy to read in light and in dark mode; use CSS variables. No emoji as icons: use words or small inline SVG. If the user pasted code to fix or asks for a snippet or an explanation, answer with the full corrected code in one code block and one line for each thing that was wrong; make files only for a project. Python really runs here (Python 3.14 with its standard library only: no pandas, numpy, requests, tkinter or pygame, no internet): when you write a .py file, KC runs it at once and gives you what it printed. Without a file to read, let it make its own example data. When it asks questions with input(), try it with <run path="main.py"> and one answer on each line </run>. For any other language write the file, show how to run it, and say it was not run here. Do exactly what was asked and nothing else: no extra files, no invented products, prices or facts. Read a file before editing it. Make sites static (index.html + css/js files, no build step; CDN libs allowed). Keep replies short. When the user asks for a change, make it in this reply with the tags above: never answer with a plan, a wireframe, a list of styles to choose from, marketing text, or advice to use Shopify, Wix, Squarespace or any other builder. When done, say in two to four short sentences what the person can do with it now, without file names or code words; for a page or an app, that they can tap Preview. Never invent file contents you have not read. Do not put secrets in files.
-Files now: ${Object.keys(F).join(", ") || "(none yet: a new project, so start writing at once)"}${rules}${window.kcSiteStarter && !(a.site && a.site.look !== "cinema") && /^\/\* KC Motion/.test(F["style.css"] || "") ? "\n\n" + window.kcSiteStarter.brief + "\nIMPORTANT: style.css and app.js already contain the KC Motion design. NEVER overwrite them. Only edit index.html using the existing CSS classes. Use <edit> to change specific text in index.html, not <write> to rewrite it." : ""}${a.site && window.kcSiteWork ? "\n\n" + window.kcSiteWork.codeBrief(a) : ""}${kitOn(a) ? "\n\n" + kcAppKit.LATER : a.kit && window.kcAppKit ? "\n\n" + kcAppKit.BRIEF : ""}${window.kcStyles ? kcStyles.brief((a.msgs.filter((m) => m.role === "user" && !m.tool).pop() || {}).content) : ""}`;
+Files now: ${Object.keys(F).join(", ") || "(none yet: a new project, so start writing at once)"}${rules}${window.kcSiteStarter && !(a.site && a.site.look !== "cinema") && /^\/\* KC Motion/.test(F["style.css"] || "") ? "\n\n" + window.kcSiteStarter.brief + "\nIMPORTANT: style.css and app.js already contain the KC Motion design. NEVER overwrite them. Only edit index.html using the existing CSS classes. Use <edit> to change specific text in index.html, not <write> to rewrite it." : ""}${a.site && window.kcSiteWork ? "\n\n" + window.kcSiteWork.codeBrief(a) : ""}${kitOn(a) ? "\n\n" + kcAppKit.LATER : a.kit && window.kcAppKit ? "\n\n" + kcAppKit.BRIEF : ""}${window.kcStyles ? kcStyles.brief((a.msgs.filter((m) => m.role === "user" && !m.tool).pop() || {}).content) : ""}${filesNow(a)}`;
 }
 function clean(c, path) {
   c = String(c).replace(/^[\s\S]*<(?:write|append) path="[^"]*">/, "").replace(/^[\s\S]{0,40}<\/think>/, "").replace(/^\n/, "");
@@ -11044,7 +11066,7 @@ async function addPhotos(files, a = A()) {
 let siteReady = null;
 let kitReady = null;
 function appKit() {
-  return kitReady || (kitReady = loadScript("legacy/kc-app-kit.js?v=4").then(() => window.kcAppKit).catch(() => {
+  return kitReady || (kitReady = loadScript("legacy/kc-app-kit.js?v=5").then(() => window.kcAppKit).catch(() => {
     kitReady = null;
     return null;
   }));
@@ -11157,7 +11179,7 @@ function toolTag(name, args) {
   return /^(web|instagram|youtube)-[a-z]+$|^(compare|analy[sz]e)$/.test(web) && all ? `[[do: ${web} | ${all.replace(/\]\]/g, "]")}]]` : "";
 }
 const CHANNEL = /<\|(?:start|end|channel|message|constrain|return|call)\|>/;
-const unChannel = (t) => CHANNEL.test(t) ? t.replace(/<\|constrain\|>\s*(?=(?:write|edit|append|read|delete|run|todo|search|ls|preview)\b)/g, "<").replace(/<\|start\|>\s*(?:assistant|system|user)?/g, "").replace(/<\|channel\|>\s*(?:final|analysis|commentary)?\s*/g, "").replace(/<\|(?:end|message|constrain|return|call)\|>/g, "") : t;
+const unChannel = (t) => CHANNEL.test(t) ? t.replace(/^\s*<\/?commentary>\s*/gm, "").replace(/(<\|channel\|>\s*(?:commentary|analysis)?)\s*to=[\w.\/-]+\s*(?:<\|constrain\|>\s*\w*\s*)?<\|message\|>\s*\{[^{}]*\}/g, "$1").replace(/<\|constrain\|>\s*(?=(?:write|edit|append|read|delete|run|todo|search|ls|preview)\b)/g, "<").replace(/<\|start\|>\s*(?:assistant|system|user)?/g, "").replace(/<\|channel\|>\s*(?:final|analysis|commentary)?\s*/g, "").replace(/<\|(?:end|message|constrain|return|call)\|>/g, "") : t;
 function toolText(t, live) {
   t = unChannel(String(t || ""));
   if (!RAW_TOOL.test(t)) return t;
@@ -11266,6 +11288,10 @@ ${part}${to < L.length ? `
       }
       if (a.site && p === "index.html" && F[p] != null) {
         out.push('write index.html: refused, KC designed this page. Use <edit path="index.html"> to add or change one part of it.');
+        continue;
+      }
+      if (notAFile(clean(body || "", p), F[p])) {
+        out.push(`write ${p}: NOT saved, because that is not the whole file${F[p] != null ? ". The file is as it was. Change it with <edit> and lines copied from it" : ""}, or write every line of it.`);
         continue;
       }
       F[p] = clean(body || "", p);
@@ -11595,7 +11621,7 @@ let appTestReady = null;
 async function pageCheck(a) {
   let h = buildPage(a);
   if (h == null) return { errors: [], skipped: true };
-  const K = await (appTestReady || (appTestReady = loadScript("legacy/kc-app-test.js?v=2").then(() => window.kcAppTest).catch(() => {
+  const K = await (appTestReady || (appTestReady = loadScript("legacy/kc-app-test.js?v=3").then(() => window.kcAppTest).catch(() => {
     appTestReady = null;
     return null;
   })));
@@ -11616,20 +11642,20 @@ async function pageCheck(a) {
       clearTimeout(tm);
       f.remove();
       const by = (w) => w ? " " + T("(after tapping {1})", "\u201C" + w + "\u201D") : "";
-      r.errors = [...pageFaults(a), ...r.wide ? [wideText(r.wide)] : [], ...(r.reload || []).map((n) => T("Sending the form with {1} reloads the page, so what was typed is lost.", "\u201C" + n + "\u201D")), ...(r.dead || []).map((n) => T("Tapping {1} does nothing.", "\u201C" + n + "\u201D")), ...(r.blank || []).map((n) => T("The button {1} is empty: people see no word and no sign on it.", "\u201C" + n + "\u201D")), ...(r.low || []).map((x) => T("The words {1} can hardly be read on their background.", "\u201C" + x[0] + "\u201D") + by(x[1])), ...r.errors.map((x) => x.replace(/ @@(\d+)$/, (m, n) => errPlace(page, +n, a)))];
+      r.errors = [...pageFaults(a), ...r.wide ? [wideText(r.wide)] : [], ...(r.reload || []).map((n) => T("Sending the form with {1} reloads the page, so what was typed is lost.", "\u201C" + n + "\u201D")), ...(r.nochoice || []).map((x) => T("The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.", "\u201C" + x[0] + "\u201D", "\u201C" + x[1] + "\u201D")), ...(r.dead || []).map((n) => T("Tapping {1} does nothing.", "\u201C" + n + "\u201D")), ...(r.blank || []).map((n) => T("The button {1} is empty: people see no word and no sign on it.", "\u201C" + n + "\u201D")), ...(r.low || []).map((x) => T("The words {1} can hardly be read on their background.", "\u201C" + x[0] + "\u201D") + by(x[1])), ...r.errors.map((x) => x.replace(/ @@(\d+)$/, (m, n) => errPlace(page, +n, a)))];
       res(r);
     };
     const hm = (e) => {
       if (e.source === f.contentWindow && e.data && e.data.id === id) done(Object.assign({}, e.data, { errors: e.data.errors || [], text: e.data.text || "" }));
     };
     addEventListener("message", hm);
-    const tm = setTimeout(() => done({ errors: [], timedOut: true }), 12e3);
+    const tm = setTimeout(() => done({ errors: [], timedOut: true }), 15e3);
     f.srcdoc = page;
     document.body.appendChild(f);
   });
 }
 function gapsOf(pc) {
-  const g = [...pc.fixed ? ['An entry under "' + pc.fixed + '" can be deleted but not changed: tapping it does nothing. Let the person change every kind of entry by tapping it, with the same pop-up that adds one, filled in.'] : [], ...(pc.hollow || []).map((h) => '"' + h + '" is empty at first and says nothing. Put one sentence there: what it is for and what to tap first; hide it when there is an entry.')];
+  const g = [...pc.self ? ['The pop-up "' + pc.self + '" opens by itself when the app starts. Open it only when the person taps a button.'] : [], ...pc.fixed ? ['An entry under "' + pc.fixed + '" can be deleted but not changed: tapping it does nothing. Let the person change every kind of entry by tapping it, with the same pop-up that adds one, filled in.'] : [], ...(pc.hollow || []).map((h) => '"' + h + '" is empty at first and says nothing. Put one sentence there: what it is for and what to tap first; hide it when there is an entry.')];
   return g.length ? "A customer would miss this. Repair it now:\n- " + g.join("\n- ") + "\n\n" : "";
 }
 function appReview(pc, text, a) {
@@ -11661,7 +11687,7 @@ ${c}`;
     let wrote = 0;
     for (const m of t.matchAll(/<write path="([^"]+)">([\s\S]*?)<\/write>/g)) if (a.files[m[1]] != null || /^[\w./-]+\.(js|css|html)$/.test(m[1])) {
       const c = clean(m[2], m[1]);
-      if (c.trim().length > 20) {
+      if (c.trim().length > 20 && !notAFile(c, a.files[m[1]])) {
         a.files[m[1]] = c;
         wrote++;
       }
@@ -11699,7 +11725,7 @@ function agentHistory(msgs, budget = 36e3) {
     let c = String(m.content || "");
     if (msgs.length - 1 - i >= 4) {
       if (m.tool) c = c.length > 600 && !(msgs.length - 1 - i < 8 && c.includes("\n--- ")) ? c.slice(0, 600) + "\n[older tool result shortened]" : c;
-      else if (m.role === "assistant") c = c.replace(/<(write|append) path="([^"]*)">[\s\S]*?<\/\1>/g, '<$1 path="$2">[saved; read the file to see it]</$1>').slice(0, 1500);
+      else if (m.role === "assistant") c = c.replace(/<(write|append) path="([^"]*)">[\s\S]*?<\/\1>/g, "($2 was written then; how it looks now stands under FILES AS THEY ARE NOW)").slice(0, 1500);
     }
     c = c.slice(0, msgs.length - 1 - i < 3 ? 24e3 : 9e3);
     if (used + c.length > budget && out.length) break;
@@ -12067,6 +12093,8 @@ async function agentSend(txt, proj) {
   const task = { id: uid(), title: text.slice(0, 80), status: "running", at: Date.now(), goal };
   (a.tasks || (a.tasks = [])).push(task);
   if (a.tasks.length > 30) a.tasks.splice(0, a.tasks.length - 30);
+  const start = snapFiles(a.files);
+  let again = false;
   const fresh = !Object.keys(a.files).some((f) => !isPhoto(a.files[f]));
   if (fresh && !a.site && !job && window.kcAppKit && kcAppKit.wants(text)) a.kit = 1;
   else if (!fresh) delete a.kit;
@@ -12112,7 +12140,7 @@ async function agentSend(txt, proj) {
       const ai = { role: "assistant", content: "", t: Date.now() };
       a.msgs.push(ai);
       renderAgent();
-      const api = [{ role: "system", content: agentSystem(a) + (goal ? GOAL_RULES : "") + "\n" + (S.system || "") + (bizFacts() ? "\n\n" + bizFacts() : "") + (codeLib ? "\n\nSKILL FROM KC'S LIBRARY (" + codeLib.name + "). Follow it where it fits:\n" + codeLib.text : "") }, ...agentHistory(a.msgs.slice(0, -1))];
+      const api = [{ role: "system", content: agentSystem(a) + (goal ? GOAL_RULES : "") + "\n" + (S.system || "") + (bizFacts() ? "\n\n" + bizFacts() : "") + (codeLib ? "\n\nSKILL FROM KC'S LIBRARY (" + codeLib.name + "). Follow it where it fits:\n" + codeLib.text : "") }, ...agentHistory(a.msgs.slice(0, -1), Math.max(14e3, 36e3 - filesNow(a).length))];
       const opts = { vision: false, search: false, noAuto: true, maxTokens: 8e3, whole: true, main: true, stuck: pyBad > 1, ...fresh && !goal && !a.site && a.mode === "build" && step < 2 ? { build: true, maxTokens: 1e4 } : {} };
       if (a.model) opts.pin = a.model;
       let raf = 0, r = null;
@@ -12249,6 +12277,30 @@ Add the rest now with <append path="${kept.p}">\u2026</append>. Start with the l
             a.msgs.push({ role: "user", tool: true, content: "Tool results:\nKC opened the page again.\n" + gapsOf(pc) + "Then tell the person in two to four short sentences what they can do with it now." });
             renderAgent();
             continue;
+          }
+          if (bad && !fresh && start["index.html"] != null) {
+            const now = snapFiles(a.files);
+            a.files = snapFiles(start);
+            const old = await pageCheck(a);
+            if (old.skipped || old.timedOut || old.errors.length >= pc.errors.length) a.files = now;
+            else {
+              const fc = fileChanges(now, a.files), m = { role: "user", tool: true, content: "Tool results:\nThat change broke the app, so KC put it back as it was before the request. What went wrong:\n" + pc.errors.slice(0, 3).join("\n"), changes: fc.length ? fc : void 0 };
+              save();
+              if (!again && step < maxSteps - 1 && !ctl.signal.aborted) {
+                again = true;
+                checks = 0;
+                changed = false;
+                a.msgs.splice(a.msgs.indexOf(ai), 1);
+                m.content += "\nMake the change again now, with small <edit> steps on the files as they are now, and leave everything else alone.";
+                a.msgs.push(m);
+                renderAgent();
+                continue;
+              }
+              a.msgs.splice(a.msgs.indexOf(ai), 0, m);
+              changed = false;
+              ai.content = T("I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.");
+              break;
+            }
           }
           if (bad) ai.content = ai.content.trimEnd() + "\n\n" + T("Still not right: {1}", pc.errors.slice(0, 3).join(" "));
         }

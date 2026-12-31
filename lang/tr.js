@@ -2700,6 +2700,8 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "It asks you something. Run it and answer.":"Size bir şey soruyor. Çalıştırın ve yanıtlayın.",
 "KC ran it, no mistakes found.":"KC çalıştırdı, hata bulunmadı.",
 "It does not run without a mistake yet.":"Henüz hatasız çalışmıyor.",
-"Runs on this device.":"Bu cihazda çalışır."
+"Runs on this device.":"Bu cihazda çalışır.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Bu değişikliği uygulamanızı bozmadan yapamadım, bu yüzden uygulamanız eskisi gibi. Her seferinde bir bölümünü isteyin ya da başka sözlerle anlatın.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"{2} formundaki {1} listesi boş kalıyor, bu yüzden hiçbir şey seçilemiyor ve form kaydedilemiyor."
 };
 if(window.kcI18n)kcI18n.ready("tr");
