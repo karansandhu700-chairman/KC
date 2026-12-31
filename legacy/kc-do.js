@@ -255,7 +255,7 @@
       art: ""
     },
     ru: {
-      go: "\u043D\u0430\u043F\u043E\u043C\u043D\u0438(?:\u0442\u0435)?(?: \u043C\u043D\u0435)?|\u043F\u043E\u0441\u0442\u0430\u0432\u044C \u043D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u0435",
+      go: "\u043D\u0430\u043F\u043E\u043C\u0438\u043D\u0430[\u0439\u0438](?:\u0442\u0435)?(?: \u043C\u043D\u0435)?|\u043D\u0430\u043F\u043E\u043C\u043D\u0438(?:\u0442\u0435)?(?: \u043C\u043D\u0435)?|\u043F\u043E\u0441\u0442\u0430\u0432\u044C \u043D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u0435",
       no: "\u0447\u0442\u043E (?:\u0442\u0430\u043A\u043E\u0435|\u0431\u044B\u043B\u043E|\u044F|\u043C\u044B|\u043E\u043D|\u043E\u043D\u0430|\u043E\u043D\u0438)|\u043A\u0430\u043A|\u043A\u0442\u043E|\u043F\u043E\u0447\u0435\u043C\u0443|\u0433\u0434\u0435|\u043A\u0430\u043A\u043E\u0439|\u043A\u0430\u043A\u0430\u044F|\u043A\u0430\u043A\u0438\u0435",
       to: "\u0441\u0435\u0433\u043E\u0434\u043D\u044F",
       tm: "\u0437\u0430\u0432\u0442\u0440\u0430",
@@ -518,6 +518,26 @@
   };
   L.zht = L.zh;
   const CODES = Object.keys(L).filter((c) => c !== "zht");
+  const LONG = {
+    en: ["every (?:3|three) months|every third month|quarterly|every quarter|once a quarter", "every (?:6|six) months|every sixth month|every half[- ]year|half[- ]yearly|twice a year", "every year|each year|yearly|annually|once a year|every (?:12|twelve) months"],
+    de: ["alle (?:3|drei) monate|viertelj\xE4hrlich|jedes (?:quartal|vierteljahr)|einmal im quartal", "alle (?:6|sechs) monate|halbj\xE4hrlich|jedes halb(?:e )?jahr|zweimal im jahr", "jedes jahr|j\xE4hrlich|einmal im jahr|alle (?:12|zw\xF6lf) monate"],
+    es: ["cada (?:3|tres) meses|cada trimestre|trimestralmente", "cada (?:6|seis) meses|cada medio a\xF1o|cada semestre|dos veces al a\xF1o", "cada a\xF1o|todos los a\xF1os|anualmente|una vez al a\xF1o"],
+    fr: ["tous les (?:3|trois) mois|chaque trimestre", "tous les (?:6|six) mois|chaque semestre|deux fois par an", "chaque ann\xE9e|tous les ans|une fois par an"],
+    pt: ["(?:a )?cada (?:3|tr\xEAs) meses|todo trimestre|trimestralmente", "(?:a )?cada (?:6|seis) meses|todo semestre|duas vezes por ano", "todo ano|todos os anos|(?:a )?cada ano|anualmente|uma vez por ano"],
+    it: ["ogni (?:3|tre) mesi|ogni trimestre", "ogni (?:6|sei) mesi|ogni semestre|due volte all['\u2019]anno", "ogni anno|tutti gli anni|una volta all['\u2019]anno"],
+    id: ["(?:se)?tiap (?:3|tiga) bulan(?: sekali)?|(?:3|tiga) bulan sekali", "(?:se)?tiap (?:6|enam) bulan(?: sekali)?|(?:6|enam) bulan sekali", "(?:se)?tiap tahun|setahun sekali"],
+    tr: ["(?:her )?(?:3|\xFC\xE7) ayda bir|her (?:3|\xFC\xE7) ayda", "(?:her )?(?:6|alt\u0131) ayda bir|her (?:6|alt\u0131) ayda|y\u0131lda iki kez", "her y\u0131l|her sene|(?:y\u0131lda|senede) bir(?: kez)?"],
+    ru: ["\u043A\u0430\u0436\u0434\u044B[\u0435\u0445] (?:3|\u0442\u0440\u0438) \u043C\u0435\u0441\u044F\u0446\u0430|\u0440\u0430\u0437 \u0432 (?:3|\u0442\u0440\u0438) \u043C\u0435\u0441\u044F\u0446\u0430|\u043A\u0430\u0436\u0434\u044B\u0439 \u043A\u0432\u0430\u0440\u0442\u0430\u043B|\u0440\u0430\u0437 \u0432 \u043A\u0432\u0430\u0440\u0442\u0430\u043B|\u0435\u0436\u0435\u043A\u0432\u0430\u0440\u0442\u0430\u043B\u044C\u043D\u043E", "\u043A\u0430\u0436\u0434\u044B[\u0435\u0445] (?:6|\u0448\u0435\u0441\u0442\u044C) \u043C\u0435\u0441\u044F\u0446\u0435\u0432|\u0440\u0430\u0437 \u0432 (?:6|\u0448\u0435\u0441\u0442\u044C) \u043C\u0435\u0441\u044F\u0446\u0435\u0432|\u0440\u0430\u0437 \u0432 \u043F\u043E\u043B\u0433\u043E\u0434\u0430|\u043A\u0430\u0436\u0434\u044B\u0435 \u043F\u043E\u043B\u0433\u043E\u0434\u0430", "\u043A\u0430\u0436\u0434\u044B\u0439 \u0433\u043E\u0434|\u0440\u0430\u0437 \u0432 \u0433\u043E\u0434|\u0435\u0436\u0435\u0433\u043E\u0434\u043D\u043E"],
+    hi: ["\u0939\u0930 (?:3|\u0924\u0940\u0928) \u092E\u0939\u0940(?:\u0928\u0947|\u0928\u094B\u0902)(?: \u092E\u0947\u0902| \u092A\u0930| \u092C\u093E\u0926)?|\u0939\u0930 \u0924\u093F\u092E\u093E\u0939\u0940", "\u0939\u0930 (?:6|\u091B\u0939|\u091B\u0903|\u091B) \u092E\u0939\u0940(?:\u0928\u0947|\u0928\u094B\u0902)(?: \u092E\u0947\u0902| \u092A\u0930| \u092C\u093E\u0926)?|\u0939\u0930 \u091B\u092E\u093E\u0939\u0940", "\u0939\u0930 \u0938\u093E\u0932|\u0939\u0930 \u0935\u0930\u094D\u0937|\u0938\u093E\u0932\u093E\u0928\u093E|\u092A\u094D\u0930\u0924\u093F\u0935\u0930\u094D\u0937|\u0938\u093E\u0932 \u092E\u0947\u0902 \u090F\u0915 \u092C\u093E\u0930"],
+    pa: ["\u0A39\u0A30 (?:3|\u0A24\u0A3F\u0A70\u0A28) \u0A2E\u0A39\u0A40(?:\u0A28\u0A47|\u0A28\u0A3F\u0A06\u0A02)(?: \u0A2C\u0A3E\u0A05\u0A26| \u0A35\u0A3F\u0A71\u0A1A)?", "\u0A39\u0A30 (?:6|\u0A1B\u0A47) \u0A2E\u0A39\u0A40(?:\u0A28\u0A47|\u0A28\u0A3F\u0A06\u0A02)(?: \u0A2C\u0A3E\u0A05\u0A26| \u0A35\u0A3F\u0A71\u0A1A)?", "\u0A39\u0A30 \u0A38\u0A3E\u0A32|\u0A38\u0A3E\u0A32\u0A3E\u0A28\u0A3E|\u0A38\u0A3E\u0A32 \u0A35\u0A3F\u0A71\u0A1A \u0A07\u0A71\u0A15 \u0A35\u0A3E\u0A30"],
+    ur: ["\u06C1\u0631 (?:3|\u062A\u06CC\u0646) (?:\u0645\u06C1\u06CC\u0646\u06D2|\u0645\u0627\u06C1)(?: \u0628\u0639\u062F| \u0645\u06CC\u06BA)?", "\u06C1\u0631 (?:6|\u0686\u06BE|\u0686\u06BE\u06D2) (?:\u0645\u06C1\u06CC\u0646\u06D2|\u0645\u0627\u06C1)(?: \u0628\u0639\u062F| \u0645\u06CC\u06BA)?", "\u06C1\u0631 \u0633\u0627\u0644|\u0633\u0627\u0644\u0627\u0646\u06C1|\u0633\u0627\u0644 \u0645\u06CC\u06BA \u0627\u06CC\u06A9 \u0628\u0627\u0631"],
+    ar: ["\u0643\u0644 (?:3|\u062B\u0644\u0627\u062B\u0629|\u062B\u0644\u0627\u062B) (?:\u0623\u0634\u0647\u0631|\u0627\u0634\u0647\u0631|\u0634\u0647\u0648\u0631)", "\u0643\u0644 (?:6|\u0633\u062A\u0629|\u0633\u062A) (?:\u0623\u0634\u0647\u0631|\u0627\u0634\u0647\u0631|\u0634\u0647\u0648\u0631)|\u0643\u0644 \u0646\u0635\u0641 \u0633\u0646\u0629|\u0645\u0631\u062A\u064A\u0646 \u0641\u064A \u0627\u0644\u0633\u0646\u0629", "\u0643\u0644 \u0633\u0646\u0629|\u0643\u0644 \u0639\u0627\u0645|\u0633\u0646\u0648\u064A\u064B\u0627|\u0633\u0646\u0648\u064A\u0627\u064B|\u0633\u0646\u0648\u064A\u0627|\u0645\u0631\u0629 \u0641\u064A \u0627\u0644\u0633\u0646\u0629"],
+    bn: ["\u09AA\u09CD\u09B0\u09A4\u09BF (?:3|\u09A4\u09BF\u09A8) \u09AE\u09BE\u09B8\u09C7|(?:3|\u09A4\u09BF\u09A8) \u09AE\u09BE\u09B8 (?:\u09AA\u09B0 ?\u09AA\u09B0|\u0985\u09A8\u09CD\u09A4\u09B0)", "\u09AA\u09CD\u09B0\u09A4\u09BF (?:6|\u099B\u09AF\u09BC) \u09AE\u09BE\u09B8\u09C7|(?:6|\u099B\u09AF\u09BC) \u09AE\u09BE\u09B8 (?:\u09AA\u09B0 ?\u09AA\u09B0|\u0985\u09A8\u09CD\u09A4\u09B0)", "\u09AA\u09CD\u09B0\u09A4\u09BF ?\u09AC\u099B\u09B0|\u09AC\u099B\u09B0\u09C7 \u098F\u0995\u09AC\u09BE\u09B0"],
+    zh: ["\u6BCF(?:\u9694)?(?:3|\u4E09)(?:\u4E2A|\u500B)\u6708|\u6BCF\u5B63\u5EA6?", "\u6BCF(?:\u9694)?(?:6|\u516D)(?:\u4E2A|\u500B)\u6708|\u6BCF\u534A\u5E74", "\u6BCF\u5E74|\u6BCF\u4E00\u5E74"],
+    ja: ["(?:3|\u4E09)(?:\u304B|\u30F6|\u30AB|\u30B1|\u30F5|\uFF76)\u6708(?:\u3054\u3068|\u6BCE|\u304A\u304D)\u306B?|\u56DB\u534A\u671F\u3054\u3068\u306B?", "(?:6|\u516D)(?:\u304B|\u30F6|\u30AB|\u30B1|\u30F5|\uFF76)\u6708(?:\u3054\u3068|\u6BCE|\u304A\u304D)\u306B?|\u534A\u5E74\u3054\u3068\u306B?", "\u6BCE\u5E74|(?:1|\u4E00)\u5E74\u3054\u3068\u306B?|\u5E74\u306B(?:1|\u4E00)[\u56DE\u5EA6]"]
+  };
+  LONG.zht = LONG.zh;
+  const STEP = { month: 1, m3: 3, m6: 6, year: 12 };
   const MONTHS = {};
   const months = (c) => MONTHS[c] || (MONTHS[c] = Array.from({ length: 12 }, (_, i) => {
     const S = /* @__PURE__ */ new Set();
@@ -540,6 +560,9 @@
       return m;
     };
     const base = new Date(now), out = { r: "", at: 0, on: false }, N = "(\\d{1,3})", sp = l.cjk ? "\\s*" : "\\s*", ago = l.ago ? sp + "(?:" + l.ago + ")" + (l.cjk ? "" : Z) : "", inn = l.inn ? (l.cjk ? "" : B) + "(?:" + l.inn + ")\\s+" : l.cjk ? "" : B;
+    ["m3", "m6", "year"].forEach((r, i) => {
+      if (!out.r && LONG[code] && take(word(l, LONG[code][i]))) out.r = r;
+    });
     const add = (n, k) => {
       const d = new Date(now);
       if (k < 2) return now + n * (k ? 60 : 1) * MIN;
@@ -573,7 +596,8 @@
       const n = Math.round((new Date(out.at).setHours(0, 0, 0, 0) - D(0)) / 864e5);
       day = D(n);
     }
-    if (l.wd && take(word(l, l.wd))) out.r = "wd";
+    if (out.r) {
+    } else if (l.wd && take(word(l, l.wd))) out.r = "wd";
     else if (code === "ja" && (hit = take("\u6BCE\u671D|\u6BCE\u6669"))) {
       out.r = "day";
       part = hit[0] === "\u6BCE\u671D" ? "mo" : "ev";
@@ -629,7 +653,7 @@
         m = +hit[2];
         y = +hit[3] || 0;
       } else for (let i = 0; i < 12 && !m; i++) if (M[i]) {
-        const X = "(?:" + M[i] + ")\\.?" + Z;
+        const X = "(?:" + M[i] + ")\\.?" + (code === "tr" ? "(?:['\u2019]\\p{L}{1,3})?" : "") + Z;
         if (hit = take("(?<![\\d:.,])(?:(?:on|on the|am|el|le|em|il|pada|tanggal|\u0641\u064A)\\s+)?(\\d{1,2})(?:st|nd|rd|th|er|\xBA|\\.)?\\s*(?:of |de |)" + X + "(?:\\s*(?:de\\s+)?(20\\d\\d))?")) {
           d = +hit[1];
           m = i + 1;
@@ -719,8 +743,8 @@
     const s = new Date(at), day = dom || s.getDate();
     let d = new Date(at), i = 0;
     do {
-      if (r === "month") {
-        const m = new Date(s.getFullYear(), s.getMonth() + ++i, 1, s.getHours(), s.getMinutes());
+      if (STEP[r]) {
+        const m = new Date(s.getFullYear(), s.getMonth() + STEP[r] * ++i, 1, s.getHours(), s.getMinutes());
         d = new Date(m.getFullYear(), m.getMonth(), Math.min(day, new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate()), s.getHours(), s.getMinutes());
       } else {
         d = new Date(s.getFullYear(), s.getMonth(), s.getDate() + (r === "week" ? 7 : 1) * ++i, s.getHours(), s.getMinutes());
@@ -761,9 +785,9 @@
     hi: (s, g) => /की याद/.test(g) ? s.replace(/ने$/, "\u0928\u093E") : s,
     ur: (s, g) => /کی یاد/.test(g) ? s.replace(/نے$/, "\u0646\u0627") : s,
     pa: (s, g) => /ਦੀ ਯਾਦ/.test(g) && !/ਸਾਬਣ$/.test(s) ? s.replace(/ਣ$/, "\u0A23\u0A3E").replace(/([ਰੜਲ])ਨ$/, "$1\u0A28\u0A3E") : s,
-    bn: (s, g) => /কথা/.test(g) ? s.replace(/ার$/, "\u09BE") : s.replace(/করতে$/, "\u0995\u09B0\u09BE"),
+    bn: (s, g) => /কথা/.test(g) ? s.replace(/ানোর$/, "\u09BE\u09A8\u09CB").replace(/ার$/, "\u09BE") : s.replace(/করতে$/, "\u0995\u09B0\u09BE"),
     tr: (s) => /(?:^|\s)(?:elma|dolma|sarma|dondurma|kıyma)yı$/iu.test(s) ? s : s.replace(/ma(?:yı|mı)$/, "mak").replace(/me(?:yi|mi)$/, "mek"),
-    ar: (s) => s.replace(/^ب(?=ال(?!ون|طو)|إ|أخذ|موعد|دفع|شحن|فحص|تناول|شراء|غسل|زيارة|حجز|تنظيف|سقي|قراءة|كتابة|رمي)/, "")
+    ar: (s) => s.replace(/^ب(?=ال(?!ون|طو)|إ|أخذ|موعد|دفع|شحن|فحص|تناول|شراء|غسل|زيارة|حجز|تنظيف|سقي|قراءة|كتابة|رمي|تغيير|تبديل|إصلاح|صيانة|مراجعة|تجديد)/, "")
   };
   function remind(seg, code, now) {
     var _a;

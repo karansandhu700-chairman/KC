@@ -153,6 +153,10 @@
     }
     return L;
   };
+  const food = () => {
+    const h = st().home;
+    return h && Array.isArray(h.week) ? h.week : [];
+  }, isoDay = (t) => new Date(t).toLocaleDateString("sv-SE"), dinner = () => food().filter((x) => x && x.id && x.n && x.m === "d" && !x.ok && x.d === isoDay(Date.now())).slice(0, 1).map((x) => ({ id: x.id, k: "dinner", w: str(x.n), due: (/* @__PURE__ */ new Date()).setHours(18, 0, 0, 0), line: T("Dinner") + (x.min ? " \xB7 " + T("{1} min", x.min) : "") }));
   function list(all) {
     const now = Date.now(), L = items().filter((x) => all || (x.off || 0) <= now && (x.k !== "date" || x.due - now < 60 * DAY && now - x.due < 14 * DAY) && (x.k !== "job" || x.due <= now)).map((x) => ({ id: x.id, k: x.k, w: x.w, role: x.role, due: x.due }));
     for (const d of decks()) {
@@ -171,6 +175,7 @@
       const o = (st().nextOff || {})[b.id] || 0;
       if (all || b.show && o <= now) L.push(b);
     }
+    for (const x of dinner()) if (all || ((st().nextOff || {})[x.id] || 0) <= now) L.push(x);
     if (window.kcMyDay) for (const x of kcMyDay.due()) {
       const o = (st().nextOff || {})[x.id] || 0;
       if (all || x.show && o <= now) L.push(x);
@@ -182,7 +187,7 @@
     return n === 1 ? T("Tomorrow") : n > 0 ? T("{1} days left", n) : n ? T("The day has passed") : T("Today");
   };
   const line = (x) => x.line ? x.line : x.k === "again" ? T("Time for the next invoice") + (x.due > Date.now() ? " \xB7 " + left(x.due) : "") : x.k === "bill" || x.k === "owed" ? x.sum + " \xB7 " + (start(x.due) < start(Date.now()) ? T("Was due on {1}", new Date(x.due).toLocaleDateString(document.documentElement.lang || "en", { day: "numeric", month: "short" })) : left(x.due)) : x.k === "cards" ? x.n ? T("{1} cards to review", x.n) : left(x.due) : x.k === "paper" ? T("Ends on {1}", new Date(x.due).toLocaleDateString(document.documentElement.lang || "en", { day: "numeric", month: "short", year: "numeric" })) + " \xB7 " + left(x.due) : x.k === "job" ? T("Write my follow-up message") + (x.due > Date.now() ? " \xB7 " + left(x.due) : "") : left(x.due);
-  const PIC = { ring: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>', list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>', owed: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>', again: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>', paper: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>', bill: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.500h18M7 15h3"/>', date: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', cards: '<rect x="3" y="7" width="14" height="14" rx="2.500"/><path d="M8 3h10.500A2.500 2.500 0 0 1 21 5.500V16"/>', job: '<rect x="3" y="7" width="18" height="13" rx="2.500"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' };
+  const PIC = { dinner: '<path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 11h20M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>', ring: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>', list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>', owed: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>', again: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>', paper: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>', bill: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.500h18M7 15h3"/>', date: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', cards: '<rect x="3" y="7" width="14" height="14" rx="2.500"/><path d="M8 3h10.500A2.500 2.500 0 0 1 21 5.500V16"/>', job: '<rect x="3" y="7" width="18" height="13" rx="2.500"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' };
   const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const row = (x) => `<div class="kn-row" data-kn="${E(x.id)}"><button type="button" class="kn-go" data-kn-do="go">${svg(PIC[x.k])}<span><b dir="auto" data-noi18n>${E(x.w)}</b><small>${E(line(x))}</small></span></button>${x.k === "cards" || x.k === "list" ? "" : `<button type="button" class="kn-b" data-kn-do="done" aria-label="${E(T(x.k === "bill" || x.k === "owed" ? "Paid" : "Done"))}: ${E(x.w)}">${svg('<path d="m5 13 4 4L19 7"/>')}</button>`}<button type="button" class="kn-b" data-kn-do="more" aria-expanded="false" aria-label="${E(T("More"))}: ${E(x.w)}">${svg('<path d="M5 12h.01M12 12h.01M19 12h.01"/>')}</button><div class="kn-act" hidden><button type="button" data-kn-do="later">${E(T("Tomorrow"))}</button><button type="button" data-kn-do="off">${E(T("Remove"))}</button></div></div>`;
   const isNow = (x) => x.k === "list" || x.due < plus(1);
@@ -232,6 +237,7 @@
     const x = items().find((i) => i.id === key), d = decks().find((i) => i.id === key), sh = document.getElementById("kcNextSheet");
     if (sh) sh.classList.remove("show");
     if (d) return review(d);
+    if (food().some((y) => y.id === key)) return kcBox.go("meals", { id: key });
     {
       const y = window.kcMyDay && kcMyDay.due().find((y2) => y2.id === key);
       if (y) return kcMyDay.open(y.k === "list" ? "l:" + key : "rem");
@@ -274,6 +280,24 @@
       const a = r.querySelector(".kn-act");
       a.hidden = !a.hidden;
       b.setAttribute("aria-expanded", String(!a.hidden));
+      return;
+    }
+    const m = food().find((y) => y.id === key);
+    if (m) {
+      const was = food().map((y) => ({ ...y })), next = isoDay(plus(1)), h = st().home;
+      if (what === "done") m.ok = 1;
+      else if (what === "later") {
+        const y = food().find((y2) => y2.m === "d" && y2.d === next);
+        if (y) y.d = m.d;
+        m.d = next;
+      } else h.week = food().filter((y) => y !== m);
+      keep();
+      draw();
+      if (window.kcUndoToast) kcUndoToast(T(what === "done" ? "Cooked" : what === "later" ? "Moved" : "Removed"), () => {
+        h.week = was;
+        keep();
+        draw();
+      });
       return;
     }
     if (what === "later") {

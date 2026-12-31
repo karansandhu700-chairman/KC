@@ -138,7 +138,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const tr = (k, ...a) => window.kcI18n ? window.kcI18n.t(k, ...a) : a.reduce((s, v, i) => s.replace("{" + (i + 1) + "}", v), k);
   const q = (s, r) => (r || document).querySelector(s);
-  const FREE_LIMITS = { chat: 25, file: 3, image: 3, deep: 3, next: 3, sets: 1, slips: 5, ways: 3, pdf: 3, papers: 10, invoices: 3, reminders: 10, lists: 1 }, FREE_TEXT = 6e4;
+  const FREE_LIMITS = { chat: 25, file: 3, image: 3, deep: 3, next: 3, sets: 1, slips: 5, ways: 3, pdf: 3, papers: 10, invoices: 3, reminders: 10, lists: 1, meals: 1, homepics: 5, homejobs: 5 }, FREE_TEXT = 6e4;
   let PRODAY = 300;
   const GATED = { studio: "Studio", earn: "Earn desk", sync: "Sync", resume: "This CV design" };
   function has(feature) {
@@ -231,6 +231,18 @@
     D.months[k] = (D.months[k] || 0) + 1;
     save();
   }
+  const weekHas = (k) => {
+    const w = D.weeks && Array.isArray(D.weeks[k]) ? D.weeks[k] : [];
+    return w.filter((t) => Number.isFinite(t) && t > Date.now() - 7 * 864e5 && t <= Date.now());
+  };
+  function weekUse(k) {
+    D.weeks = Object.assign({}, D.weeks, { [k]: weekHas(k).concat(Date.now()) });
+    save();
+  }
+  const weekNext = (k) => {
+    const w = weekHas(k), n = FREE_LIMITS[k] || 1;
+    return w.length < n ? 0 : w[w.length - n] + 7 * 864e5;
+  };
   function showUpgradeWall(kind, cap) {
     const canBuy2 = !N || STORE;
     const msg = canBuy2 ? { chat: "You've used today's {1} free messages. Pro has 300 a day.", file: "You've made today's {1} free files. Pro has no daily limit.", image: "You've made today's {1} free images. Pro has no daily limit." } : { chat: "You've used today's {1} free messages. They start again tomorrow.", file: "You've made today's {1} free files. They start again tomorrow.", image: "You've made today's {1} free images. They start again tomorrow." };
@@ -394,7 +406,7 @@
     if (l.chats) FREE_LIMITS.chat = l.chats;
     if (l.files) FREE_LIMITS.file = l.files;
     if (l.images) FREE_LIMITS.image = l.images;
-    for (const k of ["deep", "next", "sets", "slips", "ways", "pdf", "papers", "invoices", "reminders", "lists"]) if (l[k]) FREE_LIMITS[k] = l[k];
+    for (const k of ["deep", "next", "sets", "slips", "ways", "pdf", "papers", "invoices", "reminders", "lists", "meals", "homepics", "homejobs"]) if (l[k]) FREE_LIMITS[k] = l[k];
     if (l.pro) PRODAY = l.pro;
     if (l.trial !== void 0) trialSet(l.trial);
   }
@@ -447,6 +459,10 @@
     ["PDF tools: scan, sign, fill in, join", () => FREE_LIMITS.pdf, "No KC limit"],
     ["Reminders waiting at one time", () => FREE_LIMITS.reminders, "No KC limit"],
     ["Lists shared with family", () => FREE_LIMITS.lists, "No KC limit"],
+    ["Meals for the week: new plans", () => tr("{1} a week", FREE_LIMITS.meals), "No KC limit"],
+    ["Breakfast and lunch in the week of meals", false, true],
+    ["Photos of the fridge and of repairs", () => tr("{1} a month", FREE_LIMITS.homepics), "No monthly limit"],
+    ["Home jobs that come back", () => FREE_LIMITS.homejobs, "No KC limit"],
     ["My papers: kept, found, reminded", () => FREE_LIMITS.papers, "No KC limit"],
     ["Ask KC about all papers", false, true],
     ["My invoices, a month", () => FREE_LIMITS.invoices, "No KC limit"],
@@ -1173,5 +1189,5 @@
     if (sheet.classList.contains("show")) return;
     cardCheck();
     render();
-  }, pro, sync: () => D.pro && D.sync, has, need, use: bump, room, wall, deepLeft, deepOut, canBuy, cur: () => D.cur, FREE_TEXT, slipsUsed, slip, monthUsed, monthUse, usedToday, open, testMode: () => false, verify, useOrWall, giveBack, limitLeft, FREE_LIMITS, inTrial: () => !boss() && inTrial(), trialDaysLeft, trialExpired: () => !boss() && trialExpired() };
+  }, pro, sync: () => D.pro && D.sync, has, need, use: bump, room, wall, deepLeft, deepOut, canBuy, cur: () => D.cur, FREE_TEXT, slipsUsed, slip, monthUsed, monthUse, weekNext, weekUse, usedToday, open, testMode: () => false, verify, useOrWall, giveBack, limitLeft, FREE_LIMITS, inTrial: () => !boss() && inTrial(), trialDaysLeft, trialExpired: () => !boss() && trialExpired() };
 })();

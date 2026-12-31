@@ -50,6 +50,7 @@ Before 192 nothing measured this, so there is no older number to compare with. G
 | Next up: dates, cards to review, job follow-ups | `kc-next.js` ([how it works](KC-ENGINE.md#next-up)) |
 | My money: spending, receipts, bills | `kc-money.js` ([how it works](KC-ENGINE.md#my-money)) |
 | Reminders, lists, what KC did in the chat | `kc-do.js`, `kc-day.js`, `kc-lists.js` ([how it works](KC-ENGINE.md#my-day)) |
+| Meals, fridge, repairs, home jobs | `kc-home.js`, `kc-safe.js` ([how it works](KC-ENGINE.md#home-and-food)) |
 | My ways: a job done how the person liked | `kc-ways.js` ([how it works](KC-ENGINE.md#my-ways)) |
 | My morning | `tasks.js` (`PARTS`, `card`, `morning`) |
 | Owner's number | `kc-owner.js` (`earn/report`), `server/cloudflare/worker.js` (`STEPS`) |

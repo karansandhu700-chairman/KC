@@ -23,10 +23,11 @@
   const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, BELL = '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>', LIST = '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>', COIN = '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.500h18M7 15h3"/>', X = '<path d="M6 6l12 12M18 6 6 18"/>', OK = '<path d="m5 13 4 4L19 7"/>', NEXT = '<path d="m9 6 6 6-6 6"/>';
   const MED = /\b(?:pills?|tablets|medicines?|medication|meds|insulin|antibiotics?|inhaler|tabletten?|medikamente?|medizin|pastillas?|medicinas?|medicamentos?|comprim[ée]s?|m[ée]dicaments?|rem[ée]dios?|comprimidos?|pillol[ae]|farmac[oi]|obat|ilaç\p{L}*)(?!\p{L})|таблет|лекарств|दवा|गोली|ਦਵਾਈ|ਗੋਲੀ|دوا|دواء|حبوب|ওষুধ|药|藥|薬/iu;
   const key = (v) => /^[a-z0-9]{4,40}$/.test(String(v || "")) ? String(v) : "", arr = (v) => Array.isArray(v) ? v : [];
-  const remOf = (x) => x && typeof x === "object" && key(x.id) && str(x.w) ? { id: x.id, w: str(x.w), at: num(x.at) > 0 && x.at < 4e12 ? Math.round(x.at) : 0, r: /^(?:day|wd|week|month)$/.test(x.r) ? x.r : "", dom: Math.min(31, Math.max(0, Math.floor(num(x.dom)))), med: x.med ? 1 : 0, t: num(x.t), u: num(x.u) } : null;
+  const remOf = (x) => x && typeof x === "object" && key(x.id) && str(x.w) ? { id: x.id, w: str(x.w), at: num(x.at) > 0 && x.at < 4e12 ? Math.round(x.at) : 0, r: /^(?:day|wd|week|month|m3|m6|year)$/.test(x.r) ? x.r : "", dom: Math.min(31, Math.max(0, Math.floor(num(x.dom)))), med: x.med ? 1 : 0, t: num(x.t), u: num(x.u), .../^[a-z]{2,10}$/.test(x.h) ? { h: x.h } : {} } : null;
   const itemOf = (x) => x && typeof x === "object" && key(x.id) && str(x.t, 90) ? { id: x.id, t: str(x.t, 90), x: num(x.x), u: num(x.u) } : null;
   const shOf = (s) => s && typeof s === "object" && /^[a-z0-9]{20,40}$/.test(s.id) && /^[A-Za-z0-9_-]{43}$/.test(s.key) ? { sh: { id: s.id, key: s.key, v: num(s.v), h: str(s.h, 30), mine: s.mine ? 1 : 0 } } : {};
   const listOf = (x) => x && typeof x === "object" && key(x.id) ? { ...shOf(x.sh), id: x.id, n: str(x.n, 40), nu: num(x.nu), k: x.k === "shop" ? "shop" : "", items: arr(x.items).slice(0, 800).map(itemOf).filter(Boolean), u: num(x.u), gone: arr(x.gone).map(key).filter(Boolean).slice(-300) } : null;
+  const MONTHLY = /^(?:month|m3|m6|year)$/;
   let seenR = null, seenL = null;
   const R = () => {
     const s = st();
@@ -81,19 +82,26 @@
     }
     if (b.u > a.u) a.u = b.u;
   }
-  const rem = (k) => R().list.find((x) => x.id === k) || null, counted = () => R().list.filter((x) => !x.med && (x.r || !x.at || x.at > Date.now() - DAY)).length;
+  const rem = (k) => R().list.find((x) => x.id === k) || null, counted = () => R().list.filter((x) => !x.med && !x.h && (x.r || !x.at || x.at > Date.now() - DAY)).length;
   const room = (more) => {
     if (!window.kcPlan || kcPlan.room("reminders", counted() + more - 1)) return true;
     const n = kcPlan.FREE_LIMITS.reminders;
     kcPlan.wall(T("Free keeps {1} reminders waiting. Pro has no KC limit. Medicine never counts.", n), T("You have {1} reminders waiting. Finish or delete one first.", n));
     return false;
   };
+  function homeRoom() {
+    const n = R().list.filter((x) => x.h).length;
+    if (!window.kcPlan || kcPlan.room("homejobs", n)) return true;
+    const c = kcPlan.FREE_LIMITS.homejobs;
+    kcPlan.wall(T("Free keeps {1} home jobs. Pro has no KC limit.", c), T("You have {1} home jobs. Delete one first.", n));
+    return false;
+  }
   function addRem(o) {
     const w = str(o.w);
     if (!w) return null;
     const med = o.med || MED.test(w) ? 1 : 0;
-    if (!med && !room(1)) return null;
-    const at = num(o.at), x = remOf({ id: id(), w, at, r: o.r, dom: at && o.r === "month" ? new Date(at).getDate() : 0, med, t: 0, u: Date.now() });
+    if (o.h ? !homeRoom() : !med && !room(1)) return null;
+    const at = num(o.at), x = remOf({ id: id(), w, at, r: o.r, dom: at && MONTHLY.test(o.r) ? new Date(at).getDate() : 0, med, t: 0, u: Date.now(), h: o.h });
     R().list.push(x);
     keep();
     sync();
@@ -105,8 +113,8 @@
     };
     const was = { ...x };
     Object.assign(x, o, { t: 0, u: Date.now() });
-    if (x.r === "month" && "at" in o) x.dom = new Date(x.at).getDate();
-    if (!x.r) x.dom = 0;
+    if (!MONTHLY.test(x.r)) x.dom = 0;
+    else if (("at" in o || !x.dom) && x.at) x.dom = new Date(x.at).getDate();
     keep();
     sync();
     return () => {
@@ -137,7 +145,12 @@
     };
     if (!x.r || !x.at) return dropRem(k);
     const was = { ...x };
-    x.at = kcDo.after(x.at, x.r, Math.max(Date.now(), x.at), x.dom);
+    if (x.h) {
+      const d = /* @__PURE__ */ new Date(), s = new Date(x.at);
+      d.setHours(s.getHours(), s.getMinutes(), 0, 0);
+      if (MONTHLY.test(x.r)) x.dom = d.getDate();
+      x.at = kcDo.after(d.getTime(), x.r, Date.now(), x.dom);
+    } else x.at = kcDo.after(x.at, x.r, Math.max(Date.now(), x.at), x.dom);
     x.t = 0;
     x.u = Date.now();
     keep();
@@ -170,8 +183,17 @@
       return new Date(t).toLocaleDateString();
     }
   }
-  const EVERY = { day: "Every day", wd: "Monday to Friday", week: "Every week", month: "Every month" };
-  const whenText = (x) => x.at ? (x.r === "week" ? T(EVERY.week) + ", " + new Date(x.at).toLocaleDateString(lang(), { weekday: "long" }) : x.r ? T(EVERY[x.r]) : dayWord(x.at)) + ", " + clock(x.at) : T("When?");
+  const dated = (t) => {
+    const n = Math.abs(t - Date.now()) / DAY;
+    if (n < 6) return dayWord(t);
+    try {
+      return new Date(t).toLocaleDateString(lang(), { day: "numeric", month: "short", ...n > 300 ? { year: "numeric" } : {} });
+    } catch (_) {
+      return new Date(t).toLocaleDateString();
+    }
+  };
+  const EVERY = { day: "Every day", wd: "Monday to Friday", week: "Every week", month: "Every month", m3: "Every 3 months", m6: "Every 6 months", year: "Every year" };
+  const whenText = (x) => x.at ? (x.r === "week" ? T(EVERY.week) + ", " + new Date(x.at).toLocaleDateString(lang(), { weekday: "long" }) : /^(?:m3|m6|year)$/.test(x.r) ? T(EVERY[x.r]) + ", " + T("next: {1}", dated(x.at)) : x.r ? T(EVERY[x.r]) : dayWord(x.at)) + ", " + clock(x.at) : T("When?");
   const evening = () => {
     const d = /* @__PURE__ */ new Date();
     d.setHours(19, 0, 0, 0);
@@ -348,7 +370,7 @@
       for (const x of R().list) {
         const t = comes(x, now);
         if (!t) continue;
-        const d = new Date(t), sig = x.r ? [x.r, d.getHours(), d.getMinutes(), x.r === "week" ? d.getDay() : x.dom, tz].join() : t + tz;
+        const d = new Date(t), sig = x.r ? [x.r, d.getHours(), d.getMinutes(), x.r === "week" ? d.getDay() : x.dom, x.r === "year" ? d.getMonth() : x.r === "m6" ? d.getMonth() % 6 : x.r === "m3" ? d.getMonth() % 3 : "", tz].join() : t + tz;
         has[x.id] = sig;
         if (was.has[x.id] !== sig) items.push({ id: x.id, at: t, r: x.r, dom: x.dom });
       }
@@ -411,7 +433,7 @@
     fill();
   }
   function ics(L2) {
-    const e = (s) => s.replace(/([\\,;])/g, "\\$1"), z = (t) => local(t).replace(/[-:]/g, "") + "00", RULE = { day: "FREQ=DAILY", wd: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", week: "FREQ=WEEKLY", month: "FREQ=MONTHLY" };
+    const e = (s) => s.replace(/([\\,;])/g, "\\$1"), z = (t) => local(t).replace(/[-:]/g, "") + "00", RULE = { day: "FREQ=DAILY", wd: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", week: "FREQ=WEEKLY", month: "FREQ=MONTHLY", m3: "FREQ=MONTHLY;INTERVAL=3", m6: "FREQ=MONTHLY;INTERVAL=6", year: "FREQ=MONTHLY;INTERVAL=12" };
     const fold = (l) => {
       let o = "", n = 0;
       for (const c of l) {
@@ -425,7 +447,7 @@
       }
       return o;
     };
-    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KC//My day//EN", ...L2.filter((x) => x.at).flatMap((x) => ["BEGIN:VEVENT", "UID:" + x.id + "@kc", "DTSTAMP:" + (/* @__PURE__ */ new Date()).toISOString().replace(/[-:]|\.\d+/g, ""), "DTSTART:" + z(x.at), "DURATION:PT15M", "SUMMARY:" + e(x.w), ...x.r ? ["RRULE:" + RULE[x.r] + (x.r === "month" && x.dom > 28 ? ";BYMONTHDAY=28,29,30,31;BYSETPOS=-1".replace("28,29,30,31", Array.from({ length: x.dom - 27 }, (_, i) => 28 + i).join()) : "")] : [], "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + e(x.w), "TRIGGER:PT0S", "END:VALARM", "END:VEVENT"]), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KC//My day//EN", ...L2.filter((x) => x.at).flatMap((x) => ["BEGIN:VEVENT", "UID:" + x.id + "@kc", "DTSTAMP:" + (/* @__PURE__ */ new Date()).toISOString().replace(/[-:]|\.\d+/g, ""), "DTSTART:" + z(x.at), "DURATION:PT15M", "SUMMARY:" + e(x.w), ...x.r ? ["RRULE:" + RULE[x.r] + (MONTHLY.test(x.r) && x.dom > 28 ? ";BYMONTHDAY=28,29,30,31;BYSETPOS=-1".replace("28,29,30,31", Array.from({ length: x.dom - 27 }, (_, i) => 28 + i).join()) : "")] : [], "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + e(x.w), "TRIGGER:PT0S", "END:VALARM", "END:VEVENT"]), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
   }
   const calendar = (L2) => window.saveBlob(new TextEncoder().encode(ics(L2)), "kc-reminder.ics", "text/calendar");
   const listBy = (k) => L().list.find((x) => x.id === k) || null, isShop = (n) => !!(window.kcDo && kcDo.SHOP.test(n)) && !/to-?do|pack/i.test(n), title = (l) => l.k === "shop" && !l.n ? T("Shopping list") : l.n || T("My list");
@@ -547,14 +569,14 @@
     const spoken = !!note && String(text || "").trim() === note;
     if (!window.kcDo || !spoken && !kcDo.hint(String(text || ""), code())) return "";
     const d = /* @__PURE__ */ new Date();
-    return "(KC: " + (spoken ? "this is a voice note, turned into text by a machine. Find every task, appointment and thing to buy in it, in the order they were said, each only once, and leave out what is only a thought. " : "") + "the user wants KC to remember something. It is now " + local(d.getTime()) + ", " + d.toLocaleDateString("en", { weekday: "long" }) + '. KC has reminders and lists. Write one short sentence, then exactly one fenced code block. Its first line is three backticks and the word do, never json: ```do. The block holds only JSON: {"remind":[{"what":"2 to 8 words","at":"YYYY-MM-DDTHH:MM, or empty if the user gave no time","repeat":"empty, day, weekdays, week or month"}],"list":[{"name":"","items":[""]}]}. Never guess a time: leave it empty and KC asks. KC shows the block as a card with a button that saves it, so say that the user can save it with the button, never that it is already saved. If this is not about a reminder or a list, answer normally without the block.)';
+    return "(KC: " + (spoken ? "this is a voice note, turned into text by a machine. Find every task, appointment and thing to buy in it, in the order they were said, each only once, and leave out what is only a thought. " : "") + "the user wants KC to remember something. It is now " + local(d.getTime()) + ", " + d.toLocaleDateString("en", { weekday: "long" }) + '. KC has reminders and lists. Write one short sentence, then exactly one fenced code block. Its first line is three backticks and the word do, never json: ```do. The block holds only JSON: {"remind":[{"what":"2 to 8 words","at":"YYYY-MM-DDTHH:MM, or empty if the user gave no time","repeat":"empty, day, weekdays, week, month, 3 months, 6 months or year"}],"list":[{"name":"","items":[""]}]}. Never guess a time: leave it empty and KC asks. KC shows the block as a card with a button that saves it, so say that the user can save it with the button, never that it is already saved. If this is not about a reminder or a list, answer normally without the block.)';
   }
   function plan(d) {
     const A = [];
     for (const x of arr(d && d.remind).slice(0, 10)) {
       const w = str(x && x.what), m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/.exec(String(x && x.at || ""));
       if (!w) continue;
-      const r = { day: "day", daily: "day", weekdays: "wd", wd: "wd", week: "week", weekly: "week", month: "month", monthly: "month" }[String(x && x.repeat || "").toLowerCase()] || "";
+      const r = { day: "day", daily: "day", weekdays: "wd", wd: "wd", week: "week", weekly: "week", month: "month", monthly: "month", "3 months": "m3", quarterly: "m3", m3: "m3", "6 months": "m6", m6: "m6", year: "year", yearly: "year", annually: "year" }[String(x && x.repeat || "").toLowerCase()] || "";
       let at = m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]).getTime() : 0;
       if (at && at <= Date.now()) at = r ? kcDo.after(at, r, Date.now(), +m[3]) : 0;
       A.push({ k: "remind", w, at, r });
@@ -670,7 +692,7 @@
   async function calIn(file) {
     let L2 = [];
     try {
-      if (!window.kcIcs) await loadScript("legacy/kc-ics.js?v=1");
+      if (!window.kcIcs) await loadScript("legacy/kc-ics.js?v=2");
       if (file.size > 4e6) throw 0;
       L2 = kcIcs(await file.text());
     } catch (_) {
@@ -745,7 +767,7 @@
     }
     bd.parentNode.scrollTop = top;
   }
-  function open(v) {
+  function open(v, row) {
     if (!sheet) {
       sheet = document.createElement("div");
       sheet.className = "sheet";
@@ -771,9 +793,13 @@
     } catch (_) {
     }
     view = v || "rem";
-    open1 = "";
+    open1 = row || "";
     sheet.classList.add("show");
     fill();
+    if (row) {
+      const r = sheet.querySelector(`[data-row="${row}"]`);
+      if (r) r.scrollIntoView({ block: "center" });
+    }
     if (window.kcLists && showsShared()) kcLists.sync();
   }
   function submit(e) {
@@ -781,6 +807,10 @@
     const f = e.target, what = f.dataset.form, i = f.querySelector("#kdyNew"), t = i ? i.value.trim() : "";
     if (i && !t) return i.focus();
     if (what === "new") {
+      if (window.kcBox && kcBox.wants(t, []) === "jobs") {
+        i.value = "";
+        return kcBox.go("jobs");
+      }
       const q = kcDo.quick(t, code());
       if (!q) return say(T("KC did not understand that time. Try: tomorrow at 9."));
       const x = addRem(q);

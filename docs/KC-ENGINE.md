@@ -157,6 +157,20 @@ Checks: `.github/engine-test.cjs`, `.github/kc-skills-test.cjs`, `.github/next-c
 - **Going live** needs migrations 0011 and 0012 and the new cron line in `wrangler.toml`; app and server go live together.
 - Tests: `.github/do-test.cjs`, `.github/ics-test.cjs`, `.github/day-check.cjs`, `.github/lists-check.cjs`, `server/cloudflare/remind-test.mjs`, `server/cloudflare/lists-test.mjs`.
 
+## Home and food
+
+`kc-home.js` is one page with four things: the week of meals, dinner from the fridge, repairs, and home jobs that come back. A sentence in the chat opens it (`home` in `kc-box.js`). It loads with `kc-safe.js` when first used (`kcToolLoad("home")`).
+
+- **Safety is not left to the AI** (`kc-safe.js`, plain word lists in 15 languages). `food` checks every ingredient against the 14 allergens of the EU list and what nobody eats; `notFood` refuses what is no food; a dish that fails is never shown. `danger` finds gas, mains electricity, cooling fluid, possible asbestos and water near electricity: then KC gives fixed advice and no repair steps, before and after the AI answers. It is a check of words, not of packets, and KC says so.
+- **Meals:** the AI writes dishes as JSON; the device checks and repairs the list for at most three rounds. `sum` adds equal things for the shopping list: g and kg together, never g and pieces. Heat for meat and fish comes from FoodSafety.gov, not from the AI.
+- **Fridge:** KC first shows what it sees, the person corrects it, then come three dinners.
+- **Repairs:** cause, how sure, tools, steps to tick, when to stop. "Still broken" goes on in the chat.
+- **Home jobs** are reminders with a name (`h`) and repeats of 3 months, 6 months and a year. Done counts from the day it was done. A time between is suggested only with an official source (`JOBS`).
+- **Data:** `S.home`, on the device, not synced. Backup and transfer (`homeOut`) leave the allergies out.
+- Free: 1 new week in 7 days, 5 photos a month, 5 home jobs (`FREE_LIMITS.meals`, `homepics`, `homejobs`). Pro: no KC limit, breakfast and lunch. The allergy check, the warnings and the shopping list are never locked. A failed answer or a photo KC can't read is not counted.
+- **Not known:** how well the live AI sees food and faults in photos. The tests use recorded answers.
+- Tests: `.github/safe-test.cjs`, `.github/home-check.cjs`.
+
 ## KC agent: when something goes wrong
 
 The AI, the internet and the picture maker can all fail in the middle of a job. The agent finishes what it can and says what is missing.

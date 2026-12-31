@@ -3,6 +3,7 @@
   if (window.kcBox) return;
   const T = (s, ...a) => window.kcI18n && kcI18n.t ? kcI18n.t(s, ...a) : s.replace(/\{(\d)\}/g, (m, i) => a[i - 1]);
   const E = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const home1 = (v, x) => kcToolLoad("home").then(() => kcHome.open(v, x));
   const TOOLS = {
     pdf: ["PDF tools", "Scan, sign, fill in or join", "pink", "file", (x) => kcToolLoad("pdf").then(() => kcPdf.open(x))],
     papers: ["My papers", "Find them, know when they end", "blue", "binder", (x) => kcToolLoad("papers").then(() => kcPapers.open(x))],
@@ -10,6 +11,10 @@
     day: ["Reminders and lists", "Say it, and KC remembers it", "sun", "clock", (x) => kcMyDay.open(x)],
     money: ["My money", "Add what you spent, see your month", "green", "register", () => kcMoney.open()],
     talk: ["Translator for two", "One phone, two languages", "blue", "payphone", (x) => kcToolLoad("talk").then(() => kcTalk2.open(x))],
+    meals: ["Meals for the week", "Seven dinners, one shopping list", "green", "register", (x) => home1("meals", x)],
+    fridge: ["Dinner from my fridge", "Take a photo, get three ideas", "coral", "camera", (x) => home1("fridge", x)],
+    fix: ["Fix something at home", "A photo or a few words, then step by step", "sun", "chest", (x) => home1("fix", x)],
+    jobs: ["Home jobs", "KC reminds you when they are due again", "blue", "clock", (x) => home1("jobs", x)],
     ways: ["My ways", "Jobs KC does the way you like", "pink", "clipboard", () => kcWays.open()]
   };
   const PDF = /\b(?:sign|merge|combine|join|split|rotate|reorder|fill (?:in|out)|scan)\b.{0,40}\bpdfs?\b|\bpdfs?\b.{0,40}\b(?:sign|merge|combine|join|split|rotate|fill (?:in|out))\b|\bpdf\b.{0,40}(?:unterschreib|zusammenf|teilen|ausf[üu]ll|firmar|unir|dividir|rellenar|signer|fusionner|diviser|remplir|assinar|juntar|preencher|imzala|birleştir|подписать|объединить|tanda ?tangan|gabung)|(?:unterschreib|zusammenf|firmar|unir|rellenar|signer|fusionner|remplir|assinar|juntar|preencher|подписать|объединить|gabung)\S*.{0,40}\bpdf\b|\bpdf\b.{0,30}(?:साइन|जोड़|भर|ਸਾਈਨ|ਜੋੜ|دستخط|جوڑ|توقيع|وقع|دمج|সই|জোড়া|签名|簽名|合并|合併|署名|結合)|(?:توقيع|وقّ?ع|دمج|签名|簽名|合并|合併).{0,20}pdf/i;
@@ -26,15 +31,34 @@
   const BILL = new RegExp("^(?:please |can you |bitte |por favor )?(?:an? |ein[e]? |una? |une |uma )?(?:" + INV + ")(?![\\p{L}\\p{M}])(?=.{0,120}\\d)|" + MADE + ".{0,24}(?<!\\p{L})(?:" + INV + ")(?![\\p{L}\\p{M}])|(?<!\\p{L})(?:" + INV + ").{0,12}" + MADE, "iu"), NOBILL = /[?？؟]|template|vorlage|plantilla|modèle|modelo|excel|xlsx|\bword\b|docx|\bhtml\b|\bcode\b|explain|check|review|received|overdue|erklär|prüf|erhalten|explica|vérifi|python|website|\bapp\b/iu, OWED = /\bmy invoices\b|\bwho (?:still )?owes me\b|meine rechnungen|wer schuldet mir|mis facturas|quién me debe|mes factures|qui me doit|minhas faturas|faturalarım|мои счета|मेरे (?:बिल|चालान)|ਮੇਰੇ ਬਿੱਲ|فواتيري|میرے بل|আমার বিল|我的发票|我的發票|自分の請求書/iu;
   const CHARGE = /^(?:please )?bill (?!is|was|for|of|has|no\b)\S+.{0,100}(?:[€£$₹]\s?\d|\d\s?(?:€|£|\$|₹|euros?|pounds?|dollars?|rupees?)(?![\p{L}]))/iu;
   const TWO = /\b(?:translator|interpreter) for two\b|\b(?:live |conversation |two[- ]way )(?:translator|interpreter)\b|\b(?:translate|interpret)\b.{0,20}\b(?:our|this|a) conversation\b|\btranslate between (?:me|us)\b|\b(?:be|act as) (?:my|our) interpreter\b|\b(?:talk|speak|talking|speaking) (?:to|with) (?:someone|somebody|a person|people|a \w+) (?:who|that) (?:only )?speaks?\b|gespräch.{0,12}übersetzen|dolmetsche[rn]?\b.{0,20}(?:zwei|uns|gespräch)|sei (?:mein|unser) dolmetscher|traduc\p{L}* (?:nuestra|esta|una) conversación|tradui\p{L}* (?:notre|cette|une) conversation|traduz\p{L}* (?:nossa|esta|uma) conversa|konuşmamızı çevir|terjemahkan percakapan|переведи наш разговор|हमारी बातचीत.{0,12}अनुवाद|ਸਾਡੀ ਗੱਲਬਾਤ.{0,12}ਅਨੁਵਾਦ|ہماری گفتگو.{0,12}ترجمہ|ترجم (?:محادثتنا|حديثنا)|আমাদের কথাবার্তা.{0,12}অনুবাদ|翻译我们的对话|翻譯我們的對話|会話を(?:翻訳|通訳)/iu;
+  const WEEK = /\b(?:meal ?plan|weekly (?:menu|meals|dinners)|(?:meals|dinners|dinner|menu|food|cooking) for (?:the|this|next|my|our|a) (?:whole )?week|plan (?:my|our|the|this|next) week'?s? (?:of )?(?:meals|dinners|food)|what (?:should|can|shall) (?:i|we) (?:cook|eat) this week)\b|essensplan|(?:wochenplan|woche).{0,20}(?:essen|kochen)|(?:essen|abendessen|gerichte).{0,16}(?:diese|nächste|die) woche|men[uú] semanal|(?:cenas|comidas|men[uú]) (?:para|de) (?:la|esta) semana|menus? (?:de|pour) la semaine|(?:repas|d[iî]ners) (?:de|pour) la semaine|card[áa]pio (?:semanal|da semana)|(?:refei[çc][õo]es|jantares) (?:da|para a) semana|menu (?:seminggu|mingguan)|haftalık (?:menü|yemek)|меню на неделю|(?:ужины|еда) на неделю|(?:हफ़्ते|हफ्ते|सप्ताह) (?:भर )?का (?:खाना|मेन्यू|मेनू)|ਹਫ਼ਤੇ ਦਾ (?:ਖਾਣਾ|ਮੀਨੂ)|ہفتے (?:بھر )?کا (?:کھانا|مینو)|(?:وجبات|قائمة طعام) (?:ال)?[أا]سبوع|সপ্তাহের (?:খাবার|মেনু)|(?:一周|一週|本周|這週|这周).{0,6}(?:菜单|菜單|食谱|食譜|晚餐|晚饭)|(?:一週間|今週)の(?:献立|夕食|ごはん)/iu;
+  const DIET = /calori|\bkcal\b|\bdiet\b|diät|dieta\b|r[ée]gime|weight|abnehm|kilo ver|худе|диет|वज़?न|ਭਾਰ|وزن|حمية|ওজন|减肥|減肥|ダイエット|\bketo\b|diabet|\b(?:dog|cat|baby|school|restaurant|party|wedding)\b|\b(?:pdf|excel|word|table|csv|html|app|website|template)\b/iu, ASKED = /^\s*(?:how|why|what is|what'?s|who|explain|wie|warum|was ist|cómo|qué es|comment|qu'est|como|o que é|что такое|как |почему|क्या है|कैसे|كيف|ما هو|کیا ہے|কী|什么是|什麼是)\b/iu;
+  const FRIDGE = /\b(?:in|from|with|of) (?:my|the|our|this) (?:fridge|refrigerator|pantry|cupboard)\b|\b(?:fridge|pantry) (?:photo|picture|to dinner)\b|kühlschrank|(?:mi|la|el|esta) (?:nevera|heladera|refrigerador|frigorífico)|(?:mon|le|ce) (?:frigo|réfrigérateur)|(?:minha|na|da) geladeira|\bfrigorífico\b|\bkulkas\b|buzdolab|холодильник|फ्रिज|फ़्रिज|ਫਰਿੱਜ|ਫ੍ਰਿਜ|فریج|الثلاجة|ثلاجتي|ফ্রিজ|冰箱|冷蔵庫/iu;
+  const COOKS = /\b(?:cook|dinner|lunch|eat|meals?|recipes?|make with|food)\b|koch|essen|rezept|cocin|cenar?\b|comer|receta|cuisin|d[iî]ner|manger|recette|cozinh|jantar|receita|masak|makan|resep|pişir|yemek|yiye|приготов|ужин|рецепт|поесть|पका|खाना|बना|ਪਕਾ|ਖਾਣਾ|ਬਣਾ|پکا|کھانا|بنا|أطبخ|اطبخ|طبخ|عشاء|وصفة|রান্না|খাবার|做什么|做什麼|晚饭|晚餐|菜|料理|作れ|夕食|レシピ/iu;
+  const BROKE = /\b(?:broken?|broke|repair|fix|drip(?:s|ping)?|leak(?:s|ing|y)?|clogged|blocked|stuck|squeak\w*|loose|(?:does|do|is|has)(?:n'?t| not|) ?(?:work(?:ing)?|drain(?:ing)?|flush(?:ing)?|turn(?:ing)? on|clos(?:e|ing)|start(?:ing)?|stopped working))\b|kaputt|tropft|undicht|reparier|verstopft|klemmt|geht nicht|funktioniert nicht|roto|rota\b|gotea|reparar|arreglar|atascad|no funciona|cass[ée]|fuit|fuite|r[ée]parer|bouch[ée]|ne (?:marche|fonctionne) (?:pas|plus)|quebr(?:ad|ou)|pinga|vaza|consertar|entupid|não funciona|rusak|bocor|mampet|perbaiki|boz(?:uk|uldu)|damlat|damlıyor|tıkan|tamir|çalışmıyor|сломал|сломан|капает|течет|течёт|протека|почини|засор|не работает|खराब|ख़राब|टूट|टपक|ठीक कर|लीक|ਖ਼?ਰਾਬ|ਟੁੱਟ|ਟਪਕ|ਠੀਕ ਕਰ|ਲੀਕ|خراب|ٹوٹ|ٹپک|ٹھیک کر|لیک|مكسور|معطل|يسرب|تسرب|إصلاح|أصلح|لا يعمل|لا تعمل|নষ্ট|ভাঙা|ফোঁটা|মেরামত|ঠিক কর|লিক|坏了|壞了|漏水|堵|修理|滴水|不工作|壊れ|水漏れ|詰ま|直し|動かない/iu;
+  const THING = /\b(?:tap|faucet|sink|toilet|shower|drain|pipe|boiler|radiator|heater|heating|washing machine|washer|dishwasher|dryer|fridge|freezer|oven|stove|cooker|microwave|kettle|vacuum(?: cleaner)?|door|window|lock|hinge|drawer|shelf|chair|table|lamp|light switch|socket|outlet|blind|gutter|bike|bicycle|air conditioner|fan|fence|tile)s?\b|hahn|spüle|toilette|dusche|abfluss|rohr|heizung|heizkörper|waschmaschine|spülmaschine|trockner|kühlschrank|backofen|\bherd\b|wasserkocher|staubsauger|\btür|fenster|schloss|scharnier|schublade|steckdose|fahrrad|grifo|fregadero|inodoro|ducha|tubería|caldera|radiador|lavadora|lavavajillas|nevera|horno|puerta|ventana|cerradura|enchufe|bicicleta|robinet|évier|toilettes|douche|tuyau|chaudière|radiateur|machine à laver|lave-vaisselle|frigo|\bfour\b|porte|fenêtre|serrure|prise|vélo|torneira|\bpia\b|vaso sanitário|chuveiro|\bcano\b|máquina de lavar|geladeira|forno|porta|janela|fechadura|tomada|keran|wastafel|\btoilet|pipa|mesin cuci|kulkas|pintu|jendela|kunci|musluk|lavabo|tuvalet|duş|boru|kombi|çamaşır makinesi|bulaşık makinesi|buzdolab|fırın|\bkapı|pencere|priz|кран|раковин|унитаз|душ|труб|кот[её]л|батаре|стиральн|посудомо|холодильник|духовк|двер|окн|замок|розетк|велосипед|नल|सिंक|टॉयलेट|पाइप|गीज़र|गीजर|वॉशिंग मशीन|फ्रिज|दरवाज़|दरवाज|खिड़की|ताला|साइकिल|पंखा|ਟੂਟੀ|ਨਲਕ|ਸਿੰਕ|ਪਾਈਪ|ਗੀਜ਼ਰ|ਵਾਸ਼ਿੰਗ ਮਸ਼ੀਨ|ਫਰਿੱਜ|ਦਰਵਾਜ਼|ਖਿੜਕੀ|ਪੱਖਾ|نلکا|نل|سنک|پائپ|گیزر|واشنگ مشین|فریج|دروازہ|کھڑکی|پنکھا|حنفية|صنبور|مغسلة|مرحاض|أنبوب|سخان|غسالة|ثلاجة|فرن|باب|نافذة|قفل|কল|সিঙ্ক|পাইপ|গিজার|ওয়াশিং মেশিন|ফ্রিজ|দরজা|জানালা|ফ্যান|水龙头|水龍頭|水槽|马桶|馬桶|淋浴|水管|热水器|熱水器|洗衣机|洗衣機|洗碗机|洗碗機|冰箱|烤箱|门|門|窗|锁|鎖|自行车|蛇口|シンク|トイレ|シャワー|配管|給湯器|洗濯機|食洗機|冷蔵庫|オーブン|ドア|窓|鍵|自転車/iu;
+  const SCREEN = /\b(?:story|poem|write|letter|e-?mail|compensation|claim|insurance|landlord|complain\w*|opportunity|dream|buy|sell|price|cost|photo|picture|image|selfie|screenshot|code|bug|css|html|javascript|python|text|grammar|spelling|sentence|essay|logo|website|app|laptop|phone|computer|window(?:s)? (?:10|11|update)|excel|table of|contract|invoice)\b|foto|bild|imagen|screenshot|фото|картин|तस्वीर|फोटो|ਤਸਵੀਰ|ਫੋਟੋ|تصویر|صورة|ছবি|照片|图片|圖片|写真|画像/iu;
+  const JOBS = /\bhome (?:jobs|maintenance|upkeep)\b|\bmaintenance (?:jobs|plan|list|calendar) (?:for|at|of) (?:my|the|our) (?:home|house|flat|apartment)\b|aufgaben im haus|wartung im haus|haushaltswartung|mantenimiento (?:de la casa|del hogar)|entretien de la maison|manuten[çc][ãa]o da casa|perawatan rumah|ev bakım|уход за домом|घर (?:का|की) (?:रखरखाव|देखभाल)|ਘਰ ਦੀ ਸਾਂਭ|گھر کی دیکھ بھال|صيانة المنزل|বাড়ির রক্ষণাবেক্ষণ|家庭维护|家庭維護|家のメンテナンス/iu;
+  function home(t, att) {
+    if (t.length > 200 || (att || []).some((a) => !/^data:image\//.test(a && a.data || ""))) return "";
+    const pic2 = (att || []).length > 0;
+    if (!pic2 && window.kcMyDay && kcMyDay.hears(t, [])) return "";
+    const diet = DIET.test(t);
+    if (pic2) return FRIDGE.test(t) && !BROKE.test(t) || COOKS.test(t) && !diet && /[?？؟]|\b(?:what|dinner|ideas?)\b|was |qué|que |quoi|что|क्या|ਕੀ|کیا|ماذا|কী|什么|什麼|何/iu.test(t) && !/\b(?:calories|how much|who|where|translate|(?:food|dish|meal) is (?:this|that|it))\b/i.test(t) ? "fridge" : BROKE.test(t) && (THING.test(t) || !SCREEN.test(t)) && t.length < 140 ? "fix" : "";
+    if (JOBS.test(t) && !ASKED.test(t)) return "jobs";
+    if (WEEK.test(t) && !diet && !ASKED.test(t)) return "meals";
+    if (FRIDGE.test(t) && COOKS.test(t) && !BROKE.test(t) && !diet && t.length < 70) return "fridge";
+    return BROKE.test(t) && THING.test(t) && !SCREEN.test(t) && !ASKED.test(t) && t.length < 140 ? "fix" : "";
+  }
   function wants(text, att) {
     const t = String(text || "").trim();
     if (!t || t.length > 240) return "";
     if (!(att || []).length && (OWED.test(t) || (BILL.test(t) || CHARGE.test(t)) && !NOBILL.test(t))) return "invoice";
     if (t.length < 120 && !(att || []).length && TWO.test(t) && !/^\s*(?:how|why|what|is|are|who|wie|warum|cómo|comment|como)\b/iu.test(t)) return "talk";
-    if (t.length > 140) return "";
+    if (t.length > 140) return home(t, att);
     if (PDF.test(t) && !NEW.test(t)) return "pdf";
     if (PAPERS.test(t) && !NEW.test(t) || paper(t)) return "papers";
-    return "";
+    return home(t, att);
   }
   const go = (k, x) => Promise.resolve().then(() => TOOLS[k][4](x)).catch(() => {
     if (window.toast) toast(T("This tool needs the internet the first time."));
@@ -45,7 +69,7 @@
   };
   const AREAS = [
     ["My day", "sun", [box("day"), ["binder", "Calendar", "Take in or give out a calendar file", () => kcMyDay.open("rem")], ["morning", "Plan my day", "Say what is on. KC puts it in order.", "q", "plan"], ["clock", "Plan tomorrow", "Write it down now, sleep better", "q", "tomorrow"], ["morning", "My morning", "Ready when you open KC", () => kcTasks.morning()], ["compass", "Weather", "For your town, on the start screen", () => kcToday.open()], ["clipboard", "Next up", "What you keep, with its day", () => kcNext.open()]]],
-    ["Home and food", "green", [["cook", "What can I cook?", "With what you have at home", "q", "cook"], ["register", "Meals for the week", "With one shopping list", "s", "meals"], ["chest", "Fix something at home", "A tap, a stain, mould, a machine", "s", "cleaning"], ["cabinet", "Landlord and rent", "Deposit, repairs, a rent rise", "s", "dispute"]]],
+    ["Home and food", "green", [["cook", "What can I cook?", "With what you have at home", "q", "cook"], box("meals"), box("fridge"), box("fix"), box("jobs"), ["plant", "Stains and cleaning", "What works, what to never mix", "s", "cleaning"], ["cabinet", "Landlord and rent", "Deposit, repairs, a rent rise", "s", "dispute"]]],
     ["Health", "coral", [["clipboard", "Before the doctor", "A short note and good questions", "s", "health"], ["football", "Training plan", "Starts easy, three days a week", "s", "fitness"]]],
     ["Money", "green", [box("money"), ["register", "Budget", "What comes in and what goes out", "s", "budget"], ["payphone", "Is this a scam?", "Paste a message or a link", "q", "check"], ["lens", "Contract check", "What it costs and how to get out", "s", "contract"], ["postcards", "Complaint", "Ask for your money back", "s", "complaint"], ["chess", "Help me decide", "Two choices, side by side", "s", "decide"]]],
     ["Papers and offices", "blue", [box("papers"), box("pdf"), ["clipboard", "Explain a letter", "What it says, what to do", "q", "letter"], ["file", "Fill in a form", "One simple question at a time", "q", "form"], ["postcards", "Letter to an office", "Bank, school, insurance, city hall", "s", "official"]]],
@@ -141,5 +165,11 @@
     if (window.kcSkills) kcSkills.name(x.k, start);
     type(start + " ");
   });
-  window.kcBox = { open, go, wants, paper, find, TOOLS, AREAS, ALL };
+  function homeOut() {
+    const h = ((window.__keychat || {}).S || {}).home;
+    if (!h || typeof h !== "object") return void 0;
+    const w = h.who || {};
+    return { who: { n: w.n, no: w.no, min: w.min, meals: w.meals, set: w.set }, week: h.week, have: h.have, fix: h.fix };
+  }
+  window.kcBox = { homeOut, open, go, wants, paper, find, TOOLS, AREAS, ALL };
 })();

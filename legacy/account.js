@@ -1632,7 +1632,7 @@ html[data-light] #kcGate .g-lang .kc-langbtn{background:rgba(255,255,255,.72);co
       return;
     }
     try {
-      if (!window.kcOwner || !kcOwner.open) await loadScript("legacy/kc-owner.js?v=6");
+      if (!window.kcOwner || !kcOwner.open) await loadScript("legacy/kc-owner.js?v=7");
       await kcOwner.open({
         sheet: sheetEl,
         wait: SKEL,

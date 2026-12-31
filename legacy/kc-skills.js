@@ -101,7 +101,7 @@
       "meals",
       "Meals for the week",
       /\b(meal (plan|prep)|weekly (menu|meals)|meals for (the|a) week)\b|men[uú] semanal|wochenplan.{0,12}essen|essensplan|menu(s)? de la semaine|card[áa]pio semanal|हफ्ते का (खाना|मेन्यू)|ਹਫ਼ਤੇ ਦਾ ਖਾਣਾ|وجبات (الأسبوع|اسبوع)|меню на неделю|haftalık (menü|yemek)|menu (seminggu|mingguan)|一周.{0,4}(菜单|食谱)|献立|일주일 식단/i,
-      "Ask nothing if you can start: assume simple, 30 minutes, and say so in one line. Use what they have at home first, repeat ingredients so nothing is thrown away, cook once and eat twice at least one day. Keep strictly to allergies and beliefs about food from memory or this chat. Give a table (day, meal, minutes), then ONE shopping list by part of the shop with amounts for the number of people, each line to tick. Rice, meat, eggs and leftovers: give the safe way to keep them when it matters."
+      "Ask nothing if you can start: assume simple, 30 minutes, and say so in one line. Use what they have at home first, repeat ingredients so nothing is thrown away, cook once and eat twice at least one day. Keep strictly to allergies and beliefs about food from memory or this chat, also hidden ones (butter is milk, tahini is sesame, soy sauce has wheat), and say in one line that the packet must be read. Only food: never a cleaning product or anything else that is not food. No calories or diet advice unless the person gives the numbers. Give a table (day, meal, minutes), then ONE shopping list by part of the shop with amounts for the number of people, each line to tick. Rice, meat, eggs and leftovers: give the safe way to keep them when it matters."
     ],
     [
       "fitness",
@@ -113,7 +113,7 @@
       "cleaning",
       "Fixing things at home",
       /\b(how (do|can|to)).{0,20}\b(fix|repair|unblock|remove|clean|get rid of)\b.{0,50}\b(sink|toilet|tap|leak|stain|mou?ld|washing machine|drain|heater|fridge|door|wall|carpet)\b|(arreglar|quitar|limpiar).{0,40}(grifo|mancha|moho|lavadora|desag[üu]e)|(reparier|entfern|reinig).{0,40}(hahn|fleck|schimmel|waschmaschine|abfluss)|(fleck|schimmel|abfluss).{0,40}(reparier|entfern|reinig|weg)|(r[ée]parer|enlever|nettoyer).{0,40}(robinet|tache|moisissure|machine|[ée]vier)|(दाग|नल|सिंक).{0,20}(साफ|ठीक|हटा)|(إزالة|تصليح|تنظيف).{0,20}(بقع|حنفية|غسالة|عفن)|(убрать|починить|удалить).{0,30}(пятн|кран|плесень|засор)/i,
-      "First what not to do (never mix bleach with vinegar, acid or ammonia; electricity off at the fuse; gas or a smell of gas: leave and call). Then what is needed, most of it already at home, then short numbered steps with how long each takes and how to see that it worked. Say when to stop and call a professional, and in a rented home when the landlord should do it."
+      "First what not to do (never mix bleach with vinegar, acid or ammonia; electricity off at the fuse; gas or a smell of gas: leave and call). For gas, mains electricity and open wires, cooling fluid, possible asbestos, or water near electricity: NO repair steps at all, only how to be safe now and which certified professional to call. Otherwise what is needed, most of it already at home, then short numbered steps with how long each takes and how to see that it worked. Say when to stop and call a professional, and in a rented home when the landlord should do it."
     ],
     [
       "style",

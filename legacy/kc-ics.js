@@ -138,12 +138,12 @@
           at = t + early;
           break;
         }
-        const simple = !(+R.INTERVAL > 1) && end === Infinity && most === Infinity && !x.not.some((q) => q > now) && !R.BYSETPOS, by = (R.BYDAY || "").split(",").filter(Boolean).sort().join(), here = new Date(at), wall = new Date(s.w), same = here.getDate() === new Date(at - early).getDate();
-        if (simple && R.FREQ === "DAILY" && !by) r = "day";
-        else if (simple && same && /^(?:DAILY|WEEKLY)$/.test(R.FREQ) && by === "FR,MO,TH,TU,WE") r = "wd";
-        else if (simple && R.FREQ === "WEEKLY" && by.length < 3) r = "week";
-        else if (simple && same && R.FREQ === "MONTHLY" && !by && !/[,-]/.test(R.BYMONTHDAY || "") && (+R.BYMONTHDAY || wall.getUTCDate()) < 29) {
-          r = "month";
+        const every = Math.max(1, +R.INTERVAL || 1), simple = end === Infinity && most === Infinity && !x.not.some((q) => q > now) && !R.BYSETPOS, by = (R.BYDAY || "").split(",").filter(Boolean).sort().join(), here = new Date(at), wall = new Date(s.w), same = here.getDate() === new Date(at - early).getDate();
+        if (simple && every === 1 && R.FREQ === "DAILY" && !by) r = "day";
+        else if (simple && every === 1 && same && /^(?:DAILY|WEEKLY)$/.test(R.FREQ) && by === "FR,MO,TH,TU,WE") r = "wd";
+        else if (simple && every === 1 && R.FREQ === "WEEKLY" && by.length < 3) r = "week";
+        else if (simple && same && !by && !/[,-]/.test(R.BYMONTHDAY || "") && (+R.BYMONTHDAY || wall.getUTCDate()) < 29 && (R.FREQ === "MONTHLY" ? !R.BYMONTH && [1, 3, 6, 12].includes(every) : R.FREQ === "YEARLY" && every === 1 && !/[,-]/.test(R.BYMONTH || "") && !R.BYWEEKNO && !R.BYYEARDAY)) {
+          r = R.FREQ === "YEARLY" ? "year" : { 1: "month", 3: "m3", 6: "m6", 12: "year" }[every];
           dom = here.getDate();
         } else once = 1;
       }

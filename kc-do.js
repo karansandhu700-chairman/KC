@@ -29,7 +29,7 @@
       list: ["(?:tolong )?(?:tambahkan|masukkan|tulis|taruh|tambah)\\s+(?<x>.+?)\\s+(?:ke dalam|ke|di|dalam)\\s+daftar(?: (?<n>(?!saya)[\\p{L} ]{2,24}?))?(?: saya)?"], art: "" },
     tr: { go: "(?:bana )?hatırlat(?:ır mısın|sana|ın)?|(?:bana )?hatırlatma (?:kur|ekle)", end: 1, no: "", to: "bugün", tm: "yarın", at2: "öbür gün|ertesi gün", ton: "bu akşam|bu gece", mo: "sabah|sabahleyin", no12: "öğlen|öğle", af: "öğleden sonra", ev: "akşam|akşamleyin", ni: "gece", ev1: "her", dy: "her gün", wk: "her hafta", mt: "her ay", wd: "hafta içi", day: ["pazar(?: günü)?", "pazartesi(?: günü)?", "salı(?: günü)?", "çarşamba(?: günü)?", "perşembe(?: günü)?", "cuma(?: günü)?", "cumartesi(?: günü)?"], next: "bu|gelecek", inn: "", one: "bir", half: "yarım saat sonra", u: ["dakika", "saat", "gün", "hafta"], ago: "sonra|içinde", at: "saat", suf: "['’]?(?:[dt][ae]|[yn]?[ae])", h24: 1, cut: "bana|lütfen|ve", tail: "bana|lütfen|ve|için|diye",
       list: ["(?<x>.+?)\\s+(?:(?<n>\\p{L}{2,24})\\s+)?(?:listesine|listeme|listeye|listemize)\\s+(?:ekle|yaz|koy|ekler misin)", "(?:(?<n>\\p{L}{2,24})\\s+)?(?:listesine|listeme|listeye|listemize)\\s+(?<x>.+?)\\s+(?:ekle|yaz|koy|ekler misin)"], art: "" },
-    ru: { go: "напомни(?:те)?(?: мне)?|поставь напоминание", no: "что (?:такое|было|я|мы|он|она|они)|как|кто|почему|где|какой|какая|какие", to: "сегодня", tm: "завтра", at2: "послезавтра", ton: "сегодня вечером|сегодня ночью", mo: "утром|утра", no12: "в полдень|днём в обед|в обед", af: "днём|днем|дня", ev: "вечером|вечера", ni: "ночью", ev1: "кажд(?:ый|ую|ое)|по", dy: "каждый день|ежедневно", wk: "каждую неделю|еженедельно", mt: "каждый месяц|ежемесячно", wd: "по будням", day: ["воскресень[еяюям]+", "понедельник\\p{L}*", "вторник\\p{L}*", "сред[ауеы]м?", "четверг\\p{L}*", "пятниц[ауеы]\\p{L}*", "суббот[ауеы]\\p{L}*"], next: "в|во", inn: "через", one: "один|одну", half: "через полчаса|через пол часа", hour: "через час", u: ["минут[уы]?|мин", "час(?:а|ов)?", "дня|дней|день", "недел[юиь]"], at: "в|к|около", af2: "час(?:а|ов)", h24: 1, cut: "мне|что надо|что нужно|чтобы я|о|об|про|и|пожалуйста", tail: "в|и|пожалуйста",
+    ru: { go: "напомина[йи](?:те)?(?: мне)?|напомни(?:те)?(?: мне)?|поставь напоминание", no: "что (?:такое|было|я|мы|он|она|они)|как|кто|почему|где|какой|какая|какие", to: "сегодня", tm: "завтра", at2: "послезавтра", ton: "сегодня вечером|сегодня ночью", mo: "утром|утра", no12: "в полдень|днём в обед|в обед", af: "днём|днем|дня", ev: "вечером|вечера", ni: "ночью", ev1: "кажд(?:ый|ую|ое)|по", dy: "каждый день|ежедневно", wk: "каждую неделю|еженедельно", mt: "каждый месяц|ежемесячно", wd: "по будням", day: ["воскресень[еяюям]+", "понедельник\\p{L}*", "вторник\\p{L}*", "сред[ауеы]м?", "четверг\\p{L}*", "пятниц[ауеы]\\p{L}*", "суббот[ауеы]\\p{L}*"], next: "в|во", inn: "через", one: "один|одну", half: "через полчаса|через пол часа", hour: "через час", u: ["минут[уы]?|мин", "час(?:а|ов)?", "дня|дней|день", "недел[юиь]"], at: "в|к|около", af2: "час(?:а|ов)", h24: 1, cut: "мне|что надо|что нужно|чтобы я|о|об|про|и|пожалуйста", tail: "в|и|пожалуйста",
       list: ["(?:пожалуйста )?(?:добавь|запиши|внеси|добавьте|впиши)\\s+(?<x>.+?)\\s+в\\s+(?:мой |наш )?список(?: (?<n>[\\p{L} ]{2,24}))?"], art: "" },
     hi: { go: "(?:मुझे )?(?:की |का )?याद (?:दिला|दिलवा|करा|करवा)(?:ना|ओ|एं|एँ|ऐं|इए|इएगा|ते रहना)?(?: दो| देना| दीजिए| दें)?|(?:मुझे )?रिमाइंड (?:करो|करना|कर दो)|(?:का )?रिमाइंडर (?:लगाओ|लगा दो|सेट करो)", end: 1, no: "", to: "आज", tm: "कल", at2: "परसों", ton: "आज रात|आज शाम", mo: "सुबह|सवेरे", no12: "दोपहर", af: "दोपहर बाद|दोपहर के बाद", ev: "शाम", ni: "रात", ev1: "हर|प्रत्येक", dy: "रोज़ाना|रोज़|रोज|हर दिन|प्रतिदिन", wk: "हर हफ़?़?ते|हर सप्ताह", mt: "हर महीने", wd: "", day: ["रविवार|इतवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार|बृहस्पतिवार|वीरवार", "शुक्रवार", "शनिवार"], next: "इस|अगले", inn: "", one: "एक", half: "आधे घंटे (?:में|बाद)", u: ["मिनट(?:ों)?", "घंटे|घण्टे|घंटा|घंटों", "दिन(?:ों)?", "हफ़्ते|हफ्ते|सप्ताह"], ago: "में|बाद|के बाद", at: "", af2: "बजे", suf: "", aft: "को|में|पर", cut: "मुझे|कृपया|और|को|कि", tail: "मुझे|की|का|के लिए|के लिये|कि|को|और|बारे में|कृपया",
       list: ["(?<x>.+?)\\s+(?:को\\s+)?(?:(?:मेरी|हमारी)\\s+)?(?:(?<n>[\\p{L}\\p{M}]{2,24})(?: की| वाली)?\\s+)?(?:सूची|लिस्ट|लिस्‍ट)\\s+(?:में|पर)\\s+(?:डाल|जोड़|जोड़|लिख|रख|ऐड कर|एड कर|शामिल कर)[\\p{L}\\p{M}]*(?:\\s+(?:दो|देना|दीजिए|लो))?", "(?:(?:मेरी|हमारी)\\s+)?(?:(?<n>[\\p{L}\\p{M}]{2,24})(?: की| वाली)?\\s+)?(?:सूची|लिस्ट)\\s+(?:में|पर)\\s+(?<x>.+?)\\s+(?:डाल|जोड़|जोड़|लिख|रख|ऐड कर|एड कर|शामिल कर)[\\p{L}\\p{M}]*(?:\\s+(?:दो|देना|दीजिए|लो))?"], art: "" },
@@ -47,15 +47,35 @@
       list: ["(?<x>.+?)(?:を|も)(?:私の)?(?<n>[\\p{L}ー]{1,10}?)?(?:の)?リストに(?:追加|入れ|書い|加え|足し|のせ|載せ)[\\p{L}ー]*(?:ください|下さい)?", "(?:私の)?(?<n>[\\p{L}ー]{1,10}?)?(?:の)?リストに(?<x>.+?)を(?:追加|入れ|書い|加え|足し|のせ|載せ)[\\p{L}ー]*(?:ください|下さい)?"], art: "" }
   };
   L.zht = L.zh; const CODES = Object.keys(L).filter(c => c !== "zht");
+  /* every 3 months, every 6 months, every year: how it is said */
+  const LONG = {
+    en: ["every (?:3|three) months|every third month|quarterly|every quarter|once a quarter", "every (?:6|six) months|every sixth month|every half[- ]year|half[- ]yearly|twice a year", "every year|each year|yearly|annually|once a year|every (?:12|twelve) months"],
+    de: ["alle (?:3|drei) monate|vierteljährlich|jedes (?:quartal|vierteljahr)|einmal im quartal", "alle (?:6|sechs) monate|halbjährlich|jedes halb(?:e )?jahr|zweimal im jahr", "jedes jahr|jährlich|einmal im jahr|alle (?:12|zwölf) monate"],
+    es: ["cada (?:3|tres) meses|cada trimestre|trimestralmente", "cada (?:6|seis) meses|cada medio año|cada semestre|dos veces al año", "cada año|todos los años|anualmente|una vez al año"],
+    fr: ["tous les (?:3|trois) mois|chaque trimestre", "tous les (?:6|six) mois|chaque semestre|deux fois par an", "chaque année|tous les ans|une fois par an"],
+    pt: ["(?:a )?cada (?:3|três) meses|todo trimestre|trimestralmente", "(?:a )?cada (?:6|seis) meses|todo semestre|duas vezes por ano", "todo ano|todos os anos|(?:a )?cada ano|anualmente|uma vez por ano"],
+    it: ["ogni (?:3|tre) mesi|ogni trimestre", "ogni (?:6|sei) mesi|ogni semestre|due volte all['’]anno", "ogni anno|tutti gli anni|una volta all['’]anno"],
+    id: ["(?:se)?tiap (?:3|tiga) bulan(?: sekali)?|(?:3|tiga) bulan sekali", "(?:se)?tiap (?:6|enam) bulan(?: sekali)?|(?:6|enam) bulan sekali", "(?:se)?tiap tahun|setahun sekali"],
+    tr: ["(?:her )?(?:3|üç) ayda bir|her (?:3|üç) ayda", "(?:her )?(?:6|altı) ayda bir|her (?:6|altı) ayda|yılda iki kez", "her yıl|her sene|(?:yılda|senede) bir(?: kez)?"],
+    ru: ["кажды[ех] (?:3|три) месяца|раз в (?:3|три) месяца|каждый квартал|раз в квартал|ежеквартально", "кажды[ех] (?:6|шесть) месяцев|раз в (?:6|шесть) месяцев|раз в полгода|каждые полгода", "каждый год|раз в год|ежегодно"],
+    hi: ["हर (?:3|तीन) मही(?:ने|नों)(?: में| पर| बाद)?|हर तिमाही", "हर (?:6|छह|छः|छ) मही(?:ने|नों)(?: में| पर| बाद)?|हर छमाही", "हर साल|हर वर्ष|सालाना|प्रतिवर्ष|साल में एक बार"],
+    pa: ["ਹਰ (?:3|ਤਿੰਨ) ਮਹੀ(?:ਨੇ|ਨਿਆਂ)(?: ਬਾਅਦ| ਵਿੱਚ)?", "ਹਰ (?:6|ਛੇ) ਮਹੀ(?:ਨੇ|ਨਿਆਂ)(?: ਬਾਅਦ| ਵਿੱਚ)?", "ਹਰ ਸਾਲ|ਸਾਲਾਨਾ|ਸਾਲ ਵਿੱਚ ਇੱਕ ਵਾਰ"],
+    ur: ["ہر (?:3|تین) (?:مہینے|ماہ)(?: بعد| میں)?", "ہر (?:6|چھ|چھے) (?:مہینے|ماہ)(?: بعد| میں)?", "ہر سال|سالانہ|سال میں ایک بار"],
+    ar: ["كل (?:3|ثلاثة|ثلاث) (?:أشهر|اشهر|شهور)", "كل (?:6|ستة|ست) (?:أشهر|اشهر|شهور)|كل نصف سنة|مرتين في السنة", "كل سنة|كل عام|سنويًا|سنوياً|سنويا|مرة في السنة"],
+    bn: ["প্রতি (?:3|তিন) মাসে|(?:3|তিন) মাস (?:পর ?পর|অন্তর)", "প্রতি (?:6|ছয়) মাসে|(?:6|ছয়) মাস (?:পর ?পর|অন্তর)", "প্রতি ?বছর|বছরে একবার"],
+    zh: ["每(?:隔)?(?:3|三)(?:个|個)月|每季度?", "每(?:隔)?(?:6|六)(?:个|個)月|每半年", "每年|每一年"],
+    ja: ["(?:3|三)(?:か|ヶ|カ|ケ|ヵ|ｶ)月(?:ごと|毎|おき)に?|四半期ごとに?", "(?:6|六)(?:か|ヶ|カ|ケ|ヵ|ｶ)月(?:ごと|毎|おき)に?|半年ごとに?", "毎年|(?:1|一)年ごとに?|年に(?:1|一)[回度]"]
+  }; LONG.zht = LONG.zh; const STEP = { month: 1, m3: 3, m6: 6, year: 12 };
   const MONTHS = {}; /* names of the months in every language, from the browser itself */
   const months = c => MONTHS[c] || (MONTHS[c] = Array.from({ length: 12 }, (_, i) => { const S = new Set(); for (const o of [{ month: "long" }, { month: "short" }, { month: "long", day: "numeric" }]) try { const x = new Intl.DateTimeFormat(c === "zht" ? "zh-Hant" : c, { ...o, numberingSystem: "latn", timeZone: "UTC" }).formatToParts(new Date(Date.UTC(2026, i, 5))).find(p => p.type === "month"); if (x && !/^\d+月?$/.test(x.value)) S.add(x.value.replace(/\.$/, "").toLowerCase()); } catch (_) { /* an old browser */ } return [...S].filter(x => x.length > 2).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"); }));
   const word = (l, s) => l.cjk ? "(?:" + s + ")" : w(s);
 
   /* ---------- when ---------- */
-  /* takes the time out of a sentence: {at, r, rest, day}. r: "" | day | wd | week | month. null: it names a time that can't be (25:00, a day that is over). at 0: no time in it */
+  /* takes the time out of a sentence: {at, r, rest, day}. r: "" | day | wd | week | month | m3 | m6 | year. null: it names a time that can't be (25:00, a day that is over). at 0: no time in it */
   function when(text, code, now) {
     const l = L[code]; let t = " " + text + " ", hit; const take = (s, f) => { if (!s) return null; const m = rx(s, f).exec(t); if (m) t = t.slice(0, m.index) + " \u0000 " + t.slice(m.index + m[0].length); return m; };
     const base = new Date(now), out = { r: "", at: 0, on: false }, N = "(\\d{1,3})", sp = l.cjk ? "\\s*" : "\\s*", ago = l.ago ? sp + "(?:" + l.ago + ")" + (l.cjk ? "" : Z) : "", inn = l.inn ? (l.cjk ? "" : B) + "(?:" + l.inn + ")\\s+" : (l.cjk ? "" : B);
+    ["m3", "m6", "year"].forEach((r, i) => { if (!out.r && LONG[code] && take(word(l, LONG[code][i]))) out.r = r; });
     /* in 20 minutes, in an hour */
     const add = (n, k) => { const d = new Date(now); if (k < 2) return now + n * (k ? 60 : 1) * MIN; d.setDate(d.getDate() + n * (k === 3 ? 7 : 1)); d.setSeconds(0, 0); return d.getTime(); };
     if (take(word(l, l.half))) return { ...out, at: add(30, 0), rest: t }; if (l.hour && take(word(l, l.hour))) return { ...out, at: add(1, 1), rest: t };
@@ -63,7 +83,7 @@
     let day = null, part = "", wdN = -1; const D = n => { const d = new Date(base); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
     if (out.at) { const n = Math.round((new Date(out.at).setHours(0, 0, 0, 0) - D(0)) / 864e5); day = D(n); }
     /* how often */
-    if (l.wd && take(word(l, l.wd))) out.r = "wd"; else if (code === "ja" && (hit = take("毎朝|毎晩"))) { out.r = "day"; part = hit[0] === "毎朝" ? "mo" : "ev"; } else {
+    if (out.r) { /* said already */ } else if (l.wd && take(word(l, l.wd))) out.r = "wd"; else if (code === "ja" && (hit = take("毎朝|毎晩"))) { out.r = "day"; part = hit[0] === "毎朝" ? "mo" : "ev"; } else {
       for (let i = 0; i < 7 && wdN < 0; i++) if (take((l.cjk ? "" : B) + "(?:" + l.ev1 + ")\\s*(?:" + l.day[i] + ")" + (l.cjk ? "" : Z))) { wdN = i; out.r = "week"; }
       if (wdN < 0 && code === "en" && (hit = take(B + "(?:on )?(sun|mon|tues|wednes|thurs|fri|satur)days" + Z))) { wdN = ["sun", "mon", "tues", "wednes", "thurs", "fri", "satur"].indexOf(hit[1].toLowerCase()); out.r = "week"; }
       if (wdN < 0) out.r = take(word(l, l.dy)) ? "day" : take(word(l, l.wk)) ? "week" : take(word(l, l.mt)) ? "month" : ""; }
@@ -77,7 +97,7 @@
     if (!day && wdN < 0) for (let i = 0; i < 7 && wdN < 0; i++) if (take((l.cjk ? "" : B) + "(?:(?:" + l.next + ")\\s*)?(?:" + l.day[i] + ")" + (l.cjk ? "" : Z))) wdN = i;
     if (!day && (hit = take("(?<![\\d.,])(20\\d\\d)-(\\d{1,2})-(\\d{1,2})(?!\\d)"))) { day = new Date(+hit[1], hit[2] - 1, +hit[3]); if (day.getMonth() !== hit[2] - 1) return null; }
     if (!day) { let m = 0, d = 0, y = 0; const M = months(code); if (l.cjk && (hit = take("(?:(20\\d\\d)年)?(\\d{1,2})月(\\d{1,2})[日号號]"))) { y = +hit[1] || 0; m = +hit[2]; d = +hit[3]; } else if (/^(de|ru|tr)$/.test(code) && (hit = take("(?<![\\d:.,])(?:(?:am|в)\\s+)?(\\d{1,2})\\.(\\d{1,2})\\.(20\\d\\d)?(?!\\d)"))) { d = +hit[1]; m = +hit[2]; y = +hit[3] || 0; }
-      else for (let i = 0; i < 12 && !m; i++) if (M[i]) { const X = "(?:" + M[i] + ")\\.?" + Z; if ((hit = take("(?<![\\d:.,])(?:(?:on|on the|am|el|le|em|il|pada|tanggal|في)\\s+)?(\\d{1,2})(?:st|nd|rd|th|er|º|\\.)?\\s*(?:of |de |)" + X + "(?:\\s*(?:de\\s+)?(20\\d\\d))?"))) { d = +hit[1]; m = i + 1; y = +hit[2] || 0; } else if (code === "en" && (hit = take(B + "(?:on )?" + X + "\\s+(\\d{1,2})(?:st|nd|rd|th)?(?![\\d:])(?:,?\\s*(20\\d\\d))?"))) { m = i + 1; d = +hit[1]; y = +hit[2] || 0; } }
+      else for (let i = 0; i < 12 && !m; i++) if (M[i]) { const X = "(?:" + M[i] + ")\\.?" + (code === "tr" ? "(?:['’]\\p{L}{1,3})?" : "") + Z; if ((hit = take("(?<![\\d:.,])(?:(?:on|on the|am|el|le|em|il|pada|tanggal|في)\\s+)?(\\d{1,2})(?:st|nd|rd|th|er|º|\\.)?\\s*(?:of |de |)" + X + "(?:\\s*(?:de\\s+)?(20\\d\\d))?"))) { d = +hit[1]; m = i + 1; y = +hit[2] || 0; } else if (code === "en" && (hit = take(B + "(?:on )?" + X + "\\s+(\\d{1,2})(?:st|nd|rd|th)?(?![\\d:])(?:,?\\s*(20\\d\\d))?"))) { m = i + 1; d = +hit[1]; y = +hit[2] || 0; } }
       if (m) { const y0 = y || base.getFullYear(); day = new Date(y0, m - 1, d); if (day.getMonth() !== m - 1) return null; if (!y && day < D(0)) day = new Date(y0 + 1, m - 1, d); } }
     /* which hour */
     let h = -1, mi = 0, sure = false; const at = l.at ? "(?:(?:" + l.at + ")\\s*)" : "", suf = l.suf || "", edge = l.cjk ? "" : "(?<![\\p{L}\\p{M}\\d.,:/])", stop = "(?![\\d:%€$£₹]|[.,]\\d)" + (l.cjk || l.glue ? "" : Z);
@@ -103,7 +123,7 @@
     return { r: out.r, at: x, on: true, rest: t };
   }
   /* the next time of something that repeats, by the clock on the wall: 8 o'clock stays 8 o'clock when the clocks change, the 31st is the last day in a short month */
-  function after(at, r, now, dom) { if (!r) return 0; const s = new Date(at), day = dom || s.getDate(); let d = new Date(at), i = 0; do { if (r === "month") { const m = new Date(s.getFullYear(), s.getMonth() + ++i, 1, s.getHours(), s.getMinutes()); d = new Date(m.getFullYear(), m.getMonth(), Math.min(day, new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate()), s.getHours(), s.getMinutes()); } else { d = new Date(s.getFullYear(), s.getMonth(), s.getDate() + (r === "week" ? 7 : 1) * ++i, s.getHours(), s.getMinutes()); } } while ((d.getTime() <= now || r === "wd" && /^[06]$/.test(d.getDay())) && i < 4000); return d.getTime(); }
+  function after(at, r, now, dom) { if (!r) return 0; const s = new Date(at), day = dom || s.getDate(); let d = new Date(at), i = 0; do { if (STEP[r]) { const m = new Date(s.getFullYear(), s.getMonth() + STEP[r] * ++i, 1, s.getHours(), s.getMinutes()); d = new Date(m.getFullYear(), m.getMonth(), Math.min(day, new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate()), s.getHours(), s.getMinutes()); } else { d = new Date(s.getFullYear(), s.getMonth(), s.getDate() + (r === "week" ? 7 : 1) * ++i, s.getHours(), s.getMinutes()); } } while ((d.getTime() <= now || r === "wd" && /^[06]$/.test(d.getDay())) && i < 4000); return d.getTime(); }
 
   /* ---------- the sentence ---------- */
   const SEP = /(\s*[,;،؛、，；\n]+\s*(?:(?:and|und|y|e|et|ed|dan|ve|и|और|ਅਤੇ|ਤੇ|اور|و|এবং|আর|然后|然後|还有|還有|そして|それと)(?=\s|$|[\u3040-\u9fff]))?\s*|\s+(?:and then|and|und dann|und|y|e|et|ed|dan|ve|и|और|ਅਤੇ|اور|এবং|আর)\s+|\s+و(?=أضف|ذك|ضع|سجل|اكتب|نب))/iu;
@@ -120,9 +140,9 @@
   /* "remind me OF calling mum" becomes a title that stands alone: "to call mum" */
   const TITLE = {
     hi: (s, g) => /की याद/.test(g) ? s.replace(/ने$/, "ना") : s, ur: (s, g) => /کی یاد/.test(g) ? s.replace(/نے$/, "نا") : s,
-    pa: (s, g) => /ਦੀ ਯਾਦ/.test(g) && !/ਸਾਬਣ$/.test(s) ? s.replace(/ਣ$/, "ਣਾ").replace(/([ਰੜਲ])ਨ$/, "$1ਨਾ") : s, bn: (s, g) => /কথা/.test(g) ? s.replace(/ার$/, "া") : s.replace(/করতে$/, "করা"),
+    pa: (s, g) => /ਦੀ ਯਾਦ/.test(g) && !/ਸਾਬਣ$/.test(s) ? s.replace(/ਣ$/, "ਣਾ").replace(/([ਰੜਲ])ਨ$/, "$1ਨਾ") : s, bn: (s, g) => /কথা/.test(g) ? s.replace(/ানোর$/, "ানো").replace(/ার$/, "া") : s.replace(/করতে$/, "করা"),
     tr: s => /(?:^|\s)(?:elma|dolma|sarma|dondurma|kıyma)yı$/iu.test(s) ? s : s.replace(/ma(?:yı|mı)$/, "mak").replace(/me(?:yi|mi)$/, "mek"),
-    ar: s => s.replace(/^ب(?=ال(?!ون|طو)|إ|أخذ|موعد|دفع|شحن|فحص|تناول|شراء|غسل|زيارة|حجز|تنظيف|سقي|قراءة|كتابة|رمي)/, "") };
+    ar: s => s.replace(/^ب(?=ال(?!ون|طو)|إ|أخذ|موعد|دفع|شحن|فحص|تناول|شراء|غسل|زيارة|حجز|تنظيف|سقي|قراءة|كتابة|رمي|تغيير|تبديل|إصلاح|صيانة|مراجعة|تجديد)/, "") };
   function remind(seg, code, now) {
     const l = L[code], m = GO[code].exec(seg); if (!m) return null; const before = seg.slice(0, m.index), rest = seg.slice(m.index + m[0].length); if (!l.end && tidy(before, l) && !when(before, code, now)?.at) return null;
     if (l.no && rx("^[\\s,]*(?:" + l.no + ")" + (l.cjk ? "" : Z)).test(rest)) return null; const t = when(before + (l.cjk ? "" : " ") + rest, code, now); if (!t) return { bad: 1 };

@@ -37,7 +37,7 @@ jobs:
       - name: KC engine (sums, web pages, long files, the check) and the everyday skills
         run: node .github/engine-test.cjs && node .github/kc-skills-test.cjs && node scripts/model-test.mjs --check
       - name: Say it, and KC does it (over 400 sentences in 15 languages), calendar files, reminders while KC is closed, shared lists
-        run: node .github/do-test.cjs && node .github/ics-test.cjs && node server/cloudflare/remind-test.mjs && node server/cloudflare/lists-test.mjs
+        run: node .github/do-test.cjs && node .github/ics-test.cjs && node .github/safe-test.cjs && node server/cloudflare/remind-test.mjs && node server/cloudflare/lists-test.mjs
       - name: Every name the app uses is defined
         run: node .github/undef-check.cjs
       - name: Exercise app in desktop and mobile viewports
@@ -154,6 +154,8 @@ jobs:
         run: node .github/day-check.cjs
       - name: Today on the start screen and the page with everything KC can do
         run: node .github/today-check.cjs
+      - name: "Home and food (meals, shopping, fridge, repairs, home jobs)"
+        run: node .github/home-check.cjs
       - name: One list on two phones
         run: node .github/lists-check.cjs
   buttons:

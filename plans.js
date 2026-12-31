@@ -80,8 +80,8 @@ const tr=(k,...a)=>window.kcI18n?window.kcI18n.t(k,...a):a.reduce((s,v,i)=>s.rep
 const q=(s,r)=>(r||document).querySelector(s);
 
 /* Free tier gets daily limits so there is a reason to pay. Pro is unlimited. */
-/* chat, file, image: a day. next, sets: things and card sets kept in Next up. ways: kept in My ways. slips: receipt photos a month. pdf: files finished in the PDF tools, a day. papers: kept in My papers. invoices: a month. reminders: waiting at one time, medicine never counts. lists: shared ones. deep: counted by the server */
-const FREE_LIMITS={chat:25,file:3,image:3,deep:3,next:3,sets:1,slips:5,ways:3,pdf:3,papers:10,invoices:3,reminders:10,lists:1}, FREE_TEXT=60000; let PRODAY=300; /* the owner can change them, see take() */
+/* chat, file, image: a day. next, sets: things and card sets kept in Next up. ways: kept in My ways. slips: receipt photos a month. pdf: files finished in the PDF tools, a day. papers: kept in My papers. invoices: a month. reminders: waiting at one time, medicine never counts. lists: shared ones. meals: new weeks in 7 days. homepics: photos of the fridge and of repairs, a month. homejobs: home jobs that come back. deep: counted by the server */
+const FREE_LIMITS={chat:25,file:3,image:3,deep:3,next:3,sets:1,slips:5,ways:3,pdf:3,papers:10,invoices:3,reminders:10,lists:1,meals:1,homepics:5,homejobs:5}, FREE_TEXT=60000; let PRODAY=300; /* the owner can change them, see take() */
 const GATED={studio:"Studio",earn:"Earn desk",sync:"Sync",resume:"This CV design"};
 function has(feature){ if(boss()) return true; if(feature==="sync") return D.pro&&D.sync; return D.pro; }
 /* the owner, signed in: no daily limit, no trial, nothing to buy. Asked every time, so it ends with the sign-in. */
@@ -122,6 +122,10 @@ function slip(n){ D.slips={m:today().slice(0,7),n:Math.max(0,slipsUsed()+n)}; sa
 /* other things counted by the month: finished invoices */
 const monthUsed=k=>D.months&&D.months.m===today().slice(0,7)?D.months[k]||0:0;
 function monthUse(k){ const m=today().slice(0,7); if(!D.months||D.months.m!==m) D.months={m}; D.months[k]=(D.months[k]||0)+1; save(); }
+/* counted over the last 7 days, whatever day it is: new weeks of meals. weekNext: 0 = now, else the moment when the next one is free */
+const weekHas=k=>{ const w=D.weeks&&Array.isArray(D.weeks[k])?D.weeks[k]:[]; return w.filter(t=>Number.isFinite(t)&&t>Date.now()-7*864e5&&t<=Date.now()); };
+function weekUse(k){ D.weeks=Object.assign({},D.weeks,{[k]:weekHas(k).concat(Date.now())}); save(); }
+const weekNext=k=>{ const w=weekHas(k), n=FREE_LIMITS[k]||1; return w.length<n?0:w[w.length-n]+7*864e5; };
 function showUpgradeWall(kind,cap){
   const canBuy=!N||STORE;
   const msg=canBuy?{chat:"You've used today's {1} free messages. Pro has 300 a day.",file:"You've made today's {1} free files. Pro has no daily limit.",image:"You've made today's {1} free images. Pro has no daily limit."}
@@ -236,7 +240,7 @@ async function srv(action,extra){ const a=accounts(); if(!a.url) throw new Error
 function take(j){ if(!j) return; CARD=!!j.card; PROAI=j.proAI?Number(j.proLimit)||0:0;
   WAYS={paypal:!!j.paypal,card:!!j.card,link:j.link===undefined?{url:REVOLUT_LINK,name:"Revolut"}:j.link,order:j.order||["paypal","card","link"],codes:!!j.codes&&!!(j.paypal||j.card)}; ON=j.on||{month:true,year:true};
   if(j.month&&j.month.usd&&j.year&&j.year.usd){ CONF=j; curs(Object.keys(j.month)); if(!CURS[D.cur]||!D.curSet) D.cur=guessCur(); }
-  const l=j.limits||{}; if(l.chats) FREE_LIMITS.chat=l.chats; if(l.files) FREE_LIMITS.file=l.files; if(l.images) FREE_LIMITS.image=l.images; for(const k of ["deep","next","sets","slips","ways","pdf","papers","invoices","reminders","lists"]) if(l[k]) FREE_LIMITS[k]=l[k]; if(l.pro) PRODAY=l.pro; if(l.trial!==undefined) trialSet(l.trial); }
+  const l=j.limits||{}; if(l.chats) FREE_LIMITS.chat=l.chats; if(l.files) FREE_LIMITS.file=l.files; if(l.images) FREE_LIMITS.image=l.images; for(const k of ["deep","next","sets","slips","ways","pdf","papers","invoices","reminders","lists","meals","homepics","homejobs"]) if(l[k]) FREE_LIMITS[k]=l[k]; if(l.pro) PRODAY=l.pro; if(l.trial!==undefined) trialSet(l.trial); }
 function cardCheck(){ if(CARD!==null) return; CARD=false; const pic=()=>JSON.stringify([WAYS,ON,CONF&&CONF.month,CONF&&CONF.year,FREE_LIMITS,PRODAY,PROAI,DAYS]); if(CONF) take(CONF);
   srv("payConfig").then(j=>{ if(!j||j.ok===false) return; const was=pic(); take(j);
     try{ localStorage.setItem("kc-pay-config",JSON.stringify(j)); }catch(_){}
@@ -258,6 +262,10 @@ const ROWS=[   /* what most people come for stands first; the rest opens with a 
  ["PDF tools: scan, sign, fill in, join",()=>FREE_LIMITS.pdf,"No KC limit"],
  ["Reminders waiting at one time",()=>FREE_LIMITS.reminders,"No KC limit"],
  ["Lists shared with family",()=>FREE_LIMITS.lists,"No KC limit"],
+ ["Meals for the week: new plans",()=>tr("{1} a week",FREE_LIMITS.meals),"No KC limit"],
+ ["Breakfast and lunch in the week of meals",false,true],
+ ["Photos of the fridge and of repairs",()=>tr("{1} a month",FREE_LIMITS.homepics),"No monthly limit"],
+ ["Home jobs that come back",()=>FREE_LIMITS.homejobs,"No KC limit"],
  ["My papers: kept, found, reminded",()=>FREE_LIMITS.papers,"No KC limit"],
  ["Ask KC about all papers",false,true],
  ["My invoices, a month",()=>FREE_LIMITS.invoices,"No KC limit"],
@@ -537,5 +545,5 @@ window.addEventListener("hashchange",function(){ if(location.hash==="#plans") op
 function drop(){ if(!D.lic) return; D.lic=""; D.licFor=""; D.licUntil=""; D.licYear=false; D.licExpired=false; D.sync=false; D.pro=inTrial(); save(); if(sheet.classList.contains("show")) render(); }
 
 if(N) setTimeout(storeOpen,1200); /* know early whether this app can sell Pro, so Settings and the daily limit say the right thing */
-window.kcPlan={ drop:drop, warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, room:room, wall:wall, deepLeft:deepLeft, deepOut:deepOut, canBuy:canBuy, cur:()=>D.cur, FREE_TEXT:FREE_TEXT, slipsUsed:slipsUsed, slip:slip, monthUsed:monthUsed, monthUse:monthUse, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, giveBack:giveBack, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:()=>!boss()&&inTrial(), trialDaysLeft:trialDaysLeft, trialExpired:()=>!boss()&&trialExpired() };
+window.kcPlan={ drop:drop, warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, room:room, wall:wall, deepLeft:deepLeft, deepOut:deepOut, canBuy:canBuy, cur:()=>D.cur, FREE_TEXT:FREE_TEXT, slipsUsed:slipsUsed, slip:slip, monthUsed:monthUsed, monthUse:monthUse, weekNext:weekNext, weekUse:weekUse, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, giveBack:giveBack, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:()=>!boss()&&inTrial(), trialDaysLeft:trialDaysLeft, trialExpired:()=>!boss()&&trialExpired() };
 })();

@@ -13,7 +13,7 @@
 <script src="legacy/phone-model.js?v=3"></script>
 <script src="legacy/i18n.js?v=55"></script>
 <script src="legacy/kc-config.js?v=4"></script>
-<script src="legacy/kc-errors.js?v=2" data-build="198"></script>
+<script src="legacy/kc-errors.js?v=2" data-build="199"></script>
 <script src="legacy/kc-provider-failover.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -5386,7 +5386,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="keychat-v28.css?v=3">
 <link rel="stylesheet" href="native.css?v=41">
 <link rel="stylesheet" href="kc-glass.css?v=33">
-<link rel="stylesheet" href="kc-design.css?v=17">
+<link rel="stylesheet" href="kc-design.css?v=18">
 <style>#platinumBtn,
 #platinumNav,
 #agentNav {
@@ -5777,7 +5777,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 
 <div class="toast" id="toast"></div>
 
-<script src="legacy/account.js?v=36"></script>
+<script src="legacy/account.js?v=37"></script>
 <script src="legacy/vendor/marked.min.js"></script>
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/kc-tools.js?v=18"></script>
@@ -8855,7 +8855,10 @@ async function kcPdfJs() {
   }
 }
 const kcPdfKit = () => window.PDFLib ? Promise.resolve() : loadScript("legacy/vendor/pdf-lib/pdf-lib.min.js"), kcPenKit = () => window.SignaturePad ? Promise.resolve() : loadScript("legacy/vendor/signature/signature_pad.min.js"), kcMemoKit = () => window.FSRS ? Promise.resolve() : loadScript("legacy/vendor/fsrs/ts-fsrs.umd.js");
-const TOOL_JS = { pdf: () => window.kcPdf || loadScript("legacy/kc-pdf.js?v=1"), papers: () => window.kcPapers || loadScript("legacy/kc-papers.js?v=1"), invoice: () => window.kcInvoice || loadScript("legacy/kc-invoice.js?v=1"), talk: () => window.kcTalk2 || loadScript("legacy/kc-talk2.js?v=1") }, kcToolLoad = async (k) => {
+const TOOL_JS = { pdf: () => window.kcPdf || loadScript("legacy/kc-pdf.js?v=1"), papers: () => window.kcPapers || loadScript("legacy/kc-papers.js?v=1"), invoice: () => window.kcInvoice || loadScript("legacy/kc-invoice.js?v=1"), talk: () => window.kcTalk2 || loadScript("legacy/kc-talk2.js?v=1"), home: async () => {
+  if (!window.kcSafe) await loadScript("legacy/kc-safe.js?v=1");
+  if (!window.kcHome) await loadScript("legacy/kc-home.js?v=1");
+} }, kcToolLoad = async (k) => {
   await TOOL_JS[k]();
 };
 Object.assign(window, { kcPdfJs, kcPdfKit, kcPenKit, kcMemoKit, kcToolLoad });
@@ -10198,7 +10201,7 @@ $("#provList").onclick = (e) => {
 };
 $("#copyExport").onclick = async () => {
   var _a2;
-  const data = JSON.stringify({ chats: S.chats, chain: S.chain, system: S.system, mode: S.mode, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, day: window.kcMyDay ? kcMyDay.out() : void 0, invoices: S.invoices });
+  const data = JSON.stringify({ chats: S.chats, chain: S.chain, system: S.system, mode: S.mode, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, day: window.kcMyDay ? kcMyDay.out() : void 0, invoices: S.invoices, home: window.kcBox ? kcBox.homeOut() : void 0 });
   try {
     await navigator.clipboard.writeText(data);
     toast((((_a2 = S.papers) == null ? void 0 : _a2.list) || []).length ? "Backup copied, without keys and My papers." : "Backup copied (keys not included). Paste it into Notes to keep it.");
@@ -10221,6 +10224,8 @@ $("#importBtn").onclick = () => {
     if (Array.isArray(j.chain)) S.chain = j.chain.filter((x) => isObj(x) && PROVIDERS[x.p] && typeof x.m === "string" && /^[\w.:@/-]{1,160}$/.test(x.m) && !noRules(x)).map((x) => ({ p: x.p, m: x.m, on: x.on !== false }));
     if (typeof j.system === "string") S.system = j.system.slice(0, 2e4);
     if (window.kcNext) kcNext.take(j.next);
+    if (j.home) kcToolLoad("home").then(() => kcHome.take(j.home)).catch(() => {
+    });
     if (j.invoices) kcToolLoad("invoice").then(() => kcInvoice.take(j.invoices)).catch(() => {
     });
     if (window.kcMoney) kcMoney.take(j.money);
@@ -14241,7 +14246,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
     } catch (_) {
       papers = { list: S.papers.list };
     }
-    const payload = { format: "key-chat-transfer", version: 1, chats: S.chats, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, day: window.kcMyDay ? kcMyDay.out() : void 0, papers, invoices: S.invoices };
+    const payload = { format: "key-chat-transfer", version: 1, chats: S.chats, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, day: window.kcMyDay ? kcMyDay.out() : void 0, papers, invoices: S.invoices, home: window.kcBox ? kcBox.homeOut() : void 0 };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -14255,7 +14260,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
     file.value = "";
     if (!f) return;
     try {
-      if (!window.kcImport) await loadScript("legacy/kc-import.js?v=4");
+      if (!window.kcImport) await loadScript("legacy/kc-import.js?v=5");
       toast("Reading your chats\u2026");
       const data = await kcImport.file(f);
       const known = new Set(S.chats.map((c) => c.id));
@@ -14275,6 +14280,10 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
       if (data.invoices) {
         await kcToolLoad("invoice");
         kcInvoice.take(data.invoices);
+      }
+      if (data.home) {
+        await kcToolLoad("home");
+        kcHome.take(data.home);
       }
       S.chats.push(...incoming);
       S.chats.sort((a, b) => (b.updated || 0) - (a.updated || 0));
@@ -14297,7 +14306,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 }
 </script>
 <script src="legacy/resume.js?v=7"></script>
-<script src="legacy/plans.js?v=31"></script>
+<script src="legacy/plans.js?v=32"></script>
 <script src="legacy/two-sections.js?v=15"></script>
 <script src="legacy/phone-build.js?v=8"></script>
 <script src="legacy/kc-site-starter.js?v=8"></script>
@@ -14310,14 +14319,14 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/charts.js?v=6"></script>
 <script src="legacy/study.js?v=2"></script>
 <script src="legacy/kc-money.js?v=1"></script>
-<script src="legacy/kc-do.js?v=1"></script>
-<script src="legacy/kc-day.js?v=1"></script>
+<script src="legacy/kc-do.js?v=2"></script>
+<script src="legacy/kc-day.js?v=2"></script>
 <script src="legacy/kc-lists.js?v=1"></script>
-<script src="legacy/kc-box.js?v=2"></script>
+<script src="legacy/kc-box.js?v=3"></script>
 <script src="legacy/kc-ways.js?v=1"></script>
 <script src="legacy/kc-hear.js?v=1"></script>
 <script src="legacy/kc-today.js?v=1"></script>
-<script src="legacy/kc-next.js?v=3"></script>
+<script src="legacy/kc-next.js?v=4"></script>
 <script src="legacy/kc-cards.js?v=4"></script>
 <script src="legacy/kc-links.js?v=2"></script>
 <script src="legacy/kc-looks.js?v=2"></script>
