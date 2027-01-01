@@ -228,6 +228,7 @@ html[data-theme="${c.theme}"]{--accent:${t.accent};--accent2:${t.accent};--a1:${
 `;
       }
     } else out = LK.page(c, s.look, s.hue || s.brandHue || hues(a)[0], s.mode, s.style);
+    out["index.html"] = out["index.html"].replace(/\s*<p class="(?:lead|big display)">\s*<\/p>/g, "");
     s.h = hash(out["index.html"]);
     s.hc = hash(out["style.css"]);
     if (s.extras.length) out["index.html"] = out["index.html"].replace('<section id="contact"', () => s.extras.map((e) => dress(e, s.look, c)).join("\n") + '\n<section id="contact"');
@@ -587,6 +588,16 @@ ${names ? "Names on its photos: " + names + "\n" : ""}`, left = Math.max(900, ro
       c.brand = rev.brand || "";
       c.named = rev.offers;
     }
+    let wrong = 0;
+    if (r.o === c) {
+      const L = SST.told(c);
+      if (L.length) {
+        x.say(T("Checking the result"));
+        const t = await write(a, SST.truth, SST.toldText(L, user), x, 1100, true);
+        if (t.o) wrong = SST.truthful(L, t.o, s.said);
+        if (wrong && !page) SST.onlyNew(c);
+      }
+    }
     a.site = s;
     s.c = c;
     if (page) {
@@ -657,7 +668,7 @@ ${names ? "Names on its photos: " + names + "\n" : ""}`, left = Math.max(900, ro
         }
       }
     }
-    return { say: page ? fromPage(a, v, page, own) : fromWords(a, v, made, own, failed), changed: true, model: r.model || "", note: page ? "KC read " + uniq(page.pages.map((p) => p.url)).join(", ") + " and built the website from it." : "KC built the website from your request." + (made ? " KC's server made " + (made === 1 ? "1 photo" : made + " photos") + " for it." : "") };
+    return { say: page ? fromPage(a, v, page, own) : fromWords(a, v, made, own, failed, wrong), changed: true, model: r.model || "", note: page ? "KC read " + uniq(page.pages.map((p) => p.url)).join(", ") + " and built the website from it." : "KC built the website from your request." + (made ? " KC's server made " + (made === 1 ? "1 photo" : made + " photos") + " for it." : "") };
   }
   function hueOf(hex) {
     const cv = document.createElement("canvas");
@@ -676,14 +687,14 @@ ${names ? "Names on its photos: " + names + "\n" : ""}`, left = Math.max(900, ro
     const miss = [!priced && v.offers.length && T("prices"), !v.wa && !v.tel && T("a phone or WhatsApp number"), !own && T("photos")].filter(Boolean);
     return T("I read {1} and built your website from it.", page.host) + "\n\n" + on + "\n\n" + (miss.length ? T("Not on your page, so I left it out: {1}. Send it and I'll add it.", miss.join(", ")) + "\n\n" : "") + designLine(a);
   }
-  function fromWords(a, v, made, own, failed) {
+  function fromWords(a, v, made, own, failed, wrong) {
     const place = !/portfolio|photograph|freelanc|personal|blog|online|consult|artist|design|develop|writer|coach|tutor|agency|event|wedding/i.test(v.kind + " " + a.site.own);
     const known = low(a.site.said).includes(low(v.brand)) && !!a.site.c.brand, miss = [!known && "The business name", !v.offers.length && "What you sell or offer", !v.links.length && "A phone, WhatsApp or email", place && !v.address && "Your address", place && !v.hours && "Opening hours"].filter(Boolean);
     const photo = own ? "" : made === 1 ? T("I added a photo made by AI to start. Swap in your own: tap + then Add photos.") : made ? T("I added {1} photos made by AI to start. Swap in your own: tap + then Add photos.", made) : T("Your photos: tap + then Add photos and I'll put them on the page");
     return (failed ? failed + "\n\n" : "") + T("Your website for {1} is ready. Tap Preview to see it on a phone and a laptop.", v.brand) + (miss.length || photo ? `
 
 ${T("To finish it, send me:")}
-${bullets([...miss.map((m) => T(m)), photo])}` : "") + "\n\n" + designLine(a);
+${bullets([...miss.map((m) => T(m)), photo])}` : "") + (wrong ? "\n\n" + T("The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.") : "") + "\n\n" + designLine(a);
   }
   function adopt(a) {
     const F = a.files, d = new DOMParser().parseFromString(F["index.html"] || "", "text/html"), tx = (q, r) => {
