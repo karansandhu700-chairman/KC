@@ -124,9 +124,20 @@
   const jsName = (f) => f.replace(/\.([mc]?)tsx?$/i, ".$1js").replace(/\.jsx$/i, ".js");
   const HOW = 'For every case call check("what is tested", result, whatMustComeOut), which is there already; KC compares the two. Work out what must come out from the request, never from the program. Use await, not .then. Test the usual case, an empty or wrong value, an error (compare its message), using it a second time afterwards and, if it is asynchronous, two calls at once.';
   function gaps(files, test) {
-    const src = Object.entries(files).filter(([f]) => !/_test\.|\.d\.ts$/.test(f)).map(([, t]) => t).join("\n").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ""), g = [], waits = {};
-    for (const m of test.matchAll(/\bawait\s+(?!Promise\b|check\b|new\b)([\w.]+)\s*\(/g)) waits[m[1]] = (waits[m[1]] || 0) + 1;
-    if (/\basync\b|\bPromise\b/.test(src) && !Object.values(waits).some((n) => n > 1)) g.push("use after the first result: await the first call, and call the SAME function again on the very next line with other values. The second call must give its own new result, not the old one");
+    const src = Object.entries(files).filter(([f]) => !/_test\.|\.d\.ts$/.test(f)).map(([, t]) => t).join("\n").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ""), g = [];
+    let last = {}, twice = false;
+    const own2 = new Set([...test.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["']\.{1,2}\//g)].flatMap((m) => m[1].split(",").map((x) => x.trim().split(/\s+as\s+/).pop())));
+    for (const m of test.matchAll(/\b(?:const|let|var)\s+(\w+)[^=\n]*=\s*(?:await\s+|new\s+)?(\w+)/g)) if (own2.has(m[2])) own2.add(m[1]);
+    for (const m of test.matchAll(/\bawait\s+(?!Promise\b|check\b|new\b)([\w.]+)\s*\(/g)) {
+      if (!own2.has(m[1].split(".")[0])) {
+        last = {};
+        continue;
+      }
+      const n = m[1];
+      if (last[n] && !/setTimeout|\b(?:wait|sleep|delay|pause)\w*\s*\(/i.test(test.slice(last[n], m.index))) twice = true;
+      last[n] = m.index;
+    }
+    if (/\basync\b|\bPromise\b/.test(src) && !twice) g.push("use after the first result: await the first call, and call the SAME function again on the very next line with other values. The second call must give its own new result, not the old one");
     if (/\bthrow\b|\breject\w*\b/.test(src) && !/\bthrows\b|\brejects\b|\bcatch\b|allSettled|\bthrow\b|\.reject\b/.test(test)) g.push("an error: cause one, catch it and compare its message, and then use the program once more, it must still work");
     return g;
   }
@@ -163,9 +174,10 @@ ${r.wrong.slice(0, 6).join("\n")}
 Read the request again: is what the test expects right? If yes, the program is wrong. Think through step by step in which order the lines run and what is left over from the call before. Then ${again(files, Object.keys(files))}, and send <run path="_test.ts"/> to run the same test again. Only if the test itself is wrong, write _test.ts again.` };
     if (r.err || /ASSERTION FAILED/.test(out)) return { ok: false, kind: "error", err: r.err || "a test failed", text: head + (r.err ? "\nIt stopped with an ERROR:\n" + r.err : "\nA check in it FAILED.") + `
 Find out whether the ${test ? "program or the test" : "program"} is wrong. Think through step by step in which order the lines run. Then ${again(files, Object.keys(files))}${test ? ', and send <run path="_test.ts"/> to run the same test again' : ""}.` };
-    const gap = test && r.checks && !o.asked ? gaps(files, test) : [];
+    const gap = test && r.checks && !o.asked ? gaps(files, test) : [], misfit = test && typed && r.checks && !o.asked ? c.list.filter((d) => d.file === TRY && /^(?:2322|2345|2554|2555|2769|2344|18046|2571)$/.test(d.code) && !/\bcheck\s*\(/.test(d.at)) : [];
+    if (misfit.length) gap.push("the types: when your test uses the program, the compiler says: " + misfit.slice(0, 3).map((d) => `"${d.at}": ${d.text}`).join("; ") + ". If a person who uses the program normally would get this too, its types are too narrow: take the argument types and the result type as type parameters, for example <A extends unknown[], R>(fn: (...args: A) => Promise<R>). Then " + again(files, Object.keys(files)) + '. Only where the test passes a wrong value on purpose, write "as never" behind that value');
     if (gap.length) return { ok: true, kind: "", err: "", gap: 1, text: head + `
-All ${r.checks} results are right. But this test does not try yet:
+All ${r.checks} results are right. But this is missing:
 ${gap.map((x) => "- " + x).join("\n")}
 These are the places where such programs break. Send <run path="${TRY}"> with the whole test again and with these cases added, each with check(name, result, whatMustComeOut). </run>` };
     return { ok: true, kind: "", err: "", text: head + (test && !r.checks && !/\bassert\b/.test(test) ? `

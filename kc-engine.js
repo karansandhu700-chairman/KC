@@ -98,6 +98,16 @@
     return bad.slice(0, 6);
   }
 
+  /* numbers were taken out of a table: a column with nothing left in it goes, and so does a table with only one column */
+  function slim(text) {
+    return String(text).replace(/(?:^[ \t]*\|.*\|[ \t]*(?:\n|$)){3,}/gm, T => {
+      const rows = T.trimEnd().split("\n").map(l => l.trim().slice(1, -1).split("|").map(c => c.trim())), n = rows[0].length;
+      if (rows.some(x => x.length !== n) || !rows[1].every(c => /^:?-+:?$/.test(c))) return T;
+      const keep = rows[0].map((_, i) => i).filter(i => rows.slice(2).some(x => /[^\s\-–—*]/.test(x[i]))); if (keep.length === n) return T;
+      return keep.length < 2 ? "" : rows.map(x => "| " + keep.map(i => x[i]).join(" | ") + " |").join("\n") + (/\n$/.test(T) ? "\n" : "");
+    });
+  }
+
   /* ---------- the right pages of a long file ---------- */
   const words = s => { const t = String(s || "").toLowerCase(), out = []; for (const w of t.match(/[\p{L}\p{M}\p{N}]{2,}/gu) || []) if (/[\u3040-\u30ff\u4e00-\u9fff\u0e00-\u0e7f]/.test(w)) for (let i = 0; i < w.length - 1; i++) out.push(w.slice(i, i + 2)); else if (w.length > 2 || /\d/.test(w)) out.push(w.length > 6 ? w.slice(0, 6) : w); return out; };
   function pieces(text, size) {
@@ -182,7 +192,7 @@
     const all = t => [...String(t).matchAll(new RegExp(NUM, "g"))].flatMap(m => readings(m[0]).map(Number)), first = String(answer).split("\n").find(l => l.trim()) || "", b = /\*\*(.+?)\*\*/.exec(first), said = all(b ? b[1] : first), had = all(out);
     return !said.length || said.some(x => had.some(y => Math.abs(x - y) <= 0.006 * Math.max(1, Math.abs(y))));
   }
-  const SOLVED = s => "\n\n(KC worked this out with a program. The person can't see it, so don't mention it.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + "\nUse these numbers, and copy calculations from the result as they stand, with their brackets. If two results differ, or the program misread the question, find out which is right and give only that. When they ask what to do, the first line is the honest verdict: which choice is better and whether it is enough. A smaller loss is still a loss, never call it a profit; then say what would be enough." + (s.decide && /TURNING POINT(?!: none)/i.test(s.out) ? " Right after the verdict, in one sentence of its own, the turning point in everyday words (\"You stop losing money from 128 coffees a day\"): the person needs it to decide. Take its numbers only from the lines that begin with TURNING POINT, never from your head. Never write the words TURNING POINT." : "") + "\nWrite only the finished answer. Decide first, then write: no thinking aloud, no \"wait\", no second attempt, every step once. This is a question where people want to understand: first line the result in bold with its unit, then why, in short numbered steps with the real numbers, so that they could check it by hand. Every number and date in the steps must stand in the result or in the question, or follow from them in one easy sum. A step that you can't prove this way stays out: a short true explanation is better than a full one with a mistake. Name a usual mistake only if many people really fall into it here; otherwise leave that line out. Use only what helps to answer what was asked. The three suggestions in [[next: …]] are in the language of the question as well.)";
+  const SOLVED = s => "\n\n(KC worked this out with a program. The person can't see it, so don't mention it.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + "\nUse these numbers, and copy calculations from the result as they stand, with their brackets. If two results differ, or the program misread the question, find out which is right and give only that. When they ask what to do, the first line is the honest verdict: which choice is better and whether it is enough. A smaller loss is still a loss, never call it a profit; then say what would be enough." + (s.decide && /TURNING POINT(?!: none)/i.test(s.out) ? " Right after the verdict, in one or two sentences of their own, the turning points in everyday words: the no-loss number of EVERY option, each with its option (\"You stop losing money from 128 coffees a day at 3.20, or 154 at 2.80\"), and from which number the change pays off, if the program found it. The person needs them to decide. Take these numbers only from the lines that begin with TURNING POINT, never from your head. Never write the words TURNING POINT." : "") + "\nWrite only the finished answer. Decide first, then write: no thinking aloud, no \"wait\", no second attempt, every step once. This is a question where people want to understand: first line the result in bold with its unit, then why, in short numbered steps with the real numbers, so that they could check it by hand. A step is a few words and one short sum (\"120 coffees x 26 days = 3,120\"), never a whole formula in one line. Every number and date in the steps must stand in the result or in the question, or follow from them in one easy sum. A step that you can't prove this way stays out: a short true explanation is better than a full one with a mistake. Name a usual mistake only if many people really fall into it here; otherwise leave that line out. Use only what helps to answer what was asked. The three suggestions in [[next: …]] are in the language of the question as well.)";
 
   /* once: without Pro only the first step of a question is thought through, so one question is one deep answer.
      q: the person's own words. ask(messages, opts, onToken, signal): KC's router. hands: {calc, search, read}, each may be missing.
@@ -258,7 +268,7 @@
         } catch (e) { stop(); }
         stop(); odd = stray(r.text, known, q); const first = r.text.split("\n").findIndex(l => l.trim()), gone = new Set(odd.map(x => x.line).filter(l => l > first));
         if (gone.size) { let k = 0; r.text = r.text.split("\n").filter((_, i) => !gone.has(i)).map(l => l.replace(/^\d{1,2}([.)] )/, (_, d) => ++k + d)).join("\n").replace(/\n{3,}/g, "\n\n").trim(); }
-        did.push({ k: "check", t: "numbers", ok: true });
+        r.text = slim(r.text); did.push({ k: "check", t: "numbers", ok: true });
       }
     }
     const used = new Set([...r.text.matchAll(/\[(\d{1,2})\](?!\()/g)].map(m => +m[1]).filter(n => n >= 1 && n <= found.length));
@@ -287,6 +297,6 @@
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
 
-  const api = { HELP, decides, honest, messy, agrees, stray, facts, plan, wrong, readings, pick, pieces, shown, tidy, run, calc, read, links };
+  const api = { HELP, decides, honest, messy, agrees, stray, facts, plan, wrong, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.kcEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -5387,6 +5387,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <link rel="stylesheet" href="native.css?v=41">
 <link rel="stylesheet" href="kc-glass.css?v=33">
 <link rel="stylesheet" href="kc-design.css?v=18">
+<link rel="stylesheet" href="kc-apple.css?v=1">
 <style>#platinumBtn,
 #platinumNav,
 #agentNav {
@@ -5782,7 +5783,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/kc-tools.js?v=18"></script>
 <script src="legacy/kc-brain.js?v=1"></script>
-<script src="legacy/kc-engine.js?v=3"></script>
+<script src="legacy/kc-engine.js?v=5"></script>
 <script src="legacy/kc-skills.js?v=2"></script>
 <script src="legacy/kc-sums.js?v=1"></script>
 <script src="legacy/credential-vault.js?v=3"></script>
@@ -11252,7 +11253,7 @@ async function testPython(a, signal) {
 }
 let tsReady = null;
 function tsKit() {
-  return tsReady || (tsReady = loadScript("legacy/kc-types.js?v=5").then(() => window.kcTypes).catch(() => {
+  return tsReady || (tsReady = loadScript("legacy/kc-types.js?v=6").then(() => window.kcTypes).catch(() => {
     tsReady = null;
     return null;
   }));
@@ -14568,7 +14569,8 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-publish.js?v=3"></script>
 <script src="legacy/kc-apprun.js?v=2"></script>
 <script src="legacy/kc-tempchat.js?v=5"></script>
-<script src="legacy/kc-micro.js?v=3"></script>
+<script src="legacy/kc-micro.js?v=4"></script>
+<script src="legacy/kc-touch.js?v=1"></script>
 <script src="legacy/kc-polish.js?v=3"></script>
 <script src="legacy/kc-p0.js?v=5"></script>
 <script src="legacy/setup.js?v=3"></script>

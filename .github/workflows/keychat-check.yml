@@ -156,6 +156,8 @@ jobs:
         run: node .github/today-check.cjs
       - name: "Home and food (meals, shopping, fridge, repairs, home jobs)"
         run: node .github/home-check.cjs
+      - name: "Touch: swipes, sheets, floating bars"
+        run: node .github/touch-check.cjs
       - name: One list on two phones
         run: node .github/lists-check.cjs
   buttons:
