@@ -1308,7 +1308,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="vendor/purify.min.js"></script>
 <script src="kc-tools.js?v=18"></script>
 <script src="kc-brain.js?v=1"></script>
-<script src="kc-engine.js?v=3"></script>
+<script src="kc-engine.js?v=4"></script>
 <script src="kc-skills.js?v=2"></script>
 <script src="kc-sums.js?v=1"></script>
 <script src="credential-vault.js?v=3"></script>
@@ -3696,7 +3696,7 @@ async function runPython(a,entry,answers,signal){ const K=await pyKit(); if(!K) 
 /* the AI's own Python test: KC compares the results, and the test does not stay in the person's project */
 async function testPython(a,signal){ const K=await pyKit(); if(!K) return ""; const r=await K.run({files:{...a.files,"_test.py":a.pyTest},entry:"_test.py",answers:[],signal}); a.pyBad=r.wrong&&r.wrong[0]||(K.bad(r)?r.err.split("\n").slice(-1)[0]||r.kind:""); return K.report(r,[]); }
 /* The same for TypeScript and JavaScript without a page (kc-types.js): checked by the real compiler, then run. */
-let tsReady=null; function tsKit(){ return tsReady||(tsReady=loadScript("kc-types.js?v=5").then(()=>window.kcTypes).catch(()=>{ tsReady=null; return null; })); }
+let tsReady=null; function tsKit(){ return tsReady||(tsReady=loadScript("kc-types.js?v=6").then(()=>window.kcTypes).catch(()=>{ tsReady=null; return null; })); }
 const tsWork=a=>a.files["index.html"]==null&&Object.keys(a.files).some(f=>/\.([mc]?tsx?|[mc]?js|jsx)$/i.test(f));
 async function runTypes(a,o,signal){ const K=await tsKit(); if(!K) return ""; const r=await K.look({files:a.files,signal,noAny:a.msgs.some(m=>m.role==="user"&&!m.tool&&/\b(?:no|avoid|never use|not use|without using)\s+["'`]?any["'`]?(?=\s*(?:[.,;!)]|$|types?\b|and\b))/i.test(m.content)),asked:a.tsGap===a.msgs.filter(m=>m.role==="user"&&!m.tool).length,...o}); if(!r) return ""; if(r.gap) a.tsGap=a.msgs.filter(m=>m.role==="user"&&!m.tool).length; a.ts={ok:r.ok,err:r.err,kind:r.kind}; return r.text; }
 /* A change that pastes a part in although it is there already: two parts with the same id, and the buttons of one of them are dead. Seen with KC's real Code model. */
