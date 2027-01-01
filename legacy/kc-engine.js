@@ -285,8 +285,8 @@
     const have = /* @__PURE__ */ new Set([0, 1, 2, 7, 10, 12, 24, 30, 52, 60, 100, 360, 365, 1e3, 3600]);
     for (const x of [...nums(known), ...nums(String(known).replace(/[ \t]+/g, " ; "))]) for (const r of x.v) have.add(r.v);
     {
-      const own = nums(q || "").flatMap((x) => x.v.map((r) => r.v)).slice(0, 30);
-      for (const x of own) for (const y of own) {
+      const own2 = nums(q || "").flatMap((x) => x.v.map((r) => r.v)).slice(0, 30);
+      for (const x of own2) for (const y of own2) {
         have.add(x + y);
         have.add(x * y);
       }
@@ -327,8 +327,8 @@
     const all = (t) => [...String(t).matchAll(new RegExp(NUM, "g"))].flatMap((m) => readings(m[0]).map(Number)), first = String(answer).split("\n").find((l) => l.trim()) || "", b = /\*\*(.+?)\*\*/.exec(first), said = all(b ? b[1] : first), had = all(out);
     return !said.length || said.some((x) => had.some((y) => Math.abs(x - y) <= 6e-3 * Math.max(1, Math.abs(y))));
   }
-  const SOLVED = (s) => "\n\n(KC worked this out with a program. The person can't see it, so don't mention it.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + (s.also ? "\nVALUES BETWEEN, named as in the program\n" + s.also : "") + "\nUse these numbers, and copy calculations from the result as they stand, with their brackets. If two results differ, or the program misread the question, find out which is right and give only that. When they ask what to do, the first line is the honest verdict: which choice is better and whether it is enough. A smaller loss is still a loss, never call it a profit; then say what would be enough." + (s.decide && /TURNING POINT(?!: none)/i.test(s.out) ? ` Right after the verdict, in one or two sentences of their own, the turning points in everyday words: the no-loss number of EVERY option, each with its option ("You stop losing money from 128 coffees a day at 3.20, or 154 at 2.80"), and from which number the change pays off, if the program found it. The person needs them to decide. Compare the turning point with the person's own number. When something costs more at first and saves later, one sentence says it all, and nothing more is said about it before the steps: what it saves a year, after how long the higher price is back, and how long the person plans ("It saves 300 a year, so the 2,000 it costs more are back only after 6.7 years, and you plan 5."). Round as people speak: 6.7 years, not 6.6667. The yearly saving stands in the values above; if it doesn't, leave it out. Take the turning points only from the lines that begin with TURNING POINT, never from your head. Never write the words TURNING POINT.` : "") + `
-Write only the finished answer. Decide first, then write: no thinking aloud, no "wait", no second attempt, every step once. This is a question where people want to understand: first line the result in bold with its unit (everything that was asked for; several payments also with their total), then why, in short numbered steps with the real numbers, so that they could check it by hand. A step is a few words and one short sum ("120 coffees x 26 days = 3,120"), never a whole formula in one line. Write numbers the way the language of the question does (1.98 in English, 1,98 in Portuguese, Spanish, German or French). An amount below zero is said in words, what is missing and when, never as a bare minus number. Write a currency sign only if the question has one: with no currency in the question, write the plain number. Every number and date in the steps must stand in the result or in the question, or follow from them in one easy sum. A step that you can't prove this way stays out: a short true explanation is better than a full one with a mistake. Name a usual mistake only if many people really fall into it here; otherwise leave that line out. Use only what helps to answer what was asked. The three suggestions in [[next: \u2026]] are in the language of the question as well.)`;
+  const SOLVED = (s) => "\n\n(KC worked this out with a program. The person can't see it, so don't mention it.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + (s.also ? "\nVALUES BETWEEN, named as in the program\n" + s.also : "") + '\nUse these numbers, and copy calculations from the result as they stand, with their brackets. If two results differ, or the program misread the question, find out which is right and give only that. When they ask what to do, the first line is the honest verdict: which choice is better and whether it is enough. A smaller loss is still a loss, never call it a profit: when a loss stays, the first two sentences say so with its amount ("You still lose 190 a month"); then say what would be enough.' + (s.decide && /TURNING POINT(?!: none)/i.test(s.out) ? ` Right after the verdict, in one or two sentences of their own, the turning points in everyday words: the no-loss number of EVERY option, each with its option ("You stop losing money from 128 coffees a day at 3.20, or 154 at 2.80"), and from which number the change pays off, if the program found it. The person needs them to decide. Compare the turning point with the person's own number. When something costs more at first and saves later, one sentence says it all, and nothing more is said about it before the steps: what it saves a year, after how long the higher price is back, and how long the person plans ("It saves 300 a year, so the 2,000 it costs more are back only after 6.7 years, and you plan 5."). Round as people speak: 6.7 years, not 6.6667. The yearly saving stands in the values above; if it doesn't, leave it out. Take the turning points only from the lines that begin with TURNING POINT, never from your head. Never write the words TURNING POINT.` : "") + `
+Write only the finished answer. Decide first, then write: no thinking aloud, no "wait", no second attempt, every step once. This is a question where people want to understand: first line the result in bold with its unit (everything that was asked for; several payments also with their total), then why, in at most six short numbered steps with the real numbers, so that they could check it by hand. A step is a few words and one short sum ("120 coffees x 26 days = 3,120"), never a whole formula in one line. Write numbers the way the language of the question does (1.98 in English, 1,98 in Portuguese, Spanish, German or French). An amount below zero is said in words ("a loss of 190", "190 is missing at the end"), never as a bare minus number and never as "negative 190". Write a currency sign only if the question has one: with no currency in the question, write the plain number. Every number and date in the steps must stand in the result or in the question, or follow from them in one easy sum. A step that you can't prove this way stays out: a short true explanation is better than a full one with a mistake. Name a usual mistake only if many people really fall into it here; otherwise leave that line out. Use only what helps to answer what was asked. The three suggestions in [[next: \u2026]] are in the language of the question as well.)`;
   const MED = "\n\n(KC: If this is about how much of a medicine a person or an animal gets, the answer ends with two or three short sentences on safety, also when nobody asked, in the language of the question: how long to wait at least between two doses (from the leaflet or the question; for paracetamol at least 4 hours; if you don't know it for certain, say that the leaflet tells it, and name no number), that other medicines may contain the same substance and must be counted, and to ask a pharmacist or doctor before giving it if anything is unclear, for a small child always. Never more than the leaflet allows. If more than the allowed amount was already taken, the first line is: get medical help now. If it is not about medicine, leave all this out.)";
   async function run(o) {
     const { q, ask, hands, onToken, signal } = o, say = o.say || (() => {
@@ -444,7 +444,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
       try {
         const f = await ask([{ role: "system", content: "You correct sums in a text. Reply with the whole text again, with every wrong number and everything that follows from it put right. Change nothing else: same language, same layout, no comment. A sum that is wrong on purpose, as an example of a mistake, stays." }, { role: "user", content: "TEXT\n" + r.text + "\n\nWORKED OUT AGAIN BY THE COMPUTER\n" + bad.map((b) => "- " + b.sum + " is " + b.real + ", not " + b.said).join("\n") }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: Math.min(4e3, Math.max(1200, Math.ceil(r.text.length / 2))) }, () => {
         }, signal);
-        const t = String(f && f.text || "").replace(/^TEXT\n/, "").trim();
+        const t = own(f && f.text);
         if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > plain * 0.6 && t.length < plain * 1.6 + 40 && wrong(t).length < bad.length) r.text = keepLines(r.text, t);
       } catch (e) {
         stop();
@@ -457,7 +457,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
       try {
         const f = await ask([{ role: "system", content: 'A draft contains thinking aloud and repetitions. Write the finished answer from it, in the same language: first line the result in bold with its unit, then why, in at most six short numbered steps, each once. No doubts, no "wait", no second attempt, no comment on the draft. If the draft contradicts itself, take the result that its own steps really add up to. Keep a last line of the form [[next: \u2026]].' }, { role: "user", content: "QUESTION\n" + q + "\n\nRESULTS OF A PROGRAM\n" + solved.out + "\n\nDRAFT\n" + r.text.slice(0, 6e3) }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 1200 }, () => {
         }, signal);
-        const t = String(f && f.text || "").trim();
+        const t = own(f && f.text);
         if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && !messy(t)) {
           r.text = keepLines(r.text, t);
           did.push({ k: "check", t: "clean", ok: true });
@@ -486,7 +486,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
         try {
           const f = await ask([{ role: "system", content: "You check an answer against the results of a computer. Some numbers in the answer stand nowhere in the results. Reply with the whole answer again: put such a number right if the results give it, otherwise leave out the sentence or step it stands in and number the steps again. Never add a new number. Change nothing else: same language, same layout, no comment." }, { role: "user", content: "QUESTION\n" + q + "\n\nRESULTS\n" + solved.out + (solved.also ? "\n" + solved.also : "") + "\n\nNUMBERS THAT COME FROM NOWHERE\n" + [...new Set(odd.map((x) => x.n))].join(", ") + "\n\nANSWER\n" + r.text }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: Math.min(4e3, Math.max(1200, Math.ceil(r.text.length / 2))) }, () => {
           }, signal);
-          const t = String(f && f.text || "").replace(/^ANSWER\n/, "").trim(), size = r.text.replace(/\[\[[^\n]*?\]\]/g, "").trim().length;
+          const t = own(f && f.text), size = r.text.replace(/\[\[[^\n]*?\]\]/g, "").trim().length;
           if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > size * 0.4 && t.length < size * 1.4 + 40 && stray(t, known, q).length < n) r.text = keepLines(r.text, t);
         } catch (e) {
           stop();
@@ -502,6 +502,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
         did.push({ k: "check", t: "numbers", ok: true });
       }
     }
+    r.text = keepLines(r.text, own(r.text));
     const used = new Set([...r.text.matchAll(/\[(\d{1,2})\](?!\()/g)].map((m) => +m[1]).filter((n) => n >= 1 && n <= found.length));
     if (used.size) r.text += "\n\n**Sources**\n" + found.map((x, i) => used.has(i + 1) && x.url ? `${i + 1}. [${String(x.title).replace(/[[\]]/g, "")}](${x.url})${x.date ? " \xB7 " + x.date : ""}` : "").filter(Boolean).join("\n");
     r.meta = { ...r.meta || {} };
@@ -511,6 +512,11 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     if (did.some((x) => x.k === "read" || x.k === "search")) r.meta.web = true;
     return r;
   }
+  const own = (t) => {
+    t = String(t || "").replace(/^\s*(?:TEXT|ANSWER|DRAFT)[ \t]*:?[ \t]*\n/, "");
+    const at = t.search(/^[ \t]*(?:\*\*)?(?:WORKED OUT AGAIN BY THE COMPUTER|NUMBERS THAT COME FROM NOWHERE|VALUES BETWEEN, named|ALSO WORKED OUT)(?:\*\*)?[^\n]*$/m);
+    return (at > 0 ? t.slice(0, at) : t).trim();
+  };
   const keepLines = (was, now) => {
     const gone = (was.match(/\[\[(?:next|remember|do):[^\n]*?\]\]/gi) || []).filter((l) => !now.includes(l));
     return now.replace(/\[\[(?:next|remember|do):[^\n]*?\]\]/gi, (m) => was.includes(m) ? m : "").trim() + (gone.length ? "\n\n" + gone.join("\n") : "");
