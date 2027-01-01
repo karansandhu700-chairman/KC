@@ -2734,6 +2734,7 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"आपका ऐप बिगाड़े बिना यह बदलाव नहीं हो सका, इसलिए आपका ऐप पहले जैसा ही है। एक बार में एक हिस्सा माँगें, या इसे दूसरे शब्दों में कहें।",
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"फ़ॉर्म {2} की सूची {1} खाली रहती है, इसलिए कुछ चुना नहीं जा सकता और फ़ॉर्म सेव नहीं हो सकता।",
 "Tapping {1} shows an empty page.":"{1} पर टैप करने से खाली पेज दिखता है।",
-"The page says {1}, but old entries still stand next to it.":"पेज पर {1} लिखा है, लेकिन पास में पुरानी एंट्रियाँ अब भी हैं।"
+"The page says {1}, but old entries still stand next to it.":"पेज पर {1} लिखा है, लेकिन पास में पुरानी एंट्रियाँ अब भी हैं।",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"पेज पर सिर्फ़ वही लिखा है जो आपने मुझे बताया। क्या कुछ घर का बना, परिवार का चलाया हुआ या ख़ास है? मुझे बताइए, मैं जोड़ दूँगा।"
 };
 if(window.kcI18n)kcI18n.ready("hi");

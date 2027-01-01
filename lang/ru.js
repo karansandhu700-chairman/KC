@@ -2704,6 +2704,7 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Не получилось внести это изменение, не сломав приложение, поэтому оно осталось таким, как было. Попросите сделать одну часть за раз или скажите другими словами.",
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Список {1} в форме {2} остаётся пустым, поэтому ничего нельзя выбрать и форму нельзя сохранить.",
 "Tapping {1} shows an empty page.":"При нажатии на {1} открывается пустая страница.",
-"The page says {1}, but old entries still stand next to it.":"На странице написано {1}, но рядом всё ещё стоят старые записи."
+"The page says {1}, but old entries still stand next to it.":"На странице написано {1}, но рядом всё ещё стоят старые записи.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"На странице только то, что вы мне сообщили. Есть что-то домашнее, семейное или особенное? Напишите мне, и я добавлю."
 };
 if(window.kcI18n)kcI18n.ready("ru");

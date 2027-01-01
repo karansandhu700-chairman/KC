@@ -1308,7 +1308,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="vendor/purify.min.js"></script>
 <script src="kc-tools.js?v=18"></script>
 <script src="kc-brain.js?v=1"></script>
-<script src="kc-engine.js?v=2"></script>
+<script src="kc-engine.js?v=3"></script>
 <script src="kc-skills.js?v=2"></script>
 <script src="kc-sums.js?v=1"></script>
 <script src="credential-vault.js?v=3"></script>
@@ -3691,12 +3691,14 @@ function toolText(t,live){
 function nearText(file,want){ const lines=want.split("\n").map(l=>l.trim()).filter(l=>l.length>5), words=want.replace(/<[^>]*>/g,"\n").split("\n").map(l=>l.trim()).filter(l=>l.length>3); let at=-1; for(const l of lines.concat(words)){ at=file.indexOf(l); if(at>=0) break; }
   const from=at<0?Math.max(0,file.search(/<body|^/i)):Math.max(0,file.lastIndexOf("\n",Math.max(0,at-500))+1); return `This is what the file really has there; copy <find> from it exactly:\n${file.slice(from,from+1600)}`; }
 /* Python is run for real (kc-python.js). What it said last stays with the project: the customer sees it, and an unfinished repair is not called done. */
-let pyReady=null; function pyKit(){ return pyReady||(pyReady=loadScript("kc-python.js?v=2").then(()=>window.kcPython).catch(()=>{ pyReady=null; return null; })); }
-async function runPython(a,entry,answers,signal){ const K=await pyKit(); if(!K) return ""; const r=await K.run({files:a.files,entry,answers,signal}); if(r.kind==="off"||r.kind==="stopped") return ""; if(entry!=="_try.py") a.py={entry:r.entry,kind:r.kind,out:r.out.slice(0,6000),err:r.err}; return K.report(r,answers); }
+let pyReady=null; function pyKit(){ return pyReady||(pyReady=loadScript("kc-python.js?v=3").then(()=>window.kcPython).catch(()=>{ pyReady=null; return null; })); }
+async function runPython(a,entry,answers,signal){ const K=await pyKit(); if(!K) return ""; const r=await K.run({files:a.files,entry,answers,signal}); if(r.kind==="off"||r.kind==="stopped") return ""; if(!/^_(?:try|test)\.py$/.test(entry)){ a.py={entry:r.entry,kind:r.kind,out:r.out.slice(0,6000),err:r.err}; r.prove=!K.bad(r)&&!r.kind&&!answers.length&&!a.pyTest&&K.provable(a.files[r.entry]); } return K.report(r,answers); }
+/* the AI's own Python test: KC compares the results, and the test does not stay in the person's project */
+async function testPython(a,signal){ const K=await pyKit(); if(!K) return ""; const r=await K.run({files:{...a.files,"_test.py":a.pyTest},entry:"_test.py",answers:[],signal}); a.pyBad=r.wrong&&r.wrong[0]||(K.bad(r)?r.err.split("\n").slice(-1)[0]||r.kind:""); return K.report(r,[]); }
 /* The same for TypeScript and JavaScript without a page (kc-types.js): checked by the real compiler, then run. */
-let tsReady=null; function tsKit(){ return tsReady||(tsReady=loadScript("kc-types.js?v=4").then(()=>window.kcTypes).catch(()=>{ tsReady=null; return null; })); }
+let tsReady=null; function tsKit(){ return tsReady||(tsReady=loadScript("kc-types.js?v=5").then(()=>window.kcTypes).catch(()=>{ tsReady=null; return null; })); }
 const tsWork=a=>a.files["index.html"]==null&&Object.keys(a.files).some(f=>/\.([mc]?tsx?|[mc]?js|jsx)$/i.test(f));
-async function runTypes(a,o,signal){ const K=await tsKit(); if(!K) return ""; const r=await K.look({files:a.files,signal,noAny:a.msgs.some(m=>m.role==="user"&&!m.tool&&/\b(?:no|avoid|never use|not use|without using)\s+["'`]?any["'`]?(?=\s*(?:[.,;!)]|$|types?\b|and\b))/i.test(m.content)),...o}); if(!r) return ""; a.ts={ok:r.ok,err:r.err,kind:r.kind}; return r.text; }
+async function runTypes(a,o,signal){ const K=await tsKit(); if(!K) return ""; const r=await K.look({files:a.files,signal,noAny:a.msgs.some(m=>m.role==="user"&&!m.tool&&/\b(?:no|avoid|never use|not use|without using)\s+["'`]?any["'`]?(?=\s*(?:[.,;!)]|$|types?\b|and\b))/i.test(m.content)),asked:a.tsGap===a.msgs.filter(m=>m.role==="user"&&!m.tool).length,...o}); if(!r) return ""; if(r.gap) a.tsGap=a.msgs.filter(m=>m.role==="user"&&!m.tool).length; a.ts={ok:r.ok,err:r.err,kind:r.kind}; return r.text; }
 async function execTools(text,a=A(),signal){
   const F=a.files, out=[]; let ran=false, tsRan=false; const re=/<(write|append|edit|read|delete|ls|search|run|todo|preview)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g; let m, n=0;
   const ro=a.mode==="plan";
@@ -3704,6 +3706,8 @@ async function execTools(text,a=A(),signal){
     /* the AI's own test, written as a file: KC runs it, and it does not stay in the person's project */
     if(!ro&&/^_test\.[mc]?[jt]sx?$/i.test(p)&&/^(?:write|run|edit)$/.test(t)&&tsWork(a)){ const fd=t==="edit"&&/<find>([\s\S]*?)<\/find>\s*<replace>([\s\S]*?)<\/replace>/.exec(body||""), b=t==="edit"?(fd&&a.tsTest&&a.tsTest.includes(fd[1])?a.tsTest.replace(fd[1],()=>fd[2]):""):clean(body||"",p).trim()||(t==="run"?a.tsTest||"":"");
       if(b){ a.tsTest=b.slice(0,20000); tsRan=true; out.push(await runTypes(a,{test:a.tsTest},signal)||"run: not possible here just now."); continue; } }
+    if(!ro&&/^_test\.py$/i.test(p)&&/^(?:write|run|edit)$/.test(t)){ const fd=t==="edit"&&/<find>([\s\S]*?)<\/find>\s*<replace>([\s\S]*?)<\/replace>/.exec(body||""), b=t==="edit"?(fd&&a.pyTest&&a.pyTest.includes(fd[1])?a.pyTest.replace(fd[1],()=>fd[2]):""):clean(body||"",p).trim()||(t==="run"?a.pyTest||"":"");
+      if(b){ a.pyTest=b.slice(0,20000); ran=true; out.push(await testPython(a,signal)||"run: Python could not start here just now."); continue; } }
     if(["write","append","edit","delete"].includes(t)){
       if(ro){ out.push(`${t} ${p}: refused, Plan mode is read-only (ask the user to switch to Build)`); continue; }
       if(!p||/\.\./.test(p)){ out.push(`${t}: bad path`); continue; } }
@@ -3995,7 +3999,7 @@ async function agentSend(txt,proj){
   const start=snapFiles(a.files); let again=false;   /* how the app was before this request */
   const fresh=!Object.keys(a.files).some(f=>!isPhoto(a.files[f]));   /* a new project: nothing was there before */
   if(fresh&&!a.site&&!job&&window.kcAppKit&&kcAppKit.wants(text)) a.kit=1; else if(!fresh) delete a.kit;
-  const ctl=new AbortController(); BUSY[a.id]=ctl; renderAgent(); let reviewed=false, rejected=false, changed=false, checks=0, pushed=false, wrongTags=0, live=null, pyBad=0, gapAsked=false;
+  const ctl=new AbortController(); BUSY[a.id]=ctl; a.pyTest=a.tsTest=a.pyBad=""; /* a test belongs to one request */ renderAgent(); let reviewed=false, rejected=false, changed=false, checks=0, pushed=false, wrongTags=0, live=null, pyBad=0, gapAsked=false;
   let maxSteps=goal?(S.goalSteps||30):12;
   try{
     /* Code also draws on KC's own library: the best-matching coding skill or rule rides along for this task */
@@ -4058,6 +4062,7 @@ async function agentSend(txt,proj){
               a.msgs.splice(a.msgs.indexOf(ai),0,m); changed=false; ai.content=T("I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words."); break; } }
           if(bad) ai.content=ai.content.trimEnd()+"\n\n"+T("Still not right: {1}",pc.errors.slice(0,3).join(" ")); }
         if(changed&&a.py&&window.kcPython&&kcPython.bad(a.py)&&!ctl.signal.aborted){ if(checks<2&&step<maxSteps-1){ checks++; a.msgs.push({role:"user",tool:true,content:"Tool results:\n"+a.py.entry+" still stops with an error, so it is not finished:\n"+(a.py.err||a.py.kind)+"\nRepair it now with <edit> or <write>. KC runs it again."}); renderAgent(); continue; } ai.content=ai.content.trimEnd()+"\n\n"+T("Still not right: {1}",a.py.err.split("\n").slice(-1)[0]||a.py.kind); }
+        if(changed&&a.pyBad&&a.pyTest&&window.kcPython&&!ctl.signal.aborted){ const x=await testPython(a,ctl.signal); if(a.pyBad&&x){ if(checks<2&&step<maxSteps-1){ checks++; a.msgs.push({role:"user",tool:true,content:"Tool results:\nThis is not finished yet.\n"+x}); renderAgent(); continue; } ai.content=ai.content.trimEnd()+"\n\n"+T("Still not right: {1}",a.pyBad); } }
         if(changed&&a.ts&&!a.ts.ok&&tsWork(a)&&!ctl.signal.aborted){ if(checks<2&&step<maxSteps-1){ checks++; const x=await runTypes(a,{test:a.tsTest||""},ctl.signal); if(x&&!a.ts.ok){ a.msgs.push({role:"user",tool:true,content:"Tool results:\nThis is not finished yet.\n"+x}); renderAgent(); continue; } } if(a.ts&&!a.ts.ok) ai.content=ai.content.trimEnd()+"\n\n"+T("Still not right: {1}",a.ts.err); }
         break; }
       let rev=null, found=false;
@@ -4760,7 +4765,7 @@ var homeGoal=false;
 <script src="kc-light.js?v=2"></script>
 <script src="kc-glass.js?v=25"></script>
 <script src="kc-files.js?v=4"></script>
-<script src="kc-search.js?v=12"></script>
+<script src="kc-search.js?v=13"></script>
 <script src="kc-native.js?v=7"></script>
 <script src="kc-cloud.js?v=5"></script>
 <script src="kc-puter.js?v=6"></script>

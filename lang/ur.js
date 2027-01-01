@@ -2704,6 +2704,7 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"آپ کی ایپ خراب کیے بغیر یہ تبدیلی نہیں ہو سکی، اس لیے آپ کی ایپ پہلے جیسی ہی ہے۔ ایک وقت میں ایک حصہ مانگیں، یا دوسرے الفاظ میں کہیں۔",
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"فارم {2} کی فہرست {1} خالی رہتی ہے، اس لیے کچھ چنا نہیں جا سکتا اور فارم محفوظ نہیں ہو سکتا۔",
 "Tapping {1} shows an empty page.":"{1} پر ٹیپ کرنے سے خالی صفحہ نظر آتا ہے۔",
-"The page says {1}, but old entries still stand next to it.":"صفحے پر {1} لکھا ہے، لیکن ساتھ پرانے اندراجات اب بھی موجود ہیں۔"
+"The page says {1}, but old entries still stand next to it.":"صفحے پر {1} لکھا ہے، لیکن ساتھ پرانے اندراجات اب بھی موجود ہیں۔",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"صفحے پر صرف وہی لکھا ہے جو آپ نے مجھے بتایا۔ کیا کچھ گھر کا بنا ہوا، خاندانی یا خاص ہے؟ مجھے بتائیں، میں شامل کر دوں گا۔"
 };
 if(window.kcI18n)kcI18n.ready("ur");

@@ -314,7 +314,25 @@
       return { title: title.slice(0, 220), url: "https://doi.org/" + x.DOI, site: plain((x["container-title"] || [])[0]) || "Crossref", date: String(y), kind: "paper", text: `Study, cited ${x["is-referenced-by-count"] || 0} times. From its summary: ${text.slice(0, 700)}` };
     });
   }
-  async function lookUp(q, signal) {
+  function lookUp(q, signal) {
+    var _a;
+    const ac = new AbortController(), stop = () => ac.abort(), got = [];
+    (_a = signal == null ? void 0 : signal.addEventListener) == null ? void 0 : _a.call(signal, "abort", stop);
+    if (signal == null ? void 0 : signal.aborted) stop();
+    return new Promise((ok) => {
+      const end = () => {
+        var _a2;
+        clearTimeout(t);
+        (_a2 = signal == null ? void 0 : signal.removeEventListener) == null ? void 0 : _a2.call(signal, "abort", stop);
+        ok([...got].filter(Boolean));
+      }, t = setTimeout(() => {
+        end();
+        stop();
+      }, 5e3);
+      lookUpAll(q, ac.signal, got).then(end, end);
+    });
+  }
+  async function lookUpAll(q, signal, got) {
     const all = keywords(q), names = (String(q).match(/\s\p{Lu}[\p{L}\p{M}'’-]+/gu) || []).map((w) => w.trim().replace(/['’]s$/, "")), tries = [all.slice(0, 7).join(" "), names.slice(0, 4).join(" "), all.slice(0, 3).join(" ")].filter((t, i, a) => t && a.indexOf(t) === i);
     const find = async (l2) => {
       for (const t of tries) {
@@ -335,7 +353,9 @@
       l = "en";
       hits = await find(l);
     }
-    return (await Promise.all(hits.map((t, i) => open(l, t, i ? 1500 : 2800)))).filter(Boolean);
+    await Promise.all(hits.map(async (t, i) => {
+      got[i] = await open(l, t, i ? 1500 : 2800);
+    }));
   }
   async function search(q, signal) {
     const none = () => [], [w, m, p, d] = await Promise.all([weather(q, signal).catch(none), rates(q, signal).catch(none), papers(q, signal).catch(none), world(q, signal).catch(none)]);

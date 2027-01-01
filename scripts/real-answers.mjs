@@ -4,7 +4,7 @@
      python3 -m http.server 8765 --bind 127.0.0.1 &
      CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... NODE_PATH=$(npm root -g) node scripts/real-answers.mjs --out=folder
    --units=3000 stops at that much of the daily AI (default 3000)   --only=rent,scam   --again asks what was already answered again
-   --hard   17 hard questions (hard-questions.mjs): the computer looks if the right result is in the answer
+   --hard   25 hard questions (hard-questions.mjs): the computer looks if the right result is in the answer
    --agent  12 whole jobs for KC agent instead of the 40 questions; it says which steps were finished and what is missing
    --stand-in  a made-up AI, only to see that this script works. The key may be a network secret: then any word will do as the token. */
 import { createRequire } from "node:module"; import { DatabaseSync } from "node:sqlite"; import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";

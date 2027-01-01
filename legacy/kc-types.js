@@ -123,6 +123,13 @@
   };
   const jsName = (f) => f.replace(/\.([mc]?)tsx?$/i, ".$1js").replace(/\.jsx$/i, ".js");
   const HOW = 'For every case call check("what is tested", result, whatMustComeOut), which is there already; KC compares the two. Work out what must come out from the request, never from the program. Use await, not .then. Test the usual case, an empty or wrong value, an error (compare its message), using it a second time afterwards and, if it is asynchronous, two calls at once.';
+  function gaps(files, test) {
+    const src = Object.entries(files).filter(([f]) => !/_test\.|\.d\.ts$/.test(f)).map(([, t]) => t).join("\n").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ""), g = [], waits = {};
+    for (const m of test.matchAll(/\bawait\s+(?!Promise\b|check\b|new\b)([\w.]+)\s*\(/g)) waits[m[1]] = (waits[m[1]] || 0) + 1;
+    if (/\basync\b|\bPromise\b/.test(src) && !Object.values(waits).some((n) => n > 1)) g.push("use after the first result: await the first call, and call the SAME function again on the very next line with other values. The second call must give its own new result, not the old one");
+    if (/\bthrow\b|\breject\w*\b/.test(src) && !/\bthrows\b|\brejects\b|\bcatch\b|allSettled|\bthrow\b|\.reject\b/.test(test)) g.push("an error: cause one, catch it and compare its message, and then use the program once more, it must still work");
+    return g;
+  }
   const again = (files, names) => {
     const short = names.filter((f) => files[f] && files[f].length < 5e3);
     return short.length === 1 ? `write ${short[0]} again from the first to the last line, corrected, with <write path="${short[0]}"> (no <edit>)` : "repair it with <edit>, or write the file again if the plan was wrong";
@@ -156,9 +163,14 @@ ${r.wrong.slice(0, 6).join("\n")}
 Read the request again: is what the test expects right? If yes, the program is wrong. Think through step by step in which order the lines run and what is left over from the call before. Then ${again(files, Object.keys(files))}, and send <run path="_test.ts"/> to run the same test again. Only if the test itself is wrong, write _test.ts again.` };
     if (r.err || /ASSERTION FAILED/.test(out)) return { ok: false, kind: "error", err: r.err || "a test failed", text: head + (r.err ? "\nIt stopped with an ERROR:\n" + r.err : "\nA check in it FAILED.") + `
 Find out whether the ${test ? "program or the test" : "program"} is wrong. Think through step by step in which order the lines run. Then ${again(files, Object.keys(files))}${test ? ', and send <run path="_test.ts"/> to run the same test again' : ""}.` };
+    const gap = test && r.checks && !o.asked ? gaps(files, test) : [];
+    if (gap.length) return { ok: true, kind: "", err: "", gap: 1, text: head + `
+All ${r.checks} results are right. But this test does not try yet:
+${gap.map((x) => "- " + x).join("\n")}
+These are the places where such programs break. Send <run path="${TRY}"> with the whole test again and with these cases added, each with check(name, result, whatMustComeOut). </run>` };
     return { ok: true, kind: "", err: "", text: head + (test && !r.checks && !/\bassert\b/.test(test) ? `
 This test does not say what must come out, so nothing is proven. ${HOW}` : test ? "\nCompare every line with what must come out. If one is wrong, " + again(files, Object.keys(files)) + ', and send <run path="_test.ts"/>. If all is right, tell the person in two to four short sentences, in the language of their request, what it does, how to use it and what you tested. Do not repeat the code.' : `
 That does not show yet that it does what was asked. Prove it now: send <run path="${TRY}"> with a short test that imports from the files here (import { x } from "./${(at || Object.keys(files)[0]).replace(/\.\w+$/, "")}"). </run> ${HOW}`) };
   }
-  window.kcTypes = { check, look, entry, has: (a) => a.files["index.html"] == null && Object.keys(own(a.files)).length > 0, shut, TRY };
+  window.kcTypes = { check, look, gaps, entry, has: (a) => a.files["index.html"] == null && Object.keys(own(a.files)).length > 0, shut, TRY };
 })();

@@ -2704,6 +2704,7 @@ window.kcLang=window.kcLang||{};kcLang.pt={
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Não consegui fazer esta alteração sem estragar a sua app, por isso ela está como antes. Peça uma parte de cada vez ou diga de outra forma.",
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"A lista {1} do formulário {2} fica vazia, por isso não se pode escolher nada nem guardar o formulário.",
 "Tapping {1} shows an empty page.":"Ao tocar em {1} aparece uma página vazia.",
-"The page says {1}, but old entries still stand next to it.":"A página diz {1}, mas ao lado ainda estão entradas antigas."
+"The page says {1}, but old entries still stand next to it.":"A página diz {1}, mas ao lado ainda estão entradas antigas.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"A página diz só o que você me contou. Há algo caseiro, familiar ou especial? Me diga e eu acrescento."
 };
 if(window.kcI18n)kcI18n.ready("pt");

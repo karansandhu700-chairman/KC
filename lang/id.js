@@ -2704,6 +2704,7 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Saya tidak bisa membuat perubahan ini tanpa merusak aplikasi Anda, jadi aplikasi Anda tetap seperti sebelumnya. Mintalah satu bagian saja dulu, atau katakan dengan kata lain.",
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Daftar {1} di formulir {2} tetap kosong, jadi tidak ada yang bisa dipilih dan formulir tidak bisa disimpan.",
 "Tapping {1} shows an empty page.":"Mengetuk {1} menampilkan halaman kosong.",
-"The page says {1}, but old entries still stand next to it.":"Halaman menulis {1}, tetapi entri lama masih ada di sampingnya."
+"The page says {1}, but old entries still stand next to it.":"Halaman menulis {1}, tetapi entri lama masih ada di sampingnya.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Halaman ini hanya berisi apa yang Anda sampaikan. Apakah ada yang buatan rumah, usaha keluarga, atau istimewa? Beri tahu saya dan akan saya tambahkan."
 };
 if(window.kcI18n)kcI18n.ready("id");

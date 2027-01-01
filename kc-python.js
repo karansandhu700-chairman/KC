@@ -50,6 +50,12 @@ def _kc_run(job):
         def __iter__(self):
             if none: raise _Lines()
             t = [a + "\n" for a in answers]; answers.clear(); return iter(t)
+    checks = [0]; wrong = []
+    def check(name, got, must):   # KC compares, not the AI
+        checks[0] += 1
+        if got == must or isinstance(got, float) and isinstance(must, (int, float)) and abs(got - must) <= 1e-9 * max(1, abs(must)): out.write("OK     %s: %r\n" % (name, got))
+        else: wrong.append("%s: it gave %r, it must be %r" % (name, got, must)); out.write("WRONG  " + wrong[-1] + "\n")
+    builtins.check = check
     keep = (sys.stdout, sys.stderr, sys.stdin, builtins.input, list(sys.path), list(sys.argv))
     sys.stdout = sys.stderr = out; sys.stdin = In(); builtins.input = ask_for; sys.path.insert(0, HOME); sys.argv = [job["entry"]] + job["args"]; random.seed(job["seed"])
     try: runpy.run_path(job["entry"], run_name="__main__")
@@ -80,7 +86,7 @@ def _kc_run(job):
                 with open(p, encoding="utf-8", newline="") as h: t = h.read()
             except Exception: continue
             if job["files"].get(p) != t: made[p] = t
-    return json.dumps({"out": out.text()[:job["room"]], "kind": kind, "err": err.strip(), "ask": ask, "line": line, "made": made})
+    return json.dumps({"out": out.text()[:job["room"]], "kind": kind, "err": err.strip(), "ask": ask, "line": line, "made": made, "checks": checks[0], "wrong": wrong[:8]})
 `;
   /* in the worker: Python comes up from the four files KC handed over; nothing is fetched */
   const WORKER = `let py=null; self.onmessage=async e=>{ const m=e.data; try{
@@ -134,14 +140,17 @@ def _kc_run(job):
       b.f.contentWindow.postMessage({ id, job: { files, entry: start, answers: o.answers || [], args: o.args || [], seed: o.seed || 1, room: MAX_OUT } }, "*");
     });
   }
+  /* a program with functions that can be tried one by one: its output alone proves little */
+  const provable = t => /^def (?!main\b)\w+\(/m.test(t || "") && (/if\s+__name__\s*==/.test(t) || !/^(?:print|input|for|while)\b/m.test(t));
   const bad = r => /^(error|module|slow|full)$/.test(r.kind);
   /* what KC's AI is told about a run */
   function report(r, answers) {
     const text = r.out.replace(/\n(?=\n)/g, "\n "), out = text.length > 3500 ? text.slice(0, 2200) + "\n[…]\n" + text.slice(-1200) : text, head = "KC ran " + r.entry + (answers && answers.length ? " with the typed answers " + JSON.stringify(answers) : "") + ".";
     if (r.kind === "off" || r.kind === "stopped") return "";
+    if (r.checks && r.wrong.length) return head + "\nIt printed:\n" + out + `\n${r.wrong.length} of ${r.checks} results WRONG. KC compared them itself:\n${r.wrong.slice(0, 6).join("\n")}\nRead the request again: is what the test expects right? If yes, the program is wrong: repair it with <edit>, or write the file again, and send <run path="_test.py"/> to run the same test again. Only if the test itself is wrong, write _test.py again.`;
     return head + (out.trim() ? "\nIt printed:\n" + out : "\nIt printed nothing.") + (Object.keys(r.made).length ? "\nIt wrote these files: " + Object.keys(r.made).join(", ") : "")
       + (r.kind === "error" ? "\nIt stopped with an ERROR:\n" + r.err : r.kind === "module" ? `\nERROR: the package "${r.err}" does not exist in KC. Only Python's own standard library is here (csv, json, sqlite3, statistics, datetime, re, decimal, itertools and so on): no pandas, numpy, requests, tkinter or pygame, and no internet.` : r.kind === "slow" ? "\nERROR: it did not finish in 15 seconds, so KC stopped it. Look for a loop that never ends." : r.kind === "full" ? "\nERROR: it printed without end, so KC stopped it." : r.kind === "ask" ? `\nThen it asked the person: ${JSON.stringify(r.ask)}. KC stopped there, because nobody was there to answer. To try it with answers, send <run path="${r.entry}"> with one answer on each line </run>.` : r.kind === "lines" ? "\nIt reads its data from standard input, and nobody gave it any. So nothing is proven yet." : "\nIt ended without an error.")
-      + (r.kind === "lines" ? `\nTry it now: send <run path="${r.entry}"> with six to ten lines of example data, one below the other, the usual ones and the awkward ones: an empty line, a missing part, letters in place of a number, a date or month that does not exist </run>. Then compare each line of the result.` : bad(r) ? "\nFind the cause and repair it with <edit>. KC runs it again." : "\nCompare what it printed with the request, point by point, and check one of the numbers. If something is missing or wrong, repair it now with <edit>. If all is right, write to the person who asked, in the language of their request: two to four short sentences on what the program does for them and how to put in their own data. They already see what it printed, with a button \"Run\" under your words: do not repeat the output, and do not speak of Preview, Deploy, scripts being executed or this message.");
+      + (r.kind === "lines" ? `\nTry it now: send <run path="${r.entry}"> with six to ten lines of example data, one below the other, the usual ones and the awkward ones: an empty line, a missing part, letters in place of a number, a date or month that does not exist </run>. Then compare each line of the result.` : r.prove || r.entry === "_test.py" && !r.checks && !bad(r) ? `\nThat does not show yet that it does what was asked. Prove it now: send <run path="_test.py"> with a short test that imports the functions from the files here (from ${(r.entry === "_test.py" ? "main.py" : r.entry).replace(/\.py$/, "").split("/").join(".")} import …). </run> For every case call check("what is tested", result, whatMustComeOut), which is there already; KC compares the two. Work out what must come out from the request, never from the program. Test the usual case, an empty or wrong value, an error (compare its message) and calling it twice.` : bad(r) ? "\nFind the cause and repair it with <edit>. KC runs it again." : "\nCompare what it printed with the request, point by point, and check one of the numbers. If something is missing or wrong, repair it now with <edit>. If all is right, write to the person who asked, in the language of their request: two to four short sentences on what the program does for them and how to put in their own data. They already see what it printed, with a button \"Run\" under your words: do not repeat the output, and do not speak of Preview, Deploy, scripts being executed or this message.");
   }
 
   /* ---------- the window a program runs in ---------- */
@@ -206,5 +215,5 @@ html:root body #kcPy textarea{height:auto;padding:12px 16px;resize:none;line-hei
     d.innerHTML = (out ? `<pre tabindex="0" data-noi18n>${esc(out.length > 2500 ? out.slice(0, 2500) + "\n…" : out)}</pre>` : "") + `<div class="row"><span>${esc(r.kind === "ask" || r.kind === "lines" ? T("It asks you something. Run it and answer.") : r.kind === "" ? T("KC ran it, no mistakes found.") : bad(r) ? T("It does not run without a mistake yet.") : T("Runs on this device."))}</span><button type="button" class="on">${esc(T("Run"))}</button></div>`;
     d.querySelector("button").onclick = () => open_(a); return d;
   }
-  window.kcPython = { run, entry, report, shut, load, bad, show, open: open_, card, has: py };
+  window.kcPython = { run, entry, provable, report, shut, load, bad, show, open: open_, card, has: py };
 })();
