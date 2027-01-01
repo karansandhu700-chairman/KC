@@ -70,6 +70,8 @@ Headlines use Bricolage Grotesque 800, one file in `fonts/`. Everything else use
 
 Every page has the same header: a large title at the start that steps back when the page is scrolled, a round close button at the end (36 px to see, 44 px to hit), and a back arrow only when there is a page to go back to.
 
+Fields: one kind everywhere, a filled plate without an edge; the gold edge comes while you type, a grey one when the phone asks for more contrast. Small texts in Settings start where the text of the rows starts (14 px in). On a computer every tool opens as a window of at most 680 px; only KC agent, Code and the drawing board take the whole screen.
+
 ## Touch (Apple, "Designing Fluid Interfaces")
 
 - Pressing answers at once: 4 % smaller within 100 ms, back softly. Lines in a list only darken.

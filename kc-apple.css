@@ -143,11 +143,11 @@ html[data-light]:root .sheet,html[data-light]:root .scrim{background:rgba(20,17,
 }
 /* on a computer and a tablet the big pages are a window over KC, not a new screen */
 @media (min-width:821px) and (min-height:560px){
-  html:root body :is(#settings,#plans,#kcResume,.kc-acc).sheet{align-items:center!important}
-  html:root body :is(#settings,#plans,#kcResume,.kc-acc).sheet > .card{width:min(680px,calc(100vw - 48px))!important;max-width:680px!important;height:min(calc(86dvh / var(--tz,1)),820px)!important;max-height:none!important;border-radius:28px!important;overflow:hidden;box-shadow:var(--ka-pop)!important;padding-top:0}
-  html:root body :is(#settings,#plans,#kcResume,.kc-acc).sheet > .card > .hd{padding:12px 12px 8px 24px}
-  html[dir=rtl]:root body :is(#settings,#plans,#kcResume,.kc-acc).sheet > .card > .hd{padding:12px 24px 8px 12px}
-  html:root body :is(#settings,#plans,#kcResume,.kc-acc).sheet > .card > .bd{padding-inline:24px}
+  html:root body :is(#settings,#plans,#kcResume,.kc-acc,#kcMoneySheet,#kcPapersSheet,#kcHomeSheet,#kcWaysSheet,#kcPdfSheet,#kcInvoiceSheet).sheet{align-items:center!important}
+  html:root body :is(#settings,#plans,#kcResume,.kc-acc,#kcMoneySheet,#kcPapersSheet,#kcHomeSheet,#kcWaysSheet,#kcPdfSheet,#kcInvoiceSheet).sheet > .card{width:min(680px,calc(100vw - 48px))!important;max-width:680px!important;height:min(calc(86dvh / var(--tz,1)),820px)!important;max-height:none!important;border-radius:28px!important;overflow:hidden;box-shadow:var(--ka-pop)!important;padding-top:0}
+  html:root body :is(#settings,#plans,#kcResume,.kc-acc,#kcMoneySheet,#kcPapersSheet,#kcHomeSheet,#kcWaysSheet,#kcPdfSheet,#kcInvoiceSheet).sheet > .card > .hd{padding:12px 12px 8px 24px}
+  html[dir=rtl]:root body :is(#settings,#plans,#kcResume,.kc-acc,#kcMoneySheet,#kcPapersSheet,#kcHomeSheet,#kcWaysSheet,#kcPdfSheet,#kcInvoiceSheet).sheet > .card > .hd{padding:12px 24px 8px 12px}
+  html:root body :is(#settings,#plans,#kcResume,.kc-acc,#kcMoneySheet,#kcPapersSheet,#kcHomeSheet,#kcWaysSheet,#kcPdfSheet,#kcInvoiceSheet).sheet > .card > .bd{padding-inline:24px}
 }
 
 @media (min-width:821px){
@@ -192,3 +192,27 @@ html:root body #plans .pw-plans button.on{border:2px solid var(--kd-gold)!import
 /* ---------- start screen and the other coloured cards: the same soft plates ---------- */
 html:root body .kd-home .kd-all,html:root body .kd-home .kd-row2{border:0!important;border-radius:20px!important}
 html:root body :is(.btn.ghost,.b2:not(.main),.btn2:not(.main),.kc-fin button){border-color:transparent!important;background:var(--ka-fill)!important}
+
+/* ---------- the pages people open less often ---------- */
+/* fields: one kind everywhere, a filled plate without an edge. The edge comes while you type, when the field is wrong, or when the phone asks for more contrast */
+html:root body :is(.sheet .field,.pb > textarea,.pb > input,.pb > select,#settings .kin input,#recov .field,#lock .field,.rs-f,.kmo-add input,.pl-code input,#kcNativeDiscover .bd > input,#kcHub input[id],#kcCreateHub .kc-create-fields :is(input,textarea)):not([type=checkbox]){border:1px solid transparent!important;border-radius:12px!important;background:var(--ka-fill)!important;box-shadow:none!important;color:var(--kd-text)}
+html:root body :is(.sheet .field,.pb > textarea,.pb > input,.pb > select,#settings .kin input,#recov .field,#lock .field,.rs-f,.kmo-add input,.pl-code input,#kcNativeDiscover .bd > input,#kcHub input[id],#kcCreateHub .kc-create-fields :is(input,textarea)):not([type=checkbox]):focus{border-color:var(--kd-gold)!important;outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--kd-gold) 24%,transparent)!important}
+@media (prefers-contrast:more){html:root body :is(.sheet .field,.rs-f,.kmo-add input){border-color:var(--kd-soft)!important}}
+html:root body #settings label.search{box-shadow:none!important;margin-bottom:20px}
+/* every small text in Settings starts where the text of the rows starts */
+html:root body #settings .spage :is(section,.kc-v28-section,div:not(.srow):not(.kc-v28-skill) ) > .hint,html:root body #settings .kc-v28-section > p{margin:8px 14px 12px;font-size:14px;line-height:1.4;color:var(--kd-soft)}
+html:root body #settings .kc-v28-section > h3{margin:4px 14px 8px;font-size:14px;font-weight:500;color:var(--kd-soft)}
+html:root body #settings #memList:not(:has(button)){border-color:transparent;background:transparent}
+/* a switch of two or three words looks the same everywhere */
+html:root body .kdy-tabs{border:0!important;background:var(--ka-fill)!important;box-shadow:none!important}
+html:root body .kdy-tabs button[aria-selected=true]{background:var(--ka-thumb)!important;color:var(--kd-text)!important;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.14)!important;font-weight:600}
+/* resume and skills: plates without an edge */
+html:root body .rs-card{border-color:transparent!important;border-radius:20px!important;box-shadow:none!important}
+html:root body :is(#kcTasks,#kcProj,#kcApps,#kcAgent) .b2:not(.main):not(.danger),html:root body :is(.kdy-when,.kdy-foot,.kdy-page h3) button:not(.btn),html:root body :is(.kc-v28-skill,.kc-v28-presets) button:not(.on):not([aria-pressed=true]){border-color:transparent!important;background:var(--ka-fill)!important}
+html:root body #agent .ahd > .gbtn{border-radius:50%!important}
+html:root body #agent .ahd .apair{border-radius:999px!important;overflow:hidden}
+html:root body #settings label.search + .sec,html:root body #settings #plugList li:not(:has(button,input)){margin-top:12px}
+html:root body #settings #plugList li:not(:has(button,input)){padding:0 14px}
+html:root body #settings .kc-v28-skill:first-of-type,html:root body #settings p + .kc-v28-skill{border-radius:20px 20px 0 0}
+html:root body #settings .kc-v28-skill{padding-inline:14px;background:var(--kd-plate);border-color:var(--ka-sep)}
+html:root body #settings .kc-v28-skill:last-child{border-radius:0 0 20px 20px;border-bottom:0}

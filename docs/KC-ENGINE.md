@@ -31,7 +31,7 @@ The free models are small. What they get wrong most is counting, long sums, fact
 4. **Facts are looked up.** A question about a person, a place or an event gets the Wikipedia article and its link. Not in private chats and not with "Only KC's own AI".
 5. **Pasted code** comes back as the whole corrected code, with the cause and what it prints now.
 
-`scripts/hard-questions.mjs` holds 25 questions with their right answers. Its first 17, run on 31 December 2026 with the same open chat model on a normal computer: 16 of 17 results were right, one named a wrong fact. Five answers were still weak and led to the points above. This is no measurement of the live app, and the Wikipedia look-up has not been seen working with the real site yet.
+`scripts/hard-questions.mjs` holds 25 questions with their right answers. Its first 17, run on 31 December 2026 with the same open chat model on a normal computer: 16 of 17 results were right, one named a wrong fact. Five answers were still weak and led to the points above. The eight programming questions, run on 1 January 2027 with the model KC Code uses: 8 of 8 right after the type check and the test for the usual case, a mistake and a second use were added (before: 7 of 8). This is no measurement of the live app, and the Wikipedia look-up has not been seen working with the real site yet.
 
 **Decisions.** "Should I…?", "is it worth it?", "which is cheaper?" also get the turning point: from how many sales, kilometres or months on the answer would be the other one. The program prints it, KC asks once if it is missing, and the answer says it right after the verdict (`decides` and `turning` in `kc-engine.js`).
 
