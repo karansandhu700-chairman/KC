@@ -9768,12 +9768,19 @@ input.addEventListener("keydown", (e) => {
 });
 $("#sendBtn").onclick = () => send();
 document.addEventListener("click", (e) => {
-  popMenu.from = e.target && e.target.closest ? e.target.closest("button") : null;
+  const b = popMenu.from = e.target && e.target.closest ? e.target.closest("button") : null, open = document.querySelector(".popm"), shut = popMenu.shut;
+  popMenu.again = !!b && (!!open && open.kcFrom === b || !!shut && shut.b === b && Date.now() - shut.at < 700);
+  popMenu.shut = null;
 }, true);
 function popMenu(items, right) {
   document.querySelectorAll(".popm").forEach((x) => x.remove());
+  if (popMenu.again) {
+    popMenu.again = false;
+    return;
+  }
   const d = document.createElement("div");
   d.className = "popm" + (right ? " right" : "");
+  d.kcFrom = popMenu.from;
   d.innerHTML = items.map((it, i) => it.head ? `<div class="phead">${esc(it.label)}</div>` : `<button data-i="${i}" class="${it.on ? "on" : ""}${it.art && window.kcDesign ? " kd-row kd-w-" + it.art[0] : ""}">${it.art && window.kcDesign ? kcDesign.pic(it.art[1]) : ""}<b>${esc(it.label)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ""}</button>`).join("");
   document.body.appendChild(d);
   const from = popMenu.from && popMenu.from.isConnected && popMenu.from.closest(".composer button,#agent .apill button");
@@ -9809,7 +9816,9 @@ function popMenu(items, right) {
     document.removeEventListener("keydown", escape, true);
   };
   const outside = (e) => {
-    if (!d.contains(e.target)) close();
+    if (d.contains(e.target)) return;
+    if (d.isConnected && d.kcFrom && d.kcFrom.contains(e.target)) popMenu.shut = { b: d.kcFrom, at: Date.now() };
+    close();
   };
   const escape = (e) => {
     if (e.key === "Escape") close();

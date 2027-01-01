@@ -3201,10 +3201,12 @@ function autosize(){ input.style.height="auto"; input.style.height=Math.min(inpu
 input.addEventListener("input",()=>{ autosize(); updateSend(); });
 input.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!/iPhone|iPad|Android/i.test(navigator.userAgent)){ e.preventDefault(); send(); } });
 $("#sendBtn").onclick=()=>send();
-document.addEventListener("click",e=>{ popMenu.from=e.target&&e.target.closest?e.target.closest("button"):null; },true); /* Safari does not focus a pressed button, so remember it */
+document.addEventListener("click",e=>{ const b=popMenu.from=e.target&&e.target.closest?e.target.closest("button"):null, open=document.querySelector(".popm"), shut=popMenu.shut; popMenu.again=!!b&&(!!open&&open.kcFrom===b||!!shut&&shut.b===b&&Date.now()-shut.at<700); popMenu.shut=null; },true); /* Safari does not focus a pressed button, so remember it */
 function popMenu(items,right){
   document.querySelectorAll(".popm").forEach(x=>x.remove());
-  const d=document.createElement("div"); d.className="popm"+(right?" right":"");
+  /* the button that opened a menu also closes it. The finger has already closed it on the way down, so the same press must not open it again */
+  if(popMenu.again){ popMenu.again=false; return; }
+  const d=document.createElement("div"); d.className="popm"+(right?" right":""); d.kcFrom=popMenu.from;
   d.innerHTML=items.map((it,i)=>it.head?`<div class="phead">${esc(it.label)}</div>`:`<button data-i="${i}" class="${it.on?"on":""}${it.art&&window.kcDesign?" kd-row kd-w-"+it.art[0]:""}">${it.art&&window.kcDesign?kcDesign.pic(it.art[1]):""}<b>${esc(it.label)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:""}</button>`).join("");
   document.body.appendChild(d);
   /* on a computer the menu opens over the button that was pressed, not in the corner of the window */
@@ -3218,7 +3220,7 @@ function popMenu(items,right){
   /* it opens upwards: it may use all the room above it, so a short screen does not cut the last row */
   if(!row||innerWidth<820){ const r=d.getBoundingClientRect(), z=innerWidth/document.documentElement.clientWidth||1; d.style.maxHeight=Math.max(160,Math.min(560,r.bottom-8))/z+"px"; }
   const close=()=>{ d.remove(); document.removeEventListener("pointerdown",outside,true); document.removeEventListener("keydown",escape,true); };
-  const outside=e=>{if(!d.contains(e.target))close();};
+  const outside=e=>{if(d.contains(e.target))return;if(d.isConnected&&d.kcFrom&&d.kcFrom.contains(e.target))popMenu.shut={b:d.kcFrom,at:Date.now()};close();};
   const escape=e=>{if(e.key==="Escape")close();};
   d.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b||!d.contains(b))return;const i=+b.dataset.i;close();items[i]?.fn();});
   setTimeout(()=>{if(d.isConnected){document.addEventListener("pointerdown",outside,true);document.addEventListener("keydown",escape,true)}},0);
