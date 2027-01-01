@@ -3699,6 +3699,8 @@ async function testPython(a,signal){ const K=await pyKit(); if(!K) return ""; co
 let tsReady=null; function tsKit(){ return tsReady||(tsReady=loadScript("kc-types.js?v=5").then(()=>window.kcTypes).catch(()=>{ tsReady=null; return null; })); }
 const tsWork=a=>a.files["index.html"]==null&&Object.keys(a.files).some(f=>/\.([mc]?tsx?|[mc]?js|jsx)$/i.test(f));
 async function runTypes(a,o,signal){ const K=await tsKit(); if(!K) return ""; const r=await K.look({files:a.files,signal,noAny:a.msgs.some(m=>m.role==="user"&&!m.tool&&/\b(?:no|avoid|never use|not use|without using)\s+["'`]?any["'`]?(?=\s*(?:[.,;!)]|$|types?\b|and\b))/i.test(m.content)),asked:a.tsGap===a.msgs.filter(m=>m.role==="user"&&!m.tool).length,...o}); if(!r) return ""; if(r.gap) a.tsGap=a.msgs.filter(m=>m.role==="user"&&!m.tool).length; a.ts={ok:r.ok,err:r.err,kind:r.kind}; return r.text; }
+/* A change that pastes a part in although it is there already: two parts with the same id, and the buttons of one of them are dead. Seen with KC's real Code model. */
+function twice(p,was,now){ if(!/\.html?$/i.test(p)) return []; const n=h=>{ const m=new Map(); for(const x of String(h).replace(/<script\b[\s\S]*?<\/script>|<!-{2}[\s\S]*?-->/gi,"").matchAll(/<[a-z][^>]*?\sid=["']([\w-]+)["']/gi)) m.set(x[1],(m.get(x[1])||0)+1); return m; }, b=n(was); return [...n(now)].filter(([k,c])=>c>1&&c>(b.get(k)||0)).map(x=>x[0]); }
 async function execTools(text,a=A(),signal){
   const F=a.files, out=[]; let ran=false, tsRan=false; const re=/<(write|append|edit|read|delete|ls|search|run|todo|preview)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g; let m, n=0;
   const ro=a.mode==="plan";
@@ -3725,7 +3727,7 @@ async function execTools(text,a=A(),signal){
       else{ const c=F[p].split(fd).length-1, else1=c||fd.trim().length<12?[]:Object.keys(F).filter(k=>k!==p&&!isPhoto(F[k])&&F[k].split(fd).length===2);
         if(else1.length===1&&!(/^(style\.css|app\.js)$/.test(else1[0])&&/\/\* KC Motion/.test(F[else1[0]]))){ F[else1[0]]=F[else1[0]].replace(fd,()=>rp); out.push(`edited ${else1[0]} (that text is there, not in ${p})`); }
         else if(c!==1) out.push(`edit ${p}: find text matched ${c} times, must be exactly 1${c?"; use a longer piece of text":""}. ${nearText(F[p],fd)}`);
-        else{ F[p]=F[p].replace(fd,()=>rp); out.push(`edited ${p}`); } } }
+        else{ const now=F[p].replace(fd,()=>rp), two=twice(p,F[p],now); if(two.length) out.push(`edit ${p}: NOT done. It would put ${two.slice(0,5).map(x=>"#"+x).join(", ")} into the page a second time, because these parts are there already. Put only the new lines into <replace>, or put the whole old part into <find>.`); else{ F[p]=now; out.push(`edited ${p}`); } } } }
     else if(t==="delete"){ if(/^(style\.css|app\.js)$/.test(p)&&F[p]&&/\/\* KC Motion/.test(F[p])){ out.push(`delete ${p}: refused — KC Motion design file cannot be deleted`); } else if(F[p]!=null){ delete F[p]; out.push(`deleted ${p}`); } else out.push(`delete ${p}: not found`); }
     else if(t==="run"&&(/\.py$/i.test(p)||/lang="?py/i.test(at)||/^\s*(?:import \w+|from \w+ import|def \w+\(|print\()/m.test(body||"")&&!/console\.|[;{]\s*$/m.test(body||""))){ const own=/\.py$/i.test(p)&&F[p]!=null, L=own?String(body||"").replace(/^\n|\n$/g,""):""; ran=true; out.push(await runPython(own?a:{files:{...F,"_try.py":body||""}},own?p:"_try.py",L?L.split("\n"):[],signal)||"run: Python could not start here just now."); }
     else if(t==="run"&&tsWork(a)&&(/_test|\.(?:[mc]?tsx?|[mc]?js|jsx)$/i.test(p)||/\bimport\b|\brequire\(/.test(body||""))){ tsRan=true; const x=await runTypes(a,{test:body,path:p},signal); out.push(x||"run: not possible here just now."); }
@@ -3830,7 +3832,8 @@ function errPlace(html,line,a){ const F=(a||A()).files, all=String(String(html||
 function errLines(errs,a){ const seen=[]; for(const e of errs){ const m=String(e).match(/ \(([^\s,()]+), line (\d+): /); if(!m||a.files[m[1]]==null||isPhoto(a.files[m[1]])) continue;
     const L=a.files[m[1]].split("\n"), n=+m[2], from=Math.max(1,n-8), k=m[1]+":"+Math.round(n/8); if(seen.length>=3||seen.some(x=>x.k===k)) continue;
     seen.push({k,t:`--- ${m[1]}, lines ${from}-${Math.min(L.length,n+8)} ---\n`+L.slice(from-1,n+8).map(x=>x.slice(0,200)).join("\n")}); }
-  return seen.length?"\n"+seen.map(x=>x.t).join("\n"):""; }
+  const ids=errs.some(e=>/#[\w-]{2,}/.test(e))?[...new Set([...String(a.files["index.html"]||"").matchAll(/\sid=["']([\w-]+)["']/g)].map(m=>m[1]))]:[];
+  return (ids.length?"\nThe ids that are in index.html: "+ids.slice(0,60).map(x=>"#"+x).join(", ")+". Use the right one of these, or add the missing part to index.html.":"")+(seen.length?"\n"+seen.map(x=>x.t).join("\n"):""); }
 const wideText=w=>{ const [px,el]=String(w).split("|"), T=(window.kcI18n&&window.kcI18n.t)||(x=>x); return T("On a phone the page is too wide ({1} px) and slides sideways. The widest part is {2}.",px,el||"body"); };
 /* Opens the page in a hidden frame and looks for faults. An app (not a business website) is also used like a customer would: see kc-app-test.js. */
 let appTestReady=null;

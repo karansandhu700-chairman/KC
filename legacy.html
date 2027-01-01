@@ -11267,6 +11267,15 @@ async function runTypes(a, o, signal) {
   a.ts = { ok: r.ok, err: r.err, kind: r.kind };
   return r.text;
 }
+function twice(p, was, now) {
+  if (!/\.html?$/i.test(p)) return [];
+  const n = (h) => {
+    const m = /* @__PURE__ */ new Map();
+    for (const x of String(h).replace(/<script\b[\s\S]*?<\/script>|<!-{2}[\s\S]*?-->/gi, "").matchAll(/<[a-z][^>]*?\sid=["']([\w-]+)["']/gi)) m.set(x[1], (m.get(x[1]) || 0) + 1);
+    return m;
+  }, b = n(was);
+  return [...n(now)].filter(([k, c]) => c > 1 && c > (b.get(k) || 0)).map((x) => x[0]);
+}
 async function execTools(text, a = A(), signal) {
   var _a, _b, _c;
   const F = a.files, out = [];
@@ -11359,8 +11368,12 @@ ${part}${to < L.length ? `
           out.push(`edited ${else1[0]} (that text is there, not in ${p})`);
         } else if (c !== 1) out.push(`edit ${p}: find text matched ${c} times, must be exactly 1${c ? "; use a longer piece of text" : ""}. ${nearText(F[p], fd)}`);
         else {
-          F[p] = F[p].replace(fd, () => rp);
-          out.push(`edited ${p}`);
+          const now = F[p].replace(fd, () => rp), two = twice(p, F[p], now);
+          if (two.length) out.push(`edit ${p}: NOT done. It would put ${two.slice(0, 5).map((x) => "#" + x).join(", ")} into the page a second time, because these parts are there already. Put only the new lines into <replace>, or put the whole old part into <find>.`);
+          else {
+            F[p] = now;
+            out.push(`edited ${p}`);
+          }
         }
       }
     } else if (t === "delete") {
@@ -11663,7 +11676,8 @@ function errLines(errs, a) {
     seen.push({ k, t: `--- ${m[1]}, lines ${from}-${Math.min(L.length, n + 8)} ---
 ` + L.slice(from - 1, n + 8).map((x) => x.slice(0, 200)).join("\n") });
   }
-  return seen.length ? "\n" + seen.map((x) => x.t).join("\n") : "";
+  const ids = errs.some((e) => /#[\w-]{2,}/.test(e)) ? [...new Set([...String(a.files["index.html"] || "").matchAll(/\sid=["']([\w-]+)["']/g)].map((m) => m[1]))] : [];
+  return (ids.length ? "\nThe ids that are in index.html: " + ids.slice(0, 60).map((x) => "#" + x).join(", ") + ". Use the right one of these, or add the missing part to index.html." : "") + (seen.length ? "\n" + seen.map((x) => x.t).join("\n") : "");
 }
 const wideText = (w) => {
   const [px, el] = String(w).split("|"), T = window.kcI18n && window.kcI18n.t || ((x) => x);
