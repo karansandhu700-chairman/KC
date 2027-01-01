@@ -278,13 +278,13 @@
       if (!c || r.meta && (r.meta.cut || r.meta.partial)) return first;
       const x = await o.hands.calc(HELP + honest(c[1]) + rest(c[1]));
       stop();
-      const all = String(x && (x.out || x.ret) || "").split(ALSO), raw = all[0].trim().slice(0, 3e3), zero = decide ? raw.split("\n").filter((l) => /TURNING POINT/i.test(l) && /(?:^|[\s:=])-?(?:0(?:\.0+)?|\d(?:\.\d+)?e-\d+|null)\s*%?$/i.test(l.trim())) : [], out = raw.split("\n").filter((l) => !zero.includes(l)).join("\n").trim(), also = String(all[1] || "").trim().slice(0, 1e3);
+      const all = String(x && (x.out || x.ret) || "").split(ALSO), raw = all[0].trim().slice(0, 3e3), zero = decide ? raw.split("\n").filter((l) => /TURNING POINT/i.test(l) && /(?:^|[\s:=])-?(?:0(?:\.0+)?|\d(?:\.\d+)?e-\d+|null)\s*%?$/i.test(l.trim()) || /TURNING POINT:\s*none/i.test(l) && !/\bturning\s*\(/.test(c[1])) : [], out = raw.split("\n").filter((l) => !zero.includes(l)).join("\n").trim(), also = String(all[1] || "").trim().slice(0, 1e3);
       if (out && !x.err && !/\b(?:NaN|undefined|Infinity)\b/.test(out)) {
         const now = { code: c[1].trim().slice(0, 2500), out, also, decide };
         const turns = out.match(/^.*TURNING POINT.*$/gim) || [], loss = /(?:profit|loss|gain|income|gewinn|verlust|beneficio|lucro|bénéfice)/i.test(out) && /(?:^|[\s:=])-\s?[$€£₹]?\d/m.test(out) && turns.length < 2;
         if (zero.length && !turns.length && i < 2) {
           first = first && !keeps(first.out, out) ? first : now;
-          list = [...base, { role: "assistant", content: t }, { role: "user", content: "The turning point came out as 0, so the search for it is wrong. Write no search of your own: use the ready turning(f, from, to), for example turning(rate => balanceAtTheEnd(rate), 0, 1). Send the whole block again. Every other formula and result stays exactly as it is." }];
+          list = [...base, { role: "assistant", content: t }, { role: "user", content: (/none/i.test(zero[0]) ? "It printed TURNING POINT: none, but the program never looked for it with turning(). A loss is no reason to leave it out: that is when the person needs it. " : "The turning point came out as 0, so the search for it is wrong. ") + "Write no search of your own: use the ready turning(f, from, to), for example turning(rate => balanceAtTheEnd(rate), 0, 1). Send the whole block again. Every other formula and result stays exactly as it is." }];
           continue;
         }
         if (first) return keeps(first.out, out) ? now : first;
