@@ -31,7 +31,11 @@ The free models are small. What they get wrong most is counting, long sums, fact
 4. **Facts are looked up.** A question about a person, a place or an event gets the Wikipedia article and its link. Not in private chats and not with "Only KC's own AI".
 5. **Pasted code** comes back as the whole corrected code, with the cause and what it prints now.
 
-`scripts/hard-questions.mjs` holds 17 questions with their right answers. Run on 31 December 2026 with the same open chat model on a normal computer: 16 of 17 results were right, one named a wrong fact. Five answers were still weak and led to the points above. This is no measurement of the live app, and the Wikipedia look-up has not been seen working with the real site yet.
+`scripts/hard-questions.mjs` holds 25 questions with their right answers. Its first 17, run on 31 December 2026 with the same open chat model on a normal computer: 16 of 17 results were right, one named a wrong fact. Five answers were still weak and led to the points above. This is no measurement of the live app, and the Wikipedia look-up has not been seen working with the real site yet.
+
+**Decisions.** "Should I…?", "is it worth it?", "which is cheaper?" also get the turning point: from how many sales, kilometres or months on the answer would be the other one. The program prints it, KC asks once if it is missing, and the answer says it right after the verdict (`decides` and `turning` in `kc-engine.js`).
+
+**Calls and waiting.** Counted with a made-up AI on 1 January 2027: an everyday question needs one AI call, a question that is worked out needs two, plus one when a check finds something. A look-up in Wikipedia holds the first word back for five seconds at most.
 
 ## When a card comes back
 
@@ -216,3 +220,9 @@ Tests with a made-up AI that is broken on purpose: `.github/agent-break-test.cjs
 The compiler is about 1 MB on the way and is loaded only when it is used. No packages and no internet inside: a program that needs them is checked, not run, and KC says so.
 
 The Code model often calls `run` or `read` in its own function language, or writes `_test.ts` as a file. KC's server turns such calls into KC's tags, and the app runs the test and keeps it out of the project. When the person asks for no `any`, KC looks for it itself, because the compiler allows it. In a test the AI says what must come out with `check(name, result, expected)`, and KC compares, because the AI once called a wrong result right.
+
+A test with only right results can still leave out the places where programs break. So KC reads the test: a program that works later (async) must be called again straight after its first result, and a program that can fail must be made to fail once and used again. If one is missing, KC asks for it once (`gaps` in `kc-types.js`). Python functions get the same `check(...)` in `_test.py`.
+
+## Websites: only what the owner said
+
+The AI that writes a website likes to add "handmade", "fresh every day" or "pain-free". After the page is written, it is asked a second question: which lines say something the customer did not say? KC takes the corrected lines only when they add nothing new, and takes the rest out (`truth` in `kc-site-starter.js`). A list of usual claims in many languages stays as a second net, and the page is also built when the second question fails. Phone number, hours and prices are read from the request itself when the AI forgets them.
