@@ -159,16 +159,16 @@
         page = from = Number(p[1]);
         continue;
       }
-      let rest = l;
-      while (cur.length + rest.length > size) {
+      let rest2 = l;
+      while (cur.length + rest2.length > size) {
         const room = Math.max(1, size - cur.length);
-        let cutAt = rest.lastIndexOf(" ", room);
+        let cutAt = rest2.lastIndexOf(" ", room);
         if (cutAt < room / 2) cutAt = room;
-        cur += rest.slice(0, cutAt);
-        rest = rest.slice(cutAt);
+        cur += rest2.slice(0, cutAt);
+        rest2 = rest2.slice(cutAt);
         push();
       }
-      cur += rest + "\n";
+      cur += rest2 + "\n";
     }
     push();
     return out;
@@ -224,6 +224,11 @@
   const TURN = `
 - This question is a DECISION. Print the result of every option under its own name, and the difference. Then print the turning points, each on its own line: from which value of the most important number the other option would be better; and, whenever something is sold or money is earned, for EVERY option how many sales a day or month are needed for no loss, worked out with that option's own price. Ready to use: turning(f, from, to) gives the x between from and to where f(x) changes its sign, or null, for example turning(x => profit(x, price), 0, 1000). Put each on a line that begins with TURNING POINT and says what is counted: console.log("TURNING POINT: coffees a day for no loss at the old price", value). Count pieces, people and days up to the next whole one with Math.ceil. If nothing would ever change the decision, print "TURNING POINT: none".`;
   const honest = (c) => c.replace(/^[ \t]*console\.log\((["'`])(?=[^\n]*\d)(?:(?!\1)[^\\\n$]|\\.)*\1\);?[ \t]*$/gm, "");
+  const ALSO = "ALSO WORKED OUT";
+  const rest = (c) => {
+    const names = [...new Set([...c.matchAll(/^(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)[ \t]*=[ \t]*([^\n]*)/gm)].filter((m) => !/^-?[\d._]+[ \t]*(?:;|,|\/\/|$)/.test(m[2])).map((m) => m[1]))].slice(0, 20);
+    return !names.length || !/console\.log/.test(c) ? "" : "\n;console.log(" + JSON.stringify(ALSO) + ");" + names.map((n) => `try{if(typeof ${n}==="number"&&isFinite(${n}))console.log(${JSON.stringify(n)},Math.round(${n}*1e4)/1e4)}catch(e){}`).join("");
+  };
   const PROG = /```(?:kc-calc|javascript|js)?[ \t]*\n([\s\S]*?)(?:```|$)/;
   async function solve(o, say, stop) {
     const msgs = o.messages.filter((m) => m.role !== "system"), text = (m) => typeof m.content === "string" ? m.content : (m.content || []).map((x) => x.text || "").join(" "), old = msgs.slice(-5, -1).map((m) => ({ role: m.role, content: text(m).slice(0, 1500) }));
@@ -243,11 +248,11 @@
       stop();
       const t = String(r && r.text || ""), c = PROG.exec(t);
       if (!c || r.meta && (r.meta.cut || r.meta.partial)) return first;
-      const x = await o.hands.calc(HELP + honest(c[1]));
+      const x = await o.hands.calc(HELP + honest(c[1]) + rest(c[1]));
       stop();
-      const out = String(x && (x.out || x.ret) || "").trim().slice(0, 3e3);
+      const all = String(x && (x.out || x.ret) || "").split(ALSO), out = all[0].trim().slice(0, 3e3), also = String(all[1] || "").trim().slice(0, 1e3);
       if (out && !x.err && !/\b(?:NaN|undefined|Infinity)\b/.test(out)) {
-        const now = { code: c[1].trim().slice(0, 2500), out, decide };
+        const now = { code: c[1].trim().slice(0, 2500), out, also, decide };
         const turns = out.match(/^.*TURNING POINT.*$/gim) || [], loss = /(?:profit|loss|gain|income|gewinn|verlust|beneficio|lucro|bénéfice)/i.test(out) && /(?:^|[\s:=])-\s?[$€£₹]?\d/m.test(out) && turns.length < 2;
         if (!decide || first || turns.length && !loss) return now;
         first = now;
@@ -282,13 +287,17 @@
     lines.forEach((line, at) => {
       if (/\[\[|^\s*\|?\s*[-:| ]+$/.test(line)) return;
       const here = nums(line);
-      here.forEach((x, i) => {
-        const near2 = here.filter((_, k) => k !== i).flatMap((y) => y.v.map((r) => r.v)), all = [...have], ok = x.v.some((a) => {
-          if (a.v <= 12 && !a.d || all.some((h) => fits(a, h) || fits(a, h * 100) || fits(a, h / 100))) return true;
-          for (const p of near2) for (const h of [...all, ...near2]) for (const v of [p + h, p - h, p * h, h ? p / h : NaN, p ? h / p : NaN, p * h / 100]) if (fits(a, v)) return true;
-          return false;
+      const all = [...have], sure = here.map((x) => x.v.some((a) => a.v <= 12 && !a.d || all.some((h) => fits(a, h) || fits(a, h * 100) || fits(a, h / 100))));
+      for (let more = true; more; ) {
+        more = false;
+        here.forEach((x, i) => {
+          if (sure[i]) return;
+          const near2 = here.filter((_, k) => k !== i && sure[k]).flatMap((y) => y.v.map((r) => r.v));
+          if (x.v.some((a) => near2.some((p) => [all, near2].some((l) => l.some((h) => [p + h, p - h, p * h, h ? p / h : NaN, p ? h / p : NaN, p * h / 100].some((v) => fits(a, v))))))) sure[i] = more = true;
         });
-        if (!ok) bad.push({ n: x.s.trim(), line: at });
+      }
+      here.forEach((x, i) => {
+        if (!sure[i]) bad.push({ n: x.s.trim(), line: at });
       });
       for (const x of here) if (!bad.some((b) => b.line === at && b.n === x.s.trim())) for (const r of x.v) have.add(r.v);
     });
@@ -310,7 +319,8 @@
     const all = (t) => [...String(t).matchAll(new RegExp(NUM, "g"))].flatMap((m) => readings(m[0]).map(Number)), first = String(answer).split("\n").find((l) => l.trim()) || "", b = /\*\*(.+?)\*\*/.exec(first), said = all(b ? b[1] : first), had = all(out);
     return !said.length || said.some((x) => had.some((y) => Math.abs(x - y) <= 6e-3 * Math.max(1, Math.abs(y))));
   }
-  const SOLVED = (s) => "\n\n(KC worked this out with a program. The person can't see it, so don't mention it.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + '\nUse these numbers, and copy calculations from the result as they stand, with their brackets. If two results differ, or the program misread the question, find out which is right and give only that. When they ask what to do, the first line is the honest verdict: which choice is better and whether it is enough. A smaller loss is still a loss, never call it a profit; then say what would be enough. When something costs more at first and saves later, say in words, right after the verdict, how much it saves a year and how much is missing or left over at the end ("It saves 300 a year, 1,500 in 5 years. That is 500 too little").' + (s.decide && /TURNING POINT(?!: none)/i.test(s.out) ? ` Right after the verdict, in one or two sentences of their own, the turning points in everyday words: the no-loss number of EVERY option, each with its option ("You stop losing money from 128 coffees a day at 3.20, or 154 at 2.80"), and from which number the change pays off, if the program found it. The person needs them to decide. Say which way it turns, exactly as the numbers say: a choice that costs more at the start and less later pays off only from that number on ("It pays for itself only after 7 years, and you plan 5"). Then compare that number with the person's own. Take these numbers only from the lines that begin with TURNING POINT, never from your head. Never write the words TURNING POINT.` : "") + `
+  const SOLVED = (s) => "\n\n(KC worked this out with a program. The person can't see it, so don't mention it.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + (s.also ? "\nVALUES BETWEEN, named as in the program\n" + s.also : "") + `
+Use these numbers, and copy calculations from the result as they stand, with their brackets. If two results differ, or the program misread the question, find out which is right and give only that. When they ask what to do, the first line is the honest verdict: which choice is better and whether it is enough. A smaller loss is still a loss, never call it a profit; then say what would be enough. When something costs more at first and saves later, say in words, right after the verdict, how much it saves a year and in the whole time, and compare that with what it costs more at first ("It saves 300 a year, 1,500 in 5 years. That is 500 less than the 2,000 it costs more"). Take the saving from the values above; if it isn't there, leave this out.` + (s.decide && /TURNING POINT(?!: none)/i.test(s.out) ? ` Right after the verdict, in one or two sentences of their own, the turning points in everyday words: the no-loss number of EVERY option, each with its option ("You stop losing money from 128 coffees a day at 3.20, or 154 at 2.80"), and from which number the change pays off, if the program found it. The person needs them to decide. Say which way it turns, exactly as the numbers say: a choice that costs more at the start and less later pays off only from that number on ("It pays for itself only after 7 years, and you plan 5"). Then compare that number with the person's own. Take these numbers only from the lines that begin with TURNING POINT, never from your head. Never write the words TURNING POINT.` : "") + `
 Write only the finished answer. Decide first, then write: no thinking aloud, no "wait", no second attempt, every step once. This is a question where people want to understand: first line the result in bold with its unit (everything that was asked for; several payments also with their total), then why, in short numbered steps with the real numbers, so that they could check it by hand. A step is a few words and one short sum ("120 coffees x 26 days = 3,120"), never a whole formula in one line. Write a currency sign only if the question has one: with no currency in the question, write the plain number. Every number and date in the steps must stand in the result or in the question, or follow from them in one easy sum. A step that you can't prove this way stays out: a short true explanation is better than a full one with a mistake. Name a usual mistake only if many people really fall into it here; otherwise leave that line out. Use only what helps to answer what was asked. The three suggestions in [[next: \u2026]] are in the language of the question as well.)`;
   const MED = "\n\n(KC: If this is about how much of a medicine a person or an animal gets, the answer ends with two or three short sentences on safety, also when nobody asked, in the language of the question: how long to wait at least between two doses (from the leaflet or the question; for paracetamol at least 4 hours; if you don't know it for certain, say that the leaflet tells it, and name no number), that other medicines may contain the same substance and must be counted, and to ask a pharmacist or doctor before giving it if anything is unclear, for a small child always. Never more than the leaflet allows. If more than the allowed amount was already taken, the first line is: get medical help now. If it is not about medicine, leave all this out.)";
   async function run(o) {
@@ -461,13 +471,13 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
       stop();
     }
     if (solved && !(r.meta && r.meta.stopped)) {
-      const known = q + "\n" + solved.code + "\n" + solved.out + (med ? "\n4 6 24" : "");
+      const known = q + "\n" + solved.code + "\n" + solved.out + "\n" + (solved.also || "") + (med ? "\n4 6 24" : "");
       let odd = stray(r.text, known, q);
       if (odd.length) {
         say("check");
         const n = odd.length;
         try {
-          const f = await ask([{ role: "system", content: "You check an answer against the results of a computer. Some numbers in the answer stand nowhere in the results. Reply with the whole answer again: put such a number right if the results give it, otherwise leave out the sentence or step it stands in and number the steps again. Never add a new number. Change nothing else: same language, same layout, no comment." }, { role: "user", content: "QUESTION\n" + q + "\n\nRESULTS\n" + solved.out + "\n\nNUMBERS THAT COME FROM NOWHERE\n" + [...new Set(odd.map((x) => x.n))].join(", ") + "\n\nANSWER\n" + r.text }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: Math.min(4e3, Math.max(1200, Math.ceil(r.text.length / 2))) }, () => {
+          const f = await ask([{ role: "system", content: "You check an answer against the results of a computer. Some numbers in the answer stand nowhere in the results. Reply with the whole answer again: put such a number right if the results give it, otherwise leave out the sentence or step it stands in and number the steps again. Never add a new number. Change nothing else: same language, same layout, no comment." }, { role: "user", content: "QUESTION\n" + q + "\n\nRESULTS\n" + solved.out + (solved.also ? "\n" + solved.also : "") + "\n\nNUMBERS THAT COME FROM NOWHERE\n" + [...new Set(odd.map((x) => x.n))].join(", ") + "\n\nANSWER\n" + r.text }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: Math.min(4e3, Math.max(1200, Math.ceil(r.text.length / 2))) }, () => {
           }, signal);
           const t = String(f && f.text || "").replace(/^ANSWER\n/, "").trim(), size = r.text.replace(/\[\[[^\n]*?\]\]/g, "").trim().length;
           if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > size * 0.4 && t.length < size * 1.4 + 40 && stray(t, known, q).length < n) r.text = keepLines(r.text, t);
