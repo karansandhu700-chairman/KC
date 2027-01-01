@@ -155,6 +155,15 @@
   const ALSO = "ALSO WORKED OUT";
   const rest = c => { const names = [...new Set([...c.matchAll(/^(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)[ \t]*=[ \t]*([^\n]*)/gm)].filter(m => !/^-?[\d._]+[ \t]*(?:;|,|\/\/|$)/.test(m[2])).map(m => m[1]))].slice(0, 20); return !names.length || !/console\.log/.test(c) ? "" : "\n;console.log(" + JSON.stringify(ALSO) + ");" + names.map(n => `try{if(typeof ${n}==="number"&&isFinite(${n}))console.log(${JSON.stringify(n)},Math.round(${n}*1e4)/1e4)}catch(e){}`).join(""); };
   const PROG = /```(?:kc-calc|javascript|js)?[ \t]*\n([\s\S]*?)(?:```|$)/;
+  /* The second program was only asked to add the turning point. When it says something else for the same thing, or has lost most of the first results, it was rewritten and broken:
+     two jobs at 51.82 and 59.66 an hour became 1140 and 1312.5 */
+  function keeps(was, now) {
+    const rows = t => String(t).split("\n").map(l => /^(.*?)[\s:=]*(-?\d[\d.,]*(?:e[+-]?\d+)?)\s*$/i.exec(l.trim())).filter(Boolean).map(m => ({ k: m[1].toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim(), v: readings(m[2].replace(/^-/, "").replace(/[.,]+$/, "")).map(Number), neg: m[2][0] === "-" })).filter(x => x.v.length);
+    const same = (a, b) => a.neg === b.neg && a.v.some(x => b.v.some(y => Math.abs(x - y) <= 0.006 * Math.max(Math.abs(x), Math.abs(y)) + 1e-9));
+    const A = rows(was).filter(x => !/turning point/.test(x.k)), B = rows(now);
+    if (A.some(a => a.k && B.some(b => b.k === a.k) && !B.some(b => b.k === a.k && same(a, b)))) return false;
+    return !A.length || A.filter(a => B.some(b => same(a, b))).length * 2 >= A.length;
+  }
   async function solve(o, say, stop) {
     const msgs = o.messages.filter(m => m.role !== "system"), text = m => typeof m.content === "string" ? m.content : (m.content || []).map(x => x.text || "").join(" "), old = msgs.slice(-5, -1).map(m => ({ role: m.role, content: text(m).slice(0, 1500) }));
     const decide = decides(o.q), base = [{ role: "system", content: SOLVER + (decide ? TURN : "") + "\nToday is " + new Date().toISOString().slice(0, 10) + "." }, ...old, { role: "user", content: o.q + (o.doubt ? "\n\n(" + o.doubt + ")" : "") }]; let list = base;
@@ -165,8 +174,9 @@
       const x = await o.hands.calc(HELP + honest(c[1]) + rest(c[1])); stop(); const all = String(x && (x.out || x.ret) || "").split(ALSO), out = all[0].trim().slice(0, 3000), also = String(all[1] || "").trim().slice(0, 1000);
       if (out && !x.err && !/\b(?:NaN|undefined|Infinity)\b/.test(out)) { const now = { code: c[1].trim().slice(0, 2500), out, also, decide };
         const turns = (out.match(/^.*TURNING POINT.*$/gim) || []), loss = /(?:profit|loss|gain|income|gewinn|verlust|beneficio|lucro|bénéfice)/i.test(out) && /(?:^|[\s:=])-\s?[$€£₹]?\d/m.test(out) && turns.length < 2;
-        if (!decide || first || turns.length && !loss) return now;   /* asked for once: without it the first result stands */
-        first = now; list = [...base, { role: "assistant", content: t }, { role: "user", content: "It printed:\n" + out.slice(0, 800) + "\nThat is right so far, but " + (turns.length ? "it ends in a loss, and it is not said from where there is none. For EVERY option print how many sales are needed for no loss, with that option's own price, each on a line that begins with TURNING POINT. Send the whole block again." : "the turning point is missing. Send the whole block again, with the lines that begin with TURNING POINT.") }]; continue; }
+        if (first) return keeps(first.out, out) ? now : first;
+        if (!decide || turns.length && !loss) return now;   /* asked for once: without it the first result stands */
+        first = now; list = [...base, { role: "assistant", content: t }, { role: "user", content: "It printed:\n" + out.slice(0, 800) + "\nThat is right so far, but " + (turns.length ? "it ends in a loss, and it is not said from where there is none. For EVERY option print how many sales are needed for no loss, with that option's own price, each on a line that begins with TURNING POINT. Send the whole block again. Only add lines: every formula and result that is there stays exactly as it is." : "the turning point is missing. Send the whole block again, with the lines that begin with TURNING POINT. Only add lines: every formula and result that is there stays exactly as it is.") }]; continue; }
       if (first) return first;
       list = [...base, { role: "assistant", content: t }, { role: "user", content: "That did not work: " + String(x && x.err || out || "it printed nothing").slice(0, 300) + ". Send the whole corrected block." }];
     }
@@ -306,6 +316,6 @@
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
 
-  const api = { HELP, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
+  const api = { HELP, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.kcEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
