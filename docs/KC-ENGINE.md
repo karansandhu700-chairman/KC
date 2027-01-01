@@ -35,6 +35,16 @@ The free models are small. What they get wrong most is counting, long sums, fact
 
 **Decisions.** "Should I…?", "is it worth it?", "which is cheaper?" also get the turning point: from how many sales, kilometres or months on the answer would be the other one. The program prints it, KC asks once if it is missing, and the answer says it right after the verdict (`decides` and `turning` in `kc-engine.js`).
 
+**What the real answers taught us (1 January 2027).** More questions in six languages were asked with the same open chat model and every answer was read as a customer would. The faults came mostly from KC's own checks, not from the sums of the AI:
+- A second program may add the turning point, never change the first results (`keeps`).
+- A turning point of 0, or "none" without the ready search `turning`, is asked for again and otherwise left out.
+- A right result with forgotten brackets gets its brackets; it is no longer "corrected" into a wrong one (`brackets`).
+- A number rounded up to the next whole one is no invention, and two unproven numbers can't prove each other (`stray`).
+- KC's own headings in a repair never reach the answer.
+- Values the program worked out but did not print are given to the AI as well (`rest`).
+- A loss that stays is said in the first line, and a comparison names both numbers.
+- Medicine: how long to wait between two doses, the same substance in other medicines, and medical help first after too much (`dosed`). Seen with the real model in English only.
+
 **Calls and waiting.** Counted with a made-up AI on 1 January 2027: an everyday question needs one AI call, a question that is worked out needs two, plus one when a check finds something. A look-up in Wikipedia holds the first word back for five seconds at most.
 
 ## When a card comes back
