@@ -90,5 +90,7 @@ print(json.dumps([[x,w,t(x)] for x,w in [("1h 20m 5s",4805),("1h20m",4800),("5S"
   const f = path.join(dir, "r.sh"), t = path.join(dir, "my hours.txt"); fs.writeFileSync(f, blocks.find(b => /\$1|\$\{1/.test(b.c)).c); fs.writeFileSync(t, "Anna;Sales;7.5\nBen;Support;8\nCy;IT;10\nDee;Customer Care;6.5\nEve;Sales;1.25\nFay;IT;0.5\nSales;HR;2\n");
   const r = require("child_process").spawnSync("bash", [f, t], { encoding: "utf8", timeout: 20000, cwd: dir }), L = r.stdout.trim().split("\n").map(x => x.trim().split(/\s*;\s*/)).map(x => [x[0], Number(x[1])]);
   ok("all departments, largest first", same(L, [["IT", 10.5], ["Sales", 8.75], ["Support", 8], ["Customer Care", 6.5], ["HR", 2]]), [r.stdout, r.stderr]);
+  fs.writeFileSync(t, "A;Sales;12345.50\nB;HR;12345.75\n"); const big = require("child_process").spawnSync("bash", [f, t], { encoding: "utf8", timeout: 20000, cwd: dir }).stdout.trim().replace(/\s/g, " ").replace(/(\.5)0/, "$1");
+  ok("big totals keep all their digits and their order", big === "HR;12345.75 Sales;12345.5", big);
 }
 console.log(bad ? bad + " of " + n + " WRONG" : "all " + n + " right");

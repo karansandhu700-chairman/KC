@@ -459,7 +459,10 @@
   /* *.{jpeg,.JPG} looks for a name with two dots and finds nothing */
   const DOTS = code => code.replace(/(\*\.\{)([\w.,]+)(\})/g, (_, a, list, z) => a + list.split(",").map(x => x.replace(/^\.(?=\w)/, "")).join(",") + z);
   /* moving a file into a folder silently destroys an older one of the same name: -n keeps both where they are, unless the person asked to overwrite */
-  const slips = (code, q = "") => /\b(?:overwrite|replace)\b/i.test(q) && !/\b(?:not|never|without|don['’]t)\b/i.test(q) ? DOTS(code) : DOTS(code).replace(/^([ \t]*(?:(?:then|do|else) )?)mv (?=(?:-- )?(?!-)[^;&|#\n]*\/"?[ \t]*(?:$|;|&|\||#|2>))/gm, "$1mv -n ");
+  /* awk writes numbers with six digits only: 12345.75 became 12345.8. Where amounts with decimals are added up, it gets twelve */
+  const digits = code => !/\bawk\b[\s\S]*\+=\s*(?!1\b)/.test(code) ? code : code.replace(/\bawk ((?:-F ?(?:'[^']*'|"[^"]*"|[^\s'"]+) |-v [^\s'"]+ )*)'([^']*)'/g, (m, opt, prog) => "awk " + (/\+=\s*(?!1\b)/.test(prog) && !/OFMT/.test(opt + prog) ? "-v OFMT=%.12g -v CONVFMT=%.12g " : "") + opt + "'" + prog.replace(/%g/g, "%.12g") + "'");
+  const slips = (code, q = "") => names(/\d[.,]\d/.test(q) ? digits(code) : code, q);
+  const names = (code, q) => /\b(?:overwrite|replace)\b/i.test(q) && !/\b(?:not|never|without|don['’]t)\b/i.test(q) ? DOTS(code) : DOTS(code).replace(/^([ \t]*(?:(?:then|do|else) )?)mv (?=(?:-- )?(?!-)[^;&|#\n]*\/"?[ \t]*(?:$|;|&|\||#|2>))/gm, "$1mv -n ");
   /* only a small change of one line that is really there: the same command, nothing deleted that was not deleted before */
   function oneLine(code, says) {
     const m = /VERDICT:\W*WRONG[\s\S]*?\b(?:FROM|AS):[ \t]*([^\n]+)\n+[ \t]*TO:[ \t]*([^\n]+)/i.exec(says); if (!m || !/->\W*wrong\b/i.test(says.slice(0, m.index))) return "";   /* all examples right and a change all the same: it turned a right line round */

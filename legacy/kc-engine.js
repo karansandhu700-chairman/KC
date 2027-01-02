@@ -34,9 +34,9 @@
     if (q.length < (/[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(q) ? 5 : 8) || q.length > 300 || /\n/.test(q) || kind === "code" || kind === "writing" || ME.test(q) || links(q).length) return false;
     const asks = /[?？؟]/.test(q) || WHO.test(q) || /^(?:what|which|why|how|tell me|explain)\b/i.test(q);
     if (!asks) return false;
-    const names = q.split(/\s+/).slice(1).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/['’]s$/, "")).filter((w) => /^\p{Lu}\p{L}{2,}/u.test(w) && !SMALL.test(w)), year = /(?:^|\D)1\d{3}(?!\d)/.test(q);
+    const names2 = q.split(/\s+/).slice(1).map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/['’]s$/, "")).filter((w) => /^\p{Lu}\p{L}{2,}/u.test(w) && !SMALL.test(w)), year = /(?:^|\D)1\d{3}(?!\d)/.test(q);
     if (/^(?:wer|wen|wem|wann|wo|warum|weshalb|was|wie|welche[rsmn]?|in welche[rmn])\b/i.test(q)) return WHO.test(q) || year;
-    return names.length > 0 || year || PAST.test(q) || WHO.test(q) && /[^\x00-\u024f]/.test(q);
+    return names2.length > 0 || year || PAST.test(q) || WHO.test(q) && /[^\x00-\u024f]/.test(q);
   }
   const against = (q) => q.length < 80 && !/[?？؟]/.test(q) && /^[\s"'“]*(?:(?:no|nope|wrong|incorrect|nein|falsch|non|faux|incorrecto|errado|errato|sbagliato|não|nie|nee|fout|hayır|yanlış|нет|неверно)(?=[\s,.!:;]|$)|(?:that(?:['’]s| is)|it(?:['’]s| is)) (?:wrong|not)\b|i don['’]?t think so|das (?:stimmt nicht|ist falsch)|c['’]est faux|नहीं|गलत|ਨਹੀਂ|ਗਲਤ|لا[\s،,]|خطأ|不对|不是|错|違|いいえ|아니)/i.test(q);
   function plan(q, o) {
@@ -268,8 +268,8 @@
   const honest = (c) => ready(c).replace(/^[ \t]*console\.log\((["'`])(?=[^\n]*\d)(?:(?!\1)[^\\\n$]|\\.)*\1\);?[ \t]*$/gm, "");
   const ALSO = "ALSO WORKED OUT";
   const rest = (c) => {
-    const names = [...new Set([...c.matchAll(/^(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)[ \t]*=[ \t]*([^\n]*)/gm)].filter((m) => !/^-?[\d._]+[ \t]*(?:;|,|\/\/|$)/.test(m[2])).map((m) => m[1]))].slice(0, 20);
-    return !names.length || !/console\.log/.test(c) ? "" : "\n;console.log(" + JSON.stringify(ALSO) + ");" + names.map((n) => `try{if(typeof ${n}==="number"&&isFinite(${n}))console.log(${JSON.stringify(n)},Math.round(${n}*1e4)/1e4)}catch(e){}`).join("");
+    const names2 = [...new Set([...c.matchAll(/^(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)[ \t]*=[ \t]*([^\n]*)/gm)].filter((m) => !/^-?[\d._]+[ \t]*(?:;|,|\/\/|$)/.test(m[2])).map((m) => m[1]))].slice(0, 20);
+    return !names2.length || !/console\.log/.test(c) ? "" : "\n;console.log(" + JSON.stringify(ALSO) + ");" + names2.map((n) => `try{if(typeof ${n}==="number"&&isFinite(${n}))console.log(${JSON.stringify(n)},Math.round(${n}*1e4)/1e4)}catch(e){}`).join("");
   };
   const PROG = /```(?:kc-calc|javascript|js)?[ \t]*\n([\s\S]*?)(?:```|$)/;
   function keeps(was, now) {
@@ -798,7 +798,9 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
   const SHELL = /```(?:bash|sh|shell|zsh)\b[^\n]*\n[\s\S]*?```/g;
   const LOOK_AGAIN = "You check a bash script that the computer here cannot run. Be the shell. Take from the request one example for each thing it asks for (each kind of file it names, the special cases), one that it did not name but means too, two files with the same name, and the script started a second time. At most six examples. For each example write one line: the example -> what each pattern and command in the script really gives, letter by letter, after bash has expanded it -> right or wrong. Then a last line: VERDICT: RIGHT if the script does what was asked, or VERDICT: WRONG and the one line that must change, as FROM: the line as it stands, TO: the line as it must be. Style, missing comments and things nobody asked for are not mistakes.";
   const DOTS = (code) => code.replace(/(\*\.\{)([\w.,]+)(\})/g, (_, a, list, z) => a + list.split(",").map((x) => x.replace(/^\.(?=\w)/, "")).join(",") + z);
-  const slips = (code, q = "") => /\b(?:overwrite|replace)\b/i.test(q) && !/\b(?:not|never|without|don['’]t)\b/i.test(q) ? DOTS(code) : DOTS(code).replace(/^([ \t]*(?:(?:then|do|else) )?)mv (?=(?:-- )?(?!-)[^;&|#\n]*\/"?[ \t]*(?:$|;|&|\||#|2>))/gm, "$1mv -n ");
+  const digits = (code) => !/\bawk\b[\s\S]*\+=\s*(?!1\b)/.test(code) ? code : code.replace(/\bawk ((?:-F ?(?:'[^']*'|"[^"]*"|[^\s'"]+) |-v [^\s'"]+ )*)'([^']*)'/g, (m, opt, prog) => "awk " + (/\+=\s*(?!1\b)/.test(prog) && !/OFMT/.test(opt + prog) ? "-v OFMT=%.12g -v CONVFMT=%.12g " : "") + opt + "'" + prog.replace(/%g/g, "%.12g") + "'");
+  const slips = (code, q = "") => names(/\d[.,]\d/.test(q) ? digits(code) : code, q);
+  const names = (code, q) => /\b(?:overwrite|replace)\b/i.test(q) && !/\b(?:not|never|without|don['’]t)\b/i.test(q) ? DOTS(code) : DOTS(code).replace(/^([ \t]*(?:(?:then|do|else) )?)mv (?=(?:-- )?(?!-)[^;&|#\n]*\/"?[ \t]*(?:$|;|&|\||#|2>))/gm, "$1mv -n ");
   function oneLine(code, says) {
     const m = /VERDICT:\W*WRONG[\s\S]*?\b(?:FROM|AS):[ \t]*([^\n]+)\n+[ \t]*TO:[ \t]*([^\n]+)/i.exec(says);
     if (!m || !/->\W*wrong\b/i.test(says.slice(0, m.index))) return "";
@@ -830,16 +832,16 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     return "";
   }
   function script(text) {
-    const parts = [...String(text || "").matchAll(/```(?:javascript|typescript|[jt]sx?|mjs)[ \t]*\n([\s\S]*?)```/gi)].map((m) => m[1]), of = (c) => c.match(/(?<=^(?:export[ \t]+)?(?:default[ \t]+)?(?:(?:async[ \t]+)?function\*?|class|const|let|var)[ \t]+)[\w$]+/gm) || [], all = parts.flatMap(of), names = new Set(all);
-    const use = names.size < all.length ? parts.filter((c) => tests(c)).slice(0, 1) : parts, inside = (n) => n.split(",").every((x) => names.has(x.trim().split(/\s+as\s+|\s*:\s*/)[0]));
+    const parts = [...String(text || "").matchAll(/```(?:javascript|typescript|[jt]sx?|mjs)[ \t]*\n([\s\S]*?)```/gi)].map((m) => m[1]), of = (c) => c.match(/(?<=^(?:export[ \t]+)?(?:default[ \t]+)?(?:(?:async[ \t]+)?function\*?|class|const|let|var)[ \t]+)[\w$]+/gm) || [], all = parts.flatMap(of), names2 = new Set(all);
+    const use = names2.size < all.length ? parts.filter((c) => tests(c)).slice(0, 1) : parts, inside = (n) => n.split(",").every((x) => names2.has(x.trim().split(/\s+as\s+|\s*:\s*/)[0]));
     const code = use.join("\n\n").replace(/^import[ \t]*\{([^}]*)\}[ \t]*from[ \t]*["']\.[^"']*["'];?[ \t]*$|^(?:const|let|var)[ \t]*\{([^}]*)\}[ \t]*=[ \t]*require\(["']\.[^"']*["']\);?[ \t]*$/gm, (l, a, b) => inside(a || b) ? "" : l).trim();
     return /\b(?:function|class)\b|=>/.test(code) && code.length < 2e4 && tests(code) && !/\b(?:document|window|localStorage|sessionStorage|navigator|process\.stdin)\b\s*[.[]|\b(?:fetch|alert|prompt|confirm|describe|it|test)\s*\(|<\/?[A-Za-z][\w.]*(?:\s[^<>]*)?\/>|<\/[A-Za-z]/.test(code) ? code + "\n" : "";
   }
   function program(text, kind) {
     if (kind === "js") return script(text);
-    const parts = [...String(text || "").matchAll(/```(?:python3?|py)[ \t]*\n([\s\S]*?)```/gi)].map((m) => m[1]), names = new Set(parts.join("\n").match(/(?<=^(?:def|class)[ \t]+)\w+/gm) || []);
-    const code = parts.join("\n\n").replace(/^from[ \t]+[\w.]+[ \t]+import[ \t]+([\w, \t]+)$/gm, (l, n) => n.split(",").every((x) => names.has(x.trim())) ? "" : l).trim();
-    return names.size && code.length < 2e4 && tests(code) && !/\binput\s*\(|^>>>|\bsys\.stdin\b/m.test(code) ? code + "\n" : "";
+    const parts = [...String(text || "").matchAll(/```(?:python3?|py)[ \t]*\n([\s\S]*?)```/gi)].map((m) => m[1]), names2 = new Set(parts.join("\n").match(/(?<=^(?:def|class)[ \t]+)\w+/gm) || []);
+    const code = parts.join("\n\n").replace(/^from[ \t]+[\w.]+[ \t]+import[ \t]+([\w, \t]+)$/gm, (l, n) => n.split(",").every((x) => names2.has(x.trim())) ? "" : l).trim();
+    return names2.size && code.length < 2e4 && tests(code) && !/\binput\s*\(|^>>>|\bsys\.stdin\b/m.test(code) ? code + "\n" : "";
   }
   const own = (t) => {
     t = String(t || "").replace(/^\s*(?:TEXT|ANSWER|DRAFT)[ \t]*:?[ \t]*\n/, "");
