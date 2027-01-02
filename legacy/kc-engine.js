@@ -457,7 +457,7 @@
     const s = await work2(text(first), list.slice(0, -2));
     if (!s) return null;
     const got = all(s.out), we = ours.some((v) => has(got, v)), they = theirs.some((v) => has(got, v)), kept = we && !they;
-    const note = "\n\n(KC worked the first question out again with a program, which the person can't see.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + "\n" + (kept ? `So the earlier answer was right. Stay with it: no apology, no "you are right". Give the right result and the calculation that leads to it, in one or two friendly sentences. Don't guess where their number comes from.` : they && !we ? "So the earlier answer was wrong and they are right. Say sorry in one short sentence, then the right result with the calculation." : "This settles nothing: check it carefully and say only what is certain.") + " If they corrected a number of their own question instead, work it out with the new one. Never mention the program.)";
+    const note = "\n\n(KC worked the first question out again with a program, which the person can't see.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + "\n" + (kept ? `So the earlier answer was right. Stay with it: no apology, no "you are right". Give the right result and the calculation that leads to it, written out with its numbers and signs (such as 3 \xD7 4 = 12), in one or two friendly sentences. Don't guess where their number comes from.` : they && !we ? "So the earlier answer was wrong and they are right. Say sorry in one short sentence, then the right result with the calculation." : "This settles nothing: check it carefully and say only what is certain.") + " If they corrected a number of their own question instead, work it out with the new one. Never mention the program.)";
     return { ...s, note, kept, was: text(was), fell: (t) => {
       const n = all(String(t).split("\n").find((l) => l.trim()) || "");
       return SORRY.test(t) && !n.some((v) => !has(ours, v) && !has(theirs, v) && !has(given, v)) && all(t).some((v) => has(ours, v) || has(theirs, v));
@@ -484,7 +484,7 @@ Write only the finished answer. Decide first, then write: no thinking aloud, no 
     const row = !solved && hands.calc && o.kind !== "code" && !opts.search && !opts.vision ? await quarrel(q, o.messages, async (q2, list) => solve({ q: q2, messages: list, ask, hands, signal }, say, stop)) : null;
     if (row) {
       canSum = false;
-      messages = near(messages, row.note);
+      messages = near(messages.map((m) => typeof m.content === "string" ? { ...m, content: m.content.replace(/\n\n\(KC: SUMS: [\s\S]*\)\s*$/, "") } : m), row.note);
       did.push({ k: "calc", t: row.code, out: row.out, ok: true });
       onToken("");
     }
