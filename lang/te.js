@@ -2682,6 +2682,7 @@ window.kcLang=window.kcLang||{};kcLang.te={
 "Runs on this device.":"ఈ పరికరంలో ఇది పనిచేస్తుంది.",
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"నేను ఈ మార్పును మీ అప్లికేషన్‌కు అంతరాయం కలిగించకుండా చేయలేకపోయాను, కాబట్టి మీ అప్లికేషన్ గతంలో ఉన్న విధంగానే ఉంది. దయచేసి, ఒకేసారి మొత్తం అడగకుండా, ఒక్కో భాగాన్ని విడివిడిగా అడగండి, లేదా వేరే పదాలలో చెప్పడానికి ప్రయత్నించండి.",
 "The page says {1}, but old entries still stand next to it.":"ఈ పేజీలో {1} అని ఉంది, కానీ పాత సమాచారం కూడా ఇంకా ఇక్కడే కనిపిస్తోంది.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"ఈ పేజీలో మీరు నాకు చెప్పిన విషయాలు మాత్రమే ఉన్నాయి. ఇది ఇంట్లో తయారు చేసినదా, కుటుంబం నడిపేదా, లేదా ప్రత్యేకమైనదా? నాకు చెప్పండి, నేను దానిని జతచేస్తాను."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"ఈ పేజీలో మీరు నాకు చెప్పిన విషయాలు మాత్రమే ఉన్నాయి. ఇది ఇంట్లో తయారు చేసినదా, కుటుంబం నడిపేదా, లేదా ప్రత్యేకమైనదా? నాకు చెప్పండి, నేను దానిని జతచేస్తాను.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"ఫోన్ కట్ చేయండి. ఏదీ ఇన్‌స్టాల్ చేయవద్దు, డబ్బు చెల్లించవద్దు, ఏ కోడ్ చెప్పవద్దు. మీ దగ్గర ఇప్పటికే ఉన్న నంబర్‌కు కంపెనీకి ఫోన్ చేయండి."
 };
 if(window.kcI18n)kcI18n.ready("te");

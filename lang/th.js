@@ -2674,6 +2674,7 @@ window.kcLang=window.kcLang||{};kcLang.th={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"รายการ {1} ในแบบฟอร์ม {2} ยังคงว่างเปล่า ดังนั้นจึงไม่สามารถเลือกรายการใดๆ ได้ และแบบฟอร์มจะไม่สามารถบันทึกได้",
 "Tapping {1} shows an empty page.":"เมื่อแตะที่ตำแหน่ง {1} จะปรากฏหน้าว่างเปล่าขึ้นมา。",
 "The page says {1}, but old entries still stand next to it.":"หน้าเว็บระบุว่า {1} แต่ข้อมูลเก่าๆ ยังคงปรากฏอยู่ข้างๆ กัน.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"หน้าเว็บมีข้อมูลตามที่คุณบอกมาเท่านั้น หากมีอะไรที่ทำเอง, เป็นธุรกิจของครอบครัว, หรือมีอะไรพิเศษ โปรดแจ้งให้ทราบ แล้วฉันจะเพิ่มข้อมูลนั้นลงไป"
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"หน้าเว็บมีข้อมูลตามที่คุณบอกมาเท่านั้น หากมีอะไรที่ทำเอง, เป็นธุรกิจของครอบครัว, หรือมีอะไรพิเศษ โปรดแจ้งให้ทราบ แล้วฉันจะเพิ่มข้อมูลนั้นลงไป",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"วางสาย อย่าติดตั้งอะไร อย่าจ่ายเงิน และอย่าบอกรหัส โทรหาบริษัทด้วยหมายเลขที่คุณมีอยู่แล้ว"
 };
 if(window.kcI18n)kcI18n.ready("th");

@@ -2684,6 +2684,7 @@ window.kcLang=window.kcLang||{};kcLang.sk={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Zoznam {1} vo formulári {2} zostáva prázdny, takže nie je možné nič vybrať a formulár sa nedá uložiť.",
 "Tapping {1} shows an empty page.":"Po kliknutí na {1} sa zobrazí prázdna stránka.",
 "The page says {1}, but old entries still stand next to it.":"Na tejto stránke je uvedené {1}, ale staršie záznamy sú stále zobrazené vedľa nej.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Táto stránka uvádza len to, čo ste mi povedali. Je niečo vyrobené doma, prevádzkované rodinou alebo má nejaký osobitý charakter? Povedzte mi to a ja to doplním."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Táto stránka uvádza len to, čo ste mi povedali. Je niečo vyrobené doma, prevádzkované rodinou alebo má nejaký osobitý charakter? Povedzte mi to a ja to doplním.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Zložte. Nič neinštalujte, neplaťte a neposkytujte žiadny kód. Zavolajte firme na číslo, ktoré už máte."
 };
 if(window.kcI18n)kcI18n.ready("sk");

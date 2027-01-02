@@ -2707,6 +2707,7 @@ window.kcLang=window.kcLang||{};kcLang.id={
 "The page says {1}, but old entries still stand next to it.":"Halaman menulis {1}, tetapi entri lama masih ada di sampingnya.",
 "The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Halaman ini hanya berisi apa yang Anda sampaikan. Apakah ada yang buatan rumah, usaha keluarga, atau istimewa? Beri tahu saya dan akan saya tambahkan.",
 "KC ran it, found a mistake and repaired it.":"KC menjalankannya, menemukan kesalahan, dan memperbaikinya.",
-"Trying the program out…":"Mencoba programnya…"
+"Trying the program out…":"Mencoba programnya…",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Tutup teleponnya. Jangan instal apa pun, jangan bayar, dan jangan berikan kode. Telepon perusahaannya di nomor yang sudah Anda punya."
 };
 if(window.kcI18n)kcI18n.ready("id");

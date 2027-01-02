@@ -2688,6 +2688,7 @@ window.kcLang=window.kcLang||{};kcLang.sw={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Orodha {1} katika fomu {2} inabaki tupu, kwa hivyo hakuna kitu ambacho kinaweza kuchaguliwa, na hivyo fomu haiwezi kuokolewa.",
 "Tapping {1} shows an empty page.":"Bonyeza {1} na utaona ukurasa ambao hauna chochote kilichoandikwa.",
 "The page says {1}, but old entries still stand next to it.":"Ukurasa unaonyesha {1}, lakini taarifa za zamani bado zinaonekana karibu na hiyo.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Ukurasa una maelezo ambayo tu umenipa. Je, kuna kitu ambacho kimefanywa nyumbani, kinasimamiwa na familia, au kina jambo maalum? Tafadhali niambie, nami nitaongeza maelezo hayo."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Ukurasa una maelezo ambayo tu umenipa. Je, kuna kitu ambacho kimefanywa nyumbani, kinasimamiwa na familia, au kina jambo maalum? Tafadhali niambie, nami nitaongeza maelezo hayo.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Kata simu. Usisakinishe chochote, usilipe na usitoe msimbo wowote. Piga simu kwa kampuni kwa nambari ambayo tayari unayo."
 };
 if(window.kcI18n)kcI18n.ready("sw");

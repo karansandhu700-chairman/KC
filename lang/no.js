@@ -2694,6 +2694,7 @@ window.kcLang=window.kcLang||{};kcLang.no={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Listen {1} i skjemaet {2} forblir tom, så ingenting kan velges, og skjemaet kan ikke lagres.",
 "Tapping {1} shows an empty page.":"Når man trykker på {1}, vises en tom side.",
 "The page says {1}, but old entries still stand next to it.":"Siden sier {1}, men gamle oppføringer står fortsatt ved siden av den.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Siden inneholder bare det du fortalte meg. Er det noe som er hjemmelaget, familieeid eller noe spesielt? Fortell meg det, så legger jeg det til."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Siden inneholder bare det du fortalte meg. Er det noe som er hjemmelaget, familieeid eller noe spesielt? Fortell meg det, så legger jeg det til.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Legg på. Ikke installer noe, ikke betal og ikke gi fra deg en kode. Ring selskapet på et nummer du allerede har."
 };
 if(window.kcI18n)kcI18n.ready("no");

@@ -2696,6 +2696,7 @@ window.kcLang=window.kcLang||{};kcLang.nl={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"De lijst {1} in het formulier {2} blijft leeg, waardoor er niets kan worden geselecteerd en het formulier niet kan worden opgeslagen.",
 "Tapping {1} shows an empty page.":"Het aanraken van {1} toont een lege pagina.",
 "The page says {1}, but old entries still stand next to it.":"De pagina geeft aan dat er {1} staat, maar er staan nog steeds oude gegevens ernaast.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"De pagina vermeldt alleen wat u me heeft verteld. Is er iets zelfgemaakt, gerund door een familie, of iets bijzonders? Laat het me weten en ik voeg het toe."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"De pagina vermeldt alleen wat u me heeft verteld. Is er iets zelfgemaakt, gerund door een familie, of iets bijzonders? Laat het me weten en ik voeg het toe.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Hang op. Installeer niets, betaal niet en geef geen code. Bel het bedrijf op een nummer dat je al hebt."
 };
 if(window.kcI18n)kcI18n.ready("nl");

@@ -2693,6 +2693,7 @@ window.kcLang=window.kcLang||{};kcLang.da={
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Jeg kunne ikke foretage denne ændring uden at forårsage problemer i din app, så din app er, som den var før. Bed om en del af det ad gangen, eller udtryk det på en anden måde.",
 "Tapping {1} shows an empty page.":"Ved at trykke på {1} vises en tom side.",
 "The page says {1}, but old entries still stand next to it.":"Siden angiver {1}, men gamle indlæg er stadig til stede ved siden af.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Siden indeholder kun det, som du fortalte mig. Er der noget, der er hjemmelavet, familieejet eller noget særligt? Fortæl mig det, så tilføjer jeg det."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Siden indeholder kun det, som du fortalte mig. Er der noget, der er hjemmelavet, familieejet eller noget særligt? Fortæl mig det, så tilføjer jeg det.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Læg på. Installer ikke noget, betal ikke, og giv ikke en kode. Ring til virksomheden på et nummer, du allerede har."
 };
 if(window.kcI18n)kcI18n.ready("da");

@@ -2707,6 +2707,7 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "The page says {1}, but old entries still stand next to it.":"صفحے پر {1} لکھا ہے، لیکن ساتھ پرانے اندراجات اب بھی موجود ہیں۔",
 "The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"صفحے پر صرف وہی لکھا ہے جو آپ نے مجھے بتایا۔ کیا کچھ گھر کا بنا ہوا، خاندانی یا خاص ہے؟ مجھے بتائیں، میں شامل کر دوں گا۔",
 "KC ran it, found a mistake and repaired it.":"KC نے اسے چلایا، ایک غلطی ملی اور اسے ٹھیک کر دیا۔",
-"Trying the program out…":"پروگرام چلا کر دیکھا جا رہا ہے…"
+"Trying the program out…":"پروگرام چلا کر دیکھا جا رہا ہے…",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"فون بند کر دیں۔ کچھ بھی انسٹال نہ کریں، پیسے نہ دیں اور کوئی کوڈ نہ بتائیں۔ کمپنی کو اس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔"
 };
 if(window.kcI18n)kcI18n.ready("ur");

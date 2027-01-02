@@ -2707,6 +2707,7 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "The page says {1}, but old entries still stand next to it.":"页面上写着{1}，但旁边还有旧的条目。",
 "The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"页面上只写了你告诉我的内容。有什么是自制的、家庭经营的或特别的吗？告诉我，我来加上。",
 "KC ran it, found a mistake and repaired it.":"KC 运行了它，发现一个错误并已修复。",
-"Trying the program out…":"正在试运行程序…"
+"Trying the program out…":"正在试运行程序…",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"挂断电话。不要安装任何东西，不要付款，也不要告诉对方验证码。用你已有的号码打给该公司。"
 };
 if(window.kcI18n)kcI18n.ready("zh");

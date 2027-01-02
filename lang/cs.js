@@ -2683,6 +2683,7 @@ window.kcLang=window.kcLang||{};kcLang.cs={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Seznam {1} ve formuláři {2} zůstává prázdný, takže nelze nic vybrat a formulář nelze uložit.",
 "Tapping {1} shows an empty page.":"Po kliknutí na {1} se zobrazí prázdná stránka.",
 "The page says {1}, but old entries still stand next to it.":"Stránka uvádí {1}, ale starší záznamy jsou stále k dispozici vedle ní.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Stránka obsahuje pouze informace, které jste mi sdělili. Je něco z domácí produkce, provozováno rodinou, nebo má nějaký speciální význam? Řekněte mi to a já to doplním."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Stránka obsahuje pouze informace, které jste mi sdělili. Je něco z domácí produkce, provozováno rodinou, nebo má nějaký speciální význam? Řekněte mi to a já to doplním.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Zavěste. Nic neinstalujte, neplaťte a nesdělujte žádný kód. Zavolejte firmě na číslo, které už máte."
 };
 if(window.kcI18n)kcI18n.ready("cs");

@@ -2687,6 +2687,7 @@ window.kcLang=window.kcLang||{};kcLang.ko={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"{2} 형식의 목록 {1}이 비어 있기 때문에, 항목을 선택할 수 없으며 양식을 저장할 수 없습니다.",
 "The page says {1}, but old entries still stand next to it.":"이 페이지에는 {1}이라고 표시되어 있지만, 이전의 내용들이 여전히 함께 남아 있습니다.",
 "KC ran it, found a mistake and repaired it.":"KC가 실행해 보고 오류를 찾아 고쳤습니다.",
-"Trying the program out…":"프로그램을 실행해 보는 중…"
+"Trying the program out…":"프로그램을 실행해 보는 중…",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"전화를 끊으세요. 아무것도 설치하지 말고, 돈을 보내지 말고, 코드를 알려 주지 마세요. 이미 알고 있는 번호로 회사에 전화하세요."
 };
 if(window.kcI18n)kcI18n.ready("ko");

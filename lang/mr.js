@@ -2690,6 +2690,7 @@ window.kcLang=window.kcLang||{};kcLang.mr={
 "It does not run without a mistake yet.":"हे अजूनही कोणत्याही त्रुटीशिवाय व्यवस्थित चालत नाही.",
 "Runs on this device.":"हे उपकरण यावर चालते.",
 "The page says {1}, but old entries still stand next to it.":"या पानावर {1} असे नमूद केले आहे, पण जुन्या नोंदी अजूनही तिथेच दिसत आहेत.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"या पानावर फक्त ती माहिती आहे जी तुम्ही मला सांगितली आहे. जर यात काही खास गोष्ट असेल, जसे की ते घरगुती उत्पादन आहे, किंवा ते कौटुंबिक व्यवसायाने चालवले जाते, किंवा त्यात काही विशेष बाब आहे, तर कृपया मला सांगा. मी ती माहिती समाविष्ट करेन."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"या पानावर फक्त ती माहिती आहे जी तुम्ही मला सांगितली आहे. जर यात काही खास गोष्ट असेल, जसे की ते घरगुती उत्पादन आहे, किंवा ते कौटुंबिक व्यवसायाने चालवले जाते, किंवा त्यात काही विशेष बाब आहे, तर कृपया मला सांगा. मी ती माहिती समाविष्ट करेन.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"फोन ठेवून द्या. काहीही इंस्टॉल करू नका, पैसे देऊ नका आणि कोणताही कोड सांगू नका. तुमच्याकडे आधीपासून असलेल्या नंबरवर कंपनीला फोन करा."
 };
 if(window.kcI18n)kcI18n.ready("mr");

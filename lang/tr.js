@@ -2707,6 +2707,7 @@ window.kcLang=window.kcLang||{};kcLang.tr={
 "The page says {1}, but old entries still stand next to it.":"Sayfada {1} yazıyor, ama yanında hâlâ eski kayıtlar duruyor.",
 "The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Sayfada yalnızca bana söyledikleriniz yazıyor. Ev yapımı, aile işletmesi ya da özel bir şey var mı? Söyleyin, ekleyeyim.",
 "KC ran it, found a mistake and repaired it.":"KC çalıştırdı, bir hata buldu ve düzeltti.",
-"Trying the program out…":"Program deneniyor…"
+"Trying the program out…":"Program deneniyor…",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Telefonu kapat. Hiçbir şey yükleme, para ödeme ve kod verme. Şirketi, sende zaten olan bir numaradan ara."
 };
 if(window.kcI18n)kcI18n.ready("tr");

@@ -2706,6 +2706,7 @@ window.kcLang=window.kcLang||{};kcLang.zht={
 "Tapping {1} shows an empty page.":"點按{1}後顯示空白頁面。",
 "The page says {1}, but old entries still stand next to it.":"頁面上寫著{1}，但旁邊還有舊的項目。",
 "KC ran it, found a mistake and repaired it.":"KC 執行過了，發現一個錯誤並已修復。",
-"Trying the program out…":"正在試執行程式…"
+"Trying the program out…":"正在試執行程式…",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"掛斷電話。不要安裝任何東西，不要付款，也不要告訴對方驗證碼。用你已有的號碼打給該公司。"
 };
 if(window.kcI18n)kcI18n.ready("zht");

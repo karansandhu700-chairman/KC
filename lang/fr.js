@@ -2707,6 +2707,7 @@ window.kcLang=window.kcLang||{};kcLang.fr={
 "The page says {1}, but old entries still stand next to it.":"La page dit {1}, mais d’anciennes entrées sont encore à côté.",
 "The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"La page ne dit que ce que vous m'avez indiqué. Y a-t-il quelque chose de fait maison, de familial ou de particulier ? Dites-le-moi et je l'ajoute.",
 "KC ran it, found a mistake and repaired it.":"KC l'a exécuté, a trouvé une erreur et l'a corrigée.",
-"Trying the program out…":"Essai du programme…"
+"Trying the program out…":"Essai du programme…",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Raccrochez. N'installez rien, ne payez pas et ne donnez aucun code. Appelez l'entreprise à un numéro que vous avez déjà."
 };
 if(window.kcI18n)kcI18n.ready("fr");

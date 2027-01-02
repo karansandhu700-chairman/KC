@@ -2678,6 +2678,7 @@ window.kcLang=window.kcLang||{};kcLang.he={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"הרשימה {1} בטופס {2} נשארת ריקה, ולכן לא ניתן לבחור שום דבר והטופס לא יכול להיות שמור.",
 "Tapping {1} shows an empty page.":"לחיצה על הכפתור {1} מציגה דף ריק.",
 "The page says {1}, but old entries still stand next to it.":"הדף מציין {1}, אך רשומות ישנות עדיין מופיעות לצדו.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"הדף מכיל רק את מה שסיפרתם לי. האם מדובר במוצר תוצרת בית, בעסק משפחתי או במשהו מיוחד? אנא ספרו לי ואוסיף את המידע."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"הדף מכיל רק את מה שסיפרתם לי. האם מדובר במוצר תוצרת בית, בעסק משפחתי או במשהו מיוחד? אנא ספרו לי ואוסיף את המידע.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"נתקו את השיחה. אל תתקינו שום דבר, אל תשלמו ואל תמסרו קוד. התקשרו לחברה למספר שכבר יש לכם."
 };
 if(window.kcI18n)kcI18n.ready("he");

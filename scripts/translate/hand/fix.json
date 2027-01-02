@@ -323,7 +323,8 @@
     "As many files and pictures as you need": "필요한 만큼의 파일과 그림",
     "KC keeps answering you when it is busy": "사용자가 몰려도 KC는 계속 답합니다",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "그날의 무료 AI가 거의 소진되면 무료 계정은 답변 수가 줄어듭니다. Pro는 그대로 유지됩니다.",
-    "Compare Free and Pro": "무료와 Pro 비교"
+    "Compare Free and Pro": "무료와 Pro 비교",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "전화를 끊으세요. 아무것도 설치하지 말고, 돈을 보내지 말고, 코드를 알려 주지 마세요. 이미 알고 있는 번호로 회사에 전화하세요."
   },
   "fa": {
     "{1}/day": "روزی {1}",
@@ -591,7 +592,8 @@
     "KC keeps answering you when it is busy": "KC در زمان شلوغی هم به شما پاسخ می‌دهد",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "وقتی بیشتر هوش مصنوعی رایگان روز مصرف شود، حساب‌های رایگان پاسخ کمتری می‌گیرند. Pro تعداد کامل خود را حفظ می‌کند.",
     "Compare Free and Pro": "مقایسه رایگان و Pro",
-    "KC ran it, found a mistake and repaired it.": "KC برنامه را اجرا کرد، یک خطا پیدا کرد و آن را برطرف کرد."
+    "KC ran it, found a mistake and repaired it.": "KC برنامه را اجرا کرد، یک خطا پیدا کرد و آن را برطرف کرد.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "تماس را قطع کنید. چیزی نصب نکنید، پول ندهید و هیچ کدی ندهید. با شرکت از طریق شماره‌ای که از قبل دارید تماس بگیرید."
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -850,7 +852,8 @@
     "KC keeps answering you when it is busy": "KC vẫn trả lời bạn khi đông người dùng",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Khi gần hết AI miễn phí trong ngày, tài khoản miễn phí nhận ít câu trả lời hơn. Pro vẫn giữ đủ số lượng.",
     "Compare Free and Pro": "So sánh Miễn phí và Pro",
-    "KC ran it, found a mistake and repaired it.": "KC đã chạy chương trình, tìm thấy một lỗi và đã sửa lỗi đó."
+    "KC ran it, found a mistake and repaired it.": "KC đã chạy chương trình, tìm thấy một lỗi và đã sửa lỗi đó.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Hãy cúp máy. Đừng cài đặt gì, đừng trả tiền và đừng đưa mã. Gọi cho công ty theo số bạn đã có sẵn."
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -1417,7 +1420,8 @@
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "AI ya bure ya siku inapokaribia kuisha, akaunti za bure hupata majibu machache. Pro hubaki na idadi yake kamili.",
     "Compare Free and Pro": "Linganisha Bure na Pro",
     "KC ran it, found a mistake and repaired it.": "KC iliiendesha programu, ikapata hitilafu na kuirekebisha.",
-    "Trying the program out…": "Programu inajaribiwa…"
+    "Trying the program out…": "Programu inajaribiwa…",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Kata simu. Usisakinishe chochote, usilipe na usitoe msimbo wowote. Piga simu kwa kampuni kwa nambari ambayo tayari unayo."
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -1661,7 +1665,8 @@
     "KC keeps answering you when it is busy": "Patuloy kang sinasagot ng KC kahit abala ito",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kapag halos ubos na ang libreng AI sa araw na iyon, mas kaunti ang sagot ng mga libreng account. Buo pa rin ang sa Pro.",
     "Compare Free and Pro": "Ikumpara ang Libre at Pro",
-    "KC ran it, found a mistake and repaired it.": "Pinatakbo ito ni KC, may nakitang mali, at inayos ito."
+    "KC ran it, found a mistake and repaired it.": "Pinatakbo ito ni KC, may nakitang mali, at inayos ito.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Ibaba ang tawag. Huwag mag-install ng kahit ano, huwag magbayad at huwag magbigay ng code. Tawagan ang kumpanya sa numerong hawak mo na."
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -2310,7 +2315,8 @@
     "KC keeps answering you when it is busy": "ભીડના સમયે પણ KC તમને જવાબ આપતું રહે છે",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "દિવસનું મોટાભાગનું મફત AI વપરાઈ જાય ત્યારે મફત ખાતાંને ઓછા જવાબ મળે છે. Pro ને પૂરા મળે છે.",
     "Compare Free and Pro": "મફત અને Pro ની સરખામણી",
-    "KC ran it, found a mistake and repaired it.": "KC એ તેને ચલાવ્યું, એક ભૂલ મળી અને તેને સુધારી."
+    "KC ran it, found a mistake and repaired it.": "KC એ તેને ચલાવ્યું, એક ભૂલ મળી અને તેને સુધારી.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "ફોન કાપી નાખો. કંઈ પણ ઇન્સ્ટૉલ ન કરો, પૈસા ન આપો અને કોઈ કોડ ન જણાવો. તમારી પાસે પહેલેથી હોય તે નંબર પર કંપનીને ફોન કરો."
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -2554,7 +2560,8 @@
     "KC keeps answering you when it is busy": "KC continua a risponderti anche quando c'è molta richiesta",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Quando quasi tutta l'IA gratuita del giorno è stata usata, gli account gratuiti ricevono meno risposte. Pro mantiene il numero pieno.",
     "Compare Free and Pro": "Confronta gratis e Pro",
-    "KC ran it, found a mistake and repaired it.": "KC l'ha eseguito, ha trovato un errore e lo ha corretto."
+    "KC ran it, found a mistake and repaired it.": "KC l'ha eseguito, ha trovato un errore e lo ha corretto.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Riattacca. Non installare nulla, non pagare e non dare nessun codice. Chiama l'azienda a un numero che hai già."
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -2833,7 +2840,8 @@
     "KC keeps answering you when it is busy": "KC odpowiada Ci także przy dużym ruchu",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Gdy większość darmowej AI na dany dzień jest zużyta, darmowe konta dostają mniej odpowiedzi. Pro zachowuje pełną liczbę.",
     "Compare Free and Pro": "Porównaj darmowy i Pro",
-    "KC ran it, found a mistake and repaired it.": "KC uruchomił program, znalazł błąd i go naprawił."
+    "KC ran it, found a mistake and repaired it.": "KC uruchomił program, znalazł błąd i go naprawił.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Rozłącz się. Niczego nie instaluj, nie płać i nie podawaj kodu. Zadzwoń do firmy na numer, który już masz."
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -3058,7 +3066,8 @@
     "KC keeps answering you when it is busy": "KC blijft je antwoorden als het druk is",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Als de meeste gratis AI van de dag op is, krijgen gratis accounts minder antwoorden. Pro houdt het volle aantal.",
     "Compare Free and Pro": "Gratis en Pro vergelijken",
-    "KC ran it, found a mistake and repaired it.": "KC heeft het uitgevoerd, een fout gevonden en hersteld."
+    "KC ran it, found a mistake and repaired it.": "KC heeft het uitgevoerd, een fout gevonden en hersteld.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Hang op. Installeer niets, betaal niet en geef geen code. Bel het bedrijf op een nummer dat je al hebt."
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -3319,7 +3328,8 @@
     "KC keeps answering you when it is busy": "రద్దీగా ఉన్నప్పుడూ KC మీకు సమాధానం ఇస్తూనే ఉంటుంది",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "ఆ రోజు ఉచిత AI చాలావరకు అయిపోయినప్పుడు ఉచిత ఖాతాలకు తక్కువ సమాధానాలు వస్తాయి. Pro కు పూర్తి సంఖ్య ఉంటుంది.",
     "Compare Free and Pro": "ఉచితం, Pro పోల్చండి",
-    "KC ran it, found a mistake and repaired it.": "KC దీనిని నడిపింది, ఒక లోపాన్ని కనుగొని సరిచేసింది."
+    "KC ran it, found a mistake and repaired it.": "KC దీనిని నడిపింది, ఒక లోపాన్ని కనుగొని సరిచేసింది.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "ఫోన్ కట్ చేయండి. ఏదీ ఇన్‌స్టాల్ చేయవద్దు, డబ్బు చెల్లించవద్దు, ఏ కోడ్ చెప్పవద్దు. మీ దగ్గర ఇప్పటికే ఉన్న నంబర్‌కు కంపెనీకి ఫోన్ చేయండి."
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -3764,7 +3774,8 @@
     "KC keeps answering you when it is busy": "A KC akkor is válaszol neked, amikor sokan használják",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Ha a napi ingyenes MI nagy része elfogyott, az ingyenes fiókok kevesebb választ kapnak. A Pro megtartja a teljes számot.",
     "Compare Free and Pro": "Ingyenes és Pro összehasonlítása",
-    "KC ran it, found a mistake and repaired it.": "A KC lefuttatta a programot, talált egy hibát, és kijavította."
+    "KC ran it, found a mistake and repaired it.": "A KC lefuttatta a programot, talált egy hibát, és kijavította.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Tegye le a telefont. Ne telepítsen semmit, ne fizessen, és ne adjon meg kódot. Hívja a céget egy olyan számon, amely már megvan Önnek."
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -4055,7 +4066,8 @@
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Όταν έχει ξοδευτεί το μεγαλύτερο μέρος της δωρεάν AI της ημέρας, οι δωρεάν λογαριασμοί παίρνουν λιγότερες απαντήσεις. Το Pro κρατά τον πλήρη αριθμό.",
     "Compare Free and Pro": "Σύγκριση δωρεάν και Pro",
     "KC ran it, found a mistake and repaired it.": "Το KC το εκτέλεσε, βρήκε ένα σφάλμα και το διόρθωσε.",
-    "Trying the program out…": "Το πρόγραμμα δοκιμάζεται…"
+    "Trying the program out…": "Το πρόγραμμα δοκιμάζεται…",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Κλείστε το τηλέφωνο. Μην εγκαταστήσετε τίποτα, μην πληρώσετε και μη δώσετε κωδικό. Καλέστε την εταιρεία σε αριθμό που έχετε ήδη."
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -4276,7 +4288,8 @@
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "När det mesta av dagens gratis-AI är slut får gratiskonton färre svar. Pro behåller hela sitt antal.",
     "Compare Free and Pro": "Jämför gratis och Pro",
     "KC ran it, found a mistake and repaired it.": "KC körde programmet, hittade ett fel och rättade det.",
-    "Trying the program out…": "Programmet provkörs…"
+    "Trying the program out…": "Programmet provkörs…",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Lägg på. Installera inget, betala inte och lämna inte ut någon kod. Ring företaget på ett nummer du redan har."
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -4491,7 +4504,8 @@
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Når det meste af dagens gratis AI er brugt, får gratis konti færre svar. Pro beholder sit fulde antal.",
     "Compare Free and Pro": "Sammenlign gratis og Pro",
     "KC ran it, found a mistake and repaired it.": "KC kørte programmet, fandt en fejl og rettede den.",
-    "Trying the program out…": "Programmet afprøves…"
+    "Trying the program out…": "Programmet afprøves…",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Læg på. Installer ikke noget, betal ikke, og giv ikke en kode. Ring til virksomheden på et nummer, du allerede har."
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -4730,7 +4744,8 @@
     "KC keeps answering you when it is busy": "KC ти отговаря и когато е натоварен",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Когато по-голямата част от безплатния AI за деня е изразходвана, безплатните профили получават по-малко отговори. Pro запазва пълния си брой.",
     "Compare Free and Pro": "Сравни безплатния и Pro",
-    "KC ran it, found a mistake and repaired it.": "KC го изпълни, откри грешка и я поправи."
+    "KC ran it, found a mistake and repaired it.": "KC го изпълни, откри грешка и я поправи.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Затворете. Не инсталирайте нищо, не плащайте и не давайте код. Обадете се на фирмата на номер, който вече имате."
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -5017,7 +5032,8 @@
     "KC keeps answering you when it is busy": "KC ti odgovara i kad je gužva",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kad se potroši veći deo besplatnog AI-ja za taj dan, besplatni nalozi dobijaju manje odgovora. Pro zadržava pun broj.",
     "Compare Free and Pro": "Uporedi besplatno i Pro",
-    "KC ran it, found a mistake and repaired it.": "KC je pokrenuo program, našao grešku i ispravio je."
+    "KC ran it, found a mistake and repaired it.": "KC je pokrenuo program, našao grešku i ispravio je.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Прекините позив. Ништа не инсталирајте, не плаћајте и не дајте код. Позовите фирму на број који већ имате."
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -5286,7 +5302,8 @@
     "KC keeps answering you when it is busy": "KC ti odgovara i kad je gužva",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kad se potroši većina besplatnog AI-ja za taj dan, besplatni računi dobivaju manje odgovora. Pro zadržava puni broj.",
     "Compare Free and Pro": "Usporedi besplatno i Pro",
-    "KC ran it, found a mistake and repaired it.": "KC je pokrenuo program, pronašao pogrešku i ispravio je."
+    "KC ran it, found a mistake and repaired it.": "KC je pokrenuo program, pronašao pogrešku i ispravio je.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Prekinite poziv. Ništa ne instalirajte, ne plaćajte i ne dajte kod. Nazovite tvrtku na broj koji već imate."
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -5881,7 +5898,8 @@
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Quan s'ha gastat gairebé tota la IA gratuïta del dia, els comptes gratuïts reben menys respostes. Pro manté el nombre complet.",
     "Compare Free and Pro": "Compara gratuït i Pro",
     "KC ran it, found a mistake and repaired it.": "KC l'ha executat, hi ha trobat un error i l'ha corregit.",
-    "Trying the program out…": "S'està provant el programa…"
+    "Trying the program out…": "S'està provant el programa…",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Penja. No instal·lis res, no paguis i no donis cap codi. Truca a l'empresa a un número que ja tinguis."
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -6306,7 +6324,8 @@
     "KC keeps answering you when it is busy": "KC hou aan om jou te antwoord wanneer dit besig is",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Wanneer die meeste gratis KI van die dag op is, kry gratis rekeninge minder antwoorde. Pro behou sy volle getal.",
     "Compare Free and Pro": "Vergelyk Gratis en Pro",
-    "KC ran it, found a mistake and repaired it.": "KC het dit laat loop, 'n fout gevind en dit reggemaak."
+    "KC ran it, found a mistake and repaired it.": "KC het dit laat loop, 'n fout gevind en dit reggemaak.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Sit die foon neer. Moenie iets installeer, betaal of 'n kode gee nie. Bel die maatskappy by 'n nommer wat jy reeds het."
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -6734,7 +6753,8 @@
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "दिवसाचे बहुतेक मोफत AI संपले की मोफत खात्यांना कमी उत्तरे मिळतात. Pro ला पूर्ण मिळतात.",
     "Compare Free and Pro": "मोफत आणि Pro ची तुलना",
     "KC ran it, found a mistake and repaired it.": "KC ने हे चालवले, एक त्रुटी आढळली आणि ती दुरुस्त केली.",
-    "Trying the program out…": "प्रोग्राम चालवून पाहत आहे…"
+    "Trying the program out…": "प्रोग्राम चालवून पाहत आहे…",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "फोन ठेवून द्या. काहीही इंस्टॉल करू नका, पैसे देऊ नका आणि कोणताही कोड सांगू नका. तुमच्याकडे आधीपासून असलेल्या नंबरवर कंपनीला फोन करा."
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -7026,7 +7046,8 @@
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "כשרוב ה-AI החינמי של היום נוצל, חשבונות חינמיים מקבלים פחות תשובות. Pro שומר על המספר המלא.",
     "Compare Free and Pro": "השוואה בין חינם ל-Pro",
     "KC ran it, found a mistake and repaired it.": "KC הריץ את התוכנית, מצא שגיאה ותיקן אותה.",
-    "Trying the program out…": "מנסים את התוכנית…"
+    "Trying the program out…": "מנסים את התוכנית…",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "נתקו את השיחה. אל תתקינו שום דבר, אל תשלמו ואל תמסרו קוד. התקשרו לחברה למספר שכבר יש לכם."
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -7949,7 +7970,8 @@
     "KC keeps answering you when it is busy": "KC ยังตอบคุณต่อแม้มีคนใช้มาก",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "เมื่อ AI ฟรีของวันนั้นถูกใช้ไปเกือบหมด บัญชีฟรีจะได้คำตอบน้อยลง ส่วน Pro ยังได้ครบ",
     "Compare Free and Pro": "เทียบแบบฟรีกับ Pro",
-    "KC ran it, found a mistake and repaired it.": "KC รันโปรแกรมแล้ว พบข้อผิดพลาดและแก้ไขแล้ว"
+    "KC ran it, found a mistake and repaired it.": "KC รันโปรแกรมแล้ว พบข้อผิดพลาดและแก้ไขแล้ว",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "วางสาย อย่าติดตั้งอะไร อย่าจ่ายเงิน และอย่าบอกรหัส โทรหาบริษัทด้วยหมายเลขที่คุณมีอยู่แล้ว"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -8216,7 +8238,8 @@
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Apabila kebanyakan AI percuma hari itu telah digunakan, akaun percuma mendapat kurang jawapan. Pro kekal dengan jumlah penuh.",
     "Compare Free and Pro": "Bandingkan Percuma dan Pro",
     "KC ran it, found a mistake and repaired it.": "KC menjalankan program itu, menemui satu ralat dan membaikinya.",
-    "Trying the program out…": "Program sedang dicuba…"
+    "Trying the program out…": "Program sedang dicuba…",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Letak telefon. Jangan pasang apa-apa, jangan bayar dan jangan beri kod. Hubungi syarikat itu di nombor yang anda sudah ada."
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -8451,7 +8474,8 @@
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Când cea mai mare parte din AI-ul gratuit al zilei e consumat, conturile gratuite primesc mai puține răspunsuri. Pro își păstrează numărul întreg.",
     "Compare Free and Pro": "Compară gratuit și Pro",
     "KC ran it, found a mistake and repaired it.": "KC a rulat programul, a găsit o eroare și a corectat-o.",
-    "Trying the program out…": "Programul este testat…"
+    "Trying the program out…": "Programul este testat…",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Închide. Nu instala nimic, nu plăti și nu da niciun cod. Sună compania la un număr pe care îl ai deja."
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -8704,7 +8728,8 @@
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Коли майже весь безкоштовний ШІ за день витрачено, безкоштовні акаунти отримують менше відповідей. Pro зберігає повну кількість.",
     "Compare Free and Pro": "Порівняти безкоштовний і Pro",
     "KC ran it, found a mistake and repaired it.": "KC запустив програму, знайшов помилку й виправив її.",
-    "KC ran it, no mistakes found.": "KC запустив програму, помилок не знайдено."
+    "KC ran it, no mistakes found.": "KC запустив програму, помилок не знайдено.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Покладіть слухавку. Нічого не встановлюйте, не платіть і не повідомляйте код. Зателефонуйте в компанію за номером, який у вас уже є."
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -8990,7 +9015,8 @@
     "KC keeps answering you when it is busy": "KC ti odpovídá i ve špičce",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Když je většina denní bezplatné AI spotřebovaná, bezplatné účty dostávají méně odpovědí. Pro má dál plný počet.",
     "Compare Free and Pro": "Porovnat zdarma a Pro",
-    "KC ran it, found a mistake and repaired it.": "KC program spustil, našel chybu a opravil ji."
+    "KC ran it, found a mistake and repaired it.": "KC program spustil, našel chybu a opravil ji.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Zavěste. Nic neinstalujte, neplaťte a nesdělujte žádný kód. Zavolejte firmě na číslo, které už máte."
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -9276,7 +9302,8 @@
     "KC keeps answering you when it is busy": "KC ti odpovedá aj v špičke",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Keď sa minie väčšina bezplatnej AI na daný deň, bezplatné účty dostávajú menej odpovedí. Pro má stále plný počet.",
     "Compare Free and Pro": "Porovnať zadarmo a Pro",
-    "KC ran it, found a mistake and repaired it.": "KC program spustil, našiel chybu a opravil ju."
+    "KC ran it, found a mistake and repaired it.": "KC program spustil, našiel chybu a opravil ju.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Zložte. Nič neinštalujte, neplaťte a neposkytujte žiadny kód. Zavolajte firme na číslo, ktoré už máte."
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -9564,7 +9591,8 @@
     "KC keeps answering you when it is busy": "KC vastaa sinulle myös ruuhka-aikaan",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kun suurin osa päivän ilmaisesta tekoälystä on käytetty, ilmaiset tilit saavat vähemmän vastauksia. Pro säilyttää täyden määränsä.",
     "Compare Free and Pro": "Vertaa ilmaista ja Prota",
-    "KC ran it, found a mistake and repaired it.": "KC ajoi ohjelman, löysi virheen ja korjasi sen."
+    "KC ran it, found a mistake and repaired it.": "KC ajoi ohjelman, löysi virheen ja korjasi sen.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Lopeta puhelu. Älä asenna mitään, älä maksa äläkä anna koodia. Soita yritykseen numeroon, joka sinulla jo on."
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -9785,7 +9813,8 @@
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Når det meste av dagens gratis KI er brukt, får gratiskontoer færre svar. Pro beholder hele antallet.",
     "Compare Free and Pro": "Sammenlign gratis og Pro",
     "KC ran it, found a mistake and repaired it.": "KC kjørte programmet, fant en feil og rettet den.",
-    "Trying the program out…": "Programmet prøves…"
+    "Trying the program out…": "Programmet prøves…",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Legg på. Ikke installer noe, ikke betal og ikke gi fra deg en kode. Ring selskapet på et nummer du allerede har."
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -10376,7 +10405,8 @@
     "KC keeps answering you when it is busy": "நெரிசலான நேரத்திலும் KC உங்களுக்குப் பதிலளிக்கும்",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "அன்றைய இலவச AI பெரும்பாலும் தீர்ந்ததும், இலவசக் கணக்குகளுக்குக் குறைவான பதில்களே கிடைக்கும். Pro-வுக்கு முழு எண்ணிக்கையும் கிடைக்கும்.",
     "Compare Free and Pro": "இலவசத்தையும் Pro-வையும் ஒப்பிடுக",
-    "KC ran it, found a mistake and repaired it.": "KC இதை இயக்கியது, ஒரு பிழையைக் கண்டறிந்து சரிசெய்தது."
+    "KC ran it, found a mistake and repaired it.": "KC இதை இயக்கியது, ஒரு பிழையைக் கண்டறிந்து சரிசெய்தது.",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "அழைப்பைத் துண்டிக்கவும். எதையும் நிறுவ வேண்டாம், பணம் செலுத்த வேண்டாம், எந்தக் குறியீட்டையும் சொல்ல வேண்டாம். உங்களிடம் ஏற்கனவே உள்ள எண்ணில் நிறுவனத்தை அழைக்கவும்."
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -11184,7 +11214,8 @@
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "दिनको धेरैजसो निःशुल्क AI सकिएपछि निःशुल्क खाताले कम जवाफ पाउँछन्। Pro ले पूरै पाउँछ।",
     "Compare Free and Pro": "निःशुल्क र Pro तुलना",
     "KC ran it, found a mistake and repaired it.": "KC ले यसलाई चलायो, एउटा त्रुटि भेट्टायो र सच्यायो।",
-    "Trying the program out…": "प्रोग्राम चलाएर हेरिँदैछ…"
+    "Trying the program out…": "प्रोग्राम चलाएर हेरिँदैछ…",
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "फोन काट्नुहोस्। केही पनि इन्स्टल नगर्नुहोस्, पैसा नतिर्नुहोस् र कुनै कोड नदिनुहोस्। तपाईंसँग पहिल्यै भएको नम्बरमा कम्पनीलाई फोन गर्नुहोस्।"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -14677,5 +14708,50 @@
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Cando se gastou case toda a IA gratuíta do día, as contas gratuítas reciben menos respostas. Pro mantén o número completo.",
     "Compare Free and Pro": "Comparar gratis e Pro",
     "KC ran it, found a mistake and repaired it.": "KC executou o programa, atopou un erro e corrixiuno."
+  },
+  "es": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Cuelga. No instales nada, no pagues y no des ningún código. Llama a la empresa a un número que ya tengas."
+  },
+  "de": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Leg auf. Installiere nichts, zahle nicht und gib keinen Code weiter. Ruf die Firma unter einer Nummer an, die du schon hast."
+  },
+  "fr": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Raccrochez. N'installez rien, ne payez pas et ne donnez aucun code. Appelez l'entreprise à un numéro que vous avez déjà."
+  },
+  "pt": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Desligue. Não instale nada, não pague e não passe nenhum código. Ligue para a empresa em um número que você já tem."
+  },
+  "ru": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Положите трубку. Ничего не устанавливайте, не платите и не сообщайте код. Позвоните в компанию по номеру, который у вас уже есть."
+  },
+  "tr": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Telefonu kapat. Hiçbir şey yükleme, para ödeme ve kod verme. Şirketi, sende zaten olan bir numaradan ara."
+  },
+  "id": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "Tutup teleponnya. Jangan instal apa pun, jangan bayar, dan jangan berikan kode. Telepon perusahaannya di nomor yang sudah Anda punya."
+  },
+  "hi": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "फ़ोन काट दें। कुछ भी इंस्टॉल न करें, पैसे न दें और कोई कोड न बताएँ। कंपनी को उस नंबर पर फ़ोन करें जो आपके पास पहले से है।"
+  },
+  "pa": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "ਫ਼ੋਨ ਕੱਟ ਦਿਓ। ਕੁਝ ਵੀ ਇੰਸਟਾਲ ਨਾ ਕਰੋ, ਪੈਸੇ ਨਾ ਦਿਓ ਅਤੇ ਕੋਈ ਕੋਡ ਨਾ ਦੱਸੋ। ਕੰਪਨੀ ਨੂੰ ਉਸ ਨੰਬਰ ਉੱਤੇ ਫ਼ੋਨ ਕਰੋ ਜੋ ਤੁਹਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਹੈ।"
+  },
+  "ur": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "فون بند کر دیں۔ کچھ بھی انسٹال نہ کریں، پیسے نہ دیں اور کوئی کوڈ نہ بتائیں۔ کمپنی کو اس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔"
+  },
+  "bn": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "ফোন কেটে দিন। কিছু ইনস্টল করবেন না, টাকা দেবেন না এবং কোনো কোড বলবেন না। কোম্পানিকে এমন নম্বরে ফোন করুন যা আপনার কাছে আগে থেকেই আছে।"
+  },
+  "ar": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "أغلق المكالمة. لا تثبّت أي شيء ولا تدفع ولا تعطِ أي رمز. اتصل بالشركة على رقم موجود لديك من قبل."
+  },
+  "zh": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "挂断电话。不要安装任何东西，不要付款，也不要告诉对方验证码。用你已有的号码打给该公司。"
+  },
+  "zht": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "掛斷電話。不要安裝任何東西，不要付款，也不要告訴對方驗證碼。用你已有的號碼打給該公司。"
+  },
+  "ja": {
+    "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.": "電話を切ってください。何もインストールせず、お金を払わず、コードも教えないでください。すでに知っている番号で会社に電話してください。"
   }
 }

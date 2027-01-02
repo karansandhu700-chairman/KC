@@ -2674,6 +2674,7 @@ window.kcLang=window.kcLang||{};kcLang.fa={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"لیست {1} در فرم {2} خالی است، بنابراین هیچ موردی قابل انتخاب نیست و فرم نمی‌تواند ذخیره شود.",
 "Tapping {1} shows an empty page.":"با لمس کردن {1}، یک صفحه خالی نمایش داده می‌شود.",
 "The page says {1}, but old entries still stand next to it.":"این صفحه نشان می‌دهد که {1}، اما هنوز هم اطلاعات قدیمی در کنار آن قابل مشاهده است.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"این صفحه فقط همان اطلاعاتی را نشان می‌دهد که شما به من گفتید. آیا این محصول خانگی است، توسط یک خانواده اداره می‌شود یا ویژگی خاصی دارد؟ لطفاً به من بگویید تا من آن را اضافه کنم."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"این صفحه فقط همان اطلاعاتی را نشان می‌دهد که شما به من گفتید. آیا این محصول خانگی است، توسط یک خانواده اداره می‌شود یا ویژگی خاصی دارد؟ لطفاً به من بگویید تا من آن را اضافه کنم.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"تماس را قطع کنید. چیزی نصب نکنید، پول ندهید و هیچ کدی ندهید. با شرکت از طریق شماره‌ای که از قبل دارید تماس بگیرید."
 };
 if(window.kcI18n)kcI18n.ready("fa");

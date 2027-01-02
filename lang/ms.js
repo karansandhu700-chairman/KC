@@ -2686,6 +2686,7 @@ window.kcLang=window.kcLang||{};kcLang.ms={
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Saya tidak dapat membuat perubahan ini tanpa menyebabkan aplikasi anda tidak berfungsi, jadi aplikasi anda akan tetap seperti sebelumnya. Sila ajukan pertanyaan anda satu per satu, atau nyatakan perkara yang anda ingin tahu dengan cara yang lain.",
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Senarai {1} dalam borang {2} kekal kosong, jadi tiada pilihan yang boleh dibuat dan borang tersebut tidak dapat disimpan.",
 "The page says {1}, but old entries still stand next to it.":"Halaman tersebut menyatakan {1}, tetapi entri-entri lama masih dipaparkan di sebelahnya.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Halaman tersebut hanya menyatakan apa yang anda beritahu saya. Adakah ia produk buatan sendiri, dikendalikan oleh keluarga, atau ada ciri-ciri istimewa? Beritahu saya, dan saya akan menambah maklumat tersebut."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Halaman tersebut hanya menyatakan apa yang anda beritahu saya. Adakah ia produk buatan sendiri, dikendalikan oleh keluarga, atau ada ciri-ciri istimewa? Beritahu saya, dan saya akan menambah maklumat tersebut.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Letak telefon. Jangan pasang apa-apa, jangan bayar dan jangan beri kod. Hubungi syarikat itu di nombor yang anda sudah ada."
 };
 if(window.kcI18n)kcI18n.ready("ms");

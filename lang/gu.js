@@ -2686,6 +2686,7 @@ window.kcLang=window.kcLang||{};kcLang.gu={
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"હું આ ફેરફાર તમારા એપ્લિકેશનને નુકસાન પહોંચાડ્યા વિના કરી શકતો નથી, તેથી તમારું એપ્લિકેશન પહેલાં જે હતું તે જ રહેશે. તમે એક સમયે એક ભાગ વિશે પૂછો, અથવા તેને અન્ય શબ્દોમાં કહો.",
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"ફોર્મ {2} માં આવેલી યાદી {1} ખાલી રહે છે, તેથી કંઈપણ પસંદ કરી શકાતું નથી અને ફોર્મને સેવ કરી શકાતું નથી.",
 "The page says {1}, but old entries still stand next to it.":"આ પેજ પર {1} લખેલું છે, પરંતુ જૂની એન્ટ્રીઓ હજુ પણ તેની બાજુમાં દેખાય છે.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"આ પેજ પર ફક્ત તે જ માહિતી છે જે તમે મને આપી છે. શું આ કોઈ સ્થાનિક ઉત્પાદન છે, કૌટુંબિક વ્યવસાય છે, કે પછી તેમાં કોઈ ખાસ વિશેષતા છે? મને જણાવો, અને હું તે માહિતી ઉમેરીશ."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"આ પેજ પર ફક્ત તે જ માહિતી છે જે તમે મને આપી છે. શું આ કોઈ સ્થાનિક ઉત્પાદન છે, કૌટુંબિક વ્યવસાય છે, કે પછી તેમાં કોઈ ખાસ વિશેષતા છે? મને જણાવો, અને હું તે માહિતી ઉમેરીશ.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"ફોન કાપી નાખો. કંઈ પણ ઇન્સ્ટૉલ ન કરો, પૈસા ન આપો અને કોઈ કોડ ન જણાવો. તમારી પાસે પહેલેથી હોય તે નંબર પર કંપનીને ફોન કરો."
 };
 if(window.kcI18n)kcI18n.ready("gu");

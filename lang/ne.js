@@ -2687,6 +2687,7 @@ window.kcLang=window.kcLang||{};kcLang.ne={
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"म यो परिवर्तन गर्न सक्दिन, किनभने यसले तपाईंको एपलाई बिग्रन सक्छ। त्यसैले, तपाईंको एप पहिले जस्तै नै छ। यदि तपाईंलाई यसको कुनै भाग आवश्यक छ भने, एउटा-एउटा भागको लागि मात्र माग्नुहोस्, अथवा यसलाई फरक तरिकाले बुझाउनुहोस्।",
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"सूची {1} जुन फारम {2} मा राखिएको छ, त्यो खाली रहन्छ, त्यसैले कुनै पनि विकल्प चयन गर्न सकिँदैन र फारमलाई सुरक्षित गर्न सकिँदैन।",
 "The page says {1}, but old entries still stand next to it.":"यो पृष्ठमा {1} भन्ने लेखिएको छ, तर पुरानो जानकारीहरू अझै पनि यसको छेउमा राखिएका छन्।",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"यो पृष्ठमा जहिले तपाईंले मलाई भनेका कुराहरू मात्र उल्लेख गरिएका छन्। के यसमा कुनै घरेलु उत्पादन, पारिवारिक स्वामित्वको व्यवसाय, वा विशेष कुरा समावेश छ? कृपया मलाई बताउनुहोस्, म त्यसलाई थप्छु।"
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"यो पृष्ठमा जहिले तपाईंले मलाई भनेका कुराहरू मात्र उल्लेख गरिएका छन्। के यसमा कुनै घरेलु उत्पादन, पारिवारिक स्वामित्वको व्यवसाय, वा विशेष कुरा समावेश छ? कृपया मलाई बताउनुहोस्, म त्यसलाई थप्छु।",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"फोन काट्नुहोस्। केही पनि इन्स्टल नगर्नुहोस्, पैसा नतिर्नुहोस् र कुनै कोड नदिनुहोस्। तपाईंसँग पहिल्यै भएको नम्बरमा कम्पनीलाई फोन गर्नुहोस्।"
 };
 if(window.kcI18n)kcI18n.ready("ne");

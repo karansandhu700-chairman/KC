@@ -2676,6 +2676,7 @@ window.kcLang=window.kcLang||{};kcLang.pl={
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Nie mogłem wprowadzić tej zmiany bez uszkodzenia Państwa aplikacji, dlatego aplikacja działa tak, jak wcześniej. Proszę, zadawajcie pytania po kolei, lub wyrażajcie swoje wątpliwości w inny sposób.",
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Lista {1} w formularzu {2} pozostaje pusta, co uniemożliwia dokonanie wyboru i zapisanie formularza.",
 "Tapping {1} shows an empty page.":"Po kliknięciu w {1} wyświetlana jest pusta strona.",
-"The page says {1}, but old entries still stand next to it.":"Na stronie wyświetla się informacja {1}, ale obok niej wciąż znajdują się starsze wpisy."
+"The page says {1}, but old entries still stand next to it.":"Na stronie wyświetla się informacja {1}, ale obok niej wciąż znajdują się starsze wpisy.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Rozłącz się. Niczego nie instaluj, nie płać i nie podawaj kodu. Zadzwoń do firmy na numer, który już masz."
 };
 if(window.kcI18n)kcI18n.ready("pl");

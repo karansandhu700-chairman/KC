@@ -2688,6 +2688,7 @@ window.kcLang=window.kcLang||{};kcLang.hr={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Popis {1} u obrascu {2} ostaje prazan, što znači da se ne može ništa odabrati i obrazac se ne može spremiti.",
 "Tapping {1} shows an empty page.":"Dodirivanje {1} prikazuje praznu stranicu.",
 "The page says {1}, but old entries still stand next to it.":"Stranica prikazuje {1}, ali stariji zapisi još uvijek ostaju pored nje.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Stranica sadrži samo ono što ste mi rekli. Je li nešto ručno rađeno, obiteljski vođeno ili ima neku posebnost? Recite mi, a ja ću to dodati."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Stranica sadrži samo ono što ste mi rekli. Je li nešto ručno rađeno, obiteljski vođeno ili ima neku posebnost? Recite mi, a ja ću to dodati.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Prekinite poziv. Ništa ne instalirajte, ne plaćajte i ne dajte kod. Nazovite tvrtku na broj koji već imate."
 };
 if(window.kcI18n)kcI18n.ready("hr");

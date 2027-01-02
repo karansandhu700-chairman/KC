@@ -2685,6 +2685,7 @@ window.kcLang=window.kcLang||{};kcLang.ro={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Lista {1} din formularul {2} rămâne goală, astfel încât nimic nu poate fi selectat și formularul nu poate fi salvat.",
 "Tapping {1} shows an empty page.":"Atingerea {1} afișează o pagină goală.",
 "The page says {1}, but old entries still stand next to it.":"Pagina indică {1}, dar înregistrările vechi încă sunt afișate alături de aceasta.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Pagina conține doar informațiile pe care mi le-ați furnizat. Este ceva produs manual, administrat de o familie sau are vreo particularitate specială? Spuneți-mi și voi adăuga aceste detalii."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Pagina conține doar informațiile pe care mi le-ați furnizat. Este ceva produs manual, administrat de o familie sau are vreo particularitate specială? Spuneți-mi și voi adăuga aceste detalii.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Închide. Nu instala nimic, nu plăti și nu da niciun cod. Sună compania la un număr pe care îl ai deja."
 };
 if(window.kcI18n)kcI18n.ready("ro");

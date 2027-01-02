@@ -2756,6 +2756,7 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "The page says {1}, but old entries still stand next to it.":"تقول الصفحة {1}، لكن الإدخالات القديمة ما زالت بجانبها.",
 "The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"لا تذكر الصفحة إلا ما أخبرتني به. هل هناك شيء مصنوع في المنزل أو تديره عائلة أو مميز؟ أخبرني وسأضيفه.",
 "KC ran it, found a mistake and repaired it.":"شغّله KC ووجد خطأً وأصلحه.",
-"Trying the program out…":"تجري تجربة البرنامج…"
+"Trying the program out…":"تجري تجربة البرنامج…",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"أغلق المكالمة. لا تثبّت أي شيء ولا تدفع ولا تعطِ أي رمز. اتصل بالشركة على رقم موجود لديك من قبل."
 };
 if(window.kcI18n)kcI18n.ready("ar");

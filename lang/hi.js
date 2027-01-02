@@ -2737,6 +2737,7 @@ window.kcLang=window.kcLang||{};kcLang.hi={
 "The page says {1}, but old entries still stand next to it.":"पेज पर {1} लिखा है, लेकिन पास में पुरानी एंट्रियाँ अब भी हैं।",
 "The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"पेज पर सिर्फ़ वही लिखा है जो आपने मुझे बताया। क्या कुछ घर का बना, परिवार का चलाया हुआ या ख़ास है? मुझे बताइए, मैं जोड़ दूँगा।",
 "KC ran it, found a mistake and repaired it.":"KC ने इसे चलाया, एक गलती मिली और उसे ठीक कर दिया।",
-"Trying the program out…":"प्रोग्राम को चलाकर देखा जा रहा है…"
+"Trying the program out…":"प्रोग्राम को चलाकर देखा जा रहा है…",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"फ़ोन काट दें। कुछ भी इंस्टॉल न करें, पैसे न दें और कोई कोड न बताएँ। कंपनी को उस नंबर पर फ़ोन करें जो आपके पास पहले से है।"
 };
 if(window.kcI18n)kcI18n.ready("hi");

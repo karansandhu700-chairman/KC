@@ -2690,6 +2690,7 @@ window.kcLang=window.kcLang||{};kcLang.ca={
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"No he pogut fer aquest canvi sense que això afecti la vostra aplicació, per tant, la vostra aplicació és tal com era abans. Demaneu-me una part de la informació de cop, o expliqueu-me-la d'una altra manera.",
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"La llista {1} dins del formulari {2} es manté buida, per tant, no es pot seleccionar res i el formulari no es pot guardar.",
 "The page says {1}, but old entries still stand next to it.":"La pàgina indica {1}, però les entrades antigues encara hi apareixen.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"La pàgina només diu el que em vau dir. És alguna cosa de producció artesanal, gestionada per una família o que té alguna particularitat? Digueu-me-ho i ho afegiré."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"La pàgina només diu el que em vau dir. És alguna cosa de producció artesanal, gestionada per una família o que té alguna particularitat? Digueu-me-ho i ho afegiré.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Penja. No instal·lis res, no paguis i no donis cap codi. Truca a l'empresa a un número que ja tinguis."
 };
 if(window.kcI18n)kcI18n.ready("ca");

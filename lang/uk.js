@@ -2685,6 +2685,7 @@ window.kcLang=window.kcLang||{};kcLang.uk={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Список {1} у формі {2} залишається порожнім, тому нічого не можна вибрати, і форма не може бути збережена.",
 "Tapping {1} shows an empty page.":"Натискання {1} відображає порожню сторінку.",
 "The page says {1}, but old entries still stand next to it.":"На сторінці зазначено {1}, але старі записи все ще відображаються поруч з нею.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"На цій сторінці розміщена лише інформація, яку ви мені надали. Чи є щось унікальне, виготовлене власноруч, сімейне підприємство або щось особливе? Розкажіть мені, і я додам цю інформацію."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"На цій сторінці розміщена лише інформація, яку ви мені надали. Чи є щось унікальне, виготовлене власноруч, сімейне підприємство або щось особливе? Розкажіть мені, і я додам цю інформацію.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Покладіть слухавку. Нічого не встановлюйте, не платіть і не повідомляйте код. Зателефонуйте в компанію за номером, який у вас уже є."
 };
 if(window.kcI18n)kcI18n.ready("uk");

@@ -231,18 +231,22 @@
       if (signs.some((s) => /^(?:remote|code|pay)$/.test(s[0]))) n = Math.max(n, 3);
     }
     if (signs.length === 1 && signs[0][0] === "hurry") n = 0;
-    return { level: n >= 3 ? "scam" : n ? "careful" : "none", signs: n ? signs.slice(0, 4) : [] };
+    return { level: n >= 3 ? "scam" : n ? "careful" : "none", signs: n ? signs.slice(0, 4) : [], call: n >= 3 && !links.length && fakeCall(t) };
   }
   const ICON = { scam: '<path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01"/>', careful: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>', none: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>' };
   const TITLE = { scam: "This looks like a scam", careful: "Be careful with this", none: "KC's quick look found no warning signs" };
   const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const CALL_SAYS = () => {
+    const k = "Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.", t = T(k), L = window.kcI18n && kcI18n.lang || "en";
+    return t !== k || L === "en" ? t : "";
+  };
   function checkHtml(c) {
     if (!c) return "";
     const li = c.signs.map(([id, x]) => {
       const [a, b] = T(SAYS[id] || "", "").split("");
       return `<li>${E(a)}${x ? `<b data-noi18n dir="ltr">${E(x)}</b>${E(b || "")}` : ""}</li>`;
     }).join("");
-    return `<section class="kcc kcc-check ${c.level}" role="status"><h4>${svg(ICON[c.level])}<span>${E(T(TITLE[c.level]))}</span></h4>${li ? `<ul>${li}</ul>` : ""}<p>${E(T(c.level === "none" ? "That is not proof it is safe. If it asks for money or a code, call the company on the number on its own website." : "Don't tap the link, pay or reply. Call the company or the person on a number you already have."))}</p>${c.level === "scam" ? `<button type="button" class="btn ghost" data-kcc="warn">${E(T("Warn my family"))}</button>` : ""}</section>`;
+    return `<section class="kcc kcc-check ${c.level}" role="status"><h4>${svg(ICON[c.level])}<span>${E(T(TITLE[c.level]))}</span></h4>${li ? `<ul>${li}</ul>` : ""}<p>${E(c.call && CALL_SAYS() || T(c.level === "none" ? "That is not proof it is safe. If it asks for money or a code, call the company on the number on its own website." : "Don't tap the link, pay or reply. Call the company or the person on a number you already have."))}</p>${c.level === "scam" ? `<button type="button" class="btn ghost" data-kcc="warn">${E(T("Warn my family"))}</button>` : ""}</section>`;
   }
   const only = "Then exactly one fenced code block. Its first line is three backticks and the word on it here, never json: ", shape = {
     quiz: "(KC: write one short sentence about the topic, never about JSON, code or blocks. " + only + '```quiz. The block holds only JSON: {"title":"\u2026","questions":[{"q":"\u2026","right":"the correct answer","wrong":["\u2026","\u2026","\u2026"],"why":"one sentence"}]}. Eight questions unless the user asks for another number. Every fact must be true and each question must have only one correct answer. All text in the user\'s language. KC turns the block into a quiz with buttons, so do not list the questions or answers outside it.)',

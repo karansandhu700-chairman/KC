@@ -2691,6 +2691,7 @@ window.kcLang=window.kcLang||{};kcLang.el={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Η λίστα {1} στο πεδίο {2} παραμένει άδεια, επομένως δεν μπορεί να επιλεγεί τίποτα και η φόρμα δεν μπορεί να αποθηκευτεί.",
 "Tapping {1} shows an empty page.":"Το πάτημα {1} εμφανίζει μια κενή σελίδα.",
 "The page says {1}, but old entries still stand next to it.":"Η σελίδα αναφέρει {1}, αλλά παλαιότερες εγγραφές παραμένουν δίπλα σε αυτήν.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Η σελίδα περιέχει μόνο όσα μου είπατε. Υπάρχει κάτι που είναι παραδοσιακό, οικογενειακό ή κάτι ξεχωριστό; Πείτε μου και θα το προσθέσω."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Η σελίδα περιέχει μόνο όσα μου είπατε. Υπάρχει κάτι που είναι παραδοσιακό, οικογενειακό ή κάτι ξεχωριστό; Πείτε μου και θα το προσθέσω.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Κλείστε το τηλέφωνο. Μην εγκαταστήσετε τίποτα, μην πληρώσετε και μη δώσετε κωδικό. Καλέστε την εταιρεία σε αριθμό που έχετε ήδη."
 };
 if(window.kcI18n)kcI18n.ready("el");

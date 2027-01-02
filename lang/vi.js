@@ -2681,6 +2681,7 @@ window.kcLang=window.kcLang||{};kcLang.vi={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Danh sách {1} trong biểu mẫu {2} vẫn trống, do đó không có gì có thể được chọn và biểu mẫu không thể được lưu.",
 "Tapping {1} shows an empty page.":"Khi nhấn vào {1}, một trang trống sẽ hiển thị.",
 "The page says {1}, but old entries still stand next to it.":"Trang này hiển thị thông tin {1}, nhưng các mục nhập cũ vẫn còn hiển thị bên cạnh.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Trang web chỉ hiển thị những thông tin mà bạn đã cung cấp. Có điều gì đặc biệt, được làm thủ công, hoặc do gia đình quản lý không? Hãy cho tôi biết, tôi sẽ thêm thông tin đó vào."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Trang web chỉ hiển thị những thông tin mà bạn đã cung cấp. Có điều gì đặc biệt, được làm thủ công, hoặc do gia đình quản lý không? Hãy cho tôi biết, tôi sẽ thêm thông tin đó vào.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Hãy cúp máy. Đừng cài đặt gì, đừng trả tiền và đừng đưa mã. Gọi cho công ty theo số bạn đã có sẵn."
 };
 if(window.kcI18n)kcI18n.ready("vi");

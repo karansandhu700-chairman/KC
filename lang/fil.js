@@ -2691,6 +2691,7 @@ window.kcLang=window.kcLang||{};kcLang.fil={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Ang listahan {1} sa loob ng form {2} ay nananatiling walang laman, kaya walang maaaring piliin at hindi maaaring i-save ang form.",
 "Tapping {1} shows an empty page.":"Ang pag-tap sa {1} ay nagpapakita ng isang walang lamang pahina.",
 "The page says {1}, but old entries still stand next to it.":"Ang pahina ay nagsasabi na {1}, ngunit ang mga lumang tala ay nananatili pa rin sa tabi nito.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Ang pahina ay naglalaman lamang ng mga impormasyong ibinigay mo. Mayroon bang mga produkto na gawa sa bahay, pinamamahalaan ng pamilya, o may espesyal na katangian? Sabihin mo sa akin at idadagdag ko ito."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Ang pahina ay naglalaman lamang ng mga impormasyong ibinigay mo. Mayroon bang mga produkto na gawa sa bahay, pinamamahalaan ng pamilya, o may espesyal na katangian? Sabihin mo sa akin at idadagdag ko ito.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Ibaba ang tawag. Huwag mag-install ng kahit ano, huwag magbayad at huwag magbigay ng code. Tawagan ang kumpanya sa numerong hawak mo na."
 };
 if(window.kcI18n)kcI18n.ready("fil");

@@ -2695,6 +2695,7 @@ window.kcLang=window.kcLang||{};kcLang.fi={
 "I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"En pystynyt tekemään tätä muutosta ilman, että se olisi aiheuttanut ongelmia sovelluksellesi, joten sovelluksesi on edelleen sellaisena kuin se oli aiemmin. Pyydä minua selittämään asiaa osissa, tai ilmaise se toisin.",
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Lista {1} lomakkeessa {2} pysyy tyhjänä, joten mitään ei voida valita ja lomaketta ei voida tallentaa.",
 "The page says {1}, but old entries still stand next to it.":"Sivulla lukee {1}, mutta vanhat tiedot ovat edelleen näkyvissä sen vieressä.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Sivulla on vain se, mitä kerroit minulle. Onko kyseessä itse tehty tuote, perheyritys vai jotain erityistä? Kerro minulle, niin lisään sen."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Sivulla on vain se, mitä kerroit minulle. Onko kyseessä itse tehty tuote, perheyritys vai jotain erityistä? Kerro minulle, niin lisään sen.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Lopeta puhelu. Älä asenna mitään, älä maksa äläkä anna koodia. Soita yritykseen numeroon, joka sinulla jo on."
 };
 if(window.kcI18n)kcI18n.ready("fi");

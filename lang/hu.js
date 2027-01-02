@@ -2694,6 +2694,7 @@ window.kcLang=window.kcLang||{};kcLang.hu={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"A {1} listát, amely a {2} űrlapon található, üresen hagyta, ezért semmit sem lehet kiválasztani, és az űrlapot nem lehet elmenteni.",
 "Tapping {1} shows an empty page.":"A {1} elemre kattintva egy üres oldal jelenik meg.",
 "The page says {1}, but old entries still stand next to it.":"Az oldal azt írja, hogy {1}, de a régebbi bejegyzések továbbra is megjelennek mellette.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Az oldal tartalma pontosan azt tükrözi, amit mondott nekem. Van valami, ami kézzel készült, családi vállalkozás vagy valamilyen különleges tulajdonsággal rendelkezik? Mondja el, és én hozzáadom ezt az információt."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Az oldal tartalma pontosan azt tükrözi, amit mondott nekem. Van valami, ami kézzel készült, családi vállalkozás vagy valamilyen különleges tulajdonsággal rendelkezik? Mondja el, és én hozzáadom ezt az információt.",
+"Hang up. Don't install anything, don't pay and don't give a code. Call the company on a number you already have.":"Tegye le a telefont. Ne telepítsen semmit, ne fizessen, és ne adjon meg kódot. Hívja a céget egy olyan számon, amely már megvan Önnek."
 };
 if(window.kcI18n)kcI18n.ready("hu");
