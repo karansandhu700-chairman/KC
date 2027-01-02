@@ -2,6 +2,9 @@
 const B=require(require('path').join(__dirname,'..','kc-brain.js')), fs=require('fs'); let pass=0, fail=0;
 const ok=(c,m)=>{ if(c){pass++;} else {fail++; console.log("FAIL",m);} };
 ok(B.kind("fix this python function")==="code","code");
+/* "SQLite" was not known, so a query counted as maths: long thinking, rules for sums, and on 2 January 2027 no answer at all */
+for(const q of ["I have a SQLite table sales(id, day, amount). Write one query that shows the sum for each month of 2026","How do I add a column in MySQL 8?","Count the 20 newest rows in Postgres","A PHP loop that adds 5 and 7","Ruby: sort 3 names by length"]) ok(B.kind(q)==="code","code: "+q.slice(0,40));
+for(const q of ["I have a query about my bill of 54.20","A ruby ring costs 300, minus 20 percent"]) ok(B.kind(q)!=="code","no code: "+q.slice(0,40));
 ok(B.kind("solve 3x + 4 = 10")==="maths","maths");
 ok(B.kind("write an email to my landlord")==="writing","writing");
 ok(B.kind("ਮੈਨੂੰ ਪੰਜਾਬੀ ਵਿੱਚ ਦੱਸੋ")==="lang","lang");

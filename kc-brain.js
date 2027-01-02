@@ -22,7 +22,7 @@
     q = String(q||"");
     const letters = q.replace(/[\s\d\p{P}\p{S}]/gu,"");
     if(letters.length>=4 && (letters.match(/[^\x00-\x7F]/g)||[]).length/letters.length>0.3) return "lang";
-    if(/```|\b(code|coding|function|bug|debug|error|exception|script|python|javascript|typescript|node\.?js|html|css|sql|regex|api|compile|stack ?trace|java|c\+\+|c#|rust|golang|react|kotlin|swift|bash|json)\b/i.test(q)) return "code";
+    if(/```|\b(code|coding|function|bug|debug|error|exception|script|python|javascript|typescript|node\.?js|html|css|sql|sqlite|mysql|mariadb|postgres(?:ql)?|mongodb|regex|api|compile|stack ?trace|java|c\+\+|c#|rust|golang|react|kotlin|swift|bash|json|php|powershell)\b/i.test(q) || /^\s*ruby:|\b(?:in|a|an|my) ruby (?:script|method|class|hash|array|gem|program|on rails)\b/i.test(q)) return "code";
     /* pasted code, also when the question never says "code" */
     if(/^\s*(def |class \w+.*[:{]|function\b|const |let |var |import |from \w+ import|#include|public |fn |func |SELECT\s.+\sFROM|<\/?[a-z]+[^>]*>)|\b(print|console\.log|printf|echo)\s*\(|=>\s*[{(]|[;{]\s*$/m.test(q)) return "code";
     if(/\d\s*[-+*/^×÷=]\s*\d|\b(solve|equation|integral|derivative|calculat\w*|maths?|algebra|geometry|probability|percent(age)?|statistics?)\b/i.test(q)) return "maths";
