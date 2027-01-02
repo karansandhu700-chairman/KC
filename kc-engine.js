@@ -408,11 +408,27 @@
     }
     if (py && py.k === "ok" && kind === "js") { const t = r.text.replace(/```[^\n]*\n[\s\S]*?```/g, ownKeys), code = t !== r.text && program(t, kind);
       if (code) { say("python"); try { const y = await hands.script(code, /```(?:typescript|tsx?)\b/i.test(t), signal); if (y && y.kind === "" && !failed(y.out) && !unlike(code, y.out)) r.text = t; } catch (e) { stop(); } stop(); } }
+    /* a bash script can't be run here, so it gets a second look, and at most one line is changed */
+    const shell = whole && !py && r.text.match(SHELL) || [];
+    if (shell.length) { r.text = r.text.replace(SHELL, b => slips(b)); const code = shell.length === 1 && slips(shell[0]).replace(/^.*\n|```$/g, "");
+      if (code && code.trim().split("\n").length > 4 && /\b(?:for|while|if)\b|\|/.test(code)) { say("check"); let f = null; try { f = await ask([{ role: "system", content: LOOK_AGAIN }, { role: "user", content: "REQUEST\n" + q + "\n\nSCRIPT\n" + code }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 900 }, () => {}, signal); } catch (e) { stop(); } stop();
+        const now = f && oneLine(code, String(f.text || "")); if (now) r.text = r.text.replace(code, () => now); } }
     r.text = keepLines(r.text, own(r.text));
     const used = new Set([...r.text.matchAll(/\[(\d{1,2})\](?!\()/g)].map(m => +m[1]).filter(n => n >= 1 && n <= found.length));
     if (used.size) r.text += "\n\n**Sources**\n" + found.map((x, i) => used.has(i + 1) && x.url ? `${i + 1}. [${String(x.title).replace(/[[\]]/g, "")}](${x.url})${x.date ? " · " + x.date : ""}` : "").filter(Boolean).join("\n");
     r.meta = { ...(r.meta || {}) }; if (did.length) r.meta.did = did; if (left.length) r.meta.sums = left; if (py) r.meta.py = py; if (think) r.meta.think = true; if (did.some(x => x.k === "read" || x.k === "search")) r.meta.web = true;
     return r;
+  }
+  const SHELL = /```(?:bash|sh|shell|zsh)\b[^\n]*\n[\s\S]*?```/g;
+  const LOOK_AGAIN = "You check a bash script that the computer here cannot run. Be the shell. Take from the request one example for each thing it asks for (each kind of file it names, the special cases). For each example write one line: the example -> what each pattern and command in the script really gives, letter by letter, after bash has expanded it -> right or wrong. Then a last line: VERDICT: RIGHT if the script does what was asked, or VERDICT: WRONG and the one line that must change, as FROM: the line as it stands, TO: the line as it must be. Style, missing comments and things nobody asked for are not mistakes.";
+  /* *.{jpeg,.JPG} looks for a name with two dots and finds nothing */
+  const slips = code => code.replace(/(\*\.\{)([\w.,]+)(\})/g, (_, a, list, z) => a + list.split(",").map(x => x.replace(/^\.(?=\w)/, "")).join(",") + z);
+  /* only a small change of one line that is really there: the same command, nothing deleted that was not deleted before */
+  function oneLine(code, says) {
+    const m = /VERDICT:\W*WRONG[\s\S]*?FROM:[ \t]*([^\n]+)\n+[ \t]*TO:[ \t]*([^\n]+)/i.exec(says); if (!m) return "";
+    const bare = x => x.trim().replace(/^`+|`+$/g, "").trim(), from = bare(m[1]), to = bare(m[2]), head = x => (/^[\w.[({]+/.exec(x) || [""])[0], count = (x, c) => x.split(c).length, risky = x => (x.match(/\b(?:rm|dd|mkfs\w*|sudo|eval|curl|wget)\b|>/g) || []).sort().join();
+    if (!from || !to || from === to || code.split(from).length !== 2 || head(from) !== head(to) || to.length > from.length * 1.5 + 12 || to.length < from.length * 0.5 || risky(from) !== risky(to) || count(from, '"') % 2 !== count(to, '"') % 2 || count(from, "'") % 2 !== count(to, "'") % 2) return "";
+    return code.replace(from, () => to);
   }
   /* things collected under a name in a plain object: "constructor" and "toString" are there from the start, so !groups[name] misses them and the program stops */
   function ownKeys(code) {
@@ -478,6 +494,6 @@
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
 
-  const api = { cents, listed, HELP, program, ownKeys, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
+  const api = { cents, listed, HELP, program, ownKeys, slips, oneLine, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.kcEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);

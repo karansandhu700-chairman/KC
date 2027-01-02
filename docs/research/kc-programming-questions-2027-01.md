@@ -32,6 +32,12 @@ Asked again from the first round: the names come in the right order; the custome
 
 The repairs were made from these questions, so a good second answer shows only that the repair works. `scripts/compare-questions-5.mjs` holds five more that nothing was made from.
 
+## Third round: `scripts/compare-questions-5.mjs`, nothing changed for them beforehand
+
+4 of 5 programs right on the first try: lambdas in a loop (Python), debounce (JavaScript), best product per category (SQLite), "1h 20m 5s" into seconds (Python, 15 of 15 cases). Wrong: a bash script that renames photos skipped every `.JPG`, because of `*.{jpeg,.JPG}`. The first five questions also gave 4 right programs, so the share of right programs did not rise; the answers are shorter, explained and mostly come with real tests.
+
+Bash can't be run in KC. `just-bash` 3.6.5 (Apache-2.0) runs in the browser, but gave another result than the real bash in 12 of 46 everyday cases, so it is not used. Instead (`kc-engine.js`): KC takes the dot out of such a list itself (`slips`), and the model looks at its script once more, example by example (`LOOK_AGAIN`). At most one line is changed, and only when it is really there, keeps its command and deletes nothing new (`oneLine`). In a trial with six scripts the second look left all three right ones alone and found two of three mistakes, but not the dot.
+
 ## Not proven
 
 Speed on KC's real servers. Programs KC can't run (SQL, bash) are not checked by KC itself.
