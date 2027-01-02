@@ -38,13 +38,14 @@
     if (/^(?:wer|wen|wem|wann|wo|warum|weshalb|was|wie|welche[rsmn]?|in welche[rmn])\b/i.test(q)) return WHO.test(q) || year;
     return names.length > 0 || year || PAST.test(q) || WHO.test(q) && /[^\x00-\u024f]/.test(q);
   }
+  const against = (q) => q.length < 80 && !/[?？؟]/.test(q) && /^[\s"'“]*(?:(?:no|nope|wrong|incorrect|nein|falsch|non|faux|incorrecto|errado|errato|sbagliato|não|nie|nee|fout|hayır|yanlış|нет|неверно)(?=[\s,.!:;]|$)|(?:that(?:['’]s| is)|it(?:['’]s| is)) (?:wrong|not)\b|i don['’]?t think so|das (?:stimmt nicht|ist falsch)|c['’]est faux|नहीं|गलत|ਨਹੀਂ|ਗਲਤ|لا[\s،,]|خطأ|不对|不是|错|違|いいえ|아니)/i.test(q);
   function plan(q, o) {
     q = String(q || "");
     o = o || {};
     const n = numbers(q.replace(LINK, "")), code = o.kind === "code";
     const sums = !code && q.length < 6e3 && (n >= 2 || o.kind === "maths");
     const mend = code && /\n/.test(q.trim());
-    const think = !code && o.speed !== "instant" && (!!o.hard || o.speed === "deep" || sums && (n >= 3 || o.kind === "maths")), pages = q.length < 1500 ? links(q).slice(0, 2) : [];
+    const think = !code && o.speed !== "instant" && (!!o.hard || o.speed === "deep" || sums && (n >= 3 || o.kind === "maths") && !against(q)), pages = q.length < 1500 ? links(q).slice(0, 2) : [];
     const zones = !code && otherPlace(q);
     const solve2 = !code && o.speed !== "instant" && q.length < 2500 && !pages.length && !o.card && (zones || puzzle(q) || sums && think && /[?？؟]/.test(q));
     return { mend, sums, think, deep: o.speed === "deep", solve: solve2, look: !solve2 && !o.card && !pages.length && o.speed !== "instant" && facts(q, o.kind), pages };
