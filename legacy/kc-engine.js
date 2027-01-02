@@ -549,17 +549,23 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
         did.push({ k: "check", t: "numbers", ok: true });
       }
     }
-    let py = null, prog = hands.python && !(r.meta && (r.meta.stopped || r.meta.cut || r.meta.partial)) ? program(r.text) : "";
+    const whole = !(r.meta && (r.meta.stopped || r.meta.cut || r.meta.partial));
+    let py = null, kind = "py", prog = whole && hands.python ? program(r.text) : "";
+    if (!prog && whole && hands.script) prog = program(r.text, kind = "js");
     if (prog) {
       const go = async (code) => {
         say("python");
         let x2 = null;
         try {
-          x2 = await hands.python(code, signal);
+          x2 = await (kind === "js" ? hands.script(code, /```(?:typescript|tsx?)\b/i.test(r.text), signal) : hands.python(code, signal));
         } catch (e) {
           stop();
         }
         stop();
+        if (x2 && x2.kind === "") {
+          const off = unlike(code, x2.out);
+          if (off) return { ...x2, out: x2.out + "\nFAILED: " + off };
+        }
         return x2;
       }, x = await go(prog);
       if (x && x.kind === "later") py = { k: "later" };
@@ -570,9 +576,9 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
         let now = x, text = r.text, code = prog, best = good(x);
         try {
           for (let round = 0; round < 2; round++) {
-            const f = await ask([{ role: "system", content: "You repair a Python program. The computer ran it with its tests, and something is wrong. First work out from the request what must come out. If the program is wrong, repair the program; if only the test expects something wrong, repair the test. Never take a test away to make it pass. Reply with the whole answer again, with the whole program and its tests: same language, same layout, no comment on the mistake." }, { role: "user", content: "REQUEST\n" + q + "\n\nYOUR ANSWER\n" + text + "\n\nWHAT THE COMPUTER SAID WHEN IT RAN THIS PROGRAM\n" + (now.kind === "slow" ? "It did not finish. Look for a loop that never ends." : now.kind === "full" ? "It printed without end." : String(now.err || "").slice(-1200) + "\n" + String(now.out || "").slice(-1500)) }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 4e3 }, () => {
+            const f = await ask([{ role: "system", content: "You repair a " + (kind === "js" ? "JavaScript or TypeScript" : "Python") + " program. The computer ran it with its tests, and something is wrong. First work out from the request what must come out. If the program is wrong, repair the program; if only the test expects something wrong, repair the test. Never take a test away to make it pass. Reply with the whole answer again, with the whole program and its tests: same language, same layout, no comment on the mistake." }, { role: "user", content: "REQUEST\n" + q + "\n\nYOUR ANSWER\n" + text + "\n\nWHAT THE COMPUTER SAID WHEN IT RAN THIS PROGRAM\n" + (now.kind === "slow" ? "It did not finish. Look for a loop that never ends." : now.kind === "full" ? "It printed without end." : String(now.err || "").slice(-1200) + "\n" + String(now.out || "").slice(-1500)) }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 4e3 }, () => {
             }, signal);
-            const t = own(f && f.text), again = program(t);
+            const t = own(f && f.text), again = program(t, kind);
             if (!again || again === code || f.meta && (f.meta.cut || f.meta.partial) || again.length < prog.length * 0.5 || tests(again) < Math.min(tests(prog), 2)) break;
             const y = await go(again);
             if (!y || !/^(?:|error|slow|full)$/.test(y.kind)) break;
@@ -605,9 +611,27 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     if (did.some((x) => x.k === "read" || x.k === "search")) r.meta.web = true;
     return r;
   }
-  const tests = (c) => (c.match(/^[ \t]*(?:assert\b|self\.assert|print\()|["']expected["']/gm) || []).length;
+  const tests = (c) => (c.match(/^[ \t]*(?:assert\b|self\.assert|print\(|console\.(?:log|assert)\()|["']expected["']|\bexpected:/gm) || []).length;
   const failed = (out) => /(?:^|[^\p{L}])FAIL(?:ED|URE|S)?(?![\p{L}])|❌|✗/iu.test(String(out || "").replace(/\b(?:0|no) (?:tests? )?(?:fail\w*)|\bfail\w*\s*[:=]\s*0\b/gi, ""));
-  function program(text) {
+  function unlike(code, out) {
+    const calls = code.split("\n").filter((l) => /^(?:print|console\.log)\(/.test(l)), came = String(out || "").replace(/\n$/, "").split("\n"), flat = (v) => v.replace(/[\s"'`]/g, "").toLowerCase();
+    if (calls.length !== came.length) return "";
+    for (let i = 0; i < calls.length; i++) {
+      const m = /\)[ \t]*;?[ \t]*(?:#|\/\/)[ \t]*(?:(?:expected|output|outputs|prints|returns|result|should be|should print)(?: output| result)?[ \t]*:?|->|=>|=)?[ \t]*(-?\d+(?:\.\d+)?|"[^"]*"|'[^']*'|true|false|none|null|undefined|\[[^\]]*\]|\{[^{}]*\})[ \t]*$/i.exec(calls[i]);
+      if (!m || /\.\.\./.test(m[1])) continue;
+      const want = flat(m[1]), got = flat(came[i]), near2 = /^-?\d/.test(want) && Math.abs(parseFloat((/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?$/.exec(got) || ["x"])[0]) - want) <= 1e-9 * Math.max(1, Math.abs(want));
+      if (!got.endsWith(want) && !near2) return calls[i].trim().slice(0, 200) + " gave " + came[i].trim().slice(0, 200);
+    }
+    return "";
+  }
+  function script(text) {
+    const parts = [...String(text || "").matchAll(/```(?:javascript|typescript|[jt]sx?|mjs)[ \t]*\n([\s\S]*?)```/gi)].map((m) => m[1]), of = (c) => c.match(/(?<=^(?:export[ \t]+)?(?:default[ \t]+)?(?:(?:async[ \t]+)?function\*?|class|const|let|var)[ \t]+)[\w$]+/gm) || [], all = parts.flatMap(of), names = new Set(all);
+    const use = names.size < all.length ? parts.filter((c) => tests(c)).slice(0, 1) : parts, inside = (n) => n.split(",").every((x) => names.has(x.trim().split(/\s+as\s+|\s*:\s*/)[0]));
+    const code = use.join("\n\n").replace(/^import[ \t]*\{([^}]*)\}[ \t]*from[ \t]*["']\.[^"']*["'];?[ \t]*$|^(?:const|let|var)[ \t]*\{([^}]*)\}[ \t]*=[ \t]*require\(["']\.[^"']*["']\);?[ \t]*$/gm, (l, a, b) => inside(a || b) ? "" : l).trim();
+    return /\b(?:function|class)\b|=>/.test(code) && code.length < 2e4 && tests(code) && !/\b(?:document|window|localStorage|sessionStorage|navigator|process\.stdin)\b\s*[.[]|\b(?:fetch|alert|prompt|confirm|describe|it|test)\s*\(|<\/?[A-Za-z][\w.]*(?:\s[^<>]*)?\/>|<\/[A-Za-z]/.test(code) ? code + "\n" : "";
+  }
+  function program(text, kind) {
+    if (kind === "js") return script(text);
     const parts = [...String(text || "").matchAll(/```(?:python3?|py)[ \t]*\n([\s\S]*?)```/gi)].map((m) => m[1]), names = new Set(parts.join("\n").match(/(?<=^(?:def|class)[ \t]+)\w+/gm) || []);
     const code = parts.join("\n\n").replace(/^from[ \t]+[\w.]+[ \t]+import[ \t]+([\w, \t]+)$/gm, (l, n) => n.split(",").every((x) => names.has(x.trim())) ? "" : l).trim();
     return names.size && code.length < 2e4 && tests(code) && !/\binput\s*\(|^>>>|\bsys\.stdin\b/m.test(code) ? code + "\n" : "";
@@ -652,7 +676,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     const r = await fetch(at + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, session: pass }), signal }), j = await r.json().catch(() => null);
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
-  const api = { HELP, program, failed, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
+  const api = { HELP, program, failed, unlike, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.kcEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);

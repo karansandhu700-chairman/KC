@@ -95,5 +95,14 @@
     return { ok: true, kind: "", err: "", text: head + (test && !r.checks && !/\bassert\b/.test(test) ? `\nThis test does not say what must come out, so nothing is proven. ${HOW}` : test ? "\nCompare every line with what must come out. If one is wrong, " + again(files, Object.keys(files)) + ", and send <run path=\"_test.ts\"/>. If all is right, tell the person in two to four short sentences, in the language of their request, what it does, how to use it and what you tested. Do not repeat the code."
       : `\nThat does not show yet that it does what was asked. Prove it now: send <run path="${TRY}"> with a short test that imports from the files here (import { x } from "./${(at || Object.keys(files)[0]).replace(/\.\w+$/, "")}"). </run> ${HOW}`) };
   }
-  window.kcTypes = { check, look, gaps, entry, has: a => a.files["index.html"] == null && Object.keys(own(a.files)).length > 0, shut, TRY };
+  /* one program from an answer in the chat, with its own tests: the same words for the result as kc-python.js */
+  async function run(code, ts, signal) {
+    const name = ts ? "main.ts" : "main.js", waits = /^(?:await\b|(?:const|let|var)\b[^\n]*=\s*await\b|for await\b)/m.test(code), text = waits ? "export const kcDone = (async () => {\n" + code.replace(/^export[ \t]+(?:default[ \t]+)?/gm, "") + "\n})();" : code + "\nexport {};\n";
+    if (waits && /^import\b/m.test(code)) return { kind: "module", out: "", err: "" };
+    const c = await check({ [name]: text }); if (!c || signal && signal.aborted) return null;
+    if (c.list.length) return { kind: "error", out: "", err: c.list.slice(0, 6).map(d => `${d.text}\n    ${d.at}`).join("\n") };
+    const r = await start_(c.js, "main.js", signal); if (r.err === "stopped") return null;
+    return { kind: r.away ? "module" : /did not finish in/.test(r.err) ? "slow" : r.err ? "error" : "", out: r.out, err: r.err || r.away };
+  }
+  window.kcTypes = { check, look, run, gaps, entry, has: a => a.files["index.html"] == null && Object.keys(own(a.files)).length > 0, shut, TRY };
 })();

@@ -251,3 +251,9 @@ A test with only right results can still leave out the places where programs bre
 ## Websites: only what the owner said
 
 The AI that writes a website likes to add "handmade", "fresh every day" or "pain-free". After the page is written, it is asked a second question: which lines say something the customer did not say? KC takes the corrected lines only when they add nothing new, and takes the rest out (`truth` in `kc-site-starter.js`). A list of usual claims in many languages stays as a second net, and the page is also built when the second question fails. Phone number, hours and prices are read from the request itself when the AI forgets them.
+
+## Programs in the chat (2 January 2027, later)
+
+- JavaScript and TypeScript in an answer are now treated like Python: checked by the real compiler (`run` in `kc-types.js`), run with their own tests on the device, and repaired in up to two rounds. Programs that need a web page, a package, a test runner or the internet are left alone, and KC doesn't say that it ran them.
+- `unlike` in `kc-engine.js` compares what a comment promises with what came out: `print(add(2, 3))  # 5`. A result that differs is a fault, also when the program ends without an error. Only plain values are compared, and only when every printed line belongs to one call.
+- Tests: `.github/engine-test.cjs`, `.github/chat-python-check.cjs`. The AI in them is a stand-in; the compiler and the running are real. Not asked yet with KC's real AI.

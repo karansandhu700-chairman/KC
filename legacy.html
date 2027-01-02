@@ -5791,7 +5791,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/kc-tools.js?v=18"></script>
 <script src="legacy/kc-brain.js?v=1"></script>
-<script src="legacy/kc-engine.js?v=23"></script>
+<script src="legacy/kc-engine.js?v=24"></script>
 <script src="legacy/kc-skills.js?v=3"></script>
 <script src="legacy/kc-sums.js?v=1"></script>
 <script src="legacy/credential-vault.js?v=3"></script>
@@ -6966,6 +6966,11 @@ function engineAnswer(api, o, paint, signal) {
       if (n.saveData || /2g/.test(n.effectiveType || "")) return { kind: "later" };
       const K = await pyKit();
       return K ? K.run({ files: { "main.py": code }, signal: s, time: 12e3 }) : null;
+    }, script: async (code, ts, s) => {
+      const n = navigator.connection || {};
+      if (n.saveData || /2g/.test(n.effectiveType || "")) return { kind: "later" };
+      const K = await tsKit();
+      return K ? K.run(code, ts, s) : null;
     }, search: !closed && !S.ownOnly && window.kcFreeSearch ? (q, s) => kcFreeSearch.search(q, s) : null, look: !closed && !S.ownOnly && window.kcFreeSearch && !kcFreeSearch.needs(o.q) ? (q, s) => kcFreeSearch.lookUp(q, s) : null, read: !closed && ((_c = window.KC_CONFIG) == null ? void 0 : _c.accountsUrl) ? (u, s) => kcEngine.read(u, s, window.kcAccount && kcAccount.pass ? kcAccount.pass() : void 0) : null }
   });
 }
@@ -11304,7 +11309,7 @@ async function testPython(a, signal) {
 }
 let tsReady = null;
 function tsKit() {
-  return tsReady || (tsReady = loadScript("legacy/kc-types.js?v=6").then(() => window.kcTypes).catch(() => {
+  return tsReady || (tsReady = loadScript("legacy/kc-types.js?v=7").then(() => window.kcTypes).catch(() => {
     tsReady = null;
     return null;
   }));

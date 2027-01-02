@@ -328,10 +328,11 @@
         r.text = slim(r.text); did.push({ k: "check", t: "numbers", ok: true });
       }
     }
-    /* A Python program with its own tests is run before KC leaves it with the person. It stops: repaired once. What was not run is not called tested */
-    let py = null, prog = hands.python && !(r.meta && (r.meta.stopped || r.meta.cut || r.meta.partial)) ? program(r.text) : "";
+    /* A Python, JavaScript or TypeScript program with its own tests is run before KC leaves it with the person. It stops: repaired. What was not run is not called tested */
+    const whole = !(r.meta && (r.meta.stopped || r.meta.cut || r.meta.partial)); let py = null, kind = "py", prog = whole && hands.python ? program(r.text) : "";
+    if (!prog && whole && hands.script) prog = program(r.text, kind = "js");
     if (prog) {
-      const go = async code => { say("python"); let x = null; try { x = await hands.python(code, signal); } catch (e) { stop(); } stop(); return x; }, x = await go(prog);
+      const go = async code => { say("python"); let x = null; try { x = await (kind === "js" ? hands.script(code, /```(?:typescript|tsx?)\b/i.test(r.text), signal) : hands.python(code, signal)); } catch (e) { stop(); } stop(); if (x && x.kind === "") { const off = unlike(code, x.out); if (off) return { ...x, out: x.out + "\nFAILED: " + off }; } return x; }, x = await go(prog);
       if (x && x.kind === "later") py = { k: "later" };
       else if (x && x.kind === "" && !failed(x.out)) py = { k: "ok" };
       else if (x && (/^(?:error|slow|full)$/.test(x.kind) || x.kind === "")) { py = { k: "bad" };
@@ -339,8 +340,8 @@
         const good = y => y.kind ? 0 : failed(y.out) ? 1 : 2; let now = x, text = r.text, code = prog, best = good(x);
         try {
           for (let round = 0; round < 2; round++) {
-            const f = await ask([{ role: "system", content: "You repair a Python program. The computer ran it with its tests, and something is wrong. First work out from the request what must come out. If the program is wrong, repair the program; if only the test expects something wrong, repair the test. Never take a test away to make it pass. Reply with the whole answer again, with the whole program and its tests: same language, same layout, no comment on the mistake." }, { role: "user", content: "REQUEST\n" + q + "\n\nYOUR ANSWER\n" + text + "\n\nWHAT THE COMPUTER SAID WHEN IT RAN THIS PROGRAM\n" + (now.kind === "slow" ? "It did not finish. Look for a loop that never ends." : now.kind === "full" ? "It printed without end." : String(now.err || "").slice(-1200) + "\n" + String(now.out || "").slice(-1500)) }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 4000 }, () => {}, signal);
-            const t = own(f && f.text), again = program(t); if (!again || again === code || f.meta && (f.meta.cut || f.meta.partial) || again.length < prog.length * 0.5 || tests(again) < Math.min(tests(prog), 2)) break;
+            const f = await ask([{ role: "system", content: "You repair a " + (kind === "js" ? "JavaScript or TypeScript" : "Python") + " program. The computer ran it with its tests, and something is wrong. First work out from the request what must come out. If the program is wrong, repair the program; if only the test expects something wrong, repair the test. Never take a test away to make it pass. Reply with the whole answer again, with the whole program and its tests: same language, same layout, no comment on the mistake." }, { role: "user", content: "REQUEST\n" + q + "\n\nYOUR ANSWER\n" + text + "\n\nWHAT THE COMPUTER SAID WHEN IT RAN THIS PROGRAM\n" + (now.kind === "slow" ? "It did not finish. Look for a loop that never ends." : now.kind === "full" ? "It printed without end." : String(now.err || "").slice(-1200) + "\n" + String(now.out || "").slice(-1500)) }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 4000 }, () => {}, signal);
+            const t = own(f && f.text), again = program(t, kind); if (!again || again === code || f.meta && (f.meta.cut || f.meta.partial) || again.length < prog.length * 0.5 || tests(again) < Math.min(tests(prog), 2)) break;
             const y = await go(again); if (!y || !/^(?:|error|slow|full)$/.test(y.kind)) break;
             if (good(y) > best) { best = good(y); r.text = keepLines(r.text, t); } if (best === 2) { py = { k: "ok", fixed: true }; break; }
             now = y; text = t; code = again;
@@ -356,9 +357,27 @@
     return r;
   }
   /* the Python in an answer, when it can be run as it stands: functions with tests of their own, nothing typed in by a person. Function and tests may stand in two blocks */
-  const tests = c => (c.match(/^[ \t]*(?:assert\b|self\.assert|print\()|["']expected["']/gm) || []).length;
+  const tests = c => (c.match(/^[ \t]*(?:assert\b|self\.assert|print\(|console\.(?:log|assert)\()|["']expected["']|\bexpected:/gm) || []).length;
   const failed = out => /(?:^|[^\p{L}])FAIL(?:ED|URE|S)?(?![\p{L}])|❌|✗/iu.test(String(out || "").replace(/\b(?:0|no) (?:tests? )?(?:fail\w*)|\bfail\w*\s*[:=]\s*0\b/gi, ""));
-  function program(text) {
+  /* "print(add(2, 3))  # 6": what the comment promises is compared with what came out. Only plain values count, and only when every line of the result belongs to one print */
+  function unlike(code, out) {
+    const calls = code.split("\n").filter(l => /^(?:print|console\.log)\(/.test(l)), came = String(out || "").replace(/\n$/, "").split("\n"), flat = v => v.replace(/[\s"'`]/g, "").toLowerCase(); if (calls.length !== came.length) return "";
+    for (let i = 0; i < calls.length; i++) {
+      const m = /\)[ \t]*;?[ \t]*(?:#|\/\/)[ \t]*(?:(?:expected|output|outputs|prints|returns|result|should be|should print)(?: output| result)?[ \t]*:?|->|=>|=)?[ \t]*(-?\d+(?:\.\d+)?|"[^"]*"|'[^']*'|true|false|none|null|undefined|\[[^\]]*\]|\{[^{}]*\})[ \t]*$/i.exec(calls[i]); if (!m || /\.\.\./.test(m[1])) continue;
+      const want = flat(m[1]), got = flat(came[i]), near = /^-?\d/.test(want) && Math.abs(parseFloat((/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?$/.exec(got) || ["x"])[0]) - want) <= 1e-9 * Math.max(1, Math.abs(want)); if (!got.endsWith(want) && !near) return calls[i].trim().slice(0, 200) + " gave " + came[i].trim().slice(0, 200);
+    }
+    return "";
+  }
+  /* kind "js": JavaScript and TypeScript the same way. A page, a package, a test runner or the internet can't be run here: nothing is claimed then */
+  function script(text) {
+    const parts = [...String(text || "").matchAll(/```(?:javascript|typescript|[jt]sx?|mjs)[ \t]*\n([\s\S]*?)```/gi)].map(m => m[1]), of = c => c.match(/(?<=^(?:export[ \t]+)?(?:default[ \t]+)?(?:(?:async[ \t]+)?function\*?|class|const|let|var)[ \t]+)[\w$]+/gm) || [], all = parts.flatMap(of), names = new Set(all);
+    /* the same name twice means two versions of one program, not one program in two parts */
+    const use = names.size < all.length ? parts.filter(c => tests(c)).slice(0, 1) : parts, inside = n => n.split(",").every(x => names.has(x.trim().split(/\s+as\s+|\s*:\s*/)[0]));
+    const code = use.join("\n\n").replace(/^import[ \t]*\{([^}]*)\}[ \t]*from[ \t]*["']\.[^"']*["'];?[ \t]*$|^(?:const|let|var)[ \t]*\{([^}]*)\}[ \t]*=[ \t]*require\(["']\.[^"']*["']\);?[ \t]*$/gm, (l, a, b) => inside(a || b) ? "" : l).trim();
+    return /\b(?:function|class)\b|=>/.test(code) && code.length < 20000 && tests(code) && !/\b(?:document|window|localStorage|sessionStorage|navigator|process\.stdin)\b\s*[.[]|\b(?:fetch|alert|prompt|confirm|describe|it|test)\s*\(|<\/?[A-Za-z][\w.]*(?:\s[^<>]*)?\/>|<\/[A-Za-z]/.test(code) ? code + "\n" : "";
+  }
+  function program(text, kind) {
+    if (kind === "js") return script(text);
     const parts = [...String(text || "").matchAll(/```(?:python3?|py)[ \t]*\n([\s\S]*?)```/gi)].map(m => m[1]), names = new Set(parts.join("\n").match(/(?<=^(?:def|class)[ \t]+)\w+/gm) || []);
     const code = parts.join("\n\n").replace(/^from[ \t]+[\w.]+[ \t]+import[ \t]+([\w, \t]+)$/gm, (l, n) => n.split(",").every(x => names.has(x.trim())) ? "" : l).trim();
     return names.size && code.length < 20000 && tests(code) && !/\binput\s*\(|^>>>|\bsys\.stdin\b/m.test(code) ? code + "\n" : "";
@@ -386,6 +405,6 @@
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
 
-  const api = { HELP, program, failed, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
+  const api = { HELP, program, failed, unlike, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.kcEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);

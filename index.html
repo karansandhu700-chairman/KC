@@ -1309,7 +1309,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="vendor/purify.min.js"></script>
 <script src="kc-tools.js?v=18"></script>
 <script src="kc-brain.js?v=1"></script>
-<script src="kc-engine.js?v=23"></script>
+<script src="kc-engine.js?v=24"></script>
 <script src="kc-skills.js?v=3"></script>
 <script src="kc-sums.js?v=1"></script>
 <script src="credential-vault.js?v=3"></script>
@@ -1840,7 +1840,7 @@ function engineAnswer(api,o,paint,signal){
   return kcEngine.run({q:o.q, once:!(window.kcPlan&&kcPlan.pro()), messages:api, kind:BRAIN_KIND, signal, onToken:paint, ask:routeChat, plan:kcEngine.plan(o.q,{kind:BRAIN_KIND,hard:o.hard,card:!!(window.kcCards&&kcCards.wants(o.q)),speed:o.longer?"deep":S.speed}),
     opts:{vision:o.vision,search:searchOn,main:true,ask:askOf(o.q)}, say:k=>{ const e=thread.querySelector(".msg.ai:last-child .b"), s=e&&e.querySelector(".kd-say"), t=T3(SAY[k]); if(s&&window.kcDesign) kcDesign.say(s,t); else if(k!=="check"&&k!=="python") paint("_"+t+"_"); },
     /* "Only KC's own AI" and the private profile: no words go to a search service, no page is opened */
-    hands:{calc:kcEngine.calc, python:async(code,s)=>{ const n=navigator.connection||{}; if(n.saveData||/2g/.test(n.effectiveType||"")) return {kind:"later"}; const K=await pyKit(); return K?K.run({files:{"main.py":code},signal:s,time:12000}):null; }, search:!closed&&!S.ownOnly&&window.kcFreeSearch?(q,s)=>kcFreeSearch.search(q,s):null, look:!closed&&!S.ownOnly&&window.kcFreeSearch&&!kcFreeSearch.needs(o.q)?(q,s)=>kcFreeSearch.lookUp(q,s):null, read:!closed&&window.KC_CONFIG?.accountsUrl?(u,s)=>kcEngine.read(u,s,window.kcAccount&&kcAccount.pass?kcAccount.pass():undefined):null}});
+    hands:{calc:kcEngine.calc, python:async(code,s)=>{ const n=navigator.connection||{}; if(n.saveData||/2g/.test(n.effectiveType||"")) return {kind:"later"}; const K=await pyKit(); return K?K.run({files:{"main.py":code},signal:s,time:12000}):null; }, script:async(code,ts,s)=>{ const n=navigator.connection||{}; if(n.saveData||/2g/.test(n.effectiveType||"")) return {kind:"later"}; const K=await tsKit(); return K?K.run(code,ts,s):null; }, search:!closed&&!S.ownOnly&&window.kcFreeSearch?(q,s)=>kcFreeSearch.search(q,s):null, look:!closed&&!S.ownOnly&&window.kcFreeSearch&&!kcFreeSearch.needs(o.q)?(q,s)=>kcFreeSearch.lookUp(q,s):null, read:!closed&&window.KC_CONFIG?.accountsUrl?(u,s)=>kcEngine.read(u,s,window.kcAccount&&kcAccount.pass?kcAccount.pass():undefined):null}});
 }
 /* KC Brain: which chain model wrote an answer, so a thumb or "Try again" teaches the right one */
 function brainWho(m){ const t=(m?.meta?.trail||[]).find(x=>x.ok); return t ? {p:t.p,m:t.m} : null; }
@@ -3706,7 +3706,7 @@ async function runPython(a,entry,answers,signal){ const K=await pyKit(); if(!K) 
 /* the AI's own Python test: KC compares the results, and the test does not stay in the person's project */
 async function testPython(a,signal){ const K=await pyKit(); if(!K) return ""; const r=await K.run({files:{...a.files,"_test.py":a.pyTest},entry:"_test.py",answers:[],signal}); a.pyBad=r.wrong&&r.wrong[0]||(K.bad(r)?r.err.split("\n").slice(-1)[0]||r.kind:""); return K.report(r,[]); }
 /* The same for TypeScript and JavaScript without a page (kc-types.js): checked by the real compiler, then run. */
-let tsReady=null; function tsKit(){ return tsReady||(tsReady=loadScript("kc-types.js?v=6").then(()=>window.kcTypes).catch(()=>{ tsReady=null; return null; })); }
+let tsReady=null; function tsKit(){ return tsReady||(tsReady=loadScript("kc-types.js?v=7").then(()=>window.kcTypes).catch(()=>{ tsReady=null; return null; })); }
 const tsWork=a=>a.files["index.html"]==null&&Object.keys(a.files).some(f=>/\.([mc]?tsx?|[mc]?js|jsx)$/i.test(f));
 async function runTypes(a,o,signal){ const K=await tsKit(); if(!K) return ""; const r=await K.look({files:a.files,signal,noAny:a.msgs.some(m=>m.role==="user"&&!m.tool&&/\b(?:no|avoid|never use|not use|without using)\s+["'`]?any["'`]?(?=\s*(?:[.,;!)]|$|types?\b|and\b))/i.test(m.content)),asked:a.tsGap===a.msgs.filter(m=>m.role==="user"&&!m.tool).length,...o}); if(!r) return ""; if(r.gap) a.tsGap=a.msgs.filter(m=>m.role==="user"&&!m.tool).length; a.ts={ok:r.ok,err:r.err,kind:r.kind}; return r.text; }
 /* A change that pastes a part in although it is there already: two parts with the same id, and the buttons of one of them are dead. Seen with KC's real Code model. */
