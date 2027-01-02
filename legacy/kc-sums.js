@@ -204,6 +204,7 @@
         return fence ? m : f.replace(/_/g, " ").replace(/\s*\*\s*/g, " \xD7 ").replace(/\s*\/\s*/g, " \xF7 ").replace(/\s+/g, " ");
       }
       if (fence) return v instanceof Date ? v.toISOString().slice(0, 10) : String(+v.toFixed(4));
+      if (typeof v === "number" && v > 0 && v < 1 && !/^\s*[%*×\/]/.test(t.slice(i + m.length)) && /(?:chances?|odds|probabilit\S*|wahrscheinlichkeit|probabilidade?|вероятность|шанс|संभावना|احتمال|概率|確率)[^.\d\n]{0,40}$/i.test(t.slice(Math.max(0, i - 70), i))) return show(+(v * 100).toFixed(1), "", "%", lang) + "%" + GAP;
       return show(v, t.slice(Math.max(0, i - 12), i), t.slice(i + m.length, i + m.length + 14), lang) + GAP;
     }).replace(/\u0001( +(?=[.,;:!?](?:\s|$)))?/g, "");
   }
