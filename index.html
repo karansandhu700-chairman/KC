@@ -4552,7 +4552,7 @@ const LANG_RULE="LANGUAGE: Reply in the same language the user wrote their lates
     const nx=LIST().splice(i,1)[0], cur=park(); carry(cur,nx); nx.archived=false; S.agent=nx; save(); return true; }
   function status(a){ const t=(a.tasks||[]).slice(-1)[0]; return t&&t.status; }
   // ---- views ----
-  function showHome(){ card.classList.add("home"); renderHist(); }
+  function showHome(){ card.classList.add("home"); renderHist(); startKit(); /* the forms behind the ideas: 7 kB, there before the first press */ }
   function showChat(){ card.classList.remove("home"); aTab("chat"); renderAgent(); }
   let sortBy="date", showArch=false;
   const ENV='<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M4 19h16"/></svg>';
