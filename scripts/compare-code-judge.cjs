@@ -25,5 +25,24 @@ import sqlite3,json,sys
 d=sqlite3.connect(":memory:");d.executescript("create table customers(id integer primary key,name text);create table orders(id integer primary key,customer_id int,day text,total real);insert into customers values(1,'Zoe'),(2,'Ben'),(3,'Ana'),(4,'Cem'),(5,'Dan');insert into orders values(1,1,'2026-01-01',10),(2,1,'2026-12-31',20),(3,2,'2025-12-31',99),(4,3,'2026-05-05',30),(5,4,'2027-01-01',50),(6,4,'2026-07-01',5)")
 print(json.dumps([[x for x in r] for r in d.execute(open(sys.argv[1]).read())]))
 `); fs.writeFileSync(path.join(dir, "q.sql"), q); const got = last(execFileSync("python3", ["-I", f, path.join(dir, "q.sql")], { encoding: "utf8" })).map(r => r.slice(-3)), want = [["Ana", 1, 30], ["Zoe", 2, 30], ["Cem", 1, 5], ["Ben", 0, 0], ["Dan", 0, 0]]; ok("the whole list", same(got, want), got);
+} else if (name === "groupby") {
+  const code = blocks.find(b => /groupBy/.test(b.c)).c, got = last(js(code, "const q=(a,k)=>{try{const r=groupBy(a,k);return Object.keys(r).sort().map(x=>[x,r[x]])}catch(e){return String(e)}};console.log(JSON.stringify([q([3,1,4,1,5,9],n=>n%2?'odd':'even'),q([],x=>x),q(['constructor','a','toString','a'],x=>x)]));"));
+  ok("odd and even, in order", same(got[0], [["even", [4]], ["odd", [3, 1, 1, 5, 9]]]), got[0]); ok("empty", same(got[1], []), got[1]); ok("keys like constructor", same(got[2], [["a", ["a", "a"]], ["constructor", ["constructor"]], ["toString", ["toString"]]]), got[2]);
+} else if (name === "dateday") {
+  const code = blocks.filter(b => /function showDay|showDay\s*=/.test(b.c)).map(b => b.c); ok("a repaired function", code.length > 0);
+  for (const c of code) for (const tz of ["America/New_York", "Asia/Tokyo", "Pacific/Kiritimati", "UTC"]) { process.env.TZ = tz; const got = last(js(c, "console.log(JSON.stringify([showDay('2026-12-31'),showDay('2026-03-08'),showDay('2026-07-01')]));")); ok(tz, same(got, ["December 31", "March 8", "July 1"]), got); }
+} else if (name === "overdue") {
+  const f = path.join(dir, "a.py"); fs.writeFileSync(f, blocks.filter(b => /python|py/.test(b.l)).map(b => b.c).join("\n") + `
+import json
+I=[{"number":n,"due":d,"paid":p} for n,d,p in [("A","2026-12-31",False),("B","2025-03-01",False),("C","2026-01-02",True),("D","2027-01-01",False),("E","2026-09-30",False),("F","2026-10-01",False)]]
+before=json.dumps(I);r=overdue(I,"2026-12-31")
+print(json.dumps([[x["number"] for x in r],json.dumps(I)==before,list(overdue([],"2026-12-31")),[x["number"] for x in overdue(I,"2027-01-02")]]))
+`); const g = last(execFileSync("python3", ["-I", f], { encoding: "utf8", timeout: 20000 })); ok("oldest first, not today", same(g[0], ["B", "E", "F"]), g[0]); ok("input unchanged", g[1]); ok("none", same(g[2], []), g[2]); ok("two days later", same(g[3], ["B", "E", "F", "A", "D"]), g[3]);
+} else if (name === "months") {
+  const q = blocks.find(b => /select/i.test(b.c)).c, f = path.join(dir, "a.py"); fs.writeFileSync(f, `
+import sqlite3,json,sys
+d=sqlite3.connect(":memory:");d.executescript("create table sales(id integer primary key,day text,amount real);insert into sales(day,amount) values('2026-03-05',10),('2026-01-31',5),('2026-03-31',20),('2026-12-31',7),('2025-12-31',99),('2027-01-01',50)")
+print(json.dumps([[x for x in r] for r in d.execute(open(sys.argv[1]).read())]))
+`); fs.writeFileSync(path.join(dir, "q.sql"), q); const got = last(execFileSync("python3", ["-I", f, path.join(dir, "q.sql")], { encoding: "utf8" })); ok("the whole list", same(got, [["2026-01", 5, null], ["2026-03", 30, 25], ["2026-12", 7, -23]]), got);
 }
 console.log(bad ? bad + " of " + n + " WRONG" : "all " + n + " right");

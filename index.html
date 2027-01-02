@@ -4378,9 +4378,21 @@ const libWords=t=>(String(t).toLowerCase().match(/[a-z0-9][a-z0-9+#.]{1,}/g)||[]
 /* a choice or a plain question needs an honest answer, not a specialist's guide to one of the products */
 const LIB_NOT=/^\s*(?:which|what(?:'s| is| are| does)|who|is|are|should|does|do|can|why|when|how (?:much|many|long|old))\b|\b(?:better|vs\.?|versus|difference between|compared? (?:to|with)|worth it|cheaper|pros and cons)\b/i;
 let LIB=null, libAuto=null; const LIBTXT=new Map();
+/* "Write a function that …", "why is this list empty": everything stands in the question. A guide from the library only led away from it: "Lines can end with" got "End Of Day", a plain query got orders to add performance notes */
+const CODE_ONE=/\b(?:functions?|quer(?:y|ies)|regex|algorithm|one-?liner|snippet)\b|\b(?:python|javascript|typescript|bash|java|go|rust|php|c#|c\+\+) (?:script|program|code)\b|=>|\b(?:def|function|const|let|async) \w+|\bSELECT\b[\s\S]+\bFROM\b|```/i;
+const codeOne=q=>CODE_ONE.test(q)&&(LIB_TECH.test(q)||/=>|```|\b(?:def|function|const) \w+ ?[(=]|\bSELECT\b[\s\S]+\bFROM\b/.test(q));
+const CODE_RULES=`CODE (for this question, before the rules below):
+- The finished code comes first, then one to three plain sentences: what it does where that could surprise, and how to use it. No headings, no notes on speed, no list of possible changes unless they ask.
+- Before you write, think of what usually goes wrong in this task: nothing in it, the same name or value twice, the order of the results, upper and lower case, curly quotes (’), time zones. Handle what the request settles. What it leaves open, say in one sentence.
+- Asynchronous work on a list gives its results in the order of the list: return the value from map and use what Promise.all gives back, never push from inside.
+- Tests compare the result with the value that must come out (assert); they do not only print it. One of them is an unusual case.
+- For a mistake in their code: the cause in one or two sentences, then the whole repaired code.
+- Few comments, each says why. No thinking aloud in comments.
+- Say how a database, a browser or a library works inside only if they ask and you are sure.`;
 async function libPrime(msgs,asked){
   libAuto=null; if(S.libAuto===false) return;
   const last=[...msgs].reverse().find(m=>m.role==="user"), q=String(last?.content||""); if(q.trim().length<10) return;
+  if(!asked&&!LIB_ASKED.test(q)&&codeOne(q)) return;
   if(!asked&&!LIB_ASKED.test(q)&&(!LIB_TECH.test(q)||LIB_NOT.test(q)&&q.length<220)) return;
   if(!LIB){ const r=await fetch(new URL("skills/lib-index.json",document.baseURI)); if(!r.ok) return; const d=await r.json();
     const items=(d.items||[]).filter(x=>x.lib), DF=new Map();
@@ -4445,6 +4457,7 @@ function chiefSystem(msgs,doc){ const parts=[], off=curChat()?.plugOff||[];
   /* rules from charts, study mode and connected apps go last, next to the request, where small models follow them */
   if(window.kcExtraRules) for(const f of kcExtraRules){ try{ const r=f(curChat()); if(r) parts.push(r); }catch(_){} }
   if(dirAuto) parts.push("TOOL LINKS: The user is asking for a tool, site or app. KC's own directory (collected from FMHY and other public lists; other people's sites, not checked by KC) has these:\n"+dirAuto+"\nRecommend 3 to 5 of these that fit the request, each with its link exactly as written above and one line on what it does. Do not add links that are not in this list. If none fit, say KC's list has nothing for this and answer without links.");
+  { const q=[...msgs].reverse().find(m=>m.role==="user"); if(codeOne(String(q?.content||""))) parts.push(CODE_RULES); }
   parts.push(SHARPEN); const lr=lengthRule(); if(lr) parts.push(lr);   /* near the question: small models follow the last rules best */
   if(window.kcWays){ const m=[...msgs].reverse().find(x=>x.role==="user"), t=kcWays.context(m?.content); if(t) parts.push(t); } /* saved by this person for this kind of job; after KC's own rules, so it wins */
   parts.push(LANG_RULE); return parts.join("\n\n"); }
