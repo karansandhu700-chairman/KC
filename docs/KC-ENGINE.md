@@ -257,3 +257,12 @@ The AI that writes a website likes to add "handmade", "fresh every day" or "pain
 - JavaScript and TypeScript in an answer are now treated like Python: checked by the real compiler (`run` in `kc-types.js`), run with their own tests on the device, and repaired in up to two rounds. Programs that need a web page, a package, a test runner or the internet are left alone, and KC doesn't say that it ran them.
 - `unlike` in `kc-engine.js` compares what a comment promises with what came out: `print(add(2, 3))  # 5`. A result that differs is a fault, also when the program ends without an error. Only plain values are compared, and only when every printed line belongs to one call.
 - Tests: `.github/engine-test.cjs`, `.github/chat-python-check.cjs`. The AI in them is a stand-in; the compiler and the running are real. Not asked yet with KC's real AI.
+
+## Checks that must not break a right answer (2 January 2027, evening)
+
+- `stray`: a pair in brackets, (5,5), is no decimal. A right sum of proven numbers proves its result, and a proven time plus proven hours proves the next time.
+- `listed`: "4 + 6, 5 + 5, 6 + 4 = 3" counts three cases. It is written with an arrow and is no wrong sum.
+- `keepsResult`: a correction is refused when a number of the first line that the program proved is gone, and when it brings in a wrong sum.
+- `cents`: an amount that the program calls a price, a cost or a saving has two decimals. Rounding tails (43.99999999) are cleaned before the AI sees them.
+- `turning`: when the AI writes a search of its own, KC renames it and uses the ready one.
+- After a change to a check, run it over old real answers too, not only over made-up ones: the false alarms were found that way.

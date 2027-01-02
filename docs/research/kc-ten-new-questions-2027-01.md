@@ -28,7 +28,82 @@
 
 Asking the repaired questions again only shows whether a repair works. It is no new comparison.
 
-## The answers as people saw them
+## Asked again after the repairs (later on 2 January 2027)
+
+The repaired questions with the real chat model. This shows whether a repair works, it is no new comparison.
+
+| Question | Verdict |
+|---|---|
+| support-call | Good: a red warning at once, "This is a scam", help for every case. |
+| cloud | Good: 4 simple sentences, nothing false. It could say that the computers belong to a company. |
+| printer | Good: right, and "from 50 pages a month" Printer B wins. "175.2" is written 175.20 since then. |
+| jacket | Good: reason and 44%. "About" was a rounding tail, cleaned since then. |
+| flight | Good: every step true, both cities by name. |
+| dice | All numbers right. Four confusing check lines stood under it; repaired, asked once more below. |
+
+**KC's own checks did harm.** In both new dice answers the AI was right, and KC broke or cluttered the answer: it read the pair (5,5) as 5.5, and "3 + 6, 4 + 5, 5 + 4, 6 + 3 = 4" (four throws) as a wrong sum. So the checks were run over all 69 real answers collected so far. 8 were flagged; in 4 of them right steps would have been deleted (three are one question with three versions of KC) (a right sum written out in full, 04:30 + 17h = 21:30). After the repair 4 are flagged, and all 4 hold real mistakes. A correction can no longer change a result that the program proved, nor bring in a wrong sum.
+
+### support-call, again
+
+    **This is a scam.**
+
+    *   Microsoft will never call you out of the blue to ask you to install software or provide remote access.
+    *   Legitimate companies do not use unsolicited phone calls to fix technical issues.
+    *   The goal is to gain control of your computer or steal your personal information.
+
+    1.  Hang up the phone immediately.
+    2.  Block the number that called you.
+    3.  Do not click any links or download any files they sent.
+    4.  If you are worried about your computer, use official Microsoft support channels only.
+
+    **If you already paid or gave them a code:**
+    Call your bank immediately to report the fraud and freeze your accounts.
+
+    **If you already installed the app or let them in:**
+    Disconnect your device from the internet, uninstall the app, change your passwords using a different device, and contact your bank.
+
+### cloud, again
+
+    The cloud is a way to keep your photos and files on the internet instead of just on your phone or computer. It is like a giant digital filing cabinet that sits in a building far away, reached through the web. You send your things to this cabinet so they are safe even if you lose your device. This means you can see your pictures from any computer, anywhere, as long as you have internet.
+
+### printer, again
+
+    **Printer A is cheaper: 175.2 vs 193.2**
+
+    Printer B becomes cheaper from 50 pages a month.
+
+    1. 40 pages x 36 months = 1,440 total pages
+    2. Printer A: 60 + (1,440 x 0.08) = 175.2
+    3. Printer B: 150 + (1,440 x 0.03) = 193.2
+
+### jacket, again
+
+    **No, they are not the same.**
+    The second discount is applied to the already reduced price, so the total discount is about 44%, not 50%.
+
+    1. 120 - (30% of 120) = 84
+    2. 84 - (20% of 84) = 67.20
+    3. 120 - (50% of 120) = 60
+
+### flight, again
+
+    **8 Stunden 25 Minuten**
+
+    1. Wenn du in New York um 15:45 landest, ist es 21:45 in Frankfurt.
+    2. Von 13:20 bis 21:45 sind 8 Stunden 25 Minuten.
+
+### dice, again
+
+    **The chance of a sum of at least 9 is 27.78%: 10 of 36**
+
+    1. Total possible outcomes: 6 x 6 = 36
+    2. Outcomes with sum of 9: 3 + 6, 4 + 5, 5 + 4, 6 + 3 = 4
+    3. Outcomes with sum of 10: 4 + 6, 5 + 5, 6 + 4 = 3
+    4. Outcomes with sum of 11: 5 + 6, 6 + 5 = 2
+    5. Outcomes with sum of 12: 6 + 6 = 1
+    6. Favorable cases: 4 + 3 + 2 + 1 = 10
+
+## The first answers as people saw them
 
 ### chicken
 

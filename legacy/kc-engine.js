@@ -366,6 +366,17 @@
           if (x.v.some((a) => near2.some((p) => [all, near2].some((l) => l.some((h) => [p + h, p - h, p * h, h ? p / h : NaN, p ? h / p : NaN, p * h / 100].some((v) => fits(a, v))))))) sure[i] = more = true;
         });
       }
+      {
+        const flat = line.replace(/\*\*|__|`/g, "");
+        for (let e = flat.indexOf("="); e >= 0; e = flat.indexOf("=", e + 1)) {
+          const m = TAIL.exec(flat.slice(Math.max(0, e - 200), e).replace(/^\s*\d{1,2}[.)] /, "")), r = m && SAID.exec(flat.slice(e + 1));
+          if (!r) continue;
+          const parts = nums(m[0]), known2 = parts.every((x) => here.some((y, k) => sure[k] && y.s === x.s)), v = values(m[0].trim());
+          if (known2 && v.length && readings(r[3]).some((x) => v.some((z) => Math.abs(Number(x) - Math.abs(z)) <= 0.5001 * Math.pow(10, -places(x)) + 1e-9))) here.forEach((y, k) => {
+            if (y.s === r[3].trim()) sure[k] = true;
+          });
+        }
+      }
       const pair = (n) => /^\d{1,2},\d{1,2}$/.test(n) && line.includes("(" + n + ")") && n.split(",").every((p) => Number(p) <= 12 || have.has(Number(p)));
       here.forEach((x, i) => {
         if (!sure[i] && !pair(x.s.trim())) bad.push({ n: x.s.trim(), line: at });
@@ -374,6 +385,12 @@
     });
     if (otherPlace(String(q || ""))) {
       const times = (t) => [...String(t).matchAll(/(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])(?:\s?([ap])\.?m\b)?/gi)].map((m) => ({ s: m[0], k: [Number(m[1]) % 12 * 60 + Number(m[2]), m[3] ? (Number(m[1]) % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + Number(m[2]) : Number(m[1]) * 60 + Number(m[2])] })), ok = times(known), half = /\b\d{1,2}(?::\d{2})?\s?[ap]\.?m\b/i;
+      for (const line of lines) {
+        const step = /(\d{1,2}:\d{2})\s*([+\-−–])\s*(\d{1,2})(?::(\d{2}))?\s*(?:h|hours?|std\.?|stunden|horas?|heures?|ore|uur|ч|часов|घंटे|ਘੰਟੇ)?[^=\d]{0,12}=\s*(\d{1,2}:\d{2})/iu.exec(line);
+        if (!step) continue;
+        const a = times(step[1])[0].k[1], z = times(step[5])[0];
+        if (ok.some((y) => y.k[1] === a) && ((a + (step[2] === "+" ? 1 : -1) * (Number(step[3]) * 60 + Number(step[4] || 0))) % 1440 + 1440) % 1440 === z.k[1] % 1440) ok.push(z);
+      }
       lines.forEach((line, at) => {
         for (const x of times(line)) if (!ok.some((y) => y.k[1] === x.k[1] || half.test(known + line) && y.k[0] === x.k[0]) && !bad.some((b) => b.line === at && b.n === x.s)) bad.push({ n: x.s, line: at });
       });

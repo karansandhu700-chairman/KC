@@ -242,12 +242,17 @@
       const all = [...have], sure = here.map(x => x.v.some(a => a.v <= 12 && !a.d || all.some(h => fits(a, h) || fits(a, h * 100) || fits(a, h / 100) || /* "from 13,044 km on" for 13,043.48: up to the next whole one */ !a.d && a.v === Math.ceil(Math.abs(h)))));
       for (let more = true; more;) { more = false; here.forEach((x, i) => { if (sure[i]) return; const near = here.filter((_, k) => k !== i && sure[k]).flatMap(y => y.v.map(r => r.v));
         if (x.v.some(a => near.some(p => [all, near].some(l => l.some(h => [p + h, p - h, p * h, h ? p / h : NaN, p ? h / p : NaN, p * h / 100].some(v => fits(a, v))))))) sure[i] = more = true; }); }
+      /* "(3,120 x 0.90) + 2,400 + 5,200 = 10,408": a right sum of proven numbers proves its result */
+      { const flat = line.replace(/\*\*|__|`/g, ""); for (let e = flat.indexOf("="); e >= 0; e = flat.indexOf("=", e + 1)) { const m = TAIL.exec(flat.slice(Math.max(0, e - 200), e).replace(/^\s*\d{1,2}[.)] /, "")), r = m && SAID.exec(flat.slice(e + 1)); if (!r) continue;
+        const parts = nums(m[0]), known = parts.every(x => here.some((y, k) => sure[k] && y.s === x.s)), v = values(m[0].trim()); if (known && v.length && readings(r[3]).some(x => v.some(z => Math.abs(Number(x) - Math.abs(z)) <= 0.5001 * Math.pow(10, -places(x)) + 1e-9))) here.forEach((y, k) => { if (y.s === r[3].trim()) sure[k] = true; }); } }
       /* (5,5) in a list of throws is a five and a five, not 5.5 */
       const pair = n => /^\d{1,2},\d{1,2}$/.test(n) && line.includes("(" + n + ")") && n.split(",").every(p => Number(p) <= 12 || have.has(Number(p)));
       here.forEach((x, i) => { if (!sure[i] && !pair(x.s.trim())) bad.push({ n: x.s.trim(), line: at }); });
       for (const x of here) if (!bad.some(b => b.line === at && b.n === x.s.trim())) for (const r of x.v) have.add(r.v); });
     /* times in other cities: a time that stands neither in the question nor in the result was made up ("arrival in Frankfurt (UTC): 14:20") */
     if (otherPlace(String(q || ""))) { const times = t => [...String(t).matchAll(/(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])(?:\s?([ap])\.?m\b)?/gi)].map(m => ({ s: m[0], k: [(Number(m[1]) % 12) * 60 + Number(m[2]), m[3] ? (Number(m[1]) % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + Number(m[2]) : Number(m[1]) * 60 + Number(m[2])] })), ok = times(known), half = /\b\d{1,2}(?::\d{2})?\s?[ap]\.?m\b/i;
+      /* 04:30 + 17h = 21:30: a proven time and proven hours prove the next time */
+      for (const line of lines) { const step = /(\d{1,2}:\d{2})\s*([+\-−–])\s*(\d{1,2})(?::(\d{2}))?\s*(?:h|hours?|std\.?|stunden|horas?|heures?|ore|uur|ч|часов|घंटे|ਘੰਟੇ)?[^=\d]{0,12}=\s*(\d{1,2}:\d{2})/iu.exec(line); if (!step) continue; const a = times(step[1])[0].k[1], z = times(step[5])[0]; if (ok.some(y => y.k[1] === a) && (((a + (step[2] === "+" ? 1 : -1) * (Number(step[3]) * 60 + Number(step[4] || 0))) % 1440) + 1440) % 1440 === z.k[1] % 1440) ok.push(z); }
       lines.forEach((line, at) => { for (const x of times(line)) if (!ok.some(y => y.k[1] === x.k[1] || half.test(known + line) && y.k[0] === x.k[0]) && !bad.some(b => b.line === at && b.n === x.s)) bad.push({ n: x.s, line: at }); }); }
     return bad;
   }
