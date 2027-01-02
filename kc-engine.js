@@ -242,7 +242,9 @@
       const all = [...have], sure = here.map(x => x.v.some(a => a.v <= 12 && !a.d || all.some(h => fits(a, h) || fits(a, h * 100) || fits(a, h / 100) || /* "from 13,044 km on" for 13,043.48: up to the next whole one */ !a.d && a.v === Math.ceil(Math.abs(h)))));
       for (let more = true; more;) { more = false; here.forEach((x, i) => { if (sure[i]) return; const near = here.filter((_, k) => k !== i && sure[k]).flatMap(y => y.v.map(r => r.v));
         if (x.v.some(a => near.some(p => [all, near].some(l => l.some(h => [p + h, p - h, p * h, h ? p / h : NaN, p ? h / p : NaN, p * h / 100].some(v => fits(a, v))))))) sure[i] = more = true; }); }
-      here.forEach((x, i) => { if (!sure[i]) bad.push({ n: x.s.trim(), line: at }); });
+      /* (5,5) in a list of throws is a five and a five, not 5.5 */
+      const pair = n => /^\d{1,2},\d{1,2}$/.test(n) && line.includes("(" + n + ")") && n.split(",").every(p => Number(p) <= 12 || have.has(Number(p)));
+      here.forEach((x, i) => { if (!sure[i] && !pair(x.s.trim())) bad.push({ n: x.s.trim(), line: at }); });
       for (const x of here) if (!bad.some(b => b.line === at && b.n === x.s.trim())) for (const r of x.v) have.add(r.v); });
     /* times in other cities: a time that stands neither in the question nor in the result was made up ("arrival in Frankfurt (UTC): 14:20") */
     if (otherPlace(String(q || ""))) { const times = t => [...String(t).matchAll(/(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])(?:\s?([ap])\.?m\b)?/gi)].map(m => ({ s: m[0], k: [(Number(m[1]) % 12) * 60 + Number(m[2]), m[3] ? (Number(m[1]) % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + Number(m[2]) : Number(m[1]) * 60 + Number(m[2])] })), ok = times(known), half = /\b\d{1,2}(?::\d{2})?\s?[ap]\.?m\b/i;
@@ -347,11 +349,11 @@
         say("check"); const n = odd.length;
         try {
           const f = await ask([{ role: "system", content: "You check an answer against the results of a computer. Some numbers in the answer stand nowhere in the results. Reply with the whole answer again: put such a number right if the results give it, otherwise leave out the sentence or step it stands in and number the steps again. Never add a new number. Change nothing else: same language, same layout, no comment." }, { role: "user", content: "QUESTION\n" + q + "\n\nRESULTS\n" + solved.out + (solved.also ? "\n" + solved.also : "") + "\n\nNUMBERS THAT COME FROM NOWHERE\n" + [...new Set(odd.map(x => x.n))].join(", ") + "\n\nANSWER\n" + r.text }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: Math.min(4000, Math.max(1200, Math.ceil(r.text.length / 2))) }, () => {}, signal);
-          const t = own(f && f.text), size = r.text.replace(/\[\[[^\n]*?\]\]/g, "").trim().length; if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > size * 0.4 && t.length < size * 1.4 + 40 && stray(t, known, q).length < n) r.text = keepLines(r.text, t);
+          const t = own(f && f.text), size = r.text.replace(/\[\[[^\n]*?\]\]/g, "").trim().length; if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > size * 0.4 && t.length < size * 1.4 + 40 && stray(t, known, q).length < n && wrong(t).length <= wrong(r.text).length) r.text = keepLines(r.text, t);
         } catch (e) { stop(); }
         stop(); odd = stray(r.text, known, q); const first = r.text.split("\n").findIndex(l => l.trim()), gone = new Set(odd.map(x => x.line).filter(l => l > first));
         if (gone.size) { let k = 0; r.text = r.text.split("\n").filter((_, i) => !gone.has(i)).map(l => l.replace(/^\d{1,2}([.)] )/, (_, d) => ++k + d)).join("\n").replace(/\n{3,}/g, "\n\n").trim(); }
-        r.text = slim(r.text); did.push({ k: "check", t: "numbers", ok: true });
+        r.text = slim(r.text); left = wrong(r.text); did.push({ k: "check", t: "numbers", ok: true });
       }
     }
     /* A Python, JavaScript or TypeScript program with its own tests is run before KC leaves it with the person. It stops: repaired. What was not run is not called tested */

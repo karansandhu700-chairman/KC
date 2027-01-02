@@ -366,8 +366,9 @@
           if (x.v.some((a) => near2.some((p) => [all, near2].some((l) => l.some((h) => [p + h, p - h, p * h, h ? p / h : NaN, p ? h / p : NaN, p * h / 100].some((v) => fits(a, v))))))) sure[i] = more = true;
         });
       }
+      const pair = (n) => /^\d{1,2},\d{1,2}$/.test(n) && line.includes("(" + n + ")") && n.split(",").every((p) => Number(p) <= 12 || have.has(Number(p)));
       here.forEach((x, i) => {
-        if (!sure[i]) bad.push({ n: x.s.trim(), line: at });
+        if (!sure[i] && !pair(x.s.trim())) bad.push({ n: x.s.trim(), line: at });
       });
       for (const x of here) if (!bad.some((b) => b.line === at && b.n === x.s.trim())) for (const r of x.v) have.add(r.v);
     });
@@ -573,7 +574,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
           const f = await ask([{ role: "system", content: "You check an answer against the results of a computer. Some numbers in the answer stand nowhere in the results. Reply with the whole answer again: put such a number right if the results give it, otherwise leave out the sentence or step it stands in and number the steps again. Never add a new number. Change nothing else: same language, same layout, no comment." }, { role: "user", content: "QUESTION\n" + q + "\n\nRESULTS\n" + solved.out + (solved.also ? "\n" + solved.also : "") + "\n\nNUMBERS THAT COME FROM NOWHERE\n" + [...new Set(odd.map((x) => x.n))].join(", ") + "\n\nANSWER\n" + r.text }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: Math.min(4e3, Math.max(1200, Math.ceil(r.text.length / 2))) }, () => {
           }, signal);
           const t = own(f && f.text), size = r.text.replace(/\[\[[^\n]*?\]\]/g, "").trim().length;
-          if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > size * 0.4 && t.length < size * 1.4 + 40 && stray(t, known, q).length < n) r.text = keepLines(r.text, t);
+          if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > size * 0.4 && t.length < size * 1.4 + 40 && stray(t, known, q).length < n && wrong(t).length <= wrong(r.text).length) r.text = keepLines(r.text, t);
         } catch (e) {
           stop();
         }
@@ -585,6 +586,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
           r.text = r.text.split("\n").filter((_, i) => !gone.has(i)).map((l) => l.replace(/^\d{1,2}([.)] )/, (_, d) => ++k + d)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
         }
         r.text = slim(r.text);
+        left = wrong(r.text);
         did.push({ k: "check", t: "numbers", ok: true });
       }
     }
