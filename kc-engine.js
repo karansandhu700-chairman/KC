@@ -262,6 +262,12 @@
       const c = Math.max(...cost), a = after[0], real = c / a.v; if (isFinite(real)) bad.push({ sum: c + " / " + Math.round(a.v * 100) / 100 + " (what is saved each " + (kind(r[2]) === 1 ? "month" : "year") + ")", said: r[1], real: Math.round(real * 100) / 100 }); }
     return bad;
   }
+  /* an amount of money is written 175.20, not 175.2. Only numbers that the program itself calls a price, a cost or a saving: 6.7 years and 12.5 km stay */
+  function cents(text, out) {
+    const rows = String(out || "").split("\n").map(l => /^(.*?)[\s:=$€£₹]*(\d+\.\d)0?\s*$/.exec(l.trim())).filter(Boolean), money = l => /cost|price|\bpay(?!s? ?(?:off|back))|paid|\bsav(?:ed|ings?|es)\b|\bfees?\b|\brent\b|spen[dt]|loss|profit|income|salary|wages?\b|earn|balance|budget|owe/i.test(l), not = l => /\b(?:years?|months?|days?|hours?|minutes?|km|miles?|kg|grams?|lit(?:er|re)s?|kwh|distance|percent|per cent|degrees?)\b|%/i.test(l) && !/\b(?:a|an|per|each|every) (?:year|month|day|hour|km|mile|kg|lit(?:er|re)|kwh)\b/i.test(l) || /per ?cent|%/i.test(l);
+    const some = rows.some(r => money(r[1]) && !not(r[1])), have = new Set(rows.filter(r => !not(r[1]) && (money(r[1]) || some && /total|differ|sum|amount/i.test(r[1]))).map(r => r[2]));
+    return have.size ? String(text).replace(/(?<![\d.,])(\d+)([.,])(\d)(?![\d%]|[.,]\d|\s?%)/g, (m, a, _, c) => have.has(a + "." + c) ? m + "0" : m) : text;
+  }
   function messy(t) {
     if (/(?:^|[\s(])(?:wait,|wait\.|wait -|hold on|let me (?:re-?|check|verify|correct)|let's (?:re-|check|verify|correct)|actually, the correct|warte,|moment mal|attends,|espera,|подожди)/i.test(t)) return true;
     const seen = new Map(); let twice = 0; for (const l of t.split("\n")) { const k = l.replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase(); if (k.length < 14 || /^\s*\|/.test(l)) continue; seen.set(k, (seen.get(k) || 0) + 1); if (seen.get(k) === 2) twice++; } return twice >= 2;
@@ -356,6 +362,7 @@
         r.text = slim(r.text); left = wrong(r.text); did.push({ k: "check", t: "numbers", ok: true });
       }
     }
+    if (solved && o.kind !== "code") r.text = cents(r.text, solved.out + "\n" + (solved.also || "").replace(/^(\w+) /gm, (_, n) => n.replace(/[_A-Z]/g, c => " " + c) + " "));
     /* A Python, JavaScript or TypeScript program with its own tests is run before KC leaves it with the person. It stops: repaired. What was not run is not called tested */
     const whole = !(r.meta && (r.meta.stopped || r.meta.cut || r.meta.partial)); let py = null, kind = "py", prog = whole && hands.python ? program(r.text) : "";
     if (!prog && whole && hands.script) prog = program(r.text, kind = "js");
@@ -435,6 +442,6 @@
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
 
-  const api = { HELP, program, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
+  const api = { cents, HELP, program, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.kcEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
