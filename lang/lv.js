@@ -531,11 +531,8 @@ window.kcLang=window.kcLang||{};kcLang.lv={
 "KC keeps answering you when it is busy":"KC tev atbild arī tad, kad ir liela noslodze",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Kad lielākā daļa dienas bezmaksas MI ir iztērēta, bezmaksas konti saņem mazāk atbilžu. Pro saglabā pilnu skaitu.",
 "Compare Free and Pro":"Salīdzināt bezmaksas un Pro",
-"This could be asbestos. Leave it alone.":"Šis materiāls var būt azbesta, kas ir bīstams. Nepieejieties pie tā.",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Es nevarēju veikt šo izmaiņu, neietekmējot jūsu lietotni, tāpēc jūsu lietotne paliek tāda pati, kā bija pirms tam. Lūdzu, jautājiet par vienu konkrētu aspektu vienlaikus, vai izsakiet savu pieprasījumu citādi.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Saraksts {1} formulā {2} paliek tukšs, tāpēc nevar izvēlēties nevienu elementu, un formu nevar saglabāt.",
-"The page says {1}, but old entries still stand next to it.":"Lapā norādīts {1}, bet vecās ierakstīšanas vēl turpina parādīties blakus tam.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Lapa satur tikai to informāciju, ko jūs man sniedzāt. Vai ir kaut kas roku darbs, ģimenes uzņēmums vai kaut kas īpašs? Pastāstiet man, un es to pievienošu.",
+"KC ran it, found a mistake and repaired it.":"KC palaida programmu, atrada kļūdu un to izlaboja.",
+"Trying the program out…":"Izmēģinu šo programmu…",
 "Install":"Instalējiet lietotni",
 "Free. Opens like an app, no store needed.":"Bez maksas. Lietotne tiek atvērta kā parasta programma, nav nepieciešams instalēt to no veikalā.",
 "Ask in any language. Get the finished file.":"Jautājiet jebkurā valodā. Saņemiet gatavo failu.",
@@ -2646,6 +2643,7 @@ window.kcLang=window.kcLang||{};kcLang.lv={
 "Open the windows, and keep flames and children away.":"Atveriet logus un turiet uguni un bērnus pietiekami tālu.",
 "Don't drill, scrape or refill anything.":"Neizurbjiet, nekasiet un nepiepildiet neko.",
 "A certified cooling technician":"Sertificēts dzesēšanas iekārtu speciālists",
+"This could be asbestos. Leave it alone.":"Šis materiāls var būt azbesta, kas ir bīstams. Nepieejieties pie tā.",
 "Don't touch, drill, sand, break or sweep it.":"Nepieejieties pie tā, neurbiet, nešpīžējiet, neplosiet un neuzkopiet to.",
 "Close the room and keep everybody out.":"Aizveriet telpu un neļaujiet nevienam iekļūt.",
 "Only a laboratory can tell for certain. Don't take a sample yourself.":"Tikai laboratorija var to precīzi noteikt. Nepārmeklējiet paraugus paši.",
@@ -2691,6 +2689,10 @@ window.kcLang=window.kcLang||{};kcLang.lv={
 "It asks you something. Run it and answer.":"Tas lūdz no jums atbildi uz kādu jautājumu. Palaidiet programmu un atbildiet.",
 "KC ran it, no mistakes found.":"KC to pārbaudīja, un kļūdu netika konstatētas.",
 "It does not run without a mistake yet.":"Vēl nav izveidota tā, lai tā darbotos bez kļūdām.",
-"Runs on this device.":"Šī ierīce darbojas ar šo programmu."
+"Runs on this device.":"Šī ierīce darbojas ar šo programmu.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Es nevarēju veikt šo izmaiņu, neietekmējot jūsu lietotni, tāpēc jūsu lietotne paliek tāda pati, kā bija pirms tam. Lūdzu, jautājiet par vienu konkrētu aspektu vienlaikus, vai izsakiet savu pieprasījumu citādi.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Saraksts {1} formulā {2} paliek tukšs, tāpēc nevar izvēlēties nevienu elementu, un formu nevar saglabāt.",
+"The page says {1}, but old entries still stand next to it.":"Lapā norādīts {1}, bet vecās ierakstīšanas vēl turpina parādīties blakus tam.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Lapa satur tikai to informāciju, ko jūs man sniedzāt. Vai ir kaut kas roku darbs, ģimenes uzņēmums vai kaut kas īpašs? Pastāstiet man, un es to pievienošu."
 };
 if(window.kcI18n)kcI18n.ready("lv");

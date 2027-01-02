@@ -453,11 +453,9 @@ window.kcLang=window.kcLang||{};kcLang.uk={
 "KC keeps answering you when it is busy":"KC відповідає тобі й тоді, коли багато запитів",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Коли майже весь безкоштовний ШІ за день витрачено, безкоштовні акаунти отримують менше відповідей. Pro зберігає повну кількість.",
 "Compare Free and Pro":"Порівняти безкоштовний і Pro",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Я не можу внести цю зміну, не порушивши роботу вашого застосунку, тому ваш застосунок залишиться таким, яким він був раніше. Будь ласка, задавайте питання по частинах, або сформулюйте їх іншими словами.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Список {1} у формі {2} залишається порожнім, тому нічого не можна вибрати, і форма не може бути збережена.",
-"Tapping {1} shows an empty page.":"Натискання {1} відображає порожню сторінку.",
-"The page says {1}, but old entries still stand next to it.":"На сторінці зазначено {1}, але старі записи все ще відображаються поруч з нею.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"На цій сторінці розміщена лише інформація, яку ви мені надали. Чи є щось унікальне, виготовлене власноруч, сімейне підприємство або щось особливе? Розкажіть мені, і я додам цю інформацію.",
+"KC ran it, found a mistake and repaired it.":"KC запустив програму, знайшов помилку й виправив її.",
+"KC ran it, no mistakes found.":"KC запустив програму, помилок не знайдено.",
+"Trying the program out…":"Тестування програми…",
 "Install":"Встановіть додаток",
 "Free. Opens like an app, no store needed.":"Безкоштовно. Відкривається як додаток, не потребує встановлення з магазину додатків.",
 "Ask in any language. Get the finished file.":"Запитуйте будь-якою мовою. Отримайте готовий файл.",
@@ -2682,6 +2680,11 @@ window.kcLang=window.kcLang||{};kcLang.uk={
 "The program stopped: {1}":"Програма зупинена: {1}",
 "It asks you something. Run it and answer.":"Він запитує у вас щось. Запустіть його та дайте відповідь.",
 "It does not run without a mistake yet.":"Поки що вона працює, але з помилками.",
-"Runs on this device.":"Працює на цьому пристрої."
+"Runs on this device.":"Працює на цьому пристрої.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Я не можу внести цю зміну, не порушивши роботу вашого застосунку, тому ваш застосунок залишиться таким, яким він був раніше. Будь ласка, задавайте питання по частинах, або сформулюйте їх іншими словами.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Список {1} у формі {2} залишається порожнім, тому нічого не можна вибрати, і форма не може бути збережена.",
+"Tapping {1} shows an empty page.":"Натискання {1} відображає порожню сторінку.",
+"The page says {1}, but old entries still stand next to it.":"На сторінці зазначено {1}, але старі записи все ще відображаються поруч з нею.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"На цій сторінці розміщена лише інформація, яку ви мені надали. Чи є щось унікальне, виготовлене власноруч, сімейне підприємство або щось особливе? Розкажіть мені, і я додам цю інформацію."
 };
 if(window.kcI18n)kcI18n.ready("uk");

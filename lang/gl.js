@@ -588,10 +588,8 @@ window.kcLang=window.kcLang||{};kcLang.gl={
 "KC keeps answering you when it is busy":"KC segue a responderche cando hai moita demanda",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Cando se gastou case toda a IA gratuíta do día, as contas gratuítas reciben menos respostas. Pro mantén o número completo.",
 "Compare Free and Pro":"Comparar gratis e Pro",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"A lista {1} no formulario {2} permanece baleira, polo que non se pode seleccionar nada e o formulario non se pode gardar.",
-"Tapping {1} shows an empty page.":"Ao tocar en {1}, móstrase unha páxina en branco.",
-"The page says {1}, but old entries still stand next to it.":"A páxina indica {1}, pero as entradas antigas aínda aparecen xunto a ela.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"A páxina di só o que vostede díxome. É algo feito en casa, de xestión familiar ou especial? Dígame e eu engádoo.",
+"KC ran it, found a mistake and repaired it.":"KC executou o programa, atopou un erro e corrixiuno.",
+"Trying the program out…":"Probando o programa…",
 "Install":"Instale a aplicación",
 "Free. Opens like an app, no store needed.":"De balde. Ábrese como unha aplicación, sen necesidade de descargar nada da tenda de aplicacións.",
 "Ask in any language. Get the finished file.":"Pode preguntar en calquera idioma. Obtea o ficheiro final.",
@@ -2683,6 +2681,10 @@ window.kcLang=window.kcLang||{};kcLang.gl={
 "It asks you something. Run it and answer.":"Pídelle algo. Execútalo e responde.",
 "KC ran it, no mistakes found.":"KC executou a proba, e non se detectaron erros.",
 "It does not run without a mistake yet.":"Aínda non funciona sen cometer ningún erro.",
-"Runs on this device.":"Funciona neste dispositivo."
+"Runs on this device.":"Funciona neste dispositivo.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"A lista {1} no formulario {2} permanece baleira, polo que non se pode seleccionar nada e o formulario non se pode gardar.",
+"Tapping {1} shows an empty page.":"Ao tocar en {1}, móstrase unha páxina en branco.",
+"The page says {1}, but old entries still stand next to it.":"A páxina indica {1}, pero as entradas antigas aínda aparecen xunto a ela.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"A páxina di só o que vostede díxome. É algo feito en casa, de xestión familiar ou especial? Dígame e eu engádoo."
 };
 if(window.kcI18n)kcI18n.ready("gl");

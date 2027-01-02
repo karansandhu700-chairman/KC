@@ -628,9 +628,8 @@ window.kcLang=window.kcLang||{};kcLang.mr={
 "KC keeps answering you when it is busy":"गर्दीच्या वेळीही KC तुम्हाला उत्तरे देत राहते",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"दिवसाचे बहुतेक मोफत AI संपले की मोफत खात्यांना कमी उत्तरे मिळतात. Pro ला पूर्ण मिळतात.",
 "Compare Free and Pro":"मोफत आणि Pro ची तुलना",
-"You've used this month's {1} photos for the fridge and repairs. You can still type it.":"तुम्ही या महिन्यातील {1} फोटोंचा वापर फ्रिज आणि दुरुस्तीच्या कामांसाठी केला आहे. तुम्ही अजूनही काही माहिती टाकू शकता.",
-"The page says {1}, but old entries still stand next to it.":"या पानावर {1} असे नमूद केले आहे, पण जुन्या नोंदी अजूनही तिथेच दिसत आहेत.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"या पानावर फक्त ती माहिती आहे जी तुम्ही मला सांगितली आहे. जर यात काही खास गोष्ट असेल, जसे की ते घरगुती उत्पादन आहे, किंवा ते कौटुंबिक व्यवसायाने चालवले जाते, किंवा त्यात काही विशेष बाब आहे, तर कृपया मला सांगा. मी ती माहिती समाविष्ट करेन.",
+"KC ran it, found a mistake and repaired it.":"KC ने हे चालवले, एक त्रुटी आढळली आणि ती दुरुस्त केली.",
+"Trying the program out…":"प्रोग्राम चालवून पाहत आहे…",
 "Install":"ॲप इन्स्टॉल करा",
 "Free. Opens like an app, no store needed.":"हे विनामूल्य आहे. हे ॲपप्रमाणे उघडते, यासाठी ॲप स्टोअरची आवश्यकता नाही.",
 "Ask in any language. Get the finished file.":"तुम्ही कोणत्याही भाषेत प्रश्न विचारू शकता. तुम्हाला अंतिम फाईल मिळेल.",
@@ -2501,6 +2500,7 @@ window.kcLang=window.kcLang||{};kcLang.mr={
 "Your new week is ready":"तुमचा नवीन आठवडा सुरू होण्यासाठी सज्ज आहे",
 "Swapped":"बदला",
 "You've used this month's {1} photos for the fridge and repairs. Pro has no monthly limit. Typing always works.":"तुम्ही या महिन्यातील {1} फोटो रेफ्रिजरेटर आणि दुरुस्तीसाठी वापरले आहेत. 'Pro' प्लॅनमध्ये मासिक मर्यादा नाही. टाइपिंग नेहमीच व्यवस्थित काम करते.",
+"You've used this month's {1} photos for the fridge and repairs. You can still type it.":"तुम्ही या महिन्यातील {1} फोटोंचा वापर फ्रिज आणि दुरुस्तीच्या कामांसाठी केला आहे. तुम्ही अजूनही काही माहिती टाकू शकता.",
 "KC can't see the food clearly. Take the photo again, closer and with more light. This one was not counted.":"KC.ला अन्न स्पष्टपणे दिसत नाही. कृपया पुन्हा फोटो घ्या, तो अधिक जवळून आणि जास्त प्रकाशात असावा. हा फोटो ग्राह्य धरला जाणार नाही.",
 "KC can't tell what this is. Take the photo again, closer and with more light, or write what is wrong. This one was not counted.":"KC.ला हे काय आहे हे समजत नाही. कृपया पुन्हा फोटो घ्या, तो अधिक स्पष्ट आणि चांगल्या प्रकाशात असावा. किंवा, फोटोमध्ये काय समस्या आहे ते लिहा. हा फोटो ग्राह्य धरला जाणार नाही.",
 "KC needs to know more. Write what it is and what it does, or add a photo.":"KC.ला याबद्दल अधिक माहिती हवी आहे. कृपया ते काय आहे आणि ते काय करते, हे लिहा किंवा त्या संबंधित फोटो जोडा.",
@@ -2688,6 +2688,8 @@ window.kcLang=window.kcLang||{};kcLang.mr={
 "It asks you something. Run it and answer.":"ते तुम्हाला काहीतरी विचारते. ते चालवा आणि उत्तर द्या.",
 "KC ran it, no mistakes found.":"KCने हे तपासले, आणि त्यात कोणतीही त्रुटी आढळली नाही.",
 "It does not run without a mistake yet.":"हे अजूनही कोणत्याही त्रुटीशिवाय व्यवस्थित चालत नाही.",
-"Runs on this device.":"हे उपकरण यावर चालते."
+"Runs on this device.":"हे उपकरण यावर चालते.",
+"The page says {1}, but old entries still stand next to it.":"या पानावर {1} असे नमूद केले आहे, पण जुन्या नोंदी अजूनही तिथेच दिसत आहेत.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"या पानावर फक्त ती माहिती आहे जी तुम्ही मला सांगितली आहे. जर यात काही खास गोष्ट असेल, जसे की ते घरगुती उत्पादन आहे, किंवा ते कौटुंबिक व्यवसायाने चालवले जाते, किंवा त्यात काही विशेष बाब आहे, तर कृपया मला सांगा. मी ती माहिती समाविष्ट करेन."
 };
 if(window.kcI18n)kcI18n.ready("mr");

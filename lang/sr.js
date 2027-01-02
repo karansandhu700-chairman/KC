@@ -488,12 +488,8 @@ window.kcLang=window.kcLang||{};kcLang.sr={
 "KC keeps answering you when it is busy":"KC ti odgovara i kad je gužva",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Kad se potroši veći deo besplatnog AI-ja za taj dan, besplatni nalozi dobijaju manje odgovora. Pro zadržava pun broj.",
 "Compare Free and Pro":"Uporedi besplatno i Pro",
-"Don't drill, scrape or refill anything.":"Ne bušite, ne strugajte i ne dodajujte ništa.",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Nisam mogao da izvršim ovu promenu bez toga da oštetim vašu aplikaciju, tako da je vaša aplikacija ostala kao što je bila pre. Molim vas, postavljajte pitanja po delovima, ili izražavajte ih na drugačiji način.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Lista {1} u obrascu {2} ostaje prazna, što znači da ne može biti ništa izabrano i da se obrazac ne može sačuvati.",
-"Tapping {1} shows an empty page.":"Dodirivanje {1} prikazuje praznu stranicu.",
-"The page says {1}, but old entries still stand next to it.":"Na stranici piše {1}, ali stari zapisi još uvek stoje pored nje.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Stranica sadrži samo ono što ste mi rekli. Da li je nešto ručno rađeno, porodično vođeno ili ima neku posebnost? Recite mi, i ja ću to dodati.",
+"KC ran it, found a mistake and repaired it.":"KC je pokrenuo program, našao grešku i ispravio je.",
+"Trying the program out…":"Testiram program…",
 "Install":"Instalirajte aplikaciju",
 "Free. Opens like an app, no store needed.":"Besplatno. Otvara se kao aplikacija, bez potrebe za instaliranjem iz prodavnice aplikacija.",
 "Ask in any language. Get the finished file.":"Pitajte u bilo kojem jeziku. Dobijte gotov fajl.",
@@ -2640,6 +2636,7 @@ window.kcLang=window.kcLang||{};kcLang.sr={
 "Cooling fluid is a job for a professional.":"Hladna tečnost u frižideru ili klima uređaju je nešto što bi trebalo da popravi profesionalac.",
 "Switch the device off and pull the plug.":"Isključite uređaj i izvucite ga iz struje.",
 "Open the windows, and keep flames and children away.":"Otvorite prozore. Nemojte postavljati vatru ili bilo kakve plamene u blizini. Držite decu na bezbednoj udaljenosti.",
+"Don't drill, scrape or refill anything.":"Ne bušite, ne strugajte i ne dodajujte ništa.",
 "A certified cooling technician":"Certifikovani tehničar za klimatizaciju",
 "This could be asbestos. Leave it alone.":"Ovo bi mogao biti azbest. Ne dirajte to.",
 "Don't touch, drill, sand, break or sweep it.":"Ne dodirujte, ne bušite, ne brusite, ne lomite i ne metljajte to.",
@@ -2686,6 +2683,11 @@ window.kcLang=window.kcLang||{};kcLang.sr={
 "The program stopped: {1}":"Program je zaustavljen: {1}",
 "It asks you something. Run it and answer.":"On zahteva od vas nešto. Pokrenite program i odgovorite.",
 "KC ran it, no mistakes found.":"KC je izvršio testiranje, a nisu pronađene greške.",
-"It does not run without a mistake yet.":"Još uvek ne radi bez grešaka."
+"It does not run without a mistake yet.":"Još uvek ne radi bez grešaka.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Nisam mogao da izvršim ovu promenu bez toga da oštetim vašu aplikaciju, tako da je vaša aplikacija ostala kao što je bila pre. Molim vas, postavljajte pitanja po delovima, ili izražavajte ih na drugačiji način.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Lista {1} u obrascu {2} ostaje prazna, što znači da ne može biti ništa izabrano i da se obrazac ne može sačuvati.",
+"Tapping {1} shows an empty page.":"Dodirivanje {1} prikazuje praznu stranicu.",
+"The page says {1}, but old entries still stand next to it.":"Na stranici piše {1}, ali stari zapisi još uvek stoje pored nje.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Stranica sadrži samo ono što ste mi rekli. Da li je nešto ručno rađeno, porodično vođeno ili ima neku posebnost? Recite mi, i ja ću to dodati."
 };
 if(window.kcI18n)kcI18n.ready("sr");

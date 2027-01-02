@@ -741,12 +741,8 @@ window.kcLang=window.kcLang||{};kcLang.be={
 "KC keeps answering you when it is busy":"KC адказвае табе і тады, калі шмат запытаў",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Калі амаль увесь бясплатны ШІ за дзень выдаткаваны, бясплатныя акаўнты атрымліваюць менш адказаў. Pro захоўвае поўную колькасць.",
 "Compare Free and Pro":"Параўнаць бясплатны і Pro",
-"The program printed without end, so KC stopped it.":"Праграма пастаянна дадавала ўсё новы і новы тэкст і ніколі не спынялася, таму KC яе спыніў.",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Я не мог здзейсніць гэтае змяненне, не пашкодзіўшы вашаму праграмаванню, таму ваша праграма засталася такой, як была раней. Калі ласка, задавайце пытанні па частках, або выказвайце свае думкі іншымі словамі.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Спіс {1} у форме {2} застаецца пустым, таму нішто не можа быць выбранае, і форму нельга захаваць.",
-"Tapping {1} shows an empty page.":"Націсканне {1} адкрывае пустую старонку.",
-"The page says {1}, but old entries still stand next to it.":"На старонцы паказана {1}, але старыя запісы застаюцца побач з ёй.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"На гэтай старонцы паказана толькі тое, пра што вы мне казалі. Ці з'яўляецца гэта вырабам ручной працы, прадпрыемствам сямейнага тыпу ці чымсьці асаблівым? Паведаміце мне, і я дадаю гэта інфармацыю.",
+"KC ran it, found a mistake and repaired it.":"KC запусціла праграму, знайшла памылку і выправіла яе.",
+"Trying the program out…":"Праграма правяраецца…",
 "Free. Opens like an app, no store needed.":"Бясплатна. Праграма адкрываецца як звычайная праграма, для яе працы не патрабуецца праграма з крамы праграм.",
 "Ask in any language. Get the finished file.":"Задавайце пытанні на любым мове. Атрымлівайце гатовы файл.",
 "Free. No card needed.":"Бясплатна. Не патрабуецца банкаўская карта.",
@@ -2674,6 +2670,7 @@ window.kcLang=window.kcLang||{};kcLang.be={
 "Your photo":"Ваша фатаграфія",
 "This program needs {1}, and KC does not have it.":"Гэтай праграме неабходны элементы тыпу {1}, а ў KC іх няма.",
 "The program did not finish, so KC stopped it.":"Праграма не завяршылася, таму KC яе спыніў.",
+"The program printed without end, so KC stopped it.":"Праграма пастаянна дадавала ўсё новы і новы тэкст і ніколі не спынялася, таму KC яе спыніў.",
 "Python could not start. Check the internet and try again.":"Python не можа запусціцца. Праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.",
 "The program stopped because of a mistake in it.":"Праграма спынілася з-за памылкі ў яе працы.",
 "Starting Python…":"Запуск Python…",
@@ -2684,6 +2681,11 @@ window.kcLang=window.kcLang||{};kcLang.be={
 "It asks you something. Run it and answer.":"Яна задае вам пытанне. Запусціце праграму і адкажыце на яго.",
 "KC ran it, no mistakes found.":"KC праверыла працу, памылак не выяўлена.",
 "It does not run without a mistake yet.":"Яна яшчэ не працуе без памылак.",
-"Runs on this device.":"Працуе на гэтай прыладзе."
+"Runs on this device.":"Працуе на гэтай прыладзе.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Я не мог здзейсніць гэтае змяненне, не пашкодзіўшы вашаму праграмаванню, таму ваша праграма засталася такой, як была раней. Калі ласка, задавайце пытанні па частках, або выказвайце свае думкі іншымі словамі.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Спіс {1} у форме {2} застаецца пустым, таму нішто не можа быць выбранае, і форму нельга захаваць.",
+"Tapping {1} shows an empty page.":"Націсканне {1} адкрывае пустую старонку.",
+"The page says {1}, but old entries still stand next to it.":"На старонцы паказана {1}, але старыя запісы застаюцца побач з ёй.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"На гэтай старонцы паказана толькі тое, пра што вы мне казалі. Ці з'яўляецца гэта вырабам ручной працы, прадпрыемствам сямейнага тыпу ці чымсьці асаблівым? Паведаміце мне, і я дадаю гэта інфармацыю."
 };
 if(window.kcI18n)kcI18n.ready("be");

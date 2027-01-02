@@ -636,11 +636,8 @@ window.kcLang=window.kcLang||{};kcLang.hu={
 "KC keeps answering you when it is busy":"A KC akkor is válaszol neked, amikor sokan használják",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Ha a napi ingyenes MI nagy része elfogyott, az ingyenes fiókok kevesebb választ kapnak. A Pro megtartja a teljes számot.",
 "Compare Free and Pro":"Ingyenes és Pro összehasonlítása",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Sajnálom, de ezt a változást nem tudtam végrehajtani anélkül, hogy az alkalmazásod működését befolyásolta volna, ezért az alkalmazásod továbbra is úgy működik, mint korábban. Kérlek, fogalmazd át a kérdésedet, vagy kérdezz egy részletet egyszerre.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"A {1} listát, amely a {2} űrlapon található, üresen hagyta, ezért semmit sem lehet kiválasztani, és az űrlapot nem lehet elmenteni.",
-"Tapping {1} shows an empty page.":"A {1} elemre kattintva egy üres oldal jelenik meg.",
-"The page says {1}, but old entries still stand next to it.":"Az oldal azt írja, hogy {1}, de a régebbi bejegyzések továbbra is megjelennek mellette.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Az oldal tartalma pontosan azt tükrözi, amit mondott nekem. Van valami, ami kézzel készült, családi vállalkozás vagy valamilyen különleges tulajdonsággal rendelkezik? Mondja el, és én hozzáadom ezt az információt.",
+"KC ran it, found a mistake and repaired it.":"A KC lefuttatta a programot, talált egy hibát, és kijavította.",
+"Trying the program out…":"A program tesztelése folyamatban van…",
 "Install":"Telepítse az alkalmazást",
 "Free. Opens like an app, no store needed.":"Ingyenes. Nyitva egy alkalmazásként, nincs szükség alkalmazásbolt használatára.",
 "Ask in any language. Get the finished file.":"Kérdezzen bármilyen nyelven. Kapja meg a kész fájlt.",
@@ -2692,6 +2689,11 @@ window.kcLang=window.kcLang||{};kcLang.hu={
 "The program stopped: {1}":"A program leállt: {1}",
 "It asks you something. Run it and answer.":"Valami kérdést tesz fel. Indítsd el a programot, és válaszolj rá.",
 "KC ran it, no mistakes found.":"A KC futatta a programot, és nem találtak benne hibát.",
-"It does not run without a mistake yet.":"Még mindig nem fut hibamentesen."
+"It does not run without a mistake yet.":"Még mindig nem fut hibamentesen.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Sajnálom, de ezt a változást nem tudtam végrehajtani anélkül, hogy az alkalmazásod működését befolyásolta volna, ezért az alkalmazásod továbbra is úgy működik, mint korábban. Kérlek, fogalmazd át a kérdésedet, vagy kérdezz egy részletet egyszerre.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"A {1} listát, amely a {2} űrlapon található, üresen hagyta, ezért semmit sem lehet kiválasztani, és az űrlapot nem lehet elmenteni.",
+"Tapping {1} shows an empty page.":"A {1} elemre kattintva egy üres oldal jelenik meg.",
+"The page says {1}, but old entries still stand next to it.":"Az oldal azt írja, hogy {1}, de a régebbi bejegyzések továbbra is megjelennek mellette.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Az oldal tartalma pontosan azt tükrözi, amit mondott nekem. Van valami, ami kézzel készült, családi vállalkozás vagy valamilyen különleges tulajdonsággal rendelkezik? Mondja el, és én hozzáadom ezt az információt."
 };
 if(window.kcI18n)kcI18n.ready("hu");

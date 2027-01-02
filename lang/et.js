@@ -483,12 +483,8 @@ window.kcLang=window.kcLang||{};kcLang.et={
 "KC keeps answering you when it is busy":"KC vastab sulle ka siis, kui on kiire",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Kui suurem osa päeva tasuta tehisarust on kasutatud, saavad tasuta kontod vähem vastuseid. Pro säilitab täisarvu.",
 "Compare Free and Pro":"Võrdle tasuta ja Pro versiooni",
-"Take the tick off what you already have. KC remembers it for next time.":"Eemaldage linnuke kõigilt nendelt toodetest, mis teil juba kodus on. Rakendus KC mäletab seda teavet järgmisel korral.",
-"The program printed without end, so KC stopped it.":"Programm hakkas järjest rohkem teksti genereerima ja ei lõpetanud, seetõttu peatas KC selle.",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Ma ei suuda seda muudatust teha, ilma et see teie rakendust kahjustaks, seega on teie rakendus endiselt selline, nagu see varem oli. Palun esitage küsimusi osadena või väljendage neid teistel sõnadega.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Loend {1} vormis {2} jääb tühjaks, seega ei saa midagi valida ja vormi ei saa salvestada.",
-"The page says {1}, but old entries still stand next to it.":"Leheküljel on kirjas {1}, kuid vanad kirjed on endiselt selle kõrval.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Leheküljel on ainult see, mida sa mulle ütlesid. Kas see on kodune toode, perekonnaettevõte või midagi eriti? Räägi mulle ja ma lisama.",
+"KC ran it, found a mistake and repaired it.":"KC käivitas programmi, leidis vea ja parandas selle.",
+"Trying the program out…":"Programmi proovimine…",
 "Install":"Installige rakendus",
 "Free. Opens like an app, no store needed.":"Tasuta. Avaneb nagu rakendus, rakenduste poe pole vaja.",
 "Ask in any language. Get the finished file.":"Küsi küsimusi igas keeles. Saada valmis fail.",
@@ -2562,6 +2558,7 @@ window.kcLang=window.kcLang||{};kcLang.et={
 "Put what is missing on my list":"Lisage mu nimekirja see, mis puudub",
 "Cook it on":"Valmista see ette",
 "Choose a day":"Valige päev",
+"Take the tick off what you already have. KC remembers it for next time.":"Eemaldage linnuke kõigilt nendelt toodetest, mis teil juba kodus on. Rakendus KC mäletab seda teavet järgmisel korral.",
 "Put on the list: {1}":"Lisage nimekirja: {1}",
 "You have everything at home.":"Teil on kõik vajalik kodus.",
 "On your shopping list: {1}":"Teie ostunimekirjas: {1}",
@@ -2683,6 +2680,7 @@ window.kcLang=window.kcLang||{};kcLang.et={
 "Your photo":"Teie foto",
 "This program needs {1}, and KC does not have it.":"Selle programmile on vaja {1}, aga KC-l seda pole.",
 "The program did not finish, so KC stopped it.":"Programm ei lõpetanud oma tööd, seetõttu peatas KC selle.",
+"The program printed without end, so KC stopped it.":"Programm hakkas järjest rohkem teksti genereerima ja ei lõpetanud, seetõttu peatas KC selle.",
 "Python could not start. Check the internet and try again.":"Python ei suutnud käivituda. Kontrollige internetiühendust ja proovige uuesti.",
 "The program stopped because of a mistake in it.":"Programm lõpetati, sest selles oli viga.",
 "Starting Python…":"Pythoni käivitamine…",
@@ -2693,6 +2691,10 @@ window.kcLang=window.kcLang||{};kcLang.et={
 "It asks you something. Run it and answer.":"See küsib teilt midagi. Käivitage programm ja vastake.",
 "KC ran it, no mistakes found.":"KC kontrollis selle üle, vigu ei leitud.",
 "It does not run without a mistake yet.":"See ei tööta veel ilma vigadeta.",
-"Runs on this device.":"See seade toetab seda."
+"Runs on this device.":"See seade toetab seda.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Ma ei suuda seda muudatust teha, ilma et see teie rakendust kahjustaks, seega on teie rakendus endiselt selline, nagu see varem oli. Palun esitage küsimusi osadena või väljendage neid teistel sõnadega.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Loend {1} vormis {2} jääb tühjaks, seega ei saa midagi valida ja vormi ei saa salvestada.",
+"The page says {1}, but old entries still stand next to it.":"Leheküljel on kirjas {1}, kuid vanad kirjed on endiselt selle kõrval.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Leheküljel on ainult see, mida sa mulle ütlesid. Kas see on kodune toode, perekonnaettevõte või midagi eriti? Räägi mulle ja ma lisama."
 };
 if(window.kcI18n)kcI18n.ready("et");

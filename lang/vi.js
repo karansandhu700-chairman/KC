@@ -460,12 +460,8 @@ window.kcLang=window.kcLang||{};kcLang.vi={
 "KC keeps answering you when it is busy":"KC vẫn trả lời bạn khi đông người dùng",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Khi gần hết AI miễn phí trong ngày, tài khoản miễn phí nhận ít câu trả lời hơn. Pro vẫn giữ đủ số lượng.",
 "Compare Free and Pro":"So sánh Miễn phí và Pro",
-"What works, what to never mix":"Những điều nên làm, và những điều tuyệt đối không nên trộn lẫn",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Tôi không thể thực hiện thay đổi này mà không gây ảnh hưởng đến ứng dụng của bạn, vì vậy ứng dụng của bạn vẫn giữ nguyên như trước. Hãy hỏi từng phần một, hoặc diễn đạt lại theo cách khác.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Danh sách {1} trong biểu mẫu {2} vẫn trống, do đó không có gì có thể được chọn và biểu mẫu không thể được lưu.",
-"Tapping {1} shows an empty page.":"Khi nhấn vào {1}, một trang trống sẽ hiển thị.",
-"The page says {1}, but old entries still stand next to it.":"Trang này hiển thị thông tin {1}, nhưng các mục nhập cũ vẫn còn hiển thị bên cạnh.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Trang web chỉ hiển thị những thông tin mà bạn đã cung cấp. Có điều gì đặc biệt, được làm thủ công, hoặc do gia đình quản lý không? Hãy cho tôi biết, tôi sẽ thêm thông tin đó vào.",
+"KC ran it, found a mistake and repaired it.":"KC đã chạy chương trình, tìm thấy một lỗi và đã sửa lỗi đó.",
+"Trying the program out…":"Đang thử nghiệm chương trình…",
 "Install":"Cài đặt ứng dụng",
 "Free. Opens like an app, no store needed.":"Miễn phí. Ứng dụng này hoạt động như một ứng dụng thông thường, không cần tải từ cửa hàng ứng dụng.",
 "Ask in any language. Get the finished file.":"Bạn có thể đặt câu hỏi bằng bất kỳ ngôn ngữ nào. Hãy nhận bản tài liệu hoàn chỉnh.",
@@ -2658,6 +2654,7 @@ window.kcLang=window.kcLang||{};kcLang.vi={
 "A photo or a few words, then step by step":"Một bức ảnh hoặc vài từ, sau đó đi từng bước một",
 "KC reminds you when they are due again":"KC sẽ nhắc bạn khi đến thời điểm cần thực hiện lại các công việc đó",
 "Stains and cleaning":"Vết bẩn và cách làm sạch",
+"What works, what to never mix":"Những điều nên làm, và những điều tuyệt đối không nên trộn lẫn",
 "Something warm, fish on Friday":"Một món ăn ấm áp, cá vào ngày thứ Sáu",
 "One less":"Ít hơn một",
 "One more":"Một cái nữa",
@@ -2679,6 +2676,11 @@ window.kcLang=window.kcLang||{};kcLang.vi={
 "It asks you something. Run it and answer.":"Nó sẽ hỏi bạn một câu hỏi. Hãy chạy chương trình và trả lời.",
 "KC ran it, no mistakes found.":"KC đã kiểm tra và không phát hiện lỗi nào.",
 "It does not run without a mistake yet.":"Chương trình này vẫn chưa chạy được mà không gặp lỗi.",
-"Runs on this device.":"Thiết bị này có thể hoạt động được."
+"Runs on this device.":"Thiết bị này có thể hoạt động được.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Tôi không thể thực hiện thay đổi này mà không gây ảnh hưởng đến ứng dụng của bạn, vì vậy ứng dụng của bạn vẫn giữ nguyên như trước. Hãy hỏi từng phần một, hoặc diễn đạt lại theo cách khác.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Danh sách {1} trong biểu mẫu {2} vẫn trống, do đó không có gì có thể được chọn và biểu mẫu không thể được lưu.",
+"Tapping {1} shows an empty page.":"Khi nhấn vào {1}, một trang trống sẽ hiển thị.",
+"The page says {1}, but old entries still stand next to it.":"Trang này hiển thị thông tin {1}, nhưng các mục nhập cũ vẫn còn hiển thị bên cạnh.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Trang web chỉ hiển thị những thông tin mà bạn đã cung cấp. Có điều gì đặc biệt, được làm thủ công, hoặc do gia đình quản lý không? Hãy cho tôi biết, tôi sẽ thêm thông tin đó vào."
 };
 if(window.kcI18n)kcI18n.ready("vi");

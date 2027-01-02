@@ -487,12 +487,8 @@ window.kcLang=window.kcLang||{};kcLang.sk={
 "KC keeps answering you when it is busy":"KC ti odpovedá aj v špičke",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Keď sa minie väčšina bezplatnej AI na daný deň, bezplatné účty dostávajú menej odpovedí. Pro má stále plný počet.",
 "Compare Free and Pro":"Porovnať zadarmo a Pro",
-"Free keeps {1} home jobs. Pro has no KC limit.":"Bezplatný plán umožňuje spravovať {1} domáce úlohy. Plán Pro nemá žiadne obmedzenia od KC.",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Nebol som schopný urobiť túto zmenu bez toho, aby som narušil funkčnosť vašej aplikácie, takže vaša aplikácia je stále taká, aká bola predtým. Prosím, pýtajte sa na jednotlivé časti postupne, alebo to vyjadrite inými slovami.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Zoznam {1} vo formulári {2} zostáva prázdny, takže nie je možné nič vybrať a formulár sa nedá uložiť.",
-"Tapping {1} shows an empty page.":"Po kliknutí na {1} sa zobrazí prázdna stránka.",
-"The page says {1}, but old entries still stand next to it.":"Na tejto stránke je uvedené {1}, ale staršie záznamy sú stále zobrazené vedľa nej.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Táto stránka uvádza len to, čo ste mi povedali. Je niečo vyrobené doma, prevádzkované rodinou alebo má nejaký osobitý charakter? Povedzte mi to a ja to doplním.",
+"KC ran it, found a mistake and repaired it.":"KC program spustil, našiel chybu a opravil ju.",
+"Trying the program out…":"Skúšam program…",
 "Install":"Nainštalujte si aplikáciu",
 "Free. Opens like an app, no store needed.":"Je k dispozícii bezplatne. Funguje ako aplikácia, ale nie je potrebné ju sťahovať z obchodu s aplikáciami.",
 "Ask in any language. Get the finished file.":"Pýtajte sa v akomkoľvek jazyku. Získajte finálnu verziu súboru.",
@@ -2595,6 +2591,7 @@ window.kcLang=window.kcLang||{};kcLang.sk={
 "Your home jobs":"Vaše práce z domu",
 "Tick it when it is done, and KC works out the next date.":"Označte políčko, keď je úloha dokončená, a KC určí ďalší termín.",
 "Choose what KC should remind you of. Nothing is added by itself.":"Vyberte, na čo by vám mala skratka KC pripomínať. Žiadne informácie sa automaticky nepridávajú.",
+"Free keeps {1} home jobs. Pro has no KC limit.":"Bezplatný plán umožňuje spravovať {1} domáce úlohy. Plán Pro nemá žiadne obmedzenia od KC.",
 "Add a home job":"Pridajte pracovnú pozíciu pre domácnosť",
 "Dinner from my fridge":"Večera priamo z mojej chladničky",
 "Home jobs":"Pracovné miesta z domu",
@@ -2682,6 +2679,11 @@ window.kcLang=window.kcLang||{};kcLang.sk={
 "It asks you something. Run it and answer.":"Pýta sa vás na niečo. Spustite ho a odpovedzte.",
 "KC ran it, no mistakes found.":"KC to otestoval a neboli zistené žiadne chyby.",
 "It does not run without a mistake yet.":"Zatiaľ nefunguje bez chýb.",
-"Runs on this device.":"Funguje na tomto zariadení."
+"Runs on this device.":"Funguje na tomto zariadení.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Nebol som schopný urobiť túto zmenu bez toho, aby som narušil funkčnosť vašej aplikácie, takže vaša aplikácia je stále taká, aká bola predtým. Prosím, pýtajte sa na jednotlivé časti postupne, alebo to vyjadrite inými slovami.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Zoznam {1} vo formulári {2} zostáva prázdny, takže nie je možné nič vybrať a formulár sa nedá uložiť.",
+"Tapping {1} shows an empty page.":"Po kliknutí na {1} sa zobrazí prázdna stránka.",
+"The page says {1}, but old entries still stand next to it.":"Na tejto stránke je uvedené {1}, ale staršie záznamy sú stále zobrazené vedľa nej.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Táto stránka uvádza len to, čo ste mi povedali. Je niečo vyrobené doma, prevádzkované rodinou alebo má nejaký osobitý charakter? Povedzte mi to a ja to doplním."
 };
 if(window.kcI18n)kcI18n.ready("sk");

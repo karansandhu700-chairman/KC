@@ -525,11 +525,8 @@ window.kcLang=window.kcLang||{};kcLang.sl={
 "KC keeps answering you when it is busy":"KC ti odgovarja tudi ob gneči",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Ko je večina dnevne brezplačne UI porabljena, brezplačni računi dobijo manj odgovorov. Pro obdrži polno število.",
 "Compare Free and Pro":"Primerjaj brezplačno in Pro",
-"What works, what to never mix":"Kaj deluje, česa se nikoli ne mešajte",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Žal mi je, vendar te spremembe ne morem izvesti, ne da bi pri tem prišla do izraza napaka v vaši aplikaciji. Zato je vaša aplikacija še vedno takšna, kot je bila prej. Prosim, vprašajte o eni stvari naenkrat ali poskusite to izraziti z drugimi besedami.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Seznam {1} v obrazcu {2} ostane prazen, zato ne moremo izbrati ničesar in obrazec se ne more shraniti.",
-"The page says {1}, but old entries still stand next to it.":"Na strani je napisano {1}, vendar starejših vnosov še vedno ostaja poleg njega.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Na spletni strani je napisano samo to, kar ste mi povedali. Je nekaj izdelano ročno, poskušeno v družinski podjetniški okolici ali je nekaj posebnega? Povejte mi, in ga bom dodal.",
+"KC ran it, found a mistake and repaired it.":"KC je zagnal program, našel napako in jo popravil.",
+"Trying the program out…":"Preizkušam program…",
 "Install":"Namestite aplikacijo",
 "Free. Opens like an app, no store needed.":"Brezplačno. Odpre se kot aplikacija, ne potrebuje trgovine za aplikacije.",
 "Ask in any language. Get the finished file.":"Vprašajte v katerem koli jeziku. Prejmite končni datoteko.",
@@ -2662,6 +2659,7 @@ window.kcLang=window.kcLang||{};kcLang.sl={
 "A photo or a few words, then step by step":"Slika ali nekaj besed, nato pa korak za korakom",
 "KC reminds you when they are due again":"KC vas opozori, ko se bo ponovno treba izvesti pregled",
 "Stains and cleaning":"Madeži in čiščenje",
+"What works, what to never mix":"Kaj deluje, česa se nikoli ne mešajte",
 "Something warm, fish on Friday":"Nešto toplega, ribe v petek",
 "One less":"En manj",
 "One more":"Še en",
@@ -2683,6 +2681,10 @@ window.kcLang=window.kcLang||{};kcLang.sl={
 "It asks you something. Run it and answer.":"Sprašuje vas o nečem. Zaženite program in odgovorite.",
 "KC ran it, no mistakes found.":"KC je preveril in ni bilo ugotovljenih napak.",
 "It does not run without a mistake yet.":"Še vedno ne deluje brez napak.",
-"Runs on this device.":"Deluje na tej napravi."
+"Runs on this device.":"Deluje na tej napravi.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Žal mi je, vendar te spremembe ne morem izvesti, ne da bi pri tem prišla do izraza napaka v vaši aplikaciji. Zato je vaša aplikacija še vedno takšna, kot je bila prej. Prosim, vprašajte o eni stvari naenkrat ali poskusite to izraziti z drugimi besedami.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Seznam {1} v obrazcu {2} ostane prazen, zato ne moremo izbrati ničesar in obrazec se ne more shraniti.",
+"The page says {1}, but old entries still stand next to it.":"Na strani je napisano {1}, vendar starejših vnosov še vedno ostaja poleg njega.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Na spletni strani je napisano samo to, kar ste mi povedali. Je nekaj izdelano ročno, poskušeno v družinski podjetniški okolici ali je nekaj posebnega? Povejte mi, in ga bom dodal."
 };
 if(window.kcI18n)kcI18n.ready("sl");

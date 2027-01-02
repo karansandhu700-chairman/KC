@@ -421,11 +421,8 @@ window.kcLang=window.kcLang||{};kcLang.no={
 "KC keeps answering you when it is busy":"KC fortsetter å svare deg når det er travelt",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Når det meste av dagens gratis KI er brukt, får gratiskontoer færre svar. Pro beholder hele antallet.",
 "Compare Free and Pro":"Sammenlign gratis og Pro",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Jeg kunne ikke gjennomføre denne endringen uten å forårsake problemer i appen din, så appen din er fortsatt slik den var før. Spør om én del av gangen, eller prøv å formulere spørsmålet på en annen måte.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Listen {1} i skjemaet {2} forblir tom, så ingenting kan velges, og skjemaet kan ikke lagres.",
-"Tapping {1} shows an empty page.":"Når man trykker på {1}, vises en tom side.",
-"The page says {1}, but old entries still stand next to it.":"Siden sier {1}, men gamle oppføringer står fortsatt ved siden av den.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Siden inneholder bare det du fortalte meg. Er det noe som er hjemmelaget, familieeid eller noe spesielt? Fortell meg det, så legger jeg det til.",
+"KC ran it, found a mistake and repaired it.":"KC kjørte programmet, fant en feil og rettet den.",
+"Trying the program out…":"Programmet prøves…",
 "Install":"Installer appen",
 "Free. Opens like an app, no store needed.":"Gratis. Åpnes som en app, ingen appbutikk nødvendig.",
 "Ask in any language. Get the finished file.":"Spør på hvilket som helst språk. Få den ferdige filen.",
@@ -2692,6 +2689,11 @@ window.kcLang=window.kcLang||{};kcLang.no={
 "It asks you something. Run it and answer.":"Den stiller deg et spørsmål. Kjør programmet og svar.",
 "KC ran it, no mistakes found.":"KC kjørte testen, og ingen feil ble funnet.",
 "It does not run without a mistake yet.":"Den fungerer fortsatt ikke uten feil.",
-"Runs on this device.":"Fungerer på denne enheten."
+"Runs on this device.":"Fungerer på denne enheten.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Jeg kunne ikke gjennomføre denne endringen uten å forårsake problemer i appen din, så appen din er fortsatt slik den var før. Spør om én del av gangen, eller prøv å formulere spørsmålet på en annen måte.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Listen {1} i skjemaet {2} forblir tom, så ingenting kan velges, og skjemaet kan ikke lagres.",
+"Tapping {1} shows an empty page.":"Når man trykker på {1}, vises en tom side.",
+"The page says {1}, but old entries still stand next to it.":"Siden sier {1}, men gamle oppføringer står fortsatt ved siden av den.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Siden inneholder bare det du fortalte meg. Er det noe som er hjemmelaget, familieeid eller noe spesielt? Fortell meg det, så legger jeg det til."
 };
 if(window.kcI18n)kcI18n.ready("no");

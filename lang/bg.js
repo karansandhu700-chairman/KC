@@ -440,12 +440,8 @@ window.kcLang=window.kcLang||{};kcLang.bg={
 "KC keeps answering you when it is busy":"KC ти отговаря и когато е натоварен",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Когато по-голямата част от безплатния AI за деня е изразходвана, безплатните профили получават по-малко отговори. Pro запазва пълния си брой.",
 "Compare Free and Pro":"Сравни безплатния и Pro",
-"The program printed without end, so KC stopped it.":"Програмата генерираше все повече и повече текст и не спираше, затова KC я прекъсна.",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Не можах да направя тази промяна, без да наруша функционалността на вашето приложение, затова приложението ви остава същото, както беше преди. Моля, задавайте въпросите си на части или ги формулирайте по друг начин.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Списъкът {1} във формата {2} остава празен, поради което не може да бъде избран нито един елемент и формата не може да бъде запаметена.",
-"Tapping {1} shows an empty page.":"При натискане на {1}, се отваря празна страница.",
-"The page says {1}, but old entries still stand next to it.":"Страницата показва {1}, но стари записи все още са видими до нея.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Страницата съдържа само информацията, която ми предоставихте. Има ли нещо, което е приготвено в домашни условия, управлявано от семейство или има някаква особеност? Кажете ми и аз ще го добавя.",
+"KC ran it, found a mistake and repaired it.":"KC го изпълни, откри грешка и я поправи.",
+"Trying the program out…":"Тествам програмата…",
 "Install":"Инсталирайте приложението",
 "Free. Opens like an app, no store needed.":"Безплатно. Отваря се като приложение, без да е необходимо да се инсталира от магазин за приложения.",
 "Ask in any language. Get the finished file.":"Задайте въпроса на какъвто и да е език. Получете готовия файл.",
@@ -2672,6 +2668,7 @@ window.kcLang=window.kcLang||{};kcLang.bg={
 "Your photo":"Вашата снимка",
 "This program needs {1}, and KC does not have it.":"Тази програма се нуждае от {1}, а KC не разполага с това.",
 "The program did not finish, so KC stopped it.":"Програмата не приключи нормално, затова KC я спря.",
+"The program printed without end, so KC stopped it.":"Програмата генерираше все повече и повече текст и не спираше, затова KC я прекъсна.",
 "Python could not start. Check the internet and try again.":"Python не можа да стартира. Проверете интернет връзката и опитайте отново.",
 "The program stopped because of a mistake in it.":"Програмата спря поради грешка в кода ѝ.",
 "Starting Python…":"Стартиране на Python…",
@@ -2682,6 +2679,11 @@ window.kcLang=window.kcLang||{};kcLang.bg={
 "It asks you something. Run it and answer.":"Това ви задава въпрос. Стартирайте го и отговорете.",
 "KC ran it, no mistakes found.":"KC извърши проверката и не бяха открити грешки.",
 "It does not run without a mistake yet.":"Все още не работи без грешки.",
-"Runs on this device.":"Работи на това устройство."
+"Runs on this device.":"Работи на това устройство.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Не можах да направя тази промяна, без да наруша функционалността на вашето приложение, затова приложението ви остава същото, както беше преди. Моля, задавайте въпросите си на части или ги формулирайте по друг начин.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Списъкът {1} във формата {2} остава празен, поради което не може да бъде избран нито един елемент и формата не може да бъде запаметена.",
+"Tapping {1} shows an empty page.":"При натискане на {1}, се отваря празна страница.",
+"The page says {1}, but old entries still stand next to it.":"Страницата показва {1}, но стари записи все още са видими до нея.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Страницата съдържа само информацията, която ми предоставихте. Има ли нещо, което е приготвено в домашни условия, управлявано от семейство или има някаква особеност? Кажете ми и аз ще го добавя."
 };
 if(window.kcI18n)kcI18n.ready("bg");

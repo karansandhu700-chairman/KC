@@ -462,10 +462,8 @@ window.kcLang=window.kcLang||{};kcLang.te={
 "KC keeps answering you when it is busy":"రద్దీగా ఉన్నప్పుడూ KC మీకు సమాధానం ఇస్తూనే ఉంటుంది",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"ఆ రోజు ఉచిత AI చాలావరకు అయిపోయినప్పుడు ఉచిత ఖాతాలకు తక్కువ సమాధానాలు వస్తాయి. Pro కు పూర్తి సంఖ్య ఉంటుంది.",
 "Compare Free and Pro":"ఉచితం, Pro పోల్చండి",
-"Smoke, fire or a strong burning smell: get everybody out and call the emergency services.":"ధూళి, మంటలు లేదా తీవ్రమైన కాలిన వాసన వస్తే, వెంటనే అందరినీ సురక్షిత ప్రాంతానికి తరలించి, అత్యవసర సేవలకు ఫోన్ చేయండి.",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"నేను ఈ మార్పును మీ అప్లికేషన్‌కు అంతరాయం కలిగించకుండా చేయలేకపోయాను, కాబట్టి మీ అప్లికేషన్ గతంలో ఉన్న విధంగానే ఉంది. దయచేసి, ఒకేసారి మొత్తం అడగకుండా, ఒక్కో భాగాన్ని విడివిడిగా అడగండి, లేదా వేరే పదాలలో చెప్పడానికి ప్రయత్నించండి.",
-"The page says {1}, but old entries still stand next to it.":"ఈ పేజీలో {1} అని ఉంది, కానీ పాత సమాచారం కూడా ఇంకా ఇక్కడే కనిపిస్తోంది.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"ఈ పేజీలో మీరు నాకు చెప్పిన విషయాలు మాత్రమే ఉన్నాయి. ఇది ఇంట్లో తయారు చేసినదా, కుటుంబం నడిపేదా, లేదా ప్రత్యేకమైనదా? నాకు చెప్పండి, నేను దానిని జతచేస్తాను.",
+"KC ran it, found a mistake and repaired it.":"KC దీనిని నడిపింది, ఒక లోపాన్ని కనుగొని సరిచేసింది.",
+"Trying the program out…":"ప్రోగ్రామ్‌ను ప్రయత్నిస్తున్నాను…",
 "Install":"అప్లికేషన్‌ను ఇన్‌స్టాల్ చేయండి",
 "Free. Opens like an app, no store needed.":"ఇది ఉచితంగా లభిస్తుంది. ఇది ఒక అప్లికేషన్ లాగా పనిచేస్తుంది, దీనికి ఎటువంటి అప్లికేషన్ స్టోర్ అవసరం లేదు.",
 "Ask in any language. Get the finished file.":"ఏ భాషలోనైనా అడగవచ్చు. పూర్తయిన ఫైల్‌ను పొందవచ్చు.",
@@ -2626,6 +2624,7 @@ window.kcLang=window.kcLang||{};kcLang.te={
 "This is mains electricity. Don't open or repair it.":"ఇది ప్రధాన విద్యుత్ సరఫరా. దీనిని తెరవడానికి లేదా మరమ్మతులు చేయడానికి ప్రయత్నించవద్దు.",
 "Don't touch it. Keep children and pets away.":"దానిని తాకవద్దు. పిల్లలను మరియు పెంపుడు జంతువులను దాని నుండి దూరంగా ఉంచండి.",
 "Switch off the main switch, but only if it is dry and you can reach it safely.":"ప్రధాన స్విచ్‌ను ఆపివేయండి, అయితే అది పొడిగా ఉంటేనే మరియు మీరు దానిని సురక్షితంగా చేరుకోగలిగితేనే ఆపండి.",
+"Smoke, fire or a strong burning smell: get everybody out and call the emergency services.":"ధూళి, మంటలు లేదా తీవ్రమైన కాలిన వాసన వస్తే, వెంటనే అందరినీ సురక్షిత ప్రాంతానికి తరలించి, అత్యవసర సేవలకు ఫోన్ చేయండి.",
 "A qualified electrician":"అర్హత కలిగిన ఎలక్ట్రీషియన్",
 "Water and electricity: keep away from it.":"నీరు మరియు విద్యుత్: వాటికి దూరంగా ఉండండి.",
 "Don't touch sockets, switches or devices that are wet, and don't stand in the water.":"తడిసిన సాకెట్లు, స్విచ్‌లు లేదా ఇతర విద్యుత్ పరికరాలను తాకవద్దు, అలాగే నీటిలో నిలబడకండి.",
@@ -2680,6 +2679,9 @@ window.kcLang=window.kcLang||{};kcLang.te={
 "It asks you something. Run it and answer.":"ఇది మీకు ఏదైనా ప్రశ్న అడుగుతుంది. దాన్ని అమలు చేసి, దానికి సమాధానం ఇవ్వండి.",
 "KC ran it, no mistakes found.":"KC దీనిని పరీక్షించింది, ఎటువంటి లోపాలు కనుగొనబడలేదు.",
 "It does not run without a mistake yet.":"ఇది ఇంకా ఎటువంటి లోపం లేకుండా పనిచేయడం లేదు.",
-"Runs on this device.":"ఈ పరికరంలో ఇది పనిచేస్తుంది."
+"Runs on this device.":"ఈ పరికరంలో ఇది పనిచేస్తుంది.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"నేను ఈ మార్పును మీ అప్లికేషన్‌కు అంతరాయం కలిగించకుండా చేయలేకపోయాను, కాబట్టి మీ అప్లికేషన్ గతంలో ఉన్న విధంగానే ఉంది. దయచేసి, ఒకేసారి మొత్తం అడగకుండా, ఒక్కో భాగాన్ని విడివిడిగా అడగండి, లేదా వేరే పదాలలో చెప్పడానికి ప్రయత్నించండి.",
+"The page says {1}, but old entries still stand next to it.":"ఈ పేజీలో {1} అని ఉంది, కానీ పాత సమాచారం కూడా ఇంకా ఇక్కడే కనిపిస్తోంది.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"ఈ పేజీలో మీరు నాకు చెప్పిన విషయాలు మాత్రమే ఉన్నాయి. ఇది ఇంట్లో తయారు చేసినదా, కుటుంబం నడిపేదా, లేదా ప్రత్యేకమైనదా? నాకు చెప్పండి, నేను దానిని జతచేస్తాను."
 };
 if(window.kcI18n)kcI18n.ready("te");

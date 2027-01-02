@@ -435,11 +435,8 @@ window.kcLang=window.kcLang||{};kcLang.ro={
 "KC keeps answering you when it is busy":"KC îți răspunde în continuare și când e aglomerat",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Când cea mai mare parte din AI-ul gratuit al zilei e consumat, conturile gratuite primesc mai puține răspunsuri. Pro își păstrează numărul întreg.",
 "Compare Free and Pro":"Compară gratuit și Pro",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Nu am putut face această modificare fără a afecta funcționarea aplicației dumneavoastră, așa că aplicația este exact așa cum era înainte. Vă rog să formulați întrebarea pe bucăți, sau să o reformulați în alte cuvinte.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Lista {1} din formularul {2} rămâne goală, astfel încât nimic nu poate fi selectat și formularul nu poate fi salvat.",
-"Tapping {1} shows an empty page.":"Atingerea {1} afișează o pagină goală.",
-"The page says {1}, but old entries still stand next to it.":"Pagina indică {1}, dar înregistrările vechi încă sunt afișate alături de aceasta.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Pagina conține doar informațiile pe care mi le-ați furnizat. Este ceva produs manual, administrat de o familie sau are vreo particularitate specială? Spuneți-mi și voi adăuga aceste detalii.",
+"KC ran it, found a mistake and repaired it.":"KC a rulat programul, a găsit o eroare și a corectat-o.",
+"Trying the program out…":"Programul este testat…",
 "Install":"Instalați aplicația",
 "Free. Opens like an app, no store needed.":"Gratuit. Se deschide ca o aplicație, fără a fi necesară instalarea din magazinul de aplicații.",
 "Ask in any language. Get the finished file.":"Întrebați în orice limbă. Obțineți fișierul final.",
@@ -2683,6 +2680,11 @@ window.kcLang=window.kcLang||{};kcLang.ro={
 "It asks you something. Run it and answer.":"Îți va adresa o întrebare. Rulează programul și răspunde.",
 "KC ran it, no mistakes found.":"KC a efectuat testul, fără a detecta erori.",
 "It does not run without a mistake yet.":"Încă nu funcționează fără erori.",
-"Runs on this device.":"Funcționează pe acest dispozitiv."
+"Runs on this device.":"Funcționează pe acest dispozitiv.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Nu am putut face această modificare fără a afecta funcționarea aplicației dumneavoastră, așa că aplicația este exact așa cum era înainte. Vă rog să formulați întrebarea pe bucăți, sau să o reformulați în alte cuvinte.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Lista {1} din formularul {2} rămâne goală, astfel încât nimic nu poate fi selectat și formularul nu poate fi salvat.",
+"Tapping {1} shows an empty page.":"Atingerea {1} afișează o pagină goală.",
+"The page says {1}, but old entries still stand next to it.":"Pagina indică {1}, dar înregistrările vechi încă sunt afișate alături de aceasta.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Pagina conține doar informațiile pe care mi le-ați furnizat. Este ceva produs manual, administrat de o familie sau are vreo particularitate specială? Spuneți-mi și voi adăuga aceste detalii."
 };
 if(window.kcI18n)kcI18n.ready("ro");

@@ -415,10 +415,8 @@ window.kcLang=window.kcLang||{};kcLang.da={
 "KC keeps answering you when it is busy":"KC bliver ved med at svare dig, når der er travlt",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Når det meste af dagens gratis AI er brugt, får gratis konti færre svar. Pro beholder sit fulde antal.",
 "Compare Free and Pro":"Sammenlign gratis og Pro",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Jeg kunne ikke foretage denne ændring uden at forårsage problemer i din app, så din app er, som den var før. Bed om en del af det ad gangen, eller udtryk det på en anden måde.",
-"Tapping {1} shows an empty page.":"Ved at trykke på {1} vises en tom side.",
-"The page says {1}, but old entries still stand next to it.":"Siden angiver {1}, men gamle indlæg er stadig til stede ved siden af.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Siden indeholder kun det, som du fortalte mig. Er der noget, der er hjemmelavet, familieejet eller noget særligt? Fortæl mig det, så tilføjer jeg det.",
+"KC ran it, found a mistake and repaired it.":"KC kørte programmet, fandt en fejl og rettede den.",
+"Trying the program out…":"Programmet afprøves…",
 "Install":"Installer appen",
 "Free. Opens like an app, no store needed.":"Gratis. Åbner som en app, men kræver ikke en app-butik.",
 "Ask in any language. Get the finished file.":"Spørg på ethvert sprog. Modtag den færdige fil.",
@@ -2691,6 +2689,10 @@ window.kcLang=window.kcLang||{};kcLang.da={
 "It asks you something. Run it and answer.":"Den stiller dig et spørgsmål. Kør programmet og svar.",
 "KC ran it, no mistakes found.":"KC har gennemført testen, og der blev ikke fundet nogen fejl.",
 "It does not run without a mistake yet.":"Den kører stadig ikke uden fejl.",
-"Runs on this device.":"Fungerer på denne enhed."
+"Runs on this device.":"Fungerer på denne enhed.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Jeg kunne ikke foretage denne ændring uden at forårsage problemer i din app, så din app er, som den var før. Bed om en del af det ad gangen, eller udtryk det på en anden måde.",
+"Tapping {1} shows an empty page.":"Ved at trykke på {1} vises en tom side.",
+"The page says {1}, but old entries still stand next to it.":"Siden angiver {1}, men gamle indlæg er stadig til stede ved siden af.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Siden indeholder kun det, som du fortalte mig. Er der noget, der er hjemmelavet, familieejet eller noget særligt? Fortæl mig det, så tilføjer jeg det."
 };
 if(window.kcI18n)kcI18n.ready("da");

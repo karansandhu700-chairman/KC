@@ -478,10 +478,8 @@ window.kcLang=window.kcLang||{};kcLang.pl={
 "KC keeps answering you when it is busy":"KC odpowiada Ci także przy dużym ruchu",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Gdy większość darmowej AI na dany dzień jest zużyta, darmowe konta dostają mniej odpowiedzi. Pro zachowuje pełną liczbę.",
 "Compare Free and Pro":"Porównaj darmowy i Pro",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Nie mogłem wprowadzić tej zmiany bez uszkodzenia Państwa aplikacji, dlatego aplikacja działa tak, jak wcześniej. Proszę, zadawajcie pytania po kolei, lub wyrażajcie swoje wątpliwości w inny sposób.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Lista {1} w formularzu {2} pozostaje pusta, co uniemożliwia dokonanie wyboru i zapisanie formularza.",
-"Tapping {1} shows an empty page.":"Po kliknięciu w {1} wyświetlana jest pusta strona.",
-"The page says {1}, but old entries still stand next to it.":"Na stronie wyświetla się informacja {1}, ale obok niej wciąż znajdują się starsze wpisy.",
+"KC ran it, found a mistake and repaired it.":"KC uruchomił program, znalazł błąd i go naprawił.",
+"Trying the program out…":"Testowanie programu…",
 "Install":"Zainstaluj aplikację",
 "Free. Opens like an app, no store needed.":"Bezpłatne. Otwiera się jak aplikacja, nie wymaga instalacji z żadnego sklepu z aplikacjami.",
 "Ask in any language. Get the finished file.":"Zadawaj pytania w dowolnym języku. Otrzymaj gotowy plik.",
@@ -2674,6 +2672,10 @@ window.kcLang=window.kcLang||{};kcLang.pl={
 "It asks you something. Run it and answer.":"Program ten zadaje Ci pytanie. Uruchom go i odpowiedz.",
 "KC ran it, no mistakes found.":"KC przeprowadził test, nie wykryto żadnych błędów.",
 "It does not run without a mistake yet.":"Nadal nie działa bez błędów.",
-"Runs on this device.":"Działa na tym urządzeniu."
+"Runs on this device.":"Działa na tym urządzeniu.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Nie mogłem wprowadzić tej zmiany bez uszkodzenia Państwa aplikacji, dlatego aplikacja działa tak, jak wcześniej. Proszę, zadawajcie pytania po kolei, lub wyrażajcie swoje wątpliwości w inny sposób.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Lista {1} w formularzu {2} pozostaje pusta, co uniemożliwia dokonanie wyboru i zapisanie formularza.",
+"Tapping {1} shows an empty page.":"Po kliknięciu w {1} wyświetlana jest pusta strona.",
+"The page says {1}, but old entries still stand next to it.":"Na stronie wyświetla się informacja {1}, ale obok niej wciąż znajdują się starsze wpisy."
 };
 if(window.kcI18n)kcI18n.ready("pl");

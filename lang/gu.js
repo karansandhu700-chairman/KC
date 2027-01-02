@@ -448,10 +448,8 @@ window.kcLang=window.kcLang||{};kcLang.gu={
 "KC keeps answering you when it is busy":"ભીડના સમયે પણ KC તમને જવાબ આપતું રહે છે",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"દિવસનું મોટાભાગનું મફત AI વપરાઈ જાય ત્યારે મફત ખાતાંને ઓછા જવાબ મળે છે. Pro ને પૂરા મળે છે.",
 "Compare Free and Pro":"મફત અને Pro ની સરખામણી",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"હું આ ફેરફાર તમારા એપ્લિકેશનને નુકસાન પહોંચાડ્યા વિના કરી શકતો નથી, તેથી તમારું એપ્લિકેશન પહેલાં જે હતું તે જ રહેશે. તમે એક સમયે એક ભાગ વિશે પૂછો, અથવા તેને અન્ય શબ્દોમાં કહો.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"ફોર્મ {2} માં આવેલી યાદી {1} ખાલી રહે છે, તેથી કંઈપણ પસંદ કરી શકાતું નથી અને ફોર્મને સેવ કરી શકાતું નથી.",
-"The page says {1}, but old entries still stand next to it.":"આ પેજ પર {1} લખેલું છે, પરંતુ જૂની એન્ટ્રીઓ હજુ પણ તેની બાજુમાં દેખાય છે.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"આ પેજ પર ફક્ત તે જ માહિતી છે જે તમે મને આપી છે. શું આ કોઈ સ્થાનિક ઉત્પાદન છે, કૌટુંબિક વ્યવસાય છે, કે પછી તેમાં કોઈ ખાસ વિશેષતા છે? મને જણાવો, અને હું તે માહિતી ઉમેરીશ.",
+"KC ran it, found a mistake and repaired it.":"KC એ તેને ચલાવ્યું, એક ભૂલ મળી અને તેને સુધારી.",
+"Trying the program out…":"આ પ્રોગ્રામને અજમાવી રહ્યા છીએ…",
 "Install":"એપ્લિકેશન ઇન્સ્ટોલ કરો",
 "Free. Opens like an app, no store needed.":"આ મફત છે. તે એક એપ્લિકેશનની જેમ ખુલે છે, અને તેને ઇન્સ્ટોલ કરવા માટે કોઈ એપ્લિકેશન સ્ટોરની જરૂર નથી.",
 "Ask in any language. Get the finished file.":"કોઈ પણ ભાષામાં પૂછપરછ કરી શકો છો. તમને તૈયાર કરેલી ફાઈલ મળી જશે.",
@@ -2684,6 +2682,10 @@ window.kcLang=window.kcLang||{};kcLang.gu={
 "It asks you something. Run it and answer.":"તે તમને કંઈક પૂછે છે. તેને ચલાવો અને જવાબ આપો.",
 "KC ran it, no mistakes found.":"KC એ તેનું સંચાલન કર્યું, અને તેમાં કોઈ ભૂલ જણાઈ નથી.",
 "It does not run without a mistake yet.":"તે હજી સુધી કોઈ ભૂલ વગર ચાલી રહ્યું નથી.",
-"Runs on this device.":"આ ઉપકરણ પર આ એપ્લિકેશન ચાલે છે."
+"Runs on this device.":"આ ઉપકરણ પર આ એપ્લિકેશન ચાલે છે.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"હું આ ફેરફાર તમારા એપ્લિકેશનને નુકસાન પહોંચાડ્યા વિના કરી શકતો નથી, તેથી તમારું એપ્લિકેશન પહેલાં જે હતું તે જ રહેશે. તમે એક સમયે એક ભાગ વિશે પૂછો, અથવા તેને અન્ય શબ્દોમાં કહો.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"ફોર્મ {2} માં આવેલી યાદી {1} ખાલી રહે છે, તેથી કંઈપણ પસંદ કરી શકાતું નથી અને ફોર્મને સેવ કરી શકાતું નથી.",
+"The page says {1}, but old entries still stand next to it.":"આ પેજ પર {1} લખેલું છે, પરંતુ જૂની એન્ટ્રીઓ હજુ પણ તેની બાજુમાં દેખાય છે.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"આ પેજ પર ફક્ત તે જ માહિતી છે જે તમે મને આપી છે. શું આ કોઈ સ્થાનિક ઉત્પાદન છે, કૌટુંબિક વ્યવસાય છે, કે પછી તેમાં કોઈ ખાસ વિશેષતા છે? મને જણાવો, અને હું તે માહિતી ઉમેરીશ."
 };
 if(window.kcI18n)kcI18n.ready("gu");

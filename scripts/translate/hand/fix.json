@@ -590,7 +590,8 @@
     "As many files and pictures as you need": "هر تعداد فایل و تصویر که لازم دارید",
     "KC keeps answering you when it is busy": "KC در زمان شلوغی هم به شما پاسخ می‌دهد",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "وقتی بیشتر هوش مصنوعی رایگان روز مصرف شود، حساب‌های رایگان پاسخ کمتری می‌گیرند. Pro تعداد کامل خود را حفظ می‌کند.",
-    "Compare Free and Pro": "مقایسه رایگان و Pro"
+    "Compare Free and Pro": "مقایسه رایگان و Pro",
+    "KC ran it, found a mistake and repaired it.": "KC برنامه را اجرا کرد، یک خطا پیدا کرد و آن را برطرف کرد."
   },
   "vi": {
     "{1} free models ranked": "Đã xếp hạng {1} mô hình miễn phí",
@@ -848,7 +849,8 @@
     "As many files and pictures as you need": "Bao nhiêu tệp và hình ảnh tùy bạn cần",
     "KC keeps answering you when it is busy": "KC vẫn trả lời bạn khi đông người dùng",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Khi gần hết AI miễn phí trong ngày, tài khoản miễn phí nhận ít câu trả lời hơn. Pro vẫn giữ đủ số lượng.",
-    "Compare Free and Pro": "So sánh Miễn phí và Pro"
+    "Compare Free and Pro": "So sánh Miễn phí và Pro",
+    "KC ran it, found a mistake and repaired it.": "KC đã chạy chương trình, tìm thấy một lỗi và đã sửa lỗi đó."
   },
   "so": {
     "Create your KC account": "Samee akoonkaaga KC",
@@ -1413,7 +1415,9 @@
     "As many files and pictures as you need": "Faili na picha nyingi kadiri unavyohitaji",
     "KC keeps answering you when it is busy": "KC huendelea kukujibu hata kukiwa na shughuli nyingi",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "AI ya bure ya siku inapokaribia kuisha, akaunti za bure hupata majibu machache. Pro hubaki na idadi yake kamili.",
-    "Compare Free and Pro": "Linganisha Bure na Pro"
+    "Compare Free and Pro": "Linganisha Bure na Pro",
+    "KC ran it, found a mistake and repaired it.": "KC iliiendesha programu, ikapata hitilafu na kuirekebisha.",
+    "Trying the program out…": "Programu inajaribiwa…"
   },
   "fil": {
     "Tap Share, then Add to Home Screen": "Pindutin ang Ibahagi, pagkatapos ay Idagdag sa Home Screen",
@@ -1656,7 +1660,8 @@
     "As many files and pictures as you need": "Kahit ilang file at larawan na kailangan mo",
     "KC keeps answering you when it is busy": "Patuloy kang sinasagot ng KC kahit abala ito",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kapag halos ubos na ang libreng AI sa araw na iyon, mas kaunti ang sagot ng mga libreng account. Buo pa rin ang sa Pro.",
-    "Compare Free and Pro": "Ikumpara ang Libre at Pro"
+    "Compare Free and Pro": "Ikumpara ang Libre at Pro",
+    "KC ran it, found a mistake and repaired it.": "Pinatakbo ito ni KC, may nakitang mali, at inayos ito."
   },
   "ml": {
     "What should we work on?": "നമ്മൾ എന്താണ് ചെയ്യേണ്ടത്?",
@@ -2055,7 +2060,10 @@
     "As many files and pictures as you need": "നിങ്ങൾക്ക് വേണ്ടത്ര ഫയലുകളും ചിത്രങ്ങളും",
     "KC keeps answering you when it is busy": "തിരക്കുള്ളപ്പോഴും KC നിങ്ങൾക്ക് മറുപടി തന്നുകൊണ്ടിരിക്കും",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "ദിവസത്തെ സൗജന്യ AI ഭൂരിഭാഗവും തീർന്നാൽ സൗജന്യ അക്കൗണ്ടുകൾക്ക് കുറച്ച് ഉത്തരങ്ങളേ കിട്ടൂ. Pro-യ്ക്ക് മുഴുവനും കിട്ടും.",
-    "Compare Free and Pro": "സൗജന്യവും Pro-യും താരതമ്യം ചെയ്യുക"
+    "Compare Free and Pro": "സൗജന്യവും Pro-യും താരതമ്യം ചെയ്യുക",
+    "KC ran it, found a mistake and repaired it.": "KC ഇത് പ്രവർത്തിപ്പിച്ചു, ഒരു പിഴവ് കണ്ടെത്തി, അത് തിരുത്തി.",
+    "Trying the program out…": "പ്രോഗ്രാം പരീക്ഷിച്ചുനോക്കുന്നു…",
+    "KC ran it, no mistakes found.": "KC ഇത് പ്രവർത്തിപ്പിച്ചു, പിഴവുകളൊന്നും കണ്ടെത്തിയില്ല."
   },
   "gu": {
     "KC's own model": "KCનું પોતાનું મોડેલ",
@@ -2301,7 +2309,8 @@
     "As many files and pictures as you need": "જોઈએ તેટલી ફાઇલો અને ચિત્રો",
     "KC keeps answering you when it is busy": "ભીડના સમયે પણ KC તમને જવાબ આપતું રહે છે",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "દિવસનું મોટાભાગનું મફત AI વપરાઈ જાય ત્યારે મફત ખાતાંને ઓછા જવાબ મળે છે. Pro ને પૂરા મળે છે.",
-    "Compare Free and Pro": "મફત અને Pro ની સરખામણી"
+    "Compare Free and Pro": "મફત અને Pro ની સરખામણી",
+    "KC ran it, found a mistake and repaired it.": "KC એ તેને ચલાવ્યું, એક ભૂલ મળી અને તેને સુધારી."
   },
   "it": {
     "Save {1}": "Risparmi {1}",
@@ -2544,7 +2553,8 @@
     "As many files and pictures as you need": "Tutti i file e le immagini che ti servono",
     "KC keeps answering you when it is busy": "KC continua a risponderti anche quando c'è molta richiesta",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Quando quasi tutta l'IA gratuita del giorno è stata usata, gli account gratuiti ricevono meno risposte. Pro mantiene il numero pieno.",
-    "Compare Free and Pro": "Confronta gratis e Pro"
+    "Compare Free and Pro": "Confronta gratis e Pro",
+    "KC ran it, found a mistake and repaired it.": "KC l'ha eseguito, ha trovato un errore e lo ha corretto."
   },
   "pl": {
     "Save {1}": "Oszczędzasz {1}",
@@ -2822,7 +2832,8 @@
     "As many files and pictures as you need": "Tyle plików i obrazów, ile potrzebujesz",
     "KC keeps answering you when it is busy": "KC odpowiada Ci także przy dużym ruchu",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Gdy większość darmowej AI na dany dzień jest zużyta, darmowe konta dostają mniej odpowiedzi. Pro zachowuje pełną liczbę.",
-    "Compare Free and Pro": "Porównaj darmowy i Pro"
+    "Compare Free and Pro": "Porównaj darmowy i Pro",
+    "KC ran it, found a mistake and repaired it.": "KC uruchomił program, znalazł błąd i go naprawił."
   },
   "nl": {
     "Save {1}": "Bespaar {1}",
@@ -3046,7 +3057,8 @@
     "As many files and pictures as you need": "Zoveel bestanden en afbeeldingen als je nodig hebt",
     "KC keeps answering you when it is busy": "KC blijft je antwoorden als het druk is",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Als de meeste gratis AI van de dag op is, krijgen gratis accounts minder antwoorden. Pro houdt het volle aantal.",
-    "Compare Free and Pro": "Gratis en Pro vergelijken"
+    "Compare Free and Pro": "Gratis en Pro vergelijken",
+    "KC ran it, found a mistake and repaired it.": "KC heeft het uitgevoerd, een fout gevonden en hersteld."
   },
   "te": {
     "Save {1}": "{1} ఆదా",
@@ -3306,7 +3318,8 @@
     "As many files and pictures as you need": "మీకు కావలసినన్ని ఫైళ్లు, చిత్రాలు",
     "KC keeps answering you when it is busy": "రద్దీగా ఉన్నప్పుడూ KC మీకు సమాధానం ఇస్తూనే ఉంటుంది",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "ఆ రోజు ఉచిత AI చాలావరకు అయిపోయినప్పుడు ఉచిత ఖాతాలకు తక్కువ సమాధానాలు వస్తాయి. Pro కు పూర్తి సంఖ్య ఉంటుంది.",
-    "Compare Free and Pro": "ఉచితం, Pro పోల్చండి"
+    "Compare Free and Pro": "ఉచితం, Pro పోల్చండి",
+    "KC ran it, found a mistake and repaired it.": "KC దీనిని నడిపింది, ఒక లోపాన్ని కనుగొని సరిచేసింది."
   },
   "hu": {
     "Save {1}": "{1} megtakarítás",
@@ -3750,7 +3763,8 @@
     "As many files and pictures as you need": "Annyi fájl és kép, amennyi kell",
     "KC keeps answering you when it is busy": "A KC akkor is válaszol neked, amikor sokan használják",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Ha a napi ingyenes MI nagy része elfogyott, az ingyenes fiókok kevesebb választ kapnak. A Pro megtartja a teljes számot.",
-    "Compare Free and Pro": "Ingyenes és Pro összehasonlítása"
+    "Compare Free and Pro": "Ingyenes és Pro összehasonlítása",
+    "KC ran it, found a mistake and repaired it.": "A KC lefuttatta a programot, talált egy hibát, és kijavította."
   },
   "el": {
     "Save {1}": "Κερδίζετε {1}",
@@ -4039,7 +4053,9 @@
     "As many files and pictures as you need": "Όσα αρχεία και εικόνες χρειάζεσαι",
     "KC keeps answering you when it is busy": "Το KC συνεχίζει να σου απαντά και όταν έχει κίνηση",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Όταν έχει ξοδευτεί το μεγαλύτερο μέρος της δωρεάν AI της ημέρας, οι δωρεάν λογαριασμοί παίρνουν λιγότερες απαντήσεις. Το Pro κρατά τον πλήρη αριθμό.",
-    "Compare Free and Pro": "Σύγκριση δωρεάν και Pro"
+    "Compare Free and Pro": "Σύγκριση δωρεάν και Pro",
+    "KC ran it, found a mistake and repaired it.": "Το KC το εκτέλεσε, βρήκε ένα σφάλμα και το διόρθωσε.",
+    "Trying the program out…": "Το πρόγραμμα δοκιμάζεται…"
   },
   "sv": {
     "Save {1}": "Spara {1}",
@@ -4258,7 +4274,9 @@
     "As many files and pictures as you need": "Så många filer och bilder du behöver",
     "KC keeps answering you when it is busy": "KC fortsätter att svara dig när det är mycket att göra",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "När det mesta av dagens gratis-AI är slut får gratiskonton färre svar. Pro behåller hela sitt antal.",
-    "Compare Free and Pro": "Jämför gratis och Pro"
+    "Compare Free and Pro": "Jämför gratis och Pro",
+    "KC ran it, found a mistake and repaired it.": "KC körde programmet, hittade ett fel och rättade det.",
+    "Trying the program out…": "Programmet provkörs…"
   },
   "da": {
     "Save {1}": "Spar {1}",
@@ -4471,7 +4489,9 @@
     "As many files and pictures as you need": "Så mange filer og billeder, du har brug for",
     "KC keeps answering you when it is busy": "KC bliver ved med at svare dig, når der er travlt",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Når det meste af dagens gratis AI er brugt, får gratis konti færre svar. Pro beholder sit fulde antal.",
-    "Compare Free and Pro": "Sammenlign gratis og Pro"
+    "Compare Free and Pro": "Sammenlign gratis og Pro",
+    "KC ran it, found a mistake and repaired it.": "KC kørte programmet, fandt en fejl og rettede den.",
+    "Trying the program out…": "Programmet afprøves…"
   },
   "bg": {
     "Save {1}": "Спестявате {1}",
@@ -4709,7 +4729,8 @@
     "As many files and pictures as you need": "Колкото файлове и картинки ти трябват",
     "KC keeps answering you when it is busy": "KC ти отговаря и когато е натоварен",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Когато по-голямата част от безплатния AI за деня е изразходвана, безплатните профили получават по-малко отговори. Pro запазва пълния си брой.",
-    "Compare Free and Pro": "Сравни безплатния и Pro"
+    "Compare Free and Pro": "Сравни безплатния и Pro",
+    "KC ran it, found a mistake and repaired it.": "KC го изпълни, откри грешка и я поправи."
   },
   "sr": {
     "Save {1}": "Ušteda {1}",
@@ -4995,7 +5016,8 @@
     "As many files and pictures as you need": "Onoliko fajlova i slika koliko ti treba",
     "KC keeps answering you when it is busy": "KC ti odgovara i kad je gužva",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kad se potroši veći deo besplatnog AI-ja za taj dan, besplatni nalozi dobijaju manje odgovora. Pro zadržava pun broj.",
-    "Compare Free and Pro": "Uporedi besplatno i Pro"
+    "Compare Free and Pro": "Uporedi besplatno i Pro",
+    "KC ran it, found a mistake and repaired it.": "KC je pokrenuo program, našao grešku i ispravio je."
   },
   "hr": {
     "Save {1}": "Ušteda {1}",
@@ -5263,7 +5285,8 @@
     "As many files and pictures as you need": "Onoliko datoteka i slika koliko trebaš",
     "KC keeps answering you when it is busy": "KC ti odgovara i kad je gužva",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kad se potroši većina besplatnog AI-ja za taj dan, besplatni računi dobivaju manje odgovora. Pro zadržava puni broj.",
-    "Compare Free and Pro": "Usporedi besplatno i Pro"
+    "Compare Free and Pro": "Usporedi besplatno i Pro",
+    "KC ran it, found a mistake and repaired it.": "KC je pokrenuo program, pronašao pogrešku i ispravio je."
   },
   "lv": {
     "Save {1}": "Ietaupi {1}",
@@ -5592,7 +5615,8 @@
     "As many files and pictures as you need": "Tik failu un attēlu, cik vajag",
     "KC keeps answering you when it is busy": "KC tev atbild arī tad, kad ir liela noslodze",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kad lielākā daļa dienas bezmaksas MI ir iztērēta, bezmaksas konti saņem mazāk atbilžu. Pro saglabā pilnu skaitu.",
-    "Compare Free and Pro": "Salīdzināt bezmaksas un Pro"
+    "Compare Free and Pro": "Salīdzināt bezmaksas un Pro",
+    "KC ran it, found a mistake and repaired it.": "KC palaida programmu, atrada kļūdu un to izlaboja."
   },
   "ca": {
     "Save {1}": "Estalvies {1}",
@@ -5855,7 +5879,9 @@
     "As many files and pictures as you need": "Tants fitxers i imatges com necessitis",
     "KC keeps answering you when it is busy": "KC et continua responent quan hi ha molta demanda",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Quan s'ha gastat gairebé tota la IA gratuïta del dia, els comptes gratuïts reben menys respostes. Pro manté el nombre complet.",
-    "Compare Free and Pro": "Compara gratuït i Pro"
+    "Compare Free and Pro": "Compara gratuït i Pro",
+    "KC ran it, found a mistake and repaired it.": "KC l'ha executat, hi ha trobat un error i l'ha corregit.",
+    "Trying the program out…": "S'està provant el programa…"
   },
   "is": {
     "Save {1}": "Sparaðu {1}",
@@ -6279,7 +6305,8 @@
     "As many files and pictures as you need": "Soveel lêers en prente as wat jy nodig het",
     "KC keeps answering you when it is busy": "KC hou aan om jou te antwoord wanneer dit besig is",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Wanneer die meeste gratis KI van die dag op is, kry gratis rekeninge minder antwoorde. Pro behou sy volle getal.",
-    "Compare Free and Pro": "Vergelyk Gratis en Pro"
+    "Compare Free and Pro": "Vergelyk Gratis en Pro",
+    "KC ran it, found a mistake and repaired it.": "KC het dit laat loop, 'n fout gevind en dit reggemaak."
   },
   "mr": {
     "Save {1}": "{1} बचत",
@@ -6705,7 +6732,9 @@
     "As many files and pictures as you need": "हव्या तितक्या फाइल आणि चित्रे",
     "KC keeps answering you when it is busy": "गर्दीच्या वेळीही KC तुम्हाला उत्तरे देत राहते",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "दिवसाचे बहुतेक मोफत AI संपले की मोफत खात्यांना कमी उत्तरे मिळतात. Pro ला पूर्ण मिळतात.",
-    "Compare Free and Pro": "मोफत आणि Pro ची तुलना"
+    "Compare Free and Pro": "मोफत आणि Pro ची तुलना",
+    "KC ran it, found a mistake and repaired it.": "KC ने हे चालवले, एक त्रुटी आढळली आणि ती दुरुस्त केली.",
+    "Trying the program out…": "प्रोग्राम चालवून पाहत आहे…"
   },
   "he": {
     "Save {1}": "חיסכון של {1}",
@@ -6995,7 +7024,9 @@
     "As many files and pictures as you need": "כמה קבצים ותמונות שתצטרכו",
     "KC keeps answering you when it is busy": "KC ממשיך לענות לכם גם כשעמוס",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "כשרוב ה-AI החינמי של היום נוצל, חשבונות חינמיים מקבלים פחות תשובות. Pro שומר על המספר המלא.",
-    "Compare Free and Pro": "השוואה בין חינם ל-Pro"
+    "Compare Free and Pro": "השוואה בין חינם ל-Pro",
+    "KC ran it, found a mistake and repaired it.": "KC הריץ את התוכנית, מצא שגיאה ותיקן אותה.",
+    "Trying the program out…": "מנסים את התוכנית…"
   },
   "sl": {
     "Save {1}": "Prihranek {1}",
@@ -7318,7 +7349,8 @@
     "As many files and pictures as you need": "Toliko datotek in slik, kot jih potrebuješ",
     "KC keeps answering you when it is busy": "KC ti odgovarja tudi ob gneči",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Ko je večina dnevne brezplačne UI porabljena, brezplačni računi dobijo manj odgovorov. Pro obdrži polno število.",
-    "Compare Free and Pro": "Primerjaj brezplačno in Pro"
+    "Compare Free and Pro": "Primerjaj brezplačno in Pro",
+    "KC ran it, found a mistake and repaired it.": "KC je zagnal program, našel napako in jo popravil."
   },
   "et": {
     "Save {1}": "Säästad {1}",
@@ -7599,7 +7631,8 @@
     "As many files and pictures as you need": "Nii palju faile ja pilte, kui vajad",
     "KC keeps answering you when it is busy": "KC vastab sulle ka siis, kui on kiire",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kui suurem osa päeva tasuta tehisarust on kasutatud, saavad tasuta kontod vähem vastuseid. Pro säilitab täisarvu.",
-    "Compare Free and Pro": "Võrdle tasuta ja Pro versiooni"
+    "Compare Free and Pro": "Võrdle tasuta ja Pro versiooni",
+    "KC ran it, found a mistake and repaired it.": "KC käivitas programmi, leidis vea ja parandas selle."
   },
   "th": {
     "Save {1}": "ประหยัด {1}",
@@ -7915,7 +7948,8 @@
     "As many files and pictures as you need": "ไฟล์และรูปภาพเท่าที่คุณต้องการ",
     "KC keeps answering you when it is busy": "KC ยังตอบคุณต่อแม้มีคนใช้มาก",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "เมื่อ AI ฟรีของวันนั้นถูกใช้ไปเกือบหมด บัญชีฟรีจะได้คำตอบน้อยลง ส่วน Pro ยังได้ครบ",
-    "Compare Free and Pro": "เทียบแบบฟรีกับ Pro"
+    "Compare Free and Pro": "เทียบแบบฟรีกับ Pro",
+    "KC ran it, found a mistake and repaired it.": "KC รันโปรแกรมแล้ว พบข้อผิดพลาดและแก้ไขแล้ว"
   },
   "ms": {
     "Save {1}": "Jimat {1}",
@@ -8180,7 +8214,9 @@
     "As many files and pictures as you need": "Seberapa banyak fail dan gambar yang anda perlu",
     "KC keeps answering you when it is busy": "KC terus menjawab anda ketika sibuk",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Apabila kebanyakan AI percuma hari itu telah digunakan, akaun percuma mendapat kurang jawapan. Pro kekal dengan jumlah penuh.",
-    "Compare Free and Pro": "Bandingkan Percuma dan Pro"
+    "Compare Free and Pro": "Bandingkan Percuma dan Pro",
+    "KC ran it, found a mistake and repaired it.": "KC menjalankan program itu, menemui satu ralat dan membaikinya.",
+    "Trying the program out…": "Program sedang dicuba…"
   },
   "ro": {
     "Save {1}": "Economisești {1}",
@@ -8413,7 +8449,9 @@
     "As many files and pictures as you need": "Câte fișiere și imagini ai nevoie",
     "KC keeps answering you when it is busy": "KC îți răspunde în continuare și când e aglomerat",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Când cea mai mare parte din AI-ul gratuit al zilei e consumat, conturile gratuite primesc mai puține răspunsuri. Pro își păstrează numărul întreg.",
-    "Compare Free and Pro": "Compară gratuit și Pro"
+    "Compare Free and Pro": "Compară gratuit și Pro",
+    "KC ran it, found a mistake and repaired it.": "KC a rulat programul, a găsit o eroare și a corectat-o.",
+    "Trying the program out…": "Programul este testat…"
   },
   "uk": {
     "Save {1}": "Економія {1}",
@@ -8664,7 +8702,9 @@
     "As many files and pictures as you need": "Стільки файлів і зображень, скільки потрібно",
     "KC keeps answering you when it is busy": "KC відповідає тобі й тоді, коли багато запитів",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Коли майже весь безкоштовний ШІ за день витрачено, безкоштовні акаунти отримують менше відповідей. Pro зберігає повну кількість.",
-    "Compare Free and Pro": "Порівняти безкоштовний і Pro"
+    "Compare Free and Pro": "Порівняти безкоштовний і Pro",
+    "KC ran it, found a mistake and repaired it.": "KC запустив програму, знайшов помилку й виправив її.",
+    "KC ran it, no mistakes found.": "KC запустив програму, помилок не знайдено."
   },
   "cs": {
     "Save {1}": "Ušetříte {1}",
@@ -8949,7 +8989,8 @@
     "As many files and pictures as you need": "Tolik souborů a obrázků, kolik potřebuješ",
     "KC keeps answering you when it is busy": "KC ti odpovídá i ve špičce",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Když je většina denní bezplatné AI spotřebovaná, bezplatné účty dostávají méně odpovědí. Pro má dál plný počet.",
-    "Compare Free and Pro": "Porovnat zdarma a Pro"
+    "Compare Free and Pro": "Porovnat zdarma a Pro",
+    "KC ran it, found a mistake and repaired it.": "KC program spustil, našel chybu a opravil ji."
   },
   "sk": {
     "Save {1}": "Ušetríte {1}",
@@ -9234,7 +9275,8 @@
     "As many files and pictures as you need": "Toľko súborov a obrázkov, koľko potrebuješ",
     "KC keeps answering you when it is busy": "KC ti odpovedá aj v špičke",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Keď sa minie väčšina bezplatnej AI na daný deň, bezplatné účty dostávajú menej odpovedí. Pro má stále plný počet.",
-    "Compare Free and Pro": "Porovnať zadarmo a Pro"
+    "Compare Free and Pro": "Porovnať zadarmo a Pro",
+    "KC ran it, found a mistake and repaired it.": "KC program spustil, našiel chybu a opravil ju."
   },
   "fi": {
     "Save {1}": "Säästät {1}",
@@ -9521,7 +9563,8 @@
     "As many files and pictures as you need": "Niin monta tiedostoa ja kuvaa kuin tarvitset",
     "KC keeps answering you when it is busy": "KC vastaa sinulle myös ruuhka-aikaan",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kun suurin osa päivän ilmaisesta tekoälystä on käytetty, ilmaiset tilit saavat vähemmän vastauksia. Pro säilyttää täyden määränsä.",
-    "Compare Free and Pro": "Vertaa ilmaista ja Prota"
+    "Compare Free and Pro": "Vertaa ilmaista ja Prota",
+    "KC ran it, found a mistake and repaired it.": "KC ajoi ohjelman, löysi virheen ja korjasi sen."
   },
   "no": {
     "Save {1}": "Spar {1}",
@@ -9740,7 +9783,9 @@
     "As many files and pictures as you need": "Så mange filer og bilder du trenger",
     "KC keeps answering you when it is busy": "KC fortsetter å svare deg når det er travelt",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Når det meste av dagens gratis KI er brukt, får gratiskontoer færre svar. Pro beholder hele antallet.",
-    "Compare Free and Pro": "Sammenlign gratis og Pro"
+    "Compare Free and Pro": "Sammenlign gratis og Pro",
+    "KC ran it, found a mistake and repaired it.": "KC kjørte programmet, fant en feil og rettet den.",
+    "Trying the program out…": "Programmet prøves…"
   },
   "lt": {
     "Save {1}": "Sutaupote {1}",
@@ -10048,7 +10093,8 @@
     "As many files and pictures as you need": "Tiek failų ir paveikslėlių, kiek reikia",
     "KC keeps answering you when it is busy": "KC tau atsako ir tada, kai daug užklausų",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kai išnaudojama didžioji dalis dienos nemokamo DI, nemokamos paskyros gauna mažiau atsakymų. Pro išlaiko visą skaičių.",
-    "Compare Free and Pro": "Palyginti nemokamą ir Pro"
+    "Compare Free and Pro": "Palyginti nemokamą ir Pro",
+    "KC ran it, found a mistake and repaired it.": "KC paleido programą, rado klaidą ir ją ištaisė."
   },
   "ta": {
     "Save {1}": "{1} சேமிப்பு",
@@ -10329,7 +10375,8 @@
     "As many files and pictures as you need": "உங்களுக்குத் தேவையான அளவு கோப்புகளும் படங்களும்",
     "KC keeps answering you when it is busy": "நெரிசலான நேரத்திலும் KC உங்களுக்குப் பதிலளிக்கும்",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "அன்றைய இலவச AI பெரும்பாலும் தீர்ந்ததும், இலவசக் கணக்குகளுக்குக் குறைவான பதில்களே கிடைக்கும். Pro-வுக்கு முழு எண்ணிக்கையும் கிடைக்கும்.",
-    "Compare Free and Pro": "இலவசத்தையும் Pro-வையும் ஒப்பிடுக"
+    "Compare Free and Pro": "இலவசத்தையும் Pro-வையும் ஒப்பிடுக",
+    "KC ran it, found a mistake and repaired it.": "KC இதை இயக்கியது, ஒரு பிழையைக் கண்டறிந்து சரிசெய்தது."
   },
   "kn": {
     "Save {1}": "{1} ಉಳಿತಾಯ",
@@ -10676,7 +10723,8 @@
     "As many files and pictures as you need": "ನಿಮಗೆ ಬೇಕಾದಷ್ಟು ಫೈಲ್‌ಗಳು ಮತ್ತು ಚಿತ್ರಗಳು",
     "KC keeps answering you when it is busy": "ದಟ್ಟಣೆ ಇದ್ದಾಗಲೂ KC ನಿಮಗೆ ಉತ್ತರಿಸುತ್ತಲೇ ಇರುತ್ತದೆ",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "ದಿನದ ಹೆಚ್ಚಿನ ಉಚಿತ AI ಮುಗಿದಾಗ ಉಚಿತ ಖಾತೆಗಳಿಗೆ ಕಡಿಮೆ ಉತ್ತರಗಳು ಸಿಗುತ್ತವೆ. Pro ಗೆ ಪೂರ್ಣ ಸಂಖ್ಯೆ ಸಿಗುತ್ತದೆ.",
-    "Compare Free and Pro": "ಉಚಿತ ಮತ್ತು Pro ಹೋಲಿಸಿ"
+    "Compare Free and Pro": "ಉಚಿತ ಮತ್ತು Pro ಹೋಲಿಸಿ",
+    "KC ran it, found a mistake and repaired it.": "KC ಇದನ್ನು ಚಲಾಯಿಸಿತು, ಒಂದು ತಪ್ಪು ಕಂಡುಬಂದಿತು ಮತ್ತು ಅದನ್ನು ಸರಿಪಡಿಸಿತು."
   },
   "ne": {
     "Save {1}": "{1} बचत",
@@ -11134,7 +11182,9 @@
     "As many files and pictures as you need": "चाहिए जति फाइल र तस्बिर",
     "KC keeps answering you when it is busy": "भीडको बेला पनि KC ले तपाईंलाई जवाफ दिइरहन्छ",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "दिनको धेरैजसो निःशुल्क AI सकिएपछि निःशुल्क खाताले कम जवाफ पाउँछन्। Pro ले पूरै पाउँछ।",
-    "Compare Free and Pro": "निःशुल्क र Pro तुलना"
+    "Compare Free and Pro": "निःशुल्क र Pro तुलना",
+    "KC ran it, found a mistake and repaired it.": "KC ले यसलाई चलायो, एउटा त्रुटि भेट्टायो र सच्यायो।",
+    "Trying the program out…": "प्रोग्राम चलाएर हेरिँदैछ…"
   },
   "si": {
     "Save {1}": "{1} ක ඉතිරියක්",
@@ -12796,7 +12846,8 @@
     "As many files and pictures as you need": "Sa skedarë dhe figura të të duhen",
     "KC keeps answering you when it is busy": "KC vazhdon të të përgjigjet edhe kur ka ngarkesë",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kur shumica e AI-së falas të ditës është përdorur, llogaritë falas marrin më pak përgjigje. Pro e ruan numrin e plotë.",
-    "Compare Free and Pro": "Krahaso Falas dhe Pro"
+    "Compare Free and Pro": "Krahaso Falas dhe Pro",
+    "KC ran it, found a mistake and repaired it.": "KC e ekzekutoi programin, gjeti një gabim dhe e korrigjoi."
   },
   "mk": {
     "Save {1}": "Заштеда {1}",
@@ -13354,7 +13405,9 @@
     "As many files and pictures as you need": "Колку датотеки и слики ти требаат",
     "KC keeps answering you when it is busy": "KC ти одговара и кога е гужва",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Кога поголемиот дел од бесплатната вештачка интелигенција за денот е потрошен, бесплатните сметки добиваат помалку одговори. Pro го задржува полниот број.",
-    "Compare Free and Pro": "Спореди бесплатно и Pro"
+    "Compare Free and Pro": "Спореди бесплатно и Pro",
+    "KC ran it, found a mistake and repaired it.": "KC ја изврши програмата, најде грешка и ја поправи.",
+    "Trying the program out…": "Програмата се испробува…"
   },
   "bs": {
     "Save {1}": "Ušteda {1}",
@@ -13694,7 +13747,8 @@
     "As many files and pictures as you need": "Onoliko datoteka i slika koliko ti treba",
     "KC keeps answering you when it is busy": "KC ti odgovara i kad je gužva",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Kad se potroši većina besplatnog AI-ja za taj dan, besplatni računi dobijaju manje odgovora. Pro zadržava puni broj.",
-    "Compare Free and Pro": "Uporedi besplatno i Pro"
+    "Compare Free and Pro": "Uporedi besplatno i Pro",
+    "KC ran it, found a mistake and repaired it.": "KC je pokrenuo program, našao grešku i ispravio je."
   },
   "be": {
     "Save {1}": "Эканомія {1}",
@@ -14234,7 +14288,9 @@
     "As many files and pictures as you need": "Столькі файлаў і малюнкаў, колькі трэба",
     "KC keeps answering you when it is busy": "KC адказвае табе і тады, калі шмат запытаў",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Калі амаль увесь бясплатны ШІ за дзень выдаткаваны, бясплатныя акаўнты атрымліваюць менш адказаў. Pro захоўвае поўную колькасць.",
-    "Compare Free and Pro": "Параўнаць бясплатны і Pro"
+    "Compare Free and Pro": "Параўнаць бясплатны і Pro",
+    "KC ran it, found a mistake and repaired it.": "KC запусціла праграму, знайшла памылку і выправіла яе.",
+    "Trying the program out…": "Праграма правяраецца…"
   },
   "gl": {
     "Save {1}": "Aforras {1}",
@@ -14619,6 +14675,7 @@
     "As many files and pictures as you need": "Todos os ficheiros e imaxes que precises",
     "KC keeps answering you when it is busy": "KC segue a responderche cando hai moita demanda",
     "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.": "Cando se gastou case toda a IA gratuíta do día, as contas gratuítas reciben menos respostas. Pro mantén o número completo.",
-    "Compare Free and Pro": "Comparar gratis e Pro"
+    "Compare Free and Pro": "Comparar gratis e Pro",
+    "KC ran it, found a mistake and repaired it.": "KC executou o programa, atopou un erro e corrixiuno."
   }
 }

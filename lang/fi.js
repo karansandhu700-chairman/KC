@@ -489,11 +489,8 @@ window.kcLang=window.kcLang||{};kcLang.fi={
 "KC keeps answering you when it is busy":"KC vastaa sinulle myös ruuhka-aikaan",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Kun suurin osa päivän ilmaisesta tekoälystä on käytetty, ilmaiset tilit saavat vähemmän vastauksia. Pro säilyttää täyden määränsä.",
 "Compare Free and Pro":"Vertaa ilmaista ja Prota",
-"The program printed without end, so KC stopped it.":"Ohjelma tuotti jatkuvasti lisää tekstiä, eikä se koskaan päättynyt, joten KC pysäytti sen.",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"En pystynyt tekemään tätä muutosta ilman, että se olisi aiheuttanut ongelmia sovelluksellesi, joten sovelluksesi on edelleen sellaisena kuin se oli aiemmin. Pyydä minua selittämään asiaa osissa, tai ilmaise se toisin.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Lista {1} lomakkeessa {2} pysyy tyhjänä, joten mitään ei voida valita ja lomaketta ei voida tallentaa.",
-"The page says {1}, but old entries still stand next to it.":"Sivulla lukee {1}, mutta vanhat tiedot ovat edelleen näkyvissä sen vieressä.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Sivulla on vain se, mitä kerroit minulle. Onko kyseessä itse tehty tuote, perheyritys vai jotain erityistä? Kerro minulle, niin lisään sen.",
+"KC ran it, found a mistake and repaired it.":"KC ajoi ohjelman, löysi virheen ja korjasi sen.",
+"Trying the program out…":"Ohjelman testaaminen…",
 "Install":"Asenna sovellus",
 "Free. Opens like an app, no store needed.":"Ilmainen. Toimii kuin sovellus, mutta erillistä sovelluskauppaa ei tarvita.",
 "Ask in any language. Get the finished file.":"Kysy kysymyksesi millä tahansa kielellä. Saat valmiin tiedoston.",
@@ -2683,6 +2680,7 @@ window.kcLang=window.kcLang||{};kcLang.fi={
 "Your photo":"Valokuvasi",
 "This program needs {1}, and KC does not have it.":"Tämä ohjelma vaatii {1}, mutta KC:llä ei ole sitä.",
 "The program did not finish, so KC stopped it.":"Ohjelma ei päättynyt, joten KC keskeytti sen.",
+"The program printed without end, so KC stopped it.":"Ohjelma tuotti jatkuvasti lisää tekstiä, eikä se koskaan päättynyt, joten KC pysäytti sen.",
 "Python could not start. Check the internet and try again.":"Python ei käynnistynyt. Tarkista internetyhteys ja yritä uudelleen.",
 "The program stopped because of a mistake in it.":"Ohjelma pysähtyi virheen vuoksi.",
 "Starting Python…":"Käynnistetään Python…",
@@ -2693,6 +2691,10 @@ window.kcLang=window.kcLang||{};kcLang.fi={
 "It asks you something. Run it and answer.":"Se esittää sinulle kysymyksen. Käynnistä ohjelma ja vastaa siihen.",
 "KC ran it, no mistakes found.":"KC suoritti testin, eikä virheitä löytynyt.",
 "It does not run without a mistake yet.":"Se ei toimi vielä virheettömästi.",
-"Runs on this device.":"Toimii tällä laitteella."
+"Runs on this device.":"Toimii tällä laitteella.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"En pystynyt tekemään tätä muutosta ilman, että se olisi aiheuttanut ongelmia sovelluksellesi, joten sovelluksesi on edelleen sellaisena kuin se oli aiemmin. Pyydä minua selittämään asiaa osissa, tai ilmaise se toisin.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Lista {1} lomakkeessa {2} pysyy tyhjänä, joten mitään ei voida valita ja lomaketta ei voida tallentaa.",
+"The page says {1}, but old entries still stand next to it.":"Sivulla lukee {1}, mutta vanhat tiedot ovat edelleen näkyvissä sen vieressä.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Sivulla on vain se, mitä kerroit minulle. Onko kyseessä itse tehty tuote, perheyritys vai jotain erityistä? Kerro minulle, niin lisään sen."
 };
 if(window.kcI18n)kcI18n.ready("fi");

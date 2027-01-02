@@ -518,11 +518,8 @@ window.kcLang=window.kcLang||{};kcLang.th={
 "KC keeps answering you when it is busy":"KC ยังตอบคุณต่อแม้มีคนใช้มาก",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"เมื่อ AI ฟรีของวันนั้นถูกใช้ไปเกือบหมด บัญชีฟรีจะได้คำตอบน้อยลง ส่วน Pro ยังได้ครบ",
 "Compare Free and Pro":"เทียบแบบฟรีกับ Pro",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"ฉันไม่สามารถเปลี่ยนแปลงนี้ได้โดยไม่ทำให้แอปพลิเคชันของคุณทำงานผิดพลาด ดังนั้น แอปพลิเคชันของคุณจึงยังคงเป็นเหมือนเดิมก่อนหน้านี้ หากคุณต้องการให้ฉันดำเนินการบางอย่าง โปรดระบุเฉพาะส่วนหนึ่งในคราวเดียว หรืออธิบายสิ่งที่คุณต้องการด้วยคำพูดอื่น ๆ",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"รายการ {1} ในแบบฟอร์ม {2} ยังคงว่างเปล่า ดังนั้นจึงไม่สามารถเลือกรายการใดๆ ได้ และแบบฟอร์มจะไม่สามารถบันทึกได้",
-"Tapping {1} shows an empty page.":"เมื่อแตะที่ตำแหน่ง {1} จะปรากฏหน้าว่างเปล่าขึ้นมา。",
-"The page says {1}, but old entries still stand next to it.":"หน้าเว็บระบุว่า {1} แต่ข้อมูลเก่าๆ ยังคงปรากฏอยู่ข้างๆ กัน.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"หน้าเว็บมีข้อมูลตามที่คุณบอกมาเท่านั้น หากมีอะไรที่ทำเอง, เป็นธุรกิจของครอบครัว, หรือมีอะไรพิเศษ โปรดแจ้งให้ทราบ แล้วฉันจะเพิ่มข้อมูลนั้นลงไป",
+"KC ran it, found a mistake and repaired it.":"KC รันโปรแกรมแล้ว พบข้อผิดพลาดและแก้ไขแล้ว",
+"Trying the program out…":"กำลังทดลองใช้งานโปรแกรม…",
 "Install":"ติดตั้งแอปพลิเคชันนี้",
 "Free. Opens like an app, no store needed.":"ใช้งานได้ฟรี ไม่มีค่าใช้จ่าย เปิดใช้งานได้เหมือนแอปพลิเคชัน ไม่จำเป็นต้องดาวน์โหลดจากร้านค้าแอปใดๆ",
 "Ask in any language. Get the finished file.":"สอบถามข้อมูลได้ทุกภาษา และท่านจะได้รับไฟล์ที่เสร็จสมบูรณ์.",
@@ -2672,6 +2669,11 @@ window.kcLang=window.kcLang||{};kcLang.th={
 "It asks you something. Run it and answer.":"มันจะถามคำถามคุณ โปรดเปิดโปรแกรมและตอบคำถามนั้น",
 "KC ran it, no mistakes found.":"KC ได้ทำการตรวจสอบแล้ว และไม่พบข้อผิดพลาดใดๆ.",
 "It does not run without a mistake yet.":"มันยังไม่สามารถทำงานได้อย่างสมบูรณ์แบบโดยไม่มีข้อผิดพลาดเลยสักครั้งเดียว.",
-"Runs on this device.":"อุปกรณ์นี้สามารถใช้งานได้กับระบบปฏิบัติการนี้."
+"Runs on this device.":"อุปกรณ์นี้สามารถใช้งานได้กับระบบปฏิบัติการนี้.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"ฉันไม่สามารถเปลี่ยนแปลงนี้ได้โดยไม่ทำให้แอปพลิเคชันของคุณทำงานผิดพลาด ดังนั้น แอปพลิเคชันของคุณจึงยังคงเป็นเหมือนเดิมก่อนหน้านี้ หากคุณต้องการให้ฉันดำเนินการบางอย่าง โปรดระบุเฉพาะส่วนหนึ่งในคราวเดียว หรืออธิบายสิ่งที่คุณต้องการด้วยคำพูดอื่น ๆ",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"รายการ {1} ในแบบฟอร์ม {2} ยังคงว่างเปล่า ดังนั้นจึงไม่สามารถเลือกรายการใดๆ ได้ และแบบฟอร์มจะไม่สามารถบันทึกได้",
+"Tapping {1} shows an empty page.":"เมื่อแตะที่ตำแหน่ง {1} จะปรากฏหน้าว่างเปล่าขึ้นมา。",
+"The page says {1}, but old entries still stand next to it.":"หน้าเว็บระบุว่า {1} แต่ข้อมูลเก่าๆ ยังคงปรากฏอยู่ข้างๆ กัน.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"หน้าเว็บมีข้อมูลตามที่คุณบอกมาเท่านั้น หากมีอะไรที่ทำเอง, เป็นธุรกิจของครอบครัว, หรือมีอะไรพิเศษ โปรดแจ้งให้ทราบ แล้วฉันจะเพิ่มข้อมูลนั้นลงไป"
 };
 if(window.kcI18n)kcI18n.ready("th");

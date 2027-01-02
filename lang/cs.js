@@ -487,11 +487,8 @@ window.kcLang=window.kcLang||{};kcLang.cs={
 "KC keeps answering you when it is busy":"KC ti odpovídá i ve špičce",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Když je většina denní bezplatné AI spotřebovaná, bezplatné účty dostávají méně odpovědí. Pro má dál plný počet.",
 "Compare Free and Pro":"Porovnat zdarma a Pro",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Nemohl jsem provést tuto změnu, aniž bych narušil funkčnost vaší aplikace, takže vaše aplikace je stále taková, jaká byla předtím. Prosím, ptejte se na jednotlivé části postupně, nebo to formulujte jinak.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Seznam {1} ve formuláři {2} zůstává prázdný, takže nelze nic vybrat a formulář nelze uložit.",
-"Tapping {1} shows an empty page.":"Po kliknutí na {1} se zobrazí prázdná stránka.",
-"The page says {1}, but old entries still stand next to it.":"Stránka uvádí {1}, ale starší záznamy jsou stále k dispozici vedle ní.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Stránka obsahuje pouze informace, které jste mi sdělili. Je něco z domácí produkce, provozováno rodinou, nebo má nějaký speciální význam? Řekněte mi to a já to doplním.",
+"KC ran it, found a mistake and repaired it.":"KC program spustil, našel chybu a opravil ji.",
+"Trying the program out…":"Testuji program…",
 "Install":"Nainstalujte aplikaci",
 "Free. Opens like an app, no store needed.":"Zdarma. Otevírá se jako aplikace, není potřeba žádný obchod s aplikacemi.",
 "Ask in any language. Get the finished file.":"Ptejte se v jakémkoli jazyce. Získejte finální soubor.",
@@ -2681,6 +2678,11 @@ window.kcLang=window.kcLang||{};kcLang.cs={
 "It asks you something. Run it and answer.":"Zeptá se vás na něco. Spusťte program a odpovězte.",
 "KC ran it, no mistakes found.":"KC to otestoval a žádné chyby nebyly nalezeny.",
 "It does not run without a mistake yet.":"Ještě nefunguje bez chyb.",
-"Runs on this device.":"Funguje na tomto zařízení."
+"Runs on this device.":"Funguje na tomto zařízení.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Nemohl jsem provést tuto změnu, aniž bych narušil funkčnost vaší aplikace, takže vaše aplikace je stále taková, jaká byla předtím. Prosím, ptejte se na jednotlivé části postupně, nebo to formulujte jinak.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Seznam {1} ve formuláři {2} zůstává prázdný, takže nelze nic vybrat a formulář nelze uložit.",
+"Tapping {1} shows an empty page.":"Po kliknutí na {1} se zobrazí prázdná stránka.",
+"The page says {1}, but old entries still stand next to it.":"Stránka uvádí {1}, ale starší záznamy jsou stále k dispozici vedle ní.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Stránka obsahuje pouze informace, které jste mi sdělili. Je něco z domácí produkce, provozováno rodinou, nebo má nějaký speciální význam? Řekněte mi to a já to doplním."
 };
 if(window.kcI18n)kcI18n.ready("cs");

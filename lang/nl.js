@@ -426,11 +426,8 @@ window.kcLang=window.kcLang||{};kcLang.nl={
 "KC keeps answering you when it is busy":"KC blijft je antwoorden als het druk is",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Als de meeste gratis AI van de dag op is, krijgen gratis accounts minder antwoorden. Pro houdt het volle aantal.",
 "Compare Free and Pro":"Gratis en Pro vergelijken",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Ik kon deze wijziging niet doorvoeren zonder uw applicatie te beschadigen, dus uw applicatie is nog steeds zoals hij was. Vraag om één onderdeel tegelijk, of formuleer uw vraag anders.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"De lijst {1} in het formulier {2} blijft leeg, waardoor er niets kan worden geselecteerd en het formulier niet kan worden opgeslagen.",
-"Tapping {1} shows an empty page.":"Het aanraken van {1} toont een lege pagina.",
-"The page says {1}, but old entries still stand next to it.":"De pagina geeft aan dat er {1} staat, maar er staan nog steeds oude gegevens ernaast.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"De pagina vermeldt alleen wat u me heeft verteld. Is er iets zelfgemaakt, gerund door een familie, of iets bijzonders? Laat het me weten en ik voeg het toe.",
+"KC ran it, found a mistake and repaired it.":"KC heeft het uitgevoerd, een fout gevonden en hersteld.",
+"Trying the program out…":"Het programma testen…",
 "Install":"Installeer de app",
 "Free. Opens like an app, no store needed.":"Gratis. Opent als een app, maar er is geen app store nodig.",
 "Ask in any language. Get the finished file.":"Vraag in elke taal. Ontvang het uiteindelijke bestand.",
@@ -2694,6 +2691,11 @@ window.kcLang=window.kcLang||{};kcLang.nl={
 "It asks you something. Run it and answer.":"Het stelt je een vraag. Start het programma en beantwoord de vraag.",
 "KC ran it, no mistakes found.":"KC heeft het uitgevoerd, er zijn geen fouten gevonden.",
 "It does not run without a mistake yet.":"Het draait nog steeds niet zonder fouten.",
-"Runs on this device.":"Deze applicatie werkt op dit apparaat."
+"Runs on this device.":"Deze applicatie werkt op dit apparaat.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Ik kon deze wijziging niet doorvoeren zonder uw applicatie te beschadigen, dus uw applicatie is nog steeds zoals hij was. Vraag om één onderdeel tegelijk, of formuleer uw vraag anders.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"De lijst {1} in het formulier {2} blijft leeg, waardoor er niets kan worden geselecteerd en het formulier niet kan worden opgeslagen.",
+"Tapping {1} shows an empty page.":"Het aanraken van {1} toont een lege pagina.",
+"The page says {1}, but old entries still stand next to it.":"De pagina geeft aan dat er {1} staat, maar er staan nog steeds oude gegevens ernaast.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"De pagina vermeldt alleen wat u me heeft verteld. Is er iets zelfgemaakt, gerund door een familie, of iets bijzonders? Laat het me weten en ik voeg het toe."
 };
 if(window.kcI18n)kcI18n.ready("nl");

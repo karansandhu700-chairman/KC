@@ -543,11 +543,8 @@ window.kcLang=window.kcLang||{};kcLang.bs={
 "KC keeps answering you when it is busy":"KC ti odgovara i kad je gužva",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Kad se potroši većina besplatnog AI-ja za taj dan, besplatni računi dobijaju manje odgovora. Pro zadržava puni broj.",
 "Compare Free and Pro":"Uporedi besplatno i Pro",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Nisam mogao napraviti ovu promjenu bez toga da narušim funkcionalnost vaše aplikacije, tako da je vaša aplikacija ostala onakva kakva je bila prije. Molim vas, postavljajte pitanja u manjim dijelovima ili izražavajte ih na drugačiji način.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Lista {1} u obrascu {2} ostaje prazna, što znači da ne može biti ništa odabrano i da se obrazac ne može sačuvati.",
-"Tapping {1} shows an empty page.":"Dodirivanje {1} prikazuje praznu stranicu.",
-"The page says {1}, but old entries still stand next to it.":"Na stranici piše {1}, ali stari zapisi još uvijek stoje pored nje.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Stranica sadrži samo ono što ste mi rekli. Da li je nešto ručno rađeno, porodično vođeno ili ima neku posebnost? Recite mi, i ja ću to dodati.",
+"KC ran it, found a mistake and repaired it.":"KC je pokrenuo program, našao grešku i ispravio je.",
+"Trying the program out…":"Probavam program…",
 "Install":"Instalirajte aplikaciju",
 "Free. Opens like an app, no store needed.":"Besplatno. Otvara se kao aplikacija, ali ne zahtijeva instaliranje iz prodavnice aplikacija.",
 "Ask in any language. Get the finished file.":"Pitajite u bilo kojem jeziku. Dobijte gotov fajl.",
@@ -2688,6 +2685,11 @@ window.kcLang=window.kcLang||{};kcLang.bs={
 "It asks you something. Run it and answer.":"On vas pita nešto. Pokrenite program i odgovorite.",
 "KC ran it, no mistakes found.":"KC je izvršio testiranje, a nisu pronađene greške.",
 "It does not run without a mistake yet.":"Još uvijek ne radi bez grešaka.",
-"Runs on this device.":"Radi na ovom uređaju."
+"Runs on this device.":"Radi na ovom uređaju.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Nisam mogao napraviti ovu promjenu bez toga da narušim funkcionalnost vaše aplikacije, tako da je vaša aplikacija ostala onakva kakva je bila prije. Molim vas, postavljajte pitanja u manjim dijelovima ili izražavajte ih na drugačiji način.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Lista {1} u obrascu {2} ostaje prazna, što znači da ne može biti ništa odabrano i da se obrazac ne može sačuvati.",
+"Tapping {1} shows an empty page.":"Dodirivanje {1} prikazuje praznu stranicu.",
+"The page says {1}, but old entries still stand next to it.":"Na stranici piše {1}, ali stari zapisi još uvijek stoje pored nje.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Stranica sadrži samo ono što ste mi rekli. Da li je nešto ručno rađeno, porodično vođeno ili ima neku posebnost? Recite mi, i ja ću to dodati."
 };
 if(window.kcI18n)kcI18n.ready("bs");

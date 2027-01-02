@@ -761,11 +761,8 @@ window.kcLang=window.kcLang||{};kcLang.mk={
 "KC keeps answering you when it is busy":"KC ти одговара и кога е гужва",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Кога поголемиот дел од бесплатната вештачка интелигенција за денот е потрошен, бесплатните сметки добиваат помалку одговори. Pro го задржува полниот број.",
 "Compare Free and Pro":"Спореди бесплатно и Pro",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Не можав да ја извршам оваа промена без да ја оштетам вашата апликација, затоа вашата апликација е онаква каква што беше порано. Запрашувајте за еден дел од неа во исто време, или изразете го прашањето на друг начин.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Листата {1} во формуларот {2} останува празна, што значи дека не може да се избере ништо и формуларот не може да се зачувува.",
-"Tapping {1} shows an empty page.":"Притискањето на {1} покажува празна страница.",
-"The page says {1}, but old entries still stand next to it.":"Страницата вели {1}, но старите записи се уште се прикажуваат покрај неа.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Страницата содржи само она што ми го кажавте. Дали е нешто домашно, семејно или посебно? Кажете ми и ќе го додадам.",
+"KC ran it, found a mistake and repaired it.":"KC ја изврши програмата, најде грешка и ја поправи.",
+"Trying the program out…":"Програмата се испробува…",
 "Install":"Инсталирајте ја апликацијата",
 "Free. Opens like an app, no store needed.":"Бесплатно. Се отвора како апликација, но не е потребен магазин за апликации.",
 "Ask in any language. Get the finished file.":"Прашајте во било кој јазик. Добијте ја завршената датотека.",
@@ -2683,6 +2680,11 @@ window.kcLang=window.kcLang||{};kcLang.mk={
 "It asks you something. Run it and answer.":"Тоа ќе ви зададе некој прашање. Стартирајте го и одговорете.",
 "KC ran it, no mistakes found.":"KC го тестираше, и не беа откриени грешки.",
 "It does not run without a mistake yet.":"Сè уште не работи без грешки.",
-"Runs on this device.":"Оваа апликација работи на овој уред."
+"Runs on this device.":"Оваа апликација работи на овој уред.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Не можав да ја извршам оваа промена без да ја оштетам вашата апликација, затоа вашата апликација е онаква каква што беше порано. Запрашувајте за еден дел од неа во исто време, или изразете го прашањето на друг начин.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Листата {1} во формуларот {2} останува празна, што значи дека не може да се избере ништо и формуларот не може да се зачувува.",
+"Tapping {1} shows an empty page.":"Притискањето на {1} покажува празна страница.",
+"The page says {1}, but old entries still stand next to it.":"Страницата вели {1}, но старите записи се уште се прикажуваат покрај неа.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Страницата содржи само она што ми го кажавте. Дали е нешто домашно, семејно или посебно? Кажете ми и ќе го додадам."
 };
 if(window.kcI18n)kcI18n.ready("mk");

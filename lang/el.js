@@ -491,11 +491,8 @@ window.kcLang=window.kcLang||{};kcLang.el={
 "KC keeps answering you when it is busy":"Το KC συνεχίζει να σου απαντά και όταν έχει κίνηση",
 "When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.":"Όταν έχει ξοδευτεί το μεγαλύτερο μέρος της δωρεάν AI της ημέρας, οι δωρεάν λογαριασμοί παίρνουν λιγότερες απαντήσεις. Το Pro κρατά τον πλήρη αριθμό.",
 "Compare Free and Pro":"Σύγκριση δωρεάν και Pro",
-"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Δεν μπόρεσα να κάνω αυτή την αλλαγή χωρίς να επηρεάσω την εφαρμογή σας, οπότε η εφαρμογή σας παραμένει όπως ήταν πριν. Μπορείτε να ζητήσετε ένα μέρος της αλλαγής κάθε φορά, ή να το διατυπώσετε με διαφορετικό τρόπο.",
-"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Η λίστα {1} στο πεδίο {2} παραμένει άδεια, επομένως δεν μπορεί να επιλεγεί τίποτα και η φόρμα δεν μπορεί να αποθηκευτεί.",
-"Tapping {1} shows an empty page.":"Το πάτημα {1} εμφανίζει μια κενή σελίδα.",
-"The page says {1}, but old entries still stand next to it.":"Η σελίδα αναφέρει {1}, αλλά παλαιότερες εγγραφές παραμένουν δίπλα σε αυτήν.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Η σελίδα περιέχει μόνο όσα μου είπατε. Υπάρχει κάτι που είναι παραδοσιακό, οικογενειακό ή κάτι ξεχωριστό; Πείτε μου και θα το προσθέσω.",
+"KC ran it, found a mistake and repaired it.":"Το KC το εκτέλεσε, βρήκε ένα σφάλμα και το διόρθωσε.",
+"Trying the program out…":"Το πρόγραμμα δοκιμάζεται…",
 "Install":"Εγκαταστήστε την εφαρμογή",
 "Free. Opens like an app, no store needed.":"Δωρεάν. Ανοίγει όπως μια εφαρμογή, χωρίς να απαιτείται η χρήση καταστήματος εφαρμογών.",
 "Ask in any language. Get the finished file.":"Ρωτήστε σε οποιαδήποτε γλώσσα. Λάβετε το τελικό αρχείο.",
@@ -2689,6 +2686,11 @@ window.kcLang=window.kcLang||{};kcLang.el={
 "It asks you something. Run it and answer.":"Σας κάνει μια ερώτηση. Εκτελέστε το πρόγραμμα και απαντήστε.",
 "KC ran it, no mistakes found.":"Το KC το εκτέλεσε και δεν εντοπίστηκαν σφάλματα.",
 "It does not run without a mistake yet.":"Ακόμα δεν λειτουργεί χωρίς σφάλματα.",
-"Runs on this device.":"Λειτουργεί σε αυτή τη συσκευή."
+"Runs on this device.":"Λειτουργεί σε αυτή τη συσκευή.",
+"I could not make this change without breaking your app, so your app is as it was before. Ask for one part of it at a time, or say it in other words.":"Δεν μπόρεσα να κάνω αυτή την αλλαγή χωρίς να επηρεάσω την εφαρμογή σας, οπότε η εφαρμογή σας παραμένει όπως ήταν πριν. Μπορείτε να ζητήσετε ένα μέρος της αλλαγής κάθε φορά, ή να το διατυπώσετε με διαφορετικό τρόπο.",
+"The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Η λίστα {1} στο πεδίο {2} παραμένει άδεια, επομένως δεν μπορεί να επιλεγεί τίποτα και η φόρμα δεν μπορεί να αποθηκευτεί.",
+"Tapping {1} shows an empty page.":"Το πάτημα {1} εμφανίζει μια κενή σελίδα.",
+"The page says {1}, but old entries still stand next to it.":"Η σελίδα αναφέρει {1}, αλλά παλαιότερες εγγραφές παραμένουν δίπλα σε αυτήν.",
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Η σελίδα περιέχει μόνο όσα μου είπατε. Υπάρχει κάτι που είναι παραδοσιακό, οικογενειακό ή κάτι ξεχωριστό; Πείτε μου και θα το προσθέσω."
 };
 if(window.kcI18n)kcI18n.ready("el");
