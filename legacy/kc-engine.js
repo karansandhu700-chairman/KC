@@ -396,6 +396,11 @@
     }
     return bad;
   }
+  function listed(text) {
+    const LIST = /^(.*?:\s*)?((?:\d{1,3}(?:\s*[+×x]\s*\d{1,3})+)(?:\s*[,;]\s*\d{1,3}(?:\s*[+×x]\s*\d{1,3})+)*)\s*=\s*(\d+)(?![\d.,]\d)/, count = (m) => m[2].split(/[,;]/).length, lines = String(text).split("\n"), hit = lines.map((l) => LIST.exec(l)).map((m) => m && m[1] && count(m) === Number(m[3]) ? m : null);
+    if (!hit.some((m) => m && count(m) > 1)) return text;
+    return lines.map((l, i) => hit[i] ? l.replace(/\s*=\s*(?=\d+)/, " \u2192 ") : l).join("\n");
+  }
   function cents(text, out) {
     const rows = String(out || "").split("\n").map((l) => /^(.*?)[\s:=$€£₹]*(\d+\.\d)0?\s*$/.exec(l.trim())).filter(Boolean), money = (l) => /cost|price|\bpay(?!s? ?(?:off|back))|paid|\bsav(?:ed|ings?|es)\b|\bfees?\b|\brent\b|spen[dt]|loss|profit|income|salary|wages?\b|earn|balance|budget|owe/i.test(l), not = (l) => /\b(?:years?|months?|days?|hours?|minutes?|km|miles?|kg|grams?|lit(?:er|re)s?|kwh|distance|percent|per cent|degrees?)\b|%/i.test(l) && !/\b(?:a|an|per|each|every) (?:year|month|day|hour|km|mile|kg|lit(?:er|re)|kwh)\b/i.test(l) || /per ?cent|%/i.test(l);
     const some = rows.some((r) => money(r[1]) && !not(r[1])), have = new Set(rows.filter((r) => !not(r[1]) && (money(r[1]) || some && /total|differ|sum|amount/i.test(r[1]))).map((r) => r[2]));
@@ -416,6 +421,10 @@
   function agrees(answer, out) {
     const all = (t) => [...String(t).matchAll(new RegExp(NUM, "g"))].flatMap((m) => readings(m[0]).map(Number)), first = String(answer).split("\n").find((l) => l.trim()) || "", b = /\*\*(.+?)\*\*/.exec(first), said = all(b ? b[1] : first), had = all(out);
     return !said.length || said.some((x) => had.some((y) => Math.abs(x - y) <= 6e-3 * Math.max(1, Math.abs(y))));
+  }
+  function keepsResult(was, now, out) {
+    const nums = (t) => [...String(t).matchAll(new RegExp(NUM, "g"))].map((m) => readings(m[0]).map(Number)).filter((v) => v.length), first = (t) => nums(String(t).split("\n").find((l) => l.trim()) || ""), near2 = (a, b) => a.some((x) => b.some((y) => Math.abs(x - y) <= 6e-3 * Math.max(0.1, Math.abs(y)))), had = nums(out), after = first(now);
+    return first(was).filter((v) => had.some((h) => near2(v, h))).every((v) => after.some((a) => near2(a, v)));
   }
   const earns = (s) => ((t) => /revenue|sales|\bsold\b|\bsell|\bearn|income|missing|interest|invest|salary|wage|customers|loan|gewinn|umsatz|verkauf|beneficio|ventas|ingreso|lucro|vendas|receita|bénéfice|ventes/i.test(t) || /profit|balance/i.test(t) && !/saving/i.test(t))(s.code + "\n" + s.out);
   const SOLVED = (s) => "\n\n(KC worked this out with a program. The person can't see it, so don't mention it.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + (s.also ? "\nVALUES BETWEEN, named as in the program\n" + s.also : "") + "\nUse these numbers, and copy calculations from the result as they stand, with their brackets. If two results differ, or the program misread the question, find out which is right and give only that. When they ask what to do, the first line is the honest verdict: which choice is better and whether it is enough. " + (!earns(s) ? 'This compares what two ways cost, nobody earns or loses anything: no "loss", no "stop losing", nothing "is missing". To "which is cheaper?" the first line names the cheaper one with both costs, and does not start with yes or no ("Single tickets are cheaper: 300 a year, the pass costs 420"). The steps lead to both costs and end with the difference as money saved.' : 'A smaller loss is still a loss, never call it a profit: when a loss stays, the first line gives the verdict and then the amount ("Yes, lower it, but you still lose 190 a month", "No, it is not worth it: after 5 years 500 is missing"); then say what would be enough.') + (s.decide && /TURNING POINT(?!: none)/i.test(s.out) ? " Right after the verdict, in one or two sentences of their own, the turning points in everyday words: " + (earns(s) ? 'the no-loss number of EVERY option, each with its option ("You stop losing money from 128 coffees a day at 3.20, or 154 at 2.80"), and from which number the change pays off, if the program found it.' : 'from which number the other way becomes the better one, counted the way the person counts, beside their own number ("The pass pays off from 9 trips a month, and you make 6"). Things that are counted are whole: 8.3 trips are 9.') + ` The person needs them to decide. Compare the turning point with the person's own number, and say on which side of it the choice pays off ("below 0.314 it no longer pays off, and you pay 0.32"). A number below 1 keeps all the digits of the result: rounded shorter it can land on the wrong side. When something costs more at first and saves later, one sentence says it all, and nothing more is said about it before the steps: what it saves a year, after how long the higher price is back, and how long the person plans ("It saves 300 a year, so the 2,000 it costs more are back only after 6.7 years, and you plan 5."). Round as people speak: 6.7 years, not 6.6667. The yearly saving stands in the values above; if it doesn't, leave it out. Take the turning points only from the lines that begin with TURNING POINT, never from your head. Never write the words TURNING POINT.` : "") + `
@@ -528,7 +537,8 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     r.text = tidy(r.text, did.some((x) => x.k !== "calc"));
     stop();
     const plain = r.text.replace(/\[\[[^\n]*?\]\]/g, "").trim().length;
-    if (solved && o.kind !== "code") r.text = brackets(r.text, solved.out);
+    if (solved && o.kind !== "code") r.text = listed(brackets(r.text, solved.out));
+    const same = (t) => !solved || keepsResult(r.text, t, solved.out + "\n" + (solved.also || ""));
     let bad = o.kind === "code" || r.meta && r.meta.stopped ? [] : [...wrong(r.text), ...solved ? payback(r.text) : []], left = [];
     if (bad.length) {
       say("check");
@@ -537,7 +547,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
         const f = await ask([{ role: "system", content: "You correct sums in a text. Reply with the whole text again, with every wrong number and everything that follows from it put right. Change nothing else: same language, same layout, no comment. A sum that is wrong on purpose, as an example of a mistake, stays." }, { role: "user", content: "TEXT\n" + r.text + "\n\nWORKED OUT AGAIN BY THE COMPUTER\n" + bad.map((b) => "- " + b.sum + " is " + b.real + ", not " + b.said).join("\n") }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: Math.min(4e3, Math.max(1200, Math.ceil(r.text.length / 2))) }, () => {
         }, signal);
         const t = own(f && f.text);
-        if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > plain * 0.6 && t.length < plain * 1.6 + 40 && wrong(t).length + (solved ? payback(t).length : 0) < bad.length) r.text = keepLines(r.text, t);
+        if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > plain * 0.6 && t.length < plain * 1.6 + 40 && wrong(t).length + (solved ? payback(t).length : 0) < bad.length && same(t)) r.text = keepLines(r.text, t);
       } catch (e) {
         stop();
       }
@@ -579,7 +589,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
           const f = await ask([{ role: "system", content: "You check an answer against the results of a computer. Some numbers in the answer stand nowhere in the results. Reply with the whole answer again: put such a number right if the results give it, otherwise leave out the sentence or step it stands in and number the steps again. Never add a new number. Change nothing else: same language, same layout, no comment." }, { role: "user", content: "QUESTION\n" + q + "\n\nRESULTS\n" + solved.out + (solved.also ? "\n" + solved.also : "") + "\n\nNUMBERS THAT COME FROM NOWHERE\n" + [...new Set(odd.map((x) => x.n))].join(", ") + "\n\nANSWER\n" + r.text }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: Math.min(4e3, Math.max(1200, Math.ceil(r.text.length / 2))) }, () => {
           }, signal);
           const t = own(f && f.text), size = r.text.replace(/\[\[[^\n]*?\]\]/g, "").trim().length;
-          if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > size * 0.4 && t.length < size * 1.4 + 40 && stray(t, known, q).length < n && wrong(t).length <= wrong(r.text).length) r.text = keepLines(r.text, t);
+          if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > size * 0.4 && t.length < size * 1.4 + 40 && stray(t, known, q).length < n && wrong(t).length <= wrong(r.text).length && same(t)) r.text = keepLines(r.text, t);
         } catch (e) {
           stop();
         }
@@ -728,7 +738,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     const r = await fetch(at + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, session: pass }), signal }), j = await r.json().catch(() => null);
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
-  const api = { cents, HELP, program, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
+  const api = { cents, listed, HELP, program, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.kcEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);

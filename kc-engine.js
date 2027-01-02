@@ -262,6 +262,12 @@
       const c = Math.max(...cost), a = after[0], real = c / a.v; if (isFinite(real)) bad.push({ sum: c + " / " + Math.round(a.v * 100) / 100 + " (what is saved each " + (kind(r[2]) === 1 ? "month" : "year") + ")", said: r[1], real: Math.round(real * 100) / 100 }); }
     return bad;
   }
+  /* "Sum of 10: 4 + 6, 5 + 5, 6 + 4 = 3" lists three throws and counts them. As a sum it looks wrong, for people and for the check: an arrow says what is meant */
+  function listed(text) {
+    const LIST = /^(.*?:\s*)?((?:\d{1,3}(?:\s*[+×x]\s*\d{1,3})+)(?:\s*[,;]\s*\d{1,3}(?:\s*[+×x]\s*\d{1,3})+)*)\s*=\s*(\d+)(?![\d.,]\d)/, count = m => m[2].split(/[,;]/).length, lines = String(text).split("\n"), hit = lines.map(l => LIST.exec(l)).map(m => m && m[1] && count(m) === Number(m[3]) ? m : null);
+    if (!hit.some(m => m && count(m) > 1)) return text;
+    return lines.map((l, i) => hit[i] ? l.replace(/\s*=\s*(?=\d+)/, " → ") : l).join("\n");
+  }
   /* an amount of money is written 175.20, not 175.2. Only numbers that the program itself calls a price, a cost or a saving: 6.7 years and 12.5 km stay */
   function cents(text, out) {
     const rows = String(out || "").split("\n").map(l => /^(.*?)[\s:=$€£₹]*(\d+\.\d)0?\s*$/.exec(l.trim())).filter(Boolean), money = l => /cost|price|\bpay(?!s? ?(?:off|back))|paid|\bsav(?:ed|ings?|es)\b|\bfees?\b|\brent\b|spen[dt]|loss|profit|income|salary|wages?\b|earn|balance|budget|owe/i.test(l), not = l => /\b(?:years?|months?|days?|hours?|minutes?|km|miles?|kg|grams?|lit(?:er|re)s?|kwh|distance|percent|per cent|degrees?)\b|%/i.test(l) && !/\b(?:a|an|per|each|every) (?:year|month|day|hour|km|mile|kg|lit(?:er|re)|kwh)\b/i.test(l) || /per ?cent|%/i.test(l);
@@ -276,6 +282,11 @@
   function agrees(answer, out) {
     const all = t => [...String(t).matchAll(new RegExp(NUM, "g"))].flatMap(m => readings(m[0]).map(Number)), first = String(answer).split("\n").find(l => l.trim()) || "", b = /\*\*(.+?)\*\*/.exec(first), said = all(b ? b[1] : first), had = all(out);
     return !said.length || said.some(x => had.some(y => Math.abs(x - y) <= 0.006 * Math.max(1, Math.abs(y))));
+  }
+  /* every number of the first line that stands in the program's result must still be in the first line after a correction */
+  function keepsResult(was, now, out) {
+    const nums = t => [...String(t).matchAll(new RegExp(NUM, "g"))].map(m => readings(m[0]).map(Number)).filter(v => v.length), first = t => nums(String(t).split("\n").find(l => l.trim()) || ""), near = (a, b) => a.some(x => b.some(y => Math.abs(x - y) <= 0.006 * Math.max(0.1, Math.abs(y)))), had = nums(out), after = first(now);
+    return first(was).filter(v => had.some(h => near(v, h))).every(v => after.some(a => near(a, v)));
   }
   /* is something earned, sold or owed here, or are only two costs compared? "You stop losing money from 5 visits" and "84 is missing" were said about a gym */
   const earns = s => (t => /revenue|sales|\bsold\b|\bsell|\bearn|income|missing|interest|invest|salary|wage|customers|loan|gewinn|umsatz|verkauf|beneficio|ventas|ingreso|lucro|vendas|receita|bénéfice|ventes/i.test(t) || /profit|balance/i.test(t) && !/saving/i.test(t))(s.code + "\n" + s.out);   /* "profit" alone is often only the AI's name for what a new fridge saves */
@@ -326,13 +337,15 @@
     r.text = tidy(r.text, did.some(x => x.k !== "calc")); stop();
     /* the check: a wrong sum is put right once by KC's AI; what is still wrong is said under the answer */
     const plain = r.text.replace(/\[\[[^\n]*?\]\]/g, "").trim().length;
-    if (solved && o.kind !== "code") r.text = brackets(r.text, solved.out);
+    if (solved && o.kind !== "code") r.text = listed(brackets(r.text, solved.out));
+    /* a correction never changes the result that the program proved */
+    const same = t => !solved || keepsResult(r.text, t, solved.out + "\n" + (solved.also || ""));
     let bad = o.kind === "code" || r.meta && r.meta.stopped ? [] : [...wrong(r.text), ...(solved ? payback(r.text) : [])], left = [];
     if (bad.length) {
       say("check"); did.push({ k: "check", t: bad.map(b => b.sum + " = " + b.real).join("; "), ok: true });
       try {
         const f = await ask([{ role: "system", content: "You correct sums in a text. Reply with the whole text again, with every wrong number and everything that follows from it put right. Change nothing else: same language, same layout, no comment. A sum that is wrong on purpose, as an example of a mistake, stays." }, { role: "user", content: "TEXT\n" + r.text + "\n\nWORKED OUT AGAIN BY THE COMPUTER\n" + bad.map(b => "- " + b.sum + " is " + b.real + ", not " + b.said).join("\n") }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: Math.min(4000, Math.max(1200, Math.ceil(r.text.length / 2))) }, () => {}, signal);
-        const t = own(f && f.text); if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > plain * 0.6 && t.length < plain * 1.6 + 40 && wrong(t).length + (solved ? payback(t).length : 0) < bad.length) r.text = keepLines(r.text, t);
+        const t = own(f && f.text); if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > plain * 0.6 && t.length < plain * 1.6 + 40 && wrong(t).length + (solved ? payback(t).length : 0) < bad.length && same(t)) r.text = keepLines(r.text, t);
       } catch (e) { stop(); }
       stop(); left = wrong(r.text);
     }
@@ -355,7 +368,7 @@
         say("check"); const n = odd.length;
         try {
           const f = await ask([{ role: "system", content: "You check an answer against the results of a computer. Some numbers in the answer stand nowhere in the results. Reply with the whole answer again: put such a number right if the results give it, otherwise leave out the sentence or step it stands in and number the steps again. Never add a new number. Change nothing else: same language, same layout, no comment." }, { role: "user", content: "QUESTION\n" + q + "\n\nRESULTS\n" + solved.out + (solved.also ? "\n" + solved.also : "") + "\n\nNUMBERS THAT COME FROM NOWHERE\n" + [...new Set(odd.map(x => x.n))].join(", ") + "\n\nANSWER\n" + r.text }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: Math.min(4000, Math.max(1200, Math.ceil(r.text.length / 2))) }, () => {}, signal);
-          const t = own(f && f.text), size = r.text.replace(/\[\[[^\n]*?\]\]/g, "").trim().length; if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > size * 0.4 && t.length < size * 1.4 + 40 && stray(t, known, q).length < n && wrong(t).length <= wrong(r.text).length) r.text = keepLines(r.text, t);
+          const t = own(f && f.text), size = r.text.replace(/\[\[[^\n]*?\]\]/g, "").trim().length; if (t && !(f.meta && (f.meta.cut || f.meta.partial)) && t.length > size * 0.4 && t.length < size * 1.4 + 40 && stray(t, known, q).length < n && wrong(t).length <= wrong(r.text).length && same(t)) r.text = keepLines(r.text, t);
         } catch (e) { stop(); }
         stop(); odd = stray(r.text, known, q); const first = r.text.split("\n").findIndex(l => l.trim()), gone = new Set(odd.map(x => x.line).filter(l => l > first));
         if (gone.size) { let k = 0; r.text = r.text.split("\n").filter((_, i) => !gone.has(i)).map(l => l.replace(/^\d{1,2}([.)] )/, (_, d) => ++k + d)).join("\n").replace(/\n{3,}/g, "\n\n").trim(); }
@@ -442,6 +455,6 @@
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
 
-  const api = { cents, HELP, program, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
+  const api = { cents, listed, HELP, program, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.kcEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
