@@ -680,6 +680,19 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
         }
       }
     }
+    if (py && py.k === "ok" && kind === "js") {
+      const t = r.text.replace(/```[^\n]*\n[\s\S]*?```/g, ownKeys), code = t !== r.text && program(t, kind);
+      if (code) {
+        say("python");
+        try {
+          const y = await hands.script(code, /```(?:typescript|tsx?)\b/i.test(t), signal);
+          if (y && y.kind === "" && !failed(y.out) && !unlike(code, y.out)) r.text = t;
+        } catch (e) {
+          stop();
+        }
+        stop();
+      }
+    }
     r.text = keepLines(r.text, own(r.text));
     const used = new Set([...r.text.matchAll(/\[(\d{1,2})\](?!\()/g)].map((m) => +m[1]).filter((n) => n >= 1 && n <= found.length));
     if (used.size) r.text += "\n\n**Sources**\n" + found.map((x, i) => used.has(i + 1) && x.url ? `${i + 1}. [${String(x.title).replace(/[[\]]/g, "")}](${x.url})${x.date ? " \xB7 " + x.date : ""}` : "").filter(Boolean).join("\n");
@@ -690,6 +703,10 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     if (think) r.meta.think = true;
     if (did.some((x) => x.k === "read" || x.k === "search")) r.meta.web = true;
     return r;
+  }
+  function ownKeys(code) {
+    const V = "([A-Za-z_$][\\w$]*)\\[([A-Za-z_$][\\w$.]*)\\]", NEW = "(\\[\\]|\\{\\}|0)";
+    return code.replace(new RegExp("if \\(!" + V + "\\)(\\s*\\{?\\s*(?:\\/\\/[^\\n]*\\n\\s*)?)\\1\\[\\2\\] = " + NEW, "g"), (_, o, k, mid, v) => `if (!Object.hasOwn(${o}, ${k}))${mid}${o}[${k}] = ${v}`).replace(new RegExp(V + " (?:\\|\\||\\?\\?)= " + NEW, "g"), (_, o, k, v) => `${o}[${k}] = Object.hasOwn(${o}, ${k}) ? ${o}[${k}] : ${v}`).replace(new RegExp(V + " = \\1\\[\\2\\] (?:\\|\\||\\?\\?) " + NEW, "g"), (_, o, k, v) => `${o}[${k}] = Object.hasOwn(${o}, ${k}) ? ${o}[${k}] : ${v}`).replace(new RegExp(V + " = \\(\\1\\[\\2\\] (?:\\|\\||\\?\\?) " + NEW + "\\)", "g"), (_, o, k, v) => `${o}[${k}] = (Object.hasOwn(${o}, ${k}) ? ${o}[${k}] : ${v})`);
   }
   function keepWords(before, after) {
     const FENCE = /```[^\n]*\n[\s\S]*?```/g, words2 = (t) => t.replace(FENCE, "").replace(/\[\[[^\]]*\]\]/g, "").trim();
@@ -762,7 +779,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     const r = await fetch(at + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, session: pass }), signal }), j = await r.json().catch(() => null);
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
-  const api = { cents, listed, HELP, program, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
+  const api = { cents, listed, HELP, program, ownKeys, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.kcEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
