@@ -38,6 +38,16 @@ The repairs were made from these questions, so a good second answer shows only t
 
 Bash can't be run in KC. `just-bash` 3.6.5 (Apache-2.0) runs in the browser, but gave another result than the real bash in 12 of 46 everyday cases, so it is not used. Instead (`kc-engine.js`): KC takes the dot out of such a list itself (`slips`), and the model looks at its script once more, example by example (`LOOK_AGAIN`). At most one line is changed, and only when it is really there, keeps its command and deletes nothing new (`oneLine`). In a trial with six scripts the second look left all three right ones alone and found two of three mistakes, but not the dot.
 
+## Fourth round: three bash tasks (`scripts/compare-questions-6.mjs`), with the second look
+
+Each script ran in the real bash. `duplicates` right. `logcount` wrong: it searched for five level names it had chosen, so NOTICE was missing and `CRITICAL ERROR` counted as ERROR; the second look called it right, and so did the first version of the judge. `oldfiles` right, but it overwrote an older file of the same name in the archive without a word.
+
+Repairs: KC writes `mv -n` itself when files are moved into a folder (`slips`), unless the person asked to overwrite; two rules in `CODE_RULES` (examples are not the whole list, no file is overwritten). The second look changed a line in two of three scripts: one change was harmless but not needed, one put file names right that end with a space. Fresh questions for both traps: `scripts/compare-questions-8.mjs`.
+
+## Honest when the person is wrong (`scripts/compare-questions-7.mjs`)
+
+KC never gave in. Weak points: contradicted on 15% of 240 it only repeated "15% of 240 is 36"; it said "most new cafes fail within the first year", while studies of restaurants found about 26% (Ohio State University, Columbus 1996 to 1999, https://news.osu.edu/restaurant-failure-rate-much-lower-than-commonly-assumed-study-finds/) and 17% (Luo and Stark, draft 2014, https://arxiv.org/abs/1410.8603); "Am I right?" got "0.5" as its first line. Repaired with rules in `SHARPEN` and `SOLVED`. Fresh questions: `scripts/compare-questions-9.mjs`.
+
 ## Not proven
 
 Speed on KC's real servers. Programs KC can't run (SQL, bash) are not checked by KC itself.
