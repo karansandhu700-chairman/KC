@@ -359,17 +359,19 @@
       else if (x && x.kind === "" && !failed(x.out)) py = { k: "ok" };
       else if (x && (/^(?:error|slow|full)$/.test(x.kind) || x.kind === "")) { py = { k: "bad" };
         /* two rounds: behind the first mistake there can be a second one. What runs further than before is kept, also when it is not perfect */
-        const good = y => y.kind ? 0 : failed(y.out) ? 1 : 2; let now = x, text = r.text, code = prog, best = good(x);
+        const good = y => y.kind ? 0 : failed(y.out) ? 1 : 2; let now = x, text = r.text, code = prog, best = good(x), seen = x;
         try {
           for (let round = 0; round < 2; round++) {
             const f = await ask([{ role: "system", content: "You repair a " + (kind === "js" ? "JavaScript or TypeScript" : "Python") + " program. The computer ran it with its tests, and something is wrong. First work out from the request what must come out. If the program is wrong, repair the program; if only the test expects something wrong, repair the test. Never take a test away to make it pass. Reply with the whole answer again, with the whole program and its tests: same language, same layout, no comment on the mistake." }, { role: "user", content: "REQUEST\n" + q + "\n\nYOUR ANSWER\n" + text + "\n\nWHAT THE COMPUTER SAID WHEN IT RAN THIS PROGRAM\n" + (now.kind === "slow" ? "It did not finish. Look for a loop that never ends." : now.kind === "full" ? "It printed without end." : String(now.err || "").slice(-1200) + "\n" + String(now.out || "").slice(-1500)) + (now.kind ? "" : "\n\nIt runs to the end, but a result is not what the test expects. Before you write, work that case out from the request alone, value by value, as if there were no program. Your result is what the test must expect; if the program gives something else, the program is wrong. If the request does not settle what must come out for that case (it can be read in two ways), put a case in its place that the request does settle, and say in one short sentence under the program what it does with the unclear one.") }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 4000 }, () => {}, signal);
             const t = own(f && f.text), again = program(t, kind); if (!again || again === code || f.meta && (f.meta.cut || f.meta.partial) || again.length < prog.length * 0.5 || tests(again) < Math.min(tests(prog), 2)) break;
             const y = await go(again); if (!y || !/^(?:|error|slow|full)$/.test(y.kind)) break;
-            if (good(y) > best) { best = good(y); r.text = keepLines(r.text, t); } if (best === 2) { py = { k: "ok", fixed: true }; break; }
+            if (good(y) > best) { best = good(y); seen = y; r.text = keepLines(r.text, t); } if (best === 2) { py = { k: "ok", fixed: true }; break; }
             now = y; text = t; code = again;
           }
         } catch (e) { stop(); }
         stop();
+        /* the person sees where it goes wrong, in the words of the program itself */
+        if (py.k === "bad") { const line = (seen.kind ? String(seen.err || "") : String(seen.out || "").split("\n").filter(failed).slice(0, 1).join("")).trim().split("\n").pop().trim().slice(0, 160); if (line) py.at = line; }
       }
     }
     r.text = keepLines(r.text, own(r.text));

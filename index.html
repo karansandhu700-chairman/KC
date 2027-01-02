@@ -1309,7 +1309,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="vendor/purify.min.js"></script>
 <script src="kc-tools.js?v=18"></script>
 <script src="kc-brain.js?v=1"></script>
-<script src="kc-engine.js?v=27"></script>
+<script src="kc-engine.js?v=28"></script>
 <script src="kc-skills.js?v=4"></script>
 <script src="kc-sums.js?v=2"></script>
 <script src="credential-vault.js?v=3"></script>
@@ -2299,7 +2299,7 @@ function didHtml(x){ const D=(Array.isArray(x.did)?x.did:[]).filter(isObj), bad=
     (pages.length?`<div class="didread">${esc(T("Pages read"))}: ${pages.map(d=>`<a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" dir="auto" data-noi18n>${esc(String(d.t||d.url).slice(0,80))}</a>`).join(", ")}</div>`:""); }
 /* Python in an answer: what KC saw when it ran it. The button to run it stands on the code */
 function pyHtml(m){ const p=m.meta.py; if(!isObj(p)||!/^(ok|bad)$/.test(p.k)) return "";
-  return `<p class="didpy">${esc(T3(p.k==="bad"?"It does not run without a mistake yet.":p.fixed?"KC ran it, found a mistake and repaired it.":"KC ran it, no mistakes found."))}</p>`; }
+  return `<p class="didpy">${esc(T3(p.k==="bad"?"It does not run without a mistake yet.":p.fixed?"KC ran it, found a mistake and repaired it.":"KC ran it, no mistakes found."))}</p>${p.k==="bad"&&typeof p.at==="string"&&p.at?`<p class="didpy" dir="ltr" data-noi18n><code>${esc(p.at.slice(0,160))}</code></p>`:""}`; }
 function metaHtml(m){
   if(!m.meta) return ""; return didHtml(m.meta)+pyHtml(m)+moneyHtml(m)+wayHtml(m)+metaLine(m); }
 function metaLine(m){ const x=m.meta, t=x.trail||[], shown=t.slice(-10), more=t.length-shown.length;

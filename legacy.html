@@ -5791,7 +5791,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/kc-tools.js?v=18"></script>
 <script src="legacy/kc-brain.js?v=1"></script>
-<script src="legacy/kc-engine.js?v=27"></script>
+<script src="legacy/kc-engine.js?v=28"></script>
 <script src="legacy/kc-skills.js?v=4"></script>
 <script src="legacy/kc-sums.js?v=2"></script>
 <script src="legacy/credential-vault.js?v=3"></script>
@@ -7731,7 +7731,7 @@ function didHtml(x) {
 function pyHtml(m) {
   const p = m.meta.py;
   if (!isObj(p) || !/^(ok|bad)$/.test(p.k)) return "";
-  return `<p class="didpy">${esc(T3(p.k === "bad" ? "It does not run without a mistake yet." : p.fixed ? "KC ran it, found a mistake and repaired it." : "KC ran it, no mistakes found."))}</p>`;
+  return `<p class="didpy">${esc(T3(p.k === "bad" ? "It does not run without a mistake yet." : p.fixed ? "KC ran it, found a mistake and repaired it." : "KC ran it, no mistakes found."))}</p>${p.k === "bad" && typeof p.at === "string" && p.at ? `<p class="didpy" dir="ltr" data-noi18n><code>${esc(p.at.slice(0, 160))}</code></p>` : ""}`;
 }
 function metaHtml(m) {
   if (!m.meta) return "";
