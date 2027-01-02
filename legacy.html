@@ -801,6 +801,14 @@ header {
 .fixit .btn {
   margin-top: 2px;
 }
+.didpy {
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+.asknow {
+  min-height: 44px;
+  margin-top: 8px;
+}
 .did summary {
   min-height: 44px;
   display: flex;
@@ -5783,8 +5791,8 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="legacy/vendor/purify.min.js"></script>
 <script src="legacy/kc-tools.js?v=18"></script>
 <script src="legacy/kc-brain.js?v=1"></script>
-<script src="legacy/kc-engine.js?v=16"></script>
-<script src="legacy/kc-skills.js?v=2"></script>
+<script src="legacy/kc-engine.js?v=17"></script>
+<script src="legacy/kc-skills.js?v=3"></script>
 <script src="legacy/kc-sums.js?v=1"></script>
 <script src="legacy/credential-vault.js?v=3"></script>
 <script>"use strict";
@@ -6868,7 +6876,8 @@ function deepWanted(q) {
   if (/^\s*\/deep\b|\bthink (hard|deeply)\b|\bdeep think/i.test(q)) return true;
   if (m === "off") return false;
   if (m === "always") return q.trim().length > 8;
-  return q.length > 320 || q.length > 60 && DEEP_RE.test(q);
+  if (window.kcCards && kcCards.wants(q) === "check") return false;
+  return q.length > 320 || q.length > 60 && DEEP_RE.test(q.replace(/\bwhat should i\b/gi, " "));
 }
 const JUDGE = `You are KC's judge. Several models answered the user's last message independently; their answers are below, labelled.
 First decide the kind of task.
@@ -6935,7 +6944,7 @@ function ownFirst(vision) {
 }
 function engineAnswer(api, o, paint, signal) {
   var _a2, _b, _c;
-  const closed = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private" || !!((_b = window.KeyChatLocalOnly) == null ? void 0 : _b.enabled), SAY = { calc: "Working it out\u2026", search: "Searching the web\u2026", read: "Reading the page\u2026", check: "Checking the sums\u2026" };
+  const closed = ((_a2 = S.platinum) == null ? void 0 : _a2.profile) === "private" || !!((_b = window.KeyChatLocalOnly) == null ? void 0 : _b.enabled), SAY = { calc: "Working it out\u2026", search: "Searching the web\u2026", read: "Reading the page\u2026", check: "Checking the sums\u2026", python: "Trying the program out\u2026" };
   return kcEngine.run({
     q: o.q,
     once: !(window.kcPlan && kcPlan.pro()),
@@ -6949,10 +6958,15 @@ function engineAnswer(api, o, paint, signal) {
     say: (k) => {
       const e = thread.querySelector(".msg.ai:last-child .b"), s = e && e.querySelector(".kd-say"), t = T3(SAY[k]);
       if (s && window.kcDesign) kcDesign.say(s, t);
-      else if (k !== "check") paint("_" + t + "_");
+      else if (k !== "check" && k !== "python") paint("_" + t + "_");
     },
     /* "Only KC's own AI" and the private profile: no words go to a search service, no page is opened */
-    hands: { calc: kcEngine.calc, search: !closed && !S.ownOnly && window.kcFreeSearch ? (q, s) => kcFreeSearch.search(q, s) : null, look: !closed && !S.ownOnly && window.kcFreeSearch && !kcFreeSearch.needs(o.q) ? (q, s) => kcFreeSearch.lookUp(q, s) : null, read: !closed && ((_c = window.KC_CONFIG) == null ? void 0 : _c.accountsUrl) ? (u, s) => kcEngine.read(u, s, window.kcAccount && kcAccount.pass ? kcAccount.pass() : void 0) : null }
+    hands: { calc: kcEngine.calc, python: async (code, s) => {
+      const n = navigator.connection || {};
+      if (n.saveData || /2g/.test(n.effectiveType || "")) return { kind: "later" };
+      const K = await pyKit();
+      return K ? K.run({ files: { "main.py": code }, signal: s, time: 12e3 }) : null;
+    }, search: !closed && !S.ownOnly && window.kcFreeSearch ? (q, s) => kcFreeSearch.search(q, s) : null, look: !closed && !S.ownOnly && window.kcFreeSearch && !kcFreeSearch.needs(o.q) ? (q, s) => kcFreeSearch.lookUp(q, s) : null, read: !closed && ((_c = window.KC_CONFIG) == null ? void 0 : _c.accountsUrl) ? (u, s) => kcEngine.read(u, s, window.kcAccount && kcAccount.pass ? kcAccount.pass() : void 0) : null }
   });
 }
 function brainWho(m) {
@@ -7604,7 +7618,7 @@ const addNear = (m, x) => {
 const askOf = (q) => typeof q === "string" ? q : "";
 const CV_RE = /\b(?:cv|c\.v\.|resume|résumé|curriculum|lebenslauf|biodata|bio-data|özgeçmiş|currículo)\b|резюме|सीवी|रिज़्यूमे|बायोडाटा|ਸੀਵੀ|ਬਾਇਓਡਾਟਾ|سی وی|السيرة الذاتية|سيرة ذاتية|সিভি|বায়োডাটা|简历|履歴書/i;
 const KNOW = [
-  [/\b(?:recipe|cook|bake|baking|receta|cocinar|recette|cuisiner|rezept|kochen|backen|receita|cozinhar|ricetta|cucinare|resep|memasak|tarif|yemek|przepis|recept)\b|रेसिपी|पकाऊ|बनाने की विधि|ਰੈਸਿਪੀ|ਪਕਾ|ریسیپی|پکان|وصفة|طبخ|রেসিপি|রান্না|рецепт|приготовить|食谱|菜谱|レシピ/i, "Cooking: say for how many people it is and how long it takes. Amounts in grams and millilitres, each written once as a plain number you know, without a {{formula}}. A loaf or a 23 cm cake serves 8 to 10: for 12 people make one and a half times the recipe, not more. Baking time hardly changes with the amount. When an ingredient is to be left out, name what goes in instead and how much; for one egg in a cake that is 60 g of apple puree, mashed banana or plain yoghurt."],
+  [/\b(?:recipe|cook|bake|baking|receta|cocinar|recette|cuisiner|rezept|kochen|backen|receita|cozinhar|ricetta|cucinare|resep|memasak|tarif|yemek|przepis|recept)\b|रेसिपी|पकाऊ|बनाने की विधि|ਰੈਸਿਪੀ|ਪਕਾ|ریسیپی|پکان|وصفة|طبخ|রেসিপি|রান্না|рецепт|приготовить|食谱|菜谱|レシピ/i, "Cooking: say for how many people it is and how long it takes. If something has to be cooked first, such as raw rice, dry beans or potatoes, say so with its time and start with it. Amounts in grams and millilitres, each written once as a plain number you know, without a {{formula}}. A loaf or a 23 cm cake serves 8 to 10: for 12 people make one and a half times the recipe, not more. Baking time hardly changes with the amount. When an ingredient is to be left out, name what goes in instead and how much; for one egg in a cake that is 60 g of apple puree, mashed banana or plain yoghurt."],
   [/\b(?:paint(?:ing)?|litres? of paint|pintar|pintura|tinta|peinture|peindre|streichen|wandfarbe|verniciare|vernice|cat|mengecat|boya)\b|краск|покрас|पेंट|पुताई|ਪੇਂਟ|پینٹ|دهان|রং করা|油漆|涂料/i, "Wall paint: one litre covers about 10 square metres in one coat, and two coats are usual. Wall area = (length + width) x 2 x height. Say the litres for two coats first."],
   [/(?=.*(?:\b(?:baby|child|kid|toddler|son|daughter|year old|month old|bebé|bebe|niñ[oa]|hij[oa]|enfant|bébé|fils|fille|kind|sohn|tochter|filh[oa]|criança|bambin[oa]|anak|bayi|çocu[kğ]\S*|bebe\S*)\b|बच्च|बेट|ਬੱਚ|بچ|طفل|শিশু|বাচ্চ|ребен|ребён|сын|доч|孩子|宝宝|子ども|赤ちゃん))(?=.*(?:\b(?:fever|temperature|fiebre|fièvre|fieber|febre|febbre|demam|ateş\S*)\b|बुखार|ਬੁਖਾਰ|بخار|حرارة|حمى|জ্বর|температур|жар|发烧|発熱|熱))/is, "Fever in a child: under 3 months with 38 \xB0C or more, or 3 to 6 months with 39 \xB0C or more, needs a doctor today. Any age: stiff neck, a rash that stays when a glass is pressed on it, hard breathing, a fit, very sleepy or not drinking needs emergency help now. Do not advise sponging or cooling baths. No aspirin under 16. For the amount of medicine say to follow the leaflet for the child's weight."],
   [CV_RE, "CV: use only what the person told you about whoever the CV is for. Never invent or guess a date, school, degree, employer, number, address, phone, email or achievement. Where something normal is missing, put it in square brackets, such as [phone]."]
@@ -7709,9 +7723,14 @@ function didHtml(x) {
   const sum = D.filter((d) => d.k === "calc" && d.ok && d.out), pages = D.filter((d) => d.k === "read" && d.ok && /^https?:\/\//i.test(d.url || ""));
   return (bad.length ? `<div class="didbad" role="note">${bad.map((b) => `<p>${esc(T("Checked by the computer: {1} is {2}.", b.sum, b.real))}</p>`).join("")}</div>` : "") + (sum.length ? `<details class="trail did"><summary>${esc(T("Worked out by the computer"))}</summary>${sum.map((d) => `<pre dir="ltr" data-noi18n>${esc(d.out)}</pre><pre dir="ltr" data-noi18n class="how">${esc(d.t)}</pre>`).join("")}</details>` : "") + (pages.length ? `<div class="didread">${esc(T("Pages read"))}: ${pages.map((d) => `<a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" dir="auto" data-noi18n>${esc(String(d.t || d.url).slice(0, 80))}</a>`).join(", ")}</div>` : "");
 }
+function pyHtml(m) {
+  const p = m.meta.py;
+  if (!isObj(p) || !/^(ok|bad)$/.test(p.k)) return "";
+  return `<p class="didpy">${esc(T3(p.k === "bad" ? "It does not run without a mistake yet." : p.fixed ? "KC ran it, found a mistake and repaired it." : "KC ran it, no mistakes found."))}</p>`;
+}
 function metaHtml(m) {
   if (!m.meta) return "";
-  return didHtml(m.meta) + moneyHtml(m) + wayHtml(m) + metaLine(m);
+  return didHtml(m.meta) + pyHtml(m) + moneyHtml(m) + wayHtml(m) + metaLine(m);
 }
 function metaLine(m) {
   const x = m.meta, t = x.trail || [], shown = t.slice(-10), more = t.length - shown.length;
@@ -7726,7 +7745,7 @@ function msgHtml(m, i, last) {
   var _a2;
   if (m.role === "user") {
     const att = (m.att || []).map((a) => a.kind === "img" ? a.data ? `<img src="${picSrc(a.data)}" alt="" loading="lazy" decoding="async">` : `<span class="filepill">photo removed</span>` : `<span class="filepill">${I.file}${esc(a.name)}</span>`).join("");
-    return `<div class="msg user">${att ? `<div class="atts">${att}</div>` : ""}${m.content ? `<div class="b" dir="auto">${esc(m.content)}</div>` : ""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button></div></div>`;
+    return `<div class="msg user">${att ? `<div class="atts">${att}</div>` : ""}${m.content ? `<div class="b" dir="auto">${esc(m.content)}</div>` : ""}<div class="acts"><button data-copy="${i}" aria-label="Copy">${I.copy}</button><button data-edit="${i}" aria-label="Edit">${I.edit}</button></div>${m.content && !busy && curChat() && !curChat().kcAgent && i === curChat().msgs.length - 1 ? `<button type="button" class="btn ghost asknow" data-asknow="${i}">${esc(T3("Try again"))}</button>` : ""}</div>`;
   }
   let asChat = m.tool && m.tool !== "chat" && !m.error && !(m.file && m.file.paper) ? `<button class="lnk aschat" data-aschat="${i}" type="button">Answer in chat instead</button>` : "";
   const fin = () => {
@@ -7971,9 +7990,12 @@ async function send(override) {
   const c = ensureChat(text || ((_a2 = att[0]) == null ? void 0 : _a2.name));
   if (old) c.msgs.splice(editIdx);
   cancelEdit();
-  c.msgs.push({ role: "user", content: text, att, t: Date.now() });
+  const asked = { role: "user", content: text, att, t: Date.now(), due: kind };
+  c.msgs.push(asked);
   pendingAtt = [];
   renderPending();
+  flush().catch(() => {
+  });
   $("#input").value = "";
   autosize();
   if (compareMode) {
@@ -7982,6 +8004,8 @@ async function send(override) {
   } else await answer(c, want);
   const got = c.msgs[c.msgs.length - 1];
   if ((!got || got.role !== "assistant" || got.error) && window.kcPlan) kcPlan.giveBack(kind);
+  delete asked.due;
+  save();
   updateUsageHint();
 }
 function updateUsageHint() {
@@ -8053,6 +8077,8 @@ ${p.text}`).join("\n\n---\n\n");
   setBusy(null);
   c.updated = Date.now();
   save();
+  flush().catch(() => {
+  });
   renderAll();
 }
 async function saveBlob(bytes, name, mime) {
@@ -8734,6 +8760,8 @@ EMAIL: The user wants an email written. Reply with the email only, ready to send
   setBusy(null);
   c.updated = Date.now();
   save();
+  flush().catch(() => {
+  });
   renderAll();
   const T = {
     photo: "edit-image",
@@ -10278,7 +10306,7 @@ document.addEventListener("change", (e) => {
   if (e.target.dataset && e.target.dataset.tick) kcTick(e.target);
 });
 document.addEventListener("click", async (e) => {
-  var _a2, _b, _c, _d, _e, _f, _g, _h;
+  var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
   const t = e.target;
   if (t.closest("#archiveView")) {
     showArchivedChats = !showArchivedChats;
@@ -10483,7 +10511,11 @@ document.addEventListener("click", async (e) => {
   }
   const pyr = t.closest(".pyr");
   if (pyr) {
-    const code = pyr.closest("pre").querySelector("code").innerText;
+    let code = pyr.closest("pre").querySelector("code").innerText;
+    {
+      const m = (_g = curChat()) == null ? void 0 : _g.msgs[+((_f = (_e = (_d = pyr.closest(".msg")) == null ? void 0 : _d.querySelector("[data-copy]")) == null ? void 0 : _e.dataset.copy) != null ? _f : -1)], all = m && window.kcEngine ? kcEngine.program(m.content) : "";
+      if (all && all.includes(code.trim())) code = all;
+    }
     pyKit().then((K) => K ? K.show({ files: { "main.py": code }, title: "Python" }) : toast("Python could not start. Check the internet and try again."));
     return;
   }
@@ -10495,7 +10527,7 @@ document.addEventListener("click", async (e) => {
   }
   const idl = t.closest("[data-imgdl]");
   if (idl) {
-    const m = (_d = curChat()) == null ? void 0 : _d.msgs[+idl.dataset.imgdl];
+    const m = (_h = curChat()) == null ? void 0 : _h.msgs[+idl.dataset.imgdl];
     if (m == null ? void 0 : m.image) {
       fetch(m.image).then((r) => r.blob()).then(async (b) => saveBlob(new Uint8Array(await b.arrayBuffer()), "kc-image-" + Date.now() + (/png/.test(b.type) ? ".png" : ".jpg"), b.type || "image/jpeg")).catch((e2) => toast("Couldn't save: {1}", e2.message));
     }
@@ -10503,7 +10535,7 @@ document.addEventListener("click", async (e) => {
   }
   const dlBtn = t.closest("[data-dl]");
   if (dlBtn) {
-    const m = (_e = curChat()) == null ? void 0 : _e.msgs[+dlBtn.dataset.dl];
+    const m = (_i = curChat()) == null ? void 0 : _i.msgs[+dlBtn.dataset.dl];
     if (!(m == null ? void 0 : m.file) || !m.file.b64 && !m.file.text) return;
     fileBytes(m.file).then((u8) => saveBlob(u8, m.file.name, m.file.mime)).catch((e2) => toast("Couldn't save: {1}", e2.message));
     return;
@@ -10519,7 +10551,7 @@ document.addEventListener("click", async (e) => {
   const chg = t.closest("[data-chg]");
   if (chg) {
     cancelEdit();
-    changing = ((_f = curChat()) == null ? void 0 : _f.msgs[+chg.dataset.chg]) || null;
+    changing = ((_j = curChat()) == null ? void 0 : _j.msgs[+chg.dataset.chg]) || null;
     if (!changing) return;
     const T = window.kcI18n ? kcI18n.t : (x, a) => x.replace("{1}", a);
     $("#changing span").textContent = T("Changing {1}", changing.file.name);
@@ -10560,7 +10592,7 @@ document.addEventListener("click", async (e) => {
   }
   const rp = t.closest("[data-report]");
   if (rp) {
-    const m = (_g = curChat()) == null ? void 0 : _g.msgs[+rp.dataset.report];
+    const m = (_k = curChat()) == null ? void 0 : _k.msgs[+rp.dataset.report];
     const w = brainWho(m);
     if (m && window.kcReportAnswer) kcReportAnswer(m.content, w ? w.p + "/" + w.m : "");
     return;
@@ -10580,6 +10612,16 @@ document.addEventListener("click", async (e) => {
     }
     return;
   }
+  const an = t.closest("[data-asknow]");
+  if (an) {
+    const c = curChat(), i = +an.dataset.asknow, m = c && c.msgs[i];
+    if (busy || !m) return;
+    if (m.due && window.kcPlan && new Date(m.t).toDateString() === (/* @__PURE__ */ new Date()).toDateString()) kcPlan.giveBack(m.due);
+    delete m.due;
+    editIdx = i;
+    send(m.content);
+    return;
+  }
   if (t.closest("[data-regen]")) {
     if (busy) return;
     const c = curChat();
@@ -10591,7 +10633,7 @@ document.addEventListener("click", async (e) => {
       KCBrain.vote(S.brain = KCBrain.fix(S.brain), last.kind || "general", w.p, w.m, -0.5);
     }
     const lastUser = [...c.msgs].reverse().find((m) => m.role === "user");
-    const again = (last == null ? void 0 : last.tool) && last.tool !== "chat" ? { tool: last.tool, prompt: last.toolPrompt || (lastUser == null ? void 0 : lastUser.content) || "", from: last.fileOf >= 0 ? (_h = c.msgs[last.fileOf]) == null ? void 0 : _h.file : void 0, to: last.fileTo } : (last == null ? void 0 : last.image) ? { tool: "image", prompt: last.prompt || (lastUser == null ? void 0 : lastUser.content) || "" } : { tool: "chat" };
+    const again = (last == null ? void 0 : last.tool) && last.tool !== "chat" ? { tool: last.tool, prompt: last.toolPrompt || (lastUser == null ? void 0 : lastUser.content) || "", from: last.fileOf >= 0 ? (_l = c.msgs[last.fileOf]) == null ? void 0 : _l.file : void 0, to: last.fileTo } : (last == null ? void 0 : last.image) ? { tool: "image", prompt: last.prompt || (lastUser == null ? void 0 : lastUser.content) || "" } : { tool: "chat" };
     answer(c, again);
   }
 });
@@ -14561,7 +14603,7 @@ const LANG_RULE = "LANGUAGE: Reply in the same language the user wrote their lat
 <script src="legacy/kc-hear.js?v=1"></script>
 <script src="legacy/kc-today.js?v=1"></script>
 <script src="legacy/kc-next.js?v=4"></script>
-<script src="legacy/kc-cards.js?v=4"></script>
+<script src="legacy/kc-cards.js?v=5"></script>
 <script src="legacy/kc-links.js?v=2"></script>
 <script src="legacy/kc-looks.js?v=2"></script>
 <script src="legacy/tasks.js?v=10"></script>

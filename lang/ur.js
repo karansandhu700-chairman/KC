@@ -2705,6 +2705,8 @@ window.kcLang=window.kcLang||{};kcLang.ur={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"فارم {2} کی فہرست {1} خالی رہتی ہے، اس لیے کچھ چنا نہیں جا سکتا اور فارم محفوظ نہیں ہو سکتا۔",
 "Tapping {1} shows an empty page.":"{1} پر ٹیپ کرنے سے خالی صفحہ نظر آتا ہے۔",
 "The page says {1}, but old entries still stand next to it.":"صفحے پر {1} لکھا ہے، لیکن ساتھ پرانے اندراجات اب بھی موجود ہیں۔",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"صفحے پر صرف وہی لکھا ہے جو آپ نے مجھے بتایا۔ کیا کچھ گھر کا بنا ہوا، خاندانی یا خاص ہے؟ مجھے بتائیں، میں شامل کر دوں گا۔"
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"صفحے پر صرف وہی لکھا ہے جو آپ نے مجھے بتایا۔ کیا کچھ گھر کا بنا ہوا، خاندانی یا خاص ہے؟ مجھے بتائیں، میں شامل کر دوں گا۔",
+"KC ran it, found a mistake and repaired it.":"KC نے اسے چلایا، ایک غلطی ملی اور اسے ٹھیک کر دیا۔",
+"Trying the program out…":"پروگرام چلا کر دیکھا جا رہا ہے…"
 };
 if(window.kcI18n)kcI18n.ready("ur");

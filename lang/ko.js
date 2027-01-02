@@ -2685,6 +2685,8 @@ window.kcLang=window.kcLang||{};kcLang.ko={
 "It asks you something. Run it and answer.":"이 프로그램은 사용자에게 질문을 합니다. 프로그램을 실행하고 질문에 답변해 보세요.",
 "KC ran it, no mistakes found.":"KC에서 테스트를 진행했으며, 오류는 발견되지 않았습니다.",
 "It does not run without a mistake yet.":"아직 완벽하게 작동하지는 않습니다.",
-"Runs on this device.":"이 장치에서 실행됩니다."
+"Runs on this device.":"이 장치에서 실행됩니다.",
+"KC ran it, found a mistake and repaired it.":"KC가 실행해 보고 오류를 찾아 고쳤습니다.",
+"Trying the program out…":"프로그램을 실행해 보는 중…"
 };
 if(window.kcI18n)kcI18n.ready("ko");

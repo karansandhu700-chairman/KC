@@ -2705,6 +2705,8 @@ window.kcLang=window.kcLang||{};kcLang.zh={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"表单{2}里的列表{1}一直是空的，所以无法选择，表单也无法保存。",
 "Tapping {1} shows an empty page.":"点按{1}后显示空白页面。",
 "The page says {1}, but old entries still stand next to it.":"页面上写着{1}，但旁边还有旧的条目。",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"页面上只写了你告诉我的内容。有什么是自制的、家庭经营的或特别的吗？告诉我，我来加上。"
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"页面上只写了你告诉我的内容。有什么是自制的、家庭经营的或特别的吗？告诉我，我来加上。",
+"KC ran it, found a mistake and repaired it.":"KC 运行了它，发现一个错误并已修复。",
+"Trying the program out…":"正在试运行程序…"
 };
 if(window.kcI18n)kcI18n.ready("zh");

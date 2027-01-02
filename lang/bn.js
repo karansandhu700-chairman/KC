@@ -2705,6 +2705,8 @@ window.kcLang=window.kcLang||{};kcLang.bn={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"ফর্ম {2}-এর তালিকা {1} খালি থাকে, তাই কিছু বাছা যায় না এবং ফর্মটি সেভ করা যায় না।",
 "Tapping {1} shows an empty page.":"{1}-এ ট্যাপ করলে খালি পাতা দেখায়।",
 "The page says {1}, but old entries still stand next to it.":"পাতায় লেখা {1}, কিন্তু পাশে পুরনো এন্ট্রি এখনও আছে।",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"পাতায় শুধু সেটুকুই লেখা আছে যা আপনি আমাকে বলেছেন। কিছু কি ঘরে তৈরি, পারিবারিক বা বিশেষ? আমাকে বলুন, আমি যোগ করে দেব।"
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"পাতায় শুধু সেটুকুই লেখা আছে যা আপনি আমাকে বলেছেন। কিছু কি ঘরে তৈরি, পারিবারিক বা বিশেষ? আমাকে বলুন, আমি যোগ করে দেব।",
+"KC ran it, found a mistake and repaired it.":"KC এটি চালিয়েছে, একটি ভুল পেয়েছে এবং ঠিক করেছে।",
+"Trying the program out…":"প্রোগ্রামটি চালিয়ে দেখা হচ্ছে…"
 };
 if(window.kcI18n)kcI18n.ready("bn");

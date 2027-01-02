@@ -49,7 +49,7 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "d5941cf1006f";
+const KC_VERSION = "2dcc97e275bb";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
@@ -2329,7 +2329,7 @@ const kcGLM5 = model => /\/glm-([5-9]|\d\d)/.test(model);   /* always thinks: lo
 const kcThinks = model => /\/gpt-oss/.test(model) || kcGLM5(model);
 /* A hard question (the app marks it: body.think) lets the everyday model think first as well. Its thoughts stay on the server, like those of gpt-oss.
    Off switch: KC_THINK = "off". When half of the day's free units are gone, nobody gets the longer way. */
-const KC_THINK_ROOM = 2500, canThink = model => /\/(gemma-([4-9]|\d\d))/.test(model) || kcGLM5(model);
+const KC_THINK_ROOM = 2500, KC_THINK_MOST = 2000 /* then it has to write: a text about a fake bank message was thought about for 3,700 tokens and no answer came */, canThink = model => /\/(gemma-([4-9]|\d\d))/.test(model) || kcGLM5(model);
 const roomFor = (model, think, build) => kcGLM5(model) ? (think || build ? 6000 : 1500) : think && canThink(model) ? KC_THINK_ROOM : 0;   /* its thoughts count as part of the answer */
 const wantsThink = (q, env, tight) => q.body?.think === true && !tight && env.KC_THINK !== "off" && !kcCode(q);
 const kcManner = (model, think, build) => kcGLM5(model) ? { reasoning_effort: think || build ? "high" : "low" } : think && canThink(model) ? { chat_template_kwargs: { enable_thinking: true } } : kcThinks(model) ? { reasoning: { effort: build || /-120b/.test(model) ? "medium" : "low" } } : /\/(gemma-([4-9]|\d\d)|glm-|qwen-?([3-9]|\d\d))/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {};
@@ -2339,7 +2339,7 @@ function launch(env, model, msgs, max_tokens, think = false, calm = false, build
   if (kcThinks(model) && msgs[0]?.role === "system" && /<write path/.test(msgs[0].content)) msgs = [{ ...msgs[0], content: msgs[0].content + KC_NO_CALLS }, ...msgs.slice(1)];
   const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens: max_tokens + roomFor(model, think, build), ...kcManner(model, think, build) })).getReader())();
   src.catch(() => {});
-  const run = { model, thinks, text: false, out: null, err: null, cancel: () => { src.then(r => r.cancel()).catch(() => {}); } };
+  const run = { model, thinks, brief: think && canThink(model) && !kcThinks(model), text: false, out: null, err: null, cancel: () => { src.then(r => r.cancel()).catch(() => {}); } };
   /* patient: a model that thinks before it writes is not called slow */
   run.settled = patient ? src.then(rd => { run.text = true; run.out = { slow: false, res: new ReadableStream({ async pull(c) { const r = await rd.read(); r.done ? c.close() : c.enqueue(r.value); }, cancel(why) { return rd.cancel(why); } }) }; }, e => { run.err = e || true; }) : paced({ read: async () => (await src).read(), cancel: async why => (await src).cancel(why) }, () => { run.text = true; }).then(o => { run.out = o; }, e => { run.err = e || true; });
   return run;
@@ -2421,9 +2421,10 @@ function steady(env, msgs, max_tokens, run, M, asked) {
         try { r = await Promise.race([rd.read(), new Promise(ok => { timer = setTimeout(ok, KC_STALL_MS); })]); } catch (_) {} finally { clearTimeout(timer); }
         if (r && !r.done) {
           const held = buf, quiet = thinks(); see(r.value);
-          if (quiet && thinks()) { c.enqueue(enc.encode(KC_BEAT)); return; }   /* the thoughts stay here; the app only hears that work goes on */
-          if (quiet) c.enqueue(enc.encode(held));
-          return c.enqueue(calls.length && whole ? enc.encode(dec2.decode(r.value).replace(/^data:\s*\[DONE\]\s*$/gm, "")) : r.value);   /* the end mark waits until the rest is there */
+          if (quiet && thinks() && run.brief && thought.length > KC_THINK_MOST && tokensIn(thought) > KC_THINK_MOST) { whole = true; r = null; }   /* thought long enough: what it has found goes back to it, and it writes the answer */
+          else if (quiet && thinks()) { c.enqueue(enc.encode(KC_BEAT)); return; }   /* the thoughts stay here; the app only hears that work goes on */
+          if (r) { if (quiet) c.enqueue(enc.encode(held));
+          return c.enqueue(calls.length && whole ? enc.encode(dec2.decode(r.value).replace(/^data:\s*\[DONE\]\s*$/gm, "")) : r.value); }   /* the end mark waits until the rest is there */
         }
         rd.cancel().catch(() => {});
         const made = whole && (calls.length || !text.slice(from).trim()) ? kcCalls(calls, thought) : "";

@@ -2705,6 +2705,8 @@ window.kcLang=window.kcLang||{};kcLang.de={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Die Liste {1} im Formular {2} bleibt leer. Deshalb kann man nichts auswählen und das Formular nicht speichern.",
 "Tapping {1} shows an empty page.":"Beim Tippen auf {1} erscheint eine leere Seite.",
 "The page says {1}, but old entries still stand next to it.":"Auf der Seite steht {1}, aber daneben stehen noch alte Einträge.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Auf der Seite steht nur, was du mir gesagt hast. Ist etwas hausgemacht, ein Familienbetrieb oder besonders? Sag es mir, und ich ergänze es."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"Auf der Seite steht nur, was du mir gesagt hast. Ist etwas hausgemacht, ein Familienbetrieb oder besonders? Sag es mir, und ich ergänze es.",
+"KC ran it, found a mistake and repaired it.":"KC hat es laufen lassen, einen Fehler gefunden und behoben.",
+"Trying the program out…":"Das Programm wird ausprobiert…"
 };
 if(window.kcI18n)kcI18n.ready("de");

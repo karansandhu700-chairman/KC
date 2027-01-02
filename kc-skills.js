@@ -69,8 +69,10 @@
   const all = L.map(([id, name, test, how]) => ({ id, name, test, how }));
   /* the skill whose words the question names; for a long pasted text only its start and end are looked at */
   /* a tap on "Everything KC can do" (kc-box.js) names the job itself, in every language: a question that begins with those words gets it */
+  /* "what should I do?" asks for help, not for a choice between two ways */
+  const WHATDO = /\bwhat (?:should|must|can) i (?:do|say|reply|answer)\b|\bwas (?:soll(?:te)?|muss|kann) ich\b|\bqu[eé] (?:debo|deber[ií]a|hago|puedo)\b|\b(?:que|quoi) (?:dois|devrais|puis)-je\b|\bo que (?:eu )?(?:devo|posso)\b|\b(?:che )?cosa (?:devo|dovrei|posso)\b|ne yapmalı(?:yım)?|apa yang (?:harus|sebaiknya) saya/gi;
   let named = null; const name = (id, start) => { named = { id, start: String(start).trim() }; };
-  function pick(q) { q = String(q || "").trim(); if (named && q.length > named.start.length && q.startsWith(named.start)) return all.find(s => s.id === named.id) || null; if (q.length < (/[\u3040-\u9fff\uac00-\ud7af]/.test(q) ? 4 : 8)) return null; if (q.length > 900) q = q.slice(0, 450) + "\n" + q.slice(-450); return all.find(s => s.test.test(q)) || null; }
+  function pick(q) { q = String(q || "").trim(); if (named && q.length > named.start.length && q.startsWith(named.start)) return all.find(s => s.id === named.id) || null; if (q.length < (/[\u3040-\u9fff\uac00-\ud7af]/.test(q) ? 4 : 8)) return null; if (q.length > 900) q = q.slice(0, 450) + "\n" + q.slice(-450); const choice = q.replace(WHATDO, " "); return all.find(s => s.test.test(s.id === "decide" ? choice : q)) || null; }
   const text = s => "HOW KC WORKS ON THIS (" + s.name + "). Follow it where it fits what the person asked; their own wishes come first:\n" + s.how;
   const api = { all, pick, name, text }; if (typeof module !== "undefined" && module.exports) module.exports = api; else root.kcSkills = api;
 })(typeof window !== "undefined" ? window : globalThis);

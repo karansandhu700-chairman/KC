@@ -2705,6 +2705,8 @@ window.kcLang=window.kcLang||{};kcLang.ru={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"Список {1} в форме {2} остаётся пустым, поэтому ничего нельзя выбрать и форму нельзя сохранить.",
 "Tapping {1} shows an empty page.":"При нажатии на {1} открывается пустая страница.",
 "The page says {1}, but old entries still stand next to it.":"На странице написано {1}, но рядом всё ещё стоят старые записи.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"На странице только то, что вы мне сообщили. Есть что-то домашнее, семейное или особенное? Напишите мне, и я добавлю."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"На странице только то, что вы мне сообщили. Есть что-то домашнее, семейное или особенное? Напишите мне, и я добавлю.",
+"KC ran it, found a mistake and repaired it.":"KC запустил программу, нашёл ошибку и исправил её.",
+"Trying the program out…":"Проверяю программу в работе…"
 };
 if(window.kcI18n)kcI18n.ready("ru");

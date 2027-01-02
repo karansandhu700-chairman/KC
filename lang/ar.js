@@ -2754,6 +2754,8 @@ window.kcLang=window.kcLang||{};kcLang.ar={
 "The list {1} in the form {2} stays empty, so nothing can be chosen and the form cannot be saved.":"القائمة {1} في النموذج {2} تبقى فارغة، لذلك لا يمكن اختيار أي شيء ولا حفظ النموذج.",
 "Tapping {1} shows an empty page.":"النقر على {1} يعرض صفحة فارغة.",
 "The page says {1}, but old entries still stand next to it.":"تقول الصفحة {1}، لكن الإدخالات القديمة ما زالت بجانبها.",
-"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"لا تذكر الصفحة إلا ما أخبرتني به. هل هناك شيء مصنوع في المنزل أو تديره عائلة أو مميز؟ أخبرني وسأضيفه."
+"The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it.":"لا تذكر الصفحة إلا ما أخبرتني به. هل هناك شيء مصنوع في المنزل أو تديره عائلة أو مميز؟ أخبرني وسأضيفه.",
+"KC ran it, found a mistake and repaired it.":"شغّله KC ووجد خطأً وأصلحه.",
+"Trying the program out…":"تجري تجربة البرنامج…"
 };
 if(window.kcI18n)kcI18n.ready("ar");

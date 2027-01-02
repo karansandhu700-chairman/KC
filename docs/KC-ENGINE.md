@@ -218,6 +218,21 @@ A job is counted once, however often it is continued. The number of AI calls in 
 
 Tests with a made-up AI that is broken on purpose: `.github/agent-break-test.cjs` (single faults and a thousand jobs with random faults), `.github/agent-screen-check.cjs` (the screens, and a server that answers wrongly) and `server/cloudflare/agent-test.mjs`. They show that the agent recovers, not how good the real AI's work is. For that, `scripts/real-answers.mjs --agent` runs 12 whole jobs with the real AI.
 
+## Faults that lost against ChatGPT, repaired on 2 January 2027
+
+The comparison is in `docs/research/kc-and-chatgpt-2027-01.md`.
+
+| Fault | Now |
+|---|---|
+| A fake bank message was thought about for 3,700 tokens and no answer came | A received message with warning signs plus "what should I do?" goes straight to the scam check, also without the word scam (`suspect` in `kc-cards.js`). "What should I do?" alone is no decision (`WHATDO` in `kc-skills.js`) |
+| Long thoughts left no room for the answer | After 2,000 tokens of thought and no answer, the server stops the AI, hands its thoughts back and asks for the answer (`KC_THINK_MOST` in `worker.js`) |
+| "Pays off from 12 visits" came from a search the AI wrote itself, and it ran to its upper limit | The program records what KC's own `turning()` found. A number from a loop of the AI or from something it named `turning` itself is asked for once more, or left out (`searched`, `homemade` in `kc-engine.js`) |
+| "Not worth it: you have a saving", "a loss of 84" for a saving | The verdict and the amount must point the same way; a tiny gain is called tiny; a chance is given in per cent with its count |
+| Right times in other cities with false reasons | `clock()` in the calculating program uses the time zones of the browser, with summer time. Questions about the time in two places go there |
+| Python in the chat was never run | A program with its own tests runs on the device. An error is repaired once. KC says "ran it" only when it did; with data saving on, nothing is loaded and nothing is claimed |
+
+Found on the way: a chat was written to the device only 250 ms after the answer was finished. Closing KC before that lost the question and the answer. Now the question is saved when it is sent and the answer when it is done, and an interrupted question has a "Try again" button that is not counted twice. Test: `.github/chat-python-check.cjs`.
+
 ## Code: programs are run before they are called finished
 
 | Language | What KC does, on the device |
