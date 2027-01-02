@@ -1309,7 +1309,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="vendor/purify.min.js"></script>
 <script src="kc-tools.js?v=18"></script>
 <script src="kc-brain.js?v=2"></script>
-<script src="kc-engine.js?v=40"></script>
+<script src="kc-engine.js?v=41"></script>
 <script src="kc-skills.js?v=4"></script>
 <script src="kc-sums.js?v=2"></script>
 <script src="credential-vault.js?v=3"></script>
@@ -4384,6 +4384,8 @@ const codeOne=q=>CODE_ONE.test(q)&&(LIB_TECH.test(q)||/=>|```|\b(?:def|function|
 const CODE_RULES=`CODE (for this question, before the rules below):
 - The finished code comes first, then one to three plain sentences: what it does where that could surprise, and how to use it. No headings, no notes on speed, no list of possible changes unless they ask.
 - Before you write, think of what usually goes wrong in this task: nothing in it, the same name or value twice, the order of the results, upper and lower case, curly quotes (’), time zones. Handle what the request settles. What it leaves open, say in one sentence.
+- Values they name with "and so on", "like" or "such as" are only examples. Take the value from its place in the line or the data, whatever it is. Never search for a list of words you made up.
+- Moving, copying, collecting or renaming files never overwrites another file with the same name, also when two files from different folders meet: give the second one a number, or leave it and say so.
 - Asynchronous work on a list gives its results in the order of the list: return the value from map and use what Promise.all gives back, never push from inside.
 - Tests compare the result with the value that must come out (assert); they do not only print it. One of them is an unusual case.
 - For a mistake in their code: the cause in one or two sentences, then the whole repaired code.

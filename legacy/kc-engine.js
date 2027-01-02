@@ -695,8 +695,8 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     }
     const shell = whole && !py && r.text.match(SHELL) || [];
     if (shell.length) {
-      r.text = r.text.replace(SHELL, (b) => slips(b));
-      const code = shell.length === 1 && slips(shell[0]).replace(/^.*\n|```$/g, "");
+      r.text = r.text.replace(SHELL, (b) => slips(b, q));
+      const code = shell.length === 1 && slips(shell[0], q).replace(/^.*\n|```$/g, "");
       if (code && code.trim().split("\n").length > 4 && /\b(?:for|while|if)\b|\|/.test(code)) {
         say("check");
         let f = null;
@@ -723,8 +723,9 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     return r;
   }
   const SHELL = /```(?:bash|sh|shell|zsh)\b[^\n]*\n[\s\S]*?```/g;
-  const LOOK_AGAIN = "You check a bash script that the computer here cannot run. Be the shell. Take from the request one example for each thing it asks for (each kind of file it names, the special cases). For each example write one line: the example -> what each pattern and command in the script really gives, letter by letter, after bash has expanded it -> right or wrong. Then a last line: VERDICT: RIGHT if the script does what was asked, or VERDICT: WRONG and the one line that must change, as FROM: the line as it stands, TO: the line as it must be. Style, missing comments and things nobody asked for are not mistakes.";
-  const slips = (code) => code.replace(/(\*\.\{)([\w.,]+)(\})/g, (_, a, list, z) => a + list.split(",").map((x) => x.replace(/^\.(?=\w)/, "")).join(",") + z);
+  const LOOK_AGAIN = "You check a bash script that the computer here cannot run. Be the shell. Take from the request one example for each thing it asks for (each kind of file it names, the special cases), one value of the kind it only hints at with words like: and so on, and two files with the same name. For each example write one line: the example -> what each pattern and command in the script really gives, letter by letter, after bash has expanded it -> right or wrong. Then a last line: VERDICT: RIGHT if the script does what was asked, or VERDICT: WRONG and the one line that must change, as FROM: the line as it stands, TO: the line as it must be. Style, missing comments and things nobody asked for are not mistakes.";
+  const DOTS = (code) => code.replace(/(\*\.\{)([\w.,]+)(\})/g, (_, a, list, z) => a + list.split(",").map((x) => x.replace(/^\.(?=\w)/, "")).join(",") + z);
+  const slips = (code, q = "") => /\b(?:overwrite|replace)\b/i.test(q) && !/\b(?:not|never|without|don['’]t)\b/i.test(q) ? DOTS(code) : DOTS(code).replace(/^([ \t]*(?:(?:then|do|else) )?)mv (?=(?:-- )?(?!-)[^;&|#\n]*\/"?[ \t]*(?:$|;|&|\||#|2>))/gm, "$1mv -n ");
   function oneLine(code, says) {
     const m = /VERDICT:\W*WRONG[\s\S]*?FROM:[ \t]*([^\n]+)\n+[ \t]*TO:[ \t]*([^\n]+)/i.exec(says);
     if (!m) return "";

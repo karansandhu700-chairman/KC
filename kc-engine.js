@@ -410,7 +410,7 @@
       if (code) { say("python"); try { const y = await hands.script(code, /```(?:typescript|tsx?)\b/i.test(t), signal); if (y && y.kind === "" && !failed(y.out) && !unlike(code, y.out)) r.text = t; } catch (e) { stop(); } stop(); } }
     /* a bash script can't be run here, so it gets a second look, and at most one line is changed */
     const shell = whole && !py && r.text.match(SHELL) || [];
-    if (shell.length) { r.text = r.text.replace(SHELL, b => slips(b)); const code = shell.length === 1 && slips(shell[0]).replace(/^.*\n|```$/g, "");
+    if (shell.length) { r.text = r.text.replace(SHELL, b => slips(b, q)); const code = shell.length === 1 && slips(shell[0], q).replace(/^.*\n|```$/g, "");
       if (code && code.trim().split("\n").length > 4 && /\b(?:for|while|if)\b|\|/.test(code)) { say("check"); let f = null; try { f = await ask([{ role: "system", content: LOOK_AGAIN }, { role: "user", content: "REQUEST\n" + q + "\n\nSCRIPT\n" + code }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 900 }, () => {}, signal); } catch (e) { stop(); } stop();
         const now = f && oneLine(code, String(f.text || "")); if (now) r.text = r.text.replace(code, () => now); } }
     r.text = keepLines(r.text, own(r.text));
@@ -420,9 +420,11 @@
     return r;
   }
   const SHELL = /```(?:bash|sh|shell|zsh)\b[^\n]*\n[\s\S]*?```/g;
-  const LOOK_AGAIN = "You check a bash script that the computer here cannot run. Be the shell. Take from the request one example for each thing it asks for (each kind of file it names, the special cases). For each example write one line: the example -> what each pattern and command in the script really gives, letter by letter, after bash has expanded it -> right or wrong. Then a last line: VERDICT: RIGHT if the script does what was asked, or VERDICT: WRONG and the one line that must change, as FROM: the line as it stands, TO: the line as it must be. Style, missing comments and things nobody asked for are not mistakes.";
+  const LOOK_AGAIN = "You check a bash script that the computer here cannot run. Be the shell. Take from the request one example for each thing it asks for (each kind of file it names, the special cases), one value of the kind it only hints at with words like: and so on, and two files with the same name. For each example write one line: the example -> what each pattern and command in the script really gives, letter by letter, after bash has expanded it -> right or wrong. Then a last line: VERDICT: RIGHT if the script does what was asked, or VERDICT: WRONG and the one line that must change, as FROM: the line as it stands, TO: the line as it must be. Style, missing comments and things nobody asked for are not mistakes.";
   /* *.{jpeg,.JPG} looks for a name with two dots and finds nothing */
-  const slips = code => code.replace(/(\*\.\{)([\w.,]+)(\})/g, (_, a, list, z) => a + list.split(",").map(x => x.replace(/^\.(?=\w)/, "")).join(",") + z);
+  const DOTS = code => code.replace(/(\*\.\{)([\w.,]+)(\})/g, (_, a, list, z) => a + list.split(",").map(x => x.replace(/^\.(?=\w)/, "")).join(",") + z);
+  /* moving a file into a folder silently destroys an older one of the same name: -n keeps both where they are, unless the person asked to overwrite */
+  const slips = (code, q = "") => /\b(?:overwrite|replace)\b/i.test(q) && !/\b(?:not|never|without|don['’]t)\b/i.test(q) ? DOTS(code) : DOTS(code).replace(/^([ \t]*(?:(?:then|do|else) )?)mv (?=(?:-- )?(?!-)[^;&|#\n]*\/"?[ \t]*(?:$|;|&|\||#|2>))/gm, "$1mv -n ");
   /* only a small change of one line that is really there: the same command, nothing deleted that was not deleted before */
   function oneLine(code, says) {
     const m = /VERDICT:\W*WRONG[\s\S]*?FROM:[ \t]*([^\n]+)\n+[ \t]*TO:[ \t]*([^\n]+)/i.exec(says); if (!m) return "";
