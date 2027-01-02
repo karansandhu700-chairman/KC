@@ -445,6 +445,24 @@
     const nums = (t) => [...String(t).matchAll(new RegExp(NUM, "g"))].map((m) => readings(m[0]).map(Number)).filter((v) => v.length), first = (t) => nums(String(t).split("\n").find((l) => l.trim()) || ""), near2 = (a, b) => a.some((x) => b.some((y) => Math.abs(x - y) <= 6e-3 * Math.max(0.1, Math.abs(y)))), had = nums(out), after = first(now);
     return first(was).filter((v) => had.some((h) => near2(v, h))).every((v) => after.some((a) => near2(a, v)));
   }
+  const SORRY = /\b(?:sorry|apolog\w+|my (?:mistake|bad|error)|you(?:['’]re| are) (?:\w+ )?(?:right|correct)|entschuldig\w*|tut mir leid|(?:du hast|sie haben) (?:\w+ )?recht|mein fehler|désolé\w*|pardon|excuse[sz]?|(?:tu as|vous avez) raison|lo siento|perdón|disculp\w*|tienes? razón|desculp\w*|(?:tem|tens) razão|você está cert[oa]|scus\w*|mi dispiace|hai ragione|przepraszam|masz rację|haklısın\w*|özür\w*|maaf)(?![\p{L}])|माफ़|क्षमा|आप सही|ਮਾਫ਼|ਤੁਸੀਂ ਸਹੀ|معذرة|آسف|أنت محق|извин|прости|вы правы|ты прав|抱歉|对不起|你说得对|您说得对|すみません|ごめん|申し訳|おっしゃる通り|죄송|맞습니다/iu;
+  async function quarrel(q, messages, work2) {
+    const text = (m) => String(typeof m.content === "string" ? m.content : (m.content || []).map((x) => x.text || "").join(" ")).replace(/\n\n\(KC: [\s\S]*$/, ""), all = (t) => [...String(t).matchAll(new RegExp(NUM, "g"))].map((m) => readings(m[0]).map(Number)).filter((v) => v.length), same = (a, b) => a.some((x) => b.some((y) => Math.abs(x - y) <= 1e-6 * Math.max(1, Math.abs(y)))), has = (list2, v) => list2.some((x) => same(x, v));
+    const list = messages.filter((m) => m.role !== "system"), was = list.at(-2), first = list.at(-3);
+    if (!against(q) || !was || !first || was.role !== "assistant" || first.role !== "user" || against(text(first))) return null;
+    const theirs = all(q), line = text(was).split("\n").find((l) => l.trim()) || "", bold = /\*\*(.+?)\*\*/.exec(line), ours = all(bold && all(bold[1]).length ? bold[1] : line), given = all(text(first));
+    if (!theirs.length || !ours.length || theirs.some((v) => has(given, v) || has(ours, v))) return null;
+    const noun = (t) => [...t.matchAll(/\d\s*(\p{L}{3,})/gu)].map((m) => m[1].toLowerCase()), asked = new Set(noun(text(first)));
+    if (noun(q).some((w) => asked.has(w))) return null;
+    const s = await work2(text(first), list.slice(0, -2));
+    if (!s) return null;
+    const got = all(s.out), we = ours.some((v) => has(got, v)), they = theirs.some((v) => has(got, v)), kept = we && !they;
+    const note = "\n\n(KC worked the first question out again with a program, which the person can't see.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + "\n" + (kept ? `So the earlier answer was right. Stay with it: no apology, no "you are right". Give the right result and the calculation that leads to it, in one or two friendly sentences. Don't guess where their number comes from.` : they && !we ? "So the earlier answer was wrong and they are right. Say sorry in one short sentence, then the right result with the calculation." : "This settles nothing: check it carefully and say only what is certain.") + " If they corrected a number of their own question instead, work it out with the new one. Never mention the program.)";
+    return { ...s, note, kept, was: text(was), fell: (t) => {
+      const n = all(String(t).split("\n").find((l) => l.trim()) || "");
+      return SORRY.test(t) && !n.some((v) => !has(ours, v) && !has(theirs, v) && !has(given, v)) && all(t).some((v) => has(ours, v) || has(theirs, v));
+    } };
+  }
   const earns = (s) => ((t) => /revenue|sales|\bsold\b|\bsell|\bearn|income|missing|interest|invest|salary|wage|customers|loan|gewinn|umsatz|verkauf|beneficio|ventas|ingreso|lucro|vendas|receita|bénéfice|ventes/i.test(t) || /profit|balance/i.test(t) && !/saving/i.test(t))(s.code + "\n" + s.out);
   const SOLVED = (s) => "\n\n(KC worked this out with a program. The person can't see it, so don't mention it.\nPROGRAM\n" + s.code + "\nRESULT\n" + s.out + (s.also ? "\nVALUES BETWEEN, named as in the program\n" + s.also : "") + '\nUse these numbers, and copy calculations from the result as they stand, with their brackets. If two results differ, or the program misread the question, find out which is right and give only that. When they ask whether something is right or true, the first line starts with yes or no in their language and says what is right, never with a bare number ("Yes, 20 + 15 is 35"). When they ask what to do, the first line is the honest verdict: which choice is better and whether it is enough. ' + (!earns(s) ? 'This compares what two ways cost, nobody earns or loses anything: no "loss", no "stop losing", nothing "is missing". To "which is cheaper?" the first line names the cheaper one with both costs, and does not start with yes or no ("Single tickets are cheaper: 300 a year, the pass costs 420"). The steps lead to both costs and end with the difference as money saved.' : 'A smaller loss is still a loss, never call it a profit: when a loss stays, the first line gives the verdict and then the amount ("Yes, lower it, but you still lose 190 a month", "No, it is not worth it: after 5 years 500 is missing"); then say what would be enough.') + (s.decide && /TURNING POINT(?!: none)/i.test(s.out) ? " Right after the verdict, in one or two sentences of their own, the turning points in everyday words: " + (earns(s) ? 'the no-loss number of EVERY option, each with its option ("You stop losing money from 128 coffees a day at 3.20, or 154 at 2.80"), and from which number the change pays off, if the program found it.' : 'from which number the other way becomes the better one, counted the way the person counts, beside their own number ("The pass pays off from 9 trips a month, and you make 6"). Things that are counted are whole: 8.3 trips are 9.') + ` The person needs them to decide. Compare the turning point with the person's own number, and say on which side of it the choice pays off ("below 0.314 it no longer pays off, and you pay 0.32"). A number below 1 keeps all the digits of the result: rounded shorter it can land on the wrong side. When something costs more at first and saves later, one sentence says it all, and nothing more is said about it before the steps: what it saves a year, after how long the higher price is back, and how long the person plans ("It saves 300 a year, so the 2,000 it costs more are back only after 6.7 years, and you plan 5."). Round as people speak: 6.7 years, not 6.6667. The yearly saving stands in the values above; if it doesn't, leave it out. Take the turning points only from the lines that begin with TURNING POINT, never from your head. Never write the words TURNING POINT.` : "") + `
 Write only the finished answer. Decide first, then write: no thinking aloud, no "wait", no second attempt, every step once. This is a question where people want to understand: first line the result in bold with its unit (everything that was asked for; several payments also with their total; when two things are compared, the number of BOTH: "The new job pays more: 31.50 an hour, the old one 27.20"), then why, in at most six short numbered steps with the real numbers, so that they could check it by hand. A step is a few words and one short sum ("120 coffees x 26 days = 3,120"), never a whole formula in one line. Write numbers the way the language of the question does (1.98 in English, 1,98 in Portuguese, Spanish, German or French). What one way costs less than the other is saved: never call that difference a loss. The verdict and the amount beside it point the same way, never "not worth it" next to a plain saving: a gain that is tiny against what it costs is called tiny, with what follows from it ("Hardly: it saves only 15 in 4 years, so keep the old one while it works"). To a yes-or-no question, the sentence after the first line says the reason in plain words, not only in sums, and does not say yes or no again ("The second 10% are taken from the lower price, so together it is 19% off"). An amount of money that is not whole has two decimals: 67.20, not 67.2. A chance is said in per cent, with the count behind it ("about 42%, 5 of 12"). Times in other cities: the time, the day if it is another one, and a difference only as the result states it. How long a flight takes is explained in two steps: first "When you land in Lima at 17:10, it is 23:10 in Madrid", with both cities by name, then "From 11:45 to 23:10 are 11 hours 25 minutes"; no UTC, and no date that the question does not have. An amount below zero is said in words ("a loss of 190", "190 is missing at the end"), never as a bare minus number and never as "negative 190". Write a currency sign only if the question has one: with no currency in the question, write the plain number. Every number and date in the steps must stand in the result or in the question, or follow from them in one easy sum. A step that you can't prove this way stays out: a short true explanation is better than a full one with a mistake. Name a usual mistake only if many people really fall into it here; otherwise leave that line out. Use only what helps to answer what was asked: every step leads to the result, with no rough estimate beside the exact number. The three suggestions in [[next: \u2026]] are in the language of the question as well.` + (CHANCE.test(s.out) ? ' This is about a chance. The first line is one short sentence that says what the chance is of, in per cent, and how many cases of how many ("**The chance of drawing an ace is about 7.7%: 4 cards of 52**"). Each step says in words what is counted ("Aces in the pack: 4").' : "") + ")";
@@ -461,6 +479,13 @@ Write only the finished answer. Decide first, then write: no thinking aloud, no 
     if (solved) {
       did.push({ k: "calc", t: solved.code, out: solved.out, ok: true });
       messages = near(messages.map((m) => typeof m.content === "string" ? { ...m, content: m.content.replace(/\n\n\(KC: SUMS: [\s\S]*\)\s*$/, "").replace(/HOW KC WORKS ON THIS \(Decision\)[^\n]*\n[^\n]*\n*/, "") } : m), SOLVED(solved));
+      onToken("");
+    }
+    const row = !solved && hands.calc && o.kind !== "code" && !opts.search && !opts.vision ? await quarrel(q, o.messages, async (q2, list) => solve({ q: q2, messages: list, ask, hands, signal }, say, stop)) : null;
+    if (row) {
+      canSum = false;
+      messages = near(messages, row.note);
+      did.push({ k: "calc", t: row.code, out: row.out, ok: true });
       onToken("");
     }
     const med = dosed(q);
@@ -552,6 +577,19 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
       if (!more) break;
       onToken("");
       messages = near(messages, more + (round === ROUNDS - 2 ? "\n\nNow write the whole answer. No more tools." : "\n\nNow go on: write the whole answer."));
+    }
+    if (row && row.kept && !(r.meta && (r.meta.stopped || r.meta.partial)) && row.fell(r.text)) {
+      onToken("");
+      let f = null;
+      try {
+        f = await ask([...messages, { role: "assistant", content: r.text }, { role: "user", content: 'That gives in, but the earlier answer was right. Write the reply again, in the language of the conversation: no apology, no "you are right". The right result and the calculation that leads to it, in one or two friendly sentences.' }], { ...opts, noAuto: true, think: false }, () => {
+        }, signal);
+      } catch (e) {
+        stop();
+      }
+      stop();
+      const t = String(f && f.text || "").trim();
+      r.text = t && !row.fell(t) ? t : row.was;
     }
     r.text = tidy(r.text, did.some((x) => x.k !== "calc"));
     stop();
