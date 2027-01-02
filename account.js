@@ -6,6 +6,7 @@
    The address lives in kc-config.js. Off until it is filled in, so the app keeps working. */
 (function(){
 "use strict";
+const LIST_VISIT=/^#list=/.test(location.hash);
 if(window.__kcAccount) return; window.__kcAccount=true;
 
 const C=window.KC_CONFIG||{};
@@ -252,6 +253,7 @@ const telOf=box=>{ if(!window.kcCode) return ""; const t=kcCode.tel(q("select",b
 /* explicit: the person tapped Sign in, so show it even if they chose "Try without an account" before */
 function gate(explicit){
   if(A&&A.session){ dropGate(); return; }
+  if(!explicit&&LIST_VISIT) return; /* somebody was sent a shared list (kc-lists.js): they see the list, and the welcome the next time */
   try{if(!explicit&&localStorage.getItem("kc-gate-skipped")==="1") return;}catch(_){}
   if(gateEl){ if(explicit) gateEl.toLogin(); return; }
   const G=gateEl=document.createElement("div"), el=s=>q(s,G); G.id="kcGate"; G.setAttribute("role","dialog"); G.setAttribute("aria-modal","true"); G.tabIndex=-1;
@@ -591,7 +593,7 @@ let wantOwner="";
 async function openOwner(where){
   if(!A||!A.session){ wantOwner=where||"home"; gate(true); return; }
   if(!A.owner){ say("Only the owner can open this."); return; }
-  try{ if(!window.kcOwner||!kcOwner.open) await loadScript("kc-owner.js?v=5");
+  try{ if(!window.kcOwner||!kcOwner.open) await loadScript("kc-owner.js?v=7");
     await kcOwner.open({sheet:sheetEl,wait:SKEL,call:call,session:()=>A&&A.session,user:()=>A||{},say:say,badge:payWatch,server:CFG.url,lock:{ready:()=>PASS.ready,get ok(){ return PASS.ok; },sign:PASS.sign},account:openAccount,earn:openEarn,plans:()=>window.kcPlan&&kcPlan.open(),github:gitMake,
       logins:j=>{ WAYS.github=j.github; WAYS.google=j.google; WAYS.mail=!!j.mail; WAYS.telegram=!!j.telegram; WAYS.sms=j.sms&&j.sms.lands||[]; WAYS.phone=true; try{ localStorage.setItem("kc-logins",JSON.stringify(WAYS)); }catch(_){} }},where); }
   catch(e){ say(e.message); }

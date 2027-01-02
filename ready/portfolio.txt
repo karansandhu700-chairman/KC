@@ -1,0 +1,21 @@
+<main class="pf">
+<header class="ph"><span class="face" id="face" aria-hidden="true">[[mono]]</span><button class="icon" data-theme-toggle></button></header>
+<section class="hero0"><h1>[[name]]</h1><p>[[job]]</p><div class="actions" id="act"></div></section>
+<section class="wk" id="work"></section>
+<section class="ct" id="contact"></section>
+<!--made-->
+</main>
+===css===
+body{background:var(--bg)}.pf{max-width:1080px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) clamp(18px,5vw,56px) calc(40px + env(safe-area-inset-bottom));display:grid;gap:clamp(44px,9vw,96px)}
+.ph{display:flex;justify-content:space-between;align-items:center}.face{width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center;font-size:23px;font-weight:700;letter-spacing:-.03em;background-size:cover;background-position:center}.face.pic{width:min(100%,340px);height:auto;aspect-ratio:4/5;border-radius:26px}.ph:has(.pic){align-items:flex-start}
+.hero0{display:grid;gap:18px}.hero0 h1{font-size:clamp(52px,16vw,148px);line-height:.9;letter-spacing:-.055em;overflow-wrap:anywhere}.hero0 p{font-size:clamp(20px,5.4vw,34px);line-height:1.2;color:var(--mut);letter-spacing:-.02em;max-width:22ch}.hero0 .actions{margin-top:8px}.hero0 .actions>.btn{flex:0 1 auto;min-height:54px;padding:12px 26px}
+.wk{border-top:2px solid var(--ink)}.wk h2,.ct h2{font-size:17px;color:var(--mut);font-weight:600;padding:18px 0 6px}.wk ol{list-style:none;margin:0;padding:0}.wk li{display:grid;grid-template-columns:1fr;gap:4px;padding:clamp(18px,3.5vw,34px) 0;border-top:1px solid var(--line)}.wk li:first-child{border-top:0}.wk b{font-size:clamp(28px,8vw,64px);line-height:1.02;letter-spacing:-.04em;font-weight:700;overflow-wrap:anywhere}.wk li:nth-child(3n+1) b{color:var(--deep)}
+.ct{background:var(--accent);color:var(--on);border-radius:clamp(24px,4vw,40px);padding:clamp(24px,6vw,64px);display:grid;gap:14px}.ct h2{color:inherit;opacity:.86;padding:0}.ct a{color:inherit;text-decoration:none;font-size:clamp(24px,6.6vw,54px);font-weight:700;letter-spacing:-.035em;line-height:1.08;overflow-wrap:anywhere;border-bottom:2px solid color-mix(in srgb,currentColor 35%,transparent);justify-self:start;padding-bottom:4px;min-height:44px}
+@media (prefers-reduced-motion:no-preference){.hero0>*,.wk li{animation:up .6s cubic-bezier(.2,.7,.2,1) backwards}.hero0 p{animation-delay:.08s}.hero0 .actions{animation-delay:.16s}@keyframes up{from{transform:translateY(22px);opacity:0}}}
+===js===
+if (APP.photo) { $("#face").className = "face pic"; $("#face").textContent = ""; $("#face").style.backgroundImage = "url(" + APP.photo + ")"; }
+var c = APP.contact, main = c[0];
+$("#act").innerHTML = (main ? '<a class="btn" href="' + E(main.u) + '">' + E(main.i === "mail" ? say("Write to me") : main.i === "call" ? say("Call me") : say("Find me online")) + "</a>" : "") + (APP.work.length ? '<a class="btn ghost" href="#work">' + E(say("My work")) + "</a>" : "");
+if (APP.work.length) $("#work").innerHTML = "<h2>" + E(say("What I do best")) + "</h2><ol>" + APP.work.map(function (w) { return "<li><b>" + E(w) + "</b></li>"; }).join("") + "</ol>"; else $("#work").remove();
+if (c.length) $("#contact").innerHTML = "<h2>" + E(say("Let's talk")) + "</h2>" + c.map(function (x) { return '<a href="' + E(x.u) + '">' + E(x.s) + "</a>"; }).join(""); else $("#contact").remove();
+$$('a[href="#work"]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); $("#work").scrollIntoView({ behavior: "smooth" }); }; });

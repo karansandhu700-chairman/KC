@@ -307,23 +307,7 @@ html:not([data-light]){
   --lx-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -20px rgba(0,0,0,.75);
 }
 
-/* ---------- shared: bento grid of glass tiles ---------- */
-.lx-bento{display:grid;grid-template-columns:1fr 1fr;gap:var(--lx-gap)}
-.lx-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;
-  min-height:118px;padding:14px;border-radius:var(--lx-r);background:var(--lx-glass);border:1px solid var(--lx-edge);
-  box-shadow:var(--lx-shadow);color:var(--text);font:inherit;overflow:hidden;
-  transition:transform var(--lx-dur) var(--lx-ease),border-color var(--lx-dur) var(--lx-ease),background var(--lx-dur) var(--lx-ease)}
-.lx-tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(120% 70% at 0% 0%,color-mix(in srgb,var(--lx-gold) 10%,transparent),transparent 60%)}
-.lx-tile>i{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;margin-bottom:8px;
-  background:color-mix(in srgb,var(--lx-gold) 14%,transparent);border:1px solid color-mix(in srgb,var(--lx-gold) 26%,transparent)}
-.lx-tile>i svg{width:18px;height:18px;fill:none;stroke:var(--lx-gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.lx-tile>b{font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
-.lx-tile>span{font-size:14px;line-height:1.4;color:var(--muted)}
-button.lx-tile{cursor:pointer;-webkit-tap-highlight-color:transparent}
-button.lx-tile:active{transform:scale(.97)}
-@media (hover:hover){button.lx-tile:hover{border-color:var(--lx-edge-hi);background:var(--lx-glass-hi)}}
-button.lx-tile:focus-visible{outline:2px solid var(--lx-gold);outline-offset:2px}
+
 
 /* ---------- Code: empty state becomes a "start from" bento ---------- */
 html body #agent .ahempty{margin:7vh auto 0;max-width:520px;padding:0 4px;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}
@@ -381,7 +365,6 @@ html[dir=rtl] .lx-hero>svg{transform:scaleX(-1)}
 #helpSheet .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 10px}
 #helpSheet .hd b{font-size:18px;font-weight:600;letter-spacing:-.01em}
 #helpSheet .bd{padding:6px 16px calc(18px + env(safe-area-inset-bottom));overflow-y:auto}
-#helpSheet .lx-tile{min-height:124px}
 
 /* ---------- Install: a floating glass toast, never pushes the page ---------- */
 #installBanner.lx-toast{position:fixed;z-index:60;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 64px);margin:0 auto;max-width:460px;
@@ -402,6 +385,6 @@ html[dir=rtl] .lx-hero>svg{transform:scaleX(-1)}
 @keyframes lxToast{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
 
 @media (prefers-reduced-motion:reduce){
-  .lx-tile,.lx-hero,#plans .pw-plans button{transition:none}
+  .lx-hero,#plans .pw-plans button{transition:none}
   #installBanner.lx-toast{animation:none}
 }

@@ -41,7 +41,7 @@ function open(){
       if(t.closest("#suDone")){ try{ localStorage.setItem(SEEN,"1"); }catch(_){}; el.classList.remove("show"); return; }
       const save=t.closest("[data-test]");
       if(save){ const card=save.closest(".su-step"), p=card.dataset.p;
-        if(!card.querySelector("[data-key]").value.trim()) return;
+        const k=card.querySelector("[data-key]"); if(!k.value.trim()){ k.focus(); toast("Paste a key first"); return; }
         save.textContent="Checking…"; save.disabled=true;
         try{ await testProvider(p, card); }catch(_){}
         if(ok(p) && typeof S!=="undefined" && S.mode==="fixed") S.mode="auto";

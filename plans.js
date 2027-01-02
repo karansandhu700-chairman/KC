@@ -80,7 +80,8 @@ const tr=(k,...a)=>window.kcI18n?window.kcI18n.t(k,...a):a.reduce((s,v,i)=>s.rep
 const q=(s,r)=>(r||document).querySelector(s);
 
 /* Free tier gets daily limits so there is a reason to pay. Pro is unlimited. */
-const FREE_LIMITS={chat:25,file:3,image:3}; let PRODAY=300; /* the owner can change them, see take() */
+/* chat, file, image: a day. next, sets: things and card sets kept in Next up. ways: kept in My ways. slips: receipt photos a month. pdf: files finished in the PDF tools, a day. papers: kept in My papers. invoices: a month. reminders: waiting at one time, medicine never counts. lists: shared ones. meals: new weeks in 7 days. homepics: photos of the fridge and of repairs, a month. homejobs: home jobs that come back. deep: counted by the server */
+const FREE_LIMITS={chat:25,file:3,image:3,deep:3,next:3,sets:1,slips:5,ways:3,pdf:3,papers:10,invoices:3,reminders:10,lists:1,meals:1,homepics:5,homejobs:5}, FREE_TEXT=60000; let PRODAY=300; /* the owner can change them, see take() */
 const GATED={studio:"Studio",earn:"Earn desk",sync:"Sync",resume:"This CV design"};
 function has(feature){ if(boss()) return true; if(feature==="sync") return D.pro&&D.sync; return D.pro; }
 /* the owner, signed in: no daily limit, no trial, nothing to buy. Asked every time, so it ends with the sign-in. */
@@ -107,11 +108,29 @@ function useOrWall(kind,n){
   showUpgradeWall(kind,cap);
   return false;
 }
+const canBuy=()=>!N||STORE;
+/* how much may be kept: with Pro there is no KC limit. What is already there always stays, also when Pro ends */
+const room=(kind,have)=>pro()||have<FREE_LIMITS[kind];
+/* the person asked for something that is part of Pro: say what, then show Plans. say2: the words where nothing may be sold */
+function wall(text,text2){ say(canBuy()?text:text2||text); if(canBuy()) open(); return false; }
+/* the server counts deep answers; here KC only remembers that today's are used, so a tap needs no second try */
+const deepLeft=()=>pro()||D.deepOut!==today();
+function deepOut(){ if(pro()) return; D.deepOut=today(); save(); }
+/* receipt photos, counted by the month */
+const slipsUsed=()=>D.slips&&D.slips.m===today().slice(0,7)?D.slips.n:0;
+function slip(n){ D.slips={m:today().slice(0,7),n:Math.max(0,slipsUsed()+n)}; save(); }
+/* other things counted by the month: finished invoices */
+const monthUsed=k=>D.months&&D.months.m===today().slice(0,7)?D.months[k]||0:0;
+function monthUse(k){ const m=today().slice(0,7); if(!D.months||D.months.m!==m) D.months={m}; D.months[k]=(D.months[k]||0)+1; save(); }
+/* counted over the last 7 days, whatever day it is: new weeks of meals. weekNext: 0 = now, else the moment when the next one is free */
+const weekHas=k=>{ const w=D.weeks&&Array.isArray(D.weeks[k])?D.weeks[k]:[]; return w.filter(t=>Number.isFinite(t)&&t>Date.now()-7*864e5&&t<=Date.now()); };
+function weekUse(k){ D.weeks=Object.assign({},D.weeks,{[k]:weekHas(k).concat(Date.now())}); save(); }
+const weekNext=k=>{ const w=weekHas(k), n=FREE_LIMITS[k]||1; return w.length<n?0:w[w.length-n]+7*864e5; };
 function showUpgradeWall(kind,cap){
   const canBuy=!N||STORE;
   const msg=canBuy?{chat:"You've used today's {1} free messages. Pro has 300 a day.",file:"You've made today's {1} free files. Pro has no daily limit.",image:"You've made today's {1} free images. Pro has no daily limit."}
     :{chat:"You've used today's {1} free messages. They start again tomorrow.",file:"You've made today's {1} free files. They start again tomorrow.",image:"You've made today's {1} free images. They start again tomorrow."};
-  say(tr(msg[kind]||msg.chat,cap).replace("300",String(PRODAY))); if(canBuy) open();
+  say(tr(msg[kind]||(kind==="pdf"?msg.file:msg.chat),cap).replace("300",String(PRODAY))); if(canBuy) open();
 }
 
 const css=document.createElement("style");
@@ -129,6 +148,7 @@ css.textContent=`
 .pw-row{display:grid;grid-template-columns:1fr 70px 80px;column-gap:6px;align-items:center;min-height:46px;font-size:14px;line-height:1.35}
 .pw-row .c{display:flex;justify-content:center;text-align:center;color:var(--muted)}
 .pw-row .c.pro{color:var(--accent)}
+.pw-table summary{display:flex;align-items:center;min-height:48px;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer;list-style:none}.pw-table summary::-webkit-details-marker{display:none}.pw-table details[open] summary{display:none}
 .pw-head{color:var(--muted);font-weight:600}
 .pw-head span:not(:first-child){text-align:center;font-size:14px}
 .pw-head .pro{color:var(--accent)}
@@ -139,6 +159,8 @@ css.textContent=`
 .pw-ai .dot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:6px}
 .dot.g{background:#2ea043}.dot.y{background:#e5a50a}
 .pw-ai p{margin:8px 0 0;color:var(--muted)}
+.pw-why{list-style:none;margin:0 0 18px;padding:0}.pw-why li{display:flex;gap:12px;padding:9px 0}.pw-why svg{flex:none;width:22px;height:22px;color:var(--accent)}.pw-why b{display:block;font-size:16px;line-height:1.35;font-weight:600}.pw-why small{display:block;margin-top:2px;font-size:14px;line-height:1.45;color:var(--muted)}
+#plans .pw-ai .pw-table{border:0;padding:0;margin:0}
 .pw-cta{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:999px;padding:16px;font-size:16px;font-weight:600;background:var(--text,#111);color:var(--bg,#fff);text-decoration:none}
 .pw-fine{text-align:center;font-size:14px;color:var(--muted);margin:10px 0 12px}
 .pw-pay .pl-steps{margin-bottom:12px}
@@ -218,7 +240,7 @@ async function srv(action,extra){ const a=accounts(); if(!a.url) throw new Error
 function take(j){ if(!j) return; CARD=!!j.card; PROAI=j.proAI?Number(j.proLimit)||0:0;
   WAYS={paypal:!!j.paypal,card:!!j.card,link:j.link===undefined?{url:REVOLUT_LINK,name:"Revolut"}:j.link,order:j.order||["paypal","card","link"],codes:!!j.codes&&!!(j.paypal||j.card)}; ON=j.on||{month:true,year:true};
   if(j.month&&j.month.usd&&j.year&&j.year.usd){ CONF=j; curs(Object.keys(j.month)); if(!CURS[D.cur]||!D.curSet) D.cur=guessCur(); }
-  const l=j.limits||{}; if(l.chats) FREE_LIMITS.chat=l.chats; if(l.files) FREE_LIMITS.file=l.files; if(l.images) FREE_LIMITS.image=l.images; if(l.pro) PRODAY=l.pro; if(l.trial!==undefined) trialSet(l.trial); }
+  const l=j.limits||{}; if(l.chats) FREE_LIMITS.chat=l.chats; if(l.files) FREE_LIMITS.file=l.files; if(l.images) FREE_LIMITS.image=l.images; for(const k of ["deep","next","sets","slips","ways","pdf","papers","invoices","reminders","lists","meals","homepics","homejobs"]) if(l[k]) FREE_LIMITS[k]=l[k]; if(l.pro) PRODAY=l.pro; if(l.trial!==undefined) trialSet(l.trial); }
 function cardCheck(){ if(CARD!==null) return; CARD=false; const pic=()=>JSON.stringify([WAYS,ON,CONF&&CONF.month,CONF&&CONF.year,FREE_LIMITS,PRODAY,PROAI,DAYS]); if(CONF) take(CONF);
   srv("payConfig").then(j=>{ if(!j||j.ok===false) return; const was=pic(); take(j);
     try{ localStorage.setItem("kc-pay-config",JSON.stringify(j)); }catch(_){}
@@ -229,28 +251,58 @@ function daysLeft(){ if(!D.licUntil) return Infinity; return Math.ceil((new Date
 
 /* Comparison rows: [feature, free, pro]. true = included, false = not, a string = what you get. */
 /* Only things that are true today: every "false" on the free side is really blocked without Pro, every limit is really counted. */
-const ROWS=[
+const ROWS=[   /* what most people come for stands first; the rest opens with a tap */
  ["AI chat",()=>FREE_LIMITS.chat,()=>PRODAY],
  ["File exports (PDF, Word, Excel)",()=>FREE_LIMITS.file,"No KC limit"],
- ["AI image generation",()=>FREE_LIMITS.image,"No KC limit"],
- ["Websites and apps in Code",true,true],
- ["AI agents",true,true],
- ["KC agent while KC is closed","1 job","5 jobs"],
- ["Your own API keys, no markup",true,true],
+ ["AI image generation",()=>FREE_LIMITS.image,()=>12],
+ ["Deep thinking on hard questions",()=>FREE_LIMITS.deep,()=>PRODAY],
+ ["Long files",()=>tr("About {1} pages",20),()=>tr("About {1} pages",400)],
  ["CV builder","1 design","All designs"],
- ["Match your CV to a job",false,true],
- ["Studio: plan, build and spec",false,true]
+ ["Tailor my resume to this job",false,true],
+ ["PDF tools: scan, sign, fill in, join",()=>FREE_LIMITS.pdf,"No KC limit"],
+ ["Reminders waiting at one time",()=>FREE_LIMITS.reminders,"No KC limit"],
+ ["Lists shared with family",()=>FREE_LIMITS.lists,"No KC limit"],
+ ["Meals for the week: new plans",()=>tr("{1} a week",FREE_LIMITS.meals),"No KC limit"],
+ ["Breakfast and lunch in the week of meals",false,true],
+ ["Photos of the fridge and of repairs",()=>tr("{1} a month",FREE_LIMITS.homepics),"No monthly limit"],
+ ["Home jobs that come back",()=>FREE_LIMITS.homejobs,"No KC limit"],
+ ["My papers: kept, found, reminded",()=>FREE_LIMITS.papers,"No KC limit"],
+ ["Ask KC about all papers",false,true],
+ ["My invoices, a month",()=>FREE_LIMITS.invoices,"No KC limit"],
+ ["Own logo, repeating invoices, payment reminders",false,true],
+ ["Translator for two: kept talks, turns that change by themselves",false,true],
+ ["Next up: dates, bills and reminders",()=>tr("{1} things, {2} card set",FREE_LIMITS.next,FREE_LIMITS.sets),"No KC limit"],
+ ["My ways: jobs done how you like",()=>FREE_LIMITS.ways,"No KC limit"],
+ ["My money: type your spending",true,true],
+ ["My money: receipt photos",()=>tr("{1} a month",FREE_LIMITS.slips),"No monthly limit"],
+ ["My money: bills, limits, Excel",false,true],
+ ["Talk mode: interrupt KC by speaking",false,true],
+ ["KC agent while KC is closed","1 job","5 jobs"],
+ ["AI agents",true,true],
+ ["Websites and apps in Code",true,true],
+ ["Studio: plan, build and spec",false,true],
+ ["Your own API keys, no markup",true,true]
 ];
 const TICK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>';
-let PICK="pro", PAYING=false, AGREE=false, ONCE=false, CODE=null, DONE=null, NOTE="", STOP=false; /* CODE = a discount code that works: {code,off,plan} */
+/* the year first; whoever chose the month finds the month again after the payment page */
+let PICK="proyear"; try{ if(sessionStorage.getItem("kc-pick")==="pro") PICK="pro"; }catch(_){}
+let PAYING=false, AGREE=false, ONCE=false, CODE=null, DONE=null, NOTE="", STOP=false; /* CODE = a discount code that works: {code,off,plan} */
 /* what the person agrees to before paying; the server keeps the same words (worker.js, AGREED) */
 const AGREED="Start Pro now. If I withdraw within 14 days, I get my money back minus the days already used.";
 function withdrawOpen(){ (window.kcWithdraw?Promise.resolve():loadScript("kc-withdraw.js?v=1")).then(()=>kcWithdraw.open({sheet:window.kcAccount.sheet,signed:()=>{ const m=accounts().me; return !!(m&&m.session); },ask:async(a,o)=>{ const j=await srv(a,o); if(!j||!j.ok) throw new Error(j&&j.error||"KC's server didn't answer properly. Please try again in a minute."); return j; }})).catch(e=>say(e.message)); }
 const useHtml=()=>{ const u=usedToday, L=FREE_LIMITS; return `<div class="pl-use"><div><b>${u("chat")}/${L.chat}</b><span>${tr("Messages")}</span></div><div><b>${u("file")}/${L.file}</b><span>${tr("Files")}</span></div><div><b>${u("image")}/${L.image}</b><span>${tr("Images")}</span></div></div>`; };
-const cell=v=>v===true?TICK:v===false?"–":"<small>"+esc(typeof v==="function"?tr("{1}/day",String(v())):tr(v))+"</small>";
-const tableHtml=()=>{ const rows=PROAI?[ROWS[0],["KC 1 Max",()=>1,()=>PROAI]].concat(ROWS.slice(1)):ROWS;
+const cell=v=>v===true?TICK:v===false?"–":"<small>"+esc(typeof v==="function"?(x=>typeof x==="number"?tr("{1}/day",String(x)):x)(v()):tr(v))+"</small>";
+const tableHtml=all=>{ const rows=PROAI?[ROWS[0],["KC 1 Max",()=>1,()=>PROAI]].concat(ROWS.slice(1)):ROWS;
   return `<div class="pw-table"><div class="pw-row pw-head"><span>${tr("Features")}</span><span>${tr("Free")}</span><span class="pro">Pro</span></div>
-    ${rows.map(r=>`<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${cell(r[1])}</span><span class="c pro">${cell(r[2])}</span></div>`).join("")}</div>`; };
+    ${all?rows.map(rowHtml).join(""):rows.slice(0,8).map(rowHtml).join("")+`<details><summary>${tr("Show all")}</summary>${rows.slice(8).map(rowHtml).join("")}</details>`}</div>`; };
+const rowHtml=r=>`<div class="pw-row"><span>${tr(r[0])}</span><span class="c">${cell(r[1])}</span><span class="c pro">${cell(r[2])}</span></div>`;
+/* Why someone would pay, in four lines that are true today: more of it, without counting, also on busy days (fairShare in worker.js), and while they sleep. */
+const whyHtml=()=>{ const free=x=>tr("Free")+": "+x, L=FREE_LIMITS, per=n=>tr("{1}/day",String(n)), l=[[tr("Up to {1} answers a day",String(PRODAY)),free(per(L.chat))],[tr("As many files and pictures as you need"),free(per(L.file))],[tr("KC keeps answering you when it is busy"),tr("When most of the day's free AI is used up, free accounts get fewer answers. Pro keeps its full number.")],[tr("KC agent while KC is closed")+": "+tr("5 jobs"),free(tr("1 job"))]];
+  if(PROAI) l.splice(1,0,["KC 1 Max: "+per(PROAI),free(per(1))]);
+  return `<ul class="pw-why">${l.map(x=>`<li>${TICK}<span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></span></li>`).join("")}</ul>`; };
+const foldHtml=()=>`<details class="pw-ai"><summary>${tr("Compare Free and Pro")}</summary>${tableHtml(true)}</details>`;
+/* what KC already did for this person says more than any promise; counted, never rounded up */
+const heroLine=()=>{ let n=0; try{ n=kcDesign.works().length; }catch(_){} return n>2?tr("Made for you by KC so far: {1}",String(n)):tr("Finished work with your own details in it"); };
 /* what the owner sees in place of a plan (their own pages are in English) */
 const OWNER_BOX=`<div class="pw-status" data-noi18n><b>No limits for you</b><span>KC sets you no daily limit on messages, files, pictures, voice or jobs. One ceiling isn't KC's: Cloudflare gives 10,000 free units of AI a day to you and all your customers together, and they start again at midnight UTC.</span></div>
   <div class="row" style="margin:0 0 14px"><button type="button" class="btn ghost" data-act="ownprices" data-noi18n>Prices and customers' limits</button></div>
@@ -261,18 +313,19 @@ function renderApp(){
   let h=`<div class="pw-hero kd-scene kd-w-blue"><div><h2>${own?"KC is yours":lic?tr("You have KC Pro"):STORE?tr("Get KC Pro"):tr("Your plan")}</h2></div>${window.kcDesign?kcDesign.pic("logo"):""}</div>`;
   if(own) h+=OWNER_BOX;
   else if(lic) h+=`<div class="pw-status"><b>${tr("You have Pro")}</b><span>${tr("Licensed to {1}. Thank you.",esc(D.licFor||""))}${D.licUntil?" "+tr("Pro until {1}.",esc(D.licUntil)):""}</span></div>`;
-  else if(inTrial()) h+=`<div class="pw-status"><b>${tr("Free Pro trial, days left: {1}",trialDaysLeft())}</b><span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI?" KC 1 Max: "+tr("1 free try a day."):""}</span></div>`;
+  else if(inTrial()) h+=`<div class="pw-status"><b>${tr("Free Pro trial, days left: {1}",trialDaysLeft())}</b><span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI?" KC 1 Max: "+tr("1 free try a day."):""} ${tr("Deep thinking: {1} a day.",FREE_LIMITS.deep)}</span></div>`;
   if(!pro()) h+=`<p class="pl-note" style="margin:0 0 8px">${tr("Used today")}</p>`+useHtml();
   if(STORE){
-    h+=tableHtml();
+    if(!lic) h+=whyHtml();
     if(!lic){
       if(store) h+=`<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
-        ${OFFERS.month?`<button data-pick="pro" role="radio" aria-checked="${PICK==="pro"}" class="${PICK==="pro"?"on":""}"><span>${tr("Monthly")}</span><b>${esc(OFFERS.month)}</b><small>/ ${tr("month")}</small></button>`:""}
-        ${OFFERS.year?`<button data-pick="proyear" role="radio" aria-checked="${PICK==="proyear"}" class="${PICK==="proyear"?"on":""}"><span>${tr("Yearly")}</span><b>${esc(OFFERS.year)}</b><small>/ ${tr("year")}</small></button>`:""}</div>
+        ${OFFERS.year?`<button data-pick="proyear" role="radio" aria-checked="${PICK==="proyear"}" class="${PICK==="proyear"?"on":""}"><span>${tr("Yearly")}</span><b>${esc(OFFERS.year)}</b><small>/ ${tr("year")}</small></button>`:""}
+        ${OFFERS.month?`<button data-pick="pro" role="radio" aria-checked="${PICK==="pro"}" class="${PICK==="pro"?"on":""}"><span>${tr("Monthly")}</span><b>${esc(OFFERS.month)}</b><small>/ ${tr("month")}</small></button>`:""}</div>
         <button class="pw-cta" data-act="storebuy">${tr("Get KC Pro")}</button>
         <p class="pw-fine">${tr("Renews by itself until you cancel in your phone's subscription settings.")}</p>`;
       else h+=`<p class="pw-fine">${OFFERR?esc(OFFERR):tr("Loading prices…")}</p>`;
     }
+    h+=lic?tableHtml():foldHtml();
     h+=`<div class="pw-foot"><div class="row" style="justify-content:center"><button class="btn ghost" data-act="storerestore">${tr("Restore purchases")}</button>${lic?`<button class="btn ghost" data-act="storemanage">${tr("Manage subscription")}</button>`:""}</div>
       <p class="pw-fine"><a href="#" data-act="terms">${tr("Terms of Service")}</a> · <a href="#" data-act="privacy">${tr("Privacy Policy")}</a></p></div>`;
   }
@@ -298,7 +351,7 @@ const payCur=way=>way==="paypal"&&CONF&&CONF.ppcur&&!CONF.ppcur.includes(D.cur.t
 const first=(way,plan)=>{ const C=payCur(way), n=cents(plan||planOf(),C), unit=WHOLE.test(C.toLowerCase())?100:1; return CODE&&way!=="link"?Math.max(unit,Math.round(n*(100-CODE.off)/100/unit)*unit):n; };
 const ways=()=>WAYS.order.filter(w=>w==="link"?WAYS.link:WAYS[w]);
 const dayOf=v=>{ const d=new Date(typeof v==="string"&&v.length===10?v+"T12:00:00":v); try{ return d.toLocaleDateString(document.documentElement.lang||undefined,{day:"numeric",month:"long",year:"numeric"}); }catch(_){ return d.toDateString(); } };
-const renews=()=>!!(SUB&&/active|trialing|past_due/.test(SUB.status||""));
+const renews=()=>!!(SUB&&/active|trialing|past_due/.test(SUB.status||"")), onWay=()=>!!SUB&&SUB.status==="waiting"; /* a bank payment takes days to arrive */
 const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 /* what this person pays now, and how to stop it: two taps, nobody to write to */
 function mineHtml(){ if(!renews()) return ""; const y=SUB.plan==="year", n=SUB.amount?show(SUB.amount,String(SUB.currency||"usd").toUpperCase()):"", who=SUB.way==="paypal"?"PayPal":"Stripe";
@@ -326,16 +379,16 @@ function render(){
   if(N){ renderApp(); return; }
   if(DONE){ q("#plansBody").innerHTML=doneHtml(); return; }
   if(!ON.month&&ON.year) PICK="proyear"; else if(!ON.year&&PICK==="proyear"&&ON.month) PICK="pro";
-  const own=boss(), left=daysLeft(), buy=!own&&(inTrial()||!D.pro||left<=5)&&!renews(), sold=(ON.month||ON.year)&&ways().length>0;
+  const own=boss(), left=daysLeft(), buy=!own&&(inTrial()||!D.pro||left<=5)&&!renews()&&!onWay(), sold=(ON.month||ON.year)&&ways().length>0;
   if(PAYING&&buy&&sold){ q("#plansBody").innerHTML=(NOTE?`<div class="pw-status warn" role="status">${NOTE}</div>`:"")+payHtml(); return; }
   const x=TIERS.find(x=>x.id===PICK)||TIERS[1];
-  let h=`<div class="pw-hero kd-scene kd-w-blue"><div><h2>${own?"KC is yours":D.pro&&D.lic&&left>5?tr("You have KC Pro"):tr("Get KC Pro")}</h2><p>${tr("Build, code and run AI agents on your phone")}</p></div>${window.kcDesign?kcDesign.pic("logo"):""}</div>`;
+  let h=`<div class="pw-hero kd-scene kd-w-blue"><div><h2>${own?"KC is yours":D.pro&&D.lic&&left>5?tr("You have KC Pro"):tr("Get KC Pro")}</h2><p>${own?"":esc(heroLine())}</p></div>${window.kcDesign?kcDesign.pic("logo"):""}</div>`;
   if(NOTE) h+=`<div class="pw-status warn" role="status">${NOTE}</div>`;
   if(own) h+=OWNER_BOX;
   else if(inTrial()){
     const tl=trialDaysLeft();
     h+=`<div class="pw-status${tl<=1?" warn":""}"><b>${tr("Free Pro trial, days left: {1}",tl)}</b>
-      <span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI?" KC 1 Max: "+tr("1 free try a day."):""}</span></div>`;
+      <span>${tr("Everything in Pro is on. After the trial KC stays free, with daily limits.")}${PROAI?" KC 1 Max: "+tr("1 free try a day."):""} ${tr("Deep thinking: {1} a day.",FREE_LIMITS.deep)}</span></div>`;
   } else if(D.pro&&D.lic){ const ends=left<=5&&!renews();
     h+=`<div class="pw-status${ends?" warn":""}"><b>${ends?tr("Pro ends on {1}.",dayOf(D.licUntil)):D.licUntil?tr("Pro until {1}.",dayOf(D.licUntil)):tr("You have Pro")}</b>
       <span>${tr("Licensed to {1}. Thank you.",esc(D.licFor||"you"))}${ends?" "+tr("Pay again to keep it."):""}</span></div>`;
@@ -344,16 +397,16 @@ function render(){
   } else if(D.licExpired){
     h+=`<div class="pw-status warn"><b>${tr("Your Pro has ended.")}</b><span>${tr("Pay again to keep it.")}</span></div>`;
   }
-  h+=mineHtml();
+  h+=mineHtml(); if(onWay()) h+=`<div class="pw-status" role="status">${tr("{1} is still checking your payment. Pro turns on by itself when it is done.","Stripe")}</div>`;
   if(!pro()) h+=useHtml();
   if(buy&&!sold) h+=`<div class="pw-status">${tr("Pro is not for sale right now. If you have it, nothing changes for you.")}</div>`;
   if(buy&&sold){ const save=saves();
-    h+=`<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
-      ${ON.month?`<button data-pick="pro" role="radio" aria-checked="${PICK==="pro"}" class="${PICK==="pro"?"on":""}"><span>${tr("Monthly")}</span><b>${money(TIERS[1])}</b><small>/ ${tr("month")}</small></button>`:""}
-      ${ON.year?`<button data-pick="proyear" role="radio" aria-checked="${PICK==="proyear"}" class="lift ${PICK==="proyear"?"on":""}">${ON.month&&save>0?`<i>${tr("Save {1}",show(save,D.cur))}</i>`:""}<span>${tr("Yearly")}</span><b>${money(TIERS[2])}</b><small>/ ${tr("year")}</small></button>`:""}</div>
+    h+=whyHtml()+`<div class="pw-seg pw-plans" role="radiogroup" aria-label="${tr("Plans")}">
+      ${ON.year?`<button data-pick="proyear" role="radio" aria-checked="${PICK==="proyear"}" class="lift ${PICK==="proyear"?"on":""}">${ON.month&&save>0?`<i>${tr("Save {1}",show(save,D.cur))}</i>`:""}<span>${tr("Yearly")}</span><b>${money(TIERS[2])}</b><small>/ ${tr("year")}</small></button>`:""}
+      ${ON.month?`<button data-pick="pro" role="radio" aria-checked="${PICK==="pro"}" class="${PICK==="pro"?"on":""}"><span>${tr("Monthly")}</span><b>${money(TIERS[1])}</b><small>/ ${tr("month")}</small></button>`:""}</div>
       <button class="pw-cta" data-act="pay">${tr("Upgrade for {1}",money(x)+(x.kind==="year"?" / "+tr("year"):" / "+tr("month")))}</button>
       <p class="pw-fine">${ways().some(w=>w!=="link")?tr("Pay once, or let it renew and stop any time."):tr("Renews only when you pay again. Nothing is charged automatically.")}</p>`; }
-  h+=tableHtml();
+  h+=buy&&sold?foldHtml():tableHtml();
   h+=`<details class="pw-ai"><summary>${tr("Who pays for the AI?")}</summary>
       <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free models")}</b>${tr("Work with no key and no payment. They have daily limits set by the provider.")}</div></div>
       <div class="pw-ai-row"><span class="dot g"></span><div><b>${tr("Free keys")}</b>${tr("Google, Groq and others give free API keys. Paste one in Settings for faster models.")}</div></div>
@@ -377,7 +430,7 @@ q("#plansBody").addEventListener("click",async e=>{
   if(t.dataset.act==="withdraw"){ e.preventDefault(); withdrawOpen(); return; }
   if(/^(revolut|card|paypal)$/.test(t.dataset.act||"")&&!AGREE){ e.preventDefault(); const c=q("#pwAgree"); if(c){ c.focus(); c.closest("label").classList.add("miss"); } say("Tick the box above first"); return; }
   if(t.dataset.act==="revolut"){ try{ localStorage.setItem("kc-pay-pending",JSON.stringify({at:Date.now(),plan:PICK==="proyear"?"year":"month",agreed:true})); }catch(_){} return; }
-  if(t.dataset.pick){ PICK=t.dataset.pick; CODE=null; render(); return; }
+  if(t.dataset.pick){ PICK=t.dataset.pick; try{ sessionStorage.setItem("kc-pick",PICK); }catch(_){} CODE=null; render(); return; }
   if(t.dataset.act==="back"){ PAYING=false; NOTE=""; render(); top(); return; }
   if(t.dataset.act==="start"){ sheet.classList.remove("show"); DONE=null; return; }
   if(t.dataset.act==="auto"||t.dataset.act==="once"){ ONCE=t.dataset.act==="once"; render(); return; }
@@ -492,5 +545,5 @@ window.addEventListener("hashchange",function(){ if(location.hash==="#plans") op
 function drop(){ if(!D.lic) return; D.lic=""; D.licFor=""; D.licUntil=""; D.licYear=false; D.licExpired=false; D.sync=false; D.pro=inTrial(); save(); if(sheet.classList.contains("show")) render(); }
 
 if(N) setTimeout(storeOpen,1200); /* know early whether this app can sell Pro, so Settings and the daily limit say the right thing */
-window.kcPlan={ drop:drop, warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, giveBack:giveBack, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:()=>!boss()&&inTrial(), trialDaysLeft:trialDaysLeft, trialExpired:()=>!boss()&&trialExpired() };
+window.kcPlan={ drop:drop, warm:()=>{ if(sheet.classList.contains("show")) return; cardCheck(); render(); }, pro:pro, sync:()=>D.pro&&D.sync, has:has, need:need, use:bump, room:room, wall:wall, deepLeft:deepLeft, deepOut:deepOut, canBuy:canBuy, cur:()=>D.cur, FREE_TEXT:FREE_TEXT, slipsUsed:slipsUsed, slip:slip, monthUsed:monthUsed, monthUse:monthUse, weekNext:weekNext, weekUse:weekUse, usedToday:usedToday, open:open, testMode:()=>false, verify:verify, useOrWall:useOrWall, giveBack:giveBack, limitLeft:limitLeft, FREE_LIMITS:FREE_LIMITS, inTrial:()=>!boss()&&inTrial(), trialDaysLeft:trialDaysLeft, trialExpired:()=>!boss()&&trialExpired() };
 })();

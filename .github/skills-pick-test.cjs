@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..')
 const ok = (c, l, x) => { n++; if (!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + l + (c ? '' : ' ' + JSON.stringify(x).slice(0, 900))); };
 const cut = (a, b) => { const i = H.indexOf(a); if (i < 0) throw new Error('not in index.html: ' + a); return H.slice(i, H.indexOf(b, i)); }, S = {}, plugs = () => [], document = { baseURI: 'http://kc.test/' };
 global.fetch = async u => { const f = path.join(R, new URL(u).pathname); return { ok: fs.existsSync(f), json: async () => JSON.parse(fs.readFileSync(f, 'utf8')), text: async () => fs.readFileSync(f, 'utf8') }; };
-const { lib, dir } = eval('(() => {' + cut('const SK_STOP=', 'function skillCard') + cut('const LIB_TECH=', 'function chiefSystem') + `;const M=q=>[{role:"user",content:q}]; return { lib: async (q,a) => { await libPrime(M(q),a); return libAuto&&libAuto.name; }, dir: async q => { await dirPrime(M(q)); return dirAuto; } }; })()`); void S; void plugs; void document;
+const { lib, dir, one } = eval('(() => {' + cut('const SK_STOP=', 'function skillCard') + cut('const LIB_TECH=', 'function chiefSystem') + `;const M=q=>[{role:"user",content:q}]; return { lib: async (q,a) => { await libPrime(M(q),a); return libAuto&&libAuto.name; }, one: codeOne, dir: async q => { await dirPrime(M(q)); return dirAuto; } }; })()`); void S; void plugs; void document;
 const EVERYDAY = [
   "Give me a packing checklist for a weekend in Lisbon",
   "Tell me a joke about cats",
@@ -126,6 +126,10 @@ const TOOLS = ['Which app is good for editing photos?', 'Is there a free tool to
   const a = [], b = []; for (const q of EVERYDAY) { const l = await lib(q), d = await dir(q); if (l) a.push(q + ' -> ' + l); if (d) b.push(q + ' -> ' + d.split('\n')[0]); }
   ok(!a.length, EVERYDAY.length + ' everyday questions: none gets an instruction from the library', a); ok(!b.length, 'and none gets links to programs', b);
   for (const q in TECH) { const l = await lib(q); ok(TECH[q].test(l || ''), 'software: ' + q, l); } ok(/interview/i.test(await lib('interview me about my app idea', true) || ''), 'in Code, a skill that is asked for is found');
+  /* real questions of 2 January 2027: "Lines can end with" got "End Of Day", the bill got rules for Azure, the query got orders for performance notes */
+  for (const q of ['Write a JavaScript function parseCSV(text). Lines can end with \\n or \\r\\n. Test it.', 'Write a TypeScript function splitBill(totalCents: number, people: string[]) that splits a bill. Add tests.', 'I have two tables in SQLite: customers(id, name) and orders(id, customer_id, day, total). Write one query that lists every customer.', 'Why is this always an empty list?\n\nasync function getNames(ids) {\n  ids.forEach(async id => { names.push(1); });\n}', 'Write a Python script that renames my photos by date'])
+    { const l = await lib(q); ok(!l && one(q), 'a piece of code: KC\'s own rules, no guide from the library: ' + q.slice(0, 40), [l, one(q)]); }
+  for (const q of [...EVERYDAY, 'Write a script for our school play about a class trip', 'What is the function of the liver?', 'I have a query about my bill', 'Create a GitHub Actions workflow that deploys to Azure']) if (one(q)) ok(false, 'no code: ' + q, true);
   const none = []; for (const q of TOOLS) if (!await dir(q)) none.push(q); ok(!none.length, 'somebody who looks for a tool gets real links', none);
   console.log(bad ? `\n${bad} of ${n} FAILED` : `\nALL ${n} PASS`); process.exit(bad ? 1 : 0);
 })();

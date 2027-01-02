@@ -6,7 +6,7 @@
   if (window.kcModels) return;
   const $ = s => document.querySelector(s), T = (s, ...a) => window.kcI18n && kcI18n.t ? kcI18n.t(s, ...a) : s.replace(/\{(\d)\}/g, (m, i) => a[i - 1]);
   const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const KNOWN = { "gemma-4-26b-a4b-it": "Gemma 4 26B, Google", "gpt-oss-20b": "gpt-oss 20B, OpenAI", "gpt-oss-120b": "gpt-oss 120B, OpenAI", "mistral-small-3.1-24b-instruct": "Mistral Small 3.1, Mistral AI", "glm-4.7-flash": "GLM-4.7 Flash, Z.ai", "granite-4.0-h-micro": "Granite 4.0, IBM" };
+  const KNOWN = { "gemma-4-26b-a4b-it": "Gemma 4 26B, Google", "gpt-oss-20b": "gpt-oss 20B, OpenAI", "gpt-oss-120b": "gpt-oss 120B, OpenAI", "mistral-small-3.1-24b-instruct": "Mistral Small 3.1, Mistral AI", "glm-4.7-flash": "GLM-4.7 Flash, Z.ai", "glm-5.3-flash": "GLM-5.3 Flash, Z.ai", "granite-4.0-h-micro": "Granite 4.0, IBM" };
   let BASE = { main: "gemma-4-26b-a4b-it", code: "gpt-oss-20b", max: "gpt-oss-120b" }, LIMIT = 30, asked = 0;
   const nice = n => { const m = String(n || "").split("/"), id = m.pop(); return KNOWN[id] || id + (m.length > 1 ? ", " + m.pop() : ""); };
   const boss = () => !!(window.kcAccount && kcAccount.boss && kcAccount.boss());

@@ -10,7 +10,7 @@ const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;","
 const $=(q,r)=>(r||document).querySelector(q), sheets=()=>document.querySelectorAll(".sheet.show").forEach(s=>s.classList.remove("show"));
 const say=t=>{ const i=$("#input"); if(!i) return; i.value=T(t); i.dispatchEvent(new Event("input",{bubbles:true})); i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(_){} }, tool=k=>window.kcGlass&&kcGlass.start(k);
 const build=idea=>{ $("#agentBtn").click(); loadStart().then(()=>window.kcStart&&kcStart.open(idea)); };
-const loadStart=()=>window.kcStart?Promise.resolve():loadScript("kc-start.js?v=1").catch(()=>{});
+const loadStart=()=>window.kcStart?Promise.resolve():loadScript("kc-start.js?v=2").catch(()=>{});
 /* the example, its group, its name, and what "Make mine" does */
 const LIST=[
   ["website","make","Website for a small shop",()=>build("Shop website")],

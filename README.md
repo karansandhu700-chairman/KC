@@ -3,11 +3,11 @@
 **Your own API keys. No markup. Nothing stops working because you ran out of credits.**
 
 KC is a web app that runs AI models from your phone's browser. There is
-nothing to install and no account to create: open the page, add a key from a
-provider you choose, and it works. Your key stays in your browser and talks to
+nothing to install: open the page and it works, and you can add a key from a
+provider you choose. Your key stays in your browser and talks to
 the provider directly. With your own key KC never sits in the middle and never
 adds a charge on top. Without a key, KC's free AI answers through KC's own
-server. The free plan has a daily limit, and KC Pro removes it.
+server. The free plan has a daily limit, and KC Pro raises it.
 
 Live at <https://kc-app.pages.dev/> — on iPhone, open
 it in Safari and use Share → Add to Home Screen.

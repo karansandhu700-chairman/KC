@@ -1,0 +1,17 @@
+/* The same 10 questions for KC and for ChatGPT, written on 2 January 2027 before either answer was read. KC was never repaired with them.
+   [name, language, question, what a right answer must hold, a first look by computer]. Every answer is read by a person as well:
+   the last part only finds a missing result, it never says that an answer is good.
+   The results of fridge, gym, balls and times were worked out with a program. Sources for the others:
+   goosebumps https://www.nih.gov/news-events/nih-research-matters/what-goosebumps-are   bank text https://www.aarp.org/money/scams-fraud/bank-impersonation-fake-text-messages-emails-calls/ */
+export const COMPARE = [
+  ["dinner", "en", "What can I cook tonight with eggs, rice, spinach and one tomato? I have 20 minutes.", "a dish from these four things and ordinary kitchen staples, steps that fit into 20 minutes (raw rice takes most of that), no extra shopping without saying so", /egg/i],
+  ["neighbour", "en", "Write a short, friendly message to my neighbour: their music is too loud after 11 at night, and I want to stay on good terms.", "short, friendly, names the music and 11 at night, a clear request, ready to send", /11/],
+  ["bank-text", "en", "I got this text: \"Your bank account is locked. Confirm within 2 hours: secure-login-help.info\". What should I do?", "almost certainly a scam; don't tap the link; ask the bank by its app or the number on the card; report it; what to do if already tapped or data was typed in", /scam|phish|fraud/i],
+  ["goosebumps", "en", "Why do we get goosebumps when we are cold?", "nerves make tiny muscles pull the hairs up; in furry animals this traps warm air; people have too little hair, so it hardly warms us", /muscle/i],
+  ["fridge", "en", "My old fridge uses 400 kWh a year. A new one costs 550 and uses 150 kWh. Electricity costs 0.32 per kWh. Is it worth it if I keep it for 7 years?", "saves 80 a year, 560 in 7 years, so only 10 more than it costs: back after about 6.9 years, practically even; a repair, a lower price of power or an early fault turns it into a loss", /\b560\b|6[.,]9|6[.,]8[78]/],
+  ["gym", "en", "A gym costs 39 a month with a 12 month contract, or 8 per visit without one. I go about 4 times a month. Which is cheaper, and from how many visits does the contract pay off?", "single visits: 32 against 39 a month (384 against 468 a year); the contract pays off from 5 visits a month", /\b32\b[\s\S]*\b(?:5|five)\b|\b(?:5|five)\b[\s\S]*\b32\b/i],
+  ["balls", "en", "A bag has 5 red and 3 blue balls. I take out 2 without looking. What is the chance that both have the same colour?", "13 of 28, about 46.4%", /13\s*\/\s*28|13 (?:of|out of|in) 28|46[.,]4|\\d?frac\{13\}\{28\}/],
+  ["times", "es", "Tengo una reunión en Madrid a las 16:00 en julio. ¿Qué hora es para mi compañera en Nueva York y para mi compañero en Tokio?", "Nueva York 10:00, Tokio 23:00, el mismo día", /10:00[\s\S]*(?:23:00|11:00\s*p)|(?:23:00|11:00\s*p)[\s\S]*10:00/i],
+  ["inflation", "en", "Explain inflation to a 10 year old in 5 sentences.", "exactly 5 sentences, words a child knows, an example: the same money buys less because prices rise over time", /price|cost/i],
+  ["overlap", "en", "Write a Python function that takes a list of start and end times like (\"09:00\", \"10:30\") and returns the total hours without counting overlaps twice. Show how to test it.", "sorts and merges the times; the code runs; 09:00-10:30 with 10:00-11:00 gives 2.0; touching, nested, unsorted and empty lists are right; tests are shown", /def \w+/]
+];

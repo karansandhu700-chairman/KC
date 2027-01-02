@@ -15,6 +15,7 @@ import { GOOGLE, KC_URL, googleReady } from "./src/config";
 import { BRIDGE, reply } from "./src/bridge";
 import { call } from "./src/api";
 import { enablePush } from "./src/push";
+import { remind, remindOn } from "./src/remind";
 import { pickPhoto } from "./src/photos";
 import { saveFile } from "./src/files";
 import { buy, iapReady, manage, offers, restore } from "./src/purchases";
@@ -89,7 +90,8 @@ export default function App() {
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener((r) => {
       const url = (r.notification.request.content.data as any)?.url;
-      if (typeof url === "string" && isKC(url)) web.current?.injectJavaScript(`location.href=${JSON.stringify(url)}; true;`);
+      if (url === "#remind") web.current?.injectJavaScript(`location.hash="remind"; true;`); /* a reminder this phone kept (src/remind.ts) */
+      else if (typeof url === "string" && isKC(url)) web.current?.injectJavaScript(`location.href=${JSON.stringify(url)}; true;`);
     });
     return () => sub.remove();
   }, []);
@@ -156,6 +158,10 @@ export default function App() {
           case "push":
             if (typeof a.session !== "string" || !a.session) throw new Error("Sign in first to turn on notifications.");
             return send(m.id, true, await enablePush(a.session));
+          case "remindOn":
+            return send(m.id, true, await remindOn());
+          case "remind":
+            return send(m.id, true, await remind(a.list, a.title));
           case "save":
             return send(m.id, true, await saveFile(a.name, a.mime, a.data));
           case "offers":

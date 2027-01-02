@@ -1,0 +1,4 @@
+Pyodide 314.0.8 (npm package "pyodide"), https://github.com/pyodide/pyodide
+Mozilla Public License 2.0: https://www.mozilla.org/MPL/2.0/
+The files here are the ones of that package; only the line that names a source map was taken out of pyodide.mjs.
+Python itself and its standard library: PSF License, https://docs.python.org/3/license.html

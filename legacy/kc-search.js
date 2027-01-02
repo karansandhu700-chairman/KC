@@ -143,22 +143,22 @@
     const rest = q.replace(new RegExp(SKY_CJK + "|\u5929\u6C17", "g"), " ").replace(CJK_FILL, " ").replace(W(SKY, "giu"), " ").replace(/\d+/g, " ").split(/[^\p{L}\p{M}'’-]+/u).map((w) => w.replace(/['’]\p{L}{1,4}$/u, "").replace(/^[ld]['’]/i, "")).filter((w) => w.length > 1 && !STOP.has(w.toLowerCase()) && !FILL.has(w.toLowerCase()) && !PLACE_FILL.test(w));
     return rest.slice(0, 4).join(" ");
   }
-  async function where(place, l, signal) {
+  async function towns(place, l, signal) {
     const ask = async (l2) => {
       const j = await getJSON(api(l2, "action=query&generator=search&gsrlimit=5&prop=coordinates|description&gsrsearch=" + encodeURIComponent(place)), signal).catch(() => null);
-      return Object.values(j && j.query && j.query.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).find((p2) => p2.coordinates && p2.coordinates[0] && (p2.coordinates[0].globe || "earth") === "earth");
+      return Object.values(j && j.query && j.query.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).filter((p) => p.coordinates && p.coordinates[0] && (p.coordinates[0].globe || "earth") === "earth");
     };
-    const p = await ask(l) || (l === "en" ? null : await ask("en"));
-    return p ? { name: p.title + (p.description ? " (" + p.description + ")" : ""), lat: +p.coordinates[0].lat.toFixed(2), lon: +p.coordinates[0].lon.toFixed(2) } : null;
+    let L = await ask(l);
+    if (!L.length && l !== "en") L = await ask("en");
+    return L.map((p) => ({ town: p.title, about: p.description || "", lat: +p.coordinates[0].lat.toFixed(2), lon: +p.coordinates[0].lon.toFixed(2) }));
   }
-  async function weather(q, signal) {
-    if (!isSky.test(q) && !skyCJK.test(q) && !/\b(temperature|rain(ing)?|snow(ing)?|hot|cold) (?:is it )?(in|at|today|tomorrow)\b/i.test(q)) return [];
-    const place = placeIn(q);
-    if (!place) return [];
-    const at = await where(place, langOf(q), signal);
-    if (!at) return [];
+  const where = async (place, l, signal) => {
+    const p = (await towns(place, l, signal))[0];
+    return p ? { name: p.town + (p.about ? " (" + p.about + ")" : ""), lat: p.lat, lon: p.lon } : null;
+  };
+  async function forecast(at, signal) {
     const w = await getJSON("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=" + at.lat + "&lon=" + at.lon, signal).catch(() => null), list = w && w.properties && w.properties.timeseries || [];
-    if (!list.length) return [];
+    if (!list.length) return null;
     const shift = Math.round(at.lon / 15) * 36e5, days = {}, now = list.filter((x) => Date.parse(x.time) <= Date.now()).pop() || list[0], d = now.data.instant.details, soon = now.data.next_1_hours || now.data.next_6_hours || {};
     for (const x of list) {
       const t = new Date(Date.parse(x.time) + shift), key = t.toISOString().slice(0, 10), day = days[key] = days[key] || { min: 99, max: -99, rain: 0, code: "", near: 99 }, c = x.data.instant.details.air_temperature, next = x.data.next_1_hours || x.data.next_6_hours, six = x.data.next_6_hours || x.data.next_12_hours;
@@ -170,13 +170,24 @@
         day.code = six.summary.symbol_code;
       }
     }
+    return { d, soon, days, updated: w.properties.meta.updated_at.slice(0, 10) };
+  }
+  async function weather(q, signal) {
+    if (!isSky.test(q) && !skyCJK.test(q) && !/\b(temperature|rain(ing)?|snow(ing)?|hot|cold) (?:is it )?(in|at|today|tomorrow)\b/i.test(q)) return [];
+    const place = placeIn(q);
+    if (!place) return [];
+    const at = await where(place, langOf(q), signal);
+    if (!at) return [];
+    const f = await forecast(at, signal);
+    if (!f) return [];
+    const { d, soon, days, updated } = f;
     const say = Object.entries(days).slice(0, 6).map(([k, v]) => `${k}: ${sayCode(v.code)}, ${sayTemp(v.min)} to ${sayTemp(v.max)}, rain or snow ${v.rain.toFixed(1)} mm`).join("; ");
     return [{
       title: "Weather for " + at.name + ", data from MET Norway",
       url: "https://www.yr.no/en/forecast/daily-table/" + at.lat + "," + at.lon,
       site: "yr.no",
       kind: "weather",
-      date: w.properties.meta.updated_at.slice(0, 10),
+      date: updated,
       text: `Now: ${sayTemp(d.air_temperature)}, ${sayCode(soon.summary && soon.summary.symbol_code)}, humidity ${Math.round(d.relative_humidity)}%, wind ${Math.round(d.wind_speed * 3.6)} km/h. Forecast by day (the first day only counts the hours still to come): ${say}.`
     }];
   }
@@ -303,6 +314,49 @@
       return { title: title.slice(0, 220), url: "https://doi.org/" + x.DOI, site: plain((x["container-title"] || [])[0]) || "Crossref", date: String(y), kind: "paper", text: `Study, cited ${x["is-referenced-by-count"] || 0} times. From its summary: ${text.slice(0, 700)}` };
     });
   }
+  function lookUp(q, signal) {
+    var _a;
+    const ac = new AbortController(), stop = () => ac.abort(), got = [];
+    (_a = signal == null ? void 0 : signal.addEventListener) == null ? void 0 : _a.call(signal, "abort", stop);
+    if (signal == null ? void 0 : signal.aborted) stop();
+    return new Promise((ok) => {
+      const end = () => {
+        var _a2;
+        clearTimeout(t);
+        (_a2 = signal == null ? void 0 : signal.removeEventListener) == null ? void 0 : _a2.call(signal, "abort", stop);
+        ok([...got].filter(Boolean));
+      }, t = setTimeout(() => {
+        end();
+        stop();
+      }, 5e3);
+      lookUpAll(q, ac.signal, got).then(end, end);
+    });
+  }
+  async function lookUpAll(q, signal, got) {
+    const all = keywords(q), names = (String(q).match(/\s\p{Lu}[\p{L}\p{M}'’-]+/gu) || []).map((w) => w.trim().replace(/['’]s$/, "")), tries = [all.slice(0, 7).join(" "), names.slice(0, 4).join(" "), all.slice(0, 3).join(" ")].filter((t, i, a) => t && a.indexOf(t) === i);
+    const find = async (l2) => {
+      for (const t of tries) {
+        const j = await getJSON(api(l2, "action=query&list=search&srlimit=3&srprop=&srsearch=" + encodeURIComponent(t)), signal, 3e3).catch(() => null), hits2 = (j && j.query && j.query.search || []).map((x) => x.title).filter((t2) => !/\((?:disambiguation|Begriffsklärung|homonymie|desambiguación|desambiguação)\)/i.test(t2));
+        if (hits2.length) return hits2.slice(0, 2);
+        if ((signal == null ? void 0 : signal.aborted) || !j) break;
+      }
+      return [];
+    };
+    const open = async (l2, t, room) => {
+      const j = await getJSON(api(l2, "action=query&prop=extracts|info&explaintext=1&exlimit=1&inprop=url&redirects=1&titles=" + encodeURIComponent(t)), signal, 4e3).catch(() => null), p = Object.values(j && j.query && j.query.pages || {})[0];
+      if (!p || !p.extract) return null;
+      const x = String(p.extract).replace(/\n+==+ (?:See also|References|Notes|External links|Further reading|Einzelnachweise|Weblinks|Literatur) ==+[\s\S]*$/, ""), E = window.kcEngine;
+      return { title: p.title + " (Wikipedia)", url: p.fullurl || "https://" + l2 + ".wikipedia.org/wiki/" + encodeURIComponent(p.title), site: l2 + ".wikipedia.org", kind: "wiki", text: (E ? E.pick(x, q, room, 600) : x.slice(0, room)).replace(/^\[This file is long[^\]]*\]\n/, "").replace(/\s*\n\s*/g, "\n").trim() };
+    };
+    let l = langOf(q), hits = await find(l);
+    if (!hits.length && l !== "en" && !(signal == null ? void 0 : signal.aborted)) {
+      l = "en";
+      hits = await find(l);
+    }
+    await Promise.all(hits.map(async (t, i) => {
+      got[i] = await open(l, t, i ? 1500 : 2800);
+    }));
+  }
   async function search(q, signal) {
     const none = () => [], [w, m, p, d] = await Promise.all([weather(q, signal).catch(none), rates(q, signal).catch(none), papers(q, signal).catch(none), world(q, signal).catch(none)]);
     if ((w.length || m.length) && !isNews.test(q) && !newsCJK.test(q) && !/\b(why|because|warum|pourquoi)\b/i.test(q)) return [...w, ...m, ...p];
@@ -371,5 +425,5 @@ ${it.url}${it.text ? "\n" + it.text : ""}`).join("\n\n") : `[Note for the assist
     }
     return r;
   };
-  window.kcFreeSearch = { search, news, wiki, weather, rates, papers, world, keywords, monies, placeIn, langOf, needs, NEEDS };
+  window.kcFreeSearch = { search, lookUp, towns, forecast, langOf, news, wiki, weather, rates, papers, world, keywords, monies, placeIn, needs, NEEDS };
 })();

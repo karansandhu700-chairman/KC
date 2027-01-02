@@ -25,11 +25,11 @@ function tidy(){
 /* Lines in Settings that open another screen. Settings stays open underneath, so closing that screen leads back to it;
    a sheet takes its place. */
 const deep=()=>{ const K=window.__keychat; if(!K?.S) return; const order=["auto","always","off"], cur=K.S.deep||"auto"; K.S.deep=order[(order.indexOf(cur)+1)%3]; try{K.flush()}catch(_){}
-  const say={auto:"Deep thinking: Auto. Hard questions go to several models, then one compares them.",always:"Deep thinking: Always. Every message goes to several models first (slower).",off:"Deep thinking: Off. One model answers."}[K.S.deep];
+  const say={auto:"Deep thinking: Auto. KC takes more time for hard questions.",always:"Deep thinking: Always. Every message goes to several models first (slower).",off:"Deep thinking: Off. One model answers."}[K.S.deep];
   (K.toast||window.toast||alert)(say); window.kcSettingsSums?.(); };
 const sheet=f=>()=>{ document.querySelectorAll(".sheet.show").forEach(s=>s.classList.remove("show")); setTimeout(f,60); };
 const OPEN={deep, apps:()=>window.kcApps?.open(), activity:()=>window.kcDesign?.open(),
-  help:sheet(()=>openSheet("#helpSheet")), library:sheet(()=>$("#kcSkillsNav")?.click()), speed:sheet(()=>openPlatinum()),
+  help:sheet(()=>window.kcBox&&kcBox.open()), library:sheet(()=>$("#kcSkillsNav")?.click()), speed:sheet(()=>openPlatinum()),
   models:sheet(()=>{ renderRouting(); openSheet("#routing"); }), phone:sheet(()=>window.KeyChatLocalAI?.open?.()),
   studio:()=>{ if(!window.kcPlan||kcPlan.need("studio")) location.assign("kc29-studio.html"); },
   kc1:sheet(()=>kcModelsLoad().then(k=>k.open()).catch(()=>toast("You're offline. Connect to the internet and try again.")))};

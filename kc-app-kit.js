@@ -113,7 +113,17 @@ input[type=color]{width:64px;height:44px;padding:4px;border:1px solid var(--line
 .row b{font-weight:600}
 .row .end{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
 .row.done b{text-decoration:line-through;color:var(--mut)}
-.lead{width:40px;height:40px;flex:none;border-radius:min(var(--rb),14px);background:var(--tint);color:var(--deep);display:grid;place-items:center;font-weight:700;font-size:15px}
+.lead{width:min-content;min-width:40px;min-height:40px;padding:2px 5px;text-align:center;line-height:1.15;flex:none;border-radius:min(var(--rb),14px);background:var(--tint);color:var(--deep);display:grid;place-items:center;font-weight:700;font-size:15px}
+.kpick{display:grid;gap:6px}
+.kpick>div,.kpick>button{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 6px 4px 14px;border:1px solid var(--line);border-radius:min(var(--rb),16px);background:var(--sunk);color:var(--ink);font-size:16px;font-weight:500;text-align:start}
+.kpick>button{appearance:none;cursor:pointer;width:100%}
+.kpick .on,.kpick>.on{background:var(--tint);border-color:var(--accent)}
+.kpick span{flex:1;min-width:0;overflow-wrap:anywhere}
+.kpick b{min-width:22px;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpick i{width:26px;text-align:center;font-style:normal;font-weight:700;color:var(--deep)}
+.kpick div button{appearance:none;width:44px;height:44px;border:0;border-radius:min(var(--rb),14px);background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.kpick div button:disabled{opacity:.35}
+select[data-kpick]{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:8px 16px;border-radius:var(--rb);font-weight:550;cursor:pointer}
 .chip.on{background:var(--accent);color:var(--on);border-color:transparent}
@@ -167,7 +177,7 @@ dialog.sheet{border:0;padding:0;margin:auto auto 0;width:min(640px,100%);max-wid
 dialog.sheet>*{margin:22px 18px;display:grid;gap:14px}
 dialog.sheet::backdrop{background:rgb(0 0 0/.5)}
 @media (min-width:700px){dialog.sheet{margin:auto;border-radius:calc(var(--r) + 4px)}}
-.ktoast{position:fixed;z-index:99;left:50%;translate:-50% 0;bottom:calc(24px + env(safe-area-inset-bottom));max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:min(var(--rb),18px);font-weight:600;display:flex;gap:14px;align-items:center;box-shadow:0 8px 28px rgb(0 0 0/.25)}
+.ktoast{position:fixed;z-index:99;left:50%;translate:-50% 0;bottom:calc(24px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:min(var(--rb),18px);font-weight:600;display:flex;gap:14px;align-items:center;box-shadow:0 8px 28px rgb(0 0 0/.25)}
 body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
 .ktoast button{border:0;background:transparent;color:inherit;font-weight:750;text-decoration:underline;min-height:32px;cursor:pointer}
 @media (min-width:900px){.app.wide .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
@@ -179,27 +189,49 @@ body:has(.dock) .ktoast{bottom:calc(92px + env(safe-area-inset-bottom))}
 function runtime(){
   var D=document, root=D.documentElement, K={};
   K.load=function(key,start){ try{ var v=localStorage.getItem(key); return v==null?start:JSON.parse(v); }catch(e){ return start; } };
+  /* an app in another language sets these: kit.words={undo:"…"}, kit.lang="de" */
+  K.words={}; var word=function(k,en){ return K.words[k]||en; };
   K.save=function(key,value){ try{ localStorage.setItem(key,JSON.stringify(value)); return true; }catch(e){ return false; } };
   K.id=function(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); };
   K.esc=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   var two=function(n){ return (n<10?"0":"")+n; };
   K.today=function(){ var d=new Date(); return d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate()); };
   K.month=function(){ return K.today().slice(0,7); };
-  K.date=function(iso){ var p=String(iso||"").slice(0,10).split("-"), d=p.length===3?new Date(+p[0],p[1]-1,+p[2]):new Date(iso); return isNaN(d)?"":d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:d.getFullYear()===new Date().getFullYear()?undefined:"numeric"}); };
-  K.number=function(n,places){ return (+n||0).toLocaleString(undefined,{maximumFractionDigits:places==null?2:places}); };
+  K.date=function(iso){ var p=String(iso||"").slice(0,10).split("-"), d=p.length===3?new Date(+p[0],p[1]-1,+p[2]):new Date(iso); return isNaN(d)?"":d.toLocaleDateString(K.lang,{day:"numeric",month:"short",year:d.getFullYear()===new Date().getFullYear()?undefined:"numeric"}); };
+  K.number=function(n,places){ return (+n||0).toLocaleString(K.lang,{maximumFractionDigits:places==null?2:places}); };
   /* the money of the phone's own country, or the one that was chosen with kit.currency("EUR") */
   var LAND={US:"USD",GB:"GBP",IN:"INR",CA:"CAD",AU:"AUD",NZ:"NZD",AE:"AED",SA:"SAR",PK:"PKR",BD:"BDT",ID:"IDR",JP:"JPY",CN:"CNY",BR:"BRL",RU:"RUB",TR:"TRY",CH:"CHF",SE:"SEK",NO:"NOK",DK:"DKK",PL:"PLN",HU:"HUF",CZ:"CZK",RO:"RON",MX:"MXN",ZA:"ZAR",NG:"NGN",KE:"KES",SG:"SGD",MY:"MYR",PH:"PHP",TH:"THB",VN:"VND",KR:"KRW"}, EU="AT BE CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES HR BG".split(" ");
   var land=((navigator.language||"").split("-").pop()||"").toUpperCase(), cur=K.load("kit-currency",LAND[land]||(EU.indexOf(land)>=0||/^(de|fr|es|it|nl|pt|el|fi)$/i.test(navigator.language||"")?"EUR":"USD"));
   K.currency=function(code){ if(code){ cur=String(code).toUpperCase(); K.save("kit-currency",cur); } return cur; };
-  K.money=function(n,code){ n=+n||0; try{ return n.toLocaleString(undefined,{style:"currency",currency:code||cur}); }catch(e){ return n.toFixed(2)+" "+(code||cur); } };
+  K.money=function(n,code){ n=+n||0; try{ return n.toLocaleString(K.lang,{style:"currency",currency:code||cur}); }catch(e){ return n.toFixed(2)+" "+(code||cur); } };
   /* messages */
   var tm;
-  K.toast=function(text,undo){ var t=D.querySelector(".ktoast"); if(t) t.remove(); t=D.createElement("div"); t.className="ktoast"; t.setAttribute("role","status"); t.textContent=text; if(typeof undo==="function"){ var b=D.createElement("button"); b.type="button"; b.textContent="Undo"; b.onclick=function(){ t.remove(); undo(); }; t.appendChild(b); } D.body.appendChild(t); clearTimeout(tm); tm=setTimeout(function(){ t.remove(); },undo?5000:2600); };
-  K.open=function(d){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; if(d&&!d.open) d.showModal?d.showModal():d.setAttribute("open",""); return d; };
+  K.toast=function(text,undo){ var t=D.querySelector(".ktoast"); if(t) t.remove(); t=D.createElement("div"); t.className="ktoast"; t.setAttribute("role","status"); t.textContent=text; if(typeof undo==="function"){ var b=D.createElement("button"); b.type="button"; b.textContent=word("undo","Undo"); b.onclick=function(){ t.remove(); undo(); }; t.appendChild(b); } D.body.appendChild(t); clearTimeout(tm); tm=setTimeout(function(){ t.remove(); },undo?5000:2600); };
+  var lastEv=null, lastD=null;   /* one tap opens one pop-up: a button inside a row must not open the row's own pop-up as well */
+  K.open=function(d){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; var ev=window.event; if(ev&&ev===lastEv&&lastD!==d&&lastD.open) return d; lastEv=ev||null; lastD=d; if(d&&!d.open) d.showModal?d.showModal():d.setAttribute("open",""); return d; };
   K.close=function(d){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; if(d&&d.open) d.close?d.close():d.removeAttribute("open"); };
-  K.ask=function(text,yes,then,no){ if(typeof then==="string"){ no=then; then=null; } return new Promise(function(done){ var d=D.createElement("dialog"); d.className="sheet"; d.innerHTML='<div><h2></h2><div class="actions"><button type="button" class="btn ghost"></button><button type="button" class="btn"></button></div></div>'; d.querySelector("h2").textContent=text; var b=d.querySelectorAll("button"); b[0].textContent=no||"Cancel"; b[1].textContent=yes||"Yes"; var end=function(v){ K.close(d); d.remove(); if(v&&typeof then==="function") then(); done(v); }; b[0].onclick=function(){ end(false); }; b[1].onclick=function(){ end(true); }; d.addEventListener("cancel",function(){ end(false); }); D.body.appendChild(d); K.open(d); }); };
+  /* <select multiple> is hard to use on a phone: KC shows its choices as lines to tap. With data-count each line has − and +, and the
+     value stands in the list as often as it was counted (a player who scored twice). The select itself keeps what was chosen. */
+  var often=function(s,o){ return !o.selected?0:s.hasAttribute("data-count")?Math.max(1,o.kn||1):1; };
+  var chosen=function(s){ var l=[]; [].forEach.call(s.options,function(o){ for(var i=often(s,o);i>0;i--) l.push(o.value); }); return l; };
+  var choose=function(s,list){ list=[].concat(list==null?[]:list).map(String); [].forEach.call(s.options,function(o){ o.kn=list.filter(function(x){ return x===o.value; }).length; o.selected=o.kn>0; }); };
+  var pick=function(s){ var p=s.nextElementSibling, many=s.hasAttribute("data-count"); if(!p||p.className!=="kpick"){ p=D.createElement("div"); p.className="kpick"; s.parentNode.insertBefore(p,s.nextSibling); s.setAttribute("data-kpick",""); s.tabIndex=-1; s.addEventListener("change",function(){ pick(s); }); if(window.MutationObserver) new MutationObserver(function(){ pick(s); }).observe(s,{childList:true});
+      p.addEventListener("click",function(e){ e.preventDefault(); var b=e.target.closest("button"), o=b&&s.options[+b.getAttribute("data-i")]; if(!o) return; var n=often(s,o); n=s.hasAttribute("data-count")?Math.max(0,n+ +b.getAttribute("data-by")):n?0:1; o.kn=n; o.selected=n>0; s.dispatchEvent(new Event("change",{bubbles:true})); var again=p.querySelector('[data-i="'+b.getAttribute("data-i")+'"][data-by="'+b.getAttribute("data-by")+'"]'); if(again) (again.disabled?again.parentNode.lastChild:again).focus(); }); }
+    p.innerHTML=[].map.call(s.options,function(o,i){ var n=often(s,o), t=K.esc(o.text), at=' data-i="'+i+'" type="button"'; return !o.value||o.disabled?"":many?'<div class="'+(n?"on":"")+'"><span>'+t+"</span><button"+at+' data-by="-1" aria-label="'+t+' −1"'+(n?"":" disabled")+'>−</button><b aria-live="polite">'+n+"</b><button"+at+' data-by="1" aria-label="'+t+' +1">+</button></div>':"<button"+at+' data-by="0" class="'+(n?"on":"")+'" aria-pressed="'+!!n+'"><span>'+t+"</span><i>"+(n?"✓":"")+"</i></button>"; }).join(""); };
+  var picks=function(f){ [].forEach.call(f.querySelectorAll("select[multiple]"),pick); };
+  /* what stands in a form, by the names of its fields: numbers as numbers, ticks as true or false, several ticks of one name as a list */
+  K.read=function(f){ var v={}; f=typeof f==="string"?D.getElementById(f.replace(/^#/,"")):f; if(f&&f.tagName!=="FORM") f=f.querySelector("form"); [].forEach.call(f?f.elements:[],function(x){ var k=x.name||x.id; if(!k||/^(button|submit|reset|file)$/.test(x.type)) return;
+    if(x.type==="checkbox"){ if(x.hasAttribute("value")){ v[k]=v[k]||[]; if(x.checked) v[k].push(x.value); } else v[k]=x.checked; } else if(x.type==="radio"){ if(x.checked) v[k]=x.value; else if(!(k in v)) v[k]=""; } else if(x.multiple&&x.options) v[k]=chosen(x);
+    else v[k]=/^(number|range)$/.test(x.type)?(x.value===""?"":+x.value):x.value; }); return v; };
+  /* one pop-up for adding and changing: with an entry its values stand in the fields */
+  K.edit=function(d,entry,save){ d=typeof d==="string"?D.getElementById(d.replace(/^#/,"")):d; var f=d&&(d.tagName==="FORM"?d:d.querySelector("form")); if(!f) return; if(d.tagName!=="DIALOG"&&f.closest("dialog")) d=f.closest("dialog"); f.reset(); d.dispatchEvent(new CustomEvent("open",{detail:entry||null}));
+    if(entry) [].forEach.call(f.elements,function(x){ var k=x.name||x.id, e=entry[k]; if(!k||e==null||/^(button|submit|reset|file)$/.test(x.type)) return; if(x.type==="checkbox") x.checked=x.hasAttribute("value")?[].concat(e).map(String).indexOf(x.value)>=0:!!e; else if(x.type==="radio") x.checked=String(e)===x.value; else if(x.multiple&&x.options) choose(x,e); else x.value=e; }); picks(f);
+    f.onsubmit=function(e){ e.preventDefault(); var v=K.read(f); if(d.tagName==="DIALOG") K.close(d); else f.reset(); if(typeof save==="function") save(v); }; if(d.tagName==="DIALOG") K.open(d); return d; };
+  /* the choices of a <select>, from a list of the app: what was chosen stays chosen */
+  K.options=function(s,list,first){ s=typeof s==="string"?D.getElementById(s.replace(/^#/,""))||D.querySelector('select[name="'+s.replace(/[^\w-]/g,"")+'"]'):s; if(!s) return; var was=s.multiple?chosen(s):s.value; s.innerHTML=(first?'<option value="">'+K.esc(first)+"</option>":"")+(list||[]).map(function(x){ var v=typeof x!=="object"?x:Array.isArray(x)?x[0]:x.value!=null?x.value:x.id, l=typeof x!=="object"?x:Array.isArray(x)?x[1]:x.label!=null?x.label:x.name; return '<option value="'+K.esc(v)+'">'+K.esc(l)+"</option>"; }).join(""); if(s.multiple){ choose(s,was); pick(s); return; } s.value=was; if(s.selectedIndex<0) s.selectedIndex=0; };
+  K.ask=function(text,yes,then,no){ if(typeof then==="string"){ no=then; then=null; } return new Promise(function(done){ var d=D.createElement("dialog"); d.className="sheet"; d.innerHTML='<div><h2></h2><div class="actions"><button type="button" class="btn ghost"></button><button type="button" class="btn"></button></div></div>'; d.querySelector("h2").textContent=text; var b=d.querySelectorAll("button"); b[0].textContent=no||word("cancel","Cancel"); b[1].textContent=yes||word("yes","Yes"); var end=function(v){ K.close(d); d.remove(); if(v&&typeof then==="function") then(); done(v); }; b[0].onclick=function(){ end(false); }; b[1].onclick=function(){ end(true); }; d.addEventListener("cancel",function(){ end(false); }); D.body.appendChild(d); K.open(d); }); };
   /* charts: el is an element or its id. list is [{label:"Food",value:12}] */
-  var box=function(el){ el=typeof el==="string"?D.getElementById(el.replace(/^#/,"")):el; if(el) el.classList.add("chart"); return el; }, clean=function(l){ return (l||[]).map(function(x){ return Array.isArray(x)?{label:x[0],value:+x[1]||0}:{label:x.label,value:+x.value||0,color:x.color}; }); }, tint=function(x,i){ return x.color||"var(--c"+(i%6+1)+")"; }, none=function(el,t){ el.innerHTML='<p class="empty">'+K.esc(t||"Nothing to show yet.")+"</p>"; };
+  var box=function(el){ el=typeof el==="string"?D.getElementById(el.replace(/^#/,"")):el; if(el) el.classList.add("chart"); return el; }, clean=function(l){ return (l||[]).map(function(x){ return Array.isArray(x)?{label:x[0],value:+x[1]||0}:{label:x.label,value:+x.value||0,color:x.color}; }); }, tint=function(x,i){ return x.color||"var(--c"+(i%6+1)+")"; }, none=function(el,t){ el.innerHTML='<p class="empty">'+K.esc(t||word("empty","Nothing to show yet."))+"</p>"; };
   K.bars=function(el,list,format,empty){ el=box(el); if(!el) return; list=clean(list); var top=Math.max.apply(null,list.map(function(x){ return x.value; }).concat(0)); if(!(top>0)) return none(el,empty); format=format||K.number; el.innerHTML=list.map(function(x,i){ return '<div class="kbar"><span>'+K.esc(x.label)+'</span><i style="width:'+Math.max(1,x.value/top*100)+"%;background:"+tint(x,i)+'"></i><b>'+K.esc(format(x.value))+"</b></div>"; }).join(""); };
   K.donut=function(el,list,format,empty){ el=box(el); if(!el) return; list=clean(list).filter(function(x){ return x.value>0; }); var sum=list.reduce(function(a,x){ return a+x.value; },0); if(!sum) return none(el,empty); format=format||K.number; var R=42, C=2*Math.PI*R, at=0, gap=list.length>1?2.4:0;
     el.innerHTML='<div class="kring"><svg viewBox="0 0 108 108" role="img" aria-label="'+K.esc(list.map(function(x){ return x.label+" "+format(x.value); }).join(", "))+'">'+list.map(function(x,i){ var len=x.value/sum*C, s='<circle cx="54" cy="54" r="'+R+'" fill="none" stroke="'+tint(x,i)+'" stroke-width="15" stroke-dasharray="'+Math.max(.5,len-gap)+" "+C+'" stroke-dashoffset="'+(-at)+'" transform="rotate(-90 54 54)"/>'; at+=len; return s; }).join("")+'<text x="54" y="58.5" text-anchor="middle" font-size="'+Math.max(7,Math.min(14,78/String(format(sum)).length*1.35))+'" font-weight="700" fill="currentColor">'+K.esc(format(sum))+"</text></svg><ul>"+list.map(function(x,i){ return '<li><i style="background:'+tint(x,i)+'"></i><span>'+K.esc(x.label)+"</span><b>"+K.esc(format(x.value))+"</b></li>"; }).join("")+"</ul></div>"; };
@@ -212,13 +244,13 @@ function runtime(){
   var ac; K.sound=function(kind){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime; o.type="triangle"; o.frequency.setValueAtTime(kind==="bad"?210:kind==="good"?620:440,t); if(kind==="good") o.frequency.setValueAtTime(930,t+.09); if(kind==="bad") o.frequency.setValueAtTime(150,t+.1); g.gain.setValueAtTime(.11,t); g.gain.exponentialRampToValueAtTime(.001,t+.24); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+.25); }catch(e){} };
   /* light and dark: follows the phone until the person chooses */
   var SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4 7 7M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>', MOON='<svg viewBox="0 0 24 24"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"/></svg>';
-  var set=function(m){ root.setAttribute("data-theme",m); [].forEach.call(D.querySelectorAll("[data-theme-toggle]"),function(b){ b.innerHTML=m==="dark"?SUN:MOON; b.setAttribute("aria-label",m==="dark"?"Light mode":"Dark mode"); }); };
+  var set=function(m){ root.setAttribute("data-theme",m); [].forEach.call(D.querySelectorAll("[data-theme-toggle]"),function(b){ b.innerHTML=m==="dark"?SUN:MOON; b.setAttribute("aria-label",m==="dark"?word("light","Light mode"):word("dark","Dark mode")); }); };
   K.theme=function(m){ if(m!=="dark"&&m!=="light") m=root.getAttribute("data-theme")==="dark"?"light":"dark"; K.save("kit-theme",m); set(m); return m; };
   var say=K.load("kit-theme",""), sys=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null; set(say||(sys&&sys.matches?"dark":"light")); if(sys&&sys.addEventListener) sys.addEventListener("change",function(e){ if(!K.load("kit-theme","")) set(e.matches?"dark":"light"); });
   /* tabs: <button data-tab="history"> shows <section class="view" id="history"> */
-  K.show=function(id){ var v=D.getElementById(id); if(!v) return; [].forEach.call(D.querySelectorAll(".view"),function(x){ x.classList.toggle("on",x===v); }); [].forEach.call(D.querySelectorAll("[data-tab]"),function(b){ var on=b.getAttribute("data-tab")===id; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); }); window.scrollTo(0,0); D.dispatchEvent(new CustomEvent("show",{detail:id})); };
+  K.show=function(id){ var v=D.getElementById(id); if(!v) return; v.hidden=false;   /* hidden in the HTML as well: without this the page would stay empty */ [].forEach.call(D.querySelectorAll(".view"),function(x){ x.classList.toggle("on",x===v); }); [].forEach.call(D.querySelectorAll("[data-tab]"),function(b){ var on=b.getAttribute("data-tab")===id; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); }); window.scrollTo(0,0); D.dispatchEvent(new CustomEvent("show",{detail:id})); };
   D.addEventListener("click",function(e){ var t=e.target.closest&&e.target.closest("[data-theme-toggle],[data-tab],[data-open],[data-close]"); if(!t) return; if(t.hasAttribute("data-theme-toggle")) K.theme(); else if(t.hasAttribute("data-tab")) K.show(t.getAttribute("data-tab")); else if(t.hasAttribute("data-open")) K.open(t.getAttribute("data-open")); else K.close(t.closest("dialog")); });
-  var ready=function(){ set(root.getAttribute("data-theme")||"light"); if(D.querySelector(".view")&&!D.querySelector(".view.on")){ var b=D.querySelector("[data-tab].on")||D.querySelector("[data-tab]"); K.show(b?b.getAttribute("data-tab"):D.querySelector(".view").id); if(!D.querySelector(".view.on")) D.querySelector(".view").classList.add("on"); } [].forEach.call(D.querySelectorAll("input[type=date]"),function(i){ if(!i.value&&!i.hasAttribute("data-empty")) i.value=K.today(); }); };
+  var ready=function(){ set(root.getAttribute("data-theme")||"light"); if(D.querySelector(".view")&&!D.querySelector(".view.on")){ var b=D.querySelector("[data-tab].on")||D.querySelector("[data-tab]"); K.show(b?b.getAttribute("data-tab"):D.querySelector(".view").id); if(!D.querySelector(".view.on")) D.querySelector(".view").classList.add("on"); } [].forEach.call(D.querySelectorAll("input[type=date]"),function(i){ if(!i.value&&!i.hasAttribute("data-empty")) i.value=K.today(); }); picks(D); };
   D.readyState==="loading"?D.addEventListener("DOMContentLoaded",ready):ready();
   /* an empty date after form.reset() becomes today again */
   D.addEventListener("reset",function(e){ setTimeout(ready,0); });
@@ -237,19 +269,33 @@ Build the page only from these parts (no style attributes, no other class names,
 <ul class="list"><li class="row"><span class="lead">F</span><div class="grow"><b>Title</b><small>details</small></div><span class="end">12.00</span><button class="x" aria-label="Delete"></button></li></ul>, .row.done
 .chips > button.chip (.on when chosen), .tag, .note (.good .warn .bad), .empty (what to do while there is nothing yet), .table, .muted
 The thing people do most (add an entry, start the game) is on the first screen: its form, or a big .btn with words such as "Add expense". Use .icon only for the light/dark button and small extras.
-Screens: <nav class="tabs"> or a bottom bar <nav class="dock"> with <button data-tab="history">History</button>, and <section class="view" id="history">. kit.js switches them.
-Pop-ups: <dialog class="sheet" id="edit"><form class="form">…</form></dialog>, opened with data-open="edit" on a button or kit.open("edit"), closed with data-close or kit.close("edit").
+Screens: <nav class="tabs"> or a bottom bar <nav class="dock"> with <button data-tab="history">History</button>, and <section class="view" id="history">. kit.js switches them, so no view gets the hidden attribute.
+Pop-ups: <dialog class="sheet" id="itemForm"><form class="form"><h2>Item</h2>… <div class="actions"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save</button></div></form></dialog>. Every field has a name. kit.edit opens it (see below); data-open="info" on a button only for a pop-up without a form.
+Under every list stands <p class="empty" id="noItems">one sentence: what this is for and what to tap first</p>, shown while the list is empty. Clear the old list or table first, then look whether it is empty: after the last entry is deleted nothing of it may stay.
 Quiz: .answers > button.answer (.right .wrong), never .board. Board games: .board (set its columns in script.js with style.gridTemplateColumns), button.cell (.on). Other games: a <canvas> in a .card.
 In script.js use these helpers. What each gives back is after the arrow; all dates and money are TEXT, never a Date or a number:
 kit.load("key", startValue) → the saved value; kit.save("key", value) for everything that must be remembered
 kit.today() → "2026-01-31"; kit.month() → "2026-01"; kit.date("2026-01-31") → "31 Jan", only to show it
-kit.money(12.5) → "$12.50"; kit.number(1234.5) → "1,234.5", both only to show it; kit.id() → a new id; kit.esc(text) → safe text, for everything a person typed
+kit.money(12.5) → "$12.50"; kit.number(1234.5) → "1,234.5", both only to show it. kit.money is for money and nothing else: goals, points, minutes and pieces are plain numbers; kit.id() → a new id; kit.esc(text) → safe text, for everything a person typed
+kit.edit("itemForm", null, v => {…}) opens the pop-up empty; kit.edit("itemForm", item, v => {…}) opens it filled in with that item. v has every field by its name ({name:"Ana", number:7}); numbers are numbers; several checkboxes with the same name and a value each give a list of values. The pop-up closes by itself, so no submit listener.
+Fill the lists of a form each time before you open it: const open = it => { kit.options(…); kit.edit("itemForm", it, …); }; and open no pop-up when the app starts.
+kit.options("playerId", [[p.id, p.name], …], "Choose a player") fills <select name="playerId">. To pick several: <select name="playerIds" multiple>, and v.playerIds is a list of ids. When one choice can count more than once (a player who scored two goals, three of the same dish): <select name="scorers" multiple data-count> gives − and + for each, and the id stands in the list as often as it was counted
 kit.toast("Saved"); kit.toast("Deleted", undoFunction); kit.ask("Delete all entries?", "Delete", () => {…}) asks first and runs the function after a yes (do not use await)
 kit.bars("chartId", [{label:"Food", value:12}], kit.money); kit.donut(…) and kit.line(…) work the same way; they draw into <div id="chartId"></div> and show their own text while empty
 kit.meter("meterId", spent, budget) → percent (0 to 100 and more), draws into <div id="meterId"></div>
 kit.csv("name.csv", [["Date","Amount"],["2026-01-31",12]]); kit.sound("good"); kit.sound("bad")
 Save a date as the text of its input ("2026-01-31") and an amount as a number (+input.value). This month: list.filter(e => e.date.startsWith(kit.month())). Sort by date: a.date < b.date ? 1 : -1. For counting days make a real date: new Date(e.date + "T12:00"). Style elements with classes; show and hide with the hidden attribute.
-Keep the data in ONE list in script.js, change the list, save it, and draw the page again from the list with one render() function. Never read data back out of the page. Handle taps with one listener on the list (event.target.closest), not with onclick text.
+Keep the data in ONE list in script.js, change the list, save it, and draw the page again from the list with one render() function. Never read data back out of the page. Handle taps with one listener on the list (event.target.closest), not with onclick text. Every entry can be changed by tapping it, with the same pop-up that adds one. Work like this for every list:
+let items = kit.load("items", []);
+const keep = () => { kit.save("items", items); render(); };
+document.getElementById("add").onclick = () => kit.edit("itemForm", null, v => { items.push({ id: kit.id(), ...v }); keep(); });
+document.getElementById("list").addEventListener("click", e => {
+  const row = e.target.closest("[data-id]"); if (!row) return; const it = items.find(x => x.id === row.dataset.id);
+  if (e.target.closest(".x")) kit.ask("Delete " + it.name + "?", "Delete", () => { items = items.filter(x => x !== it); keep(); });
+  else kit.edit("itemForm", it, v => { Object.assign(it, v); keep(); });
+});
+When an entry belongs to something the person has already typed in (who scored, which customer, which category), they pick it from that list with a <select> or checkboxes and never type it again: save its id, so a changed name is right everywhere. Results the app can work out itself (totals, who leads, won or lost) are worked out, not typed in.
+An entry says which one it is, so that it is clear among twenty others: a match has the opponent and our goals and theirs as two numbers, a visit has the customer, a payment has what it was for.
 For a rule the kit does not have, add it with <append path="style.css">, using var(--accent), var(--card), var(--ink), var(--mut), var(--line), var(--tint).`;
 const LATER=`This project uses KC's app kit: style.css (the design) and kit.js (helpers) are finished. Never rewrite them; add rules at the end with <append path="style.css">. To change the colour of the whole app append :root{--accent:#…;--tint:#…;--deep:#…} and the same for [data-theme=dark].\n`+BRIEF.slice(BRIEF.indexOf("Build the page only"));
 /* Is this message about a browser app (and not about a script, a snippet or another language)? */
@@ -257,15 +303,18 @@ const NOT=/\b(python|django|flask|java\b|kotlin|swift|c\+\+|c#|rust|golang|php|l
 const wants=text=>!NOT.test(text);
 /* After the AI wrote the page: put the two files in, keep any rules of its own. */
 const LOOSE=/^\s*(:root|body|html|\*|h1|h2|h3|button|input|select|textarea)[^{]*\{[^}]*\}\s*/gm, CUT="/* ---------- this app's own rules ---------- */\n";
+/* The page always loads the two finished files, also after the AI has written it again and forgotten them. */
+function link(h,L){ let x=h.replace(/(<header class="bar">[\s\S]{0,600}?<\/header>)\s*(<main class="app[^"]*">)/,"$2\n$1"); if(!/<link[^>]+href=["']style\.css/i.test(x)) x=x.replace(/<\/head>/i,'<link rel="stylesheet" href="style.css">\n</head>'); if(!/<script[^>]+src=["']kit\.js/i.test(x)) x=/<script[^>]+src=["']script\.js/i.test(x)?x.replace(/<script[^>]+src=["']script\.js/i,m=>'<script src="kit.js"><\/script>\n'+m):x.replace(/<\/body>/i,'<script src="kit.js"><\/script>\n</body>');
+  const F=faceOf(L); if(F[0]&&!/fonts\.googleapis/.test(x)) x=x.replace(/<link[^>]+href=["']style\.css/i,m=>fontLink(F)+m);
+  if(!/name=["']viewport/i.test(x)) x=x.replace(/<head[^>]*>/i,m=>m+'\n<meta name="viewport" content="width=device-width,initial-scale=1">');
+  return x; }
+function relink(a){ const h=a.files["index.html"]; if(typeof h!=="string"||!isKit(a)) return false; const x=link(h,a.look||(a.look=look("",a.id))); if(x===h) return false; a.files["index.html"]=x; return true; }
 function adopt(a,text,own){ const h=a.files["index.html"], mine=typeof own==="string"&&own.trim()&&!own.startsWith(MARK); if(typeof h!=="string"||mine&&!/class=["'][^"']*\b(app|card|btn|bar)\b/.test(h)) return false;
   const L=a.look||(a.look=look(text+" "+(/<title>([^<]*)/i.exec(h)||["",""])[1],a.id||text)), extra=mine?own.replace(LOOSE,"").trim():"";
   a.files["style.css"]=css(L)+(extra?extra+"\n":""); a.files["kit.js"]=js();
-  let x=h.replace(/(<header class="bar">[\s\S]{0,600}?<\/header>)\s*(<main class="app[^"]*">)/,"$2\n$1"); if(!/<link[^>]+href=["']style\.css/i.test(x)) x=x.replace(/<\/head>/i,'<link rel="stylesheet" href="style.css">\n</head>'); if(!/<script[^>]+src=["']kit\.js/i.test(x)) x=/<script[^>]+src=["']script\.js/i.test(x)?x.replace(/<script[^>]+src=["']script\.js/i,m=>'<script src="kit.js"><\/script>\n'+m):x.replace(/<\/body>/i,'<script src="kit.js"><\/script>\n</body>');
-  const F=faceOf(L); if(F[0]&&!/fonts\.googleapis/.test(x)) x=x.replace(/<link[^>]+href=["']style\.css/i,m=>fontLink(F)+m);
-  if(!/name=["']viewport/i.test(x)) x=x.replace(/<head[^>]*>/i,m=>m+'\n<meta name="viewport" content="width=device-width,initial-scale=1">');
-  a.files["index.html"]=x; return true; }
+  a.files["index.html"]=link(h,L); return true; }
 /* the same app in another look: only the first lines of style.css change, the app's own rules stay */
 const restore=(a,own)=>{ a.files["style.css"]=css(a.look||(a.look=look("",a.id)))+String(own||"").replace(LOOSE,"").trim()+"\n"; };
 function relook(a,L){ const s=String(a.files["style.css"]||""), cut=CUT, i=s.indexOf(cut); if(!isKit(a)) return false; a.look=Object.assign({},a.look,L); a.files["style.css"]=css(a.look)+(i>=0?s.slice(i+cut.length):""); const F=faceOf(a.look); a.files["index.html"]=String(a.files["index.html"]).replace(/<link[^>]+fonts\.googleapis[^>]*>\n?/i,"").replace(/<link[^>]+href=["']style\.css/i,m=>(F[0]?fontLink(F):"")+m); return true; }
-window.kcAppKit={HUES,SHAPES,FACES,look,tokens,css,js,BRIEF,LATER,wants,adopt,restore,relook,isKit,con};
+window.kcAppKit={HUES,SHAPES,FACES,look,tokens,css,js,BRIEF,LATER,wants,adopt,relink,restore,relook,isKit,con};
 })();

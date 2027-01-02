@@ -29,7 +29,7 @@
       K.flush();
     } catch (_) {
     }
-    const say = { auto: "Deep thinking: Auto. Hard questions go to several models, then one compares them.", always: "Deep thinking: Always. Every message goes to several models first (slower).", off: "Deep thinking: Off. One model answers." }[K.S.deep];
+    const say = { auto: "Deep thinking: Auto. KC takes more time for hard questions.", always: "Deep thinking: Always. Every message goes to several models first (slower).", off: "Deep thinking: Off. One model answers." }[K.S.deep];
     (K.toast || window.toast || alert)(say);
     (_a = window.kcSettingsSums) == null ? void 0 : _a.call(window);
   };
@@ -47,7 +47,7 @@
       var _a;
       return (_a = window.kcDesign) == null ? void 0 : _a.open();
     },
-    help: sheet(() => openSheet("#helpSheet")),
+    help: sheet(() => window.kcBox && kcBox.open()),
     library: sheet(() => {
       var _a;
       return (_a = $("#kcSkillsNav")) == null ? void 0 : _a.click();

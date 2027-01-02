@@ -47,7 +47,7 @@
     if (k === "logo") {
       const a = document.getElementById("agentBtn");
       if (a) a.click();
-      (window.kcStart ? Promise.resolve() : loadScript("legacy/kc-start.js?v=1")).then(() => kcStart.open("Logo")).catch(() => {
+      (window.kcStart ? Promise.resolve() : loadScript("legacy/kc-start.js?v=2")).then(() => kcStart.open("Logo")).catch(() => {
       });
       return;
     }

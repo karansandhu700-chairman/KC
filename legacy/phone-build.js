@@ -167,6 +167,7 @@ self.addEventListener("unhandledrejection",e=>send("error",[String(e.reason)]));
     (window.toast || (() => {
     }))(t("Saved. Send the file to anyone: it opens in any browser."));
   }
+  window.kcShareSite = shareSite;
   function mountShare() {
     const c = $("#preview .preview-controls");
     if (!c || c.querySelector(".kc-share-site")) return;
@@ -225,7 +226,7 @@ self.addEventListener("unhandledrejection",e=>send("error",[String(e.reason)]));
       i.focus();
     };
     if (typeof loadScript !== "function") return plain();
-    loadScript("legacy/kc-start.js?v=1").then(() => {
+    loadScript("legacy/kc-start.js?v=2").then(() => {
       if (!kcStart.open(name)) plain();
     }).catch(plain);
   }

@@ -144,14 +144,23 @@
     let W = 0, H = 0, D = 1, B = [], P = [], S = {}, F = null, keep = [], big = null, raf = 0, last = 0, t = 0, off = false, light = !!o.light, open = o.intro ? null : 1, quiet = false, centre = { x: 0, y: 0, r: 0 };
     let sx0 = 1, sy0 = 0.92;
     const calm = still(), pics = Array.from({ length: 16 }, (_, i) => i);
+    let todo = [], tick = 0;
+    const one = (k) => {
+      S[k] = sprite(k, light);
+      if (open !== 1 && F) F[k] = haze(S[k]);
+    }, pump = () => {
+      tick = 0;
+      if (off || !todo.length) return;
+      one(todo.shift());
+      if (!todo.length) {
+        if (calm || quiet) draw();
+      } else tick = setTimeout(pump, 24);
+    };
     const paint = () => {
-      S = {};
-      F = null;
-      pics.concat(-1).forEach((k) => S[k] = sprite(k, light));
-      if (open !== 1) {
-        F = {};
-        for (const k in S) F[k] = haze(S[k]);
-      }
+      if (open !== 1 && !F) F = {};
+      one(-1);
+      todo = sheet ? [...new Set(B.map((b) => b.k).concat(pics))].filter((k) => k >= 0) : [];
+      if (todo.length && !tick) tick = setTimeout(pump, 24);
     };
     if (!sheetAsked) {
       sheetAsked = true;
@@ -287,8 +296,8 @@
       }
       x.globalAlpha = 1;
       if (open !== 1) {
-        F = F || S;
-        stamp(sx, soft.width / W, F);
+        F = F || {};
+        stamp(sx, soft.width / W, F[-1] ? F : S);
         const p = open === null ? 0 : open;
         if (open === null) {
           cv.style.opacity = "0";
@@ -389,6 +398,7 @@
     }, again: grow, end() {
       off = true;
       stop();
+      clearTimeout(tick);
       if (ro) ro.disconnect();
       document.removeEventListener("kc-sky-pics", got);
       cv.remove();

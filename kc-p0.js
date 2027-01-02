@@ -24,7 +24,6 @@ function hero(){
   h.querySelector(".lx-who small").textContent=guest?"":u.email;
   const p=guest?"":plan(), badge=h.querySelector(".lx-badge");
   badge.textContent=p?t(p):""; badge.hidden=!p; badge.classList.toggle("pro",p!=="Free");
-  h.setAttribute("aria-label",guest?name:t("Account")+": "+name);
 }
 
 const s=document.getElementById("settings");

@@ -60,11 +60,11 @@
       t.ink = hsl(h, grey ? 6 : 34, 10);
       t.mute = mix(t.ink, t.bg, 0.3);
       t.line = mix(t.bg, t.ink, 0.16);
-      t.accent = readable(h, s, 46, -1.5, t.bg2, 4.7);
+      t.accent = grey ? hsl(h, s, 16) : readable(h, s, 46, -1.5, t.bg2, 4.7);
     }
-    t.solid = readable(h, s, 40, -1.5, "#ffffff", 5.2);
+    t.solid = grey ? hsl(h, s, mode === "dark" ? 19 : 11) : readable(h, s, 40, -1.5, "#ffffff", 5.2);
     t.on = "#ffffff";
-    t.pop = h >= 12 && h <= 62 && !grey ? hsl(352, 70, 42) : h >= 195 && h <= 250 ? hsl(14, 88, 66) : hsl(43, 94, 62);
+    t.pop = h >= 12 && h <= 62 && !grey ? hsl(42, 96, 79) : h >= 195 && h <= 250 ? hsl(14, 88, 66) : hsl(43, 94, 62);
     t.popink = inkOn(t.pop);
     t.gold = h >= 30 && h <= 62 && !grey ? hsl(40, 40, 90) : hsl(41, 58, 64);
     t.btn = t.accent;
@@ -112,10 +112,12 @@
   const gallery = (c) => c.pics.gallery.length ? `<section id="gallery" class="sec shots"><div class="wrap"><div class="shot-g g${Math.min(c.pics.gallery.length, 6)}">${c.pics.gallery.slice(0, 6).map((p) => `<div class="rv">${img(p, c.brand)}</div>`).join("")}</div></div></section>` : "";
   const places = (c) => c.places.length ? `<section id="places" class="sec places"><div class="wrap"><h2 class="display">${esc(c.U.places)}</h2><ul class="spots">${c.places.map((p) => `<li><h3>${esc(p.name)}</h3>${p.address ? `<p>${esc(p.address)}</p>` : ""}${p.hours ? `<p class="hrs">${esc(p.hours)}</p>` : ""}${p.address ? `<a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(p.name + ", " + p.address)}" target="_blank" rel="noopener">${esc(c.U.map)}</a>` : ""}</li>`).join("")}</ul></div></section>` : "";
   const facts = (c) => [c.hours, c.address].filter(Boolean);
+  const ICON = { tel: "M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3Z", time: "M12 7v5l3.5 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z", place: "M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" };
+  const fact = (k, x) => `<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>${x}</span>`;
   const nums = (v) => (String(v || "").match(/\d+/g) || []).join(" ");
   const contact = (c) => {
-    const f = facts(c).filter((x) => !(nums(x) && nums(c.contactText).includes(nums(x)))), L = c.links.map((l, i) => i ? l : { href: l.href, text: c.main.href === l.href ? c.main.text : l.text });
-    return `<section id="contact" class="sec band"><div class="wrap"><h2 class="display">${esc(c.contactTitle || c.U.contact)}</h2>${c.contactText ? `<p class="lead">${esc(c.contactText)}</p>` : ""}${f.length ? `<p class="facts">${f.map((x) => `<span>${esc(x)}</span>`).join("")}</p>` : ""}${L.length ? `<div class="cta">${L.map((l, i) => btn(l, i ? "alt" : "")).join("")}</div>` : ""}</div></section>`;
+    const f = [c.tel && fact("tel", `<a href="tel:${esc(c.tel)}" dir="ltr">${esc(c.phone)}</a>`), c.hours && fact("time", esc(c.hours)), c.address && fact("place", /\d/.test(c.address) ? `<a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(c.brand + ", " + c.address)}" target="_blank" rel="noopener">${esc(c.address)}</a>` : esc(c.address))].filter(Boolean), L = c.links.map((l, i) => i ? l : { href: l.href, text: c.main.href === l.href ? c.main.text : l.text });
+    return `<section id="contact" class="sec band"><div class="wrap"><h2 class="display">${esc(c.contactTitle || c.U.contact)}</h2>${c.contactText ? `<p class="lead">${esc(c.contactText)}</p>` : ""}${f.length ? `<p class="facts">${f.join("")}</p>` : ""}${L.length ? `<div class="cta">${L.map((l, i) => btn(l, i ? "alt" : "")).join("")}</div>` : ""}</div></section>`;
   };
   const foot = (c) => `<footer class="foot"><div class="wrap"><span>\xA9 <span data-year></span> ${esc(c.brand)}</span>${c.mail ? `<a href="mailto:${esc(c.mail)}">${esc(c.mail)}</a>` : ""}</div></footer>`;
   const year = (c) => c.since && !(c.storyTitle + " " + c.story).includes(c.since) ? `<p class="since display" aria-label="${esc(c.since)}">${esc(c.since)}</p>` : "";
@@ -149,7 +151,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .pic{overflow:hidden}.pic img,.shot-g img{width:100%;height:100%;object-fit:cover}
 .price{white-space:nowrap;font-weight:600}.price.ask{font-weight:500;color:var(--mute);white-space:normal}
 .why{display:grid;gap:12px;margin-top:28px}
-.facts{display:flex;flex-wrap:wrap;gap:6px 28px;margin:22px 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px 34px;margin:26px 0;font-size:clamp(18px,1.6vw,22px);font-weight:500;line-height:1.35}.facts span{display:inline-flex;align-items:center;gap:12px}.facts svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.facts a{padding:8px 0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}
 .shot-g{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(150px,20vw,260px);gap:var(--gap,14px)}
 .shot-g>div{overflow:hidden;border-radius:var(--r)}
 .shot-g.g1{grid-template-columns:1fr;grid-auto-rows:clamp(240px,44vw,520px)}.shot-g.g2{grid-template-columns:1fr 1fr;grid-auto-rows:clamp(200px,34vw,420px)}
@@ -162,7 +164,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .foot{padding:30px 0 40px;font-size:15px;color:var(--mute)}.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px}
 html.js .rv{opacity:0;transform:translateY(20px)}html.js .rv.in{opacity:1;transform:none;transition:opacity .7s,transform .7s cubic-bezier(.2,.7,.1,1)}
 @media (max-width:820px){
- .links,.nav-cta{display:none}.burger{display:block}.nav-in{min-height:66px;gap:12px}.brand{font-size:19px}.brand img{height:40px}
+ .links,.nav-cta{display:none}.facts{flex-direction:column}.facts span{max-width:100%}.burger{display:block}.nav-in{min-height:66px;gap:12px}.brand{font-size:19px}.brand img{height:40px}
  .menu-open .nav{transform:none}
  .menu-open .links{display:grid;gap:0;position:absolute;inset:100% 0 auto;padding:6px 20px 22px;background:var(--bg);border-bottom:1px solid var(--line);font-size:21px}
  .menu-open .links a{padding:13px 0;border-bottom:1px solid var(--line)}
@@ -234,10 +236,10 @@ r.forEach(function(e){ io.observe(e); });
       br: "999px",
       r: "28px",
       page: (c) => {
-        const bits = facts(c);
-        return `<section class="hero"><div class="wrap blocks${c.pics.hero ? "" : " nopic"}${bits.length ? "" : " nobits"}"><div class="b-main">${heroText(c)}</div>
+        const bits = c.pics.hero || !c.tel || !c.hours ? facts(c) : [c.hours, c.phone];
+        return `<section class="hero"><div class="wrap blocks${c.pics.hero ? "" : " nopic"}${bits.length ? bits.length === 1 ? " one" : "" : " nobits"}"><div class="b-main">${heroText(c)}</div>
   ${c.pics.hero ? `<div class="b-pic">${img(c.pics.hero, c.brand, "", true)}</div>` : ""}
-  ${bits.map((b, i) => `<p class="b-bit b${i}">${esc(b)}</p>`).join("")}</div></section>
+  ${bits.map((b, i) => `<p class="b-bit b${i}">${c.tel && b === c.phone ? `<a href="tel:${esc(c.tel)}" dir="ltr">${esc(b)}</a>` : esc(b)}</p>`).join("")}</div></section>
  ${offer(c)}
  ${c.story || c.reasons.length ? `<section id="story" class="sec tell"><div class="wrap${c.pics.story ? " tell-g" : ""}">${c.pics.story ? `<figure class="rv">${img(c.pics.story, c.brand)}</figure>` : ""}<div><h2 class="display">${esc(c.storyTitle)}</h2><p class="lead">${esc(c.story)}</p>${reasons(c)}</div></div></section>` : ""}
  ${gallery(c)}${places(c)}${contact(c)}`;
@@ -252,7 +254,7 @@ r.forEach(function(e){ io.observe(e); });
 .b-pic{border-radius:var(--r);overflow:hidden;min-height:300px;position:relative}.b-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .b-bit{border-radius:var(--r);padding:24px 28px;font-weight:600;font-size:20px;line-height:1.3;background:var(--pop);color:var(--popink)}
 .b-pic+.b-bit{grid-column:2}.b1{background:var(--bg2);color:var(--ink);grid-column:1/-1}
-.nopic .b-bit{display:grid;align-content:end;font-size:clamp(22px,2.4vw,34px)}.nopic .b1{grid-column:2}
+.nopic .b-bit{display:grid;align-content:end;font-size:clamp(22px,2.4vw,34px)}.nopic .b1{grid-column:2}.blocks.nopic{grid-template-rows:1fr 1fr}.blocks.nopic.one{grid-template-columns:1fr;grid-template-rows:1fr auto}.nopic.one .b-main{grid-row:auto}.nopic .b-bit{font-family:var(--display);font-weight:var(--dw);font-size:clamp(28px,3.1vw,46px);line-height:1.08;letter-spacing:-.03em;overflow-wrap:anywhere}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.cards.n3,.cards.n5,.cards.n6{grid-template-columns:repeat(3,1fr)}.cards.n2{grid-template-columns:1fr 1fr}
 .cards li{background:var(--bg2);border-radius:var(--r);padding:12px 12px 22px}.cards .pic{aspect-ratio:1;border-radius:20px;margin-bottom:16px}
 .pic.none{display:grid;place-items:center;font:800 96px/1 var(--display);background:var(--solid);color:var(--on)}
@@ -260,7 +262,7 @@ r.forEach(function(e){ io.observe(e); });
 .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.list li{background:var(--bg2);border-radius:var(--r);padding:26px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}.list h3{font-size:30px;letter-spacing:-.03em}
 .list .price{align-self:flex-start;padding:6px 16px;border-radius:999px;background:var(--pop);color:var(--popink);font-size:18px}.list .price.ask{background:none;padding:0;color:var(--mute);font-size:16px}
 .tell{background:var(--bg2)}.tell-g{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(28px,6vw,90px);align-items:center}.tell figure img{border-radius:var(--r);width:100%;aspect-ratio:1/1.05;object-fit:cover}
-.why li{padding:14px 20px;border-radius:18px;background:var(--bg);font-weight:500}
+.tell .why{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.why li{padding:20px 22px;border-radius:18px;background:var(--bg);font-weight:600;font-size:19px;line-height:1.3}
 .spots{gap:14px}.spots li{background:var(--bg2);border-radius:var(--r);padding:26px}
 .band .wrap{background:var(--solid);color:var(--on);border-radius:calc(var(--r)*1.3);padding:clamp(36px,7vw,96px)}.band h2{font-size:clamp(42px,7.4vw,108px);line-height:.94;margin-bottom:20px}.band .lead{color:${mix(t.on, t.solid, 0.12)}}
 .band .btn{background:var(--pop);color:var(--popink)}.band .btn.alt{background:none;color:var(--on);box-shadow:inset 0 0 0 1.5px ${mix(t.solid, t.on, 0.5)}}.band .cta{margin-top:28px}

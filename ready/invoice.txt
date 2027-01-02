@@ -1,0 +1,79 @@
+<main class="app">
+<section class="view on" id="home">
+<header class="bar"><span class="mono" aria-hidden="true">[[mono]]</span><h1>[[name]]</h1><button class="icon" data-open="me" aria-label="{{My details}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button class="icon" data-theme-toggle></button></header>
+<div class="card hero"><div><span>{{Waiting for payment}}</span><div class="big" id="sum"></div></div><div class="pair"><span>{{Late}}<b id="late"></b></span><span>{{Paid this month}}<b id="paid"></b></span></div></div>
+<button class="btn wide" id="make">{{New invoice}}</button>
+<div class="chips" id="filter"><button class="chip on" data-f="">{{All}}</button><button class="chip" data-f="open">{{Not paid yet}}</button><button class="chip" data-f="paid">{{Paid}}</button></div>
+<div class="card"><ul class="list" id="list"></ul></div>
+</section>
+<section class="view" id="edit">
+<header class="bar"><button class="icon flip" data-tab="home" aria-label="{{Back}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><h1 id="no"></h1></header>
+<form class="form" id="form" novalidate>
+<div class="card"><label>{{Customer}}<input id="to" list="people" autocomplete="off" maxlength="80"></label><datalist id="people"></datalist><label>{{Customer's address}}<textarea id="addr" rows="2" maxlength="200"></textarea></label><div class="two"><label>{{Date}}<input type="date" id="date"></label><label>{{Pay by}}<input type="date" id="due" data-empty></label></div></div>
+<div class="card"><h2>{{What did you do or sell?}}</h2><datalist id="things"></datalist><div id="lines"></div><button type="button" class="btn soft" id="more">{{Add a line}}</button></div>
+<div class="card"><div class="two"><label>{{Tax in %}}<input id="rate" inputmode="decimal" maxlength="5"></label><div class="sumbox"><small>{{Total}}</small><b id="live"></b></div></div><label>{{Note for the customer}}<textarea id="note" rows="2" maxlength="400"></textarea></label></div>
+<button class="btn wide">{{Show the invoice}}</button>
+</form>
+</section>
+<section class="view" id="show">
+<header class="bar no-print"><button class="icon flip" data-tab="home" aria-label="{{Back}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><h1 id="no2"></h1></header>
+<article class="paper" id="paper"></article>
+<div class="actions no-print"><button class="btn" id="print">{{Save as PDF or print}}</button><button class="btn soft" id="wa">{{Send as a message}}</button></div>
+<div class="actions no-print"><button class="btn ghost" id="mark"></button><button class="btn ghost" id="change">{{Change}}</button></div>
+<div class="actions no-print"><button class="btn ghost" id="again">{{Copy as a new invoice}}</button><button class="btn danger" id="del">{{Delete}}</button></div>
+</section>
+</main>
+<dialog class="sheet" id="me"><form class="form" id="mine"><h2>{{My details}}</h2><label>{{Business name}}<input name="name" maxlength="60" required></label><label>{{Address}}<textarea name="place" rows="2" maxlength="200"></textarea></label><div class="two"><label>{{Phone}}<input name="phone" type="tel" maxlength="40"></label><label>{{Email}}<input name="mail" type="email" maxlength="80"></label></div><label>{{Bank details or payment link}}<textarea name="bank" rows="2" maxlength="300"></textarea></label><div class="two"><label>{{Tax number}}<input name="vat" maxlength="40"></label><label>{{Tax in %}}<input name="tax" inputmode="decimal" maxlength="5"></label></div><div class="two"><label>{{Currency}}<select name="cur"></select></label><label>{{Next number}}<input name="next" inputmode="numeric" maxlength="8"></label></div><button class="btn wide">{{Save}}</button></form></dialog>
+===css===
+.sumbox{display:grid;align-content:end;gap:2px;text-align:end}.sumbox b{font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.line{display:grid;grid-template-columns:1fr 44px;gap:10px;align-items:end;padding:14px 0;border-top:1px solid var(--line)}.line:first-child{border-top:0;padding-top:0}.line .full{grid-column:1/-1}.line .two{grid-column:1}.line .x{margin:0;height:48px}
+.paper{background:#fff;color:#17191d;border:1px solid var(--line);border-radius:10px;padding:26px 22px;display:grid;gap:22px;font-size:14px;line-height:1.45}
+.paper .pt{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:3px solid var(--pa);padding-bottom:16px}.paper .pt b{font-size:20px;line-height:1.15;display:block}.paper .pt div:last-child{text-align:end}.paper .lg{display:block;max-width:170px;max-height:76px;margin-bottom:12px}
+.paper small,.paper .s{color:#5c6069;font-size:13px}.paper .pw{display:grid;grid-template-columns:1fr 1fr;gap:16px}.paper p{white-space:pre-line}
+.paper table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.paper th{font-size:12px;font-weight:600;color:#5c6069;text-align:start;padding:0 6px 8px 0}.paper td{padding:10px 6px 10px 0;border-top:1px solid #e4e5e8;vertical-align:top}.paper :is(th,td):not(:first-child){text-align:end;white-space:nowrap}.paper :is(th,td):last-child{padding-inline-end:0}
+.paper .pe{justify-self:end;width:min(260px,100%);display:grid;gap:6px;font-variant-numeric:tabular-nums}.paper .pe div{display:flex;justify-content:space-between;gap:16px}.paper .pe .t{border-top:2px solid #17191d;padding-top:8px;font-size:19px;font-weight:700}
+.stamp{justify-self:start;border:2px solid #0b7a4b;color:#0b7a4b;border-radius:8px;padding:4px 12px;font-weight:700;transform:rotate(-4deg)}
+@media print{@page{margin:14mm}.paper{border:0;padding:0}.view:not(#show){display:none!important}}
+===js===
+var me = get("me", { name: APP.name, place: APP.place || "", phone: APP.phone || "", mail: APP.mail || "", bank: APP.bank || "", vat: APP.vat || "", tax: APP.tax || 0, cur: APP.cur || kit.currency(), next: 1 }), list = get("list", []), now = null, f = "";
+var CUR = "EUR GBP USD AED INR SAR CAD AUD NZD CHF SEK NOK DKK PLN CZK HUF RON TRY RUB BRL MXN ZAR NGN KES PKR BDT IDR MYR SGD PHP JPY CNY KRW".split(" ");
+var m = function (n, c) { return kit.money(n, c || me.cur); }, num = function (s) { return +String(s).replace(",", ".") || 0; };
+var sums = function (v) { var s = v.items.reduce(function (a, i) { return a + i.q * i.p; }, 0), t = Math.round(s * (v.tax || 0)) / 100; s = Math.round(s * 100) / 100; return { s: s, t: t, all: Math.round((s + t) * 100) / 100 }; };
+var days = function (a, b) { return Math.round((day(b) - day(a)) / 864e5); };
+var state = function (v) { if (v.paid) return ["good", say("Paid")]; var d = days(kit.today(), v.due); return d < 0 ? ["bad", say("{1} days late", -d)] : d === 0 ? ["warn", say("Due today")] : ["", say("Due in {1} days", d)]; };
+function home() {
+  var open = 0, late = 0, paid = 0; list.forEach(function (v) { var t = sums(v).all; if (v.paid) { if (v.paid.slice(0, 7) === kit.month()) paid += t; } else { open += t; if (v.due < kit.today()) late += t; } });
+  $("#sum").textContent = m(open); $("#late").textContent = m(late); $("#paid").textContent = m(paid); $("#filter").hidden = list.length < 2;
+  var l = list.filter(function (v) { return !f || (f === "paid") === !!v.paid; });
+  $("#list").innerHTML = l.length ? l.map(function (v) { var s = state(v); return '<li class="row"><button class="tap row" data-i="' + v.id + '"><span class="grow"><b>' + E(v.to) + "</b><small>" + E(v.no) + '</small></span><span class="grow right"><span class="end">' + E(m(sums(v).all, v.cur)) + '</span><small class="' + s[0] + '">' + E(s[1]) + "</small></span></button></li>"; }).join("") : '<li class="empty">' + E(say("Your invoices appear here.")) + "<br>" + E(say("Write the first one: it takes about a minute.")) + "</li>";
+}
+var row = function (i) { return '<div class="line"><label class="full">' + E(say("Description")) + '<input class="n" list="things" maxlength="120" value="' + E(i.n) + '"></label><div class="two"><label>' + E(say("Quantity")) + '<input class="q" inputmode="decimal" maxlength="8" value="' + E(i.q) + '"></label><label>' + E(say("Price each")) + '<input class="p" inputmode="decimal" maxlength="12" value="' + E(i.p || "") + '"></label></div><button type="button" class="x" aria-label="' + E(say("Delete")) + '"></button></div>'; };
+var read = function () { return $$(".line").map(function (l) { return { n: $(".n", l).value.trim(), q: num($(".q", l).value), p: num($(".p", l).value) }; }).filter(function (i) { return i.n || i.p; }); };
+var live = function () { $("#live").textContent = m(sums({ items: read(), tax: num($("#rate").value) }).all, now && now.cur); };
+function edit(v) {
+  now = v || { id: kit.id(), no: kit.today().slice(0, 4) + "-" + ("00" + me.next).slice(-3), date: kit.today(), due: plus(kit.today(), 14), to: "", addr: "", items: [{ n: "", q: 1, p: 0 }], tax: me.tax, note: "", cur: me.cur, fresh: 1 };
+  kit.show("edit"); $("#no").textContent = say("Invoice") + " " + now.no; ["to", "addr", "date", "due", "note"].forEach(function (k) { $("#" + k).value = now[k]; }); $("#rate").value = now.tax || ""; $("#lines").innerHTML = now.items.map(row).join("");
+  var seen = {}; $("#people").innerHTML = list.filter(function (x) { return !seen[x.to] && (seen[x.to] = 1); }).map(function (x) { return '<option value="' + E(x.to) + '">'; }).join(""); $("#things").innerHTML = (APP.items || []).map(function (x) { return '<option value="' + E(x.n) + '">'; }).join(""); live();
+}
+function show(v) {
+  now = v; kit.show("show"); $("#no2").textContent = say("Invoice") + " " + v.no; $("#mark").textContent = v.paid ? say("Not paid yet") : say("Mark as paid"); var s = sums(v), c = function (n) { return E(m(n, v.cur)); };
+  $("#paper").innerHTML = '<div class="pt"><div>' + (APP.logo ? '<img class="lg" alt="" src="' + E(APP.logo) + '">' : "") + "<b>" + E(me.name) + '</b><p class="s">' + E([me.place, me.phone, me.mail, me.vat && say("Tax number") + ": " + me.vat].filter(Boolean).join("\n")) + "</p></div><div><b>" + E(say("Invoice")) + '</b><span class="s">' + E(v.no) + '</span></div></div><div class="pw"><div><small>' + E(say("Bill to")) + "</small><p><b>" + E(v.to) + "</b>" + (v.addr ? "\n" + E(v.addr) : "") + "</p></div><div><small>" + E(say("Date")) + "</small><p>" + E(words(v.date, { day: "numeric", month: "long", year: "numeric" })) + "</p><small>" + E(say("Pay by")) + "</small><p>" + E(words(v.due, { day: "numeric", month: "long", year: "numeric" })) + "</p></div></div><table><thead><tr><th>" + E(say("Description")) + "</th><th>" + E(say("Quantity")) + "</th><th>" + E(say("Price each")) + "</th><th>" + E(say("Total")) + "</th></tr></thead><tbody>" + v.items.map(function (i) { return "<tr><td>" + E(i.n) + "</td><td>" + E(kit.number(i.q)) + "</td><td>" + c(i.p) + "</td><td>" + c(i.q * i.p) + "</td></tr>"; }).join("") + '</tbody></table><div class="pe">' + (v.tax ? "<div><span>" + E(say("Subtotal")) + "</span><span>" + c(s.s) + "</span></div><div><span>" + E(say("Tax")) + " " + E(kit.number(v.tax)) + "%</span><span>" + c(s.t) + "</span></div>" : "") + '<div class="t"><span>' + E(say("Total")) + "</span><span>" + c(s.all) + "</span></div></div>" + (v.paid ? '<span class="stamp">' + E(say("Paid")) + "</span>" : "") + (me.bank && !v.paid ? "<div><small>" + E(say("How to pay")) + "</small><p>" + E(me.bank) + "</p></div>" : "") + "<p>" + E(v.note || say("Thank you!")) + "</p>";
+}
+var keep = function () { put("list", list); home(); };
+$("#make").onclick = function () { edit(); }; $("#filter").onclick = function (e) { var b = e.target.closest("[data-f]"); if (!b) return; f = b.dataset.f; $$("#filter .chip").forEach(function (x) { x.classList.toggle("on", x === b); }); home(); };
+$("#list").onclick = function (e) { var b = e.target.closest("[data-i]"); if (b) show(list.filter(function (v) { return v.id === b.dataset.i; })[0]); };
+$("#more").onclick = function () { $("#lines").insertAdjacentHTML("beforeend", row({ n: "", q: 1, p: 0 })); var l = $$(".line .n"); l[l.length - 1].focus(); };
+$("#lines").onclick = function (e) { if (e.target.closest(".x")) { if ($$(".line").length > 1) e.target.closest(".line").remove(); else $$(".line input").forEach(function (i) { i.value = i.className === "q" ? 1 : ""; }); live(); } };
+$("#form").addEventListener("input", function (e) {
+  if (e.target.className === "n") { var it = (APP.items || []).filter(function (x) { return x.n === e.target.value; })[0], p = $(".p", e.target.closest(".line")); if (it && !p.value) p.value = it.p; }
+  if (e.target.id === "to") { var old = list.filter(function (x) { return x.to === e.target.value; })[0]; if (old && !$("#addr").value) $("#addr").value = old.addr; } live(); });
+$("#form").onsubmit = function (e) { e.preventDefault(); var items = read(), to = $("#to").value.trim(); if (!to || !items.length) { kit.toast(say("Write who the invoice is for and at least one line.")); (to ? $(".n") : $("#to")).focus(); return; }
+  now.to = to; now.addr = $("#addr").value.trim(); now.date = $("#date").value || kit.today(); now.due = $("#due").value || plus(now.date, 14); now.items = items; now.tax = num($("#rate").value); now.note = $("#note").value.trim(); if (now.fresh) { delete now.fresh; list.unshift(now); me.next = +me.next + 1; put("me", me); } keep(); show(now); };
+$("#mark").onclick = function () { now.paid = now.paid ? "" : kit.today(); keep(); show(now); if (now.paid) kit.sound("good"); };
+$("#change").onclick = function () { edit(now); }; $("#again").onclick = function () { var o = now; edit(); now.to = o.to; now.addr = o.addr; $("#to").value = o.to; $("#addr").value = o.addr; $("#lines").innerHTML = o.items.map(row).join(""); $("#rate").value = o.tax || ""; $("#note").value = o.note; live(); };
+$("#del").onclick = function () { var v = now, i = list.indexOf(v); list.splice(i, 1); keep(); kit.show("home"); kit.toast(say("Invoice deleted"), function () { list.splice(i, 0, v); keep(); }); };
+$("#print").onclick = function () { window.print(); };
+$("#wa").onclick = function () { var s = sums(now); send([say("Hello {1}, here is invoice {2}.", now.to, now.no), "", now.items.map(function (i) { return "• " + i.n + (i.q !== 1 ? " × " + kit.number(i.q) : "") + ": " + m(i.q * i.p, now.cur); }).join("\n"), now.tax ? say("Tax") + " " + kit.number(now.tax) + "%: " + m(s.t, now.cur) : "", say("Total") + ": " + m(s.all, now.cur), say("Pay by") + ": " + words(now.due, { day: "numeric", month: "long" }), me.bank, "", me.name].filter(function (x, i, a) { return x || a[i - 1]; }).join("\n")); };
+var form = $("#mine"); form.cur.innerHTML = (CUR.indexOf(me.cur) < 0 ? [me.cur].concat(CUR) : CUR).map(function (c) { return "<option>" + E(c) + "</option>"; }).join(""); var fill = function () { ["name", "place", "phone", "mail", "bank", "vat", "tax", "cur", "next"].forEach(function (k) { form[k].value = me[k]; }); }; fill();
+form.onsubmit = function (e) { e.preventDefault(); ["name", "place", "phone", "mail", "bank", "vat", "cur"].forEach(function (k) { me[k] = form[k].value.trim(); }); me.tax = num(form.tax.value); me.next = Math.max(1, Math.round(num(form.next.value)) || 1); put("me", me); $("#home h1").textContent = me.name; kit.close("me"); home(); kit.toast(say("Saved")); };
+if (me.name) $("#home h1").textContent = me.name; home();

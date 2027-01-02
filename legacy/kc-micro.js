@@ -342,6 +342,15 @@ h1,h2,h3,.card .hd h3,#kcGate h1{text-wrap:balance}
     }
   }
   function closeTop() {
+    const tool = $("#kcTool"), br = $("#kcB");
+    if (tool && !tool.hidden) {
+      window.kcTool.close();
+      return;
+    }
+    if (br && !br.hidden) {
+      window.kcBrowser.close();
+      return;
+    }
     const s = openSheets().pop();
     if (s) {
       if (s.id === "agent" && $("#aBackBtn") && getComputedStyle($("#aBackBtn")).display !== "none" && $("#aBackBtn").offsetParent) {
@@ -376,28 +385,40 @@ h1,h2,h3,.card .hd h3,#kcGate h1{text-wrap:balance}
   }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
   let drag = null;
   document.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "touch" || innerWidth > 820) return;
+    if (drag || e.pointerType !== "touch" || innerWidth > 820) return;
     const card = e.target.closest(".sheet.show>.card");
     if (!card) return;
     const sheet = card.parentElement;
     if (!/end$/.test(getComputedStyle(sheet).alignItems)) return;
     const r = card.getBoundingClientRect();
-    if (e.clientY - r.top > 64) return;
+    if (e.clientY - r.top > 72) return;
     if (e.target.closest("input,textarea,select,[contenteditable],iframe")) return;
-    drag = { card, sheet, y0: e.clientY, t0: performance.now(), dy: 0, id: e.pointerId, moved: false };
+    const m = new DOMMatrixReadOnly(getComputedStyle(card).transform), from = Math.max(0, m.m42 || 0);
+    if (drag === null && from > 1 && card.classList.contains("kc-back")) {
+      card.classList.remove("kc-back");
+      card.style.transform = `translateY(${from}px)`;
+      clearTimeout(card.kcT);
+    }
+    drag = { card, sheet, y0: e.clientY, from, path: [[e.timeStamp, e.clientY]], dy: from, id: e.pointerId, moved: from > 1 };
   }, { passive: true });
   document.addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const dy = Math.max(0, e.clientY - drag.y0);
-    if (!drag.moved && dy < 8) return;
+    const d = e.clientY - drag.y0;
+    drag.path.push([e.timeStamp, e.clientY]);
+    if (drag.path.length > 8) drag.path.shift();
+    if (!drag.moved && Math.abs(d) < 8) return;
     if (!drag.moved) {
       drag.moved = true;
-      drag.sheet.classList.add("kc-drag");
+      drag.y0 += Math.sign(d) * 8;
       drag.card.classList.remove("kc-back");
     }
-    drag.dy = dy;
-    drag.card.style.transform = `translateY(${dy}px)`;
-    drag.sheet.style.backgroundColor = `rgba(0,0,0,${Math.max(0.05, 0.45 - dy / 900)})`;
+    drag.sheet.classList.add("kc-drag");
+    let y = drag.from + e.clientY - drag.y0;
+    const h = drag.card.offsetHeight;
+    if (y < 0) y = -(-y * h * 0.55) / (h + 0.55 * -y) * 0.3;
+    drag.dy = y;
+    drag.card.style.transform = `translateY(${y}px)`;
+    drag.sheet.style.backgroundColor = `rgba(0,0,0,${Math.max(0.04, 0.42 * (1 - Math.max(0, y) / h))})`;
   }, { passive: true });
   function endDrag(e) {
     if (!drag || e && e.pointerId !== drag.id) return;
@@ -405,31 +426,32 @@ h1,h2,h3,.card .hd h3,#kcGate h1{text-wrap:balance}
     drag = null;
     if (!d.moved) return;
     d.sheet.classList.remove("kc-drag");
-    const v = d.dy / Math.max(1, performance.now() - d.t0);
-    const close = d.dy > Math.min(160, d.card.offsetHeight * 0.3) || v > 0.6;
+    const a = d.path[0], z = d.path[d.path.length - 1], v = e && e.type === "pointercancel" ? 0 : (z[1] - a[1]) / Math.max(1, z[0] - a[0]), h = d.card.offsetHeight;
+    const close = d.dy + v * 320 > Math.min(220, h * 0.4), c = d.card;
     const reset = () => {
-      d.card.style.transform = "";
+      c.style.transform = "";
+      c.style.transitionDuration = "";
       d.sheet.style.backgroundColor = "";
-      d.card.classList.remove("kc-back");
+      c.classList.remove("kc-back");
     };
     if (close) {
-      if (calm()) {
-        reset();
-        d.sheet.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-        return;
-      }
-      d.card.classList.add("kc-back");
-      d.card.style.transform = `translateY(${d.card.offsetHeight}px)`;
-      setTimeout(() => {
+      const shut = () => {
         d.sheet.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         if (d.sheet.classList.contains("show")) d.sheet.classList.remove("show");
         reset();
-      }, 230);
+      };
+      if (calm()) return shut();
+      const ms = Math.max(140, Math.min(300, v > 0.3 ? (h - d.dy) / v : 300));
+      c.classList.add("kc-back");
+      c.style.transitionDuration = ms + "ms";
+      c.style.transform = `translateY(${h}px)`;
+      d.sheet.style.backgroundColor = "rgba(0,0,0,0)";
+      c.kcT = setTimeout(shut, ms);
     } else {
-      d.card.classList.add("kc-back");
-      d.card.style.transform = "";
+      c.classList.add("kc-back");
+      c.style.transform = "";
       d.sheet.style.backgroundColor = "";
-      setTimeout(() => d.card.classList.remove("kc-back"), 280);
+      c.kcT = setTimeout(() => c.classList.remove("kc-back"), 400);
     }
   }
   document.addEventListener("pointerup", endDrag, { passive: true });

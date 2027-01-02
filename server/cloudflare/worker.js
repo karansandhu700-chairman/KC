@@ -49,11 +49,11 @@ async function ipLimit(req, env) {
 const AUTH_ACTIONS = new Set(["signup", "login", "resetPassword", "sendCode", "verifyCode", "passIn", "ticket", "twoOn", "twoOff", "ownerProof", "offer", "confirmMail", "checkCode", "phoneAdd", "phoneOn"]);
 
 /* fingerprint of this file, set by version.mjs; shown at the server's address */
-const KC_VERSION = "87cd0c2dd6c0";
+const KC_VERSION = "2dcc97e275bb";
 export default {
   /* wrangler.toml, crons. Once a day: are KC's AI models still there, and is there a newer one that passes the exam?
      Every quarter of an hour: the KC agent jobs people asked for while KC is closed, and once an hour: does the site open? */
-  async scheduled(ev, env, ctx) { if (ev && ev.cron === AGENT_CRON) { ctx.waitUntil(agentTick(env)); ctx.waitUntil(siteWatch(env)); ctx.waitUntil(sweep(env)); ctx.waitUntil(ppCatchUp(env)); } else { ctx.waitUntil(upkeep(env)); ctx.waitUntil(payWatch(env)); ctx.waitUntil(settle(env, true).then(() => ppTidy(env)).catch(() => {})); ctx.waitUntil(tidy(env)); } },
+  async scheduled(ev, env, ctx) { if (ev && ev.cron === REMIND_CRON) ctx.waitUntil(remindTick(env)); else if (ev && ev.cron === AGENT_CRON) { ctx.waitUntil(agentTick(env)); ctx.waitUntil(siteWatch(env)); ctx.waitUntil(sweep(env)); ctx.waitUntil(ppCatchUp(env)); } else { ctx.waitUntil(upkeep(env)); ctx.waitUntil(payWatch(env)); ctx.waitUntil(settle(env, true).then(() => ppTidy(env)).catch(() => {})); ctx.waitUntil(tidy(env)); } },
   async fetch(req, env, ctx) {
     const t = Date.now(), note = { action: "" }, path = "/" + new URL(req.url).pathname.split("/")[1];
     let res;
@@ -183,7 +183,7 @@ async function answer(req, env, ctx, note) {
    The same key from the same person gets the first answer back and the action never runs twice, so a double tap,
    a retry after a dropped connection or a second tab never charges or claims twice. Keys live for a day. */
 const IDEM_ACTIONS = new Set(["claimPayment", "approvePayment", "rejectPayment", "checkout", "billingPortal", "deleteAccount",
-  "syncPut", "sendPush", "signup", "changePassword", "resetPassword", "pushRegister", "pushUnregister", "errorFixed", "agentSave", "agentDrop", "withdraw", "payPal", "endSub", "payConnect", "payDrop", "personDo", "cost"]);
+  "syncPut", "sendPush", "signup", "changePassword", "resetPassword", "pushRegister", "pushUnregister", "errorFixed", "agentSave", "agentDrop", "remindPut", "listShare", "listPut", "withdraw", "payPal", "endSub", "payConnect", "payDrop", "personDo", "cost"]);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function idempotent(env, action, q, run) {
   const key = String(q.idem || "");
@@ -446,8 +446,8 @@ const ACTIONS = {
   },
   /* A browser's notice arrives empty, so the companies that carry it learn nothing. The owner's phone asks here what it was about, with the secret address only it knows. */
   async pushWords(q, env) {
-    await pushTable(env); const row = await env.DB.prepare("SELECT email FROM push_tokens WHERE token=?").bind(String(q.token || "").slice(0, 600)).first(), w = row && row.email === ownMails(env)[0] ? await stateGet(env, "owner-words") : null;
-    return { ok: true, words: w && Date.now() - w.at < 20 * 60e3 ? { title: w.title, body: w.body } : null };
+    await pushTable(env); const row = await env.DB.prepare("SELECT email, user_id FROM push_tokens WHERE token=?").bind(String(q.token || "").slice(0, 600)).first(), w = row && row.email === ownMails(env)[0] ? await stateGet(env, "owner-words") : null;
+    return { ok: true, words: w && Date.now() - w.at < 20 * 60e3 ? { title: w.title, body: w.body } : null, what: row && await remindedNow(env, row.user_id) ? "remind" : "" };
   },
   /* Try it: the owner's own devices get one notice now */
   async tellMe(q, env) {
@@ -573,6 +573,38 @@ const ACTIONS = {
     await env.DB.prepare("INSERT INTO agent_jobs(user_id,id,email,body,tz,every,next_at,wait_until,created_at,seen_at) VALUES(?1,?2,?3,?4,?5,?6,?7,0,?8,?8) ON CONFLICT(user_id,id) DO UPDATE SET body=?4, tz=?5, every=?6, next_at=?7, wait_until=0, tries=0, seen_at=?8").bind(u.id, id, u.email, body, tz, every, next, now).run();
     return { ok: true, next };
   },
+  /* Reminders while KC is closed: only when, never what. The words stay on the person's device, which shows them when this server wakes it.
+     items: [{id, at, r, dom}] are added or changed, drop: [id] are taken out (both as JSON text). KC counts the free plan's limit on the device, because the server
+     is not told which ones are medicine (they are never limited); here is only a limit against abuse. */
+  async remindPut(q, env) {
+    const u = await session(env, q.session), now = Date.now(), read = v => { let x = []; try { x = JSON.parse(String(v || "[]").slice(0, 6e4)); } catch (_) { throw new Error("Bad request"); } return Array.isArray(x) ? x : []; }, list = read(q.items).slice(0, REMIND_MAX), drop = read(q.drop).slice(0, 300), id = v => /^[a-z0-9]{4,40}$/.test(String(v)) ? String(v) : "";
+    let tz = String(q.tz || "").slice(0, 60); try { new Intl.DateTimeFormat("en", { timeZone: tz }); } catch (_) { tz = "UTC"; } if (!tz) tz = "UTC";
+    const good = list.map(x => ({ id: id(x && x.id), at: Math.round(Number(x && x.at)), r: (REMIND_MONTHS[x && x.r] || ["day", "wd", "week"].includes(x && x.r)) ? x.r : "", dom: Math.min(31, Math.max(0, Math.round(Number(x && x.dom)) || 0)) })).filter(x => x.id && x.at > now - 6e4 && x.at < now + 800 * 864e5);
+    await remindTable(env); const out = [...new Set(drop.map(id).filter(Boolean))]; for (let i = 0; i < out.length; i += 50) await env.DB.batch(out.slice(i, i + 50).map(x => env.DB.prepare("DELETE FROM reminders WHERE user_id=? AND id=?").bind(u.id, x)));
+    const have = new Set((await env.DB.prepare("SELECT id FROM reminders WHERE user_id=?").bind(u.id).all()).results.map(x => x.id)); for (const x of good) have.add(x.id); if (have.size > REMIND_MAX) throw new Error("That is too many reminders.");
+    for (let i = 0; i < good.length; i += 50) await env.DB.batch(good.slice(i, i + 50).map(x => env.DB.prepare("INSERT INTO reminders(user_id,id,at,r,dom,tz) VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(user_id,id) DO UPDATE SET at=?3, r=?4, dom=?5, tz=?6").bind(u.id, x.id, x.at, x.r, x.dom, tz)));
+    return { ok: true, n: have.size };
+  },
+  /* A list shared with family: this server keeps it locked and has no key. The key and the proof of it are made on the person's device and travel in the link,
+     so whoever has the link reads and changes the list, with or without an account. v counts the changes: who saves on an old one gets the newer one back and joins the two. */
+  async listShare(q, env) {
+    const u = await session(env, q.session), id = listId(q.id), proof = listProof(q.proof), body = listBody(q.body), now = Date.now(); await listTable(env);
+    const had = await env.DB.prepare("SELECT user_id, proof FROM shared_lists WHERE id=?").bind(id).first(); if (had && (had.user_id !== u.id || had.proof !== await sha("list:" + proof))) throw new Error("Bad request");
+    if (!had && (await env.DB.prepare("SELECT COUNT(*) AS n FROM shared_lists WHERE user_id=?").bind(u.id).first()).n >= LIST_MAX) throw new Error("You share too many lists. Stop sharing one first.");
+    if (!had) await env.DB.prepare("INSERT INTO shared_lists(id,user_id,proof,body,v,at) VALUES(?1,?2,?3,?4,1,?5) ON CONFLICT(id) DO NOTHING").bind(id, u.id, await sha("list:" + proof), body, now).run();
+    return { ok: true, v: 1 };
+  },
+  async listGet(q, env, o, ip) {
+    const id = listId(q.id), proof = await sha("list:" + listProof(q.proof)); if (listFlood(ip)) throw new Error("Too many tries. Wait a little."); await listTable(env);
+    const x = await env.DB.prepare("SELECT body, v FROM shared_lists WHERE id=?1 AND proof=?2").bind(id, proof).first(); if (!x) return { ok: true, gone: true }; return x.v === Number(q.v) ? { ok: true, v: x.v } : { ok: true, v: x.v, body: x.body };
+  },
+  async listPut(q, env, o, ip) {
+    const id = listId(q.id), proof = await sha("list:" + listProof(q.proof)), body = listBody(q.body); if (listFlood(ip)) throw new Error("Too many tries. Wait a little."); await listTable(env);
+    const x = await env.DB.prepare("UPDATE shared_lists SET body=?1, v=v+1, at=?2 WHERE id=?3 AND proof=?4 AND v=?5 RETURNING v").bind(body, Date.now(), id, proof, Math.round(Number(q.v)) || 0).first(); if (x) return { ok: true, v: x.v };
+    const now = await env.DB.prepare("SELECT body, v FROM shared_lists WHERE id=?1 AND proof=?2").bind(id, proof).first(); return now ? { ok: true, late: true, v: now.v, body: now.body } : { ok: true, gone: true };
+  },
+  /* only the person who shared it: the link stops working for everybody at once */
+  async listStop(q, env) { const u = await session(env, q.session); await listTable(env); await env.DB.prepare("DELETE FROM shared_lists WHERE id=? AND user_id=?").bind(listId(q.id), u.id).run(); return { ok: true }; },
   /* What KC learned, was corrected on or was told to forget since the job was saved: only the lessons and the facts change, never the job or its time */
   async agentNotes(q, env) {
     const u = await session(env, q.session), id = String(q.id || ""), text = v => String(v || "").slice(0, 1500); await agentTables(env);
@@ -743,7 +775,7 @@ const ACTIONS = {
     let sub = await env.DB.prepare("SELECT customer,status FROM stripe_subs WHERE email=?").bind(u.email).first();
     /* A customer made while testing does not exist once the live key is in: forget it and start a fresh checkout. */
     const gone = async e => { if (!/no such customer/i.test(String(e && e.message))) throw e; await env.DB.prepare("DELETE FROM stripe_subs WHERE email=?").bind(u.email).run(); sub = null; };
-    if (sub?.customer && ["active", "trialing", "past_due", "ending"].includes(sub.status)) {
+    if (sub?.customer && ["active", "trialing", "past_due", "ending", "waiting"].includes(sub.status)) {
       try { const j = await stripe(env, "/v1/billing_portal/sessions", new URLSearchParams({ customer: sub.customer, return_url: back, ...(env.STRIPE_PORTAL ? { configuration: env.STRIPE_PORTAL } : {}) })); return { ok: true, url: j.url, portal: true }; }
       catch (e) { await gone(e); }
     }
@@ -943,7 +975,7 @@ const ACTIONS = {
         for (const c of new Set([...Object.keys(clean), ...Object.keys(s[plan])])) if (clean[c] !== s[plan][c]) said.push((plan === "year" ? "Yearly" : "Monthly") + " " + c.toUpperCase() + ": " + (s[plan][c] ? inWords(s[plan][c], c) : "none") + " to " + (clean[c] ? inWords(clean[c], c) : "none")); next[plan] = clean; }
     }
     if (q.sale !== undefined) { const [plan, on] = String(q.sale).split(":"); if (!["month", "year"].includes(plan)) throw new Error("Bad request"); next.on[plan] = on === "on"; said.push((plan === "year" ? "Yearly" : "Monthly") + " plan " + (next.on[plan] ? "is for sale" : "is not for sale")); }
-    if (q.limits !== undefined) { let l; try { l = JSON.parse(String(q.limits)); } catch { throw new Error("Bad request"); } const most = { guest: 100, free: 300, pro: 2000, max: 200, trial: 30, chats: 300, files: 100, images: 50 }; for (const k of Object.keys(LIMITS)) if (l[k] !== undefined) { const n = Math.round(Number(l[k])); if (!(n >= (k === "trial" ? 0 : 1) && n <= most[k])) throw new Error("That number is out of range (at most " + most[k] + ")."); if (n !== next.limits[k]) said.push({ guest: "Answers a day without an account", free: "Answers a day, free account", pro: "Answers a day, Pro", max: "KC 1 Max a day, Pro", trial: "Free trial days", chats: "Free plan, messages a day", files: "Free plan, files a day", images: "Free plan, pictures a day" }[k] + ": " + next.limits[k] + " to " + n); next.limits[k] = n; } if (next.limits.pro < next.limits.free) throw new Error("Pro can't have fewer answers than a free account."); }
+    if (q.limits !== undefined) { let l; try { l = JSON.parse(String(q.limits)); } catch { throw new Error("Bad request"); } const most = { guest: 100, free: 300, pro: 2000, max: 200, trial: 30, chats: 300, files: 100, images: 50, deep: 50, next: 100, sets: 40, slips: 300, ways: 100, pdf: 100, papers: 500, invoices: 100, reminders: 200, lists: 100, meals: 50, homepics: 300, homejobs: 200 }; for (const k of Object.keys(LIMITS)) if (l[k] !== undefined) { const n = Math.round(Number(l[k])); if (!(n >= (k === "trial" ? 0 : 1) && n <= most[k])) throw new Error("That number is out of range (at most " + most[k] + ")."); if (n !== next.limits[k]) said.push({ guest: "Answers a day without an account", free: "Answers a day, free account", pro: "Answers a day, Pro", max: "KC 1 Max a day, Pro", trial: "Free trial days", chats: "Free plan, messages a day", files: "Free plan, files a day", images: "Free plan, pictures a day", deep: "Free plan, deep answers a day", next: "Free plan, things in Next up", sets: "Free plan, card sets", slips: "Free plan, receipt photos a month", ways: "Free plan, saved ways", pdf: "Free plan, finished PDFs a day", papers: "Free plan, papers kept", invoices: "Free plan, invoices a month", reminders: "Free plan, reminders waiting", lists: "Free plan, shared lists", meals: "Free plan, new weeks of meals in 7 days", homepics: "Free plan, fridge and repair photos a month", homejobs: "Free plan, home jobs" }[k] + ": " + next.limits[k] + " to " + n); next.limits[k] = n; } if (next.limits.pro < next.limits.free) throw new Error("Pro can't have fewer answers than a free account."); }
     if (q.code !== undefined) { const code = String(q.code).trim().toUpperCase(), n = Math.round(Number(q.offer)), until = /^\d{4}-\d\d-\d\d$/.test(q.until || "") ? q.until : ""; if (!/^[A-Z0-9]{3,20}$/.test(code)) throw new Error("A code has 3 to 20 letters and numbers, without spaces."); if (!(n >= 5 && n <= 90)) throw new Error("The discount goes from 5 to 90 percent."); if (next.codes.length >= 30) throw new Error("There are already 30 codes. Delete one first."); if (next.codes.some(c => c.code === code)) throw new Error("This code already exists."); next.codes.push({ code, off: n, until, plan: ["month", "year"].includes(q.plan) ? q.plan : "", at: Date.now() }); said.push("Code " + code + ": " + n + "% off the first payment" + (until ? " until " + until : "")); }
     if (q.dropCode !== undefined) { next.codes = next.codes.filter(c => c.code !== q.dropCode); said.push("Code " + String(q.dropCode).slice(0, 20) + " deleted"); }
     if (said.length) { await statePut(env, "shop", next); shopMem = null; for (let i = 0; i < said.length; i += 5) await logOwner(env, "price", "prices and plans", said.slice(i, i + 5).join(". ") + "."); await tellOwner(env, "KC: prices or plans changed", said[0] + (said.length > 1 ? " and " + (said.length - 1) + " more." : ".")); }
@@ -1388,8 +1420,9 @@ async function passkeyOk(env, q) {
    Amounts are in hundredths of the currency. A new price is for new customers: whoever pays every month keeps the price they agreed to. */
 const NO_CENTS = new Set(["jpy", "huf", "twd", "krw", "vnd", "clp"]); /* KC only asks whole amounts in these */
 const SELL_CURS = ["usd", "eur", "gbp", "inr", "aed", "aud", "cad", "chf", "czk", "dkk", "hkd", "huf", "ils", "jpy", "mxn", "nok", "nzd", "php", "pln", "sek", "sgd", "thb", "twd"];
-/* chats, files, images: what the app counts for people without Pro; the others are answers from KC's own AI, counted here */
-const LIMITS = { guest: 30, free: 100, pro: 300, max: 30, trial: 3, chats: 25, files: 3, images: 3 };
+/* chats, files, images, next (things in Next up), sets (card sets), slips (receipt photos a month), ways (kept in My ways), pdf (finished in the PDF tools), papers (kept in My papers), invoices (a month), reminders (waiting at the same time, medicine not counted), lists (shared ones), meals (new weeks in 7 days), homepics (fridge and repair photos a month), homejobs (kept): what the app counts for people without Pro.
+   The others are answers from KC's own AI, counted here; deep = answers without Pro where KC 1 thinks first. */
+const LIMITS = { guest: 30, free: 100, pro: 300, max: 30, trial: 3, chats: 25, files: 3, images: 3, deep: 3, next: 3, sets: 1, slips: 5, ways: 3, pdf: 3, papers: 10, invoices: 3, reminders: 10, lists: 1, meals: 1, homepics: 5, homejobs: 5 };
 let shopMem = null;
 async function shop(env, now) {
   if (shopMem && !now && Date.now() - shopMem.at < 60e3 && shopMem.db === env.DB) return shopMem.v;
@@ -1751,7 +1784,7 @@ async function wipe(env, u) {
   await dropPasskeys(env, u.email); await dropTwoStep(env, u.email);
   await endSessions(env, u.id, true);
   try { await pushTable(env); await env.DB.prepare("DELETE FROM push_tokens WHERE user_id=?").bind(u.id).run(); } catch (_) {}
-  await agentTables(env); await env.DB.batch(["agent_jobs", "agent_results"].map(t => env.DB.prepare("DELETE FROM " + t + " WHERE user_id=?").bind(u.id)));
+  await agentTables(env); await remindTable(env); await listTable(env); await env.DB.batch(["agent_jobs", "agent_results", "reminders", "remind_told", "shared_lists"].map(t => env.DB.prepare("DELETE FROM " + t + " WHERE user_id=?").bind(u.id)));
   if (env.PHOTOS) { let cur; do { const l = await env.PHOTOS.list({ prefix: "u/" + u.id + "/", cursor: cur }); if (l.objects.length) await env.PHOTOS.delete(l.objects.map(o => o.key)); cur = l.truncated ? l.cursor : null; } while (cur); }
 }
 /* Send money back through the company that took it. part: hundredths, else all of it. The books change when the company confirms it. */
@@ -1777,13 +1810,13 @@ async function refund(env, id, part) {
 }
 
 /* does this person already pay automatically? */
-async function paysNow(env, email) { await stripeTables(env); await ownerTables(env); return !!await env.DB.prepare("SELECT 1 FROM stripe_subs WHERE email=?1 AND status IN ('active','trialing','past_due') UNION ALL SELECT 1 FROM paypal_subs WHERE email=?1 AND status='ACTIVE'").bind(email).first(); }
+async function paysNow(env, email) { await stripeTables(env); await ownerTables(env); return !!await env.DB.prepare("SELECT 1 FROM stripe_subs WHERE email=?1 AND status IN ('active','trialing','past_due','waiting') UNION ALL SELECT 1 FROM paypal_subs WHERE email=?1 AND status='ACTIVE'").bind(email).first(); }
 /* the address of the app the person came from, to send them back to */
 function homeOf(env, origin) { const all = allowedSites(env), b = all.includes(String(origin || "")) ? String(origin) : (all[0] || "https://kc-app.pages.dev"); return b.replace(/\/$/, "") + (/github\.io$/.test(b) ? "/KC/" : "/"); }
 /* what a person says yes to when they want KC's news; the app shows the same words */
 const NEWS = "Send me news and offers about KC by email. I can stop this at any time.";
 /* Stripe: check the key, set everything up there, keep the key locked */
-const STRIPE_TELLS = ["checkout.session.completed", "invoice.paid", "invoice.payment_failed", "charge.refunded", "customer.subscription.updated", "customer.subscription.deleted", "charge.dispute.created", "charge.dispute.closed"];
+const STRIPE_TELLS = ["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "invoice.paid", "invoice.payment_failed", "charge.refunded", "customer.subscription.updated", "customer.subscription.deleted", "charge.dispute.created", "charge.dispute.closed"];
 async function stripeConnect(env, me, said) {
   const key = String(said || "").trim();
   if (/^pk_/.test(key)) throw new Error("That is the publishable key. KC needs the secret one: it starts with sk_ or rk_.");
@@ -2018,7 +2051,16 @@ async function stripeWebhook(req, env, cors) {
   const invoiceOf = async charge => { if (!charge || event.livemode === false) return null; const c = await stripeAsk(env.STRIPE_SECRET, "charges/" + charge, null, "GET", "2024-06-20").catch(() => null); return c && (c.invoice || c.payment_intent) || null; };
   const byCustomer = c => c ? env.DB.prepare("SELECT * FROM stripe_subs WHERE customer=?").bind(c).first() : null;
 
-  if (event.type === "checkout.session.completed" && o.payment_status === "paid") {
+  /* The payment a refund or a dispute is about, and the Pro that this payment gave: only that is taken back. */
+  const payOf = ref => ref ? env.DB.prepare("SELECT m.id, m.email, m.plan FROM money_more x JOIN money m ON m.id=x.id WHERE x.ref=? AND m.way='card' AND m.kind='paid'").bind(ref).first() : null;
+  const takeBack = async pay => { await env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND stripe_session=?").bind(pay.email, pay.id).run(); await planFromLicences(env, pay.email); };
+  await ownerTables(env);
+
+  if (/^checkout\.session\.(completed|async_payment_(succeeded|failed))$/.test(event.type) && o.payment_status !== "paid" && o.payment_status !== "no_payment_required") {
+    /* A bank payment (SEPA and others) is confirmed or refused days after the page is closed: written down as waiting, Pro comes with the money. */
+    const email = cleanId(o.metadata?.email || o.customer_details?.email || o.customer_email || ""), plan = o.metadata?.plan === "year" ? "year" : "month", no = /failed$/.test(event.type), was = await env.DB.prepare("SELECT kind FROM money WHERE id=?").bind(o.id).first();
+    if (email && (!was || was.kind !== "paid")) { await wrote(o.id, email, no ? "failed" : "wait", plan, o.amount_total, o.currency, { ref: o.invoice || o.payment_intent || o.id }); if (o.mode === "subscription") await setSub(email, o.customer || null, o.subscription || null, plan, no ? "canceled" : "waiting"); }
+  } else if (/^checkout\.session\.(completed|async_payment_succeeded)$/.test(event.type) && o.payment_status === "paid") {
     const email = cleanId(o.metadata?.email || o.customer_details?.email || o.customer_email || "");
     const plan = o.metadata?.plan === "year" ? "year" : "month";
     await grant(email, plan, o.id, o.metadata?.once === "1"); await wrote(o.id, email, "paid", plan, o.amount_total, o.currency, { ref: o.invoice || o.payment_intent || o.id, code: o.metadata?.code || undefined });
@@ -2030,24 +2072,26 @@ async function stripeWebhook(req, env, cors) {
     if (email) { const plan = sub?.plan === "year" ? "year" : "month"; await grant(email, plan, o.id); await wrote(o.id, email, "paid", plan, o.amount_paid, o.currency, { ref: o.id }); await setSub(email, o.customer, o.subscription || null, plan, "active"); }
   } else if (event.type === "invoice.payment_failed") {
     /* Stripe retries the card by itself and emails the customer; Pro stays on until the paid period ends. */
-    const sub = await byCustomer(o.customer); if (sub) { await setSub(sub.email, null, null, null, "past_due"); await wrote("fail-" + o.id, sub.email, "failed", sub.plan, o.amount_due, o.currency); }
+    const sub = await byCustomer(o.customer); if (sub && sub.status !== "canceled") { await setSub(sub.email, null, null, null, "past_due"); await wrote("fail-" + o.id, sub.email, "failed", sub.plan, o.amount_due, o.currency); }
   } else if (event.type === "charge.refunded") {
     /* All the money went back: Pro goes with it. A part refund (goodwill) changes nothing but the books. */
-    const sub = await byCustomer(o.customer);
-    await wrote("back-" + o.id, sub?.email || (o.billing_details?.email ? cleanEmail(o.billing_details.email) : null), o.refunded === true ? "refund" : "part", sub?.plan, o.amount_refunded, o.currency, { ref: o.invoice || await invoiceOf(o.id) || o.payment_intent || o.id });
-    if (sub && o.refunded === true) {
+    const sub = await byCustomer(o.customer), ref = o.invoice || await invoiceOf(o.id) || o.payment_intent || o.id, pay = await payOf(ref) || await payOf(o.payment_intent);
+    await wrote("back-" + o.id, pay?.email || sub?.email || (o.billing_details?.email ? cleanEmail(o.billing_details.email) : null), o.refunded === true ? "refund" : "part", pay?.plan || sub?.plan, o.amount_refunded, o.currency, { ref });
+    if (pay && o.refunded === true) await takeBack(pay);
+    else if (sub && o.refunded === true) { /* KC doesn't know which payment it was */
       await env.DB.prepare("UPDATE licences SET stripe_session='revoked' WHERE email=? AND " + CARD_REF).bind(sub.email).run();
       await planFromLicences(env, sub.email);
     }
   } else if (event.type === "customer.subscription.updated") {
     /* the person pressed "cancel": it runs to the end of what is paid. Or they changed their mind again. */
-    const sub = await byCustomer(o.customer), said = o.cancel_at_period_end || o.cancel_at ? "ending" : o.status; if (sub && ["active", "trialing", "past_due", "ending"].includes(said)) await setSub(sub.email, null, null, null, said);
+    const sub = await byCustomer(o.customer), said = o.cancel_at_period_end || o.cancel_at ? "ending" : o.status; if (sub && (!sub.subscription || !o.id || sub.subscription === o.id) && ["active", "trialing", "past_due", "ending"].includes(said)) await setSub(sub.email, null, null, null, said);
   } else if (/^charge\.dispute\.(created|closed)$/.test(event.type)) {
-    const over = /closed$/.test(event.type), ref = await invoiceOf(o.charge); await ownerTables(env); if (ref) await env.DB.prepare("UPDATE money_more SET hold=? WHERE ref=?").bind(over ? o.status === "won" ? "dispute won" : "dispute lost" : "dispute", ref).run();
+    const over = /closed$/.test(event.type), ref = await invoiceOf(o.charge) || o.payment_intent; if (ref) await env.DB.prepare("UPDATE money_more SET hold=? WHERE ref=?").bind(over ? o.status === "won" ? "dispute won" : "dispute lost" : "dispute", ref).run();
+    if (over && o.status === "lost") { const pay = await payOf(ref); if (pay) { await wrote("lost-" + o.id, pay.email, "refund", pay.plan, o.amount, o.currency, { ref }); await takeBack(pay); } } /* the bank gave the customer the money back */
     const sum = inWords(fromStripe(o.amount, o.currency), o.currency) + " " + String(o.currency).toUpperCase(); if (event.livemode !== false) { await logOwner(env, "pay", over ? "dispute closed" : "dispute", (over ? "Stripe closed a dispute about " : "A customer opened a dispute at Stripe about ") + sum + "."); if (!over) await tellOwner(env, "KC: a customer opened a dispute", sum + ". Answer it on Stripe's page."); }
   } else if (event.type === "customer.subscription.deleted") {
     /* Cancelled: nothing more is charged. Pro stays on to the end of what was paid for, then the licence runs out by itself. */
-    const sub = await byCustomer(o.customer); if (sub) await setSub(sub.email, null, null, null, "canceled");
+    const sub = await byCustomer(o.customer); if (sub && (!sub.subscription || !o.id || sub.subscription === o.id)) await setSub(sub.email, null, null, null, "canceled"); /* a late report about an older subscription changes nothing */
   }
   await env.DB.prepare("INSERT INTO stripe_events(id,at) VALUES(?,?)").bind(event.id, t).run();
   return out({ ok: true, received: true });
@@ -2169,7 +2213,7 @@ const limitsNow = env => shopMem && shopMem.db === env.DB ? shopMem.v.limits : L
    two in scripts like Hindi, Arabic or Chinese. The more of the pot is gone, the smaller the share of one free person, so a few
    people can't use up the day for everyone. While somebody pays for Pro, the last part is kept for the members. */
 const KC_POT = 10000, KC_POT_KEPT = 0.85, KC_COST = { "@cf/google/gemma-4-26b-a4b-it": [9091, 27273], "@cf/openai/gpt-oss-20b": [18182, 27273], "@cf/openai/gpt-oss-120b": [31818, 68182],
-  "@cf/mistralai/mistral-small-3.1-24b-instruct": [31876, 50488], "@cf/ibm-granite/granite-4.0-h-micro": [1542, 10158], "@cf/zai-org/glm-4.7-flash": [5500, 36400] };
+  "@cf/mistralai/mistral-small-3.1-24b-instruct": [31876, 50488], "@cf/ibm-granite/granite-4.0-h-micro": [1542, 10158], "@cf/zai-org/glm-4.7-flash": [5500, 36400], "@cf/zai-org/glm-5.3-flash": [13636, 45455] };
 const potOf = env => Number(env.KC_POT) || KC_POT;
 const tokensIn = t => { let n = 0; for (let i = 0; i < t.length; i++) n += t.charCodeAt(i) > 0x24f ? 2 : 1; return n / 4; };
 const wordsIn = msgs => msgs.reduce((n, m) => n + (Array.isArray(m.content) ? m.content.reduce((k, x) => k + (x.type === "text" ? tokensIn(x.text || "") : 300), 0) : tokensIn(m.content || "")), 0);
@@ -2206,6 +2250,13 @@ const kcBarred = name => /\/llama-4/i.test(name);   /* never used, whoever or wh
 const KC_SPARE_MODEL = "@cf/ibm-granite/granite-4.0-h-micro";   /* answers when both of them fail. Apache 2.0, like the others: it replaced Llama 3.1, which Cloudflare no longer lists */
 /* KC 1 Max: thinks before it answers. Six times the size of the one for Code, Apache 2.0, cannot see photos. */
 const KC_MAX_MODEL = "@cf/openai/gpt-oss-120b";
+/* The strong AI: KC_STRONG = "on" lets GLM-5.3 Flash (MIT licence, reads photos, 320B parameters with 18B at a time) answer in the chat, in Code and
+   as Max. Cloudflare gives it only to accounts on its paid plan (changelog of 26 August 2026), so it is off until the owner has that plan. When it
+   fails or is refused (20 requests a minute at most), the models above answer as before. A paid account is not stopped by Cloudflare at 10,000
+   units a day, so KC stops there itself (potEmpty); KC_POT raises that. */
+const KC_STRONG_MODEL = "@cf/zai-org/glm-5.3-flash", strongOn = env => String(env.KC_STRONG || "").toLowerCase() === "on";
+const strongTeam = t => ({ ...t, main: KC_STRONG_MODEL, backup: t.main, code: KC_STRONG_MODEL, codeSpare: t.code, max: KC_STRONG_MODEL });
+const potEmpty = async env => { if (!strongOn(env) || !env.DB) return false; try { const r = await env.DB.prepare("SELECT requests AS n FROM ai_usage WHERE email='*pot' AND day=? AND provider='units'").bind(new Date().toISOString().slice(0, 10)).first(); return (Number(r?.n) || 0) >= potOf(env); } catch (_) { return true; } };   /* not counted is not free: then nothing is spent */
 const KC_MAX_TRY = 1, KC_MAX_TRY_ALL = 10;   /* answers a day: a Pro member, a free account, all free accounts together */
 /* Seconds until the daily limits reset (midnight UTC), sent as Retry-After so the app stops asking until then. */
 const untilMidnight = () => { const n = new Date(); return Math.max(60, Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000)); };
@@ -2240,6 +2291,12 @@ const kcHasImages = msgs => msgs.some(m => Array.isArray(m.content));
 const kcTextOnly = msgs => msgs.map(m => Array.isArray(m.content) ? { role: m.role, content: m.content.filter(x => x.type === "text").map(x => x.text).join("\n") + "\n\n[The user attached photos, but this answer could not read them. Say so briefly and ask them to try again.]" } : m);
 /* A job of Code: a whole file must fit in one answer, because one long answer costs less than two halves. */
 const kcCode = q => q.body?.task === "code";
+/* The first repair of a program did not work: the bigger model does the second one. It costs about twice the units, so not on a day
+   when they run low, and the units of one person keep their usual limit. KC_STUCK = "off" switches it off. */
+/* The first version of an app or a program: worth more thinking than a small change. With Pro the bigger model writes it. */
+const kcBuild = q => kcCode(q) && q.body?.build === true;
+const kcBig = (q, env, used) => kcStuck(q, env, used.tight) || kcBuild(q) && used.kind === "pro" && !used.tight;
+const kcStuck = (q, env, tight) => kcCode(q) && q.body?.stuck === true && !tight && env.KC_STUCK !== "off";
 /* Read the start of an answer to see how fast it is written. slow = under 30 pieces (about 15 words a
    second) in the first 2 seconds, or nothing at all after 3.5 seconds. Whatever was read is kept and comes out again first.
    A model that is clearly quick (5 pieces at 25 a second or more) is let through at once, so its first words don't wait for the full check. */
@@ -2268,13 +2325,21 @@ async function paced(rd, onText) {
 }
 /* How a family of models is asked: gpt-oss always thinks first, so it is told to think little; Gemma, GLM and Qwen answer at once
    when their thinking is switched off. A newer model of the same family is asked in the same way. */
-const kcThinks = model => /\/gpt-oss/.test(model);
-const kcManner = model => kcThinks(model) ? { reasoning: { effort: /-120b/.test(model) ? "medium" : "low" } } : /\/(gemma-([4-9]|\d\d)|glm-|qwen-?([3-9]|\d\d))/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {};
+const kcGLM5 = model => /\/glm-([5-9]|\d\d)/.test(model);   /* always thinks: low, high or max, and max when nothing is said */
+const kcThinks = model => /\/gpt-oss/.test(model) || kcGLM5(model);
+/* A hard question (the app marks it: body.think) lets the everyday model think first as well. Its thoughts stay on the server, like those of gpt-oss.
+   Off switch: KC_THINK = "off". When half of the day's free units are gone, nobody gets the longer way. */
+const KC_THINK_ROOM = 2500, KC_THINK_MOST = 2000 /* then it has to write: a text about a fake bank message was thought about for 3,700 tokens and no answer came */, canThink = model => /\/(gemma-([4-9]|\d\d))/.test(model) || kcGLM5(model);
+const roomFor = (model, think, build) => kcGLM5(model) ? (think || build ? 6000 : 1500) : think && canThink(model) ? KC_THINK_ROOM : 0;   /* its thoughts count as part of the answer */
+const wantsThink = (q, env, tight) => q.body?.think === true && !tight && env.KC_THINK !== "off" && !kcCode(q);
+const kcManner = (model, think, build) => kcGLM5(model) ? { reasoning_effort: think || build ? "high" : "low" } : think && canThink(model) ? { chat_template_kwargs: { enable_thinking: true } } : kcThinks(model) ? { reasoning: { effort: build || /-120b/.test(model) ? "medium" : "low" } } : /\/(gemma-([4-9]|\d\d)|glm-|qwen-?([3-9]|\d\d))/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {};
 /* Start one model. settled comes true once its pace is known (out) or it failed (err); text says whether words have come. */
-function launch(env, model, msgs, max_tokens, patient = kcThinks(model)) {
-  const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens, ...kcManner(model) })).getReader())();
+function launch(env, model, msgs, max_tokens, think = false, calm = false, build = false) {
+  const thinks = kcThinks(model) || (think && canThink(model)), patient = thinks || calm;
+  if (kcThinks(model) && msgs[0]?.role === "system" && /<write path/.test(msgs[0].content)) msgs = [{ ...msgs[0], content: msgs[0].content + KC_NO_CALLS }, ...msgs.slice(1)];
+  const src = (async () => (await env.AI.run(model, { messages: msgs, stream: true, max_tokens: max_tokens + roomFor(model, think, build), ...kcManner(model, think, build) })).getReader())();
   src.catch(() => {});
-  const run = { model, text: false, out: null, err: null, cancel: () => { src.then(r => r.cancel()).catch(() => {}); } };
+  const run = { model, thinks, brief: think && canThink(model) && !kcThinks(model), text: false, out: null, err: null, cancel: () => { src.then(r => r.cancel()).catch(() => {}); } };
   /* patient: a model that thinks before it writes is not called slow */
   run.settled = patient ? src.then(rd => { run.text = true; run.out = { slow: false, res: new ReadableStream({ async pull(c) { const r = await rd.read(); r.done ? c.close() : c.enqueue(r.value); }, cancel(why) { return rd.cancel(why); } }) }; }, e => { run.err = e || true; }) : paced({ read: async () => (await src).read(), cancel: async why => (await src).cancel(why) }, () => { run.text = true; }).then(o => { run.out = o; }, e => { run.err = e || true; });
   return run;
@@ -2293,10 +2358,11 @@ const KC_LATE = "KC's free AI of today is not back yet, for everyone. KC tries a
 const spentOut = async (env, cors) => { const late = await renewsLate(env); return new Response(JSON.stringify({ ok: false, limit: true, shared: true, error: late ? KC_LATE : KC_SPENT }), { status: 429, headers: { ...cors, "Content-Type": "application/json", "Retry-After": String(late ? 1800 : untilMidnight()), "Access-Control-Expose-Headers": "Retry-After" } }); };
 const KC_HEDGE_MS = 2000, KC_CODE_HEDGE_MS = 8000 /* a working app is worth a few seconds */, KC_STALL_MS = 12000;
 const kcSlow = {};   /* model -> do not start with it until then */
-async function runKC(env, msgs, max_tokens, code, top) {
-  const M = await kcTeam(env), forCode = code && !kcHasImages(msgs), forMax = top && !kcHasImages(msgs), pair = forMax ? [M.max, forCode ? M.code : M.main] : forCode ? [M.code, M.codeSpare] : [M.main, M.backup];
+async function runKC(env, msgs, max_tokens, code, top, think, build) {
+  if (await potEmpty(env)) throw new Error("daily free allocation used (KC_POT)");
+  const M = await kcTeam(env), forCode = code && !kcHasImages(msgs), forMax = top && !kcHasImages(msgs), pair = forMax ? [M.max, strongOn(env) ? (forCode ? M.codeSpare : M.backup) : forCode ? M.code : M.main] : forCode ? [M.code, M.codeSpare] : [M.main, M.backup];
   const good = r => r.out && !r.out.slow, [one, two] = Date.now() < (kcSlow[pair[0]] || 0) ? pair.reverse() : pair;
-  const runs = [launch(env, one, msgs, max_tokens)];
+  const runs = [launch(env, one, msgs, max_tokens, think, false, build || forMax)];
   await Promise.race([runs[0].settled, wait(forCode || forMax ? KC_CODE_HEDGE_MS : KC_HEDGE_MS)]);
   if (runs[0].err && spentToday(runs[0].err)) throw runs[0].err;
   if (runs[0].text) await runs[0].settled;
@@ -2308,7 +2374,7 @@ async function runKC(env, msgs, max_tokens, code, top) {
   for (const r of runs) if (r !== win) r.cancel();
   const inn = wordsIn(msgs), asked = runs.reduce((n, r) => n + (r.err ? 0 : unitsFor(r.model, inn, 0)), 0); /* the question, for every model that read it */
   { const gone = !win && runs.find(r => r.err && spentToday(r.err)); if (gone) throw gone.err; }
-  if (!win && code) { win = launch(env, M.main, msgs, max_tokens); await win.settled; if (!win.out) win = null; }
+  if (!win && code) { win = launch(env, strongOn(env) ? M.backup : M.main, msgs, max_tokens); await win.settled; if (!win.out) win = null; }
   if (!win) { win = launch(env, M.spare, kcHasImages(msgs) ? kcTextOnly(msgs) : msgs, max_tokens); await win.settled; if (!win.out) throw win.err instanceof Error ? win.err : new Error("no answer"); }
   return { res: steady(env, msgs, max_tokens, win, M, asked), model: win.model };
 }
@@ -2317,13 +2383,37 @@ async function runKC(env, msgs, max_tokens, code, top) {
 const KC_RESUME = "A fault cut your last message off. Continue it from the exact point where it stopped. Do not repeat any of it, do not start again and do not mention this.";
 const KC_DO_IT = "That was your plan; the person has not seen it and nothing has been written yet. Do it now: give the whole answer, with the files in <write> tags where files are needed.";
 const KC_BEAT = "data: {\"choices\":[{\"index\":0,\"delta\":{}}]}\n\n";
+const KC_NO_CALLS = "\n\nThere are no functions here and nothing can be called. Tags such as <write path=\"...\"> are plain text: write them, with the whole file inside, in your final message.";
+const KC_GO_ON = "This part is saved. Go on with what is still missing, in the same way, with <write> tags as plain text in your answer (there are no functions to call here). Don't repeat what is saved. If nothing is missing, say in one or two sentences what the person can do now.";
+/* gpt-oss sometimes sends its files as a function call although it was given no functions: as tool_calls, or as JSON at the end of its
+   thoughts. That is finished work: it becomes KC's own tags. Anything that can't be read completely is left out. */
+function kcCallText(name, args) {
+  let a = args; if (typeof a === "string") try { a = JSON.parse(a); } catch (_) { return ""; }
+  if (!a || typeof a !== "object" || Array.isArray(a)) return "";
+  const s = (...k) => { for (const x of k) if (typeof a[x] === "string") return a[x]; return ""; }, path = s("path", "file", "filename", "file_path").replace(/["<>\n]/g, "").trim(), n = String(name || "").toLowerCase().replace(/^.*[.:]/, "").replace(/_/g, "-");
+  const body = s("content", "contents", "text", "code"), find = s("find", "old_str", "old_string", "old");
+  if (path && /^append/.test(n) && body) return `<append path="${path}">${body}</append>`;
+  if (path && find) return `<edit path="${path}"><find>${find}</find><replace>${s("replace", "new_str", "new_string", "new")}</replace></edit>`;
+  if (path && body && /^(?:|write|write-file|create|create-file|save-file|assistant)$/.test(n)) return `<write path="${path}">${body}</write>`;
+  if (/^(?:run|run-file|run-code|execute|exec|python|test)$/.test(n) && (path || body)) { const data = path ? s("input", "stdin", "data", "lines") || body : body; return `<run${path ? ` path="${path}"` : ""}>${data}</run>`; }
+  if (path && /^(?:read|read-file|open|open-file|view|cat)$/.test(n)) return `<read path="${path}"/>`;
+  return n && Object.keys(a).length ? "<tool_call>" + JSON.stringify({ name: n, arguments: a }) + "</tool_call>" : "";
+}
+function kcCalls(calls, thought) {
+  const out = calls.filter(Boolean).map(c => kcCallText(c.name, c.args)).filter(Boolean); if (out.length) return out.join("\n");
+  const own = /to=[\w.-]+[^{<]{0,60}((?:<(write|append|edit|run|read)\b[^>]*?(?:\/>|>[\s\S]*?<\/\2>)\s*)+)(?:<\/?\w+>\s*|assistant\s*)*$/.exec(thought); if (own) return own[1].trim();   /* or KC's own tag, sent to a function */
+  const m = /(?:to=([\w.-]+)[^{]{0,60})?(\{\s*"(?:path|file|filename|code|input)"\s*:[\s\S]*\})\s*$/.exec(thought); if (!m) return "";
+  const t = kcCallText(m[1] || "", m[2]); return t.startsWith("<tool_call>") ? "" : t;
+}
 function steady(env, msgs, max_tokens, run, M, asked) {
-  let rd = run.out.res.getReader(), dec = new TextDecoder(), buf = "", text = "", thought = "", whole = false, rescued = false;
+  const calls = []; let went = 0, from = 0; /* from: where this round's own text begins */
+  const dec2 = new TextDecoder(); let rd = run.out.res.getReader(), dec = new TextDecoder(), buf = "", text = "", thought = "", whole = false, rescued = false;
   let told = false; const paid = () => { if (told) return null; told = true; return potAdd(env, asked + unitsFor(run.model, 0, tokensIn(text) + tokensIn(thought))); };
-  const thinks = () => kcThinks(run.model) && !rescued && !text.trim(); /* nothing written yet, only thoughts */
+  const thinks = () => run.thinks && !rescued && !text.slice(from).trim(); /* nothing written yet, only thoughts */
   const see = chunk => { buf += dec.decode(chunk, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
     for (const l of ls) { const d = l.replace(/^data:/, "").trim(); if (d === "[DONE]") whole = true; if (d[0] !== "{") continue;
-      try { const j = JSON.parse(d), c = j.choices?.[0]; text += c?.delta?.content || (typeof j.response === "string" ? j.response : "") || ""; thought += c?.delta?.reasoning_content || ""; if (c?.finish_reason) whole = true; } catch (_) {} } };
+      try { const j = JSON.parse(d), c = j.choices?.[0]; text += c?.delta?.content || (typeof j.response === "string" ? j.response : "") || ""; thought += c?.delta?.reasoning_content || c?.delta?.reasoning || "";
+        for (const t of c?.delta?.tool_calls || j.tool_calls || []) { const i = t.index ?? calls.length, f = t.function || t; (calls[i] ||= { name: "", args: "" }).name ||= f.name || ""; if (f.arguments != null) calls[i].args = typeof f.arguments === "string" ? calls[i].args + f.arguments : f.arguments; } if (c?.finish_reason) whole = true; } catch (_) {} } };
   return new ReadableStream({
     async pull(c) {
       for (;;) {
@@ -2331,11 +2421,21 @@ function steady(env, msgs, max_tokens, run, M, asked) {
         try { r = await Promise.race([rd.read(), new Promise(ok => { timer = setTimeout(ok, KC_STALL_MS); })]); } catch (_) {} finally { clearTimeout(timer); }
         if (r && !r.done) {
           const held = buf, quiet = thinks(); see(r.value);
-          if (quiet && thinks()) { c.enqueue(enc.encode(KC_BEAT)); return; }   /* the thoughts stay here; the app only hears that work goes on */
-          if (quiet) c.enqueue(enc.encode(held)); return c.enqueue(r.value);
+          if (quiet && thinks() && run.brief && thought.length > KC_THINK_MOST && tokensIn(thought) > KC_THINK_MOST) { whole = true; r = null; }   /* thought long enough: what it has found goes back to it, and it writes the answer */
+          else if (quiet && thinks()) { c.enqueue(enc.encode(KC_BEAT)); return; }   /* the thoughts stay here; the app only hears that work goes on */
+          if (r) { if (quiet) c.enqueue(enc.encode(held));
+          return c.enqueue(calls.length && whole ? enc.encode(dec2.decode(r.value).replace(/^data:\s*\[DONE\]\s*$/gm, "")) : r.value); }   /* the end mark waits until the rest is there */
         }
         rd.cancel().catch(() => {});
-        if (whole && !thinks()) { await paid(); return c.close(); }
+        const made = whole && (calls.length || !text.slice(from).trim()) ? kcCalls(calls, thought) : "";
+        if (made && went < 4) {   /* the work came as a function call: keep it, and ask only for the rest */
+          went++; calls.length = 0; text += made + "\n"; from = text.length; whole = false; c.enqueue(enc.encode("\ndata: " + JSON.stringify({ choices: [{ index: 0, delta: { content: made + "\n" } }] }) + "\n\n"));
+          if (/<(?:run|read)\b[^>]*>(?![\s\S]*<(?:write|edit|append)\b)/.test(made)) { await paid(); return c.close(); }   /* now it is KC's turn: the AI needs the result before it can go on */
+          const go = launch(env, run.model, [...msgs, { role: "assistant", content: text }, { role: "user", content: KC_GO_ON }], max_tokens); await go.settled;
+          if (go.out) { thought = ""; rescued = false; rd = go.out.res.getReader(); dec = new TextDecoder(); buf = ""; return; }
+          whole = true;
+        }
+        if (whole && (went || !thinks())) { await paid(); return c.close(); }
         if (whole && thought) {   /* it made a plan and stopped: hand the plan back and let it do the work */
           rescued = true; whole = false;
           const go = launch(env, run.model, [...msgs, { role: "assistant", content: thought.slice(-9000) }, { role: "user", content: KC_DO_IT }], max_tokens); await go.settled;
@@ -2343,7 +2443,7 @@ function steady(env, msgs, max_tokens, run, M, asked) {
         }
         if (rescued) { await paid(); return c.error(new Error("The answer was cut off.")); }
         rescued = true;
-        const model = run.model === M.max ? M.main : run.model === M.code ? M.codeSpare : !text.trim() || run.model === M.spare ? M.spare : run.model === M.main ? M.backup : M.main;
+        const model = run.model === KC_STRONG_MODEL ? M.backup : run.model === M.max ? M.main : run.model === M.code ? M.codeSpare : !text.trim() || run.model === M.spare ? M.spare : run.model === M.main ? M.backup : M.main;
         const past = model === M.spare && kcHasImages(msgs) ? kcTextOnly(msgs) : msgs;
         const more = launch(env, model, text.trim() ? [...past, { role: "assistant", content: text }, { role: "user", content: KC_RESUME }] : past, max_tokens); await more.settled;
         if (!more.out) return c.error(new Error("The answer was cut off."));
@@ -2392,7 +2492,8 @@ const statePut = async (env, k, v) => { await env.DB.prepare("CREATE TABLE IF NO
 const teamOf = v => { const t = { ...KC_TEAM, ...(v && v.team || {}) }; for (const k in t) if (kcBarred(String(t[k]))) t[k] = KC_TEAM[k]; return t; };
 const autoModels = env => String(env.KC_AUTO_MODELS || "").toLowerCase() !== "off";
 /* the models in use now; read once in ten minutes, and never a reason to wait: after 400 ms the last known ones answer */
-async function kcTeam(env) {
+async function kcTeam(env) { const t = await tested(env); return strongOn(env) ? strongTeam(t) : t; }
+async function tested(env) {
   if (!autoModels(env) || !env.DB) return KC_TEAM;
   if (teamKept && Date.now() - teamAt < 6e5) return teamKept;
   const read = stateGet(env, "models").then(v => { teamKept = teamOf(v); teamAt = Date.now(); return teamKept; }).catch(() => null);
@@ -2412,7 +2513,7 @@ function modelCard(m) {
 /* a tiny job of each kind, with an answer that can be checked without another AI */
 async function exam(env, model, job) {
   const code = job === "code" || job === "codeSpare", t0 = Date.now();
-  const ask = async (sys, user, max) => { const run = launch(env, model, [{ role: "system", content: sys }, { role: "user", content: user }], max, true); let text = "", first = 0, whole = false, buf = "";
+  const ask = async (sys, user, max) => { const run = launch(env, model, [{ role: "system", content: sys }, { role: "user", content: user }], max, false, true); let text = "", first = 0, whole = false, buf = "";
     await Promise.race([run.settled, wait(20000)]); if (!run.out) { run.cancel(); throw run.err instanceof Error ? run.err : new Error("no answer"); }
     const rd = run.out.res.getReader(), dec = new TextDecoder(), late = Date.now() + 45000;
     for (;;) { const r = await Promise.race([rd.read(), wait(Math.max(0, late - Date.now()))]); if (!r) { run.cancel(); throw new Error("too slow"); } if (r.done) break;
@@ -2442,7 +2543,7 @@ async function sweep(env, now = Date.now()) {
 }
 async function ppTidy(env) { const all = await ppAll(env, true), keep = []; for (const a of all) if (a.now || await ppNeeded(env, a)) keep.push(a); else await ppForget(a); if (keep.length < all.length) await ppSave(env, keep); }
 async function tidy(env, now = Date.now()) {
-  const day = n => new Date(now - n * 864e5).toISOString().slice(0, 10), gone = [["DELETE FROM ai_usage WHERE email LIKE 'anon:%' AND day<?", day(2)], ["DELETE FROM ai_usage WHERE day<?", day(35)], ["DELETE FROM app_errors WHERE last_at<?", now - 180 * 864e5], ["UPDATE app_errors SET status='quiet' WHERE status='open' AND last_at<? AND message NOT LIKE 'Reported answer%'", now - 14 * 864e5], ["DELETE FROM codes WHERE expires<?", now - 864e5], ["DELETE FROM once WHERE at<?", now - 36e5], ["DELETE FROM push_tokens WHERE user_id NOT IN (SELECT id FROM users)", null], ["DELETE FROM devices WHERE last<?", now - 100 * 864e5], ["DELETE FROM paypal_subs WHERE status='APPROVAL_PENDING' AND created_at<?", now - 7 * 864e5]];
+  const day = n => new Date(now - n * 864e5).toISOString().slice(0, 10), gone = [["DELETE FROM ai_usage WHERE email LIKE 'anon:%' AND day<?", day(2)], ["DELETE FROM ai_usage WHERE day<?", day(35)], ["DELETE FROM app_errors WHERE last_at<?", now - 180 * 864e5], ["DELETE FROM shared_lists WHERE at<?", now - LIST_OLD], ["UPDATE app_errors SET status='quiet' WHERE status='open' AND last_at<? AND message NOT LIKE 'Reported answer%'", now - 14 * 864e5], ["DELETE FROM codes WHERE expires<?", now - 864e5], ["DELETE FROM once WHERE at<?", now - 36e5], ["DELETE FROM push_tokens WHERE user_id NOT IN (SELECT id FROM users)", null], ["DELETE FROM devices WHERE last<?", now - 100 * 864e5], ["DELETE FROM paypal_subs WHERE status='APPROVAL_PENDING' AND created_at<?", now - 7 * 864e5]];
   for (const [sql, v] of gone) try { const q = env.DB.prepare(sql); await (v === null ? q : q.bind(v)).run(); } catch (_) { /* a table that is not there yet */ }
 }
 async function upkeep(env, now = Date.now()) {
@@ -2541,12 +2642,54 @@ async function agentTell(env, j) {
   await pushTable(env); const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE user_id=?").bind(j.user_id).all()).results.map(x => x.token);
   if (to.length) await pushTo(env, to, "KC", "Your job is ready. Open KC to read it.", {});
 }
-/* one whole answer as text */
-async function agentAsk(env, sys, user, max, code) {
-  const { res, model } = await runKC(env, [{ role: "system", content: sys }, { role: "user", content: user }], max, code), rd = toOpenAIStream(res, model).getReader(), dec = new TextDecoder(); let buf = "", text = "";
-  for (;;) { const r = await rd.read(); if (r.done) break; buf += dec.decode(r.value, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
-    for (const l of ls) { const d = l.replace(/^data:/, "").trim(); if (d[0] === "{") try { text += JSON.parse(d).choices?.[0]?.delta?.content || ""; } catch (_) { /* half a line */ } } }
-  text = text.replace(/<think>[\s\S]*?<\/think>/g, "").trim(); if (!text) throw new Error("empty answer"); return text;
+/* ---------- shared lists (listShare, listGet, listPut, listStop) ---------- */
+const LIST_MAX = 50, LIST_OLD = 400 * 864e5, listId = v => { if (!/^[a-z0-9]{20,40}$/.test(String(v || ""))) throw new Error("Bad request"); return String(v); }, listProof = v => { if (!/^[A-Za-z0-9_-]{43}$/.test(String(v || ""))) throw new Error("Bad request"); return String(v); }, listBody = v => { v = String(v || ""); if (!/^[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]{20,90000}$/.test(v)) throw new Error(v.length > 90000 ? "This list is too long to share." : "Bad request"); return v; };
+let listReady = null, listHour = 0; const listSeen = new Map();
+async function listTable(env) { if (listReady === env.DB) return; await env.DB.prepare("CREATE TABLE IF NOT EXISTS shared_lists (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, proof TEXT NOT NULL, body TEXT NOT NULL, v INTEGER NOT NULL DEFAULT 1, at INTEGER NOT NULL)").run(); listReady = env.DB; }
+/* an open list asks every ten seconds: that is 360 an hour, and a family behind one address has several phones */
+function listFlood(ip) { const h = Math.floor(Date.now() / 36e5); if (h !== listHour || listSeen.size > 5000) { listSeen.clear(); listHour = h; } const n = (listSeen.get(ip) || 0) + 1; listSeen.set(ip, n); return n > 4000; }
+/* ---------- reminders while KC is closed ----------
+   Every minute: whose time has come? The next time is written down before the notice goes out, so nobody is told twice, also when two runners start together.
+   The notice is empty (see Web Push below). KC in the phone app plans its notices on the phone itself and needs none of this. */
+const REMIND_CRON = "* * * * *", REMIND_MAX = 200, REMIND_AT_ONCE = 40, REMIND_LATE = 36e5;
+let remindReady = null; const REMIND_MONTHS = Object.assign(Object.create(null), { month: 1, m3: 3, m6: 6, year: 12 });
+async function remindTable(env) {
+  if (remindReady === env.DB) return;
+  await env.DB.batch([env.DB.prepare("CREATE TABLE IF NOT EXISTS reminders (user_id TEXT NOT NULL, id TEXT NOT NULL, at INTEGER NOT NULL, r TEXT NOT NULL DEFAULT '', dom INTEGER NOT NULL DEFAULT 0, tz TEXT NOT NULL DEFAULT 'UTC', PRIMARY KEY (user_id, id))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS reminders_at ON reminders(at)"), env.DB.prepare("CREATE TABLE IF NOT EXISTS remind_told (user_id TEXT PRIMARY KEY, at INTEGER NOT NULL)")]);
+  remindReady = env.DB;
+}
+const remindedNow = async (env, id) => { await remindTable(env); const x = await env.DB.prepare("SELECT at FROM remind_told WHERE user_id=?").bind(id).first(); return !!x && Date.now() - x.at < 12e5; };
+/* the next time by the clock on that person's wall: 8 stays 8 when summer time starts, the 31st is the last day in a short month, wd leaves out Saturday and Sunday */
+function remindNext(at, r, dom, tz, now) {
+  const F = new Intl.DateTimeFormat("en-GB", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }), wall = t => { const o = {}; for (const p of F.formatToParts(t)) o[p.type] = Number(p.value); return Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute); };
+  const real = w => { let t = w; for (let i = 0; i < 3; i++) t += w - wall(t); return t; }, w0 = wall(at), s = new Date(w0), time = w0 % 864e5; let i = 0, t = 0, w;
+  const step = REMIND_MONTHS[r]; if (!step) i = Math.max(0, Math.floor((now - at) / 864e5 / (r === "week" ? 7 : 1)) - 2);
+  do { i++; if (step) { const y = s.getUTCFullYear(), m = s.getUTCMonth() + i * step; w = Date.UTC(y, m, Math.min(dom || s.getUTCDate(), new Date(Date.UTC(y, m + 1, 0)).getUTCDate())) + time; } else w = w0 + i * (r === "week" ? 7 : 1) * 864e5; t = real(w); } while ((t <= now || r === "wd" && /^[06]$/.test(String(new Date(w).getUTCDay()))) && i < 1e5);
+  return t;
+}
+async function remindTick(env, now = Date.now()) {
+  await remindTable(env); const due = (await env.DB.prepare("SELECT * FROM reminders WHERE at<=? ORDER BY at LIMIT " + REMIND_AT_ONCE).bind(now).all()).results, who = new Set();
+  for (const x of due) {
+    let next = 0; if (x.r) try { next = remindNext(x.at, x.r, x.dom, x.tz, now); } catch (_) { next = remindNext(x.at, x.r, x.dom, "UTC", now); }
+    const mine = next ? await env.DB.prepare("UPDATE reminders SET at=?1 WHERE user_id=?2 AND id=?3 AND at=?4 RETURNING id").bind(next, x.user_id, x.id, x.at).first() : await env.DB.prepare("DELETE FROM reminders WHERE user_id=?1 AND id=?2 AND at=?3 RETURNING id").bind(x.user_id, x.id, x.at).first();
+    if (mine && now - x.at < REMIND_LATE) who.add(x.user_id); /* after a long fault an old reminder is not rung in the middle of something else: it stands on the start screen */
+  }
+  if (!who.size) return 0; await pushTable(env); let n = 0;
+  for (const id of who) try { /* two at the same minute are one notice: the device shows both */
+    await env.DB.prepare("INSERT INTO remind_told(user_id,at) VALUES(?1,?2) ON CONFLICT(user_id) DO UPDATE SET at=?2").bind(id, now).run();
+    const to = (await env.DB.prepare("SELECT token FROM push_tokens WHERE user_id=? AND token LIKE 'https:%'").bind(id).all()).results.map(x => x.token); if (to.length) n += (await pushWeb(env, to, true)).sent;
+  } catch (e) { console.log(JSON.stringify({ at: new Date(now).toISOString(), remind: "failed", why: String(e && e.message || e).slice(0, 160) })); }
+  return n;
+}
+/* One whole answer as text. A text that is too long for one answer, or whose line breaks, goes on where it stopped, at most three times. */
+const agentJoin = (a, b) => { for (let k = Math.min(600, a.length, b.length); k >= 6; k--) if (a.endsWith(b.slice(0, k))) return a + b.slice(k); return a + (/[\p{L}\p{N},;.]$/u.test(a) && /^[\p{L}\p{N}]/u.test(b) ? " " : "") + b; };
+async function agentAsk(env, sys, user, max, code, had = "", n = 0) {
+  const { res, model } = await runKC(env, [{ role: "system", content: sys }, { role: "user", content: had ? user + "\n\nSAVED SO FAR (the line broke here)\n" + had.slice(-6000) + "\n\nGo on with exactly what comes next. Do not repeat anything that is already there, do not start again and do not mention this." : user }], max, code), rd = toOpenAIStream(res, model).getReader(), dec = new TextDecoder(); let buf = "", text = "", cut = false;
+  try { for (;;) { const r = await rd.read(); if (r.done) break; buf += dec.decode(r.value, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
+    for (const l of ls) { const d = l.replace(/^data:/, "").trim(); if (d[0] === "{") try { const c = JSON.parse(d).choices?.[0]; text += c?.delta?.content || ""; if (c?.finish_reason === "length") cut = true; } catch (_) { /* half a line */ } } } } catch (e) { if (code || !text.trim()) throw e; cut = true; }
+  text = text.replace(/<think>[\s\S]*?<\/think>/g, "").trim(); if (!text) throw new Error("empty answer"); if (had) text = agentJoin(had, text);
+  if (cut && !code) { if (n >= 3) throw new Error("The answer was cut off."); return agentAsk(env, sys, user, max, code, text, n + 1); } return text;
 }
 function agentJson(t) { const a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a < 0 || b < a) return null; try { return JSON.parse(t.slice(a, b + 1).replace(/,\s*([}\]])/g, "$1")); } catch (_) { return null; } }
 const AGENT_LINK = /https?:\/\/[^\s<>"'`)\]|]+/gi, agentLink = u => u.replace(/[.,;:!?…]+$/, "").replace(/#.*$/, "").replace(/\/+$/, "").replace(/^https?:\/\/(www\.)?/i, "").toLowerCase();
@@ -2554,7 +2697,7 @@ async function agentWork(env, job, tz, now) {
   let notes = ""; const known = new Set((job.goal.match(AGENT_LINK) || []).map(agentLink));
   for (const a of [...new Set((job.goal.match(AGENT_LINK) || []).map(u => u.replace(/[.,;:!?…]+$/, "")))].slice(0, 2)) {
     let u = null; try { u = new URL(a); } catch (_) { continue; } const got = readTargetOk(u) ? { error: "it is not a public page." } : await openPage(u);
-    const html = got.res && /text\/(html|plain)|xhtml/i.test(got.res.headers.get("content-type") || "") ? new TextDecoder().decode(await readUpTo(got.res, READ_MAX_BYTES)) : "", p = html ? pageToText(html) : null;
+    const html = got.res && /text\/(html|plain)|xhtml/i.test(got.res.headers.get("content-type") || "") ? new TextDecoder().decode(await readUpTo(got.res, READ_MAX_BYTES).catch(() => new Uint8Array())) : "", p = html ? pageToText(html) : null;
     if (p && p.text.trim()) { notes += "\n\n[page: " + p.title + " " + a + "]\n" + p.text.slice(0, 7000); for (const l of (p.text.match(AGENT_LINK) || [])) known.add(agentLink(l)); } else notes += "\n\n[page: " + a + "]\nThis page could not be opened.";
   }
   let date; try { date = new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: tz || "UTC" }); } catch (_) { date = new Date(now).toUTCString(); }
@@ -2564,7 +2707,7 @@ async function agentWork(env, job, tz, now) {
   const look = async text => { const o = agentJson(await agentAsk(env, "You reply with exactly what is asked for and nothing else.", "You are a strict checker. Someone else did this job. Judge only what is written below.\n\n" + goal.slice(0, 9000) + "\n\nRESULT\n" + text.slice(0, 12000) + "\n\nReply with JSON only: {\"checks\":[{\"what\":\"a condition from the goal\",\"ok\":true}],\"fix\":[\"exactly what to change\"]}\n- 2 to 5 checks" + (job.done ? ": the lines under IT IS FINISHED WHEN" : " taken from the goal: how many, which facts, which language") + ". ok is false when it is only half met. A placeholder for a fact nobody gave is fine.\n- fix: empty when every check is met.\n- In the language of the goal.", 900, true));
     if (!o || !Array.isArray(o.checks) || !o.checks.length) return null; const checks = o.checks.slice(0, 6).map(c => ({ what: String(c && c.what || "").slice(0, 160), ok: !!c && c.ok === true })).filter(c => c.what);
     return checks.length ? { checks, open: checks.filter(c => !c.ok).length, fix: (Array.isArray(o.fix) ? o.fix : []).map(x => String(x).slice(0, 300)).slice(0, 5) } : null; };
-  let text = await agentAsk(env, sys, goal, 2000), v = null, round = 0; try { v = await look(text); } catch (_) { /* no second look: the result says so */ }
+  let text = await agentAsk(env, sys, goal, 2000).catch(e => { if (e.message !== "empty answer") throw e; return agentAsk(env, sys, goal + "\n\nWrite it now, as simply as you can.", 2000); }), v = null, round = 0; try { v = await look(text); } catch (_) { /* no second look: the result says so */ }
   if (v && v.open) try {
     const better = await agentAsk(env, sys, goal + "\n\nYOUR LAST VERSION\n" + text.slice(0, 9000) + "\n\nWHAT MUST CHANGE\n- " + (v.fix.length ? v.fix : v.checks.filter(c => !c.ok).map(c => "Not met yet: " + c.what)).join("\n- ") + "\nReply with the whole corrected version. Change nothing else.", 2000), w = await look(better); round = 1;
     if (w && w.open < v.open) { text = better; v = w; }
@@ -2916,11 +3059,11 @@ async function pushKeys(env) {
     await env.DB.prepare("INSERT OR IGNORE INTO kc_state(k,v,at) VALUES('push-keys',?,?)").bind(JSON.stringify({ pub: b64url(new Uint8Array(/** @type {ArrayBuffer} */ (await crypto.subtle.exportKey("raw", p.publicKey)))), key: await lock(env, JSON.stringify(await crypto.subtle.exportKey("jwk", p.privateKey))) }), Date.now()).run(); k = await stateGet(env, "push-keys"); }
   return pushMem = { db: env.DB, pub: k.pub, key: await crypto.subtle.importKey("jwk", JSON.parse(await unlock(env, k.key)), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]) };
 }
-async function pushWeb(env, tokens) {
+async function pushWeb(env, tokens, soon) {
   let sent = 0, gone = 0; const k = await pushKeys(env), part = o => b64url(enc.encode(JSON.stringify(o)));
   await Promise.all(tokens.slice(0, 20).map(async t => { const u = webPlace(t); if (!u) return;
     const head = part({ typ: "JWT", alg: "ES256" }) + "." + part({ aud: u.origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: allowedSites(env)[0] || "https://kc-app.pages.dev" }), sig = b64url(new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k.key, enc.encode(head))));
-    try { const r = await fetch(t, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000), headers: { TTL: "86400", Urgency: "normal", Authorization: "vapid t=" + head + "." + sig + ", k=" + k.pub, "Content-Length": "0" } });
+    try { const r = await fetch(t, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000), headers: { TTL: soon ? "3600" : "86400", Urgency: soon ? "high" : "normal", Authorization: "vapid t=" + head + "." + sig + ", k=" + k.pub, "Content-Length": "0" } });
       if (r.ok) sent++; else if (r.status === 404 || r.status === 410) { gone++; await env.DB.prepare("DELETE FROM push_tokens WHERE token=?").bind(t).run(); } } catch (_) { /* that company did not answer: the result waits in KC */ } }));
   return { sent, gone };
 }
@@ -2975,7 +3118,7 @@ const KC_COUNT = "INSERT INTO ai_usage(email,day,provider,requests,tokens_in,tok
 const potState = (env, day) => env.DB.prepare("SELECT COALESCE((SELECT requests FROM ai_usage WHERE email='*pot' AND day=?1 AND provider='units'),0) AS gone, EXISTS(SELECT 1 FROM users WHERE plan LIKE 'Pro%' AND pro_until>=?1) AS members, (SELECT plan LIKE 'Pro%' AND COALESCE(NULLIF(pro_until,''),'9')>=?1 FROM users WHERE email=?2) AS pro, COALESCE((SELECT requests FROM ai_usage WHERE email=?3 AND day=?1 AND provider='own'),0) AS own");
 async function kcCount(env, who, day, p) {
   const count = env.DB.prepare(KC_COUNT).bind(who, day), pot = potState(env).bind(day, p ? p.email : "", who);
-  const say = (n, r, kind = !p ? "guest" : r?.pro ? "pro" : "free") => ({ used: n || 1, share: fairShare(env, Number(r?.gone) || 0, kind, !!r?.members), heavy: (Number(r?.own) || 0) >= KC_PERSON[kind], tight: (Number(r?.gone) || 0) / potOf(env) >= 0.5 });
+  const say = (n, r, kind = !p ? "guest" : r?.pro ? "pro" : "free") => ({ kind, used: n || 1, share: fairShare(env, Number(r?.gone) || 0, kind, !!r?.members), heavy: (Number(r?.own) || 0) >= KC_PERSON[kind], tight: (Number(r?.gone) || 0) / potOf(env) >= 0.5 });
   if (!p) { const [a, b] = await env.DB.batch([count, pot]); return say(a.results?.[0]?.requests, b.results?.[0]); }
   const make = secTableReady ? [] : [env.DB.prepare(SEC_TABLE)];
   const res = await env.DB.batch([...make, env.DB.prepare("SELECT sessions_from FROM account_sec WHERE user_id=?").bind(p.id), count, pot]); secTableReady = true;
@@ -2985,6 +3128,14 @@ async function kcCount(env, who, day, p) {
 }
 /* an answer that never came is not counted */
 const kcUncount = (env, who, day, ctx) => { const p = env.DB.prepare("UPDATE ai_usage SET requests=MAX(0,requests-1) WHERE email=? AND day=? AND provider='kc'").bind(who, day).run(); if (ctx?.waitUntil) ctx.waitUntil(p); return p; };
+/* Thinking first costs more, so without Pro it is a few answers a day; after that KC answers the usual way and says so (X-KC-Deep: 0).
+   Counted here: an app that was changed can't get more. It goes back when no answer came. */
+async function deepFor(q, env, who, day, used) {
+  const no = { on: false, back: () => 0, head: {} }; if (!wantsThink(q, env, used.tight) || !canThink((await kcTeam(env)).main)) return no;
+  if (used.kind === "pro" || isOwner(env, who)) return { ...no, on: true };
+  let t; try { t = await take(env, day, "deep", [[who, limitsNow(env).deep]]); } catch (_) { return no; } /* counting never stops an answer */
+  return t.full < 0 ? { on: true, back: () => giveBack(env, day, "deep", [who]).catch(() => 0), head: {} } : { ...no, head: { "X-KC-Deep": "0", "Access-Control-Expose-Headers": "X-KC-Deep" } };
+}
 async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   if (!env.AI) return out({ ok: false, error: "KC's backup AI is not switched on yet." }, 503);
   const ip = ipOf(req);
@@ -2993,10 +3144,10 @@ async function kcBackupAnon(q, env, day, req, out, corsHeaders, ctx) {
   if (!msgs.length) return out({ ok: false, error: "Nothing to answer." }, 400);
   const n = await kcCount(env, ipKey, day);
   if (n.used > n.share || n.heavy) { await kcUncount(env, ipKey, day, ctx); return n.used <= n.share ? limitOut(corsHeaders, KC_HEAVY) : n.tight ? limitOut(corsHeaders, KC_SHARED, { shared: true }) : limitOut(corsHeaders, "You've used today's free answers. Create a free KC account to keep chatting. It takes 10 seconds."); }
-  let res;
-    try { res = await runKC(asWho(env, ipKey), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 800, code ? 8000 : 3000), code); }
-  catch (e) { await kcUncount(env, ipKey, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
-  return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
+  const deep = await deepFor(q, env, ipKey, day, n); let res;
+  try { res = await runKC(asWho(env, ipKey), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 800, kcBuild(q) ? 10000 : code ? 8000 : 3000), code, kcBig(q, env, n), deep.on, kcBuild(q)); }
+  catch (e) { await deep.back(); await kcUncount(env, ipKey, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now. Try again in a moment." }, 503); }
+  return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache", ...deep.head } });
 }
 
 async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
@@ -3005,10 +3156,10 @@ async function kcBackup(q, env, used, email, day, out, corsHeaders, ctx) {
   /* photos on the latest message only, and a set amount of room: keeps the shared free allowance going further */
   const code = kcCode(q), msgs = kcMsgs(q.body, code ? KC_ROOM_CODE : KC_ROOM_USER);
   if (!msgs.length) { await kcUncount(env, email, day, ctx); return out({ ok: false, error: "Nothing to answer." }, 400); }
-  let res;
-  try { res = await runKC(asWho(env, email), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 1200, code ? 8000 : 4000), code); }
-  catch (e) { await kcUncount(env, email, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
-  return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
+  const deep = await deepFor(q, env, email, day, used); let res;
+  try { res = await runKC(asWho(env, email), code ? msgs : kcNamed(msgs, "KC 1"), backupTokens(q, 1200, kcBuild(q) ? 10000 : code ? 8000 : 4000), code, kcBig(q, env, used), deep.on, kcBuild(q)); }
+  catch (e) { await deep.back(); await kcUncount(env, email, day, ctx); if (spentToday(e)) return await spentOut(env, corsHeaders); return out({ ok: false, error: "KC's AI is busy right now: " + String(e && e.message || e).slice(0, 120) }, 503); }
+  return new Response(toOpenAIStream(res.res, res.model), { status: 200, headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache", ...deep.head } });
 }
 
 async function aiProxy(req, env, corsHeaders, ctx) {

@@ -24,14 +24,20 @@ jobs:
         run: node .github/decisions-guard.cjs
       - name: Router and file-builder tests
         run: node .github/kc-tools-test.cjs
+      - name: Sums, quotations and invoices add up
+        run: node .github/sums-check.cjs && node .github/bill-check.cjs
       - name: KC agent (plan, work, check, repair, lessons)
-        run: node .github/agent-test.cjs
+        run: node .github/agent-test.cjs && node .github/agent-break-test.cjs
       - name: Everyday questions get no wrong instruction and no wrong links
         run: node .github/skills-pick-test.cjs
       - name: KC's own web search (when, in which language, which sources)
         run: node .github/search-check.cjs
       - name: KC Brain (learning and daily self-upgrade) tests
         run: node .github/kc-brain-test.cjs
+      - name: KC engine (sums, web pages, long files, the check) and the everyday skills
+        run: node .github/engine-test.cjs && node .github/kc-skills-test.cjs && node scripts/model-test.mjs --check
+      - name: Say it, and KC does it (over 400 sentences in 15 languages), calendar files, reminders while KC is closed, shared lists
+        run: node .github/do-test.cjs && node .github/ics-test.cjs && node .github/safe-test.cjs && node server/cloudflare/remind-test.mjs && node server/cloudflare/lists-test.mjs
       - name: Every name the app uses is defined
         run: node .github/undef-check.cjs
       - name: Exercise app in desktop and mobile viewports
@@ -62,6 +68,10 @@ jobs:
         run: node .github/code-check.cjs
       - name: Files made in the chat (PDF, slides, Excel, Word)
         run: node .github/files-check.cjs
+      - name: Quotations, invoices and open places, used like a customer
+        run: node .github/bill-use-check.cjs
+      - name: Finished tools, their forms and their links
+        run: node .github/ready-check.cjs && node .github/forms-check.cjs
       - name: Start screen by the hour, Your work, lists, the end of a job, My morning
         run: BASE=http://localhost:8765/ node .github/come-back-check.cjs
       - name: The finished examples, and charts
@@ -69,7 +79,7 @@ jobs:
       - name: A logo is a logo
         run: node .github/logo-check.cjs
       - name: Voice works with no key
-        run: node .github/voice-check.cjs
+        run: node .github/hear-test.cjs && node .github/voice-check.cjs
       - name: Ideas, the design gallery and the weekly list
         run: node .github/styles-check.cjs
       - name: Signing in (fingerprint, GitHub, the owner's setup)
@@ -89,7 +99,7 @@ jobs:
       - name: The owner's payment and copy-alarm pages
         run: BASE=http://localhost:8765/ node .github/owner-check.cjs
       - name: Quizzes, cards, mind maps, scam check and letters
-        run: node .github/cards-check.cjs
+        run: node .github/cards-check.cjs && node .github/chat-python-check.cjs
       - name: KC agent on the screen, from the goal to the finished files
         run: node .github/agent-screen-check.cjs
       - name: Stop answers at once, whatever KC is doing
@@ -110,6 +120,46 @@ jobs:
         run: node .github/kc-models-check.cjs
       - name: Every language, and the list to choose one
         run: node .github/lang-check.cjs
+  tools:
+    name: Everyday tools (Next up, money, PDF, papers, invoices, translator, ways)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install browser test tools
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install chromium
+          python3 -m http.server 8765 > /tmp/keychat-server.log 2>&1 &
+      - name: The KC engine on the screen, and Next up
+        run: node .github/next-check.cjs
+      - name: "My money, and what Free and Pro get"
+        run: node .github/money-check.cjs
+      - name: PDF tools (sign, fill in, join, scan, locked and damaged files)
+        run: node .github/pdf-check.cjs
+      - name: My papers (dates in 15 languages, photos, full device, backup)
+        run: node .github/papers-check.cjs
+      - name: "My invoices (sums, tax, numbers, PDFs in other scripts)"
+        run: node .github/invoice-check.cjs
+      - name: "Translator for two (turns, repairs, faults, Free and Pro)"
+        run: node .github/talk2-check.cjs
+      - name: "Files KC reads (tables stay tables), and the CV check"
+        run: node .github/read-check.cjs
+      - name: "My ways: KC does a job the way the person liked"
+        run: node .github/kc-ways-test.cjs && node .github/ways-check.cjs
+      - name: Reminders and lists, said in the chat
+        run: node .github/day-check.cjs
+      - name: Today on the start screen and the page with everything KC can do
+        run: node .github/today-check.cjs
+      - name: "Home and food (meals, shopping, fridge, repairs, home jobs)"
+        run: node .github/home-check.cjs
+      - name: "Touch: swipes, sheets, floating bars"
+        run: node .github/touch-check.cjs
+      - name: One list on two phones
+        run: node .github/lists-check.cjs
   buttons:
     name: Press every button
     # a monthly tool update does not change the app: six machines for each would keep a real update waiting

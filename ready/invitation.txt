@@ -1,0 +1,72 @@
+<div class="sky" id="sky" aria-hidden="true"></div>
+<main class="app inv">
+<button class="cover" id="cover"><span class="seal" id="seal"></span><small>{{You are invited}}</small><b>[[name]]</b><span class="btn">{{Open the invitation}}</span></button>
+<section class="card paper" id="paper" hidden>
+<span class="art" id="art" aria-hidden="true"></span>
+<p class="soft">{{You are invited}}</p>
+<h1>[[name]]</h1>
+<div class="facts" id="facts"></div>
+<div id="count"></div>
+</section>
+<section class="card reply" id="reply" hidden><h2>{{Can you come?}}</h2><label>{{Your name}}<input id="who" maxlength="60" autocomplete="name"></label><div class="two"><button class="btn" id="yes">{{I'm coming}}</button><button class="btn soft" id="no">{{I can't come}}</button></div></section>
+<!--made-->
+</main>
+===css===
+body{background:var(--sky);color:var(--ink)}
+:root{--sky:linear-gradient(178deg,color-mix(in srgb,var(--c1) 26%,#fff),color-mix(in srgb,var(--c2) 18%,#fff) 60%,#fff)}
+[data-theme=dark]{--sky:linear-gradient(178deg,color-mix(in srgb,var(--c1) 34%,#0b0a10),#0b0a10 80%)}
+.inv{max-width:480px;position:relative;padding-top:max(28px,env(safe-area-inset-top));align-content:center}
+.sky{position:fixed;inset:0;overflow:hidden;pointer-events:none}.sky i{position:absolute;will-change:transform;animation:rise linear infinite}.sky svg{display:block;width:100%}
+@keyframes rise{from{transform:translate3d(0,105vh,0) rotate(-6deg)}to{transform:translate3d(18px,-130vh,0) rotate(6deg)}}
+.sky.fall i{animation-name:fall}@keyframes fall{from{transform:translate3d(0,-20vh,0) rotate(0)}to{transform:translate3d(40px,112vh,0) rotate(320deg)}}
+.cover{appearance:none;border:0;font:inherit;color:var(--ink);background:var(--card);border-radius:28px;padding:64px 24px 34px;display:grid;justify-items:center;gap:12px;text-align:center;cursor:pointer;position:relative;box-shadow:0 24px 60px rgb(20 10 40/.18);margin-top:44px;width:100%}
+.cover small{color:var(--mut);font-size:16px}.cover b{font-size:clamp(28px,9vw,40px);line-height:1.08;letter-spacing:-.025em;text-wrap:balance}.cover .btn{margin-top:14px}
+.seal{position:absolute;top:-44px;width:92px;height:92px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center;box-shadow:0 10px 26px rgb(20 10 40/.22);border:5px solid var(--card)}.seal svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cover.go{animation:open .5s cubic-bezier(.3,0,.2,1) forwards}@keyframes open{to{transform:translateY(-24px) scale(.96);opacity:0}}
+.paper{border:0;border-radius:28px;padding:0 24px 26px;justify-items:center;text-align:center;gap:12px;box-shadow:0 24px 60px rgb(20 10 40/.16);overflow:hidden}
+.paper:not([hidden]),.reply:not([hidden]){animation:in .55s cubic-bezier(.2,.7,.2,1)}@keyframes in{from{transform:translateY(26px);opacity:0}}
+.art{display:block;width:calc(100% + 48px);margin:0 -24px 8px;background:var(--tint)}.art svg{display:block;width:100%}
+.paper h1{font-size:clamp(34px,11vw,50px);line-height:1.02;letter-spacing:-.035em}.soft:not(.btn){color:var(--mut)}
+.facts{display:grid;gap:10px;width:100%;margin-top:8px}.fact{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:start;padding:12px;border-radius:18px;background:var(--sunk)}.fact b{line-height:1.25;overflow-wrap:anywhere}.fact .lead svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.fact .btn{min-height:44px;padding:8px 14px;font-size:14px}
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin-top:6px}.count span{display:grid;gap:2px;color:var(--mut);font-size:13px;min-width:0}.count b{color:var(--deep);font-size:clamp(26px,9vw,36px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#count{width:100%}#count p{font-weight:650;color:var(--deep);padding:8px 0}
+.reply{border:0;border-radius:28px;text-align:center}.reply label{text-align:start}
+@media (prefers-reduced-motion:reduce){.sky i{animation:none!important;display:none}.paper,.reply,.cover.go{animation:none!important}}
+===js===
+var P = {
+  cake: '<path d="M4 20h16M5.5 20v-6.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V20M12 11.5V8M5.5 15.5c1.6 0 1.6 1.3 3.25 1.3s1.6-1.3 3.25-1.3 1.6 1.3 3.25 1.3 1.6-1.3 3.25-1.3"/><path d="M12 6.2c1-.9.8-1.9 0-3-.8 1.1-1 2.1 0 3Z"/>',
+  rings: '<circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="m7.5 5 1.5 2.5h0L10.5 5Z"/>',
+  baby: '<circle cx="12" cy="12.5" r="7.5"/><path d="M12 5c-1.5 1.3-.6 3 .8 2.700M9.3 12.2v.2M14.7 12.2v.2M9.5 15.3c1.4 1.5 3.6 1.5 5 0"/>',
+  cap: '<path d="m2.5 9.5 9.5-4 9.5 4-9.5 4Z"/><path d="M6.5 11.5v4c1.5 1.7 3.5 2.3 5.5 2.3s4-.6 5.5-2.3v-4M21.5 9.5v5"/>',
+  glass: '<path d="M7 3.5h10l-.8 6a4.2 4.2 0 0 1-8.4 0ZM12 13.7v6.800M8.5 20.5h7"/>',
+  star: '<path d="M12 3.5c.8 4.7 3.8 7.7 8.5 8.5-4.7.8-7.7 3.8-8.5 8.5-.8-4.7-3.8-7.7-8.5-8.5 4.7-.8 7.7-3.8 8.5-8.5Z"/>',
+  when: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>', where: '<path d="M12 21s7-6.3 7-11.5a7 7 0 0 0-14 0C5 14.7 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>'
+};
+/* the picture on top and what floats behind, drawn in the colours of the page */
+var ART = {
+  balloons: function () { var o = "", x = [34, 78, 124, 172, 222, 268, 316], y = [70, 44, 78, 36, 66, 40, 74]; for (var i = 0; i < 7; i++) o += '<path d="M' + x[i] + " " + (y[i] + 27) + "q-8 34 " + (180 - x[i]) / 9 + ' 72" fill="none" stroke="var(--mut)" stroke-opacity=".45"/><ellipse cx="' + x[i] + '" cy="' + y[i] + '" rx="21" ry="26" fill="var(--c' + (i % 6 + 1) + ')"/><path d="m' + (x[i] - 4) + " " + (y[i] + 30) + ' 4-5 4 5Z" fill="var(--c' + (i % 6 + 1) + ')"/><ellipse cx="' + (x[i] - 7) + '" cy="' + (y[i] - 9) + '" rx="4" ry="7" fill="#fff" fill-opacity=".45" transform="rotate(20 ' + (x[i] - 7) + " " + (y[i] - 9) + ')"/>'; return o; },
+  flowers: function () { var o = "", f = [[40, 96, 1.3], [96, 118, 1], [150, 104, .85], [205, 118, 1.05], [262, 100, 1.35], [322, 116, 1.05], [12, 128, .9], [348, 84, .8]]; f.forEach(function (p, i) { o += '<path d="M' + p[0] + " " + p[1] + 'q6 26 -4 60" stroke="var(--good)" stroke-opacity=".6" stroke-width="2.5" fill="none"/><g transform="translate(' + p[0] + " " + p[1] + ") scale(" + p[2] + ')">' + [0, 60, 120, 180, 240, 300].map(function (a) { return '<ellipse cx="0" cy="-13" rx="8.5" ry="13" transform="rotate(' + (a + i * 17) + ')" fill="var(--c' + (i % 3 === 1 ? 6 : 1) + ')" fill-opacity="' + (a % 120 ? .78 : .95) + '"/>'; }).join("") + '<circle r="6" fill="var(--card)"/></g>'; }); return o; },
+  lights: function () { var o = '<path d="M-6 24q92 62 186 22t186-10M-6 62q110 56 200 26t172 6" fill="none" stroke="var(--mut)" stroke-opacity=".5"/>', q = [[22, 40], [66, 58], [112, 62], [160, 52], [208, 38], [256, 30], [304, 34], [348, 40], [40, 82], [92, 100], [150, 100], [206, 86], [260, 82], [318, 94]]; q.forEach(function (p, i) { o += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="15" fill="var(--c' + (i % 6 + 1) + ')" fill-opacity=".18"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="6.5" fill="var(--c' + (i % 6 + 1) + ')"/>'; }); return o; }
+};
+var KIND = { birthday: ["cake", "balloons"], wedding: ["rings", "flowers"], baby: ["baby", "balloons"], graduation: ["cap", "lights"], party: ["glass", "lights"], other: ["star", "lights"] }, K = KIND[APP.kind] || KIND.other;
+$("#seal").innerHTML = svg(P[K[0]]); $("#art").innerHTML = '<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice">' + ART[K[1]]() + "</svg>";
+(function () { var o = "", i, f = K[1] === "flowers", c; $("#sky").className = "sky" + (K[1] === "balloons" ? "" : " fall"); for (i = 0; i < 14; i++) { c = "var(--c" + (f ? 1 : i % 6 + 1) + ")"; o += '<i style="left:' + (i * 7.3 % 98) + "%;width:" + (K[1] === "balloons" ? 26 + i % 4 * 10 : 9 + i % 3 * 4) + "px;opacity:" + (.25 + i % 3 * .12) + ";animation-duration:" + (13 + i * 5 % 11) + "s;animation-delay:-" + i * 2.7 + 's"><svg viewBox="0 0 30 40"><' + (K[1] === "balloons" ? 'ellipse cx="15" cy="17" rx="14" ry="17"' : f ? 'ellipse cx="15" cy="20" rx="9" ry="18"' : 'rect x="4" y="4" width="22" height="22" rx="4"') + ' fill="' + c + '"/></svg></i>'; } $("#sky").innerHTML = o; })();
+var at = APP.at ? new Date(APP.at) : null, whole = APP.at && APP.at.length < 11;
+if (at && whole) at = new Date(APP.at + "T00:00");
+var fact = function (icon, text, btn) { return '<div class="fact"><span class="lead">' + svg(P[icon]) + "</span><b>" + E(text) + "</b>" + (btn || "<i></i>") + "</div>"; }, when = APP.when;
+if (at) { try { when = at.toLocaleDateString(LANG, { weekday: "long", day: "numeric", month: "long", year: at.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }) + (whole ? "" : ", " + at.toLocaleTimeString(LANG, { hour: "numeric", minute: "2-digit" })); } catch (e) {} }
+$("#facts").innerHTML = (when ? fact("when", when, at ? '<button class="btn soft" id="cal">' + E(say("Save the date")) + "</button>" : "") : "") + (APP.where ? fact("where", APP.where, '<a class="btn soft" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(APP.where) + '">' + E(say("Map")) + "</a>") : "");
+function count() {
+  if (!at) return; var s = Math.floor((at - new Date()) / 1000), box = $("#count");
+  if (s <= 0) { box.innerHTML = "<p>" + E(s > -43200 || whole && s > -86400 ? say("It's today!") : say("Thank you for celebrating with us.")) + "</p>"; if (s < -86400) $("#reply").hidden = true; return; }
+  var v = [[Math.floor(s / 86400), say("days")], [Math.floor(s / 3600) % 24, say("hours")], [Math.floor(s / 60) % 60, say("minutes")], [s % 60, say("seconds")]];
+  if (!box.firstChild) box.innerHTML = '<div class="count" role="timer">' + v.map(function (x) { return "<span><b></b>" + E(x[1]) + "</span>"; }).join("") + "</div>";
+  $$("b", box).forEach(function (b, i) { var n = String(v[i][0]); if (b.textContent !== n) b.textContent = n; }); setTimeout(count, 1000);
+}
+var party = function () { if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; confetti(); };
+$("#cover").onclick = function () { var c = this; c.className += " go"; setTimeout(function () { c.remove(); $("#paper").hidden = false; $("#reply").hidden = !!(at && at - new Date() < -864e5); count(); party(); }, 420); };
+var two = function (n) { return (n < 10 ? "0" : "") + n; }, stamp = function (d) { return d.getUTCFullYear() + two(d.getUTCMonth() + 1) + two(d.getUTCDate()) + "T" + two(d.getUTCHours()) + two(d.getUTCMinutes()) + "00Z"; }, ics = function (s) { return String(s).replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n"); };
+document.addEventListener("click", function (e) { if (!e.target.closest("#cal")) return; var d = at.getFullYear() + two(at.getMonth() + 1) + two(at.getDate());
+  kit.download("invitation.ics", ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KC//EN", "BEGIN:VEVENT", "UID:" + d + "-" + Math.random().toString(36).slice(2) + "@kc", "DTSTAMP:" + stamp(new Date())].concat(whole ? ["DTSTART;VALUE=DATE:" + d] : ["DTSTART:" + stamp(at), "DTEND:" + stamp(new Date(+at + 108e5))]).concat(["SUMMARY:" + ics(APP.name), "LOCATION:" + ics(APP.where), "END:VEVENT", "END:VCALENDAR"]).join("\r\n"), "text/calendar;charset=utf-8"); });
+var answer = function (t) { var n = $("#who").value.trim(); if (!n) { $("#who").focus(); kit.toast(say("Please write your name.")); return; } send(say(t, n, APP.name), APP.phone); };
+$("#yes").onclick = function () { answer("Hello, {1} is coming to: {2}"); if ($("#who").value.trim()) party(); }; $("#no").onclick = function () { answer("Hello, {1} can't come to: {2}"); };

@@ -132,8 +132,9 @@ function render(a){
   if(!allowed(a,s.look,c.pics.all.length)) s.look=order(a).find(l=>allowed(a,l,c.pics.all.length));
   let out;
   if(s.look==="cinema"){ const h=s.hue||s.brandHue, cold=Array.isArray(h)?h[0]>165&&h[0]<255:/blue|teal/.test(h||""); c.theme=s.mode==="light"?"ivory":s.mode==="dark"?(cold?"ocean":"noir"):cold&&c.theme==="noir"?"ocean":c.theme;
-    out=SST.build(c); out["index.html"]=cinemaPhotos(out["index.html"],c); if(h){ const t=LK.tokens(h,c.theme==="ivory"?"light":"dark"); out["style.css"]+=`\n/* the colour chosen for this site */\nhtml[data-theme="${c.theme}"]{--accent:${t.accent};--accent2:${t.accent};--a1:${t.solid};--a3:${t.accent}}\n`; } }
+    out=SST.build(c); out["index.html"]=cinemaPhotos(out["index.html"],c); if(h){ const t=LK.tokens(h,c.theme==="ivory"?"light":"dark"); out["style.css"]+=`\n/* the colour chosen for this site */\nhtml[data-theme="${c.theme}"]{--accent:${t.accent};--accent2:${t.accent};--a1:${t.solid};--a2:${t.solid};--a3:${t.accent}}\n`; } }
   else out=LK.page(c,s.look,s.hue||s.brandHue||hues(a)[0],s.mode,s.style);
+  out["index.html"]=out["index.html"].replace(/\s*<p class="(?:lead|big display)">\s*<\/p>/g,"");   /* a sentence that was left out leaves no gap */
   s.h=hash(out["index.html"]); s.hc=hash(out["style.css"]);
   if(s.extras.length) out["index.html"]=out["index.html"].replace('<section id="contact"',()=>s.extras.map(e=>dress(e,s.look,c)).join("\n")+'\n<section id="contact"');
   Object.assign(F,out); if(a.appStore) delete a.appStore.kcDayNight;
@@ -249,6 +250,8 @@ async function build(a,job,x){
     if(!page&&!rev.brand&&!c.offers.length){ if(r.err) throw Object.assign(new Error(T("KC couldn't reach a model to write the site just now. Send the request again in a minute.")),{trail:r.err.trail}); return {say:T("I couldn't build the website from this request. Send the business name, what you sell and how customers reach you, and I'll build it right away."),changed:false}; } }
   if(page){ const nm=nameOf(page); if(nm&&(!rev.brand||!low(page.text+page.title).includes(low(rev.brand)))) c.brand=nm; else c.brand=rev.brand; ["phone","whatsapp","email"].forEach(k=>{ if(!c[k]&&page.contact[k]) c[k]=page.contact[k]; }); if(page.order&&!c.order){ c.order=page.order.href; c.orderText=page.order.text; } }
   else { c.brand=rev.brand||""; c.named=rev.offers; }
+  /* the words once more, against what the person really said; without an answer the fixed list in clean() still holds */
+  let wrong=0; if(r.o===c){ const L=SST.told(c); if(L.length){ x.say(T("Checking the result")); const t=await write(a,SST.truth,SST.toldText(L,user),x,1100,true); if(t.o) wrong=SST.truthful(L,t.o,s.said); if(wrong&&!page) SST.onlyNew(c); } }
   a.site=s; s.c=c; if(page){ s.url=page.url; s.urls=[...(old&&old.urls||[]),page.url]; }
   if(old){ s.hist=old.hist; s.seen=old.seen.slice(); s.extras=added(a.files["index.html"]).map(plain); }
   let own=0, colour=null;
@@ -265,7 +268,7 @@ async function build(a,job,x){
   const ph=c.photos||{}; a.sitePhotoIdeas=ph;
   if(!own&&v.layout!=="portfolio"&&!job.again){ const ideas=[ph.hero,v.layout==="shop"?"":ph.story||(Array.isArray(ph.gallery)&&ph.gallery[0])].filter(t=>typeof t==="string"&&t.trim().length>8);
     if(ideas.length&&await kcImages()){ x.say(T("Your website is ready. Making photos for it…")); x.draw(); const g=await aiPhotos(a,ideas); made=g.paths.length; if(made){ s.pics.hero=g.paths[0]; s.pics.story=g.paths[1]||""; s.pics.ai=g.paths.slice(); v=render(a); } } }
-  return {say:page?fromPage(a,v,page,own):fromWords(a,v,made,own,failed),changed:true,model:r.model||"",note:page?"KC read "+uniq(page.pages.map(p=>p.url)).join(", ")+" and built the website from it.":"KC built the website from your request."+(made?" KC's server made "+(made===1?"1 photo":made+" photos")+" for it.":"")};
+  return {say:page?fromPage(a,v,page,own):fromWords(a,v,made,own,failed,wrong),changed:true,model:r.model||"",note:page?"KC read "+uniq(page.pages.map(p=>p.url)).join(", ")+" and built the website from it.":"KC built the website from your request."+(made?" KC's server made "+(made===1?"1 photo":made+" photos")+" for it.":"")};
 }
 function hueOf(hex){ const cv=document.createElement("canvas"); cv.width=cv.height=1; const g=cv.getContext("2d"); g.fillStyle=hex; g.fillRect(0,0,1,1); return inspect(cv).hue; }
 const bullets=l=>l.filter(Boolean).map(t=>"- "+t).join("\n");
@@ -275,10 +278,10 @@ function fromPage(a,v,page,own){ const priced=v.offers.filter(o=>o.price).length
   const on=bullets([T("Name: {1}",v.brand),v.offers.length&&v.offerWord+": "+cut(v.offers.map(o=>o.title),8),v.places.length&&v.U.places+": "+cut(v.places.map(p=>p.name),6),v.hours&&T("Hours: {1}",v.hours),own&&T("Your own photos: {1}",own),v.links.length&&T("Buttons: {1}",v.links.map((l,i)=>i?l.text:v.main.text).join(", "))]);
   const miss=[!priced&&v.offers.length&&T("prices"),!v.wa&&!v.tel&&T("a phone or WhatsApp number"),!own&&T("photos")].filter(Boolean);
   return T("I read {1} and built your website from it.",page.host)+"\n\n"+on+"\n\n"+(miss.length?T("Not on your page, so I left it out: {1}. Send it and I'll add it.",miss.join(", "))+"\n\n":"")+designLine(a); }
-function fromWords(a,v,made,own,failed){ const place=!/portfolio|photograph|freelanc|personal|blog|online|consult|artist|design|develop|writer|coach|tutor|agency|event|wedding/i.test(v.kind+" "+a.site.own);
+function fromWords(a,v,made,own,failed,wrong){ const place=!/portfolio|photograph|freelanc|personal|blog|online|consult|artist|design|develop|writer|coach|tutor|agency|event|wedding/i.test(v.kind+" "+a.site.own);
   const known=low(a.site.said).includes(low(v.brand))&&!!a.site.c.brand, miss=[!known&&"The business name",!v.offers.length&&"What you sell or offer",!v.links.length&&"A phone, WhatsApp or email",place&&!v.address&&"Your address",place&&!v.hours&&"Opening hours"].filter(Boolean);
   const photo=own?"":made===1?T("I added a photo made by AI to start. Swap in your own: tap + then Add photos."):made?T("I added {1} photos made by AI to start. Swap in your own: tap + then Add photos.",made):T("Your photos: tap + then Add photos and I'll put them on the page");
-  return (failed?failed+"\n\n":"")+T("Your website for {1} is ready. Tap Preview to see it on a phone and a laptop.",v.brand)+(miss.length||photo?`\n\n${T("To finish it, send me:")}\n${bullets([...miss.map(m=>T(m)),photo])}`:"")+"\n\n"+designLine(a); }
+  return (failed?failed+"\n\n":"")+T("Your website for {1} is ready. Tap Preview to see it on a phone and a laptop.",v.brand)+(miss.length||photo?`\n\n${T("To finish it, send me:")}\n${bullets([...miss.map(m=>T(m)),photo])}`:"")+(wrong?"\n\n"+T("The page says only what you told me. Is something homemade, family-run or special? Tell me and I'll add it."):"")+"\n\n"+designLine(a); }
 
 /* A site KC built before it kept its content: read the content back from the page. */
 function adopt(a){ const F=a.files, d=new DOMParser().parseFromString(F["index.html"]||"","text/html"), tx=(q,r)=>{ const e=(r||d).querySelector(q); return e?e.textContent.replace(/\s+/g," ").trim():""; }, s=fresh();

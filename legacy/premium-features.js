@@ -89,7 +89,7 @@
     delete S.keys;
     if (S.relay) S.relay = { url: S.relay.url || "", token: "" };
     if ((_a = S.agent) == null ? void 0 : _a.gh) S.agent.gh = { ...S.agent.gh, token: "" };
-    return { schema: "keychat-sync-v1", updated: (/* @__PURE__ */ new Date()).toISOString(), chats: S.chats || [], current: S.cur || null };
+    return { schema: "keychat-sync-v1", updated: (/* @__PURE__ */ new Date()).toISOString(), chats: S.chats || [], current: S.cur || null, next: window.kcNext ? kcNext.out() : void 0, money: window.kcMoney ? kcMoney.out() : void 0, ways: window.kcWays ? kcWays.out() : void 0, day: window.kcMyDay ? { lists: kcMyDay.out().lists } : void 0, invoices: S.invoices };
   }
   function mergeRemote(data) {
     var _a;
@@ -101,6 +101,12 @@
       if (!local || Number(c.updated || 0) > Number(local.updated || 0)) by.set(c.id, c);
     }
     S.chats = [...by.values()];
+    if (window.kcNext) kcNext.take(data.next);
+    if (window.kcMoney) kcMoney.take(data.money);
+    if (window.kcWays) kcWays.take(data.ways);
+    if (window.kcMyDay) kcMyDay.take(data.day);
+    if (data.invoices && window.kcToolLoad) kcToolLoad("invoice").then(() => kcInvoice.take(data.invoices)).catch(() => {
+    });
     if (!S.cur && data.current) S.cur = data.current;
     app().flush();
     (_a = window.renderAll) == null ? void 0 : _a.call(window);

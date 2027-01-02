@@ -73,7 +73,7 @@ stripeSays = (p) => p === "billing_portal/configurations" && Response.json({ err
 const no = await set({ key: KEY }); ok("a missing right too, without the key in it", /required permissions/.test(no.error) && !JSON.stringify(no).includes("a1B2"), no); ok("and nothing was switched on", (await act({ action: "payConfig" })).card === false);
 stripeSays = null; stripeCalls.length = 0;
 const on = await set({ key: KEY }); ok("with the right key it is on", on.ok && on.card.connected && on.card.live && on.card.works, on); ok("the key is never sent back", !JSON.stringify(on).includes("a1B2"));
-const made = stripeCalls.find((x) => x[0] === "POST" && x[1] === "webhook_endpoints"); ok("Stripe reports to this server", made && made[2].url === "https://kc.test/stripe-webhook" && Object.keys(made[2]).filter((k) => k.startsWith("enabled_events")).length === 8, made);
+const made = stripeCalls.find((x) => x[0] === "POST" && x[1] === "webhook_endpoints"); ok("Stripe reports to this server", made && made[2].url === "https://kc.test/stripe-webhook" && Object.keys(made[2]).filter((k) => k.startsWith("enabled_events")).length === 10, made);
 ok("KC's old report address is taken away, nobody else's", stripeCalls.some((x) => x[0] === "DELETE" && x[1] === "webhook_endpoints/we_old") && !stripeCalls.some((x) => x[1].includes("we_theirs")));
 const kept = db.prepare("SELECT v FROM kc_state WHERE k='pay-stripe'").get().v; ok("in the database the key is locked", !kept.includes("a1B2") && !kept.includes("whsec_new"));
 ok("customers see the card button", (await act({ action: "payConfig" })).card === true);

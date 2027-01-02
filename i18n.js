@@ -278,5 +278,5 @@ function start(){
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
 
-window.kcI18n={t, back:enKey, set, ready, open, button, known, tag, own:l=>Object.keys(LANGS).indexOf(l)<OWN, get lang(){ return lang; }, langs:LANGS, look, speechLang, textLang};
+window.kcI18n={t, back:enKey, set, ready, open, button, known, tag, own:l=>Object.keys(LANGS).indexOf(l)<OWN, get lang(){ return lang; }, langs:LANGS, look, speechLang, textLang, voice:l=>SPEECH[l]||"", rtl:l=>!!RTL[l]};
 })();

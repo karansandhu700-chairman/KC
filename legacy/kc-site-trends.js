@@ -75,7 +75,7 @@
     br: "0",
     r: "0",
     colours: (t, hue) => {
-      const [h, s] = hueOf(hue), dark = contrast(t.bg, "#ffffff") > 8, v = Math.max(s, 72), solid = readable(h, v, 46, -1.5, "#ffffff", 5.2);
+      const [h, s] = hueOf(hue), dark = contrast(t.bg, "#ffffff") > 8, v = Math.max(s, 72), solid = s < 12 ? hsl(h, 8, dark ? 20 : 12) : readable(h, v, 46, -1.5, "#ffffff", 5.2);
       pal(t, dark ? { bg: hsl(h, 40, 7), bg2: hsl(h, 36, 13), ink: "#f4f5f2", mute: hsl(h, 14, 74), solid, on: "#ffffff" } : { bg: "#ffffff", bg2: hsl(h, 60, 94), ink: hsl(h, 40, 8), mute: hsl(h, 14, 34), solid, on: "#ffffff" });
       t.accent = readable(h, v, dark ? 66 : 44, dark ? 2 : -1.5, t.bg2, 5);
       t.pop = h >= 30 && h <= 95 ? hsl(326, 92, 72) : hsl(66, 96, 58);

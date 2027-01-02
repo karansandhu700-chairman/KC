@@ -380,9 +380,8 @@ window.addEventListener("load",function(){setTimeout(function(){var w=kcWide();i
     el.hidden = true;
     const sh = el.querySelector(".kcb-sheet");
     if (sh) sh.remove();
-    frames.forEach((f) => {
-      f.srcdoc = "";
-    });
+    frames.forEach((f) => f.remove());
+    frames = [];
     document.documentElement.style.overflow = "";
   }
   window.kcBrowser = { open, close, refresh: () => {

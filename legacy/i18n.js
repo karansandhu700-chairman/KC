@@ -608,5 +608,5 @@ html[dir=rtl] #thread .msg .b{unicode-bidi:plaintext;text-align:start}
   else start();
   window.kcI18n = { t, back: enKey, set, ready, open, button, known, tag, own: (l) => Object.keys(LANGS).indexOf(l) < OWN, get lang() {
     return lang;
-  }, langs: LANGS, look, speechLang, textLang };
+  }, langs: LANGS, look, speechLang, textLang, voice: (l) => SPEECH[l] || "", rtl: (l) => !!RTL[l] };
 })();
