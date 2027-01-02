@@ -675,7 +675,9 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
         stop();
       }
       stop();
-      const t = f && !(f.meta && (f.meta.stopped || f.meta.cut || f.meta.partial)) ? String(f.text || "").trim() : "", n = (x) => (x.match(/^```/gm) || []).length;
+      let t = f && !(f.meta && (f.meta.stopped || f.meta.cut || f.meta.partial)) ? String(f.text || "").trim() : "";
+      if (fixed && madeUp(q, t)) t = widen(t);
+      const n = (x) => (x.match(/^```/gm) || []).length;
       if (n(t) >= 2 && n(t) % 2 === 0 && n(t) <= n(r.text) && !madeUp(q, t) && !newBash(q, t)) r.text = keepWords(r.text, t) + (/\[\[next:/.test(t) ? "" : (r.text.match(/\n*\[\[next:[^\]]*\]\]/) || [""])[0]);
     }
     let py = null, kind = "py", prog = whole && hands.python ? program(r.text) : "";
@@ -784,6 +786,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     }
     return "";
   }
+  const widen = (code) => code.replace(/(\$\d+\s*~\s*\/\^)\([A-Z]{2,}(?:\|[A-Z]{2,})+\)(\$\/)/g, "$1[A-Z]+$2");
   const newBash = (q, text) => {
     if (/\b(?:bash [45]|linux|ubuntu|debian|fedora|raspberry|docker|server|associative)\b/i.test(q)) return "";
     for (const b of String(text).match(/```(?:bash|sh|shell|zsh)\b[^\n]*\n[\s\S]*?```/g) || []) {
@@ -798,7 +801,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
   const slips = (code, q = "") => /\b(?:overwrite|replace)\b/i.test(q) && !/\b(?:not|never|without|don['’]t)\b/i.test(q) ? DOTS(code) : DOTS(code).replace(/^([ \t]*(?:(?:then|do|else) )?)mv (?=(?:-- )?(?!-)[^;&|#\n]*\/"?[ \t]*(?:$|;|&|\||#|2>))/gm, "$1mv -n ");
   function oneLine(code, says) {
     const m = /VERDICT:\W*WRONG[\s\S]*?\b(?:FROM|AS):[ \t]*([^\n]+)\n+[ \t]*TO:[ \t]*([^\n]+)/i.exec(says);
-    if (!m) return "";
+    if (!m || !/->\W*wrong\b/i.test(says.slice(0, m.index))) return "";
     const bare = (x) => x.trim().replace(/^`+|`+$/g, "").trim(), from = bare(m[1]), to = bare(m[2]), head = (x) => (/^[\w.[({]+/.exec(x) || [""])[0], count = (x, c) => x.split(c).length, risky = (x) => (x.match(/\b(?:rm|dd|mkfs\w*|sudo|eval|curl|wget)\b|>/g) || []).sort().join();
     if (!from || !to || from === to || code.split(from).length !== 2 || head(from) !== head(to) || to.length > from.length * 1.5 + 12 || to.length < from.length * 0.5 || risky(from) !== risky(to) || count(from, '"') % 2 !== count(to, '"') % 2 || count(from, "'") % 2 !== count(to, "'") % 2) return "";
     return code.replace(from, () => to);
@@ -878,7 +881,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     const r = await fetch(at + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, session: pass }), signal }), j = await r.json().catch(() => null);
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
-  const api = { cents, listed, HELP, program, ownKeys, slips, oneLine, madeUp, newBash, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
+  const api = { cents, listed, HELP, program, ownKeys, slips, oneLine, madeUp, widen, newBash, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.kcEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);

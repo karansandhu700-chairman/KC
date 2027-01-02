@@ -403,7 +403,7 @@
     /* A Python, JavaScript or TypeScript program with its own tests is run before KC leaves it with the person. It stops: repaired. What was not run is not called tested */
     const whole = !(r.meta && (r.meta.stopped || r.meta.cut || r.meta.partial)); const fixed = whole ? madeUp(q, r.text) : "", newer = whole ? newBash(q, r.text) : "";
     if (fixed || newer) { say("check"); let f = null; try { f = await ask([{ role: "system", content: "You repair a program. " + (fixed ? "Its request names some values only as examples, more of them can come. The program knows only this fixed list: " + fixed + ". So it silently leaves out every other value. Take the value from its place in the line or the data instead, whatever it is, and keep no list of values. Work out from the example in the request which place that is, and use only that place. " : "") + (newer ? "It uses \"" + newer + "\", which the bash of a Mac (version 3.2) does not know, so it stops there. Write it so that it runs on a Mac and on Linux: no declare -A, mapfile, readarray, ${x,,}, ${x^^} or local -n. For counting and adding up use awk, for small letters tr. What it does and prints stays the same. " : "") + "Answer with the whole repaired program in one code block, then one to three plain sentences on what it does, in the language of the request. " + (fixed ? "Only if the value has no fixed place from which it can be read (which file endings are photos, for example), answer with the single word KEEP." : "") }, { role: "user", content: "REQUEST\n" + q + "\n\nANSWER SO FAR\n" + r.text }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 2000 }, () => {}, signal); } catch (e) { stop(); } stop();
-      const t = f && !(f.meta && (f.meta.stopped || f.meta.cut || f.meta.partial)) ? String(f.text || "").trim() : "", n = x => (x.match(/^```/gm) || []).length;
+      let t = f && !(f.meta && (f.meta.stopped || f.meta.cut || f.meta.partial)) ? String(f.text || "").trim() : ""; if (fixed && madeUp(q, t)) t = widen(t); const n = x => (x.match(/^```/gm) || []).length;
       if (n(t) >= 2 && n(t) % 2 === 0 && n(t) <= n(r.text) && !madeUp(q, t) && !newBash(q, t)) r.text = keepWords(r.text, t) + (/\[\[next:/.test(t) ? "" : (r.text.match(/\n*\[\[next:[^\]]*\]\]/) || [""])[0]); }
     let py = null, kind = "py", prog = whole && hands.python ? program(r.text) : "";
     if (!prog && whole && hands.script) prog = program(r.text, kind = "js");
@@ -450,6 +450,8 @@
     }
     return "";
   }
+  /* the third word must be ERROR, WARN or INFO: any word in capitals may stand in that place */
+  const widen = code => code.replace(/(\$\d+\s*~\s*\/\^)\([A-Z]{2,}(?:\|[A-Z]{2,})+\)(\$\/)/g, "$1[A-Z]+$2");
   /* what the bash 3.2 of every Mac does not know. Gives back the first such thing, or "" */
   const newBash = (q, text) => { if (/\b(?:bash [45]|linux|ubuntu|debian|fedora|raspberry|docker|server|associative)\b/i.test(q)) return ""; for (const b of String(text).match(/```(?:bash|sh|shell|zsh)\b[^\n]*\n[\s\S]*?```/g) || []) { const m = /\b(?:declare|local|typeset) -[a-zA-Z]*[An][a-zA-Z]*\b|^\s*(?:mapfile|readarray)\b|[|;]\s*(?:mapfile|readarray)\b|\$\{\w+(?:\[[^\]]*\])?(?:,,?|\^\^?)\}/m.exec(b.replace(/^\s*#.*$/gm, "")); if (m) return m[0].trim(); } return ""; };
   const SHELL = /```(?:bash|sh|shell|zsh)\b[^\n]*\n[\s\S]*?```/g;
@@ -460,7 +462,7 @@
   const slips = (code, q = "") => /\b(?:overwrite|replace)\b/i.test(q) && !/\b(?:not|never|without|don['’]t)\b/i.test(q) ? DOTS(code) : DOTS(code).replace(/^([ \t]*(?:(?:then|do|else) )?)mv (?=(?:-- )?(?!-)[^;&|#\n]*\/"?[ \t]*(?:$|;|&|\||#|2>))/gm, "$1mv -n ");
   /* only a small change of one line that is really there: the same command, nothing deleted that was not deleted before */
   function oneLine(code, says) {
-    const m = /VERDICT:\W*WRONG[\s\S]*?\b(?:FROM|AS):[ \t]*([^\n]+)\n+[ \t]*TO:[ \t]*([^\n]+)/i.exec(says); if (!m) return "";
+    const m = /VERDICT:\W*WRONG[\s\S]*?\b(?:FROM|AS):[ \t]*([^\n]+)\n+[ \t]*TO:[ \t]*([^\n]+)/i.exec(says); if (!m || !/->\W*wrong\b/i.test(says.slice(0, m.index))) return "";   /* all examples right and a change all the same: it turned a right line round */
     const bare = x => x.trim().replace(/^`+|`+$/g, "").trim(), from = bare(m[1]), to = bare(m[2]), head = x => (/^[\w.[({]+/.exec(x) || [""])[0], count = (x, c) => x.split(c).length, risky = x => (x.match(/\b(?:rm|dd|mkfs\w*|sudo|eval|curl|wget)\b|>/g) || []).sort().join();
     if (!from || !to || from === to || code.split(from).length !== 2 || head(from) !== head(to) || to.length > from.length * 1.5 + 12 || to.length < from.length * 0.5 || risky(from) !== risky(to) || count(from, '"') % 2 !== count(to, '"') % 2 || count(from, "'") % 2 !== count(to, "'") % 2) return "";
     return code.replace(from, () => to);
@@ -529,6 +531,6 @@
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
 
-  const api = { cents, listed, HELP, program, ownKeys, slips, oneLine, madeUp, newBash, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
+  const api = { cents, listed, HELP, program, ownKeys, slips, oneLine, madeUp, widen, newBash, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.kcEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
