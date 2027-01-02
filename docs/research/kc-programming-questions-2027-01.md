@@ -1,0 +1,37 @@
+# Programming questions in KC's chat, 2 January 2027
+
+KC's real chat model (gemma-4-26b) on a slow computer without a graphics card, so times only compare with each other. Every program was run with cases written before the answer (`scripts/compare-code-judge.cjs`); every answer was read by a person.
+
+## First round: `scripts/compare-questions-3.mjs`, before any change
+
+| Question | Result |
+| --- | --- |
+| parseCSV, JavaScript | right, 9 of 9 cases; no explanation; its test only prints |
+| top_words, Python | right, 6 of 6; no explanation |
+| forEach with async | cause right, but the names come back in the order in which they load |
+| customers and orders, SQLite | query right; too long, and says that `LIKE '2026%'` uses an index (SQLite scans the table) |
+| splitBill, TypeScript | right, also for 400 bills |
+
+## Causes and repairs
+
+- Unfitting guides from the library were sent along: "Lines can **end**" got "End Of Day", splitBill got rules for Azure Functions, the query got a guide that asks for notes on performance. A question about one piece of code now gets no guide, but KC's own short rules (`codeOne`, `CODE_RULES` in `index.html`).
+- "SQLite" was not known as programming (`kind` in `kc-brain.js`), so queries counted as maths: long thinking and rules for sums.
+- A repaired program came back without its explanation (`keepWords` in `kc-engine.js`).
+- Things collected under a name in a plain object fail for a name such as `constructor`. A rule in the prompt did not help; the model made the same mistake again. KC now puts it right itself and runs the program once more (`ownKeys` in `kc-engine.js`).
+
+## Second round: `scripts/compare-questions-4.mjs`, new questions after the new rules
+
+| Question | First answer | After the later repairs |
+| --- | --- | --- |
+| groupBy, TypeScript | works, but stops on a group called `constructor` | model makes the same mistake; right after KC's own repair |
+| the wrong day in New York | right, short | not asked again |
+| overdue invoices, Python | right, 4 of 4, with real tests | not asked again |
+| monthly sales, SQLite | right, but only after more than 30 minutes | right, 4.5 minutes |
+
+Asked again from the first round: the names come in the right order; the customers query is right, short and without the false sentence (106 instead of 897 seconds).
+
+The repairs were made from these questions, so a good second answer shows only that the repair works. `scripts/compare-questions-5.mjs` holds five more that nothing was made from.
+
+## Not proven
+
+Speed on KC's real servers. Programs KC can't run (SQL, bash) are not checked by KC itself.

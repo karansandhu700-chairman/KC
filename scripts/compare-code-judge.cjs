@@ -44,5 +44,31 @@ import sqlite3,json,sys
 d=sqlite3.connect(":memory:");d.executescript("create table sales(id integer primary key,day text,amount real);insert into sales(day,amount) values('2026-03-05',10),('2026-01-31',5),('2026-03-31',20),('2026-12-31',7),('2025-12-31',99),('2027-01-01',50)")
 print(json.dumps([[x for x in r] for r in d.execute(open(sys.argv[1]).read())]))
 `); fs.writeFileSync(path.join(dir, "q.sql"), q); const got = last(execFileSync("python3", ["-I", f, path.join(dir, "q.sql")], { encoding: "utf8" })); ok("the whole list", same(got, [["2026-01", 5, null], ["2026-03", 30, 25], ["2026-12", 7, -23]]), got);
+} else if (name === "buttons") {
+  const code = blocks.filter(b => /funcs/.test(b.c)).map(b => b.c); ok("a repaired program", code.length > 0);
+  for (const c of code) { const f = path.join(dir, "a.py"); fs.writeFileSync(f, c); const got = execFileSync("python3", ["-I", f], { encoding: "utf8", timeout: 20000 }).trim().split(/\s+/); ok("1 2 3", same(got, ["1", "2", "3"]), got); }
+} else if (name === "debounce") {
+  const code = blocks.find(b => /debounce/.test(b.c)).c, got = last(js(code, `const zz=ms=>new Promise(r=>setTimeout(r,ms));setTimeout(async()=>{const S=[],o={n:7,f:debounce(function(...a){S.push([this&&this.n,...a])},40)};o.f(1);await zz(15);o.f(2,3);await zz(15);o.f(4,5);const early=S.length;await zz(90);const one=JSON.stringify(S);o.f(9);o.f.cancel();await zz(80);const two=S.length;o.f(6);await zz(80);o.f.cancel();console.log=()=>{};process.stdout.write("\\n"+JSON.stringify([early,one,two,S[1]])+"\\n");},1500);`));
+  ok("not too early", got[0] === 0, got[0]); ok("once, last arguments, this", got[1] === "[[7,4,5]]", got[1]); ok("cancel", got[2] === 1, got[2]); ok("works again", same(got[3], [7, 6]), got[3]);
+} else if (name === "rename") {
+  const f = path.join(dir, "r.sh"), d = path.join(dir, "my pics"), e = path.join(dir, "empty"); fs.mkdirSync(d); fs.mkdirSync(e); fs.writeFileSync(f, blocks.find(b => /\.jpg/i.test(b.c) && /\$1|\$\{1/.test(b.c)).c);
+  for (const n of ["a b.jpeg", "c.JPG", "d.jpg", "e.jpeg", "e.jpg", "note.txt"]) fs.writeFileSync(path.join(d, n), n);
+  const run = (...a) => { const r = require("child_process").spawnSync("bash", [f, ...a], { encoding: "utf8", timeout: 20000, cwd: dir }); return { c: r.status, o: r.stdout + r.stderr }; }, r = run(d), names = fs.readdirSync(d).sort();
+  ok("the files", same(names, ["a b.jpg", "c.jpg", "d.jpg", "e.jpeg", "e.jpg", "note.txt"]), names); ok("nothing overwritten", fs.readFileSync(path.join(d, "e.jpg"), "utf8") === "e.jpg"); ok("says what it skipped", /e\.jp/.test(r.o) && /skip|exist/i.test(r.o), r.o); const u = run(); ok("without a folder", u.c !== 0 && /usage|use/i.test(u.o), u); const x = run(e); ok("an empty folder is no error", x.c === 0 && !/cannot stat|No such/.test(x.o), x);
+} else if (name === "bestseller") {
+  const q = blocks.find(b => /select/i.test(b.c)).c, f = path.join(dir, "a.py"); fs.writeFileSync(f, `
+import sqlite3,json,sys
+d=sqlite3.connect(":memory:");d.executescript("create table sold(product text,category text,amount int);insert into sold values('tea','drinks',5),('coffee','drinks',9),('tea','drinks',6),('bun','bakery',4),('roll','bakery',3),('roll','bakery',1),('cake','bakery',2),('pen','office',1)")
+print(json.dumps([sorted(map(str,r)) for r in d.execute(open(sys.argv[1]).read())]))
+`); fs.writeFileSync(path.join(dir, "q.sql"), q); const got = last(execFileSync("python3", ["-I", f, path.join(dir, "q.sql")], { encoding: "utf8" })); ok("the whole list", same(got, [["4", "bakery", "bun"], ["4", "bakery", "roll"], ["11", "drinks", "tea"], ["1", "office", "pen"]]), got);
+} else if (name === "parsetime") {
+  const f = path.join(dir, "a.py"); fs.writeFileSync(f, blocks.filter(b => /python|py/.test(b.l)).map(b => b.c).join("\n") + `
+import json
+def t(x):
+    try: return to_seconds(x)
+    except ValueError: return "V"
+    except Exception as e: return repr(e)
+print(json.dumps([[x,w,t(x)] for x,w in [("1h 20m 5s",4805),("1h20m",4800),("5S",5),("2H",7200),("80m",4800),("1h 5s",3605),("0s",0),("","V"),("   ","V"),("5","V"),("1x","V"),("1m 2h","V"),("1h 1h","V"),("1h foo","V"),("-5m","V")]]))
+`); for (const [x, w, g] of last(execFileSync("python3", ["-I", f], { encoding: "utf8", timeout: 20000 }))) ok(JSON.stringify(x), same(w, g), g);
 }
 console.log(bad ? bad + " of " + n + " WRONG" : "all " + n + " right");
