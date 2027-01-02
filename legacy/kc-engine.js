@@ -660,7 +660,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
             if (good(y) > best) {
               best = good(y);
               seen = y;
-              r.text = keepLines(r.text, t);
+              r.text = keepLines(r.text, keepWords(r.text, t));
             }
             if (best === 2) {
               py = { k: "ok", fixed: true };
@@ -690,6 +690,12 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     if (think) r.meta.think = true;
     if (did.some((x) => x.k === "read" || x.k === "search")) r.meta.web = true;
     return r;
+  }
+  function keepWords(before, after) {
+    const FENCE = /```[^\n]*\n[\s\S]*?```/g, words2 = (t) => t.replace(FENCE, "").replace(/\[\[[^\]]*\]\]/g, "").trim();
+    if (words2(after).length > 30 || !words2(before)) return after;
+    const a = before.match(FENCE) || [], b = after.match(FENCE) || [];
+    return a.length === 1 && b.length === 1 ? before.replace(a[0], () => b[0]) : after.trim() + "\n\n" + words2(before);
   }
   const tests = (c) => (c.match(/^[ \t]*(?:assert\b|self\.assert|print\(|console\.(?:log|assert)\()|["']expected["']|\bexpected:/gm) || []).length;
   const failed = (out) => /(?:^|[^\p{L}])FAIL(?:ED|URE|S)?(?![\p{L}])|❌|✗/iu.test(String(out || "").replace(/\b(?:0|no) (?:tests? )?(?:fail\w*)|\bfail\w*\s*[:=]\s*0\b/gi, ""));

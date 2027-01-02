@@ -397,7 +397,7 @@
             const f = await ask([{ role: "system", content: "You repair a " + (kind === "js" ? "JavaScript or TypeScript" : "Python") + " program. The computer ran it with its tests, and something is wrong. First work out from the request what must come out. If the program is wrong, repair the program; if only the test expects something wrong, repair the test. Never take a test away to make it pass. Reply with the whole answer again, with the whole program and its tests: same language, same layout, no comment on the mistake." }, { role: "user", content: "REQUEST\n" + q + "\n\nYOUR ANSWER\n" + text + "\n\nWHAT THE COMPUTER SAID WHEN IT RAN THIS PROGRAM\n" + (now.kind === "slow" ? "It did not finish. Look for a loop that never ends." : now.kind === "full" ? "It printed without end." : String(now.err || "").slice(-1200) + "\n" + String(now.out || "").slice(-1500)) + (now.kind ? "" : "\n\nIt runs to the end, but a result is not what the test expects. Before you write, work that case out from the request alone, value by value, as if there were no program. Your result is what the test must expect; if the program gives something else, the program is wrong. If the request does not settle what must come out for that case (it can be read in two ways), put a case in its place that the request does settle, and say in one short sentence under the program what it does with the unclear one.") }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 4000 }, () => {}, signal);
             const t = own(f && f.text), again = program(t, kind); if (!again || again === code || f.meta && (f.meta.cut || f.meta.partial) || again.length < prog.length * 0.5 || tests(again) < Math.min(tests(prog), 2)) break;
             const y = await go(again); if (!y || !/^(?:|error|slow|full)$/.test(y.kind)) break;
-            if (good(y) > best) { best = good(y); seen = y; r.text = keepLines(r.text, t); } if (best === 2) { py = { k: "ok", fixed: true }; break; }
+            if (good(y) > best) { best = good(y); seen = y; r.text = keepLines(r.text, keepWords(r.text, t)); } if (best === 2) { py = { k: "ok", fixed: true }; break; }
             now = y; text = t; code = again;
           }
         } catch (e) { stop(); }
@@ -411,6 +411,13 @@
     if (used.size) r.text += "\n\n**Sources**\n" + found.map((x, i) => used.has(i + 1) && x.url ? `${i + 1}. [${String(x.title).replace(/[[\]]/g, "")}](${x.url})${x.date ? " · " + x.date : ""}` : "").filter(Boolean).join("\n");
     r.meta = { ...(r.meta || {}) }; if (did.length) r.meta.did = did; if (left.length) r.meta.sums = left; if (py) r.meta.py = py; if (think) r.meta.think = true; if (did.some(x => x.k === "read" || x.k === "search")) r.meta.web = true;
     return r;
+  }
+  /* a repair often comes back as bare code: the sentences that explained the program stay with the person */
+  function keepWords(before, after) {
+    const FENCE = /```[^\n]*\n[\s\S]*?```/g, words = t => t.replace(FENCE, "").replace(/\[\[[^\]]*\]\]/g, "").trim();
+    if (words(after).length > 30 || !words(before)) return after;
+    const a = before.match(FENCE) || [], b = after.match(FENCE) || [];
+    return a.length === 1 && b.length === 1 ? before.replace(a[0], () => b[0]) : after.trim() + "\n\n" + words(before);
   }
   /* the Python in an answer, when it can be run as it stands: functions with tests of their own, nothing typed in by a person. Function and tests may stand in two blocks */
   const tests = c => (c.match(/^[ \t]*(?:assert\b|self\.assert|print\(|console\.(?:log|assert)\()|["']expected["']|\bexpected:/gm) || []).length;
