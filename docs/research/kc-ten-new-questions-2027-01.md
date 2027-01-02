@@ -39,7 +39,7 @@ The repaired questions with the real chat model. This shows whether a repair wor
 | printer | Good: right, and "from 50 pages a month" Printer B wins. "175.2" is written 175.20 since then. |
 | jacket | Good: reason and 44%. "About" was a rounding tail, cleaned since then. |
 | flight | Good: every step true, both cities by name. |
-| dice | All numbers right. Four confusing check lines stood under it; repaired, asked once more below. |
+| dice | All numbers right. Four confusing check lines stood under it; they are gone when the repaired KC handles the same AI answer (the test computer gave the stored answer again, so this was no new one). |
 
 **KC's own checks did harm.** In both new dice answers the AI was right, and KC broke or cluttered the answer: it read the pair (5,5) as 5.5, and "3 + 6, 4 + 5, 5 + 4, 6 + 3 = 4" (four throws) as a wrong sum. So the checks were run over all 69 real answers collected so far. 8 were flagged; in 4 of them right steps would have been deleted (three are one question with three versions of KC) (a right sum written out in full, 04:30 + 17h = 21:30). After the repair 4 are flagged, and all 4 hold real mistakes. A correction can no longer change a result that the program proved, nor bring in a wrong sum.
 
