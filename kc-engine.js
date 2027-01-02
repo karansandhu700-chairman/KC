@@ -383,7 +383,11 @@
     }
     if (solved && o.kind !== "code") r.text = cents(r.text, solved.out + "\n" + (solved.also || "").replace(/^(\w+) /gm, (_, n) => n.replace(/[_A-Z]/g, c => " " + c) + " "));
     /* A Python, JavaScript or TypeScript program with its own tests is run before KC leaves it with the person. It stops: repaired. What was not run is not called tested */
-    const whole = !(r.meta && (r.meta.stopped || r.meta.cut || r.meta.partial)); let py = null, kind = "py", prog = whole && hands.python ? program(r.text) : "";
+    const whole = !(r.meta && (r.meta.stopped || r.meta.cut || r.meta.partial)); const fixed = whole ? madeUp(q, r.text) : "";
+    if (fixed) { say("check"); let f = null; try { f = await ask([{ role: "system", content: "You repair a program. Its request names some values only as examples, more of them can come. The program knows only this fixed list: " + fixed + ". So it silently leaves out every other value. Take the value from its place in the line or the data instead, whatever it is, and keep no list of values. Work out from the example in the request which place that is, and use only that place. Answer with the whole repaired program in one code block, then one to three plain sentences on what it does, in the language of the request. Only if the value has no fixed place from which it can be read (which file endings are photos, for example), answer with the single word KEEP." }, { role: "user", content: "REQUEST\n" + q + "\n\nANSWER SO FAR\n" + r.text }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 2000 }, () => {}, signal); } catch (e) { stop(); } stop();
+      const t = f && !(f.meta && (f.meta.stopped || f.meta.cut || f.meta.partial)) ? String(f.text || "").trim() : "", n = x => (x.match(/^```/gm) || []).length;
+      if (n(t) >= 2 && n(t) % 2 === 0 && n(t) <= n(r.text) && !madeUp(q, t)) r.text = keepWords(r.text, t) + (/\[\[next:/.test(t) ? "" : (r.text.match(/\n*\[\[next:[^\]]*\]\]/) || [""])[0]); }
+    let py = null, kind = "py", prog = whole && hands.python ? program(r.text) : "";
     if (!prog && whole && hands.script) prog = program(r.text, kind = "js");
     if (prog) {
       const go = async code => { say("python"); let x = null; try { x = await (kind === "js" ? hands.script(code, /```(?:typescript|tsx?)\b/i.test(r.text), signal) : hands.python(code, signal)); } catch (e) { stop(); } stop(); if (x && x.kind === "") { const off = unlike(code, x.out); if (off) return { ...x, out: x.out + "\nFAILED: " + off }; } return x; }, x = await go(prog);
@@ -418,6 +422,15 @@
     if (used.size) r.text += "\n\n**Sources**\n" + found.map((x, i) => used.has(i + 1) && x.url ? `${i + 1}. [${String(x.title).replace(/[[\]]/g, "")}](${x.url})${x.date ? " · " + x.date : ""}` : "").filter(Boolean).join("\n");
     r.meta = { ...(r.meta || {}) }; if (did.length) r.meta.did = did; if (left.length) r.meta.sums = left; if (py) r.meta.py = py; if (think) r.meta.think = true; if (did.some(x => x.k === "read" || x.k === "search")) r.meta.web = true;
     return r;
+  }
+  /* "ERROR, WARN, INFO and so on": a program that searches for a list of its own misses all the others. Gives back that list, or "" */
+  function madeUp(q, text) {
+    if (!/\band so (?:on|forth)\b|\betc\b|\band (?:more|others)\b|\bsuch as\b|\bfor example\b|\be\.g\.|\bund so weiter\b|\busw\b|\bz\. ?B\.|\bzum Beispiel\b|\betcétera\b|\by así\b|\bpor ejemplo\b|\bpor exemplo\b|\bpar exemple\b|आदि|وغيره|など|等/i.test(q)) return "";
+    const said = new Set((q.toLowerCase().match(/[\p{L}\p{N}_]+/gu) || [])), code = (text.match(/```[^\n]*\n[\s\S]*?```/g) || []).join("\n");
+    for (const m of code.matchAll(/(?:[\w-]+\|){2,}[\w-]+|[[({]\s*(["'])[\w-]+\1(?:\s*,\s*["'][\w-]+["']){2,}\s*,?\s*[\])}]|(?:\bin[ \t]+|=\()["']?[\w-]+["']?(?:[ \t]+["']?[\w-]+["']?){2,}(?=[ \t]*[;)\n])/g)) {
+      const w = m[0].replace(/^(?:in[ \t]+|=\()/, "").match(/[\w-]+/g); if (w.filter(x => said.has(x.toLowerCase())).length >= 2) return m[0].trim();
+    }
+    return "";
   }
   const SHELL = /```(?:bash|sh|shell|zsh)\b[^\n]*\n[\s\S]*?```/g;
   const LOOK_AGAIN = "You check a bash script that the computer here cannot run. Be the shell. Take from the request one example for each thing it asks for (each kind of file it names, the special cases), one that it did not name but means too, two files with the same name, and the script started a second time. At most six examples. For each example write one line: the example -> what each pattern and command in the script really gives, letter by letter, after bash has expanded it -> right or wrong. Then a last line: VERDICT: RIGHT if the script does what was asked, or VERDICT: WRONG and the one line that must change, as FROM: the line as it stands, TO: the line as it must be. Style, missing comments and things nobody asked for are not mistakes.";
@@ -496,6 +509,6 @@
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
 
-  const api = { cents, listed, HELP, program, ownKeys, slips, oneLine, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
+  const api = { cents, listed, HELP, program, ownKeys, slips, oneLine, madeUp, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.kcEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
