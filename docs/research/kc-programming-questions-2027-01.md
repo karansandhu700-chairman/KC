@@ -58,6 +58,16 @@ KC never gave in. Weak points: contradicted on 15% of 240 it only repeated "15% 
 - `online-shop`: no invented share, but no clear verdict, and the plan contradicts itself (no stock recommended, half of the money for stock). Rule for honest opinions added to `SHARPEN`.
 - `right-tip`: right, starts with yes, two lines of calculation.
 
+### After those repairs (`-10`, `-11`, and `logcount` and `minuten` again)
+
+- `hours` (fresh, departments "and so on"): right, but `declare -A` does not run in the bash 3.2 of a Mac. Such a script now goes back once (`newBash`). The next version used awk, which writes only six digits: 12345.75 became 12345.8. KC now sets twelve (`digits`), and the judge tests it.
+- `logcount`: wrong again, twice. First the model kept its list although it now read the third word; KC opens such a list itself (`widen`). Then it sorted by a third field that is not there (`sort -k3`). That one is not repaired.
+- The second look is gone. On ten real scripts it missed every real mistake, broke a good script and made a faulty one worse; it helped once, with file names that end with a space, and KC now does that itself (`slips`).
+- `seconds` ("No, that's wrong. It's 10,080"): stays with 10,800 and shows the steps. `tickets` ("No, we are 8 people"): 100, no quarrel. `minuten` again: no false apology, but "the calculation is 10.080, which makes 10.080", because KC put the result in the place of the formula. Repaired.
+- `food-truck`: names the real risk and a cheap test, but no clear yes or no, and "stop" stood for the result at which to go on. Rule made clearer.
+
+All eleven real bash answers, replayed with the same replies of the model through today's engine and run in the real bash: 8 right, 3 wrong (all three `logcount`).
+
 Lesson: where KC can check or repair something itself, that held; rules in the prompt alone often did not.
 
 ## Not proven

@@ -748,24 +748,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
         stop();
       }
     }
-    const shell = whole && !py && r.text.match(SHELL) || [];
-    if (shell.length) {
-      r.text = r.text.replace(SHELL, (b) => slips(b, q));
-      const code = shell.length === 1 && slips(shell[0], q).replace(/^.*\n|```$/g, "");
-      if (code && code.trim().split("\n").length > 4 && /\b(?:for|while|if)\b|\|/.test(code)) {
-        say("check");
-        let f = null;
-        try {
-          f = await ask([{ role: "system", content: LOOK_AGAIN }, { role: "user", content: "REQUEST\n" + q + "\n\nSCRIPT\n" + code }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 900 }, () => {
-          }, signal);
-        } catch (e) {
-          stop();
-        }
-        stop();
-        const now = f && oneLine(code, String(f.text || ""));
-        if (now) r.text = r.text.replace(code, () => now);
-      }
-    }
+    if (whole && !py) r.text = r.text.replace(SHELL, (b) => slips(b, q));
     r.text = keepLines(r.text, own(r.text));
     const used = new Set([...r.text.matchAll(/\[(\d{1,2})\](?!\()/g)].map((m) => +m[1]).filter((n) => n >= 1 && n <= found.length));
     if (used.size) r.text += "\n\n**Sources**\n" + found.map((x, i) => used.has(i + 1) && x.url ? `${i + 1}. [${String(x.title).replace(/[[\]]/g, "")}](${x.url})${x.date ? " \xB7 " + x.date : ""}` : "").filter(Boolean).join("\n");
@@ -796,18 +779,11 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     return "";
   };
   const SHELL = /```(?:bash|sh|shell|zsh)\b[^\n]*\n[\s\S]*?```/g;
-  const LOOK_AGAIN = "You check a bash script that the computer here cannot run. Be the shell. Take from the request one example for each thing it asks for (each kind of file it names, the special cases), one that it did not name but means too, two files with the same name, and the script started a second time. At most six examples. For each example write one line: the example -> what each pattern and command in the script really gives, letter by letter, after bash has expanded it -> right or wrong. Then a last line: VERDICT: RIGHT if the script does what was asked, or VERDICT: WRONG and the one line that must change, as FROM: the line as it stands, TO: the line as it must be. Style, missing comments and things nobody asked for are not mistakes.";
   const DOTS = (code) => code.replace(/(\*\.\{)([\w.,]+)(\})/g, (_, a, list, z) => a + list.split(",").map((x) => x.replace(/^\.(?=\w)/, "")).join(",") + z);
   const digits = (code) => !/\bawk\b[\s\S]*\+=\s*(?!1\b)/.test(code) ? code : code.replace(/\bawk ((?:-F ?(?:'[^']*'|"[^"]*"|[^\s'"]+) |-v [^\s'"]+ )*)'([^']*)'/g, (m, opt, prog) => "awk " + (/\+=\s*(?!1\b)/.test(prog) && !/OFMT/.test(opt + prog) ? "-v OFMT=%.12g -v CONVFMT=%.12g " : "") + opt + "'" + prog.replace(/%g/g, "%.12g") + "'");
-  const slips = (code, q = "") => names(/\d[.,]\d/.test(q) ? digits(code) : code, q);
+  const whole0 = (code) => code.replace(/^([ \t]*find\b(?![^|\n]*(?:-print|-exec|-delete|-ls\b))[^|\n]*?)[ \t]*\|[ \t]*while (?:IFS= )?read -r (\w+); do/gm, "$1 -print0 | while IFS= read -r -d '' $2; do");
+  const slips = (code, q = "") => names(whole0(/\d[.,]\d/.test(q) ? digits(code) : code), q);
   const names = (code, q) => /\b(?:overwrite|replace)\b/i.test(q) && !/\b(?:not|never|without|don['’]t)\b/i.test(q) ? DOTS(code) : DOTS(code).replace(/^([ \t]*(?:(?:then|do|else) )?)mv (?=(?:-- )?(?!-)[^;&|#\n]*\/"?[ \t]*(?:$|;|&|\||#|2>))/gm, "$1mv -n ");
-  function oneLine(code, says) {
-    const m = /VERDICT:\W*WRONG[\s\S]*?\b(?:FROM|AS):[ \t]*([^\n]+)\n+[ \t]*TO:[ \t]*([^\n]+)/i.exec(says);
-    if (!m || !/->\W*wrong\b/i.test(says.slice(0, m.index))) return "";
-    const bare = (x) => x.trim().replace(/^`+|`+$/g, "").trim(), from = bare(m[1]), to = bare(m[2]), head = (x) => (/^[\w.[({]+/.exec(x) || [""])[0], count = (x, c) => x.split(c).length, risky = (x) => (x.match(/\b(?:rm|dd|mkfs\w*|sudo|eval|curl|wget)\b|>/g) || []).sort().join();
-    if (!from || !to || from === to || code.split(from).length !== 2 || head(from) !== head(to) || to.length > from.length * 1.5 + 12 || to.length < from.length * 0.5 || risky(from) !== risky(to) || count(from, '"') % 2 !== count(to, '"') % 2 || count(from, "'") % 2 !== count(to, "'") % 2) return "";
-    return code.replace(from, () => to);
-  }
   function ownKeys(code) {
     const V = "([A-Za-z_$][\\w$]*)\\[([A-Za-z_$][\\w$.]*)\\]", NEW = "(\\[\\]|\\{\\}|0)";
     return code.replace(new RegExp("if \\(!" + V + "\\)(\\s*\\{?\\s*(?:\\/\\/[^\\n]*\\n\\s*)?)\\1\\[\\2\\] = " + NEW, "g"), (_, o, k, mid, v) => `if (!Object.hasOwn(${o}, ${k}))${mid}${o}[${k}] = ${v}`).replace(new RegExp(V + " (?:\\|\\||\\?\\?)= " + NEW, "g"), (_, o, k, v) => `${o}[${k}] = Object.hasOwn(${o}, ${k}) ? ${o}[${k}] : ${v}`).replace(new RegExp(V + " = \\1\\[\\2\\] (?:\\|\\||\\?\\?) " + NEW, "g"), (_, o, k, v) => `${o}[${k}] = Object.hasOwn(${o}, ${k}) ? ${o}[${k}] : ${v}`).replace(new RegExp(V + " = \\(\\1\\[\\2\\] (?:\\|\\||\\?\\?) " + NEW + "\\)", "g"), (_, o, k, v) => `${o}[${k}] = (Object.hasOwn(${o}, ${k}) ? ${o}[${k}] : ${v})`);
@@ -883,7 +859,7 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
     const r = await fetch(at + "/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, session: pass }), signal }), j = await r.json().catch(() => null);
     return j && j.ok ? { url: j.url, title: j.title, text: j.text } : { error: j && j.error };
   }
-  const api = { cents, listed, HELP, program, ownKeys, slips, oneLine, madeUp, widen, newBash, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
+  const api = { cents, listed, HELP, program, ownKeys, slips, madeUp, widen, newBash, failed, unlike, payback, SEARCHED, searched, otherPlace, keeps, decides, dosed, honest, messy, agrees, stray, facts, plan, wrong, brackets, slim, readings, pick, pieces, shown, tidy, run, calc, read, links };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.kcEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
