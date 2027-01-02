@@ -1309,7 +1309,7 @@ html[data-light] #kcCreateHub .kc-create-shell {
 <script src="vendor/purify.min.js"></script>
 <script src="kc-tools.js?v=18"></script>
 <script src="kc-brain.js?v=1"></script>
-<script src="kc-engine.js?v=21"></script>
+<script src="kc-engine.js?v=22"></script>
 <script src="kc-skills.js?v=3"></script>
 <script src="kc-sums.js?v=1"></script>
 <script src="credential-vault.js?v=3"></script>
@@ -4335,7 +4335,7 @@ const NEXT_RULE="NEXT STEPS: End your reply with one last line in exactly this f
 const NOT_LATIN=/[\u0370-\u1cff\u3040-\ud7af]/;
 const nextOf=(t,said)=>{ const m=/\[\[next:\s*([^\]]+)\]\]/i.exec(t||""), txt=said||""; if(!m||txt.length<140&&!/[?？؟]\s*$/.test(txt)||/```(quiz|cards|mindmap|form|podcast|film|deadline)/.test(txt)) return [];   /* a greeting or one number needs no next step */
   const letters=(txt.match(/\p{L}/gu)||[]).length||1, other=(txt.match(/[\u0370-\u1cff\u3040-\ud7af]/g)||[]).length/letters>.5;
-  return m[1].split("|").map(x=>x.trim().replace(/^["'\u201c]+|["'\u201d]+$/g,"")).filter(x=>x.length>3&&x.length<90&&!/https?:|www\.|[[\]{}]/i.test(x)&&!/^(first|second|third)$/i.test(x)&&(!other||NOT_LATIN.test(x))).slice(0,3).map(x=>x[0].toLocaleUpperCase()+x.slice(1)); };
+  return m[1].split("|").map(x=>x.trim().replace(/^(?:first|second|third|next|[1-3])\s*[:.)]\s*/i,"").replace(/^["'\u201c]+|["'\u201d]+$/g,"")).filter(x=>x.length>3&&x.length<90&&!/https?:|www\.|[[\]{}]/i.test(x)&&!/^(first|second|third)$/i.test(x)&&(!other||NOT_LATIN.test(x))).slice(0,3).map(x=>x[0].toLocaleUpperCase()+x.slice(1)); };
 const memStrip=t=>actStrip(t).replace(/\n?\[\[next:[^\]]*\]\]?/gi,"").replace(/\n?\[\[n(?:e(?:x(?:t(?::[^\]]*)?)?)?)?$/i,"").replace(/\n?\[\[remember:[^\]]*\]\]?/gi,"").replace(/\n?\[\[rem[a-z]*:?[^\]]*$/i,"").replace(/\s*\[\[\s*(?:\]\]?\s*)?$/,"");   /* and an empty [[ ]] a model leaves at the end */
 function memAdd(f){ f=(f||"").trim().replace(/\s+/g," ").slice(0,300); if(f.length<4) return false; S.memory=S.memory||[]; if(S.memory.some(x=>x.toLowerCase()===f.toLowerCase())) return false; S.memory.push(f); if(S.memory.length>200) S.memory.shift(); return true; }
 /* When a page, a search result or a file was read, its author could try to write into KC's memory. Then only what the person typed themselves is kept. */

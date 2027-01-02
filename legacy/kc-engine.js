@@ -566,16 +566,27 @@ ${x.url}${x.text ? "\n" + String(x.text).slice(0, 1200) : ""}`).join("\n\n") : '
       else if (x && x.kind === "" && !failed(x.out)) py = { k: "ok" };
       else if (x && (/^(?:error|slow|full)$/.test(x.kind) || x.kind === "")) {
         py = { k: "bad" };
+        const good = (y) => y.kind ? 0 : failed(y.out) ? 1 : 2;
+        let now = x, text = r.text, code = prog, best = good(x);
         try {
-          const f = await ask([{ role: "system", content: "You repair a Python program. The computer ran it with its tests, and something is wrong. First work out from the request what must come out. If the program is wrong, repair the program; if only the test expects something wrong, repair the test. Never take a test away to make it pass. Reply with the whole answer again, with the whole program and its tests: same language, same layout, no comment on the mistake." }, { role: "user", content: "REQUEST\n" + q + "\n\nWHAT THE COMPUTER SAID\n" + (x.kind === "slow" ? "It did not finish. Look for a loop that never ends." : x.kind === "full" ? "It printed without end." : String(x.err || "").slice(-1200) + "\n" + String(x.out || "").slice(-1500)) + "\n\nYOUR ANSWER\n" + r.text }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 4e3 }, () => {
-          }, signal);
-          const t = own(f && f.text), again = program(t);
-          if (again && !(f.meta && (f.meta.cut || f.meta.partial)) && again.length > prog.length * 0.5 && tests(again) >= Math.min(tests(prog), 2)) {
+          for (let round = 0; round < 2; round++) {
+            const f = await ask([{ role: "system", content: "You repair a Python program. The computer ran it with its tests, and something is wrong. First work out from the request what must come out. If the program is wrong, repair the program; if only the test expects something wrong, repair the test. Never take a test away to make it pass. Reply with the whole answer again, with the whole program and its tests: same language, same layout, no comment on the mistake." }, { role: "user", content: "REQUEST\n" + q + "\n\nYOUR ANSWER\n" + text + "\n\nWHAT THE COMPUTER SAID WHEN IT RAN THIS PROGRAM\n" + (now.kind === "slow" ? "It did not finish. Look for a loop that never ends." : now.kind === "full" ? "It printed without end." : String(now.err || "").slice(-1200) + "\n" + String(now.out || "").slice(-1500)) }], { vision: false, search: false, noAuto: true, noWait: true, maxTokens: 4e3 }, () => {
+            }, signal);
+            const t = own(f && f.text), again = program(t);
+            if (!again || again === code || f.meta && (f.meta.cut || f.meta.partial) || again.length < prog.length * 0.5 || tests(again) < Math.min(tests(prog), 2)) break;
             const y = await go(again);
-            if (y && y.kind === "" && !failed(y.out)) {
+            if (!y || !/^(?:|error|slow|full)$/.test(y.kind)) break;
+            if (good(y) > best) {
+              best = good(y);
               r.text = keepLines(r.text, t);
-              py = { k: "ok", fixed: true };
             }
+            if (best === 2) {
+              py = { k: "ok", fixed: true };
+              break;
+            }
+            now = y;
+            text = t;
+            code = again;
           }
         } catch (e) {
           stop();
