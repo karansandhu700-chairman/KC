@@ -1689,7 +1689,7 @@ function kcWorkOpen(){ kcWorkLoad().then(W=>W.page()).catch(e=>toast(e.message))
 /* KC agent (kc-agent.js): gets a goal, plans, does the work, checks it, fixes it. Loaded the first time someone uses it. */
 let agentReady=null;
 let modelsReady=null; function kcModelsLoad(){ return modelsReady||(modelsReady=loadScript("kc-models.js?v=3").then(()=>window.kcModels).catch(e=>{ modelsReady=null; throw e; })); }
-function kcAgentLoad(){ return agentReady||(agentReady=loadAgain("kc-agent-core.js?v=3").then(()=>loadAgain("kc-agent.js?v=8")).then(()=>window.kcAgent).catch(e=>{ agentReady=null; throw e; })); }
+function kcAgentLoad(){ return agentReady||(agentReady=loadAgain("kc-agent-core.js?v=3").then(()=>loadAgain("kc-agent.js?v=9")).then(()=>window.kcAgent).catch(e=>{ agentReady=null; throw e; })); }
 function kcAgentOpen(){ kcAgentLoad().then(A=>A.open()).catch(e=>toast(e.message)); }
 function kcAgentStart(goal,o){ return kcAgentLoad().then(A=>A.start(goal,o)).catch(e=>{ const b=$("#input"); if(b&&!b.value&&goal){ b.value=goal; autosize(); } toast(e.message); }); }
 /* A list with boxes in an answer (a plan, a shopping list) can be ticked, and stays ticked: the x is written into the answer's own words.

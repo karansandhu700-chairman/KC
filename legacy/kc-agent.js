@@ -703,6 +703,27 @@
     if (page && !page.hidden) home();
     return n;
   }
+  const LEFT = "kc-agent-left", leave = (ids) => {
+    try {
+      if (ids.length) localStorage.setItem(LEFT, JSON.stringify(ids));
+      else localStorage.removeItem(LEFT);
+    } catch (_) {
+    }
+  }, leftBehind = () => {
+    try {
+      const v = JSON.parse(localStorage.getItem(LEFT) || "[]");
+      return Array.isArray(v) ? v : [];
+    } catch (_) {
+      return [];
+    }
+  };
+  window.addEventListener("pagehide", () => {
+    const ids = Object.keys(RUN);
+    if (ids.length) leave(ids);
+  });
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) leave([]);
+  });
   function wake() {
     if (typeof kcAside !== "undefined" && kcAside) return;
     inbox().catch(() => {
@@ -720,11 +741,13 @@
         } else arm(w.agent);
       }
     }
+    const free2 = leftBehind();
+    if (free2.length) leave([]);
     for (const c of S.chats) {
       const m = jobOf(c);
       if (!m || m.agent.status !== "running" || RUN[m.agent.id]) continue;
       const j = m.agent;
-      if (Date.now() - (j.beat || 0) < 6e4) {
+      if (Date.now() - (j.beat || 0) < 6e4 && !free2.includes(j.id)) {
         setTimeout(wake, 65e3);
         continue;
       }

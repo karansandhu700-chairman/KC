@@ -251,11 +251,16 @@
     for (const t of mine) if (!(r.jobs || []).some(x => x.id === t.id)) { t.away = false; t.next = window.kcTasks.nextRun(t, Date.now()); }   /* the server does not have it any more: this device does it again */
     if (n) toast(T("Scheduled task finished: ") + mine.filter(t => t.last).sort((a, b) => b.last - a.last)[0].title); save(); if (n) try { renderAll(); } catch (_) { /* not on screen */ } if (page && !page.hidden) home(); return n;
   }
+  /* who leaves the page takes its jobs along: the next page needs not wait a minute to be sure that nobody else works on them */
+  const LEFT = "kc-agent-left", leave = ids => { try { if (ids.length) localStorage.setItem(LEFT, JSON.stringify(ids)); else localStorage.removeItem(LEFT); } catch (_) { /* no storage: the minute decides */ } }, leftBehind = () => { try { const v = JSON.parse(localStorage.getItem(LEFT) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+  window.addEventListener("pagehide", () => { const ids = Object.keys(RUN); if (ids.length) leave(ids); });
+  window.addEventListener("pageshow", e => { if (e.persisted) leave([]); });   /* the same page came back with its work still going */
   /* KC was closed in the middle of a job: it carries on by itself, at most twice, when nobody else is working on it */
   function wake() { if (typeof kcAside !== "undefined" && kcAside) return;
     inbox().catch(() => {}); passOn(); const day = Date.now() - 864e5;
     for (const c of S.chats) { const w = jobOf(c); if (w && w.agent.status === "waiting" && !RUN[w.agent.id]) { if (w.agent.at < day - 864e5) { if (K.made(w.agent)) { K.settle(w.agent); finish(c, w); } else stop(w.agent.id); } else arm(w.agent); } }
-    for (const c of S.chats) { const m = jobOf(c); if (!m || m.agent.status !== "running" || RUN[m.agent.id]) continue; const j = m.agent; if (Date.now() - (j.beat || 0) < 60000) { setTimeout(wake, 65000); continue; }
+    const free = leftBehind(); if (free.length) leave([]);
+    for (const c of S.chats) { const m = jobOf(c); if (!m || m.agent.status !== "running" || RUN[m.agent.id]) continue; const j = m.agent; if (Date.now() - (j.beat || 0) < 60000 && !free.includes(j.id)) { setTimeout(wake, 65000); continue; }
       if (j.at < day || (j.woke || 0) >= 2 || Object.keys(RUN).length) { if (Object.keys(RUN).length) { setTimeout(wake, 65000); continue; } if (K.made(j)) K.settle(j); else j.status = "stopped"; finish(c, m); continue; } j.woke = (j.woke || 0) + 1; go(c, m); }
   }
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-kag]"); if (b) { e.preventDefault(); e.stopPropagation(); tap(b); } }, true);

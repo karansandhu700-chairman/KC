@@ -6643,7 +6643,7 @@ function kcModelsLoad() {
   }));
 }
 function kcAgentLoad() {
-  return agentReady || (agentReady = loadAgain("legacy/kc-agent-core.js?v=3").then(() => loadAgain("legacy/kc-agent.js?v=8")).then(() => window.kcAgent).catch((e) => {
+  return agentReady || (agentReady = loadAgain("legacy/kc-agent-core.js?v=3").then(() => loadAgain("legacy/kc-agent.js?v=9")).then(() => window.kcAgent).catch((e) => {
     agentReady = null;
     throw e;
   }));
